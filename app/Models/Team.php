@@ -96,6 +96,7 @@ use Illuminate\Validation\ValidationException;
     'mail_from_local',
     'default_booking_start',
     'default_booking_duration',
+    'treasurer_email',
 ])]
 #[RouteKey('slug')]
 class Team extends Model implements HasAvatar
