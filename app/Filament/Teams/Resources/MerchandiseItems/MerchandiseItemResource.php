@@ -75,7 +75,7 @@ class MerchandiseItemResource extends Resource
     {
         /** @var Builder<MerchandiseItem> $query */
         $query = parent::getEloquentQuery()
-            ->with(['variants', 'images']);
+            ->with(['variants.optionValues', 'optionAxes.values', 'images']);
 
         $tenant = Filament::getTenant();
         if ($tenant instanceof Team) {
