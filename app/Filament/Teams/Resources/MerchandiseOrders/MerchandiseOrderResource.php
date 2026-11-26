@@ -5,6 +5,7 @@ namespace App\Filament\Teams\Resources\MerchandiseOrders;
 use App\Filament\Teams\NavigationGroup;
 use App\Filament\Teams\Resources\MerchandiseOrders\Pages\ListMerchandiseOrders;
 use App\Filament\Teams\Resources\MerchandiseOrders\Pages\ViewMerchandiseOrder;
+use App\Filament\Teams\Resources\MerchandiseOrders\RelationManagers\ItemsRelationManager;
 use App\Filament\Teams\Resources\MerchandiseOrders\Schemas\MerchandiseOrderInfolist;
 use App\Filament\Teams\Resources\MerchandiseOrders\Tables\MerchandiseOrdersTable;
 use App\Models\MerchandiseOrder;
@@ -12,6 +13,7 @@ use App\Models\Team;
 use App\Models\User;
 use BackedEnum;
 use Filament\Facades\Filament;
+use Filament\Resources\Pages\PageRegistration;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -88,7 +90,7 @@ class MerchandiseOrderResource extends Resource
     public static function getEloquentQuery(): Builder
     {
         $query = parent::getEloquentQuery()
-            ->with(['user', 'lines'])
+            ->with(['user', 'lines.item.images'])
             ->latest('submitted_at');
 
         $tenant = Filament::getTenant();
@@ -105,6 +107,16 @@ class MerchandiseOrderResource extends Resource
         return $query;
     }
 
+    public static function getRelations(): array
+    {
+        return [
+            ItemsRelationManager::class,
+        ];
+    }
+
+    /**
+     * @return array<string, PageRegistration>
+     */
     public static function getPages(): array
     {
         return [
