@@ -50,6 +50,7 @@ class Team extends Model implements HasAvatar
         'mail_from_local',
         'default_booking_start',
         'default_booking_duration',
+        'treasurer_email',
     ];
 
     protected function casts(): array
