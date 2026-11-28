@@ -22,6 +22,8 @@ class IssuedMerchandise extends Model
         'team_id',
         'user_id',
         'merchandise_item_variant_id',
+        'merchandise_order_line_id',
+        'quantity',
         'issued_on',
         'note',
         'source',
@@ -40,6 +42,11 @@ class IssuedMerchandise extends Model
     public function variant(): BelongsTo
     {
         return $this->belongsTo(MerchandiseItemVariant::class, 'merchandise_item_variant_id');
+    }
+
+    public function orderLine(): BelongsTo
+    {
+        return $this->belongsTo(MerchandiseOrderLine::class, 'merchandise_order_line_id');
     }
 
     public function item(): HasOneThrough
@@ -66,6 +73,7 @@ class IssuedMerchandise extends Model
     {
         return [
             'issued_on' => 'date',
+            'quantity' => 'integer',
             'source' => IssuedMerchandiseSource::class,
         ];
     }

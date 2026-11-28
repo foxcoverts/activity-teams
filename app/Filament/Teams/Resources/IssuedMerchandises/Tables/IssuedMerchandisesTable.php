@@ -29,6 +29,9 @@ class IssuedMerchandisesTable
                     ->sortable(),
                 TextColumn::make('variant.label')
                     ->label(__('Variant')),
+                TextColumn::make('quantity')
+                    ->label(__('Qty'))
+                    ->alignEnd(),
                 TextColumn::make('issued_on')
                     ->label(__('Issued on'))
                     ->date()
