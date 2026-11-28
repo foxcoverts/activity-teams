@@ -2,7 +2,7 @@
 
 namespace App\Support;
 
-use Illuminate\Support\Number;
+use App\Enums\MerchandiseVatTreatment;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -121,11 +121,14 @@ final class MerchandisePersonalisation
 
     /**
      * Field label for shop UI, with optional “(+$X.XX)” when charged.
+     * Surcharges are shown as the member-facing amount (gross when Plus VAT).
      *
      * @param  array{key?: string, label: string, required?: bool, surcharge?: ?string}  $field
      */
-    public static function displayLabel(array $field): string
-    {
+    public static function displayLabel(
+        array $field,
+        MerchandiseVatTreatment $vatTreatment = MerchandiseVatTreatment::NoVat,
+    ): string {
         $label = $field['label'];
         $surcharge = self::normalizeSurcharge($field['surcharge'] ?? null);
 
@@ -133,7 +136,9 @@ final class MerchandisePersonalisation
             return $label;
         }
 
-        return $label.' (+'.Number::currency((float) $surcharge, 'GBP', 'en_GB').')';
+        $amount = MerchandiseVat::formatMemberPrice((float) $surcharge, $vatTreatment);
+
+        return $label.' (+'.$amount.')';
     }
 
     /**

@@ -4,6 +4,7 @@ namespace App\Filament\Teams\Resources\MerchandiseShops\Pages;
 
 use App\Actions\AddMerchandiseToBasketAction;
 use App\Enums\MerchandiseAvailability;
+use App\Enums\MerchandiseVatTreatment;
 use App\Filament\Support\RefreshesNavigationChrome;
 use App\Filament\Teams\Resources\MerchandiseBasketLines\MerchandiseBasketLineResource;
 use App\Filament\Teams\Resources\MerchandiseShops\MerchandiseShopResource;
@@ -14,13 +15,13 @@ use App\Models\MerchandiseItemVariant;
 use App\Models\Team;
 use App\Models\User;
 use App\Support\MerchandiseVariantOptions;
+use App\Support\MerchandiseVat;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Number;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 
@@ -245,13 +246,16 @@ class ViewMerchandiseShop extends ViewRecord
 
     public function selectedVariantPriceLabel(): ?string
     {
+        $item = $this->getRecord();
         $variant = $this->selectedVariant;
+        $treatment = $item instanceof MerchandiseItem
+            && $item->vat_treatment instanceof MerchandiseVatTreatment
+            ? $item->vat_treatment
+            : MerchandiseVatTreatment::NoVat;
 
         if ($variant instanceof MerchandiseItemVariant) {
-            return Number::currency((float) $variant->price, 'GBP', 'en_GB');
+            return MerchandiseVat::formatMemberPrice((float) $variant->price, $treatment);
         }
-
-        $item = $this->getRecord();
 
         if (! $item instanceof MerchandiseItem) {
             return null;
@@ -263,7 +267,7 @@ class ViewMerchandiseShop extends ViewRecord
             return null;
         }
 
-        return Number::currency((float) $fromPrice, 'GBP', 'en_GB');
+        return MerchandiseVat::formatMemberPrice((float) $fromPrice, $treatment);
     }
 
     public function addToBasket(): void

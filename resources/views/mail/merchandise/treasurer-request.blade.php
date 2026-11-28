@@ -11,8 +11,13 @@
 @foreach ($billableLines as $line)
 | {{ $line['description'] }} | {{ $line['total'] }} |
 @endforeach
-@if ($hasOrderDiscount)
+@if ($showSubtotalRows)
 | {{ __('Sub-total') }} | {{ $itemsSubtotalLabel }} |
+@endif
+@if ($hasVat)
+| {{ $vatLabel }} | {{ $vatAmountLabel }} |
+@endif
+@if ($hasOrderDiscount)
 | {{ __('Discount') }} | −{{ $orderDiscountLabel }} |
 @endif
 | **{{ __('Total') }}** | **{{ $amountDueLabel }}** |

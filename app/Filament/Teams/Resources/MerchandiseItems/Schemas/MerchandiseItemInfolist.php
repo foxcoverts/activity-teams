@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Filament\Teams\Resources\MerchandiseItems\Schemas;
 
+use App\Enums\MerchandiseVatTreatment;
 use App\Filament\Teams\Resources\MerchandiseSuppliers\MerchandiseSupplierResource;
 use App\Models\MerchandiseItem;
+use App\Models\MerchandiseItemVariant;
+use App\Support\MerchandiseVat;
 use Filament\Actions\Action;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\RepeatableEntry;
@@ -45,6 +48,10 @@ class MerchandiseItemInfolist
                         TextEntry::make('availability')
                             ->label(__('Availability'))
                             ->badge(),
+                        TextEntry::make('vat_treatment')
+                            ->label(__('VAT'))
+                            ->badge()
+                            ->visible(fn (MerchandiseItem $record): bool => $record->vat_treatment !== MerchandiseVatTreatment::NoVat),
                         RepeatableEntry::make('images')
                             ->label(__('Images'))
                             ->contained(false)
@@ -116,7 +123,18 @@ class MerchandiseItemInfolist
                                     ->hiddenLabel(),
                                 TextEntry::make('price')
                                     ->hiddenLabel()
-                                    ->money('GBP'),
+                                    ->formatStateUsing(function (mixed $state, MerchandiseItemVariant $record): string {
+                                        $record->loadMissing('item');
+
+                                        $treatment = $record->item?->vat_treatment instanceof MerchandiseVatTreatment
+                                            ? $record->item->vat_treatment
+                                            : MerchandiseVatTreatment::NoVat;
+
+                                        return MerchandiseVat::formatCataloguePrice(
+                                            (float) $state,
+                                            $treatment,
+                                        );
+                                    }),
                                 TextEntry::make('stock_quantity')
                                     ->label(__('On hand')),
                                 TextEntry::make('availability')
@@ -145,8 +163,21 @@ class MerchandiseItemInfolist
                                     ->hiddenLabel(),
                                 TextEntry::make('surcharge')
                                     ->label(__('Surcharge'))
-                                    ->money('GBP')
-                                    ->placeholder('-'),
+                                    ->placeholder('-')
+                                    ->formatStateUsing(function (mixed $state, MerchandiseItem $record): ?string {
+                                        if ($state === null || $state === '') {
+                                            return null;
+                                        }
+
+                                        $treatment = $record->vat_treatment instanceof MerchandiseVatTreatment
+                                            ? $record->vat_treatment
+                                            : MerchandiseVatTreatment::NoVat;
+
+                                        return MerchandiseVat::formatCataloguePrice(
+                                            (float) $state,
+                                            $treatment,
+                                        );
+                                    }),
                                 TextEntry::make('required')
                                     ->label(__('Required'))
                                     ->formatStateUsing(fn (mixed $state): string => $state ? __('Yes') : __('No')),

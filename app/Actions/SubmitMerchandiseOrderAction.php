@@ -61,7 +61,9 @@ class SubmitMerchandiseOrderAction
             ]);
 
             foreach ($lines->values() as $index => $line) {
-                $unitPrice = $line->unitPrice();
+                // Billable unit after VAT treatment (gross for Plus VAT) so
+                // discounts can clear the full member liability.
+                $unitPrice = number_format($line->unitPrice(), 2, '.', '');
 
                 MerchandiseOrderLine::query()->create([
                     'merchandise_order_id' => $order->getKey(),
@@ -70,6 +72,7 @@ class SubmitMerchandiseOrderAction
                     'item_title' => $line->item->title,
                     'variant_label' => $line->variant->label,
                     'unit_price' => $unitPrice,
+                    'vat_treatment' => $line->vatTreatment(),
                     'approved_unit_price' => $unitPrice,
                     'quantity' => $line->quantity,
                     'personalisation' => $line->personalisation,

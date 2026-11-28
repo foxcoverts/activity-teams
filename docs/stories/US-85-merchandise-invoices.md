@@ -12,8 +12,8 @@ As an Activity Manager, I want approved merchandise orders to lock what is owed,
 
 ## Acceptance criteria
 
-- On approve, the order locks **amount due** from approved line amounts and order-level discount ([US-84](US-84-merchandise-order-approval.md)).
-- When amount due is greater than zero, approve collects a treasurer email (prefilled from the team default when set) and queues a **request that the treasurer invoice the member** (To treasurer; Cc member and manager; Reply-To manager). Simple billable lines only — not a tax invoice from the site.
+- On approve, the order locks **amount due** from approved line amounts (member-facing, already gross for Plus VAT) and order-level discount ([US-84](US-84-merchandise-order-approval.md)).
+- When amount due is greater than zero, approve collects a treasurer email (prefilled from the team default when set) and queues a **request that the treasurer invoice the member** (To treasurer; Cc member and manager; Reply-To manager). Simple billable lines with an optional “includes VAT” note — not a tax invoice from the site.
 - When amount due is zero, the order is marked paid immediately; the member gets an approved / nothing-to-pay inbox notice; no treasurer mail.
 - Managers can filter unpaid orders, mark paid when cash/cheque/transfer is in, and resend the treasurer request while unpaid.
 - No member paid notice from the app (treasurer confirms receipt outside). No amount-due inbox notice when due > 0 (member is Cc’d on the treasurer request).
@@ -31,4 +31,4 @@ As an Activity Manager, I want approved merchandise orders to lock what is owed,
 
 ## Progress
 
-Done for this slice. Approve locks amount due; £0 auto-paid with notice; due > 0 queues treasurer request and shows unpaid on Orders; mark paid and resend on the order view; optional team treasurer email.
+Done for this slice. Approve locks amount due (including plus-VAT when catalogue lines require it); £0 auto-paid with notice; due > 0 queues treasurer request (with VAT row when applicable) and shows unpaid on Orders; mark paid and resend on the order view; optional team treasurer email.
