@@ -17,11 +17,12 @@ enum MailChannel: string implements HasLabel
     case TasksMail = 'tasks.mail';
     case TasksUpdates = 'tasks.updates';
     case TasksComments = 'tasks.comments';
+    case ShopMail = 'shop.mail';
 
     public function getLabel(): string
     {
         return match ($this) {
-            self::BookingsMail, self::KeysMail, self::NewsMail, self::TasksMail => __('All mail'),
+            self::BookingsMail, self::KeysMail, self::NewsMail, self::TasksMail, self::ShopMail => __('All mail'),
             self::BookingsUpdates, self::TasksUpdates => __('Updates'),
             self::BookingsComments, self::TasksComments => __('Comments'),
             self::BookingsReminders => __('Reminders'),
@@ -44,6 +45,7 @@ enum MailChannel: string implements HasLabel
             self::TasksMail => __('When you are assigned a task.'),
             self::TasksUpdates => __('Changes and cancellations for tasks assigned to you.'),
             self::TasksComments => __('Comments on a task.'),
+            self::ShopMail => __('Reminders when items have been sitting in your shop basket, and when a shop order is rejected.'),
         };
     }
 
@@ -54,6 +56,7 @@ enum MailChannel: string implements HasLabel
             self::KeysMail => MailGroup::Keys,
             self::NewsMail => MailGroup::News,
             self::TasksMail, self::TasksUpdates, self::TasksComments => MailGroup::Tasks,
+            self::ShopMail => MailGroup::Shop,
         };
     }
 

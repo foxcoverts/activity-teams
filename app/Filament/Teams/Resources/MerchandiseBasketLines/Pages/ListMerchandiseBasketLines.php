@@ -5,6 +5,7 @@ namespace App\Filament\Teams\Resources\MerchandiseBasketLines\Pages;
 use App\Actions\AbandonMerchandiseBasketReopenAction;
 use App\Actions\ClearMerchandiseBasketAction;
 use App\Actions\SubmitMerchandiseOrderAction;
+use App\Enums\MerchandiseLineIssue;
 use App\Enums\MerchandiseOrderStatus;
 use App\Filament\Support\RefreshesNavigationChrome;
 use App\Filament\Teams\Resources\MerchandiseBasketLines\MerchandiseBasketLineResource;
@@ -15,6 +16,7 @@ use App\Models\MerchandiseBasketMeta;
 use App\Models\MerchandiseOrder;
 use App\Models\Team;
 use App\Models\User;
+use App\Support\MarkSubjectInboxRead;
 use App\Support\MerchandiseLineAvailability;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
@@ -30,13 +32,32 @@ class ListMerchandiseBasketLines extends ListRecords
 {
     protected static string $resource = MerchandiseBasketLineResource::class;
 
+    public function mount(): void
+    {
+        parent::mount();
+
+        $team = Filament::getTenant();
+        $user = auth()->user();
+
+        if ($team instanceof Team && $user instanceof User) {
+            $meta = MerchandiseBasketMeta::query()
+                ->where('team_id', $team->getKey())
+                ->where('user_id', $user->getKey())
+                ->first();
+
+            if ($meta instanceof MerchandiseBasketMeta) {
+                resolve(MarkSubjectInboxRead::class)($user, $meta);
+            }
+        }
+    }
+
     public function getTitle(): string
     {
         return __('Basket');
     }
 
     /**
-     * @return array<string, string|null>
+     * @return array<int|string, Htmlable|string>
      */
     public function getBreadcrumbs(): array
     {
@@ -98,10 +119,10 @@ class ListMerchandiseBasketLines extends ListRecords
                 }
 
                 try {
-                    $result = app(SubmitMerchandiseOrderAction::class)($team, $user);
-                } catch (ValidationException $exception) {
+                    $result = resolve(SubmitMerchandiseOrderAction::class)($team, $user);
+                } catch (ValidationException $validationException) {
                     Notification::make()
-                        ->title(collect($exception->errors())->flatten()->first() ?: __('Could not submit order.'))
+                        ->title(collect($validationException->errors())->flatten()->first() ?: __('Could not submit order.'))
                         ->danger()
                         ->send();
 
@@ -147,7 +168,7 @@ class ListMerchandiseBasketLines extends ListRecords
                     return;
                 }
 
-                $order = app(AbandonMerchandiseBasketReopenAction::class)($team, $user);
+                $order = resolve(AbandonMerchandiseBasketReopenAction::class)($team, $user);
 
                 RefreshesNavigationChrome::dispatch($this);
 
@@ -181,7 +202,7 @@ class ListMerchandiseBasketLines extends ListRecords
                     return;
                 }
 
-                app(ClearMerchandiseBasketAction::class)($team, $user, restoreAmendingOrder: true);
+                resolve(ClearMerchandiseBasketAction::class)($team, $user, restoreAmendingOrder: true);
 
                 RefreshesNavigationChrome::dispatch($this);
                 $this->resetTable();
@@ -244,7 +265,7 @@ class ListMerchandiseBasketLines extends ListRecords
             ->forTeamUser($team, $user)
             ->with(['item', 'variant'])
             ->get()
-            ->contains(fn (MerchandiseBasketLine $line): bool => MerchandiseLineAvailability::forBasketLine($line) !== null);
+            ->contains(fn (MerchandiseBasketLine $line): bool => MerchandiseLineAvailability::forBasketLine($line) instanceof MerchandiseLineIssue);
     }
 
     private function submitOrderConfirmationDescription(): Htmlable

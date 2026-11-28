@@ -1,7 +1,7 @@
 ---
 id: US-36
 title: "Merchandise & Stash Shop"
-status: partial
+status: done
 area: merchandise
 scope: extra
 ---
@@ -27,8 +27,8 @@ As an Activity Manager, I want that shop backed by catalogue, approval, invoicin
 - **Audience:** all current members of the team may order. Catalogue and stock are per team; no cross-team shopping.
 - **Not booking kit:** unrelated to equipment sets used on bookings.
 - **Payments:** offline only; the site tracks invoice paid / unpaid.
-- **Stale basket nudge (consider later):** baskets persist across visits, sessions, and devices (including a reopened order sitting in the basket). Consider nudging the member if the basket has been non-empty for more than ~24 hours (or another sensible threshold) — whether that basket is a new draft or a reopened order — so they submit, cancel the reopen, or clear it. Not in the first amend/reopen slice; optional shop mail / inbox may be the channel.
+- **Stale basket nudge:** baskets persist across visits, sessions, and devices (including a reopened order sitting in the basket). The daily combined digest records an emailable inbox nudge when a basket has been idle ≥12 hours since the last line update. Fresh and reopen baskets both qualify. Copy distinguishes a paused amending order from a forgotten draft. Focused mail lists basket lines when that notice is the only emailable item; otherwise the digest notification count covers it. No re-nudge until the member changes the basket after the previous nudge. Members can opt out of Shop mail; the inbox row still appears.
 
 ## Progress
 
-Partial. Per-team Shop feature flag; Teams **Merchandise** hubs (**Items**→**Suppliers**, **Orders**→**Backorders**/**Goods-in**/**History**/**Picking**, **Shop**→**Basket**). Members can browse, personalise, basket, submit, and cancel submitted orders. Approval and treasurer payment tracking are in ([US-84](US-84-merchandise-order-approval.md) `done`, [US-85](US-85-merchandise-invoices.md)); catalogue suppliers + stock qty are in ([US-82](US-82-merchandise-catalogue-and-stock.md)); backorders (draft / send / CSV / whole-line goods in) are in ([US-86](US-86-merchandise-manufacturer-orders.md)); picking / handover are in ([US-87](US-87-merchandise-picking-and-handover.md)). Manager Shop attention is on the Manager dashboard ([domain note](merchandise-stash-domain.md#manager-triage-shop-attention)). **Open:** consider stale-basket nudge (~24h) for new or reopened baskets. Member amend / reopen is in [US-83](US-83-merchandise-member-orders.md) (`done`).
+Done. Per-team Shop feature flag; Teams **Merchandise** hubs (**Items**→**Suppliers**, **Orders**→**Backorders**/**Goods-in**/**History**/**Picking**, **Shop**→**Basket**). Children US-82–US-87 and US-24 are `done`. Manager Shop attention (dashboard + Orders header). Stale-basket nudge via combined digest (Shop mail preference + inbox).

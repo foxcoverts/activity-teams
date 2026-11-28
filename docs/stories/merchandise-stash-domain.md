@@ -112,4 +112,6 @@ Shop-gated **Shop** at-a-glance strip on the Teams **Manager** dashboard (high, 
 
 ## Notification moments
 
-Members and/or managers should be notified (inbox and/or mail per [US-61](US-61-notification-settings.md) / [US-67](US-67-member-notification-inbox.md)) when an order is submitted, approved or rejected, invoiced, or marked paid. Managers are also notified when a safe Approved reopen changes amount due (update the treasurer). Ready-for-handover and handed-over notices are not used ([US-87](US-87-merchandise-picking-and-handover.md)). Exact channels and preference keys are decided at build time; each child story that creates a state change should name the notice.
+Members and/or managers should be notified (inbox and/or mail per [US-61](US-61-notification-settings.md) / [US-67](US-67-member-notification-inbox.md)) when an order is submitted, approved or rejected, invoiced, or marked paid. Managers are also notified when a safe Approved reopen changes amount due (update the treasurer). Ready-for-handover and handed-over notices are not used ([US-87](US-87-merchandise-picking-and-handover.md)).
+
+**Digest email:** manager new-order and amount-due-changed notices are always emailable (manager responsibility, like other Manager-group mail — not opt-out via `shop.mail`). Member rejected-order and stale-basket nudges use `shop.mail`. Approval stays inbox-only.

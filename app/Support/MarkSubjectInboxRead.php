@@ -15,6 +15,7 @@ use App\Notifications\BookingSessionReminderNotification;
 use App\Notifications\CommentNotification;
 use App\Notifications\Contracts\ClearsWhenSubjectViewed;
 use App\Notifications\ManagerAttentionNudgeNotification;
+use App\Notifications\MerchandiseBasketStaleNotification;
 use App\Notifications\MerchandiseOrderApprovedNotification;
 use App\Notifications\MerchandiseOrderRejectedNotification;
 use App\Notifications\NewsPublishedNotification;
@@ -39,6 +40,7 @@ final class MarkSubjectInboxRead
         BookingSessionReminderNotification::class,
         CommentNotification::class,
         ManagerAttentionNudgeNotification::class,
+        MerchandiseBasketStaleNotification::class,
         MerchandiseOrderApprovedNotification::class,
         MerchandiseOrderRejectedNotification::class,
         NewsPublishedNotification::class,
