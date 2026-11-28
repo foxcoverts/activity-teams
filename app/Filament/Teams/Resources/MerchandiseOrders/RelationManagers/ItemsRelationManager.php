@@ -6,15 +6,18 @@ use App\Actions\ApproveMerchandiseOrderAction;
 use App\Actions\RejectMerchandiseOrderAction;
 use App\Actions\SetMerchandiseOrderDiscountAction;
 use App\Actions\SetMerchandiseOrderLinePriceAction;
+use App\Enums\MerchandiseOrderStatus;
 use App\Filament\Support\MerchandiseMoneyInput;
 use App\Filament\Support\SubmitsOnModEnter;
 use App\Filament\Teams\Resources\MerchandiseShops\MerchandiseShopResource;
 use App\Models\MerchandiseOrder;
 use App\Models\MerchandiseOrderLine;
+use App\Models\Team;
 use App\Models\User;
 use App\Support\MerchandiseVat;
 use App\Support\Palette;
 use Filament\Actions\Action;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -54,7 +57,9 @@ class ItemsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn ($query) => $query->with('item.images')->orderBy('sort'))
+            ->modifyQueryUsing(fn ($query) => $query
+                ->with(['item.images', 'variant', 'supplierOrder', 'order'])
+                ->orderBy('sort'))
             ->columns([
                 ImageColumn::make('thumbnail')
                     ->label('')
@@ -88,6 +93,13 @@ class ItemsRelationManager extends RelationManager
                 TextColumn::make('quantity')
                     ->label(__('Qty'))
                     ->alignEnd(),
+                TextColumn::make('fulfilment_status')
+                    ->label(__('Status'))
+                    ->badge()
+                    ->state(fn (MerchandiseOrderLine $record) => $record->fulfilmentStatus())
+                    ->url(fn (MerchandiseOrderLine $record): ?string => $this->fulfilmentStatusUrlFor($record))
+                    ->visible(fn (): bool => $this->getOwnerRecord() instanceof MerchandiseOrder
+                        && $this->getOwnerRecord()->status === MerchandiseOrderStatus::Approved),
                 TextColumn::make('line_total')
                     ->label(__('Total'))
                     ->alignEnd()
@@ -505,6 +517,18 @@ class ItemsRelationManager extends RelationManager
             .'<span class="text-xs text-gray-500 line-through dark:text-gray-400">'.e($listLabel).'</span>'
             .'</span>'
         );
+    }
+
+    private function fulfilmentStatusUrlFor(MerchandiseOrderLine $record): ?string
+    {
+        $user = auth()->user();
+        $team = Filament::getTenant();
+
+        if (! $user instanceof User || ! $team instanceof Team || ! $user->manages($team)) {
+            return null;
+        }
+
+        return $record->fulfilmentStatusUrl();
     }
 
     private static function productUrl(MerchandiseOrderLine $record): ?string
