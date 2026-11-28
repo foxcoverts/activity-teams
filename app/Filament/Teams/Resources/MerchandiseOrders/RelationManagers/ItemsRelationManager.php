@@ -12,6 +12,7 @@ use App\Filament\Teams\Resources\MerchandiseShops\MerchandiseShopResource;
 use App\Models\MerchandiseOrder;
 use App\Models\MerchandiseOrderLine;
 use App\Models\User;
+use App\Support\MerchandiseVat;
 use App\Support\Palette;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Textarea;
@@ -106,6 +107,11 @@ class ItemsRelationManager extends RelationManager
                                 ));
                             })
                             ->money('GBP', locale: 'en_GB'),
+                        Summarizer::make('vat')
+                            ->label(fn (): string => MerchandiseVat::includedRowLabel())
+                            ->visible(fn (): bool => $this->includedVat() > 0)
+                            ->using(fn (): float => $this->includedVat())
+                            ->money('GBP', locale: 'en_GB'),
                         Summarizer::make('order_discount')
                             ->label(__('Order discount'))
                             ->visible(fn (): bool => $this->hasOrderDiscount())
@@ -119,16 +125,14 @@ class ItemsRelationManager extends RelationManager
                             ->money('GBP', locale: 'en_GB'),
                         Summarizer::make('total_due')
                             ->label(__('Total due'))
-                            ->using(function (Builder $query): float {
-                                $subtotal = (float) $query->sum(DB::raw(
-                                    'COALESCE(approved_unit_price, unit_price) * quantity',
-                                ));
+                            ->using(function (): float {
                                 $order = $this->getOwnerRecord();
-                                $discount = $order instanceof MerchandiseOrder
-                                    ? (float) $order->order_discount
-                                    : 0.0;
 
-                                return max(0, round($subtotal - $discount, 2));
+                                if (! $order instanceof MerchandiseOrder) {
+                                    return 0.0;
+                                }
+
+                                return $order->loadMissing('lines')->total();
                             })
                             ->money('GBP', locale: 'en_GB'),
                     ]),
@@ -140,87 +144,92 @@ class ItemsRelationManager extends RelationManager
                 $this->rejectAction(),
             ])
             ->recordActions([
-                Action::make('discountLine')
-                    ->label(__('Adjust price'))
-                    ->icon(Heroicon::OutlinedPencilSquare)
-                    ->iconButton()
-                    ->modalHeading(__('Adjust price'))
-                    ->modalIcon(Heroicon::OutlinedPencilSquare)
-                    ->visible(fn (): bool => $this->canManageDiscounts())
-                    ->fillForm(function (MerchandiseOrderLine $record): array {
-                        $approved = $record->approvedUnitPrice();
-                        $list = $record->listUnitPrice();
-
-                        return [
-                            'approved_unit_price' => number_format($approved, 2, '.', ''),
-                            'discount' => number_format(max(0, $list - $approved), 2, '.', ''),
-                        ];
-                    })
-                    ->schema(fn (MerchandiseOrderLine $record): array => [
-                        MerchandiseMoneyInput::make('approved_unit_price')
-                            ->label(__('Price'))
-                            ->required()
-                            ->rules([
-                                'numeric',
-                                'min:0',
-                                'decimal:0,2',
-                                'lte:'.$record->listUnitPrice(),
-                            ])
-                            ->afterStateUpdated(function (TextInput $component, Set $set, mixed $state) use ($record): void {
-                                $formatted = MerchandiseMoneyInput::formatState($state);
-
-                                if ($formatted !== null && (string) $state !== $formatted) {
-                                    $component->state($formatted);
-                                }
-
-                                $approved = is_numeric($formatted ?? $state) ? (float) ($formatted ?? $state) : 0.0;
-                                $set('discount', MerchandiseMoneyInput::formatState(
-                                    max(0, round($record->listUnitPrice() - $approved, 2)),
-                                ));
-                            })
-                            ->helperText(__('List price :amount', [
-                                'amount' => Number::currency($record->listUnitPrice(), 'GBP', 'en_GB'),
-                            ])),
-                        MerchandiseMoneyInput::make('discount')
-                            ->label(__('Discount'))
-                            ->required()
-                            ->rules([
-                                'numeric',
-                                'min:0',
-                                'decimal:0,2',
-                                'lte:'.$record->listUnitPrice(),
-                            ])
-                            ->afterStateUpdated(function (TextInput $component, Set $set, mixed $state) use ($record): void {
-                                $formatted = MerchandiseMoneyInput::formatState($state);
-
-                                if ($formatted !== null && (string) $state !== $formatted) {
-                                    $component->state($formatted);
-                                }
-
-                                $discount = is_numeric($formatted ?? $state) ? (float) ($formatted ?? $state) : 0.0;
-                                $set('approved_unit_price', MerchandiseMoneyInput::formatState(
-                                    max(0, round($record->listUnitPrice() - $discount, 2)),
-                                ));
-                            }),
-                    ])
-                    ->action(function (MerchandiseOrderLine $record, array $data): void {
-                        $user = auth()->user();
-
-                        if (! $user instanceof User) {
-                            return;
-                        }
-
-                        app(SetMerchandiseOrderLinePriceAction::class)(
-                            $record,
-                            $user,
-                            $data['approved_unit_price'] ?? $record->listUnitPrice(),
-                        );
-
-                        $this->refreshOrderTotals();
-                    }),
+                $this->discountLineAction(),
             ])
             ->toolbarActions([])
             ->emptyStateHeading(__('No items on this order.'));
+    }
+
+    public function discountLineAction(): Action
+    {
+        return Action::make('discountLine')
+            ->label(__('Adjust price'))
+            ->icon(Heroicon::OutlinedPencilSquare)
+            ->iconButton()
+            ->modalHeading(__('Adjust price'))
+            ->modalIcon(Heroicon::OutlinedPencilSquare)
+            ->visible(fn (): bool => $this->canManageDiscounts())
+            ->fillForm(function (MerchandiseOrderLine $record): array {
+                $approved = $record->approvedUnitPrice();
+                $list = $record->listUnitPrice();
+
+                return [
+                    'approved_unit_price' => number_format($approved, 2, '.', ''),
+                    'discount' => number_format(max(0, $list - $approved), 2, '.', ''),
+                ];
+            })
+            ->schema(fn (MerchandiseOrderLine $record): array => [
+                MerchandiseMoneyInput::make('approved_unit_price')
+                    ->label(__('Price'))
+                    ->required()
+                    ->rules([
+                        'numeric',
+                        'min:0',
+                        'decimal:0,2',
+                        'lte:'.$record->listUnitPrice(),
+                    ])
+                    ->afterStateUpdated(function (TextInput $component, Set $set, mixed $state) use ($record): void {
+                        $formatted = MerchandiseMoneyInput::formatState($state);
+
+                        if ($formatted !== null && (string) $state !== $formatted) {
+                            $component->state($formatted);
+                        }
+
+                        $approved = is_numeric($formatted ?? $state) ? (float) ($formatted ?? $state) : 0.0;
+                        $set('discount', MerchandiseMoneyInput::formatState(
+                            max(0, round($record->listUnitPrice() - $approved, 2)),
+                        ));
+                    })
+                    ->helperText(__('List price :amount', [
+                        'amount' => Number::currency($record->listUnitPrice(), 'GBP', 'en_GB'),
+                    ])),
+                MerchandiseMoneyInput::make('discount')
+                    ->label(__('Discount'))
+                    ->required()
+                    ->rules([
+                        'numeric',
+                        'min:0',
+                        'decimal:0,2',
+                        'lte:'.$record->listUnitPrice(),
+                    ])
+                    ->afterStateUpdated(function (TextInput $component, Set $set, mixed $state) use ($record): void {
+                        $formatted = MerchandiseMoneyInput::formatState($state);
+
+                        if ($formatted !== null && (string) $state !== $formatted) {
+                            $component->state($formatted);
+                        }
+
+                        $discount = is_numeric($formatted ?? $state) ? (float) ($formatted ?? $state) : 0.0;
+                        $set('approved_unit_price', MerchandiseMoneyInput::formatState(
+                            max(0, round($record->listUnitPrice() - $discount, 2)),
+                        ));
+                    }),
+            ])
+            ->action(function (MerchandiseOrderLine $record, array $data): void {
+                $user = auth()->user();
+
+                if (! $user instanceof User) {
+                    return;
+                }
+
+                app(SetMerchandiseOrderLinePriceAction::class)(
+                    $record,
+                    $user,
+                    $data['approved_unit_price'] ?? $record->listUnitPrice(),
+                );
+
+                $this->refreshOrderTotals();
+            });
     }
 
     public static function getBadge(Model $ownerRecord, string $pageClass): ?string
@@ -447,6 +456,7 @@ class ItemsRelationManager extends RelationManager
     protected function refreshOrderTotals(): void
     {
         $this->getOwnerRecord()?->refresh()->unsetRelation('lines');
+        $this->resetTable();
         $this->dispatch('merchandise-order-totals-updated');
     }
 
@@ -466,6 +476,15 @@ class ItemsRelationManager extends RelationManager
 
         return $order instanceof MerchandiseOrder
             && (float) $order->order_discount > 0;
+    }
+
+    protected function includedVat(): float
+    {
+        $order = $this->getOwnerRecord();
+
+        return $order instanceof MerchandiseOrder
+            ? $order->loadMissing('lines')->vatTotal()
+            : 0.0;
     }
 
     private function priceHtml(float $approved, float $list, bool $discounted): HtmlString

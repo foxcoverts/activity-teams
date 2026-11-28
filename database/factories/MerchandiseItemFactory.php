@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Enums\MerchandiseAvailability;
+use App\Enums\MerchandiseVatTreatment;
 use App\Models\MerchandiseItem;
 use App\Models\MerchandiseItemImage;
 use App\Models\MerchandiseItemVariant;
@@ -23,7 +24,20 @@ class MerchandiseItemFactory extends Factory
             'title' => fake()->unique()->words(3, true),
             'description' => fake()->optional()->sentence(),
             'availability' => MerchandiseAvailability::Available,
+            'vat_treatment' => MerchandiseVatTreatment::NoVat,
         ];
+    }
+
+    public function vatTreatment(MerchandiseVatTreatment $treatment): static
+    {
+        return $this->state(fn (): array => [
+            'vat_treatment' => $treatment,
+        ]);
+    }
+
+    public function pricesPlusVat(): static
+    {
+        return $this->vatTreatment(MerchandiseVatTreatment::PlusVat);
     }
 
     public function draft(): static

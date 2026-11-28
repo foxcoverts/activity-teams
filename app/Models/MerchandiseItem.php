@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\MerchandiseAvailability;
+use App\Enums\MerchandiseVatTreatment;
 use App\Support\MerchandisePersonalisation;
 use Database\Factories\MerchandiseItemFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -48,6 +49,7 @@ use Illuminate\Support\Carbon;
     'description',
     'personalisation_fields',
     'availability',
+    'vat_treatment',
 ])]
 class MerchandiseItem extends Model
 {
@@ -160,6 +162,7 @@ class MerchandiseItem extends Model
     {
         return [
             'availability' => MerchandiseAvailability::class,
+            'vat_treatment' => MerchandiseVatTreatment::class,
             'personalisation_fields' => 'array',
         ];
     }
