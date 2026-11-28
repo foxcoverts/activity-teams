@@ -16,6 +16,7 @@ use App\Notifications\MerchandiseOrderSubmittedNotification;
 use App\Support\MerchandiseLineAvailability;
 use App\Support\MerchandiseOrderLineFingerprint;
 use App\Support\MerchandiseReopenDiff;
+use App\Support\ResolveMerchandiseBasketStaleInbox;
 use App\Support\ResolveMerchandiseOrderRejectedInbox;
 use App\Support\ResolveMerchandiseOrderSubmittedInbox;
 use Illuminate\Support\Collection;
@@ -71,16 +72,16 @@ class SubmitMerchandiseOrderAction
 
         $reopenId = MerchandiseBasketMeta::reopenOrderId($team, $user);
 
-        if (filled($reopenId)) {
-            return $this->submitReopened($team, $user, $lines, (string) $reopenId);
-        }
+        $result = filled($reopenId)
+            ? $this->submitReopened($team, $user, $lines, (string) $reopenId)
+            : [
+                'order' => $this->createNewOrder($team, $user, $lines),
+                'outcome' => 'created',
+            ];
 
-        $order = $this->createNewOrder($team, $user, $lines);
+        app(ResolveMerchandiseBasketStaleInbox::class)($team, $user);
 
-        return [
-            'order' => $order,
-            'outcome' => 'created',
-        ];
+        return $result;
     }
 
     /**

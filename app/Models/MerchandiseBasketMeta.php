@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 class MerchandiseBasketMeta extends Model
 {
@@ -17,7 +18,18 @@ class MerchandiseBasketMeta extends Model
         'team_id',
         'user_id',
         'reopen_merchandise_order_id',
+        'basket_nudged_at',
     ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'basket_nudged_at' => 'datetime',
+        ];
+    }
 
     public function team(): BelongsTo
     {
@@ -32,6 +44,11 @@ class MerchandiseBasketMeta extends Model
     public function reopenOrder(): BelongsTo
     {
         return $this->belongsTo(MerchandiseOrder::class, 'reopen_merchandise_order_id');
+    }
+
+    public function isReopenBasket(): bool
+    {
+        return filled($this->reopen_merchandise_order_id);
     }
 
     public static function forTeamUser(Team $team, User $user): self
@@ -73,5 +90,10 @@ class MerchandiseBasketMeta extends Model
             ->where('team_id', $team->getKey())
             ->where('user_id', $user->getKey())
             ->update(['reopen_merchandise_order_id' => null]);
+    }
+
+    public function markNudged(?Carbon $at = null): void
+    {
+        $this->forceFill(['basket_nudged_at' => $at ?? now()])->save();
     }
 }

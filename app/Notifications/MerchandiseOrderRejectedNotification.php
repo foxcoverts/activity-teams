@@ -2,11 +2,15 @@
 
 namespace App\Notifications;
 
+use App\Enums\MailChannel;
 use App\Filament\Teams\Resources\MerchandiseOrders\MerchandiseOrderResource;
 use App\Models\MerchandiseOrder;
 use App\Models\Team;
+use App\Models\User;
 use App\Notifications\Concerns\RecordsInbox;
 use App\Notifications\Contracts\ClearsWhenSubjectViewed;
+use App\Notifications\Messages\MailMessage;
+use App\Support\TeamMailIdentity;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
 
@@ -56,6 +60,11 @@ class MerchandiseOrderRejectedNotification extends Notification implements Clear
         );
     }
 
+    public function inboxChannel(): ?MailChannel
+    {
+        return MailChannel::ShopMail;
+    }
+
     public function inboxSubject(): ?MerchandiseOrder
     {
         return $this->order;
@@ -64,11 +73,6 @@ class MerchandiseOrderRejectedNotification extends Notification implements Clear
     public function inboxTeam(?object $notifiable = null): ?Team
     {
         return $this->order->team;
-    }
-
-    public function inboxInAppOnly(): bool
-    {
-        return true;
     }
 
     /**
@@ -89,5 +93,32 @@ class MerchandiseOrderRejectedNotification extends Notification implements Clear
         $order = MerchandiseOrder::query()->findOrFail($data['rebuild']['merchandise_order_id']);
 
         return new self($order);
+    }
+
+    public function toMail(object $notifiable): MailMessage
+    {
+        assert($notifiable instanceof User);
+
+        $this->order->loadMissing('team');
+
+        $mail = (new MailMessage)
+            ->subject(__('Shop order rejected'))
+            ->greeting(__('Hello :name,', ['name' => $notifiable->name]))
+            ->line($this->inboxBody($notifiable))
+            ->line(__('Open the order to see what to change, then reopen it into your basket and submit it again.'));
+
+        $url = $this->inboxUrl($notifiable);
+
+        if (filled($url)) {
+            $mail->action(__('View order'), $url);
+        }
+
+        $team = $this->order->team;
+
+        if ($team instanceof Team) {
+            TeamMailIdentity::applyToMailMessage($mail, $team);
+        }
+
+        return $mail;
     }
 }

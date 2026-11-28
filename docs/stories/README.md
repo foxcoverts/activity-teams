@@ -175,7 +175,7 @@ These show up next to roles in UI and stories — do not treat them as the same 
 
 Per-team shop for branded and personalised clothing and stash. Domain glossary and lifecycle: [merchandise-stash-domain.md](merchandise-stash-domain.md). Unrelated to booking equipment sets. All `extra`.
 
-- [US-36 Merchandise & Stash Shop](US-36-merchandise-stash-requests.md) — `partial` (umbrella; browse + basket + submit + amend/reopen + Manager Shop attention; open: stale-basket nudge)
+- [US-36 Merchandise & Stash Shop](US-36-merchandise-stash-requests.md) — `done` (umbrella; browse + basket + submit + amend/reopen + Manager Shop attention + stale-basket nudge)
 - [US-24 Issued Merchandise Log](US-24-equipment-merchandise-allocation.md) — `done` (gifts historical/cupboard + filters + order handover write)
 - [US-82 Merchandise Catalogue & Stock](US-82-merchandise-catalogue-and-stock.md) — `done` (prices, VAT, gallery, axes, personalisation surcharge, suppliers + stock; swatches / closed-list parked)
 - [US-83 Merchandise Member Orders](US-83-merchandise-member-orders.md) — `done` (basket + submit + cancel + reopen/reorder + safe Approved reduce)
