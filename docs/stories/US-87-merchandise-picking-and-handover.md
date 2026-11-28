@@ -30,4 +30,4 @@ As an Activity Manager, I want a picking list for stock items and a way to mark 
 
 ## Progress
 
-Done. **Picking** nav queue lists approved lines that are arrived (`arrived_at`) or coverable from cupboard stock (not on a supplier order). **Hand over** supports partial qty; cupboard path decrements `stock_quantity`; arrived path does not. Each handover writes `IssuedMerchandise` (`OrderHandover`) with qty + order line link. Supplier board excludes fully handed lines and fully stock-coverable unattached lines. Goods-in cannot clear `arrived_at` after handover. Gift create: historical vs from cupboard.
+Done. **Picking** nav queue lists approved lines that are arrived (`arrived_at`) or coverable from cupboard stock (not on a supplier order). **Hand over** supports partial qty; cupboard path decrements `stock_quantity`; arrived path does not. Each handover writes `MerchandiseHistory` (`OrderHandover`) with qty + order line link. Supplier board excludes fully handed lines and fully stock-coverable unattached lines. Goods-in cannot clear `arrived_at` after handover. Gift create: historical vs from cupboard.

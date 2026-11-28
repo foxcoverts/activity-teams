@@ -8,8 +8,8 @@ use App\Actions\ReopenMerchandiseOrderAction;
 use App\Actions\ReorderMerchandiseOrderAction;
 use App\Actions\RequestMerchandiseOrderTreasurerInvoiceAction;
 use App\Actions\RestoreRejectedMerchandiseOrderForReviewAction;
-use App\Filament\Teams\Resources\IssuedMerchandises\IssuedMerchandiseResource;
 use App\Filament\Teams\Resources\MerchandiseBasketLines\MerchandiseBasketLineResource;
+use App\Filament\Teams\Resources\MerchandiseHistories\MerchandiseHistoryResource;
 use App\Filament\Teams\Resources\MerchandiseOrders\MerchandiseOrderResource;
 use App\Models\MerchandiseOrder;
 use App\Models\User;
@@ -63,7 +63,7 @@ class ViewMerchandiseOrder extends ViewRecord
                     }
 
                     // ListRecords exposes tableFilters on the query string as `filters`.
-                    return IssuedMerchandiseResource::getUrl('index', [
+                    return MerchandiseHistoryResource::getUrl('index', [
                         'filters' => [
                             'user_id' => [
                                 'value' => $record->user_id,

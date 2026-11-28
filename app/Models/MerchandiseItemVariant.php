@@ -27,8 +27,8 @@ use Illuminate\Validation\ValidationException;
  * @property int $sort
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read EloquentCollection<int, IssuedMerchandise> $issuedMerchandise
- * @property-read int|null $issued_merchandise_count
+ * @property-read EloquentCollection<int, MerchandiseHistory> $merchandiseHistories
+ * @property-read int|null $merchandise_histories_count
  * @property-read MerchandiseItem $item
  *
  * @method static \Database\Factories\MerchandiseItemVariantFactory factory($count = null, $state = [])
@@ -63,9 +63,9 @@ class MerchandiseItemVariant extends Model
     protected static function booted(): void
     {
         static::deleting(function (MerchandiseItemVariant $variant): void {
-            if ($variant->issuedMerchandise()->exists()) {
+            if ($variant->merchandiseHistories()->exists()) {
                 throw ValidationException::withMessages([
-                    'variants' => __('This variant cannot be deleted because it appears on the issued log. Mothball it instead.'),
+                    'variants' => __('This variant cannot be deleted because it appears in order history. Mothball it instead.'),
                 ]);
             }
         });
@@ -88,11 +88,11 @@ class MerchandiseItemVariant extends Model
     }
 
     /**
-     * @return HasMany<IssuedMerchandise, $this>
+     * @return HasMany<MerchandiseHistory, $this>
      */
-    public function issuedMerchandise(): HasMany
+    public function merchandiseHistories(): HasMany
     {
-        return $this->hasMany(IssuedMerchandise::class);
+        return $this->hasMany(MerchandiseHistory::class);
     }
 
     /**

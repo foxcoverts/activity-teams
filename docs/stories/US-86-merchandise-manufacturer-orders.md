@@ -25,7 +25,7 @@ As an Activity Manager, I want to generate a supplier order per supplier from ap
 - **Batch windows:** ordering deadlines stay informal (including a month-long campaign). Managers gather approved lines, then send one supplier order; no campaign entity in this story.
 - **Supplier reject:** if the supplier cannot fulfil, managers reject or adjust the affected member lines with a reason ([US-84](US-84-merchandise-order-approval.md)).
 - **Grouping:** lines group by the catalogue item’s supplier association, not ad-hoc typing at order time.
-- **Line link:** each member order line has at most one `merchandise_supplier_order_id` (whole-line attachment). One open draft per team+supplier.
+- **Line link:** each member order line has at most one `merchandise_backorder_id` (whole-line attachment). One open draft per team+supplier.
 - **No cupboard reorder engine:** managers may buy more than demand when emailing the supplier; the app only tracks which member lines are on the order.
 - **Unified pipeline:** no catalogue fulfilment type. Pick what on-hand covers ([US-87](US-87-merchandise-picking-and-handover.md)); supplier-order the rest.
 - **Goods in:** whole-line `arrived_at` check-off on sent orders (undo allowed until handover consumes ready-to-pick). No partial qty within a line in this story.

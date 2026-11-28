@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\MerchandiseSupplierFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,16 +12,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Validation\ValidationException;
 
+#[Fillable([
+    'team_id',
+    'name',
+    'notes',
+])]
 class MerchandiseSupplier extends Model
 {
     /** @use HasFactory<MerchandiseSupplierFactory> */
-    use HasFactory, HasUlids;
+    use HasFactory;
 
-    protected $fillable = [
-        'team_id',
-        'name',
-        'notes',
-    ];
+    use HasUlids;
 
     protected static function booted(): void
     {
@@ -43,12 +45,15 @@ class MerchandiseSupplier extends Model
         return $this->hasMany(MerchandiseItem::class);
     }
 
-    public function supplierOrders(): HasMany
+    public function backorders(): HasMany
     {
-        return $this->hasMany(MerchandiseSupplierOrder::class);
+        return $this->hasMany(MerchandiseBackorder::class);
     }
 
-    public function scopeForTeam(Builder $query, Team $team): void
+    /**
+     * @param  Builder<static>  $query
+     */
+    protected function scopeForTeam(Builder $query, Team $team): void
     {
         $query->whereBelongsTo($team);
     }
