@@ -63,7 +63,7 @@ class ItemsRelationManager extends RelationManager
     {
         return $table
             ->modifyQueryUsing(fn ($query) => $query
-                ->with(['item.images', 'variant', 'supplierOrder', 'order'])
+                ->with(['item.images', 'variant', 'backorder', 'order'])
                 ->orderBy('sort'))
             ->columns([
                 ImageColumn::make('thumbnail')

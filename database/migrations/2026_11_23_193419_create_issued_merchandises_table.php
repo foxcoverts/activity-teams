@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('issued_merchandise', function (Blueprint $table) {
+        Schema::create('merchandise_histories', function (Blueprint $table) {
             $table->ulid('id')->primary();
             $table->foreignUlid('team_id')->constrained()->cascadeOnDelete();
             $table->foreignUlid('user_id')->constrained()->cascadeOnDelete();
@@ -25,6 +25,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('issued_merchandise');
+        Schema::dropIfExists('merchandise_histories');
     }
 };

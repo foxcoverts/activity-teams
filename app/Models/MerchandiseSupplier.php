@@ -43,9 +43,9 @@ class MerchandiseSupplier extends Model
         return $this->hasMany(MerchandiseItem::class);
     }
 
-    public function supplierOrders(): HasMany
+    public function backorders(): HasMany
     {
-        return $this->hasMany(MerchandiseSupplierOrder::class);
+        return $this->hasMany(MerchandiseBackorder::class);
     }
 
     public function scopeForTeam(Builder $query, Team $team): void

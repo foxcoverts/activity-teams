@@ -9,10 +9,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('merchandise_order_lines', function (Blueprint $table) {
-            $table->foreignUlid('merchandise_supplier_order_id')
+            $table->foreignUlid('merchandise_backorder_id')
                 ->nullable()
                 ->after('merchandise_item_variant_id')
-                ->constrained('merchandise_supplier_orders')
+                ->constrained('merchandise_backorders')
                 ->nullOnDelete();
         });
     }
@@ -20,7 +20,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('merchandise_order_lines', function (Blueprint $table) {
-            $table->dropConstrainedForeignId('merchandise_supplier_order_id');
+            $table->dropConstrainedForeignId('merchandise_backorder_id');
         });
     }
 };

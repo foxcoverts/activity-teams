@@ -37,6 +37,8 @@ class MerchandisePicking extends Page implements HasTable
 
     protected static string|\UnitEnum|null $navigationGroup = NavigationGroup::Merchandise;
 
+    protected static ?string $navigationParentItem = 'Orders';
+
     protected static ?int $navigationSort = 4;
 
     protected static ?string $navigationLabel = 'Picking';
