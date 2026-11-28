@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\MerchandisePersonalisation;
 use Database\Factories\MerchandiseBasketLineFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -49,7 +50,7 @@ class MerchandiseBasketLine extends Model
     }
 
     /**
-     * @return list<array{key: string, label: string, value: string}>
+     * @return list<array{key: string, label: string, value: string, surcharge?: ?string}>
      */
     public function personalisationSnapshot(): array
     {
@@ -58,11 +59,17 @@ class MerchandiseBasketLine extends Model
         return is_array($value) ? array_values($value) : [];
     }
 
-    public function lineTotal(): float
+    public function unitPrice(): float
     {
         $price = (float) ($this->variant?->price ?? 0);
+        $surcharge = MerchandisePersonalisation::surchargeTotal($this->personalisationSnapshot());
 
-        return $price * $this->quantity;
+        return round($price + $surcharge, 2);
+    }
+
+    public function lineTotal(): float
+    {
+        return round($this->unitPrice() * $this->quantity, 2);
     }
 
     /**
