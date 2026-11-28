@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Enums\MerchandiseOrderStatus;
+use App\Enums\MerchandiseVatTreatment;
+use App\Support\MerchandiseVat;
 use Database\Factories\MerchandiseOrderLineFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -24,6 +26,7 @@ class MerchandiseOrderLine extends Model
         'item_title',
         'variant_label',
         'unit_price',
+        'vat_treatment',
         'approved_unit_price',
         'quantity',
         'personalisation',
@@ -175,6 +178,26 @@ class MerchandiseOrderLine extends Model
         return round($this->approvedUnitPrice() * $this->quantity, 2);
     }
 
+    public function vatTreatment(): MerchandiseVatTreatment
+    {
+        return $this->vat_treatment instanceof MerchandiseVatTreatment
+            ? $this->vat_treatment
+            : MerchandiseVatTreatment::NoVat;
+    }
+
+    /**
+     * VAT embedded in the approved (member-facing) line total for Inc VAT
+     * and Plus VAT lines.
+     */
+    public function vatAmount(): float
+    {
+        if (! $this->vatTreatment()->includesVat()) {
+            return 0.0;
+        }
+
+        return MerchandiseVat::includedInGross($this->lineTotal());
+    }
+
     /**
      * @return array<string, string>
      */
@@ -183,6 +206,7 @@ class MerchandiseOrderLine extends Model
         return [
             'arrived_at' => 'datetime',
             'unit_price' => 'decimal:2',
+            'vat_treatment' => MerchandiseVatTreatment::class,
             'approved_unit_price' => 'decimal:2',
             'quantity' => 'integer',
             'personalisation' => 'array',

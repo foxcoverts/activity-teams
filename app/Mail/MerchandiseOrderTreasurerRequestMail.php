@@ -5,6 +5,7 @@ namespace App\Mail;
 use App\Models\MerchandiseOrder;
 use App\Models\MerchandiseOrderLine;
 use App\Models\User;
+use App\Support\MerchandiseVat;
 use App\Support\TeamMailIdentity;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -30,9 +31,17 @@ class MerchandiseOrderTreasurerRequestMail extends Mailable implements ShouldQue
 
     public string $orderDiscountLabel;
 
+    public string $vatLabel;
+
+    public string $vatAmountLabel;
+
     public string $amountDueLabel;
 
     public bool $hasOrderDiscount;
+
+    public bool $hasVat;
+
+    public bool $showSubtotalRows;
 
     public function __construct(
         public MerchandiseOrder $order,
@@ -59,8 +68,13 @@ class MerchandiseOrderTreasurerRequestMail extends Mailable implements ShouldQue
 
         $this->itemsSubtotalLabel = Number::currency($this->order->itemsSubtotal(), 'GBP', 'en_GB');
         $this->orderDiscountLabel = Number::currency((float) $this->order->order_discount, 'GBP', 'en_GB');
+        $this->vatLabel = MerchandiseVat::includedRowLabel();
+        $this->vatAmountLabel = Number::currency($this->order->vatTotal(), 'GBP', 'en_GB');
         $this->amountDueLabel = Number::currency((float) $this->order->amount_due, 'GBP', 'en_GB');
         $this->hasOrderDiscount = (float) $this->order->order_discount > 0;
+        $this->hasVat = $this->order->vatTotal() > 0;
+        // Only when a discount makes subtotal differ from total due
+        $this->showSubtotalRows = $this->hasOrderDiscount;
     }
 
     public function envelope(): Envelope
@@ -101,8 +115,12 @@ class MerchandiseOrderTreasurerRequestMail extends Mailable implements ShouldQue
                 'billableLines' => $this->billableLines,
                 'itemsSubtotalLabel' => $this->itemsSubtotalLabel,
                 'orderDiscountLabel' => $this->orderDiscountLabel,
+                'vatLabel' => $this->vatLabel,
+                'vatAmountLabel' => $this->vatAmountLabel,
                 'amountDueLabel' => $this->amountDueLabel,
                 'hasOrderDiscount' => $this->hasOrderDiscount,
+                'hasVat' => $this->hasVat,
+                'showSubtotalRows' => $this->showSubtotalRows,
             ],
         );
     }
