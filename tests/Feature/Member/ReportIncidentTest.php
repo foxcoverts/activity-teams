@@ -14,6 +14,7 @@ use App\Models\Venue;
 use App\Notifications\IncidentReportFailureNotification;
 use App\Support\Incident\IncidentReportData;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\Select;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -118,8 +119,15 @@ class ReportIncidentTest extends TestCase
             ->assertSet('data.location_name', null)
             ->assertFormComponentActionExists('location_name', 'searchVenue')
             ->mountFormComponentAction('location_name', 'searchVenue')
-            ->assertMountedActionModalSee(['Venue', 'First Hall', 'Second Hall'])
-            ->assertMountedActionModalDontSee('Team Hall')
+            ->assertMountedActionModalSee('Venue')
+            ->assertSchemaComponentExists('venue_id', checkComponentUsing: function (Select $select) use ($firstVenue, $secondVenue, $teamVenue): bool {
+                $options = $select->getOptions();
+
+                return isset($options[(string) $firstVenue->getKey()], $options[(string) $secondVenue->getKey()])
+                    && ! isset($options[(string) $teamVenue->getKey()])
+                    && str_contains((string) $options[(string) $firstVenue->getKey()], 'First Hall')
+                    && str_contains((string) $options[(string) $secondVenue->getKey()], 'Second Hall');
+            })
             ->callFormComponentAction('location_name', 'searchVenue', [
                 'venue_id' => (string) $firstVenue->getKey(),
             ])
@@ -131,8 +139,13 @@ class ReportIncidentTest extends TestCase
             ->assertSet('data.location_name', 'First Hall, First Street, United Kingdom')
             ->assertSet('data.location_description', null)
             ->mountFormComponentAction('location_name', 'searchVenue')
-            ->assertMountedActionModalSee('Team Hall')
-            ->assertMountedActionModalDontSee('First Hall');
+            ->assertSchemaComponentExists('venue_id', checkComponentUsing: function (Select $select) use ($firstVenue, $teamVenue): bool {
+                $options = $select->getOptions();
+
+                return isset($options[(string) $teamVenue->getKey()])
+                    && ! isset($options[(string) $firstVenue->getKey()])
+                    && str_contains((string) $options[(string) $teamVenue->getKey()], 'Team Hall');
+            });
     }
 
     public function test_an_automatic_venue_default_is_replaced_when_the_team_changes(): void

@@ -25,6 +25,7 @@ use App\Models\Team;
 use App\Models\User;
 use App\Support\Avatars;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\Select;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Livewire\Livewire;
@@ -96,9 +97,14 @@ class TeamBrandColorTest extends TestCase
         $this->actingAs($admin);
 
         Livewire::test(EditTeam::class, ['record' => $team->slug])
-            ->assertFormFieldExists('color')
-            ->assertDontSee('[object Object]')
-            ->assertSee('Blue')
+            ->assertFormFieldExists('color', function (Select $select): bool {
+                $options = $select->getOptions();
+                $label = $options[BrandColor::Blue->value] ?? null;
+
+                return is_string($label)
+                    && str_contains($label, BrandColor::Blue->getLabel())
+                    && ! str_contains($label, '[object Object]');
+            })
             ->fillForm([
                 'color' => BrandColor::Teal->value,
             ])
