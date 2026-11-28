@@ -25,7 +25,7 @@ class MerchandiseShopResource extends Resource
 
     protected static string|\UnitEnum|null $navigationGroup = NavigationGroup::Merchandise;
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 3;
 
     protected static ?string $navigationLabel = 'Shop';
 

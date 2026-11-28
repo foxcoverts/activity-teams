@@ -2,8 +2,8 @@
 
 namespace App\Actions;
 
-use App\Enums\IssuedMerchandiseSource;
-use App\Models\IssuedMerchandise;
+use App\Enums\MerchandiseHistorySource;
+use App\Models\MerchandiseHistory;
 use App\Models\MerchandiseItemVariant;
 use App\Models\MerchandiseOrderLine;
 use App\Models\User;
@@ -68,7 +68,7 @@ class HandOverMerchandiseOrderLineAction
                 'handed_over_quantity' => $line->handed_over_quantity + $quantity,
             ]);
 
-            IssuedMerchandise::query()->create([
+            MerchandiseHistory::query()->create([
                 'team_id' => $line->order->team_id,
                 'user_id' => $line->order->user_id,
                 'merchandise_item_variant_id' => $line->merchandise_item_variant_id,
@@ -76,7 +76,7 @@ class HandOverMerchandiseOrderLineAction
                 'quantity' => $quantity,
                 'issued_on' => now()->toDateString(),
                 'note' => null,
-                'source' => IssuedMerchandiseSource::OrderHandover,
+                'source' => MerchandiseHistorySource::OrderHandover,
             ]);
 
             return $line->fresh(['order', 'variant']) ?? $line;

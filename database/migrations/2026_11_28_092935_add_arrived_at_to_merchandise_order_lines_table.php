@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('merchandise_order_lines', function (Blueprint $table) {
-            $table->timestamp('arrived_at')->nullable()->after('merchandise_supplier_order_id');
+            $table->timestamp('arrived_at')->nullable()->after('merchandise_backorder_id');
         });
     }
 
