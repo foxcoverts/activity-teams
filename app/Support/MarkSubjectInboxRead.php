@@ -8,6 +8,7 @@ use App\Notifications\AttendanceRecordedNotification;
 use App\Notifications\BookingHeldNotification;
 use App\Notifications\CommentNotification;
 use App\Notifications\Contracts\ClearsWhenSubjectViewed;
+use App\Notifications\MerchandiseBasketStaleNotification;
 use App\Notifications\MerchandiseOrderApprovedNotification;
 use App\Notifications\MerchandiseOrderRejectedNotification;
 use App\Notifications\NewsPublishedNotification;
@@ -26,6 +27,7 @@ final class MarkSubjectInboxRead
         AttendanceRecordedNotification::class,
         BookingHeldNotification::class,
         CommentNotification::class,
+        MerchandiseBasketStaleNotification::class,
         MerchandiseOrderApprovedNotification::class,
         MerchandiseOrderRejectedNotification::class,
         NewsPublishedNotification::class,

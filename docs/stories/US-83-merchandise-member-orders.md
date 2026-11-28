@@ -31,4 +31,4 @@ As a team member, I want to place and, when still allowed, amend or cancel an or
 
 ## Progress
 
-Done. Shop browse, basket (with catalogue issue blockers and edit), submit, Orders list/view, cancel, reopen/reorder, Approved safe in-place reduce/remove, manager conversational line edit, resubmission callout after Approved/Rejected needs-look. Approval/reject/discounts remain [US-84](US-84-merchandise-order-approval.md). Optional shop mail and stale-basket nudge stay deferred under [US-36](US-36-merchandise-stash-requests.md).
+Done. Shop browse, basket (with catalogue issue blockers and edit), submit, Orders list/view, cancel, reopen/reorder, Approved safe in-place reduce/remove, manager conversational line edit, resubmission callout after Approved/Rejected needs-look. Approval/reject/discounts remain [US-84](US-84-merchandise-order-approval.md). Stale-basket nudge and Shop mail preference are in [US-36](US-36-merchandise-stash-requests.md).
