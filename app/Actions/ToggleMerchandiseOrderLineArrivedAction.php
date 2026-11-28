@@ -29,6 +29,12 @@ class ToggleMerchandiseOrderLineArrivedAction
 
         $shouldArrive = $arrived ?? ! $line->isArrived();
 
+        if (! $shouldArrive && (int) $line->handed_over_quantity > 0) {
+            throw ValidationException::withMessages([
+                'line' => __('Goods in cannot be cleared after a handover.'),
+            ]);
+        }
+
         $line->update([
             'arrived_at' => $shouldArrive ? now() : null,
         ]);

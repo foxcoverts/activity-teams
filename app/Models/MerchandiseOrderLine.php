@@ -2,8 +2,13 @@
 
 namespace App\Models;
 
+use App\Enums\MerchandiseOrderLineFulfilmentStatus;
 use App\Enums\MerchandiseOrderStatus;
 use App\Enums\MerchandiseVatTreatment;
+use App\Filament\Teams\Pages\MerchandisePicking;
+use App\Filament\Teams\Resources\IssuedMerchandises\IssuedMerchandiseResource;
+use App\Filament\Teams\Resources\MerchandiseItems\MerchandiseItemResource;
+use App\Filament\Teams\Resources\MerchandiseSupplierOrders\MerchandiseSupplierOrderResource;
 use App\Support\MerchandiseVat;
 use Database\Factories\MerchandiseOrderLineFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -29,6 +34,7 @@ class MerchandiseOrderLine extends Model
         'vat_treatment',
         'approved_unit_price',
         'quantity',
+        'handed_over_quantity',
         'personalisation',
         'sort',
     ];
@@ -88,21 +94,96 @@ class MerchandiseOrderLine extends Model
     }
 
     /**
-     * Extension point for US-87: exclude lines already picked / handed over from stock.
-     * No-op until fulfilment columns exist.
+     * Exclude lines that are fully handed over, or fully coverable from cupboard
+     * stock and not yet attached to a supplier order (those belong on Picking).
      */
     public function scopeNotFulfilledFromStock(Builder $query): void
     {
-        //
+        $query
+            ->whereColumn('handed_over_quantity', '<', 'quantity')
+            ->where(function (Builder $lines): void {
+                $lines
+                    ->whereNotNull('merchandise_supplier_order_id')
+                    ->orWhereHas(
+                        'variant',
+                        fn (Builder $variants): Builder => $variants->whereRaw(
+                            'merchandise_item_variants.stock_quantity < (merchandise_order_lines.quantity - merchandise_order_lines.handed_over_quantity)',
+                        ),
+                    );
+            });
+    }
+
+    /**
+     * Lines ready for the Picking handover queue.
+     */
+    public function scopeReadyToHandOver(Builder $query): void
+    {
+        $query
+            ->whereColumn('handed_over_quantity', '<', 'quantity')
+            ->where(function (Builder $lines): void {
+                $lines
+                    ->whereNotNull('arrived_at')
+                    ->orWhere(function (Builder $cupboard): void {
+                        $cupboard
+                            ->whereNull('merchandise_supplier_order_id')
+                            ->whereHas(
+                                'variant',
+                                fn (Builder $variants): Builder => $variants->where('stock_quantity', '>', 0),
+                            );
+                    });
+            });
     }
 
     /**
      * Whether this line still belongs on the supplier-order board for ordering.
-     * US-87 will return false once the line is fulfilled from stock.
      */
     public function needsSupplierOrdering(): bool
     {
-        return true;
+        if ($this->isFullyHandedOver()) {
+            return false;
+        }
+
+        if ($this->merchandise_supplier_order_id !== null) {
+            return true;
+        }
+
+        $this->loadMissing('variant');
+
+        return (int) ($this->variant?->stock_quantity ?? 0) < $this->outstandingQuantity();
+    }
+
+    public function outstandingQuantity(): int
+    {
+        return max(0, (int) $this->quantity - (int) $this->handed_over_quantity);
+    }
+
+    public function isFullyHandedOver(): bool
+    {
+        return $this->outstandingQuantity() === 0;
+    }
+
+    public function isReadyToHandOver(): bool
+    {
+        if ($this->outstandingQuantity() <= 0) {
+            return false;
+        }
+
+        if ($this->isArrived()) {
+            return true;
+        }
+
+        if ($this->merchandise_supplier_order_id !== null) {
+            return false;
+        }
+
+        $this->loadMissing('variant');
+
+        return (int) ($this->variant?->stock_quantity ?? 0) > 0;
+    }
+
+    public function isCupboardHandoverPath(): bool
+    {
+        return ! $this->isArrived();
     }
 
     public function isOnSentSupplierOrder(): bool
@@ -118,6 +199,73 @@ class MerchandiseOrderLine extends Model
         return $this->arrived_at !== null;
     }
 
+    /**
+     * Fulfilment stage for an approved line (picking / supplier / handed over).
+     */
+    public function fulfilmentStatus(): MerchandiseOrderLineFulfilmentStatus
+    {
+        if ($this->isFullyHandedOver()) {
+            return MerchandiseOrderLineFulfilmentStatus::HandedOver;
+        }
+
+        if ($this->isReadyToHandOver()) {
+            return MerchandiseOrderLineFulfilmentStatus::ReadyToPick;
+        }
+
+        if ($this->isOnSentSupplierOrder()) {
+            return MerchandiseOrderLineFulfilmentStatus::OnOrder;
+        }
+
+        return MerchandiseOrderLineFulfilmentStatus::AwaitingOrder;
+    }
+
+    /**
+     * Manager deep link for the current fulfilment stage, or null when none fits.
+     */
+    public function fulfilmentStatusUrl(): ?string
+    {
+        $this->loadMissing(['order', 'item', 'supplierOrder']);
+
+        return match ($this->fulfilmentStatus()) {
+            MerchandiseOrderLineFulfilmentStatus::HandedOver => IssuedMerchandiseResource::getUrl('index', [
+                'filters' => [
+                    'user_id' => [
+                        'value' => $this->order?->user_id,
+                    ],
+                ],
+            ]),
+            MerchandiseOrderLineFulfilmentStatus::ReadyToPick => MerchandisePicking::getUrl([
+                'filters' => [
+                    'member' => [
+                        'value' => $this->order?->user_id,
+                    ],
+                ],
+            ]),
+            MerchandiseOrderLineFulfilmentStatus::OnOrder => $this->supplierOrder instanceof MerchandiseSupplierOrder
+                ? MerchandiseSupplierOrderResource::getUrl('view', ['record' => $this->supplierOrder])
+                : null,
+            MerchandiseOrderLineFulfilmentStatus::AwaitingOrder => $this->awaitingOrderUrl(),
+        };
+    }
+
+    private function awaitingOrderUrl(): ?string
+    {
+        $supplierId = $this->item?->merchandise_supplier_id;
+
+        if (filled($supplierId)) {
+            return MerchandiseSupplierOrderResource::getUrl('index', [
+                'supplierId' => $supplierId,
+                'orderKey' => $this->merchandise_supplier_order_id ?? 'draft',
+            ]);
+        }
+
+        if ($this->item instanceof MerchandiseItem) {
+            return MerchandiseItemResource::getUrl('view', ['record' => $this->item]);
+        }
+
+        return null;
+    }
+
     public function scopeArrived(Builder $query): void
     {
         $query->whereNotNull('arrived_at');
@@ -129,11 +277,12 @@ class MerchandiseOrderLine extends Model
     }
 
     /**
-     * Future amend cutoff: lines on a sent supplier order cannot be amended.
+     * Amend cutoff: lines on a sent supplier order, or with any handover, cannot be amended.
      */
     public function canBeAmended(): bool
     {
-        return ! $this->isOnSentSupplierOrder();
+        return ! $this->isOnSentSupplierOrder()
+            && (int) $this->handed_over_quantity === 0;
     }
 
     /**
@@ -209,6 +358,7 @@ class MerchandiseOrderLine extends Model
             'vat_treatment' => MerchandiseVatTreatment::class,
             'approved_unit_price' => 'decimal:2',
             'quantity' => 'integer',
+            'handed_over_quantity' => 'integer',
             'personalisation' => 'array',
             'sort' => 'integer',
         ];

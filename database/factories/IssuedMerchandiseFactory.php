@@ -29,6 +29,8 @@ class IssuedMerchandiseFactory extends Factory
 
                 return $item->variants()->firstOrFail()->getKey();
             },
+            'merchandise_order_line_id' => null,
+            'quantity' => 1,
             'issued_on' => fake()->date(),
             'note' => fake()->optional()->sentence(),
             'source' => IssuedMerchandiseSource::Gift,
