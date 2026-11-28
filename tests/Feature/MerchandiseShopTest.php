@@ -772,6 +772,111 @@ class MerchandiseShopTest extends TestCase
         $this->assertCount(1, $item->personalisationFieldDefinitions());
         $this->assertSame('Name on shirt', $item->personalisationFieldDefinitions()[0]['label']);
         $this->assertTrue($item->personalisationFieldDefinitions()[0]['required']);
+        $this->assertNull($item->personalisationFieldDefinitions()[0]['surcharge']);
+    }
+
+    public function test_manager_can_define_personalisation_field_with_surcharge(): void
+    {
+        $team = Team::factory()->withShop()->create();
+        $manager = User::factory()->teamManager($team)->create();
+        $item = MerchandiseItem::factory()->for($team)->draft()->create(['title' => 'Hoodie']);
+
+        $this->actingAs($manager);
+        Filament::setCurrentPanel('teams');
+        Filament::setTenant($team);
+
+        Livewire::test(EditMerchandiseItem::class, ['record' => $item->getKey()])
+            ->fillForm([
+                'availability' => MerchandiseAvailability::Draft->value,
+                'personalisation_fields' => [
+                    [
+                        'key' => (string) Str::ulid(),
+                        'label' => 'Embroidered name right chest',
+                        'surcharge' => '3.50',
+                        'required' => false,
+                    ],
+                    [
+                        'key' => (string) Str::ulid(),
+                        'label' => 'Free note',
+                        'surcharge' => '',
+                        'required' => false,
+                    ],
+                ],
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $item->refresh();
+        $fields = $item->personalisationFieldDefinitions();
+        $this->assertCount(2, $fields);
+        $this->assertSame('3.50', $fields[0]['surcharge']);
+        $this->assertNull($fields[1]['surcharge']);
+    }
+
+    public function test_optional_personalisation_surcharge_applies_only_when_answered(): void
+    {
+        $team = Team::factory()->withShop()->create();
+        $member = User::factory()->teamMember($team)->create();
+        $fieldKey = (string) Str::ulid();
+        $item = MerchandiseItem::factory()->for($team)->withImage()->create([
+            'title' => 'Named hoodie',
+            'personalisation_fields' => [
+                [
+                    'key' => $fieldKey,
+                    'label' => 'Embroidered name right chest',
+                    'required' => false,
+                    'surcharge' => '3.50',
+                ],
+            ],
+        ]);
+        $variant = $item->variants()->firstOrFail();
+        $variant->update(['price' => '15.00', 'label' => 'M']);
+
+        $this->actingAs($member);
+        Filament::setCurrentPanel('teams');
+        Filament::setTenant($team);
+
+        Livewire::test(ViewMerchandiseShop::class, ['record' => $item->getKey()])
+            ->assertSee('Embroidered name right chest (+£3.50)')
+            ->set('selectedVariantId', $variant->getKey())
+            ->set('quantity', 2)
+            ->set('personalisation', [$fieldKey => ''])
+            ->call('addToBasket')
+            ->assertHasNoErrors();
+
+        $blankLine = MerchandiseBasketLine::query()->forTeamUser($team, $member)->first();
+        $this->assertNotNull($blankLine);
+        $this->assertSame([], $blankLine->personalisationSnapshot());
+        $this->assertSame(15.0, $blankLine->unitPrice());
+        $this->assertSame(30.0, $blankLine->lineTotal());
+        $blankLine->delete();
+
+        Livewire::test(ViewMerchandiseShop::class, ['record' => $item->getKey()])
+            ->set('selectedVariantId', $variant->getKey())
+            ->set('quantity', 2)
+            ->set('personalisation', [$fieldKey => 'Alex'])
+            ->call('addToBasket')
+            ->assertHasNoErrors();
+
+        $chargedLine = MerchandiseBasketLine::query()->forTeamUser($team, $member)->first();
+        $this->assertNotNull($chargedLine);
+        $this->assertSame('3.50', $chargedLine->personalisationSnapshot()[0]['surcharge']);
+        $this->assertSame(18.5, $chargedLine->unitPrice());
+        $this->assertSame(37.0, $chargedLine->lineTotal());
+
+        Livewire::test(ListMerchandiseBasketLines::class)
+            ->assertSuccessful()
+            ->assertSee('£18.50')
+            ->assertSee('£37.00')
+            ->assertTableColumnSummarySet('line_total', 'total', 37)
+            ->callAction('submitOrder')
+            ->assertRedirect();
+
+        $order = MerchandiseOrder::query()->where('user_id', $member->getKey())->first();
+        $this->assertNotNull($order);
+        $this->assertSame('18.50', $order->lines->first()->unit_price);
+        $this->assertSame('18.50', $order->lines->first()->approved_unit_price);
+        $this->assertSame('3.50', $order->lines->first()->personalisationSnapshot()[0]['surcharge']);
     }
 
     public function test_member_can_add_to_basket_submit_and_cancel_an_order(): void
