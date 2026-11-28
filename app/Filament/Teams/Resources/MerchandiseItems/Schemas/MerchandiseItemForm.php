@@ -7,6 +7,7 @@ namespace App\Filament\Teams\Resources\MerchandiseItems\Schemas;
 use App\Actions\NormalizeMerchandiseImageAction;
 use App\Actions\SyncMerchandiseVariantOptionSelectionsAction;
 use App\Enums\MerchandiseAvailability;
+use App\Filament\Support\MerchandiseMoneyInput;
 use App\Models\MerchandiseItemOptionValue;
 use App\Models\MerchandiseItemVariant;
 use App\Models\MerchandiseSupplier;
@@ -218,7 +219,7 @@ class MerchandiseItemForm
                                                 $filters = is_array($data['filters'] ?? null)
                                                     ? $data['filters']
                                                     : [];
-                                                $price = static::formatPriceState($data['price'] ?? null) ?? '0.00';
+                                                $price = MerchandiseMoneyInput::formatState($data['price'] ?? null) ?? '0.00';
                                                 $result = static::applyPriceToMatchingVariantState($variants, $filters, $price);
                                                 data_set($livewire, 'data.variants', $result['variants']);
 
@@ -339,6 +340,11 @@ class MerchandiseItemForm
                                                     ->placeholder(__('e.g. Name on shirt'))
                                                     ->required()
                                                     ->maxLength(255),
+                                                MerchandiseMoneyInput::make('surcharge')
+                                                    ->label(__('Surcharge'))
+                                                    ->helperText(__('Optional extra charge per item when this field is filled.'))
+                                                    ->nullable()
+                                                    ->rules(['nullable', 'numeric', 'min:0', 'decimal:0,2']),
                                                 Toggle::make('required')
                                                     ->label(__('Required'))
                                                     ->default(true),
@@ -386,24 +392,10 @@ class MerchandiseItemForm
                 ->nullable();
         }
 
-        $fields[] = TextInput::make('price')
+        $fields[] = MerchandiseMoneyInput::make('price')
             ->label(__('Price'))
-            ->prefix('£')
-            ->numeric()
-            ->inputMode('decimal')
-            ->minValue(0)
-            ->step(0.01)
             ->required()
-            ->formatStateUsing(fn (mixed $state): ?string => static::formatPriceState($state))
-            ->dehydrateStateUsing(fn (mixed $state): ?string => static::formatPriceState($state))
-            ->live(onBlur: true)
-            ->afterStateUpdated(function (TextInput $component, mixed $state): void {
-                $formatted = static::formatPriceState($state);
-
-                if ($formatted !== null && (string) $state !== $formatted) {
-                    $component->state($formatted);
-                }
-            });
+            ->rules(['numeric', 'min:0', 'decimal:0,2']);
 
         return $fields;
     }
@@ -496,25 +488,11 @@ class MerchandiseItemForm
                 ->dehydrated();
         }
 
-        $fields[] = TextInput::make('price')
+        $fields[] = MerchandiseMoneyInput::make('price')
             ->label(__('Price'))
-            ->prefix('£')
-            ->numeric()
-            ->inputMode('decimal')
-            ->minValue(0)
-            ->step(0.01)
             ->required()
             ->default('0.00')
-            ->formatStateUsing(fn (mixed $state): ?string => static::formatPriceState($state))
-            ->dehydrateStateUsing(fn (mixed $state): ?string => static::formatPriceState($state))
-            ->live(onBlur: true)
-            ->afterStateUpdated(function (TextInput $component, mixed $state): void {
-                $formatted = static::formatPriceState($state);
-
-                if ($formatted !== null && (string) $state !== $formatted) {
-                    $component->state($formatted);
-                }
-            });
+            ->rules(['numeric', 'min:0', 'decimal:0,2']);
 
         $fields[] = Select::make('availability')
             ->label(__('Availability'))
@@ -538,23 +516,10 @@ class MerchandiseItemForm
         }
 
         if (array_key_exists('price', $data)) {
-            $data['price'] = static::formatPriceState($data['price']) ?? '0.00';
+            $data['price'] = MerchandiseMoneyInput::formatState($data['price']) ?? '0.00';
         }
 
         return $data;
-    }
-
-    private static function formatPriceState(mixed $state): ?string
-    {
-        if ($state === null || $state === '') {
-            return null;
-        }
-
-        if (! is_numeric($state)) {
-            return null;
-        }
-
-        return number_format((float) $state, 2, '.', '');
     }
 
     /**

@@ -61,14 +61,16 @@ class SubmitMerchandiseOrderAction
             ]);
 
             foreach ($lines->values() as $index => $line) {
+                $unitPrice = $line->unitPrice();
+
                 MerchandiseOrderLine::query()->create([
                     'merchandise_order_id' => $order->getKey(),
                     'merchandise_item_id' => $line->merchandise_item_id,
                     'merchandise_item_variant_id' => $line->merchandise_item_variant_id,
                     'item_title' => $line->item->title,
                     'variant_label' => $line->variant->label,
-                    'unit_price' => $line->variant->price,
-                    'approved_unit_price' => $line->variant->price,
+                    'unit_price' => $unitPrice,
+                    'approved_unit_price' => $unitPrice,
                     'quantity' => $line->quantity,
                     'personalisation' => $line->personalisation,
                     'sort' => $index,

@@ -381,7 +381,7 @@
                     @foreach ($personalisationFields as $field)
                         <div class="space-y-1.5">
                             <label for="personalisation-{{ $field['key'] }}" class="block text-sm font-medium text-gray-950 dark:text-white">
-                                {{ $field['label'] }}
+                                {{ \App\Support\MerchandisePersonalisation::displayLabel($field) }}
                                 @if ($field['required'])
                                     <span class="text-danger-600">*</span>
                                 @endif
