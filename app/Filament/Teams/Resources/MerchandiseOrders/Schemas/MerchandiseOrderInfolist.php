@@ -26,15 +26,26 @@ class MerchandiseOrderInfolist
                         TextEntry::make('status')
                             ->label(__('Status'))
                             ->badge()
-                            ->helperText(fn (MerchandiseOrder $record): ?string => match ($record->status) {
-                                MerchandiseOrderStatus::Submitted => __('Waiting for a team manager to review this order.'),
-                                MerchandiseOrderStatus::Approved => $record->isUnpaid()
-                                    ? __('This order is approved. Payment is outstanding.')
-                                    : ($record->isPaid() && (float) $record->amount_due <= 0
-                                        ? __('This order is approved. There is nothing to pay.')
-                                        : __('This order is approved.')),
-                                MerchandiseOrderStatus::Rejected => __('This order was rejected. The member can reopen it into their basket, fix it, and submit again.'),
-                                MerchandiseOrderStatus::Cancelled => __('This order was cancelled and will not be fulfilled.'),
+                            ->helperText(function (MerchandiseOrder $record): ?string {
+                                if ($record->status === MerchandiseOrderStatus::Submitted && $record->isResubmission()) {
+                                    $prior = $record->priorReviewStatus();
+
+                                    return $prior === MerchandiseOrderStatus::Rejected
+                                        ? __('Resubmission — previously rejected. Review the updated lines before approving.')
+                                        : __('Resubmission — previously approved. The member changed the order and sent it for review again.');
+                                }
+
+                                return match ($record->status) {
+                                    MerchandiseOrderStatus::Submitted => __('Waiting for a team manager to review this order.'),
+                                    MerchandiseOrderStatus::Amending => __('The member is amending this order in their basket.'),
+                                    MerchandiseOrderStatus::Approved => $record->isUnpaid()
+                                        ? __('This order is approved. Payment is outstanding.')
+                                        : ($record->isPaid() && (float) $record->amount_due <= 0
+                                            ? __('This order is approved. There is nothing to pay.')
+                                            : __('This order is approved.')),
+                                    MerchandiseOrderStatus::Rejected => __('This order was rejected. A manager can Review it to edit, discount, approve, or reject again, or the member can Reopen it into their basket.'),
+                                    MerchandiseOrderStatus::Cancelled => __('This order was cancelled and will not be fulfilled.'),
+                                };
                             }),
                         TextEntry::make('payment_status')
                             ->label(__('Payment'))
