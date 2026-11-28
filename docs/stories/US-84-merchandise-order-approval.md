@@ -1,7 +1,7 @@
 ---
 id: US-84
 title: "Merchandise Order Approval & Discounts"
-status: partial
+status: done
 area: merchandise
 scope: extra
 ---
@@ -31,8 +31,8 @@ As an Activity Manager, I want to approve or reject member merchandise orders an
 - **Manufacturer reject:** can be recorded as a rejection (with reason) after the order was already in flight; exact later state machine is a build choice so long as the member sees a clear outcome.
 - **System admin:** does not imply team manager; approval requires `manages($team)` (same pattern as other team ops).
 - **Manager in-place edit** of variant / personalisation / qty is available on Submitted / Approved (within cutoff) for conversational fixes; members use Reopen for substantive changes ([US-83](US-83-merchandise-member-orders.md)). Managers restore Rejected orders via Review rather than editing while Rejected.
-- **Triage widgets:** managers will need a pending-approval queue (and related merchandise attention, including amount-due-changed after safe reopen). Home is undecided — Manager dashboard vs a new Merchandise dashboard — see [domain note](merchandise-stash-domain.md#manager-triage-widgets-open).
+- **Triage:** Shop attention on the Manager dashboard covers new orders and related merchandise attention ([domain note](merchandise-stash-domain.md#manager-triage-shop-attention)); amount-due-changed after safe reopen also uses inbox ([US-85](US-85-merchandise-invoices.md) / [US-83](US-83-merchandise-member-orders.md)).
 
 ## Progress
 
-Partial. Managers can set per-line prices/discounts and an order-level discount on the Items table while pending, approve (optional note) or reject (required reason), Review a Rejected order back to Submitted, open Issued history for the member, and the member gets an inbox notice on reject (and on £0 approve). `Rejected` is distinct from `Cancelled`. Amount due is locked on approve ([US-85](US-85-merchandise-invoices.md)). Manager conversational line edit and member reopen/resubmit are in [US-83](US-83-merchandise-member-orders.md). Still open: merchandise triage widgets (placement TBD).
+Done. Managers can set per-line prices/discounts and an order-level discount on the Items table while pending, approve (optional note) or reject (required reason), Review a Rejected order back to Submitted, open History for the member, and the member gets an inbox notice on reject (and on £0 approve). `Rejected` is distinct from `Cancelled`. Amount due is locked on approve ([US-85](US-85-merchandise-invoices.md)). Manager conversational line edit and member reopen/resubmit are in [US-83](US-83-merchandise-member-orders.md). Shop attention on Manager covers pending approval and related counts.

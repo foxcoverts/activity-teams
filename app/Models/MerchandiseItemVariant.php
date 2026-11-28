@@ -38,9 +38,9 @@ class MerchandiseItemVariant extends Model
     protected static function booted(): void
     {
         static::deleting(function (MerchandiseItemVariant $variant): void {
-            if ($variant->issuedMerchandise()->exists()) {
+            if ($variant->merchandiseHistories()->exists()) {
                 throw ValidationException::withMessages([
-                    'variants' => __('This variant cannot be deleted because it appears on the issued log. Mothball it instead.'),
+                    'variants' => __('This variant cannot be deleted because it appears in order history. Mothball it instead.'),
                 ]);
             }
         });
@@ -59,9 +59,9 @@ class MerchandiseItemVariant extends Model
         )->using(MerchandiseItemVariantOption::class)->withTimestamps();
     }
 
-    public function issuedMerchandise(): HasMany
+    public function merchandiseHistories(): HasMany
     {
-        return $this->hasMany(IssuedMerchandise::class);
+        return $this->hasMany(MerchandiseHistory::class);
     }
 
     /**
