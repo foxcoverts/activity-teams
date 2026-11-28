@@ -25,6 +25,8 @@ class IssuedMerchandiseInfolist
                             ->label(__('Item')),
                         TextEntry::make('variant.label')
                             ->label(__('Variant')),
+                        TextEntry::make('quantity')
+                            ->label(__('Quantity')),
                         TextEntry::make('issued_on')
                             ->label(__('Issued on'))
                             ->date(),

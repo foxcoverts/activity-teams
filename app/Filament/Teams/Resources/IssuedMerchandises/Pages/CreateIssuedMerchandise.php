@@ -2,12 +2,17 @@
 
 namespace App\Filament\Teams\Resources\IssuedMerchandises\Pages;
 
-use App\Enums\IssuedMerchandiseSource;
+use App\Actions\RecordMerchandiseGiftAction;
 use App\Filament\Teams\Resources\IssuedMerchandises\IssuedMerchandiseResource;
+use App\Models\IssuedMerchandise;
+use App\Models\MerchandiseItemVariant;
 use App\Models\Team;
+use App\Models\User;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Validation\ValidationException;
 
 class CreateIssuedMerchandise extends CreateRecord
 {
@@ -34,18 +39,57 @@ class CreateIssuedMerchandise extends CreateRecord
 
     /**
      * @param  array<string, mixed>  $data
-     * @return array<string, mixed>
      */
-    protected function mutateFormDataBeforeCreate(array $data): array
+    protected function handleRecordCreation(array $data): Model
     {
-        $data['team_id'] = Filament::getTenant()?->getKey();
-        $data['source'] = IssuedMerchandiseSource::Gift;
+        $team = Filament::getTenant();
+        $actor = auth()->user();
 
-        return $data;
+        if (! $team instanceof Team || ! $actor instanceof User) {
+            throw ValidationException::withMessages([
+                'gift' => __('You cannot record issued merchandise for this team.'),
+            ]);
+        }
+
+        $member = User::query()->find($data['user_id'] ?? null);
+        $variant = MerchandiseItemVariant::query()->find($data['merchandise_item_variant_id'] ?? null);
+
+        if (! $member instanceof User || ! $variant instanceof MerchandiseItemVariant) {
+            throw ValidationException::withMessages([
+                'merchandise_item_variant_id' => __('Choose a member and variant.'),
+            ]);
+        }
+
+        $fromCupboard = (bool) ($data['from_cupboard'] ?? false);
+
+        try {
+            return app(RecordMerchandiseGiftAction::class)(
+                $team,
+                $actor,
+                $member,
+                $variant,
+                (string) $data['issued_on'],
+                (int) ($data['quantity'] ?? 1),
+                $fromCupboard,
+                isset($data['note']) ? (string) $data['note'] : null,
+            );
+        } catch (ValidationException $exception) {
+            Notification::make()
+                ->danger()
+                ->title(__('Could not record gift'))
+                ->body(collect($exception->errors())->flatten()->first())
+                ->send();
+
+            throw $exception;
+        }
     }
 
     protected function getRedirectUrl(): string
     {
-        return $this->getResource()::getUrl('view', ['record' => $this->getRecord()]);
+        $record = $this->getRecord();
+
+        return $record instanceof IssuedMerchandise
+            ? $this->getResource()::getUrl('view', ['record' => $record])
+            : $this->getResource()::getUrl('index');
     }
 }

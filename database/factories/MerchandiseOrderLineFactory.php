@@ -26,6 +26,7 @@ class MerchandiseOrderLineFactory extends Factory
             'vat_treatment' => MerchandiseVatTreatment::NoVat,
             'approved_unit_price' => fn (array $attributes): string => number_format((float) $attributes['unit_price'], 2, '.', ''),
             'quantity' => 1,
+            'handed_over_quantity' => 0,
             'personalisation' => null,
             'sort' => 0,
         ];
