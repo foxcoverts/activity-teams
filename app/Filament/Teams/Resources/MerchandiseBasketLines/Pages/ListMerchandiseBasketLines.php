@@ -15,6 +15,7 @@ use App\Models\MerchandiseBasketMeta;
 use App\Models\MerchandiseOrder;
 use App\Models\Team;
 use App\Models\User;
+use App\Support\MarkSubjectInboxRead;
 use App\Support\MerchandiseLineAvailability;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
@@ -29,6 +30,25 @@ use Illuminate\Validation\ValidationException;
 class ListMerchandiseBasketLines extends ListRecords
 {
     protected static string $resource = MerchandiseBasketLineResource::class;
+
+    public function mount(): void
+    {
+        parent::mount();
+
+        $team = Filament::getTenant();
+        $user = auth()->user();
+
+        if ($team instanceof Team && $user instanceof User) {
+            $meta = MerchandiseBasketMeta::query()
+                ->where('team_id', $team->getKey())
+                ->where('user_id', $user->getKey())
+                ->first();
+
+            if ($meta instanceof MerchandiseBasketMeta) {
+                app(MarkSubjectInboxRead::class)($user, $meta);
+            }
+        }
+    }
 
     public function getTitle(): string
     {
