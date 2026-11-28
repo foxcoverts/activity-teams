@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Mail\MerchandiseOrderTreasurerRequestMail;
 use App\Models\MerchandiseOrder;
 use App\Models\User;
+use App\Support\ResolveMerchandiseOrderAmountDueChangedInbox;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -53,7 +54,8 @@ class RequestMerchandiseOrderTreasurerInvoiceAction
             ->values()
             ->all();
 
-        $mailable = new MerchandiseOrderTreasurerRequestMail($order, $actor);
+        $isUpdate = $order->treasurerInvoiceNeedsUpdate();
+        $mailable = new MerchandiseOrderTreasurerRequestMail($order, $actor, isUpdate: $isUpdate);
 
         $pending = Mail::to($email);
 
@@ -62,5 +64,12 @@ class RequestMerchandiseOrderTreasurerInvoiceAction
         }
 
         $pending->queue($mailable);
+
+        $order->update([
+            'treasurer_invoice_requested_at' => now(),
+            'treasurer_invoice_amount_due' => number_format((float) $order->amount_due, 2, '.', ''),
+        ]);
+
+        app(ResolveMerchandiseOrderAmountDueChangedInbox::class)($order->refresh());
     }
 }

@@ -101,7 +101,7 @@ Feature-gated **Merchandise** group (Shop flag), first among Teams nav groups (t
 
 ## Manager triage widgets (open)
 
-Managers will need dashboard-style triage for merchandise work in flight — at least pending approval ([US-84](US-84-merchandise-order-approval.md)), unpaid orders ([US-85](US-85-merchandise-invoices.md)), and fulfilment queues ([US-86](US-86-merchandise-manufacturer-orders.md) / [US-87](US-87-merchandise-picking-and-handover.md)). **Placement is undecided:** extend the existing Manager dashboard, or add a Merchandise dashboard (or similar). Do not invent widgets until that home is chosen. Unpaid can already be filtered on Orders.
+Managers will need dashboard-style triage for merchandise work in flight — at least pending approval ([US-84](US-84-merchandise-order-approval.md)), unpaid orders ([US-85](US-85-merchandise-invoices.md)), fulfilment queues ([US-86](US-86-merchandise-manufacturer-orders.md) / [US-87](US-87-merchandise-picking-and-handover.md)), and **approved orders whose amount due changed** after a safe member reopen (inbox cue to update the treasurer invoice; cleared when that request is sent — [US-85](US-85-merchandise-invoices.md) / [US-83](US-83-merchandise-member-orders.md)). **Placement is undecided:** extend the existing Manager dashboard, or add a Merchandise dashboard (or similar). Do not invent widgets until that home is chosen. Unpaid can already be filtered on Orders; amount-due-changed is inbox-only until a widget home exists.
 
 ## Explicitly not this domain
 
@@ -112,4 +112,4 @@ Managers will need dashboard-style triage for merchandise work in flight — at 
 
 ## Notification moments
 
-Members and/or managers should be notified (inbox and/or mail per [US-61](US-61-notification-settings.md) / [US-67](US-67-member-notification-inbox.md)) when an order is submitted, approved or rejected, invoiced, or marked paid. Ready-for-handover and handed-over notices are not used ([US-87](US-87-merchandise-picking-and-handover.md)). Exact channels and preference keys are decided at build time; each child story that creates a state change should name the notice.
+Members and/or managers should be notified (inbox and/or mail per [US-61](US-61-notification-settings.md) / [US-67](US-67-member-notification-inbox.md)) when an order is submitted, approved or rejected, invoiced, or marked paid. Managers are also notified when a safe Approved reopen changes amount due (update the treasurer). Ready-for-handover and handed-over notices are not used ([US-87](US-87-merchandise-picking-and-handover.md)). Exact channels and preference keys are decided at build time; each child story that creates a state change should name the notice.

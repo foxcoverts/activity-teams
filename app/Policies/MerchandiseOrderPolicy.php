@@ -62,9 +62,66 @@ class MerchandiseOrderPolicy
 
     public function cancel(User $user, MerchandiseOrder $merchandiseOrder): bool
     {
+        if (! $this->view($user, $merchandiseOrder)) {
+            return false;
+        }
+
+        $merchandiseOrder->loadMissing('team');
+
+        if ((string) $merchandiseOrder->user_id === (string) $user->getKey()
+            && $merchandiseOrder->canBeCancelledByMember()
+        ) {
+            return true;
+        }
+
+        return $this->managesOrderTeam($user, $merchandiseOrder)
+            && $merchandiseOrder->canBeCancelledByManager();
+    }
+
+    public function reopen(User $user, MerchandiseOrder $merchandiseOrder): bool
+    {
         return $this->view($user, $merchandiseOrder)
             && (string) $merchandiseOrder->user_id === (string) $user->getKey()
-            && $merchandiseOrder->canBeCancelled();
+            && $merchandiseOrder->canBeReopenedByMember();
+    }
+
+    public function restoreForReview(User $user, MerchandiseOrder $merchandiseOrder): bool
+    {
+        return $this->managesOrderTeam($user, $merchandiseOrder)
+            && $merchandiseOrder->canBeRestoredForReviewByManager();
+    }
+
+    public function reorder(User $user, MerchandiseOrder $merchandiseOrder): bool
+    {
+        return $this->view($user, $merchandiseOrder)
+            && (string) $merchandiseOrder->user_id === (string) $user->getKey()
+            && $merchandiseOrder->canBeReorderedByMember();
+    }
+
+    public function amendLine(User $user, MerchandiseOrder $merchandiseOrder): bool
+    {
+        if (! $this->view($user, $merchandiseOrder)) {
+            return false;
+        }
+
+        $merchandiseOrder->loadMissing('team');
+
+        if ($merchandiseOrder->status === MerchandiseOrderStatus::Amending) {
+            return false;
+        }
+
+        if ($this->managesOrderTeam($user, $merchandiseOrder)
+            && in_array($merchandiseOrder->status, [
+                MerchandiseOrderStatus::Submitted,
+                MerchandiseOrderStatus::Approved,
+            ], true)
+        ) {
+            return true;
+        }
+
+        return (string) $merchandiseOrder->user_id === (string) $user->getKey()
+            && $merchandiseOrder->status === MerchandiseOrderStatus::Approved
+            && ! $merchandiseOrder->isPaid();
     }
 
     public function discount(User $user, MerchandiseOrder $merchandiseOrder): bool

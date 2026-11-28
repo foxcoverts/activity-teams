@@ -2,11 +2,15 @@
 
 namespace App\Filament\Teams\Resources\MerchandiseOrders\RelationManagers;
 
+use App\Actions\AmendMerchandiseOrderLineAction;
 use App\Actions\ApproveMerchandiseOrderAction;
 use App\Actions\RejectMerchandiseOrderAction;
+use App\Actions\RemoveMerchandiseOrderLineAction;
 use App\Actions\SetMerchandiseOrderDiscountAction;
 use App\Actions\SetMerchandiseOrderLinePriceAction;
+use App\Enums\MerchandiseLineIssue;
 use App\Enums\MerchandiseOrderStatus;
+use App\Filament\Support\MerchandiseLineEditSchema;
 use App\Filament\Support\MerchandiseMoneyInput;
 use App\Filament\Support\SubmitsOnModEnter;
 use App\Filament\Teams\Resources\MerchandiseShops\MerchandiseShopResource;
@@ -14,6 +18,7 @@ use App\Models\MerchandiseOrder;
 use App\Models\MerchandiseOrderLine;
 use App\Models\Team;
 use App\Models\User;
+use App\Support\MerchandiseLineAvailability;
 use App\Support\MerchandiseVat;
 use App\Support\Palette;
 use Filament\Actions\Action;
@@ -51,7 +56,7 @@ class ItemsRelationManager extends RelationManager
 
     public function isReadOnly(): bool
     {
-        return ! $this->canManageDiscounts();
+        return ! $this->canManageDiscounts() && ! $this->canAmendLines();
     }
 
     public function table(Table $table): Table
@@ -75,6 +80,18 @@ class ItemsRelationManager extends RelationManager
                     ->description(function (MerchandiseOrderLine $record): ?string {
                         $parts = collect($record->personalisationSnapshot())
                             ->map(fn (array $row): string => $row['label'].': '.$row['value']);
+
+                        $order = $this->getOwnerRecord();
+
+                        if ($order instanceof MerchandiseOrder
+                            && $order->status === MerchandiseOrderStatus::Submitted
+                        ) {
+                            $issue = MerchandiseLineAvailability::forOrderLine($record);
+
+                            if ($issue instanceof MerchandiseLineIssue) {
+                                $parts->prepend($issue->getLabel());
+                            }
+                        }
 
                         return $parts->isEmpty() ? null : $parts->implode(' · ');
                     }),
@@ -156,20 +173,205 @@ class ItemsRelationManager extends RelationManager
                 $this->rejectAction(),
             ])
             ->recordActions([
+                $this->editLineAction(),
+                $this->removeLineAction(),
                 $this->discountLineAction(),
             ])
             ->toolbarActions([])
             ->emptyStateHeading(__('No items on this order.'));
     }
 
+    public function editLineAction(): Action
+    {
+        return Action::make('edit')
+            ->label(__('Edit'))
+            ->icon(Heroicon::OutlinedPencilSquare)
+            ->modalHeading(__('Edit item'))
+            ->modalIcon(Heroicon::OutlinedPencilSquare)
+            ->visible(function (MerchandiseOrderLine $record): bool {
+                $order = $this->getOwnerRecord();
+                $user = auth()->user();
+
+                if (! $order instanceof MerchandiseOrder
+                    || ! $user instanceof User
+                    || ! $user->can('amendLine', $order)
+                    || ! $record->canBeAmended()
+                ) {
+                    return false;
+                }
+
+                // Qty-only member edit on Approved cannot increase, so qty 1 is Remove-only.
+                $memberSafeOnly = ! $user->manages($order->team)
+                    && $order->status === MerchandiseOrderStatus::Approved;
+
+                if ($memberSafeOnly && (int) $record->quantity <= 1) {
+                    return false;
+                }
+
+                return true;
+            })
+            ->fillForm(fn (MerchandiseOrderLine $record): array => MerchandiseLineEditSchema::fillFromOrderLine($record))
+            ->schema(function (MerchandiseOrderLine $record): array {
+                $order = $this->getOwnerRecord();
+                $user = auth()->user();
+                $record->loadMissing('item');
+
+                if (! $order instanceof MerchandiseOrder || ! $user instanceof User || $record->item === null) {
+                    return [
+                        TextInput::make('quantity')
+                            ->label(__('Quantity'))
+                            ->numeric()
+                            ->required()
+                            ->minValue(1)
+                            ->maxValue((int) $record->quantity),
+                    ];
+                }
+
+                $isManager = $user->manages($order->team);
+                $memberSafeOnly = ! $isManager
+                    && $order->status === MerchandiseOrderStatus::Approved;
+
+                if ($memberSafeOnly) {
+                    return MerchandiseLineEditSchema::components(
+                        $record->item,
+                        (string) $record->merchandise_item_variant_id,
+                        includePersonalisation: false,
+                        quantityOnly: true,
+                        maxQuantity: (int) $record->quantity,
+                    );
+                }
+
+                return MerchandiseLineEditSchema::components(
+                    $record->item,
+                    (string) $record->merchandise_item_variant_id,
+                );
+            })
+            ->action(function (MerchandiseOrderLine $record, array $data): void {
+                $order = $this->getOwnerRecord();
+                $user = auth()->user();
+
+                if (! $order instanceof MerchandiseOrder || ! $user instanceof User) {
+                    return;
+                }
+
+                $isManager = $user->manages($order->team);
+                $memberSafeOnly = ! $isManager
+                    && $order->status === MerchandiseOrderStatus::Approved;
+
+                try {
+                    $record->loadMissing('item');
+
+                    $variantId = null;
+
+                    if (! $memberSafeOnly && $record->item !== null) {
+                        $variantId = MerchandiseLineEditSchema::resolvedVariantId(
+                            $record->item,
+                            $data,
+                            (string) $record->merchandise_item_variant_id,
+                        );
+                    }
+
+                    $result = app(AmendMerchandiseOrderLineAction::class)(
+                        $record,
+                        $user,
+                        (int) $data['quantity'],
+                        $variantId,
+                        $memberSafeOnly
+                            ? null
+                            : MerchandiseLineEditSchema::personalisationAnswers($data),
+                        memberSafeReduceOnly: $memberSafeOnly,
+                    );
+                } catch (ValidationException $exception) {
+                    Notification::make()
+                        ->title(collect($exception->errors())->flatten()->first() ?: __('Could not update item.'))
+                        ->danger()
+                        ->send();
+
+                    return;
+                }
+
+                Notification::make()
+                    ->title(__('Item updated'))
+                    ->success()
+                    ->send();
+
+                if ($result['amount_due_changed'] && $order->fresh()->isUnpaid()) {
+                    Notification::make()
+                        ->title(__('Amount due changed'))
+                        ->body(__('Send an updated treasurer invoice request when you are ready.'))
+                        ->warning()
+                        ->send();
+                }
+
+                $this->refreshOrderTotals();
+            });
+    }
+
+    public function removeLineAction(): Action
+    {
+        return Action::make('remove')
+            ->label(__('Remove'))
+            ->icon(Heroicon::OutlinedTrash)
+            ->iconButton()
+            ->tooltip(__('Remove'))
+            ->color('danger')
+            ->requiresConfirmation()
+            ->modalHeading(__('Remove item'))
+            ->modalDescription(__('Remove this item from the order?'))
+            ->modalSubmitActionLabel(__('Remove'))
+            ->visible(function (MerchandiseOrderLine $record): bool {
+                $order = $this->getOwnerRecord();
+                $user = auth()->user();
+
+                return $order instanceof MerchandiseOrder
+                    && $user instanceof User
+                    && $user->can('amendLine', $order)
+                    && $record->canBeAmended();
+            })
+            ->action(function (MerchandiseOrderLine $record): void {
+                $user = auth()->user();
+
+                if (! $user instanceof User) {
+                    return;
+                }
+
+                try {
+                    $result = app(RemoveMerchandiseOrderLineAction::class)($record, $user);
+                } catch (ValidationException $exception) {
+                    Notification::make()
+                        ->title(collect($exception->errors())->flatten()->first() ?: __('Could not remove item.'))
+                        ->danger()
+                        ->send();
+
+                    return;
+                }
+
+                Notification::make()
+                    ->title($result['order_cancelled'] ? __('Order cancelled') : __('Removed'))
+                    ->success()
+                    ->send();
+
+                if ($result['amount_due_changed'] && ! $result['order_cancelled']) {
+                    Notification::make()
+                        ->title(__('Amount due changed'))
+                        ->body(__('Send an updated treasurer invoice request when you are ready.'))
+                        ->warning()
+                        ->send();
+                }
+
+                $this->refreshOrderTotals();
+            });
+    }
+
     public function discountLineAction(): Action
     {
         return Action::make('discountLine')
             ->label(__('Adjust price'))
-            ->icon(Heroicon::OutlinedPencilSquare)
+            ->icon(Heroicon::OutlinedBanknotes)
             ->iconButton()
+            ->tooltip(__('Adjust price'))
             ->modalHeading(__('Adjust price'))
-            ->modalIcon(Heroicon::OutlinedPencilSquare)
+            ->modalIcon(Heroicon::OutlinedBanknotes)
             ->visible(fn (): bool => $this->canManageDiscounts())
             ->fillForm(function (MerchandiseOrderLine $record): array {
                 $approved = $record->approvedUnitPrice();
@@ -480,6 +682,16 @@ class ItemsRelationManager extends RelationManager
         return $order instanceof MerchandiseOrder
             && $user instanceof User
             && $user->can('discount', $order);
+    }
+
+    protected function canAmendLines(): bool
+    {
+        $order = $this->getOwnerRecord();
+        $user = auth()->user();
+
+        return $order instanceof MerchandiseOrder
+            && $user instanceof User
+            && $user->can('amendLine', $order);
     }
 
     protected function hasOrderDiscount(): bool

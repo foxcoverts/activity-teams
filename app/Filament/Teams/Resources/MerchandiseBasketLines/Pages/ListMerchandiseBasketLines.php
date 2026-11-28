@@ -2,14 +2,20 @@
 
 namespace App\Filament\Teams\Resources\MerchandiseBasketLines\Pages;
 
+use App\Actions\AbandonMerchandiseBasketReopenAction;
+use App\Actions\ClearMerchandiseBasketAction;
 use App\Actions\SubmitMerchandiseOrderAction;
+use App\Enums\MerchandiseOrderStatus;
 use App\Filament\Support\RefreshesNavigationChrome;
 use App\Filament\Teams\Resources\MerchandiseBasketLines\MerchandiseBasketLineResource;
 use App\Filament\Teams\Resources\MerchandiseOrders\MerchandiseOrderResource;
 use App\Filament\Teams\Resources\MerchandiseShops\MerchandiseShopResource;
 use App\Models\MerchandiseBasketLine;
+use App\Models\MerchandiseBasketMeta;
+use App\Models\MerchandiseOrder;
 use App\Models\Team;
 use App\Models\User;
+use App\Support\MerchandiseLineAvailability;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
@@ -42,7 +48,23 @@ class ListMerchandiseBasketLines extends ListRecords
 
     public function getFooter(): ?View
     {
-        return view('filament.resources.merchandise-basket-lines.footer');
+        return view('filament.resources.merchandise-basket-lines.footer', [
+            'reopenOrder' => $this->reopenOrder(),
+        ]);
+    }
+
+    public function getHeader(): ?View
+    {
+        $order = $this->reopenOrder();
+
+        if (! $order instanceof MerchandiseOrder) {
+            return null;
+        }
+
+        return view('filament.resources.merchandise-basket-lines.reopen-banner', [
+            'order' => $order,
+            'orderUrl' => MerchandiseOrderResource::getUrl('view', ['record' => $order]),
+        ]);
     }
 
     public function continueShoppingAction(): Action
@@ -56,13 +78,17 @@ class ListMerchandiseBasketLines extends ListRecords
     public function submitOrderAction(): Action
     {
         return Action::make('submitOrder')
-            ->label(__('Submit order'))
+            ->label(fn (): string => $this->reopenOrder() instanceof MerchandiseOrder
+                ? __('Submit changes')
+                : __('Submit order'))
             ->icon(Heroicon::OutlinedPaperAirplane)
             ->color('primary')
             ->requiresConfirmation()
-            ->modalHeading(__('Submit order'))
+            ->modalHeading(fn (): string => $this->reopenOrder() instanceof MerchandiseOrder
+                ? __('Submit changes')
+                : __('Submit order'))
             ->modalDescription(fn (): Htmlable => $this->submitOrderConfirmationDescription())
-            ->disabled(fn (): bool => ! $this->hasBasketLines())
+            ->disabled(fn (): bool => ! $this->hasBasketLines() || $this->basketHasBlockingIssues())
             ->action(function (): void {
                 $team = Filament::getTenant();
                 $user = auth()->user();
@@ -72,7 +98,7 @@ class ListMerchandiseBasketLines extends ListRecords
                 }
 
                 try {
-                    $order = app(SubmitMerchandiseOrderAction::class)($team, $user);
+                    $result = app(SubmitMerchandiseOrderAction::class)($team, $user);
                 } catch (ValidationException $exception) {
                     Notification::make()
                         ->title(collect($exception->errors())->flatten()->first() ?: __('Could not submit order.'))
@@ -84,12 +110,55 @@ class ListMerchandiseBasketLines extends ListRecords
 
                 RefreshesNavigationChrome::dispatch($this);
 
+                $order = $result['order'];
+                $outcome = $result['outcome'];
+
+                $title = match ($outcome) {
+                    'unchanged' => __('Nothing changed — the order was left as it was.'),
+                    'safe_applied' => __('Order updated'),
+                    'resubmitted' => __('Order submitted for review'),
+                    default => __('Order submitted'),
+                };
+
                 Notification::make()
-                    ->title(__('Order submitted'))
+                    ->title($title)
                     ->success()
                     ->send();
 
                 $this->redirect(MerchandiseOrderResource::getUrl('view', ['record' => $order]));
+            });
+    }
+
+    public function cancelReopenAction(): Action
+    {
+        return Action::make('cancelReopen')
+            ->label(__('Cancel'))
+            ->color('gray')
+            ->requiresConfirmation()
+            ->modalHeading(__('Cancel amending this order?'))
+            ->modalDescription(__('Your basket will be cleared and the order left unchanged.'))
+            ->modalSubmitActionLabel(__('Cancel amend'))
+            ->visible(fn (): bool => $this->reopenOrder() instanceof MerchandiseOrder)
+            ->action(function (): void {
+                $team = Filament::getTenant();
+                $user = auth()->user();
+
+                if (! $team instanceof Team || ! $user instanceof User) {
+                    return;
+                }
+
+                $order = app(AbandonMerchandiseBasketReopenAction::class)($team, $user);
+
+                RefreshesNavigationChrome::dispatch($this);
+
+                Notification::make()
+                    ->title(__('Amend cancelled'))
+                    ->success()
+                    ->send();
+
+                if ($order instanceof MerchandiseOrder) {
+                    $this->redirect(MerchandiseOrderResource::getUrl('view', ['record' => $order]));
+                }
             });
     }
 
@@ -112,9 +181,7 @@ class ListMerchandiseBasketLines extends ListRecords
                     return;
                 }
 
-                MerchandiseBasketLine::query()
-                    ->forTeamUser($team, $user)
-                    ->delete();
+                app(ClearMerchandiseBasketAction::class)($team, $user, restoreAmendingOrder: true);
 
                 RefreshesNavigationChrome::dispatch($this);
                 $this->resetTable();
@@ -124,6 +191,30 @@ class ListMerchandiseBasketLines extends ListRecords
                     ->success()
                     ->send();
             });
+    }
+
+    public function reopenOrder(): ?MerchandiseOrder
+    {
+        $team = Filament::getTenant();
+        $user = auth()->user();
+
+        if (! $team instanceof Team || ! $user instanceof User) {
+            return null;
+        }
+
+        $orderId = MerchandiseBasketMeta::reopenOrderId($team, $user);
+
+        if (blank($orderId)) {
+            return null;
+        }
+
+        $order = MerchandiseOrder::query()
+            ->whereKey($orderId)
+            ->where('team_id', $team->getKey())
+            ->where('user_id', $user->getKey())
+            ->first();
+
+        return $order instanceof MerchandiseOrder ? $order : null;
     }
 
     private function hasBasketLines(): bool
@@ -140,12 +231,34 @@ class ListMerchandiseBasketLines extends ListRecords
             ->exists();
     }
 
-    /**
-     * Soft next-step copy for submit confirm. Revisit as US-83/84 mature (amend after
-     * submit, approval/invoice/handover status, and any member-facing outcome notice).
-     */
+    private function basketHasBlockingIssues(): bool
+    {
+        $team = Filament::getTenant();
+        $user = auth()->user();
+
+        if (! $team instanceof Team || ! $user instanceof User) {
+            return true;
+        }
+
+        return MerchandiseBasketLine::query()
+            ->forTeamUser($team, $user)
+            ->with(['item', 'variant'])
+            ->get()
+            ->contains(fn (MerchandiseBasketLine $line): bool => MerchandiseLineAvailability::forBasketLine($line) !== null);
+    }
+
     private function submitOrderConfirmationDescription(): Htmlable
     {
+        $reopen = $this->reopenOrder();
+
+        if ($reopen instanceof MerchandiseOrder) {
+            $copy = $reopen->amendingFromStatus() === MerchandiseOrderStatus::Approved
+                ? __('Submitting may keep this order approved if you only reduced or removed items, or send it back for manager review if you made other changes.')
+                : __('Submitting will send this order for manager review again if you changed anything.');
+
+            return new HtmlString('<p>'.e($copy).'</p>');
+        }
+
         $team = Filament::getTenant();
         $managerCount = $team instanceof Team ? $team->activeManagers()->count() : 0;
 
@@ -153,7 +266,7 @@ class ListMerchandiseBasketLines extends ListRecords
             ? __('Your team’s manager will review this order.')
             : __('Your team’s managers will review this order.');
 
-        $cancel = __('After you submit, you can cancel the order from Orders while it is waiting for review.');
+        $cancel = __('After you submit, you can reopen the order from Orders to change it while it is waiting for review, or cancel it.');
 
         return new HtmlString(
             '<div class="space-y-2">'
