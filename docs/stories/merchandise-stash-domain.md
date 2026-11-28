@@ -18,10 +18,10 @@ Anchor stories: [US-36](US-36-merchandise-stash-requests.md) (shop), [US-24](US-
 | **Approval** | Manager accept or reject (with reason), including discretionary line discounts and an optional order-level value discount. |
 | **Invoice** | Amount the member owes after approval. Payment is offline (cash, cheque, bank transfer); the site only tracks unpaid / paid. |
 | **Supplier order** | Manager-built buy list for **one** supplier from approved member lines (one open draft per supplier), exported as CSV / on-screen table to send outside the app. Cupboard extras are ordered outside the app. Story file still named manufacturer orders ([US-86](US-86-merchandise-manufacturer-orders.md)). |
-| **Picking list** | Approved lines covered by on-hand stock, or supplier-order lines with `arrived_at` set ([US-87](US-87-merchandise-picking-and-handover.md)). |
-| **Goods in** | Recording arrivals against a supplier order. Member-demand lines set `arrived_at` (whole-line) as ready to pick (no stock bump); cupboard extras are a manual Stock edit. |
-| **Handover** | Marking that an ordered line (or gift) has been given to the member. Collection vs post is informal. |
-| **Issued item** | Record that a member has received a catalogue item (from handover or a gift recorded without a shop order). Used for manager judgment, not auto free-item rules. |
+| **Picking list** | Ready-to-give queue ([US-87](US-87-merchandise-picking-and-handover.md)): approved lines covered by on-hand stock (not on a supplier order), or supplier-order lines with `arrived_at` set. Handing over quantity is the fulfilment write (no separate pick/reserve step). |
+| **Goods in** | Recording arrivals against a supplier order. Member-demand lines set `arrived_at` (whole-line) as ready to hand over (no stock bump); cupboard extras are a manual Stock edit. Exploring an Orders-side goods-in entry is noted under [US-36](US-36-merchandise-stash-requests.md). |
+| **Handover** | Marking that an ordered line (or gift) has been given to the member, including partial quantities. Collection vs post is informal. No member ready/handed notices. |
+| **Issued item** | Record that a member has received a catalogue item (from order handover or a gift recorded without a shop order). Gifts may be historical (no stock change) or from cupboard (decrements stock). Used for manager judgment, not auto free-item rules. |
 
 ## Lifecycle (happy path)
 
@@ -69,8 +69,8 @@ No separate campaign entity is required for the first build. Availability (mothb
 ## Stock
 
 - Stock quantity is a simple integer on every variant (default 0). There is no catalogue fulfilment-type flag.
-- Decreases when items are issued from stock ([US-87](US-87-merchandise-picking-and-handover.md)); managers may edit it manually (returns, sofa finds, forgotten fulfilments).
-- Reservation at pick vs approve does not matter at team scale; shortage becomes a supplier-order / backorder queue.
+- Decreases when items are handed over from the cupboard or recorded as a cupboard gift ([US-87](US-87-merchandise-picking-and-handover.md)); managers may edit it manually (returns, sofa finds, forgotten fulfilments). Arrived supplier lines do not change stock on handover.
+- Stock is claimed at handover for cupboard units; shortage becomes a supplier-order / backorder queue.
 - No fancy stocktake, write-off workflow, or member-returns process in this domain.
 
 ## Entitlements and discounts
@@ -97,7 +97,7 @@ Team managers apply that policy at approval as full or partial **line** discount
 
 ## Navigation (Teams panel)
 
-Feature-gated **Merchandise** group (Shop flag), first among Teams nav groups (then Manage, Setup, Admin), alphabetical: **Issued**, **Items**, **Orders**, **Shop** (with nested **Basket**), **Supplier orders**, **Suppliers**. Managers (and system admins for catalogue/suppliers) see staff resources; members see their own orders and the shop. Nav IA may be revisited under [US-36](US-36-merchandise-stash-requests.md) once picking and goods-in land. Member panel later may list orders across teams and link into the Teams panel for detail — shopping stays on the team tenant.
+Feature-gated **Merchandise** group (Shop flag), first among Teams nav groups (then Manage, Setup, Admin), alphabetical: **Issued**, **Items**, **Orders**, **Picking**, **Shop** (with nested **Basket**), **Supplier orders**, **Suppliers**. Managers (and system admins for catalogue/suppliers) see staff resources; members see their own orders and the shop. Further IA (e.g. goods-in from Orders) may be revisited under [US-36](US-36-merchandise-stash-requests.md). Member panel later may list orders across teams and link into the Teams panel for detail — shopping stays on the team tenant.
 
 ## Manager triage widgets (open)
 
@@ -112,4 +112,4 @@ Managers will need dashboard-style triage for merchandise work in flight — at 
 
 ## Notification moments
 
-Members and/or managers should be notified (inbox and/or mail per [US-61](US-61-notification-settings.md) / [US-67](US-67-member-notification-inbox.md)) when an order is submitted, approved or rejected, invoiced, marked paid, ready for handover, and handed over. Exact channels and preference keys are decided at build time; each child story that creates a state change should name the notice.
+Members and/or managers should be notified (inbox and/or mail per [US-61](US-61-notification-settings.md) / [US-67](US-67-member-notification-inbox.md)) when an order is submitted, approved or rejected, invoiced, or marked paid. Ready-for-handover and handed-over notices are not used ([US-87](US-87-merchandise-picking-and-handover.md)). Exact channels and preference keys are decided at build time; each child story that creates a state change should name the notice.

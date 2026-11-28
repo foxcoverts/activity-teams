@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Actions\ApproveMerchandiseOrderAction;
 use App\Actions\EnsureMerchandiseSupplierOrderDraftAction;
+use App\Actions\HandOverMerchandiseOrderLineAction;
+use App\Actions\RecordMerchandiseGiftAction;
 use App\Actions\RejectMerchandiseOrderAction;
 use App\Actions\SendMerchandiseSupplierOrderAction;
 use App\Actions\SetMerchandiseOrderDiscountAction;
@@ -12,10 +14,12 @@ use App\Actions\SyncMerchandiseSupplierOrderDraftLinesAction;
 use App\Actions\ToggleMerchandiseOrderLineArrivedAction;
 use App\Enums\IssuedMerchandiseSource;
 use App\Enums\MerchandiseAvailability;
+use App\Enums\MerchandiseOrderLineFulfilmentStatus;
 use App\Enums\MerchandiseOrderPaymentStatus;
 use App\Enums\MerchandiseOrderStatus;
 use App\Enums\MerchandiseVatTreatment;
 use App\Enums\TeamFeature;
+use App\Filament\Teams\Pages\MerchandisePicking;
 use App\Filament\Teams\Resources\IssuedMerchandises\IssuedMerchandiseResource;
 use App\Filament\Teams\Resources\IssuedMerchandises\Pages\CreateIssuedMerchandise;
 use App\Filament\Teams\Resources\IssuedMerchandises\Pages\ListIssuedMerchandises;
@@ -409,10 +413,14 @@ class MerchandiseShopTest extends TestCase
                 IssuedMerchandiseResource::getUrl('create', panel: 'teams', tenant: $team),
             );
 
+        $variant->update(['stock_quantity' => 4]);
+
         Livewire::test(CreateIssuedMerchandise::class)
             ->fillForm([
                 'user_id' => $member->getKey(),
                 'merchandise_item_id' => $item->getKey(),
+                'quantity' => 1,
+                'from_cupboard' => false,
                 'issued_on' => '2024-06-01',
                 'note' => 'Historic necker',
             ])
@@ -430,7 +438,9 @@ class MerchandiseShopTest extends TestCase
         $this->assertNotNull($issued);
         $this->assertSame($team->getKey(), $issued->team_id);
         $this->assertSame(IssuedMerchandiseSource::Gift, $issued->source);
+        $this->assertSame(1, $issued->quantity);
         $this->assertSame('Historic necker', $issued->note);
+        $this->assertSame(4, $variant->fresh()->stock_quantity);
 
         Livewire::test(ListMerchandiseItems::class)
             ->assertActionHasUrl(
@@ -2253,7 +2263,8 @@ class MerchandiseShopTest extends TestCase
             ->boardCandidatesForSupplier($team, $supplier)
             ->pluck('id');
         $this->assertTrue($candidates->contains($line->getKey()));
-        $this->assertTrue($candidates->contains($stockedLine->getKey()));
+        $this->assertFalse($candidates->contains($stockedLine->getKey()));
+        $this->assertFalse($stockedLine->fresh()->needsSupplierOrdering());
 
         $this->assertNull(MerchandiseSupplierOrder::draftFor($team, $supplier));
 
@@ -2279,14 +2290,14 @@ class MerchandiseShopTest extends TestCase
             ->boardCandidatesForSupplier($team, $supplier)
             ->pluck('id');
         $this->assertFalse($candidatesAfterSend->contains($line->getKey()));
-        $this->assertTrue($candidatesAfterSend->contains($stockedLine->getKey()));
+        $this->assertFalse($candidatesAfterSend->contains($stockedLine->getKey()));
 
         Livewire::test(ManageMerchandiseSupplierOrders::class, [
             'supplierId' => $supplier->getKey(),
             'orderKey' => 'draft',
         ])
             ->assertSuccessful()
-            ->assertSee('Necker')
+            ->assertDontSee('Necker')
             ->assertSee('Current draft');
 
         Livewire::test(ManageMerchandiseSupplierOrders::class, [
@@ -2316,7 +2327,7 @@ class MerchandiseShopTest extends TestCase
             'merchandise_supplier_id' => $supplier->getKey(),
         ]);
         $variant = $item->variants()->firstOrFail();
-        $variant->update(['stock_quantity' => 3]);
+        $variant->update(['stock_quantity' => 0]);
 
         $order = MerchandiseOrder::factory()->for($team)->for($member)->approved()->create();
         $line = MerchandiseOrderLine::factory()->for($order, 'order')->create([
@@ -2346,7 +2357,7 @@ class MerchandiseShopTest extends TestCase
             ->assertSee('(complete)');
 
         $this->assertNotNull($line->fresh()->arrived_at);
-        $this->assertSame(3, $variant->fresh()->stock_quantity);
+        $this->assertSame(0, $variant->fresh()->stock_quantity);
 
         Livewire::test(ManageMerchandiseSupplierOrders::class, [
             'supplierId' => $supplier->getKey(),
@@ -2357,7 +2368,7 @@ class MerchandiseShopTest extends TestCase
             ->assertSee('(0/1)');
 
         $this->assertNull($line->fresh()->arrived_at);
-        $this->assertSame(3, $variant->fresh()->stock_quantity);
+        $this->assertSame(0, $variant->fresh()->stock_quantity);
 
         $this->expectException(ValidationException::class);
         app(ToggleMerchandiseOrderLineArrivedAction::class)($line->fresh(), $member);
@@ -2506,6 +2517,286 @@ class MerchandiseShopTest extends TestCase
             'id' => $draft->getKey(),
         ]);
         $this->assertNull($line->fresh()->merchandise_supplier_order_id);
+    }
+
+    public function test_approved_order_items_show_fulfilment_status_linked_for_managers(): void
+    {
+        $team = Team::factory()->withShop()->create();
+        $manager = User::factory()->teamManager($team)->create();
+        $member = User::factory()->teamMember($team)->create();
+        $supplier = MerchandiseSupplier::factory()->for($team)->create();
+
+        $stockItem = MerchandiseItem::factory()->for($team)->create(['title' => 'Necker']);
+        $stockVariant = $stockItem->variants()->firstOrFail();
+        $stockVariant->update(['stock_quantity' => 2]);
+
+        $supplierItem = MerchandiseItem::factory()->for($team)->create([
+            'title' => 'Polo',
+            'merchandise_supplier_id' => $supplier->getKey(),
+        ]);
+        $supplierVariant = $supplierItem->variants()->firstOrFail();
+        $supplierVariant->update(['stock_quantity' => 0]);
+
+        $order = MerchandiseOrder::factory()->for($team)->for($member)->approved()->create();
+
+        $ready = MerchandiseOrderLine::factory()->for($order, 'order')->create([
+            'merchandise_item_id' => $stockItem->getKey(),
+            'merchandise_item_variant_id' => $stockVariant->getKey(),
+            'item_title' => 'Necker',
+            'variant_label' => 'One size',
+            'quantity' => 1,
+            'sort' => 1,
+        ]);
+        $awaiting = MerchandiseOrderLine::factory()->for($order, 'order')->create([
+            'merchandise_item_id' => $supplierItem->getKey(),
+            'merchandise_item_variant_id' => $supplierVariant->getKey(),
+            'item_title' => 'Polo',
+            'variant_label' => 'One size',
+            'quantity' => 1,
+            'sort' => 2,
+        ]);
+        $onOrder = MerchandiseOrderLine::factory()->for($order, 'order')->create([
+            'merchandise_item_id' => $supplierItem->getKey(),
+            'merchandise_item_variant_id' => $supplierVariant->getKey(),
+            'item_title' => 'Polo',
+            'variant_label' => 'One size',
+            'quantity' => 1,
+            'sort' => 3,
+        ]);
+        $handed = MerchandiseOrderLine::factory()->for($order, 'order')->create([
+            'merchandise_item_id' => $stockItem->getKey(),
+            'merchandise_item_variant_id' => $stockVariant->getKey(),
+            'item_title' => 'Necker',
+            'variant_label' => 'One size',
+            'quantity' => 1,
+            'handed_over_quantity' => 1,
+            'sort' => 4,
+        ]);
+
+        $this->actingAs($manager);
+        Filament::setCurrentPanel('teams');
+        Filament::setTenant($team);
+
+        $draft = app(SyncMerchandiseSupplierOrderDraftLinesAction::class)
+            ->syncForSupplier($team, $supplier, $manager, [$onOrder->getKey()]);
+        $sent = app(SendMerchandiseSupplierOrderAction::class)($draft, $manager);
+        $onOrder->refresh();
+
+        $this->assertSame(MerchandiseOrderLineFulfilmentStatus::ReadyToPick, $ready->fresh()->fulfilmentStatus());
+        $this->assertSame(MerchandiseOrderLineFulfilmentStatus::AwaitingOrder, $awaiting->fresh()->fulfilmentStatus());
+        $this->assertSame(MerchandiseOrderLineFulfilmentStatus::OnOrder, $onOrder->fulfilmentStatus());
+        $this->assertSame(MerchandiseOrderLineFulfilmentStatus::HandedOver, $handed->fresh()->fulfilmentStatus());
+
+        $pickingUrl = MerchandisePicking::getUrl([
+            'filters' => [
+                'member' => [
+                    'value' => $member->getKey(),
+                ],
+            ],
+        ]);
+        $supplierBoardUrl = MerchandiseSupplierOrderResource::getUrl('index', [
+            'supplierId' => $supplier->getKey(),
+            'orderKey' => 'draft',
+        ]);
+        $sentOrderUrl = MerchandiseSupplierOrderResource::getUrl('view', ['record' => $sent]);
+        $issuedUrl = IssuedMerchandiseResource::getUrl('index', [
+            'filters' => [
+                'user_id' => [
+                    'value' => $member->getKey(),
+                ],
+            ],
+        ]);
+
+        Livewire::test(ItemsRelationManager::class, [
+            'ownerRecord' => $order->fresh(),
+            'pageClass' => ViewMerchandiseOrder::class,
+        ])
+            ->assertSuccessful()
+            ->assertTableColumnStateSet('fulfilment_status', MerchandiseOrderLineFulfilmentStatus::ReadyToPick, $ready)
+            ->assertTableColumnStateSet('fulfilment_status', MerchandiseOrderLineFulfilmentStatus::AwaitingOrder, $awaiting)
+            ->assertTableColumnStateSet('fulfilment_status', MerchandiseOrderLineFulfilmentStatus::OnOrder, $onOrder)
+            ->assertTableColumnStateSet('fulfilment_status', MerchandiseOrderLineFulfilmentStatus::HandedOver, $handed)
+            ->assertSeeHtml('href="'.e($pickingUrl).'"')
+            ->assertSeeHtml('href="'.e($supplierBoardUrl).'"')
+            ->assertSeeHtml('href="'.e($sentOrderUrl).'"')
+            ->assertSeeHtml('href="'.e($issuedUrl).'"');
+
+        $this->actingAs($member);
+
+        Livewire::test(ItemsRelationManager::class, [
+            'ownerRecord' => $order->fresh(),
+            'pageClass' => ViewMerchandiseOrder::class,
+        ])
+            ->assertSuccessful()
+            ->assertSee('Ready to pick')
+            ->assertDontSeeHtml('href="'.e($pickingUrl).'"');
+    }
+
+    public function test_manager_can_hand_over_from_cupboard_and_decrement_stock(): void
+    {
+        $team = Team::factory()->withShop()->create();
+        $manager = User::factory()->teamManager($team)->create();
+        $member = User::factory()->teamMember($team)->create();
+        $item = MerchandiseItem::factory()->for($team)->create(['title' => 'Necker']);
+        $variant = $item->variants()->firstOrFail();
+        $variant->update(['stock_quantity' => 5, 'label' => 'One size']);
+
+        $order = MerchandiseOrder::factory()->for($team)->for($member)->approved()->create();
+        $line = MerchandiseOrderLine::factory()->for($order, 'order')->create([
+            'merchandise_item_id' => $item->getKey(),
+            'merchandise_item_variant_id' => $variant->getKey(),
+            'item_title' => 'Necker',
+            'variant_label' => 'One size',
+            'quantity' => 3,
+        ]);
+
+        $this->actingAs($manager);
+        Filament::setCurrentPanel('teams');
+        Filament::setTenant($team);
+
+        Livewire::test(MerchandisePicking::class)
+            ->assertSuccessful()
+            ->assertCanSeeTableRecords([$line])
+            ->assertSee($member->name)
+            ->filterTable('member', $member->getKey())
+            ->assertCanSeeTableRecords([$line])
+            ->callTableAction('handOver', $line, ['quantity' => 2])
+            ->assertHasNoTableActionErrors();
+
+        $line->refresh();
+        $this->assertSame(2, $line->handed_over_quantity);
+        $this->assertSame(3, $variant->fresh()->stock_quantity);
+        $this->assertFalse($line->canBeAmended());
+
+        $issued = IssuedMerchandise::query()
+            ->where('merchandise_order_line_id', $line->getKey())
+            ->first();
+        $this->assertNotNull($issued);
+        $this->assertSame(IssuedMerchandiseSource::OrderHandover, $issued->source);
+        $this->assertSame(2, $issued->quantity);
+        $this->assertSame($member->getKey(), $issued->user_id);
+
+        app(HandOverMerchandiseOrderLineAction::class)($line->fresh(), $manager, 1);
+        $this->assertTrue($line->fresh()->isFullyHandedOver());
+        $this->assertSame(2, $variant->fresh()->stock_quantity);
+    }
+
+    public function test_arrived_handover_does_not_change_stock_and_blocks_clearing_arrived(): void
+    {
+        $team = Team::factory()->withShop()->create();
+        $manager = User::factory()->teamManager($team)->create();
+        $member = User::factory()->teamMember($team)->create();
+        $supplier = MerchandiseSupplier::factory()->for($team)->create();
+        $item = MerchandiseItem::factory()->for($team)->create([
+            'title' => 'Polo',
+            'merchandise_supplier_id' => $supplier->getKey(),
+        ]);
+        $variant = $item->variants()->firstOrFail();
+        $variant->update(['stock_quantity' => 0]);
+
+        $order = MerchandiseOrder::factory()->for($team)->for($member)->approved()->create();
+        $line = MerchandiseOrderLine::factory()->for($order, 'order')->create([
+            'merchandise_item_id' => $item->getKey(),
+            'merchandise_item_variant_id' => $variant->getKey(),
+            'item_title' => 'Polo',
+            'variant_label' => 'One size',
+            'quantity' => 2,
+        ]);
+
+        $this->actingAs($manager);
+        Filament::setCurrentPanel('teams');
+        Filament::setTenant($team);
+
+        $draft = app(SyncMerchandiseSupplierOrderDraftLinesAction::class)
+            ->syncForSupplier($team, $supplier, $manager, [$line->getKey()]);
+        $sent = app(SendMerchandiseSupplierOrderAction::class)($draft, $manager);
+        app(ToggleMerchandiseOrderLineArrivedAction::class)($line->fresh(), $manager, true);
+
+        app(HandOverMerchandiseOrderLineAction::class)($line->fresh(), $manager, 1);
+
+        $this->assertSame(1, $line->fresh()->handed_over_quantity);
+        $this->assertSame(0, $variant->fresh()->stock_quantity);
+        $this->assertTrue($sent->fresh()->isSent());
+
+        try {
+            app(ToggleMerchandiseOrderLineArrivedAction::class)($line->fresh(), $manager, false);
+            $this->fail('Expected clearing arrived_at after handover to fail.');
+        } catch (ValidationException) {
+            //
+        }
+
+        $this->assertNotNull($line->fresh()->arrived_at);
+    }
+
+    public function test_cupboard_gift_decrements_stock_and_rejects_over_stock(): void
+    {
+        $team = Team::factory()->withShop()->create();
+        $manager = User::factory()->teamManager($team)->create();
+        $member = User::factory()->teamMember($team)->create();
+        $item = MerchandiseItem::factory()->for($team)->create(['title' => 'Necker']);
+        $variant = $item->variants()->firstOrFail();
+        $variant->update(['stock_quantity' => 2]);
+
+        $this->actingAs($manager);
+        Filament::setCurrentPanel('teams');
+        Filament::setTenant($team);
+
+        Livewire::test(CreateIssuedMerchandise::class)
+            ->fillForm([
+                'user_id' => $member->getKey(),
+                'merchandise_item_id' => $item->getKey(),
+                'merchandise_item_variant_id' => $variant->getKey(),
+                'quantity' => 1,
+                'from_cupboard' => true,
+                'issued_on' => now()->toDateString(),
+                'note' => 'New necker',
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame(1, $variant->fresh()->stock_quantity);
+        $this->assertSame(1, IssuedMerchandise::query()->where('source', IssuedMerchandiseSource::Gift)->count());
+
+        try {
+            app(RecordMerchandiseGiftAction::class)(
+                $team,
+                $manager,
+                $member,
+                $variant->fresh(),
+                now()->toDateString(),
+                5,
+                true,
+            );
+            $this->fail('Expected over-stock cupboard gift to fail.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('quantity', $exception->errors());
+        }
+
+        $this->assertSame(1, $variant->fresh()->stock_quantity);
+    }
+
+    public function test_member_cannot_hand_over_or_open_picking(): void
+    {
+        $team = Team::factory()->withShop()->create();
+        $member = User::factory()->teamMember($team)->create();
+        $item = MerchandiseItem::factory()->for($team)->create();
+        $variant = $item->variants()->firstOrFail();
+        $variant->update(['stock_quantity' => 2]);
+        $order = MerchandiseOrder::factory()->for($team)->for($member)->approved()->create();
+        $line = MerchandiseOrderLine::factory()->for($order, 'order')->create([
+            'merchandise_item_id' => $item->getKey(),
+            'merchandise_item_variant_id' => $variant->getKey(),
+            'quantity' => 1,
+        ]);
+
+        $this->actingAs($member);
+        Filament::setCurrentPanel('teams');
+        Filament::setTenant($team);
+
+        $this->assertFalse(MerchandisePicking::canAccess());
+
+        $this->expectException(ValidationException::class);
+        app(HandOverMerchandiseOrderLineAction::class)($line, $member, 1);
     }
 
     private function jpegBinary(int $width, int $height): string

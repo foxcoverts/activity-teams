@@ -1,7 +1,7 @@
 ---
 id: US-82
 title: "Merchandise Catalogue & Stock"
-status: partial
+status: done
 area: merchandise
 scope: extra
 ---
@@ -32,4 +32,4 @@ As an Activity Manager, I want to maintain a per-team catalogue of stash items â
 
 ## Progress
 
-Partial. Team Shop feature flag; Merchandise nav **Issued**, **Items**, **Orders**, **Shop**, **Suppliers**. Items tabbed create/edit (**Details** / **Variants** / **Stock** on edit / **Personalisation**): title, description, optional searchable supplier, optional supplier code, availability (**draft / available / mothballed**), **VAT** (**No VAT** / **Inc VAT** / **Plus VAT**), image gallery, option axes (values with optional dropdown notes) + SKUs (header actions to add missing combinations and set price across matching axis filters), Stock tab for on-hand qty (default 0), personalisation fields with optional per-unit surcharge. Items table supplier filter lists all team suppliers (unused disabled) plus **None**. Parked until needed: per-variant images / colour swatches, closed-list personalisation. Still open: stock decrement on pick ([US-87](US-87-merchandise-picking-and-handover.md)).
+Done. Team Shop feature flag; Merchandise nav **Issued**, **Items**, **Orders**, **Picking**, **Shop**, **Supplier orders**, **Suppliers**. Items tabbed create/edit (**Details** / **Variants** / **Stock** on edit / **Personalisation**): title, description, optional searchable supplier, optional supplier code, availability (**draft / available / mothballed**), **VAT** (**No VAT** / **Inc VAT** / **Plus VAT**), image gallery, option axes (values with optional dropdown notes) + SKUs (header actions to add missing combinations and set price across matching axis filters), Stock tab for on-hand qty (default 0; decrements on cupboard handover / cupboard gift via [US-87](US-87-merchandise-picking-and-handover.md)), personalisation fields with optional per-unit surcharge. Items table supplier filter lists all team suppliers (unused disabled) plus **None**. Parked until needed: per-variant images / colour swatches, closed-list personalisation.

@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\MerchandiseOrderStatus;
 use App\Enums\TeamFeature;
 use App\Models\MerchandiseOrder;
 use App\Models\Team;
@@ -82,6 +83,12 @@ class MerchandiseOrderPolicy
     {
         return $this->managesOrderTeam($user, $merchandiseOrder)
             && $merchandiseOrder->canBeReviewed();
+    }
+
+    public function handOver(User $user, MerchandiseOrder $merchandiseOrder): bool
+    {
+        return $this->managesOrderTeam($user, $merchandiseOrder)
+            && $merchandiseOrder->status === MerchandiseOrderStatus::Approved;
     }
 
     public function markPaid(User $user, MerchandiseOrder $merchandiseOrder): bool
