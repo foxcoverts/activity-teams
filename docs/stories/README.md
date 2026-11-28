@@ -175,10 +175,10 @@ Per-team shop for branded and personalised clothing and stash. Domain glossary a
 
 - [US-36 Merchandise & Stash Shop](US-36-merchandise-stash-requests.md) — `partial` (umbrella; browse + basket + submit orders)
 - [US-24 Issued Merchandise Log](US-24-equipment-merchandise-allocation.md) — `partial` (gifts + filters; handover write deferred)
-- [US-82 Merchandise Catalogue & Stock](US-82-merchandise-catalogue-and-stock.md) — `partial` (prices, availability, gallery, option axes, personalisation + optional surcharge, suppliers + stock qty; pick decrement via US-87; swatches / closed-list personalisation parked)
+- [US-82 Merchandise Catalogue & Stock](US-82-merchandise-catalogue-and-stock.md) — `partial` (prices, VAT treatment No/Inc/Plus, availability, gallery, option axes, personalisation + optional surcharge, suppliers + stock qty; pick decrement via US-87; swatches / closed-list personalisation parked)
 - [US-83 Merchandise Member Orders](US-83-merchandise-member-orders.md) — `partial` (basket + submit + cancel submitted; amend/richer statuses later)
 - [US-84 Merchandise Order Approval & Discounts](US-84-merchandise-order-approval.md) — `partial` (approve/reject, line + order discounts; amount due locked with US-85)
-- [US-85 Merchandise Invoices & Treasurer Handoff](US-85-merchandise-invoices.md) — `done` (amount due / paid on order; treasurer request on approve; mark paid)
+- [US-85 Merchandise Invoices & Treasurer Handoff](US-85-merchandise-invoices.md) — `done` (amount due / paid on order including plus-VAT; treasurer request on approve; mark paid)
 - [US-86 Supplier Orders & Goods In](US-86-merchandise-manufacturer-orders.md) — `done` (draft board + send + CSV + whole-line goods in)
 - [US-87 Merchandise Picking & Member Handover](US-87-merchandise-picking-and-handover.md) — `not-started`
 

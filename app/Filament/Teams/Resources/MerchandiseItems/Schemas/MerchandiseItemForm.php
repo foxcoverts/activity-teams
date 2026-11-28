@@ -5,6 +5,7 @@ namespace App\Filament\Teams\Resources\MerchandiseItems\Schemas;
 use App\Actions\NormalizeMerchandiseImageAction;
 use App\Actions\SyncMerchandiseVariantOptionSelectionsAction;
 use App\Enums\MerchandiseAvailability;
+use App\Enums\MerchandiseVatTreatment;
 use App\Filament\Support\MerchandiseMoneyInput;
 use App\Models\MerchandiseItemOptionValue;
 use App\Models\MerchandiseItemVariant;
@@ -85,6 +86,7 @@ class MerchandiseItemForm
                                             ->options(MerchandiseAvailability::class)
                                             ->required()
                                             ->default(MerchandiseAvailability::Draft)
+                                            ->selectablePlaceholder(false)
                                             ->live()
                                             ->rules([
                                                 fn (Get $get): \Closure => function (string $attribute, mixed $value, \Closure $fail) use ($get): void {
@@ -93,6 +95,13 @@ class MerchandiseItemForm
                                                     static::validateOptionAxisCount($get('optionAxes') ?? [], $fail);
                                                 },
                                             ]),
+                                        Select::make('vat_treatment')
+                                            ->label(__('VAT'))
+                                            ->options(MerchandiseVatTreatment::class)
+                                            ->default(MerchandiseVatTreatment::NoVat)
+                                            ->required()
+                                            ->selectablePlaceholder(false)
+                                            ->live(),
                                         Repeater::make('images')
                                             ->label(__('Images'))
                                             ->relationship()
@@ -209,6 +218,7 @@ class MerchandiseItemForm
                                             ->modalIcon(Heroicon::OutlinedBanknotes)
                                             ->schema(fn (LivewireComponent $livewire): array => static::setPriceSchema(
                                                 static::optionAxesFromLivewire($livewire),
+                                                static::vatTreatmentFromLivewire($livewire),
                                             ))
                                             ->action(function (LivewireComponent $livewire, array $data): void {
                                                 $variants = is_array(data_get($livewire, 'data.variants'))
@@ -237,6 +247,7 @@ class MerchandiseItemForm
                                             ->relationship()
                                             ->schema(fn (LivewireComponent $livewire): array => static::variantSchema(
                                                 static::optionAxesFromLivewire($livewire),
+                                                static::vatTreatmentFromLivewire($livewire),
                                             ))
                                             ->orderColumn('sort')
                                             ->minItems(1)
@@ -340,7 +351,18 @@ class MerchandiseItemForm
                                                     ->maxLength(255),
                                                 MerchandiseMoneyInput::make('surcharge')
                                                     ->label(__('Surcharge'))
-                                                    ->helperText(__('Optional extra charge per item when this field is filled.'))
+                                                    ->helperText(function (LivewireComponent $livewire): string {
+                                                        $base = __('Optional extra charge per item when this field is filled.');
+                                                        $suffix = static::vatTreatmentFromLivewire($livewire)->catalogueSuffix();
+
+                                                        if ($suffix === null) {
+                                                            return $base;
+                                                        }
+
+                                                        return $base.' '.__('Amount is :label.', [
+                                                            'label' => $suffix,
+                                                        ]);
+                                                    })
                                                     ->nullable()
                                                     ->rules(['nullable', 'numeric', 'min:0', 'decimal:0,2']),
                                                 Toggle::make('required')
@@ -357,12 +379,25 @@ class MerchandiseItemForm
             ]);
     }
 
+    private static function vatTreatmentFromLivewire(LivewireComponent $livewire): MerchandiseVatTreatment
+    {
+        $value = data_get($livewire, 'data.vat_treatment');
+
+        if ($value instanceof MerchandiseVatTreatment) {
+            return $value;
+        }
+
+        return MerchandiseVatTreatment::tryFrom((string) $value) ?? MerchandiseVatTreatment::NoVat;
+    }
+
     /**
      * @param  array<string, mixed>  $optionAxes
      * @return list<Component>
      */
-    private static function setPriceSchema(array $optionAxes): array
-    {
+    private static function setPriceSchema(
+        array $optionAxes,
+        MerchandiseVatTreatment $vatTreatment = MerchandiseVatTreatment::NoVat,
+    ): array {
         $fields = [];
 
         foreach ($optionAxes as $axisKey => $axis) {
@@ -390,10 +425,18 @@ class MerchandiseItemForm
                 ->nullable();
         }
 
-        $fields[] = MerchandiseMoneyInput::make('price')
+        $price = MerchandiseMoneyInput::make('price')
             ->label(__('Price'))
             ->required()
             ->rules(['numeric', 'min:0', 'decimal:0,2']);
+
+        $suffix = $vatTreatment->catalogueSuffix();
+
+        if ($suffix !== null) {
+            $price->helperText($suffix);
+        }
+
+        $fields[] = $price;
 
         return $fields;
     }
@@ -440,8 +483,10 @@ class MerchandiseItemForm
      * @param  array<string, mixed>  $optionAxes
      * @return list<Component>
      */
-    private static function variantSchema(array $optionAxes): array
-    {
+    private static function variantSchema(
+        array $optionAxes,
+        MerchandiseVatTreatment $vatTreatment = MerchandiseVatTreatment::NoVat,
+    ): array {
         $axes = collect($optionAxes)
             ->filter(fn (mixed $axis): bool => is_array($axis) && filled($axis['name'] ?? null));
 
@@ -486,17 +531,26 @@ class MerchandiseItemForm
                 ->dehydrated();
         }
 
-        $fields[] = MerchandiseMoneyInput::make('price')
+        $price = MerchandiseMoneyInput::make('price')
             ->label(__('Price'))
             ->required()
             ->default('0.00')
             ->rules(['numeric', 'min:0', 'decimal:0,2']);
 
+        $suffix = $vatTreatment->catalogueSuffix();
+
+        if ($suffix !== null) {
+            $price->helperText($suffix);
+        }
+
+        $fields[] = $price;
+
         $fields[] = Select::make('availability')
             ->label(__('Availability'))
             ->options(MerchandiseAvailability::class)
             ->required()
-            ->default(MerchandiseAvailability::Draft);
+            ->default(MerchandiseAvailability::Draft)
+            ->selectablePlaceholder(false);
 
         return $fields;
     }

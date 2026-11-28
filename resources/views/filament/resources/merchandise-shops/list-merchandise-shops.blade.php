@@ -1,6 +1,6 @@
 @php
     use App\Models\MerchandiseItem;
-    use Illuminate\Support\Number;
+    use App\Support\MerchandiseVat;
 
     $records = $this->getTableRecords();
 @endphp
@@ -38,11 +38,17 @@
                             {{ $item->title }}
                         </h2>
                         @if ($fromPrice !== null)
+                            @php
+                                $priceLabel = MerchandiseVat::formatMemberPrice(
+                                    (float) $fromPrice,
+                                    $item->vat_treatment ?? \App\Enums\MerchandiseVatTreatment::NoVat,
+                                );
+                            @endphp
                             <p class="text-xs text-gray-600 dark:text-gray-400">
                                 @if ($item->variants->count() > 1)
-                                    {{ __('From :price', ['price' => Number::currency((float) $fromPrice, 'GBP', 'en_GB')]) }}
+                                    {{ __('From :price', ['price' => $priceLabel]) }}
                                 @else
-                                    {{ Number::currency((float) $fromPrice, 'GBP', 'en_GB') }}
+                                    {{ $priceLabel }}
                                 @endif
                             </p>
                         @endif

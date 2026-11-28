@@ -14,6 +14,7 @@ use App\Enums\IssuedMerchandiseSource;
 use App\Enums\MerchandiseAvailability;
 use App\Enums\MerchandiseOrderPaymentStatus;
 use App\Enums\MerchandiseOrderStatus;
+use App\Enums\MerchandiseVatTreatment;
 use App\Enums\TeamFeature;
 use App\Filament\Teams\Resources\IssuedMerchandises\IssuedMerchandiseResource;
 use App\Filament\Teams\Resources\IssuedMerchandises\Pages\CreateIssuedMerchandise;
@@ -58,10 +59,12 @@ use App\Notifications\MerchandiseOrderRejectedNotification;
 use App\Notifications\MerchandiseOrderSubmittedNotification;
 use App\Support\MerchandiseSupplierOrderExporter;
 use App\Support\MerchandiseVariantOptions;
+use App\Support\MerchandiseVat;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
@@ -877,6 +880,295 @@ class MerchandiseShopTest extends TestCase
         $this->assertSame('18.50', $order->lines->first()->unit_price);
         $this->assertSame('18.50', $order->lines->first()->approved_unit_price);
         $this->assertSame('3.50', $order->lines->first()->personalisationSnapshot()[0]['surcharge']);
+    }
+
+    public function test_catalogue_price_labels_follow_vat_treatment(): void
+    {
+        $this->assertSame('£0.00', MerchandiseVat::formatCataloguePrice(0, MerchandiseVatTreatment::PlusVat));
+        $this->assertSame('£0.00', MerchandiseVat::formatCataloguePrice(0.0, MerchandiseVatTreatment::IncVat));
+        $this->assertSame('£20.00 plus VAT', MerchandiseVat::formatCataloguePrice(20, MerchandiseVatTreatment::PlusVat));
+        $this->assertSame('£20.00 inc VAT', MerchandiseVat::formatCataloguePrice(20, MerchandiseVatTreatment::IncVat));
+        $this->assertSame('£20.00', MerchandiseVat::formatCataloguePrice(20, MerchandiseVatTreatment::NoVat));
+        $this->assertSame('£24.00', MerchandiseVat::formatMemberPrice(20, MerchandiseVatTreatment::PlusVat));
+        $this->assertSame('£20.00', MerchandiseVat::formatMemberPrice(20, MerchandiseVatTreatment::IncVat));
+        $this->assertSame('£20.00', MerchandiseVat::formatMemberPrice(20, MerchandiseVatTreatment::NoVat));
+    }
+
+    public function test_submit_snapshots_gross_prices_and_basket_includes_vat(): void
+    {
+        $team = Team::factory()->withShop()->create();
+        $member = User::factory()->teamMember($team)->create();
+        $item = MerchandiseItem::factory()->for($team)->withImage()->pricesPlusVat()->create([
+            'title' => 'Trade hoodie',
+        ]);
+        $variant = $item->variants()->firstOrFail();
+        $variant->update(['price' => '20.00', 'label' => 'M']);
+
+        $this->actingAs($member);
+        Filament::setCurrentPanel('teams');
+        Filament::setTenant($team);
+
+        Livewire::test(ViewMerchandiseShop::class, ['record' => $item->getKey()])
+            ->assertSee('£24.00')
+            ->assertDontSee('plus VAT')
+            ->set('selectedVariantId', $variant->getKey())
+            ->set('quantity', 2)
+            ->call('addToBasket')
+            ->assertHasNoErrors();
+
+        Livewire::test(ListMerchandiseBasketLines::class)
+            ->assertSuccessful()
+            ->assertSee('£24.00')
+            ->assertDontSee('plus VAT')
+            ->assertTableColumnSummarySet('line_total', 'vat', 8)
+            ->assertTableColumnSummarySet('line_total', 'total', 48)
+            ->callAction('submitOrder')
+            ->assertRedirect();
+
+        $order = MerchandiseOrder::query()->where('user_id', $member->getKey())->first();
+        $this->assertNotNull($order);
+        $line = $order->lines->first();
+        $this->assertSame(MerchandiseVatTreatment::PlusVat, $line->vat_treatment);
+        $this->assertSame('24.00', $line->unit_price);
+        $this->assertSame(8.0, $order->vatTotal());
+        $this->assertSame(48.0, $order->total());
+    }
+
+    public function test_mixed_vat_treatments_and_config_rate_drive_amount_due_and_treasurer_mail(): void
+    {
+        Mail::fake();
+        Notification::fake();
+
+        $team = Team::factory()->withShop()->create([
+            'treasurer_email' => 'treasurer@example.test',
+        ]);
+        $manager = User::factory()->teamManager($team)->create();
+        $member = User::factory()->teamMember($team)->create();
+
+        $plusVat = MerchandiseItem::factory()->for($team)->withImage()->pricesPlusVat()->create([
+            'title' => 'Plus VAT polo',
+        ]);
+        $plusVat->variants()->firstOrFail()->update(['price' => '10.00', 'label' => 'M']);
+
+        $incVat = MerchandiseItem::factory()->for($team)->withImage()->vatTreatment(MerchandiseVatTreatment::IncVat)->create([
+            'title' => 'Inc VAT hoodie',
+        ]);
+        $incVat->variants()->firstOrFail()->update(['price' => '24.00', 'label' => 'L']);
+
+        $noVat = MerchandiseItem::factory()->for($team)->withImage()->create([
+            'title' => 'Zero-rated badge',
+        ]);
+        $noVat->variants()->firstOrFail()->update(['price' => '5.00', 'label' => 'One size']);
+
+        $order = MerchandiseOrder::factory()->for($team)->for($member)->create();
+        MerchandiseOrderLine::factory()->for($order, 'order')->create([
+            'merchandise_item_id' => $plusVat->getKey(),
+            'merchandise_item_variant_id' => $plusVat->variants()->firstOrFail()->getKey(),
+            'item_title' => 'Plus VAT polo',
+            'variant_label' => 'M',
+            // Gross snapshot: £10 net × 1.2 = £12
+            'unit_price' => '12.00',
+            'approved_unit_price' => '12.00',
+            'vat_treatment' => MerchandiseVatTreatment::PlusVat,
+            'quantity' => 2,
+            'sort' => 0,
+        ]);
+        MerchandiseOrderLine::factory()->for($order, 'order')->create([
+            'merchandise_item_id' => $incVat->getKey(),
+            'merchandise_item_variant_id' => $incVat->variants()->firstOrFail()->getKey(),
+            'item_title' => 'Inc VAT hoodie',
+            'variant_label' => 'L',
+            // Already gross at catalogue: £24
+            'unit_price' => '24.00',
+            'approved_unit_price' => '24.00',
+            'vat_treatment' => MerchandiseVatTreatment::IncVat,
+            'quantity' => 1,
+            'sort' => 1,
+        ]);
+        MerchandiseOrderLine::factory()->for($order, 'order')->create([
+            'merchandise_item_id' => $noVat->getKey(),
+            'merchandise_item_variant_id' => $noVat->variants()->firstOrFail()->getKey(),
+            'item_title' => 'Zero-rated badge',
+            'variant_label' => 'One size',
+            'unit_price' => '5.00',
+            'approved_unit_price' => '5.00',
+            'vat_treatment' => MerchandiseVatTreatment::NoVat,
+            'quantity' => 1,
+            'sort' => 2,
+        ]);
+
+        $order->load('lines');
+        // £24 + £24 + £5 = £53; included VAT £4 (plus) + £4 (inc) = £8; total £53
+        $this->assertSame(53.0, $order->itemsSubtotal());
+        $this->assertSame(8.0, $order->vatTotal());
+        $this->assertSame(53.0, $order->total());
+
+        $this->actingAs($manager);
+        Filament::setCurrentPanel('teams');
+        Filament::setTenant($team);
+
+        Livewire::test(ItemsRelationManager::class, [
+            'ownerRecord' => $order,
+            'pageClass' => ViewMerchandiseOrder::class,
+        ])
+            ->assertSee('£12.00')
+            ->assertTableColumnSummarySet('line_total', 'vat', 8)
+            ->assertTableColumnSummarySet('line_total', 'total_due', 53)
+            ->callAction('approve', [
+                'treasurer_email' => 'treasurer@example.test',
+            ])
+            ->assertHasNoErrors();
+
+        $order->refresh();
+        $this->assertSame('53.00', $order->amount_due);
+
+        Mail::assertQueued(MerchandiseOrderTreasurerRequestMail::class, function (MerchandiseOrderTreasurerRequestMail $mail) use ($order): bool {
+            return $mail->order->is($order)
+                && $mail->hasVat
+                && ! $mail->showSubtotalRows
+                && $mail->vatLabel === MerchandiseVat::includedRowLabel()
+                && $mail->vatAmountLabel === '£8.00'
+                && $mail->amountDueLabel === '£53.00';
+        });
+
+        Config::set('merchandise.vat_rate', 0.05);
+        $order->unsetRelation('lines');
+        $order->load('lines');
+        // Snapshotted gross is unchanged; included-VAT extract uses the new rate
+        // £48 taxable gross at 5% → £2.28; £5 no-VAT unchanged
+        $this->assertSame(2.28, $order->vatTotal());
+        $this->assertSame(53.0, $order->total());
+        $this->assertSame('Includes VAT (5%)', MerchandiseVat::includedRowLabel());
+    }
+
+    public function test_line_and_order_discount_actions_remain_usable_after_a_line_discount(): void
+    {
+        $team = Team::factory()->withShop()->create();
+        $manager = User::factory()->teamManager($team)->create();
+        $member = User::factory()->teamMember($team)->create();
+
+        $order = MerchandiseOrder::factory()->for($team)->for($member)->create();
+        $line = MerchandiseOrderLine::factory()->for($order, 'order')->create([
+            'item_title' => 'Trade shirt',
+            'variant_label' => 'M',
+            'unit_price' => '16.20',
+            'approved_unit_price' => '16.20',
+            'vat_treatment' => MerchandiseVatTreatment::PlusVat,
+            'quantity' => 1,
+        ]);
+
+        $this->actingAs($manager);
+        Filament::setCurrentPanel('teams');
+        Filament::setTenant($team);
+
+        $component = Livewire::test(ItemsRelationManager::class, [
+            'ownerRecord' => $order,
+            'pageClass' => ViewMerchandiseOrder::class,
+        ]);
+
+        $component
+            ->callTableAction('discountLine', $line->fresh(), [
+                'approved_unit_price' => '10.00',
+                'discount' => '6.20',
+            ])
+            ->assertHasNoErrors()
+            ->assertDispatched('merchandise-order-totals-updated');
+
+        // Remount after the first Livewire request — this is where a missing
+        // discountLineAction() used to leave actions dead until page reload.
+        $component
+            ->callTableAction('discountLine', $line->fresh(), [
+                'approved_unit_price' => '0.00',
+                'discount' => '16.20',
+            ])
+            ->assertHasNoErrors()
+            ->callAction('orderDiscount', [
+                'order_discount' => '0.00',
+            ])
+            ->assertHasNoErrors();
+
+        $this->assertSame('0.00', $line->fresh()->approved_unit_price);
+        $this->assertSame(0.0, $order->fresh()->load('lines')->total());
+    }
+
+    public function test_gross_line_can_be_discounted_to_zero_including_vat(): void
+    {
+        $team = Team::factory()->withShop()->create();
+        $member = User::factory()->teamMember($team)->create();
+
+        $order = MerchandiseOrder::factory()->for($team)->for($member)->create([
+            'order_discount' => '0.00',
+        ]);
+        $line = MerchandiseOrderLine::factory()->for($order, 'order')->create([
+            'item_title' => 'Trade shirt',
+            'variant_label' => 'M',
+            // £13.50 net + 20% = £16.20 gross
+            'unit_price' => '16.20',
+            'approved_unit_price' => '16.20',
+            'vat_treatment' => MerchandiseVatTreatment::PlusVat,
+            'quantity' => 1,
+        ]);
+
+        $order->load('lines');
+        $this->assertSame(2.7, $order->vatTotal());
+        $this->assertSame(16.2, $order->total());
+
+        $line->update(['approved_unit_price' => '0.00']);
+        $order->refresh()->load('lines');
+        $this->assertSame(0.0, $order->itemsSubtotal());
+        $this->assertSame(0.0, $order->vatTotal());
+        $this->assertSame(0.0, $order->total());
+
+        $line->update(['approved_unit_price' => '16.20']);
+        $order->update(['order_discount' => '16.20']);
+        $order->refresh()->load('lines');
+        $this->assertSame(0.0, $order->total());
+    }
+
+    public function test_plus_vat_includes_personalisation_surcharge_in_gross_unit_price(): void
+    {
+        $team = Team::factory()->withShop()->create();
+        $member = User::factory()->teamMember($team)->create();
+        $fieldKey = (string) Str::ulid();
+        $item = MerchandiseItem::factory()->for($team)->withImage()->pricesPlusVat()->create([
+            'title' => 'Named trade hoodie',
+            'personalisation_fields' => [
+                [
+                    'key' => $fieldKey,
+                    'label' => 'Name',
+                    'required' => true,
+                    'surcharge' => '5.00',
+                ],
+            ],
+        ]);
+        $variant = $item->variants()->firstOrFail();
+        $variant->update(['price' => '15.00', 'label' => 'M']);
+
+        $this->actingAs($member);
+        Filament::setCurrentPanel('teams');
+        Filament::setTenant($team);
+
+        Livewire::test(ViewMerchandiseShop::class, ['record' => $item->getKey()])
+            ->assertSee('(+£6.00)')
+            ->assertDontSee('plus VAT')
+            ->set('selectedVariantId', $variant->getKey())
+            ->set('quantity', 1)
+            ->set('personalisation', [$fieldKey => 'Alex'])
+            ->call('addToBasket')
+            ->assertHasNoErrors();
+
+        Livewire::test(ListMerchandiseBasketLines::class)
+            ->callAction('submitOrder')
+            ->assertRedirect();
+
+        $order = MerchandiseOrder::query()->where('user_id', $member->getKey())->first();
+        $this->assertNotNull($order);
+        $line = $order->lines->first();
+        // Net £20 → gross £24
+        $this->assertSame('24.00', $line->unit_price);
+        $this->assertSame(MerchandiseVatTreatment::PlusVat, $line->vat_treatment);
+        $this->assertSame(4.0, $order->vatTotal());
+        $this->assertSame(24.0, $order->total());
     }
 
     public function test_member_can_add_to_basket_submit_and_cancel_an_order(): void

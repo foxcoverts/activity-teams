@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Enums\MerchandiseVatTreatment;
 use App\Support\MerchandisePersonalisation;
+use App\Support\MerchandiseVat;
 use Database\Factories\MerchandiseBasketLineFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -59,7 +61,10 @@ class MerchandiseBasketLine extends Model
         return is_array($value) ? array_values($value) : [];
     }
 
-    public function unitPrice(): float
+    /**
+     * Catalogue net/gross unit price (variant + answered personalisation surcharges).
+     */
+    public function catalogueUnitPrice(): float
     {
         $price = (float) ($this->variant?->price ?? 0);
         $surcharge = MerchandisePersonalisation::surchargeTotal($this->personalisationSnapshot());
@@ -67,9 +72,38 @@ class MerchandiseBasketLine extends Model
         return round($price + $surcharge, 2);
     }
 
+    public function vatTreatment(): MerchandiseVatTreatment
+    {
+        $this->loadMissing('item');
+
+        return $this->item?->vat_treatment instanceof MerchandiseVatTreatment
+            ? $this->item->vat_treatment
+            : MerchandiseVatTreatment::NoVat;
+    }
+
+    /**
+     * Member-facing unit price after VAT treatment.
+     */
+    public function unitPrice(): float
+    {
+        return MerchandiseVat::memberFacingAmount(
+            $this->catalogueUnitPrice(),
+            $this->vatTreatment(),
+        );
+    }
+
     public function lineTotal(): float
     {
         return round($this->unitPrice() * $this->quantity, 2);
+    }
+
+    public function vatAmount(): float
+    {
+        if (! $this->vatTreatment()->includesVat()) {
+            return 0.0;
+        }
+
+        return MerchandiseVat::includedInGross($this->lineTotal());
     }
 
     /**

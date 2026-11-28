@@ -17,13 +17,14 @@ As an Activity Manager, I want to approve or reject member merchandise orders an
 - Managers can also apply an **order-level value discount** when the credit does not belong to a single line.
 - Managers can consult the issued-items log when deciding discounts ([US-24](US-24-equipment-merchandise-allocation.md)).
 - Approval notifies the member; rejection notifies the member with the reason.
-- Approved money (line approved unit prices, order discount, total due) is stored on the order; creating the member invoice is [US-85](US-85-merchandise-invoices.md).
+- Approved money (line approved unit prices, order discount, plus-VAT total when applicable, total due) is stored on the order; creating the member invoice is [US-85](US-85-merchandise-invoices.md).
 - Domain terms: [Merchandise & Stash domain note](merchandise-stash-domain.md). Parent: [US-36](US-36-merchandise-stash-requests.md).
 
 ## Decisions
 
 - **Discretion only:** managers apply external policy at approval (e.g. 100% off a provided polo, or reduce a hoody by that equivalent). Fixed in-app rules, allowance balances, and discount codes are deferred.
-- **Line and order discounts:** per-line approved unit price (set price or enter £ discount off list — same result) plus an optional order-level £ off the items subtotal. Order discount is not auto-allocated across lines.
+- **Line and order discounts:** per-line approved unit price (set price or enter £ discount off list — same result) plus an optional order-level £ off the items subtotal. For plus-VAT items the snapshotted unit price is **gross**, so a line can be discounted to £0.00 including VAT. Order discount is not auto-allocated across lines.
+- **VAT treatment:** **Plus VAT** rolls catalogue net into member-facing gross at the configured rate; **Inc VAT** keeps the entered gross and still contributes to Includes VAT; **No VAT** leaves amounts as entered. Discounts and totals are against what the member owes ([US-85](US-85-merchandise-invoices.md)).
 - **No partial line-reject:** if personalisation or availability is wrong, reject the whole order with a clear reason. Recovery path is reopen into the basket ([US-83](US-83-merchandise-member-orders.md)), not editing lines in place on approve.
 - **Rejected ≠ Cancelled:** manager rejection is its own status; member cancel stays `Cancelled`.
 - **Past issues matter:** approval should make it easy to open the member’s issued history ([US-24](US-24-equipment-merchandise-allocation.md)) while setting discounts.
