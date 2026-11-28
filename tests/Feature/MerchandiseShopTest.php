@@ -2304,16 +2304,16 @@ class MerchandiseShopTest extends TestCase
             'supplierId' => $supplier->getKey(),
             'orderKey' => $sent->getKey(),
         ])
-            ->assertSuccessful()
-            ->assertSee('Polo')
-            ->assertSee('Alex')
-            ->assertDontSee('Necker')
-            ->assertSee('Download CSV');
+            ->assertRedirect(MerchandiseSupplierOrderResource::getUrl('view', ['record' => $sent]));
 
         Livewire::test(ViewMerchandiseSupplierOrder::class, ['record' => $sent->getKey()])
             ->assertSuccessful()
             ->assertSee('Polo')
-            ->assertActionExists('downloadCsv');
+            ->assertSee('Alex')
+            ->assertSee('Arrived')
+            ->assertSee('Mark all arrived')
+            ->assertActionExists('downloadCsv')
+            ->assertInfolistActionExists('lines::section', 'markAllArrived');
     }
 
     public function test_manager_can_record_whole_line_goods_in_without_stock_bump(): void
@@ -2350,25 +2350,42 @@ class MerchandiseShopTest extends TestCase
             'supplierId' => $supplier->getKey(),
             'orderKey' => $sent->getKey(),
         ])
+            ->assertRedirect(MerchandiseSupplierOrderResource::getUrl('view', ['record' => $sent]));
+
+        Livewire::test(ViewMerchandiseSupplierOrder::class, ['record' => $sent->getKey()])
             ->assertSuccessful()
-            ->assertSee('(0/1)')
             ->call('toggleArrived', (string) $line->getKey())
-            ->assertSuccessful()
-            ->assertSee('(complete)');
+            ->assertSuccessful();
 
         $this->assertNotNull($line->fresh()->arrived_at);
         $this->assertSame(0, $variant->fresh()->stock_quantity);
 
         Livewire::test(ManageMerchandiseSupplierOrders::class, [
             'supplierId' => $supplier->getKey(),
-            'orderKey' => $sent->getKey(),
+            'orderKey' => 'draft',
         ])
-            ->call('toggleArrived', (string) $line->getKey())
             ->assertSuccessful()
-            ->assertSee('(0/1)');
+            ->assertSee('(complete)');
+
+        Livewire::test(ViewMerchandiseSupplierOrder::class, ['record' => $sent->getKey()])
+            ->call('toggleArrived', (string) $line->getKey())
+            ->assertSuccessful();
 
         $this->assertNull($line->fresh()->arrived_at);
         $this->assertSame(0, $variant->fresh()->stock_quantity);
+
+        Livewire::test(ViewMerchandiseSupplierOrder::class, ['record' => $sent->getKey()])
+            ->callInfolistAction('lines::section', 'markAllArrived')
+            ->assertSuccessful();
+
+        $this->assertNotNull($line->fresh()->arrived_at);
+
+        Livewire::test(ViewMerchandiseSupplierOrder::class, ['record' => $sent->getKey()])
+            ->assertSee('Clear arrived')
+            ->callInfolistAction('lines::section', 'markAllArrived')
+            ->assertSuccessful();
+
+        $this->assertNull($line->fresh()->arrived_at);
 
         $this->expectException(ValidationException::class);
         app(ToggleMerchandiseOrderLineArrivedAction::class)($line->fresh(), $member);

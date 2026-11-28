@@ -4,7 +4,6 @@ namespace App\Filament\Teams\Resources\MerchandiseSupplierOrders\Pages;
 
 use App\Actions\SendMerchandiseSupplierOrderAction;
 use App\Actions\SyncMerchandiseSupplierOrderDraftLinesAction;
-use App\Actions\ToggleMerchandiseOrderLineArrivedAction;
 use App\Enums\MerchandiseOrderStatus;
 use App\Filament\Teams\Resources\MerchandiseSupplierOrders\MerchandiseSupplierOrderResource;
 use App\Models\MerchandiseOrderLine;
@@ -30,7 +29,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Url;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ManageMerchandiseSupplierOrders extends Page
 {
@@ -63,17 +61,21 @@ class ManageMerchandiseSupplierOrders extends Page
 
             if (! $order instanceof MerchandiseSupplierOrder) {
                 $this->orderKey = 'draft';
-            } elseif ($order->isDraft()) {
-                $this->orderKey = 'draft';
-                $this->supplierId = $order->merchandise_supplier_id;
+            } elseif ($order->isSent()) {
+                $this->redirect(MerchandiseSupplierOrderResource::getUrl('view', [
+                    'record' => $order,
+                ]));
+
+                return;
             } else {
+                $this->orderKey = 'draft';
                 $this->supplierId = $order->merchandise_supplier_id;
             }
         }
 
         $this->form->fill([
             'supplier_id' => $this->supplierId,
-            'order_key' => $this->orderKey === '' ? 'draft' : $this->orderKey,
+            'order_key' => 'draft',
         ]);
     }
 
@@ -113,22 +115,38 @@ class ManageMerchandiseSupplierOrders extends Page
                         ->live()
                         ->visible(fn (Get $get): bool => filled($get('supplier_id')))
                         ->afterStateUpdated(function (?string $state): void {
-                            $this->orderKey = filled($state) ? $state : 'draft';
+                            if (blank($state) || $state === 'draft') {
+                                $this->orderKey = 'draft';
+
+                                return;
+                            }
+
+                            $order = MerchandiseSupplierOrder::query()
+                                ->whereBelongsTo($this->team())
+                                ->whereKey($state)
+                                ->first();
+
+                            if ($order instanceof MerchandiseSupplierOrder && $order->isSent()) {
+                                $this->redirect(MerchandiseSupplierOrderResource::getUrl('view', [
+                                    'record' => $order,
+                                ]));
+
+                                return;
+                            }
+
+                            $this->orderKey = 'draft';
+                            $this->data['order_key'] = 'draft';
                         }),
                 ]),
-            Section::make(fn (): string => $this->boardSectionHeading())
-                ->icon(fn (): Heroicon => $this->isViewingSentOrder()
-                    ? Heroicon::OutlinedLockClosed
-                    : Heroicon::OutlinedClipboardDocumentList)
+            Section::make(__('Current draft'))
+                ->icon(Heroicon::OutlinedClipboardDocumentList)
                 ->columns(1)
                 ->columnSpanFull()
                 ->extraAttributes([
                     'class' => 'flush-table-panel',
                 ])
                 ->visible(fn (Get $get): bool => filled($get('supplier_id')))
-                ->description(fn (): ?string => $this->isViewingSentOrder()
-                    ? __('This order is locked for ordering. Tick lines as they arrive (ready to pick). Download CSV anytime.')
-                    : __('Tick lines to include. A draft is created when you include the first line.'))
+                ->description(__('Tick lines to include. A draft is created when you include the first line.'))
                 ->headerActions([
                     Action::make('send')
                         ->label(__('Send'))
@@ -137,15 +155,8 @@ class ManageMerchandiseSupplierOrders extends Page
                         ->requiresConfirmation()
                         ->modalHeading(__('Send supplier order'))
                         ->modalDescription(__('Sending locks this order with the lines you have included. You can then export those items as a CSV for your supplier.'))
-                        ->visible(fn (): bool => ! $this->isViewingSentOrder())
                         ->disabled(fn (): bool => ! $this->draftHasLinesToSend())
                         ->action(fn () => $this->sendDraft()),
-                    Action::make('downloadCsv')
-                        ->label(__('Download CSV'))
-                        ->icon(Heroicon::OutlinedArrowDownTray)
-                        ->visible(fn (): bool => $this->isViewingSentOrder()
-                            && $this->viewedSentOrder()?->lines()->exists())
-                        ->action(fn (): StreamedResponse => $this->downloadSentCsv()),
                 ])
                 ->schema([
                     SchemaView::make('filament.teams.resources.merchandise-supplier-orders.export-table')
@@ -166,10 +177,6 @@ class ManageMerchandiseSupplierOrders extends Page
 
     public function toggleLine(string $lineId): void
     {
-        if ($this->isViewingSentOrder()) {
-            return;
-        }
-
         $selected = collect($this->selectedLineIdsForCurrentDraft());
 
         if ($selected->contains($lineId)) {
@@ -183,10 +190,6 @@ class ManageMerchandiseSupplierOrders extends Page
 
     public function toggleSelectAll(): void
     {
-        if ($this->isViewingSentOrder()) {
-            return;
-        }
-
         $supplier = $this->supplier();
 
         if (! $supplier instanceof MerchandiseSupplier) {
@@ -206,66 +209,6 @@ class ManageMerchandiseSupplierOrders extends Page
         }
 
         $this->saveSelection($allIds->all());
-    }
-
-    public function toggleArrived(string $lineId): void
-    {
-        if (! $this->isViewingSentOrder()) {
-            return;
-        }
-
-        $order = $this->viewedSentOrder();
-
-        if (! $order instanceof MerchandiseSupplierOrder) {
-            return;
-        }
-
-        $line = $order->lines()->whereKey($lineId)->first();
-
-        if (! $line instanceof MerchandiseOrderLine) {
-            return;
-        }
-
-        try {
-            app(ToggleMerchandiseOrderLineArrivedAction::class)($line, $this->actor());
-        } catch (ValidationException $exception) {
-            Notification::make()
-                ->danger()
-                ->title(__('Could not update goods in'))
-                ->body(collect($exception->errors())->flatten()->first())
-                ->send();
-        }
-    }
-
-    public function toggleArrivedSelectAll(): void
-    {
-        if (! $this->isViewingSentOrder()) {
-            return;
-        }
-
-        $order = $this->viewedSentOrder();
-
-        if (! $order instanceof MerchandiseSupplierOrder) {
-            return;
-        }
-
-        $order->loadMissing('lines');
-        $lines = $order->lines;
-        $allArrived = $lines->isNotEmpty() && $lines->every(fn (MerchandiseOrderLine $line): bool => $line->isArrived());
-        $user = $this->actor();
-        $toggle = app(ToggleMerchandiseOrderLineArrivedAction::class);
-
-        try {
-            foreach ($lines as $line) {
-                $toggle($line, $user, ! $allArrived);
-            }
-        } catch (ValidationException $exception) {
-            Notification::make()
-                ->danger()
-                ->title(__('Could not update goods in'))
-                ->body(collect($exception->errors())->flatten()->first())
-                ->send();
-        }
     }
 
     /**
@@ -318,25 +261,9 @@ class ManageMerchandiseSupplierOrders extends Page
             ->title(__('Supplier order sent'))
             ->send();
 
-        $this->orderKey = $sent->getKey();
-        $this->data['order_key'] = $sent->getKey();
-    }
-
-    public function downloadSentCsv(): StreamedResponse
-    {
-        $order = $this->viewedSentOrder();
-        abort_unless($order instanceof MerchandiseSupplierOrder, 404);
-
-        $exporter = app(MerchandiseSupplierOrderExporter::class);
-        $csv = $exporter->toCsv($order);
-
-        return response()->streamDownload(
-            function () use ($csv): void {
-                echo $csv;
-            },
-            $exporter->csvFilename($order),
-            ['Content-Type' => 'text/csv; charset=UTF-8'],
-        );
+        $this->redirect(MerchandiseSupplierOrderResource::getUrl('view', [
+            'record' => $sent,
+        ]));
     }
 
     /**
@@ -350,35 +277,6 @@ class ManageMerchandiseSupplierOrders extends Page
     public function boardTable(): array
     {
         $exporter = app(MerchandiseSupplierOrderExporter::class);
-
-        if ($this->isViewingSentOrder()) {
-            $order = $this->viewedSentOrder();
-
-            if (! $order instanceof MerchandiseSupplierOrder) {
-                return ['headers' => [], 'rows' => [], 'editable' => false, 'goodsIn' => false];
-            }
-
-            $order->loadMissing([
-                'lines.order.user',
-                'lines.variant.optionValues.axis',
-                'lines.item.optionAxes',
-            ]);
-
-            $arrivedIds = $order->lines
-                ->filter(fn (MerchandiseOrderLine $line): bool => $line->isArrived())
-                ->map(fn (MerchandiseOrderLine $line): string => (string) $line->getKey())
-                ->values()
-                ->all();
-
-            return $exporter->board(
-                lines: $order->lines,
-                selectedLineIds: $arrivedIds,
-                editable: true,
-                showOnHandHint: false,
-                goodsIn: true,
-            );
-        }
-
         $supplier = $this->supplier();
 
         if (! $supplier instanceof MerchandiseSupplier) {
@@ -399,26 +297,6 @@ class ManageMerchandiseSupplierOrders extends Page
     protected function getHeaderActions(): array
     {
         return [];
-    }
-
-    private function boardSectionHeading(): string
-    {
-        if ($this->isViewingSentOrder()) {
-            $when = $this->viewedSentOrder()?->sent_at
-                ?->timezone(config('app.timezone'))
-                ?->format('j M Y H:i');
-
-            return $when
-                ? __('Sent order — :date', ['date' => $when])
-                : __('Sent order');
-        }
-
-        return __('Current draft');
-    }
-
-    private function isViewingSentOrder(): bool
-    {
-        return $this->orderKey !== 'draft' && filled($this->orderKey);
     }
 
     private function draftHasLinesToSend(): bool
@@ -583,19 +461,6 @@ class ManageMerchandiseSupplierOrders extends Page
         }
 
         return MerchandiseSupplierOrder::draftFor($this->team(), $supplier);
-    }
-
-    private function viewedSentOrder(): ?MerchandiseSupplierOrder
-    {
-        if (! $this->isViewingSentOrder()) {
-            return null;
-        }
-
-        return MerchandiseSupplierOrder::query()
-            ->whereBelongsTo($this->team())
-            ->whereKey($this->orderKey)
-            ->sent()
-            ->first();
     }
 
     private function supplier(): ?MerchandiseSupplier
