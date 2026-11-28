@@ -6,9 +6,9 @@ use App\Enums\MerchandiseOrderLineFulfilmentStatus;
 use App\Enums\MerchandiseOrderStatus;
 use App\Enums\MerchandiseVatTreatment;
 use App\Filament\Teams\Pages\MerchandisePicking;
-use App\Filament\Teams\Resources\IssuedMerchandises\IssuedMerchandiseResource;
+use App\Filament\Teams\Resources\MerchandiseBackorders\MerchandiseBackorderResource;
+use App\Filament\Teams\Resources\MerchandiseHistories\MerchandiseHistoryResource;
 use App\Filament\Teams\Resources\MerchandiseItems\MerchandiseItemResource;
-use App\Filament\Teams\Resources\MerchandiseSupplierOrders\MerchandiseSupplierOrderResource;
 use App\Support\MerchandiseVat;
 use Database\Factories\MerchandiseOrderLineFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -26,7 +26,7 @@ class MerchandiseOrderLine extends Model
         'merchandise_order_id',
         'merchandise_item_id',
         'merchandise_item_variant_id',
-        'merchandise_supplier_order_id',
+        'merchandise_backorder_id',
         'arrived_at',
         'item_title',
         'variant_label',
@@ -54,9 +54,9 @@ class MerchandiseOrderLine extends Model
         return $this->belongsTo(MerchandiseItemVariant::class, 'merchandise_item_variant_id');
     }
 
-    public function supplierOrder(): BelongsTo
+    public function backorder(): BelongsTo
     {
-        return $this->belongsTo(MerchandiseSupplierOrder::class, 'merchandise_supplier_order_id');
+        return $this->belongsTo(MerchandiseBackorder::class, 'merchandise_backorder_id');
     }
 
     /**
@@ -68,7 +68,7 @@ class MerchandiseOrderLine extends Model
      */
     public function scopeBoardCandidatesForSupplier(Builder $query, Team $team, MerchandiseSupplier $supplier): void
     {
-        $draftId = MerchandiseSupplierOrder::draftFor($team, $supplier)?->getKey();
+        $draftId = MerchandiseBackorder::draftFor($team, $supplier)?->getKey();
 
         $query
             ->whereHas(
@@ -85,10 +85,10 @@ class MerchandiseOrderLine extends Model
             )
             ->notFulfilledFromStock()
             ->where(function (Builder $lines) use ($draftId): void {
-                $lines->whereNull('merchandise_supplier_order_id');
+                $lines->whereNull('merchandise_backorder_id');
 
                 if (filled($draftId)) {
-                    $lines->orWhere('merchandise_supplier_order_id', $draftId);
+                    $lines->orWhere('merchandise_backorder_id', $draftId);
                 }
             });
     }
@@ -103,7 +103,7 @@ class MerchandiseOrderLine extends Model
             ->whereColumn('handed_over_quantity', '<', 'quantity')
             ->where(function (Builder $lines): void {
                 $lines
-                    ->whereNotNull('merchandise_supplier_order_id')
+                    ->whereNotNull('merchandise_backorder_id')
                     ->orWhereHas(
                         'variant',
                         fn (Builder $variants): Builder => $variants->whereRaw(
@@ -125,7 +125,7 @@ class MerchandiseOrderLine extends Model
                     ->whereNotNull('arrived_at')
                     ->orWhere(function (Builder $cupboard): void {
                         $cupboard
-                            ->whereNull('merchandise_supplier_order_id')
+                            ->whereNull('merchandise_backorder_id')
                             ->whereHas(
                                 'variant',
                                 fn (Builder $variants): Builder => $variants->where('stock_quantity', '>', 0),
@@ -135,15 +135,46 @@ class MerchandiseOrderLine extends Model
     }
 
     /**
-     * Whether this line still belongs on the supplier-order board for ordering.
+     * Lines that cannot be fulfilled from cupboard stock and are not yet on a sent backorder.
      */
-    public function needsSupplierOrdering(): bool
+    public function scopeNeedsOrdering(Builder $query): void
+    {
+        $query
+            ->notFulfilledFromStock()
+            ->where(function (Builder $lines): void {
+                $lines
+                    ->whereNull('merchandise_backorder_id')
+                    ->orWhereHas(
+                        'backorder',
+                        fn (Builder $backorders): Builder => $backorders->draft(),
+                    );
+            });
+    }
+
+    /**
+     * Lines on a sent backorder that have not arrived yet.
+     */
+    public function scopeOnOrder(Builder $query): void
+    {
+        $query
+            ->whereColumn('handed_over_quantity', '<', 'quantity')
+            ->whereNull('arrived_at')
+            ->whereHas(
+                'backorder',
+                fn (Builder $backorders): Builder => $backorders->sent(),
+            );
+    }
+
+    /**
+     * Whether this line still belongs on the backorder board for ordering.
+     */
+    public function needsOrdering(): bool
     {
         if ($this->isFullyHandedOver()) {
             return false;
         }
 
-        if ($this->merchandise_supplier_order_id !== null) {
+        if ($this->merchandise_backorder_id !== null) {
             return true;
         }
 
@@ -172,7 +203,7 @@ class MerchandiseOrderLine extends Model
             return true;
         }
 
-        if ($this->merchandise_supplier_order_id !== null) {
+        if ($this->merchandise_backorder_id !== null) {
             return false;
         }
 
@@ -186,12 +217,12 @@ class MerchandiseOrderLine extends Model
         return ! $this->isArrived();
     }
 
-    public function isOnSentSupplierOrder(): bool
+    public function isOnSentBackorder(): bool
     {
-        $this->loadMissing('supplierOrder');
+        $this->loadMissing('backorder');
 
-        return $this->supplierOrder instanceof MerchandiseSupplierOrder
-            && $this->supplierOrder->isSent();
+        return $this->backorder instanceof MerchandiseBackorder
+            && $this->backorder->isSent();
     }
 
     public function isArrived(): bool
@@ -212,7 +243,7 @@ class MerchandiseOrderLine extends Model
             return MerchandiseOrderLineFulfilmentStatus::ReadyToPick;
         }
 
-        if ($this->isOnSentSupplierOrder()) {
+        if ($this->isOnSentBackorder()) {
             return MerchandiseOrderLineFulfilmentStatus::OnOrder;
         }
 
@@ -224,10 +255,10 @@ class MerchandiseOrderLine extends Model
      */
     public function fulfilmentStatusUrl(): ?string
     {
-        $this->loadMissing(['order', 'item', 'supplierOrder']);
+        $this->loadMissing(['order', 'item', 'backorder']);
 
         return match ($this->fulfilmentStatus()) {
-            MerchandiseOrderLineFulfilmentStatus::HandedOver => IssuedMerchandiseResource::getUrl('index', [
+            MerchandiseOrderLineFulfilmentStatus::HandedOver => MerchandiseHistoryResource::getUrl('index', [
                 'filters' => [
                     'user_id' => [
                         'value' => $this->order?->user_id,
@@ -241,8 +272,8 @@ class MerchandiseOrderLine extends Model
                     ],
                 ],
             ]),
-            MerchandiseOrderLineFulfilmentStatus::OnOrder => $this->supplierOrder instanceof MerchandiseSupplierOrder
-                ? MerchandiseSupplierOrderResource::getUrl('view', ['record' => $this->supplierOrder])
+            MerchandiseOrderLineFulfilmentStatus::OnOrder => $this->backorder instanceof MerchandiseBackorder
+                ? MerchandiseBackorderResource::getUrl('view', ['record' => $this->backorder])
                 : null,
             MerchandiseOrderLineFulfilmentStatus::AwaitingOrder => $this->awaitingOrderUrl(),
         };
@@ -253,9 +284,9 @@ class MerchandiseOrderLine extends Model
         $supplierId = $this->item?->merchandise_supplier_id;
 
         if (filled($supplierId)) {
-            return MerchandiseSupplierOrderResource::getUrl('index', [
+            return MerchandiseBackorderResource::getUrl('index', [
                 'supplierId' => $supplierId,
-                'orderKey' => $this->merchandise_supplier_order_id ?? 'draft',
+                'orderKey' => $this->merchandise_backorder_id ?? 'draft',
             ]);
         }
 
@@ -281,7 +312,7 @@ class MerchandiseOrderLine extends Model
      */
     public function canBeAmended(): bool
     {
-        return ! $this->isOnSentSupplierOrder()
+        return ! $this->isOnSentBackorder()
             && (int) $this->handed_over_quantity === 0;
     }
 

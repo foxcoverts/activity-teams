@@ -2,8 +2,8 @@
 
 namespace App\Actions;
 
-use App\Enums\IssuedMerchandiseSource;
-use App\Models\IssuedMerchandise;
+use App\Enums\MerchandiseHistorySource;
+use App\Models\MerchandiseHistory;
 use App\Models\MerchandiseItemVariant;
 use App\Models\Team;
 use App\Models\User;
@@ -21,8 +21,8 @@ class RecordMerchandiseGiftAction
         int $quantity,
         bool $fromCupboard,
         ?string $note = null,
-    ): IssuedMerchandise {
-        if (! $actor->can('create', IssuedMerchandise::class)) {
+    ): MerchandiseHistory {
+        if (! $actor->can('create', MerchandiseHistory::class)) {
             throw ValidationException::withMessages([
                 'gift' => __('You cannot record issued merchandise for this team.'),
             ]);
@@ -42,7 +42,7 @@ class RecordMerchandiseGiftAction
             ]);
         }
 
-        return DB::transaction(function () use ($team, $member, $variant, $issuedOn, $quantity, $fromCupboard, $note): IssuedMerchandise {
+        return DB::transaction(function () use ($team, $member, $variant, $issuedOn, $quantity, $fromCupboard, $note): MerchandiseHistory {
             if ($fromCupboard) {
                 $locked = MerchandiseItemVariant::query()
                     ->whereKey($variant->getKey())
@@ -66,7 +66,7 @@ class RecordMerchandiseGiftAction
                 ]);
             }
 
-            return IssuedMerchandise::query()->create([
+            return MerchandiseHistory::query()->create([
                 'team_id' => $team->getKey(),
                 'user_id' => $member->getKey(),
                 'merchandise_item_variant_id' => $variant->getKey(),
@@ -74,7 +74,7 @@ class RecordMerchandiseGiftAction
                 'quantity' => $quantity,
                 'issued_on' => $issuedOn,
                 'note' => filled($note) ? trim($note) : null,
-                'source' => IssuedMerchandiseSource::Gift,
+                'source' => MerchandiseHistorySource::Gift,
             ]);
         });
     }

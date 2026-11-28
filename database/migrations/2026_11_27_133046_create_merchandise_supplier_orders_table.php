@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('merchandise_supplier_orders', function (Blueprint $table) {
+        Schema::create('merchandise_backorders', function (Blueprint $table) {
             $table->ulid('id')->primary();
             $table->foreignUlid('team_id')->constrained()->cascadeOnDelete();
             $table->foreignUlid('merchandise_supplier_id')->constrained('merchandise_suppliers')->cascadeOnDelete();
@@ -18,13 +18,13 @@ return new class extends Migration
             $table->string('open_draft_key', 64)->nullable()->unique();
             $table->timestamps();
 
-            $table->index(['team_id', 'merchandise_supplier_id'], 'merchandise_supplier_orders_team_supplier_idx');
-            $table->index(['team_id', 'sent_at'], 'merchandise_supplier_orders_team_sent_idx');
+            $table->index(['team_id', 'merchandise_supplier_id'], 'merchandise_backorders_team_supplier_idx');
+            $table->index(['team_id', 'sent_at'], 'merchandise_backorders_team_sent_idx');
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('merchandise_supplier_orders');
+        Schema::dropIfExists('merchandise_backorders');
     }
 };

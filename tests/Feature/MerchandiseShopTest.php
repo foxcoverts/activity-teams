@@ -5,28 +5,31 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Actions\ApproveMerchandiseOrderAction;
-use App\Actions\EnsureMerchandiseSupplierOrderDraftAction;
+use App\Actions\EnsureMerchandiseBackorderDraftAction;
 use App\Actions\HandOverMerchandiseOrderLineAction;
 use App\Actions\RecordMerchandiseGiftAction;
 use App\Actions\RejectMerchandiseOrderAction;
-use App\Actions\SendMerchandiseSupplierOrderAction;
+use App\Actions\SendMerchandiseBackorderAction;
 use App\Actions\SetMerchandiseOrderDiscountAction;
 use App\Actions\SetMerchandiseOrderLinePriceAction;
-use App\Actions\SyncMerchandiseSupplierOrderDraftLinesAction;
+use App\Actions\SyncMerchandiseBackorderDraftLinesAction;
 use App\Actions\ToggleMerchandiseOrderLineArrivedAction;
-use App\Enums\IssuedMerchandiseSource;
 use App\Enums\MerchandiseAvailability;
+use App\Enums\MerchandiseHistorySource;
 use App\Enums\MerchandiseOrderLineFulfilmentStatus;
 use App\Enums\MerchandiseOrderPaymentStatus;
 use App\Enums\MerchandiseOrderStatus;
 use App\Enums\MerchandiseVatTreatment;
 use App\Enums\TeamFeature;
 use App\Filament\Teams\Pages\MerchandisePicking;
-use App\Filament\Teams\Resources\IssuedMerchandises\IssuedMerchandiseResource;
-use App\Filament\Teams\Resources\IssuedMerchandises\Pages\CreateIssuedMerchandise;
-use App\Filament\Teams\Resources\IssuedMerchandises\Pages\ListIssuedMerchandises;
+use App\Filament\Teams\Resources\MerchandiseBackorders\MerchandiseBackorderResource;
+use App\Filament\Teams\Resources\MerchandiseBackorders\Pages\ManageMerchandiseBackorders;
+use App\Filament\Teams\Resources\MerchandiseBackorders\Pages\ViewMerchandiseBackorder;
 use App\Filament\Teams\Resources\MerchandiseBasketLines\MerchandiseBasketLineResource;
 use App\Filament\Teams\Resources\MerchandiseBasketLines\Pages\ListMerchandiseBasketLines;
+use App\Filament\Teams\Resources\MerchandiseHistories\MerchandiseHistoryResource;
+use App\Filament\Teams\Resources\MerchandiseHistories\Pages\CreateMerchandiseHistory;
+use App\Filament\Teams\Resources\MerchandiseHistories\Pages\ListMerchandiseHistories;
 use App\Filament\Teams\Resources\MerchandiseItems\MerchandiseItemResource;
 use App\Filament\Teams\Resources\MerchandiseItems\Pages\CreateMerchandiseItem;
 use App\Filament\Teams\Resources\MerchandiseItems\Pages\EditMerchandiseItem;
@@ -39,16 +42,14 @@ use App\Filament\Teams\Resources\MerchandiseOrders\RelationManagers\ItemsRelatio
 use App\Filament\Teams\Resources\MerchandiseShops\MerchandiseShopResource;
 use App\Filament\Teams\Resources\MerchandiseShops\Pages\ListMerchandiseShops;
 use App\Filament\Teams\Resources\MerchandiseShops\Pages\ViewMerchandiseShop;
-use App\Filament\Teams\Resources\MerchandiseSupplierOrders\MerchandiseSupplierOrderResource;
-use App\Filament\Teams\Resources\MerchandiseSupplierOrders\Pages\ManageMerchandiseSupplierOrders;
-use App\Filament\Teams\Resources\MerchandiseSupplierOrders\Pages\ViewMerchandiseSupplierOrder;
 use App\Filament\Teams\Resources\MerchandiseSuppliers\MerchandiseSupplierResource;
 use App\Filament\Teams\Resources\MerchandiseSuppliers\Pages\CreateMerchandiseSupplier;
 use App\Filament\Teams\Resources\MerchandiseSuppliers\Pages\EditMerchandiseSupplier;
 use App\Filament\Teams\Resources\MerchandiseSuppliers\Pages\ListMerchandiseSuppliers;
 use App\Mail\MerchandiseOrderTreasurerRequestMail;
-use App\Models\IssuedMerchandise;
+use App\Models\MerchandiseBackorder;
 use App\Models\MerchandiseBasketLine;
+use App\Models\MerchandiseHistory;
 use App\Models\MerchandiseItem;
 use App\Models\MerchandiseItemImage;
 use App\Models\MerchandiseItemOptionAxis;
@@ -57,13 +58,12 @@ use App\Models\MerchandiseItemVariant;
 use App\Models\MerchandiseOrder;
 use App\Models\MerchandiseOrderLine;
 use App\Models\MerchandiseSupplier;
-use App\Models\MerchandiseSupplierOrder;
 use App\Models\Team;
 use App\Models\User;
 use App\Notifications\MerchandiseOrderApprovedNotification;
 use App\Notifications\MerchandiseOrderRejectedNotification;
 use App\Notifications\MerchandiseOrderSubmittedNotification;
-use App\Support\MerchandiseSupplierOrderExporter;
+use App\Support\MerchandiseBackorderExporter;
 use App\Support\MerchandiseVariantOptions;
 use App\Support\MerchandiseVat;
 use Filament\Actions\Testing\TestAction;
@@ -105,13 +105,13 @@ final class MerchandiseShopTest extends TestCase
         Filament::setTenant($team);
 
         $this->get(MerchandiseItemResource::getUrl('index', tenant: $team))->assertForbidden();
-        $this->get(IssuedMerchandiseResource::getUrl('index', tenant: $team))->assertForbidden();
+        $this->get(MerchandiseHistoryResource::getUrl('index', tenant: $team))->assertForbidden();
         $this->get(MerchandiseSupplierResource::getUrl('index', tenant: $team))->assertForbidden();
-        $this->get(MerchandiseSupplierOrderResource::getUrl('index', tenant: $team))->assertForbidden();
+        $this->get(MerchandiseBackorderResource::getUrl('index', tenant: $team))->assertForbidden();
         $this->assertFalse(MerchandiseItemResource::canAccess());
-        $this->assertFalse(IssuedMerchandiseResource::canAccess());
+        $this->assertFalse(MerchandiseHistoryResource::canAccess());
         $this->assertFalse(MerchandiseSupplierResource::canAccess());
-        $this->assertFalse(MerchandiseSupplierOrderResource::canAccess());
+        $this->assertFalse(MerchandiseBackorderResource::canAccess());
     }
 
     public function test_managers_can_access_items_and_issued_when_shop_is_on(): void
@@ -124,7 +124,7 @@ final class MerchandiseShopTest extends TestCase
         Filament::setTenant($team);
 
         $this->assertTrue(MerchandiseItemResource::canAccess());
-        $this->assertTrue(IssuedMerchandiseResource::canAccess());
+        $this->assertTrue(MerchandiseHistoryResource::canAccess());
         $this->assertTrue(MerchandiseSupplierResource::canAccess());
 
         Livewire::test(ListMerchandiseItems::class)
@@ -133,11 +133,11 @@ final class MerchandiseShopTest extends TestCase
                 'create',
                 MerchandiseItemResource::getUrl('create', panel: 'teams', tenant: $team),
             );
-        Livewire::test(ListIssuedMerchandises::class)
+        Livewire::test(ListMerchandiseHistories::class)
             ->assertSuccessful()
             ->assertActionHasUrl(
                 'create',
-                IssuedMerchandiseResource::getUrl('create', panel: 'teams', tenant: $team),
+                MerchandiseHistoryResource::getUrl('create', panel: 'teams', tenant: $team),
             );
         Livewire::test(ListMerchandiseSuppliers::class)
             ->assertSuccessful()
@@ -157,10 +157,10 @@ final class MerchandiseShopTest extends TestCase
         Filament::setTenant($team);
 
         $this->assertFalse(MerchandiseItemResource::canAccess());
-        $this->assertFalse(IssuedMerchandiseResource::canAccess());
+        $this->assertFalse(MerchandiseHistoryResource::canAccess());
         $this->assertFalse(MerchandiseSupplierResource::canAccess());
         $this->get(MerchandiseItemResource::getUrl('index', tenant: $team))->assertForbidden();
-        $this->get(IssuedMerchandiseResource::getUrl('index', tenant: $team))->assertForbidden();
+        $this->get(MerchandiseHistoryResource::getUrl('index', tenant: $team))->assertForbidden();
         $this->get(MerchandiseSupplierResource::getUrl('index', tenant: $team))->assertForbidden();
     }
 
@@ -177,11 +177,11 @@ final class MerchandiseShopTest extends TestCase
 
         $this->assertTrue(MerchandiseItemResource::canAccess());
         $this->assertTrue(MerchandiseSupplierResource::canAccess());
-        $this->assertFalse(IssuedMerchandiseResource::canAccess());
+        $this->assertFalse(MerchandiseHistoryResource::canAccess());
 
         Livewire::test(ListMerchandiseItems::class)->assertSuccessful();
         Livewire::test(ListMerchandiseSuppliers::class)->assertSuccessful();
-        $this->get(IssuedMerchandiseResource::getUrl('index', tenant: $team))->assertForbidden();
+        $this->get(MerchandiseHistoryResource::getUrl('index', tenant: $team))->assertForbidden();
     }
 
     public function test_manager_can_create_supplier_link_item_and_edit_stock(): void
@@ -362,12 +362,12 @@ final class MerchandiseShopTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        Livewire::test(ListIssuedMerchandises::class)
+        Livewire::test(ListMerchandiseHistories::class)
             ->assertSuccessful()
             ->assertActionDisabled('create');
 
-        Livewire::test(CreateIssuedMerchandise::class)
-            ->assertRedirect(IssuedMerchandiseResource::getUrl('index', tenant: $team));
+        Livewire::test(CreateMerchandiseHistory::class)
+            ->assertRedirect(MerchandiseHistoryResource::getUrl('index', tenant: $team));
     }
 
     public function test_sole_variant_is_selected_when_an_item_is_chosen(): void
@@ -381,7 +381,7 @@ final class MerchandiseShopTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        Livewire::test(CreateIssuedMerchandise::class)
+        Livewire::test(CreateMerchandiseHistory::class)
             ->fillForm([
                 'merchandise_item_id' => $item->id,
             ])
@@ -399,7 +399,7 @@ final class MerchandiseShopTest extends TestCase
         $variant = $item->variants()->firstOrFail();
         $other = MerchandiseItem::factory()->for($team)->create(['title' => 'Polo']);
 
-        IssuedMerchandise::factory()->forTeam($team)->forItem($other)->create([
+        MerchandiseHistory::factory()->forTeam($team)->forItem($other)->create([
             'user_id' => $member->id,
         ]);
 
@@ -407,17 +407,17 @@ final class MerchandiseShopTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        Livewire::test(ListIssuedMerchandises::class)
+        Livewire::test(ListMerchandiseHistories::class)
             ->assertSuccessful()
             ->assertActionEnabled('create')
             ->assertActionHasUrl(
                 'create',
-                IssuedMerchandiseResource::getUrl('create', panel: 'teams', tenant: $team),
+                MerchandiseHistoryResource::getUrl('create', panel: 'teams', tenant: $team),
             );
 
         $variant->update(['stock_quantity' => 4]);
 
-        Livewire::test(CreateIssuedMerchandise::class)
+        Livewire::test(CreateMerchandiseHistory::class)
             ->fillForm([
                 'user_id' => $member->id,
                 'merchandise_item_id' => $item->id,
@@ -432,14 +432,14 @@ final class MerchandiseShopTest extends TestCase
             ->call('create')
             ->assertHasNoFormErrors();
 
-        $issued = IssuedMerchandise::query()
+        $issued = MerchandiseHistory::query()
             ->where('user_id', $member->id)
             ->where('merchandise_item_variant_id', $variant->id)
             ->first();
 
-        $this->assertInstanceOf(IssuedMerchandise::class, $issued);
+        $this->assertInstanceOf(MerchandiseHistory::class, $issued);
         $this->assertSame($team->id, $issued->team_id);
-        $this->assertSame(IssuedMerchandiseSource::Gift, $issued->source);
+        $this->assertSame(MerchandiseHistorySource::Gift, $issued->source);
         $this->assertSame(1, $issued->quantity);
         $this->assertSame('Historic necker', $issued->note);
         $this->assertSame(4, $variant->fresh()->stock_quantity);
@@ -450,16 +450,16 @@ final class MerchandiseShopTest extends TestCase
                 MerchandiseItemResource::getUrl('edit', ['record' => $item], panel: 'teams', tenant: $team),
             );
 
-        Livewire::test(ListIssuedMerchandises::class)
+        Livewire::test(ListMerchandiseHistories::class)
             ->assertSuccessful()
             ->filterTable('merchandise_item_id', $item->id)
             ->assertCanSeeTableRecords([$issued])
             ->assertCanNotSeeTableRecords(
-                IssuedMerchandise::query()->where('merchandise_item_variant_id', $other->variants()->first()->id)->get(),
+                MerchandiseHistory::query()->where('merchandise_item_variant_id', $other->variants()->firstOrFail()->id)->get(),
             )
             ->assertActionHasUrl(
                 TestAction::make('edit')->table($issued),
-                IssuedMerchandiseResource::getUrl('edit', ['record' => $issued], panel: 'teams', tenant: $team),
+                MerchandiseHistoryResource::getUrl('edit', ['record' => $issued], panel: 'teams', tenant: $team),
             );
     }
 
@@ -470,16 +470,16 @@ final class MerchandiseShopTest extends TestCase
         $manager = User::factory()->teamManager($team)->create();
         $member = User::factory()->teamMember($team)->create();
 
-        $own = IssuedMerchandise::factory()->forTeam($team)->create([
+        $own = MerchandiseHistory::factory()->forTeam($team)->create([
             'user_id' => $member->id,
         ]);
-        $foreign = IssuedMerchandise::factory()->forTeam($otherTeam)->create();
+        $foreign = MerchandiseHistory::factory()->forTeam($otherTeam)->create();
 
         $this->actingAs($manager);
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        Livewire::test(ListIssuedMerchandises::class)
+        Livewire::test(ListMerchandiseHistories::class)
             ->assertSuccessful()
             ->assertCanSeeTableRecords([$own])
             ->assertCanNotSeeTableRecords([$foreign]);
@@ -499,7 +499,7 @@ final class MerchandiseShopTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        Livewire::test(CreateIssuedMerchandise::class)
+        Livewire::test(CreateMerchandiseHistory::class)
             ->fillForm([
                 'user_id' => $member->id,
                 'merchandise_item_id' => $foreignItem->id,
@@ -509,7 +509,7 @@ final class MerchandiseShopTest extends TestCase
             ->call('create')
             ->assertHasFormErrors(['merchandise_item_variant_id']);
 
-        $this->assertDatabaseMissing('issued_merchandise', [
+        $this->assertDatabaseMissing('merchandise_histories', [
             'merchandise_item_variant_id' => $foreignVariant->id,
             'team_id' => $team->id,
         ]);
@@ -638,7 +638,7 @@ final class MerchandiseShopTest extends TestCase
         $team = Team::factory()->withShop()->create();
         $item = MerchandiseItem::factory()->for($team)->create();
         $variant = $item->variants()->firstOrFail();
-        IssuedMerchandise::factory()->forTeam($team)->forVariant($variant)->create();
+        MerchandiseHistory::factory()->forTeam($team)->forVariant($variant)->create();
 
         $this->expectException(ValidationException::class);
 
@@ -1322,7 +1322,7 @@ final class MerchandiseShopTest extends TestCase
 
         $this->assertSame(15.0, $order->fresh()->load('lines')->total());
 
-        $issuedUrl = IssuedMerchandiseResource::getUrl('index', [
+        $issuedUrl = MerchandiseHistoryResource::getUrl('index', [
             'filters' => [
                 'user_id' => [
                     'value' => $member->getKey(),
@@ -2175,12 +2175,12 @@ final class MerchandiseShopTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        $this->get(MerchandiseSupplierOrderResource::getUrl('index', tenant: $team))->assertOk();
-        $this->assertTrue(MerchandiseSupplierOrderResource::canAccess());
+        $this->get(MerchandiseBackorderResource::getUrl('index', tenant: $team))->assertOk();
+        $this->assertTrue(MerchandiseBackorderResource::canAccess());
 
         $this->actingAs($member);
         Filament::setTenant($team);
-        $this->assertFalse($member->can('viewAny', MerchandiseSupplierOrder::class));
+        $this->assertFalse($member->can('viewAny', MerchandiseBackorder::class));
     }
 
     public function test_supplier_order_picker_hides_suppliers_with_nothing_to_order(): void
@@ -2207,7 +2207,7 @@ final class MerchandiseShopTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        Livewire::test(ManageMerchandiseSupplierOrders::class)
+        Livewire::test(ManageMerchandiseBackorders::class)
             ->assertSuccessful()
             ->assertFormFieldExists('supplier_id', function (Select $select) use ($active, $idle): bool {
                 $options = $select->getOptions();
@@ -2266,27 +2266,27 @@ final class MerchandiseShopTest extends TestCase
             ->pluck('id');
         $this->assertTrue($candidates->contains($line->getKey()));
         $this->assertFalse($candidates->contains($stockedLine->getKey()));
-        $this->assertFalse($stockedLine->fresh()->needsSupplierOrdering());
+        $this->assertFalse($stockedLine->fresh()->needsOrdering());
 
-        $this->assertNull(MerchandiseSupplierOrder::draftFor($team, $supplier));
+        $this->assertNull(MerchandiseBackorder::draftFor($team, $supplier));
 
-        $draft = app(SyncMerchandiseSupplierOrderDraftLinesAction::class)
+        $draft = app(SyncMerchandiseBackorderDraftLinesAction::class)
             ->syncForSupplier($team, $supplier, $manager, [$line->getKey()]);
 
-        $this->assertInstanceOf(MerchandiseSupplierOrder::class, $draft);
+        $this->assertInstanceOf(MerchandiseBackorder::class, $draft);
         $this->assertTrue($draft->isDraft());
-        $this->assertSame($draft->getKey(), $line->fresh()->merchandise_supplier_order_id);
-        $this->assertNull($stockedLine->fresh()->merchandise_supplier_order_id);
+        $this->assertSame($draft->getKey(), $line->fresh()->merchandise_backorder_id);
+        $this->assertNull($stockedLine->fresh()->merchandise_backorder_id);
         $this->assertTrue($line->fresh()->canBeAmended());
 
-        $same = app(EnsureMerchandiseSupplierOrderDraftAction::class)($team, $supplier, $manager);
+        $same = app(EnsureMerchandiseBackorderDraftAction::class)($team, $supplier, $manager);
         $this->assertTrue($same->is($draft));
 
-        $sent = app(SendMerchandiseSupplierOrderAction::class)($draft, $manager);
+        $sent = app(SendMerchandiseBackorderAction::class)($draft, $manager);
         $this->assertTrue($sent->isSent());
         $this->assertNull($sent->open_draft_key);
         $this->assertFalse($line->fresh()->canBeAmended());
-        $this->assertTrue($line->fresh()->isOnSentSupplierOrder());
+        $this->assertTrue($line->fresh()->isOnSentBackorder());
 
         $candidatesAfterSend = MerchandiseOrderLine::query()
             ->boardCandidatesForSupplier($team, $supplier)
@@ -2294,7 +2294,7 @@ final class MerchandiseShopTest extends TestCase
         $this->assertFalse($candidatesAfterSend->contains($line->getKey()));
         $this->assertFalse($candidatesAfterSend->contains($stockedLine->getKey()));
 
-        Livewire::test(ManageMerchandiseSupplierOrders::class, [
+        Livewire::test(ManageMerchandiseBackorders::class, [
             'supplierId' => $supplier->getKey(),
             'orderKey' => 'draft',
         ])
@@ -2302,13 +2302,13 @@ final class MerchandiseShopTest extends TestCase
             ->assertDontSee('Necker')
             ->assertSee('Current draft');
 
-        Livewire::test(ManageMerchandiseSupplierOrders::class, [
+        Livewire::test(ManageMerchandiseBackorders::class, [
             'supplierId' => $supplier->getKey(),
             'orderKey' => $sent->getKey(),
         ])
-            ->assertRedirect(MerchandiseSupplierOrderResource::getUrl('view', ['record' => $sent]));
+            ->assertRedirect(MerchandiseBackorderResource::getUrl('view', ['record' => $sent]));
 
-        Livewire::test(ViewMerchandiseSupplierOrder::class, ['record' => $sent->getKey()])
+        Livewire::test(ViewMerchandiseBackorder::class, ['record' => $sent->getKey()])
             ->assertSuccessful()
             ->assertSee('Polo')
             ->assertSee('Alex')
@@ -2344,17 +2344,17 @@ final class MerchandiseShopTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        $draft = app(SyncMerchandiseSupplierOrderDraftLinesAction::class)
+        $draft = app(SyncMerchandiseBackorderDraftLinesAction::class)
             ->syncForSupplier($team, $supplier, $manager, [$line->getKey()]);
-        $sent = app(SendMerchandiseSupplierOrderAction::class)($draft, $manager);
+        $sent = app(SendMerchandiseBackorderAction::class)($draft, $manager);
 
-        Livewire::test(ManageMerchandiseSupplierOrders::class, [
+        Livewire::test(ManageMerchandiseBackorders::class, [
             'supplierId' => $supplier->getKey(),
             'orderKey' => $sent->getKey(),
         ])
-            ->assertRedirect(MerchandiseSupplierOrderResource::getUrl('view', ['record' => $sent]));
+            ->assertRedirect(MerchandiseBackorderResource::getUrl('view', ['record' => $sent]));
 
-        Livewire::test(ViewMerchandiseSupplierOrder::class, ['record' => $sent->getKey()])
+        Livewire::test(ViewMerchandiseBackorder::class, ['record' => $sent->getKey()])
             ->assertSuccessful()
             ->call('toggleArrived', (string) $line->getKey())
             ->assertSuccessful();
@@ -2362,27 +2362,27 @@ final class MerchandiseShopTest extends TestCase
         $this->assertNotNull($line->fresh()->arrived_at);
         $this->assertSame(0, $variant->fresh()->stock_quantity);
 
-        Livewire::test(ManageMerchandiseSupplierOrders::class, [
+        Livewire::test(ManageMerchandiseBackorders::class, [
             'supplierId' => $supplier->getKey(),
             'orderKey' => 'draft',
         ])
             ->assertSuccessful()
             ->assertSee('(complete)');
 
-        Livewire::test(ViewMerchandiseSupplierOrder::class, ['record' => $sent->getKey()])
+        Livewire::test(ViewMerchandiseBackorder::class, ['record' => $sent->getKey()])
             ->call('toggleArrived', (string) $line->getKey())
             ->assertSuccessful();
 
         $this->assertNull($line->fresh()->arrived_at);
         $this->assertSame(0, $variant->fresh()->stock_quantity);
 
-        Livewire::test(ViewMerchandiseSupplierOrder::class, ['record' => $sent->getKey()])
+        Livewire::test(ViewMerchandiseBackorder::class, ['record' => $sent->getKey()])
             ->callInfolistAction('lines::section', 'markAllArrived')
             ->assertSuccessful();
 
         $this->assertNotNull($line->fresh()->arrived_at);
 
-        Livewire::test(ViewMerchandiseSupplierOrder::class, ['record' => $sent->getKey()])
+        Livewire::test(ViewMerchandiseBackorder::class, ['record' => $sent->getKey()])
             ->assertSee('Clear arrived')
             ->callInfolistAction('lines::section', 'markAllArrived')
             ->assertSuccessful();
@@ -2440,17 +2440,17 @@ final class MerchandiseShopTest extends TestCase
             'sort' => 1,
         ]);
 
-        $supplierOrder = MerchandiseSupplierOrder::factory()->forSupplier($supplier)->sent()->create();
-        $poloLine->update(['merchandise_supplier_order_id' => $supplierOrder->getKey()]);
-        $neckerLine->update(['merchandise_supplier_order_id' => $supplierOrder->getKey()]);
+        $backorder = MerchandiseBackorder::factory()->forSupplier($supplier)->sent()->create();
+        $poloLine->update(['merchandise_backorder_id' => $backorder->getKey()]);
+        $neckerLine->update(['merchandise_backorder_id' => $backorder->getKey()]);
 
-        $table = app(MerchandiseSupplierOrderExporter::class)->table($supplierOrder->fresh());
+        $table = app(MerchandiseBackorderExporter::class)->table($backorder->fresh());
 
         $this->assertSame(['Member', 'Item', 'Qty', 'Size', 'Name'], $table['headers']);
         $this->assertContains(['Sam Member', 'Polo', '1', 'M', ''], $table['rows']);
         $this->assertContains(['Sam Member', 'Necker', '1', '', 'Alex'], $table['rows']);
 
-        $csv = app(MerchandiseSupplierOrderExporter::class)->toCsv($supplierOrder->fresh());
+        $csv = app(MerchandiseBackorderExporter::class)->toCsv($backorder->fresh());
         $this->assertStringContainsString('Size,Name', $csv);
         $this->assertStringContainsString('Alex', $csv);
     }
@@ -2488,17 +2488,17 @@ final class MerchandiseShopTest extends TestCase
             'sort' => 1,
         ]);
 
-        $supplierOrder = MerchandiseSupplierOrder::factory()->forSupplier($supplier)->sent()->create();
-        $poloLine->update(['merchandise_supplier_order_id' => $supplierOrder->getKey()]);
-        $neckerLine->update(['merchandise_supplier_order_id' => $supplierOrder->getKey()]);
+        $backorder = MerchandiseBackorder::factory()->forSupplier($supplier)->sent()->create();
+        $poloLine->update(['merchandise_backorder_id' => $backorder->getKey()]);
+        $neckerLine->update(['merchandise_backorder_id' => $backorder->getKey()]);
 
-        $table = app(MerchandiseSupplierOrderExporter::class)->table($supplierOrder->fresh());
+        $table = app(MerchandiseBackorderExporter::class)->table($backorder->fresh());
 
         $this->assertSame(['Member', 'Item', 'Supplier code', 'Qty'], $table['headers']);
         $this->assertContains(['Sam Member', 'Polo', 'POLO-42', '2'], $table['rows']);
         $this->assertContains(['Sam Member', 'Necker', '', '1'], $table['rows']);
 
-        $csv = app(MerchandiseSupplierOrderExporter::class)->toCsv($supplierOrder->fresh());
+        $csv = app(MerchandiseBackorderExporter::class)->toCsv($backorder->fresh());
         $this->assertStringContainsString('"Supplier code",Qty', $csv);
         $this->assertStringContainsString('POLO-42', $csv);
     }
@@ -2524,18 +2524,18 @@ final class MerchandiseShopTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        $draft = app(SyncMerchandiseSupplierOrderDraftLinesAction::class)
+        $draft = app(SyncMerchandiseBackorderDraftLinesAction::class)
             ->syncForSupplier($team, $supplier, $manager, [$line->getKey()]);
         $this->assertNotNull($draft);
 
-        $cleared = app(SyncMerchandiseSupplierOrderDraftLinesAction::class)
+        $cleared = app(SyncMerchandiseBackorderDraftLinesAction::class)
             ->syncForSupplier($team, $supplier, $manager, []);
 
         $this->assertNull($cleared);
-        $this->assertDatabaseMissing('merchandise_supplier_orders', [
+        $this->assertDatabaseMissing('merchandise_backorders', [
             'id' => $draft->getKey(),
         ]);
-        $this->assertNull($line->fresh()->merchandise_supplier_order_id);
+        $this->assertNull($line->fresh()->merchandise_backorder_id);
     }
 
     public function test_approved_order_items_show_fulfilment_status_linked_for_managers(): void
@@ -2596,9 +2596,9 @@ final class MerchandiseShopTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        $draft = app(SyncMerchandiseSupplierOrderDraftLinesAction::class)
+        $draft = app(SyncMerchandiseBackorderDraftLinesAction::class)
             ->syncForSupplier($team, $supplier, $manager, [$onOrder->getKey()]);
-        $sent = app(SendMerchandiseSupplierOrderAction::class)($draft, $manager);
+        $sent = app(SendMerchandiseBackorderAction::class)($draft, $manager);
         $onOrder->refresh();
 
         $this->assertSame(MerchandiseOrderLineFulfilmentStatus::ReadyToPick, $ready->fresh()->fulfilmentStatus());
@@ -2613,12 +2613,12 @@ final class MerchandiseShopTest extends TestCase
                 ],
             ],
         ]);
-        $supplierBoardUrl = MerchandiseSupplierOrderResource::getUrl('index', [
+        $supplierBoardUrl = MerchandiseBackorderResource::getUrl('index', [
             'supplierId' => $supplier->getKey(),
             'orderKey' => 'draft',
         ]);
-        $sentOrderUrl = MerchandiseSupplierOrderResource::getUrl('view', ['record' => $sent]);
-        $issuedUrl = IssuedMerchandiseResource::getUrl('index', [
+        $sentOrderUrl = MerchandiseBackorderResource::getUrl('view', ['record' => $sent]);
+        $issuedUrl = MerchandiseHistoryResource::getUrl('index', [
             'filters' => [
                 'user_id' => [
                     'value' => $member->getKey(),
@@ -2687,11 +2687,11 @@ final class MerchandiseShopTest extends TestCase
         $this->assertSame(3, $variant->fresh()->stock_quantity);
         $this->assertFalse($line->canBeAmended());
 
-        $issued = IssuedMerchandise::query()
+        $issued = MerchandiseHistory::query()
             ->where('merchandise_order_line_id', $line->getKey())
             ->first();
         $this->assertNotNull($issued);
-        $this->assertSame(IssuedMerchandiseSource::OrderHandover, $issued->source);
+        $this->assertSame(MerchandiseHistorySource::OrderHandover, $issued->source);
         $this->assertSame(2, $issued->quantity);
         $this->assertSame($member->getKey(), $issued->user_id);
 
@@ -2726,9 +2726,9 @@ final class MerchandiseShopTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        $draft = app(SyncMerchandiseSupplierOrderDraftLinesAction::class)
+        $draft = app(SyncMerchandiseBackorderDraftLinesAction::class)
             ->syncForSupplier($team, $supplier, $manager, [$line->getKey()]);
-        $sent = app(SendMerchandiseSupplierOrderAction::class)($draft, $manager);
+        $sent = app(SendMerchandiseBackorderAction::class)($draft, $manager);
         app(ToggleMerchandiseOrderLineArrivedAction::class)($line->fresh(), $manager, true);
 
         app(HandOverMerchandiseOrderLineAction::class)($line->fresh(), $manager, 1);
@@ -2760,7 +2760,7 @@ final class MerchandiseShopTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        Livewire::test(CreateIssuedMerchandise::class)
+        Livewire::test(CreateMerchandiseHistory::class)
             ->fillForm([
                 'user_id' => $member->getKey(),
                 'merchandise_item_id' => $item->getKey(),
@@ -2774,7 +2774,7 @@ final class MerchandiseShopTest extends TestCase
             ->assertHasNoFormErrors();
 
         $this->assertSame(1, $variant->fresh()->stock_quantity);
-        $this->assertSame(1, IssuedMerchandise::query()->where('source', IssuedMerchandiseSource::Gift)->count());
+        $this->assertSame(1, MerchandiseHistory::query()->where('source', MerchandiseHistorySource::Gift)->count());
 
         try {
             app(RecordMerchandiseGiftAction::class)(

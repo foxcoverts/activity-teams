@@ -54,18 +54,47 @@ class MerchandiseOrdersTable
                 SelectFilter::make('status')
                     ->options(MerchandiseOrderStatus::class)
                     ->visible(fn (): bool => self::viewerManagesTenant()),
-                TernaryFilter::make('unpaid')
-                    ->label(__('Unpaid'))
+                SelectFilter::make('payment')
+                    ->label(__('Payment'))
+                    ->options([
+                        'paid' => __('Paid'),
+                        'unpaid' => __('Unpaid'),
+                    ])
+                    ->query(function (Builder $query, array $data): Builder {
+                        $value = $data['value'] ?? null;
+
+                        return match ($value) {
+                            'paid' => $query->paid(),
+                            'unpaid' => $query->unpaid(),
+                            default => $query,
+                        };
+                    })
+                    ->visible(fn (): bool => self::viewerManagesTenant()),
+                TernaryFilter::make('invoice_update')
+                    ->label(__('Invoice update'))
                     ->placeholder(__('All'))
-                    ->trueLabel(__('Unpaid only'))
-                    ->falseLabel(__('Not unpaid'))
+                    ->trueLabel(__('Needs update'))
+                    ->falseLabel(__('Does not need update'))
                     ->queries(
-                        true: fn (Builder $query): Builder => $query->unpaid(),
+                        true: fn (Builder $query): Builder => $query->treasurerInvoiceNeedsUpdate(),
                         false: fn (Builder $query): Builder => $query->where(function (Builder $nested): void {
-                            $nested->where('status', '!=', MerchandiseOrderStatus::Approved)
-                                ->orWhere('amount_due', '<=', 0)
-                                ->orWhereNotNull('paid_at');
+                            $nested->whereNull('treasurer_invoice_requested_at')
+                                ->orWhereNull('treasurer_invoice_amount_due')
+                                ->orWhereNotNull('paid_at')
+                                ->orWhere('status', '!=', MerchandiseOrderStatus::Approved)
+                                ->orWhereColumn('amount_due', 'treasurer_invoice_amount_due');
                         }),
+                        blank: fn (Builder $query): Builder => $query,
+                    )
+                    ->visible(fn (): bool => self::viewerManagesTenant()),
+                TernaryFilter::make('needs_ordering')
+                    ->label(__('Needs ordering'))
+                    ->placeholder(__('All'))
+                    ->trueLabel(__('Needs ordering'))
+                    ->falseLabel(__('Does not need ordering'))
+                    ->queries(
+                        true: fn (Builder $query): Builder => $query->needsOrdering(),
+                        false: fn (Builder $query): Builder => $query->whereNot(fn (Builder $nested): Builder => $nested->needsOrdering()),
                         blank: fn (Builder $query): Builder => $query,
                     )
                     ->visible(fn (): bool => self::viewerManagesTenant()),
@@ -78,7 +107,7 @@ class MerchandiseOrdersTable
                     ->query(function (Builder $query, array $data): Builder {
                         $value = $data['value'] ?? null;
 
-                        if (blank($value)) {
+                        if (blank($value) || $value === 'all') {
                             return $query;
                         }
 
@@ -111,6 +140,7 @@ class MerchandiseOrdersTable
         if (! $team instanceof Team || ! $user instanceof User) {
             return [
                 'me' => __('Me'),
+                'all' => __('All'),
             ];
         }
 
@@ -125,6 +155,7 @@ class MerchandiseOrdersTable
             ->all();
 
         return [
+            'all' => __('All'),
             'me' => __('Me'),
             __('Members') => $members,
         ];

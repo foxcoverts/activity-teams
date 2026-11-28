@@ -69,6 +69,41 @@ class MerchandiseOrder extends Model
             ->whereNull('paid_at');
     }
 
+    public function scopePaid(Builder $query): void
+    {
+        $query->where('status', MerchandiseOrderStatus::Approved)
+            ->whereNotNull('paid_at');
+    }
+
+    public function scopeTreasurerInvoiceNeedsUpdate(Builder $query): void
+    {
+        $query->unpaid()
+            ->whereNotNull('treasurer_invoice_requested_at')
+            ->whereNotNull('treasurer_invoice_amount_due')
+            ->whereColumn('amount_due', '!=', 'treasurer_invoice_amount_due');
+    }
+
+    /**
+     * Approved orders with at least one line still needing a backorder (partial OK).
+     */
+    public function scopeNeedsOrdering(Builder $query): void
+    {
+        $query->where('status', MerchandiseOrderStatus::Approved)
+            ->whereHas(
+                'lines',
+                fn (Builder $lines): Builder => $lines
+                    ->notFulfilledFromStock()
+                    ->where(function (Builder $nested): void {
+                        $nested
+                            ->whereNull('merchandise_backorder_id')
+                            ->orWhereHas(
+                                'backorder',
+                                fn (Builder $backorders): Builder => $backorders->draft(),
+                            );
+                    }),
+            );
+    }
+
     public function amendingFromStatus(): ?MerchandiseOrderStatus
     {
         if ($this->amending_from === null) {

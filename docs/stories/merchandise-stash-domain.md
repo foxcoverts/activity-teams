@@ -17,11 +17,11 @@ Anchor stories: [US-36](US-36-merchandise-stash-requests.md) (shop), [US-24](US-
 | **Order** | A member’s request for one or more line items from that team’s catalogue. |
 | **Approval** | Manager accept or reject (with reason), including discretionary line discounts and an optional order-level value discount. |
 | **Invoice** | Amount the member owes after approval. Payment is offline (cash, cheque, bank transfer); the site only tracks unpaid / paid. |
-| **Supplier order** | Manager-built buy list for **one** supplier from approved member lines (one open draft per supplier), exported as CSV / on-screen table to send outside the app. Cupboard extras are ordered outside the app. Story file still named manufacturer orders ([US-86](US-86-merchandise-manufacturer-orders.md)). |
-| **Picking list** | Ready-to-give queue ([US-87](US-87-merchandise-picking-and-handover.md)): approved lines covered by on-hand stock (not on a supplier order), or supplier-order lines with `arrived_at` set. Handing over quantity is the fulfilment write (no separate pick/reserve step). |
-| **Goods in** | Recording arrivals against a supplier order. Member-demand lines set `arrived_at` (whole-line) as ready to hand over (no stock bump); cupboard extras are a manual Stock edit. Exploring an Orders-side goods-in entry is noted under [US-36](US-36-merchandise-stash-requests.md). |
+| **Backorder** | Manager-built buy list for **one** supplier from approved member lines (one open draft per supplier), exported as CSV / on-screen table to send outside the app. Cupboard extras are ordered outside the app. Model `MerchandiseBackorder`. Story file still named manufacturer orders ([US-86](US-86-merchandise-manufacturer-orders.md)). |
+| **Picking list** | Ready-to-give queue ([US-87](US-87-merchandise-picking-and-handover.md)): approved lines covered by on-hand stock (not on a backorder), or backorder lines with `arrived_at` set. Handing over quantity is the fulfilment write (no separate pick/reserve step). |
+| **Goods in** | Recording arrivals against a sent backorder. Member-demand lines set `arrived_at` (whole-line) as ready to hand over (no stock bump); cupboard extras are a manual Stock edit. Manager list lives under **Orders → Goods-in**. |
 | **Handover** | Marking that an ordered line (or gift) has been given to the member, including partial quantities. Collection vs post is informal. No member ready/handed notices. |
-| **Issued item** | Record that a member has received a catalogue item (from order handover or a gift recorded without a shop order). Gifts may be historical (no stock change) or from cupboard (decrements stock). Used for manager judgment, not auto free-item rules. |
+| **History** | Record that a member has received a catalogue item (from order handover or a gift recorded without a shop order). Model `MerchandiseHistory`. Gifts may be historical (no stock change) or from cupboard (decrements stock). Used for manager judgment, not auto free-item rules. Nav **Orders → History** (`/order-history`). |
 
 ## Lifecycle (happy path)
 
@@ -34,8 +34,8 @@ flowchart LR
   Approve --> Cover{On-hand covers line?}
   Cover -->|Yes| Pick[Picking list]
   Cover -->|No| Shortage[Shortage triage]
-  Shortage --> SupplierOrder[Supplier order]
-  SupplierOrder --> GoodsIn{Goods in}
+  Shortage --> Backorder[Backorder]
+  Backorder --> GoodsIn{Goods in}
   GoodsIn -->|Member demand| Ready[Ready to pick]
   Ready --> Pick
   Pick --> Hand[Handover]
@@ -92,16 +92,16 @@ Team managers apply that policy at approval as full or partial **line** discount
 
 ## Team boundary
 
-- Suppliers, catalogue, stock, orders, invoices, supplier orders, and issued items are **per team**.
+- Suppliers, catalogue, stock, orders, invoices, backorders, and history are **per team**.
 - All current team members may order. No cross-team shopping.
 
 ## Navigation (Teams panel)
 
-Feature-gated **Merchandise** group (Shop flag), first among Teams nav groups (then Manage, Setup, Admin), alphabetical: **Issued**, **Items**, **Orders**, **Picking**, **Shop** (with nested **Basket**), **Supplier orders**, **Suppliers**. Managers (and system admins for catalogue/suppliers) see staff resources; members see their own orders and the shop. Further IA (e.g. goods-in from Orders) may be revisited under [US-36](US-36-merchandise-stash-requests.md). Member panel later may list orders across teams and link into the Teams panel for detail — shopping stays on the team tenant.
+Feature-gated **Merchandise** group (Shop flag), first among Teams nav groups (then Manage, Setup, Admin). Hubs: **Items** → **Suppliers**; **Orders** → **Backorders** / **Goods-in** / **History** / **Picking**; **Shop** → **Basket**. Members see **Orders** and **Shop**→**Basket** only. Managers (and system admins for catalogue/suppliers) see staff children. Member panel later may list orders across teams and link into the Teams panel for detail — shopping stays on the team tenant.
 
-## Manager triage widgets (open)
+## Manager triage {#manager-triage-shop-attention}
 
-Managers will need dashboard-style triage for merchandise work in flight — at least pending approval ([US-84](US-84-merchandise-order-approval.md)), unpaid orders ([US-85](US-85-merchandise-invoices.md)), fulfilment queues ([US-86](US-86-merchandise-manufacturer-orders.md) / [US-87](US-87-merchandise-picking-and-handover.md)), and **approved orders whose amount due changed** after a safe member reopen (inbox cue to update the treasurer invoice; cleared when that request is sent — [US-85](US-85-merchandise-invoices.md) / [US-83](US-83-merchandise-member-orders.md)). **Placement is undecided:** extend the existing Manager dashboard, or add a Merchandise dashboard (or similar). Do not invent widgets until that home is chosen. Unpaid can already be filtered on Orders; amount-due-changed is inbox-only until a widget home exists.
+Shop-gated **Shop** at-a-glance strip on the Teams **Manager** dashboard (high, above booking triage): New orders, Update invoice, Needs ordering, Ready to pick (act-now colour); On order and Unpaid (informational). Hide zero tiles and the whole strip when every count is zero. Counts deep-link into Orders filters / Picking / Goods-in. Actionable totals fold into the Manager nav badge. Amount-due-changed also keeps its inbox cue ([US-85](US-85-merchandise-invoices.md) / [US-83](US-83-merchandise-member-orders.md)).
 
 ## Explicitly not this domain
 
