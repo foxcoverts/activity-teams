@@ -7,6 +7,7 @@ use App\Models\MerchandiseBasketMeta;
 use App\Models\MerchandiseOrder;
 use App\Models\Team;
 use App\Models\User;
+use App\Support\ResolveMerchandiseBasketStaleInbox;
 use Illuminate\Support\Facades\DB;
 
 class ClearMerchandiseBasketAction
@@ -16,7 +17,7 @@ class ClearMerchandiseBasketAction
      */
     public function __invoke(Team $team, User $user, bool $restoreAmendingOrder = true): ?MerchandiseOrder
     {
-        return DB::transaction(function () use ($team, $user, $restoreAmendingOrder): ?MerchandiseOrder {
+        $restored = DB::transaction(function () use ($team, $user, $restoreAmendingOrder): ?MerchandiseOrder {
             $reopenId = MerchandiseBasketMeta::reopenOrderId($team, $user);
             $restored = null;
 
@@ -24,7 +25,13 @@ class ClearMerchandiseBasketAction
                 ->forTeamUser($team, $user)
                 ->delete();
 
-            MerchandiseBasketMeta::clearReopenOrder($team, $user);
+            MerchandiseBasketMeta::query()
+                ->where('team_id', $team->getKey())
+                ->where('user_id', $user->getKey())
+                ->update([
+                    'reopen_merchandise_order_id' => null,
+                    'basket_nudged_at' => null,
+                ]);
 
             if ($restoreAmendingOrder && filled($reopenId)) {
                 $order = MerchandiseOrder::query()
@@ -34,11 +41,15 @@ class ClearMerchandiseBasketAction
                     ->first();
 
                 if ($order instanceof MerchandiseOrder) {
-                    $restored = app(RestoreMerchandiseOrderFromAmendingAction::class)($order);
+                    $restored = resolve(RestoreMerchandiseOrderFromAmendingAction::class)($order);
                 }
             }
 
             return $restored;
         });
+
+        resolve(ResolveMerchandiseBasketStaleInbox::class)($team, $user);
+
+        return $restored;
     }
 }
