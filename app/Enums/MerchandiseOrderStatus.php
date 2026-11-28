@@ -11,6 +11,7 @@ use Filament\Support\Icons\Heroicon;
 enum MerchandiseOrderStatus: string implements HasColor, HasIcon, HasLabel
 {
     case Submitted = 'submitted';
+    case Amending = 'amending';
     case Approved = 'approved';
     case Rejected = 'rejected';
     case Cancelled = 'cancelled';
@@ -20,6 +21,7 @@ enum MerchandiseOrderStatus: string implements HasColor, HasIcon, HasLabel
         return match ($this) {
             // Member-facing: “submitted” is a system event; they care that approval is pending.
             self::Submitted => __('Pending approval'),
+            self::Amending => __('Being amended'),
             self::Approved => __('Approved'),
             self::Rejected => __('Rejected'),
             self::Cancelled => __('Cancelled'),
@@ -32,7 +34,7 @@ enum MerchandiseOrderStatus: string implements HasColor, HasIcon, HasLabel
     public function getColor(): array
     {
         return match ($this) {
-            self::Submitted => Palette::uncertain(),
+            self::Submitted, self::Amending => Palette::uncertain(),
             self::Approved => Palette::positive(),
             self::Rejected, self::Cancelled => Palette::destructive(),
         };
@@ -42,6 +44,7 @@ enum MerchandiseOrderStatus: string implements HasColor, HasIcon, HasLabel
     {
         return match ($this) {
             self::Submitted => Heroicon::OutlinedClock,
+            self::Amending => Heroicon::OutlinedPencilSquare,
             self::Approved => Heroicon::OutlinedCheckCircle,
             self::Rejected => Heroicon::OutlinedNoSymbol,
             self::Cancelled => Heroicon::OutlinedXCircle,

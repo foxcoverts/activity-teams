@@ -78,6 +78,8 @@ class AddMerchandiseToBasketAction
                 'user_id' => $user->getKey(),
                 'merchandise_item_id' => $item->getKey(),
                 'merchandise_item_variant_id' => $variant->getKey(),
+                'item_title' => $item->title,
+                'variant_label' => $variant->label,
                 'quantity' => $quantity,
                 'personalisation' => $snapshot === [] ? null : $snapshot,
             ]);

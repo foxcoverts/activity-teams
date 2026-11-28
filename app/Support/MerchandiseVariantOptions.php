@@ -59,8 +59,9 @@ final class MerchandiseVariantOptions
         $item->loadMissing(['optionAxes', 'variants.optionValues']);
 
         $partial = collect($selectedValueIdsByAxisId)
-            ->reject(fn (string $valueId, string $axisId): bool => (string) $axisId === (string) $axis->getKey())
-            ->filter(fn (string $valueId): bool => filled($valueId));
+            ->filter(fn (mixed $valueId): bool => filled($valueId))
+            ->map(fn (mixed $valueId): string => (string) $valueId)
+            ->reject(fn (string $valueId, string $axisId): bool => (string) $axisId === (string) $axis->getKey());
 
         $matchingVariants = $item->variants
             ->when(

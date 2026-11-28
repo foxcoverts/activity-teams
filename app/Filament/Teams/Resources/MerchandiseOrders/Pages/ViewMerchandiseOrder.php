@@ -4,8 +4,12 @@ namespace App\Filament\Teams\Resources\MerchandiseOrders\Pages;
 
 use App\Actions\CancelMerchandiseOrderAction;
 use App\Actions\MarkMerchandiseOrderPaidAction;
+use App\Actions\ReopenMerchandiseOrderAction;
+use App\Actions\ReorderMerchandiseOrderAction;
 use App\Actions\RequestMerchandiseOrderTreasurerInvoiceAction;
+use App\Actions\RestoreRejectedMerchandiseOrderForReviewAction;
 use App\Filament\Teams\Resources\IssuedMerchandises\IssuedMerchandiseResource;
+use App\Filament\Teams\Resources\MerchandiseBasketLines\MerchandiseBasketLineResource;
 use App\Filament\Teams\Resources\MerchandiseOrders\MerchandiseOrderResource;
 use App\Models\MerchandiseOrder;
 use App\Models\User;
@@ -121,11 +125,29 @@ class ViewMerchandiseOrder extends ViewRecord
                     $this->getRecord()->refresh();
                 }),
             Action::make('requestTreasurerInvoice')
-                ->label(__('Request treasurer invoice'))
+                ->label(function (): string {
+                    $record = $this->getRecord();
+
+                    return $record instanceof MerchandiseOrder && $record->treasurerInvoiceNeedsUpdate()
+                        ? __('Update treasurer invoice')
+                        : __('Request treasurer invoice');
+                })
                 ->icon(Heroicon::OutlinedEnvelope)
-                ->modalHeading(__('Request treasurer invoice'))
+                ->modalHeading(function (): string {
+                    $record = $this->getRecord();
+
+                    return $record instanceof MerchandiseOrder && $record->treasurerInvoiceNeedsUpdate()
+                        ? __('Update treasurer invoice')
+                        : __('Request treasurer invoice');
+                })
                 ->modalIcon(Heroicon::OutlinedEnvelope)
-                ->modalDescription(__('Asks the treasurer to invoice the member. The member and you are copied. Reply-To is you.'))
+                ->modalDescription(function (): string {
+                    $record = $this->getRecord();
+
+                    return $record instanceof MerchandiseOrder && $record->treasurerInvoiceNeedsUpdate()
+                        ? __('Asks the treasurer to update the member invoice to the new amount due. The member and you are copied. Reply-To is you.')
+                        : __('Asks the treasurer to invoice the member. The member and you are copied. Reply-To is you.');
+                })
                 ->fillForm(function (): array {
                     $record = $this->getRecord();
 
@@ -181,12 +203,153 @@ class ViewMerchandiseOrder extends ViewRecord
                         ->title(__('Treasurer request queued'))
                         ->success()
                         ->send();
+
+                    $this->getRecord()->refresh();
+                }),
+            Action::make('review')
+                ->label(__('Review'))
+                ->icon(Heroicon::OutlinedArrowUturnLeft)
+                ->color('primary')
+                ->requiresConfirmation()
+                ->modalHeading(__('Return to review?'))
+                ->modalDescription(__('This returns the order to Submitted so you can edit, discount, approve, or reject again.'))
+                ->modalSubmitActionLabel(__('Review'))
+                ->visible(function (): bool {
+                    $record = $this->getRecord();
+                    $user = auth()->user();
+
+                    return $record instanceof MerchandiseOrder
+                        && $user instanceof User
+                        && $user->can('restoreForReview', $record);
+                })
+                ->action(function (): void {
+                    $record = $this->getRecord();
+                    $user = auth()->user();
+
+                    if (! $record instanceof MerchandiseOrder || ! $user instanceof User) {
+                        return;
+                    }
+
+                    try {
+                        app(RestoreRejectedMerchandiseOrderForReviewAction::class)($record, $user);
+                    } catch (ValidationException $exception) {
+                        Notification::make()
+                            ->title(collect($exception->errors())->flatten()->first() ?: __('Could not return this order for review.'))
+                            ->danger()
+                            ->send();
+
+                        return;
+                    }
+
+                    Notification::make()
+                        ->title(__('Order returned for review'))
+                        ->success()
+                        ->send();
+
+                    // Remount the page (and Items relation manager) so Approve / Reject / edit
+                    // appear immediately with the new Submitted status.
+                    $this->redirect(static::getUrl(['record' => $this->getRecord()]));
+                }),
+            Action::make('reopen')
+                ->label(__('Reopen'))
+                ->icon(Heroicon::OutlinedPencilSquare)
+                ->color('primary')
+                ->requiresConfirmation()
+                ->modalHeading(__('Reopen in basket?'))
+                ->modalDescription(__('This copies the order into your basket so you can change it. Any items already in your basket will be replaced. The order will pause until you submit or cancel.'))
+                ->modalSubmitActionLabel(__('Reopen'))
+                ->visible(function (): bool {
+                    $record = $this->getRecord();
+                    $user = auth()->user();
+
+                    return $record instanceof MerchandiseOrder
+                        && $user instanceof User
+                        && $user->can('reopen', $record)
+                        && ! $user->can('restoreForReview', $record);
+                })
+                ->action(function (): void {
+                    $record = $this->getRecord();
+                    $user = auth()->user();
+
+                    if (! $record instanceof MerchandiseOrder || ! $user instanceof User) {
+                        return;
+                    }
+
+                    try {
+                        app(ReopenMerchandiseOrderAction::class)($record, $user, replaceExisting: true);
+                    } catch (ValidationException $exception) {
+                        Notification::make()
+                            ->title(collect($exception->errors())->flatten()->first() ?: __('Could not reopen order.'))
+                            ->danger()
+                            ->send();
+
+                        return;
+                    }
+
+                    Notification::make()
+                        ->title(__('Order opened in your basket'))
+                        ->success()
+                        ->send();
+
+                    $this->redirect(MerchandiseBasketLineResource::getUrl('index'));
+                }),
+            Action::make('reorder')
+                ->label(__('Reorder'))
+                ->icon(Heroicon::OutlinedArrowPath)
+                ->color('gray')
+                ->requiresConfirmation()
+                ->modalHeading(__('Copy to basket?'))
+                ->modalDescription(__('This starts a new order from these items. Any items already in your basket will be replaced. The existing order is left unchanged.'))
+                ->modalSubmitActionLabel(__('Copy to basket'))
+                ->visible(function (): bool {
+                    $record = $this->getRecord();
+                    $user = auth()->user();
+
+                    return $record instanceof MerchandiseOrder
+                        && $user instanceof User
+                        && $user->can('reorder', $record);
+                })
+                ->action(function (): void {
+                    $record = $this->getRecord();
+                    $user = auth()->user();
+
+                    if (! $record instanceof MerchandiseOrder || ! $user instanceof User) {
+                        return;
+                    }
+
+                    try {
+                        app(ReorderMerchandiseOrderAction::class)($record, $user, replaceExisting: true);
+                    } catch (ValidationException $exception) {
+                        Notification::make()
+                            ->title(collect($exception->errors())->flatten()->first() ?: __('Could not reorder.'))
+                            ->danger()
+                            ->send();
+
+                        return;
+                    }
+
+                    Notification::make()
+                        ->title(__('Items copied to your basket'))
+                        ->success()
+                        ->send();
+
+                    $this->redirect(MerchandiseBasketLineResource::getUrl('index'));
                 }),
             Action::make('cancel')
                 ->label(__('Cancel order'))
                 ->icon(Heroicon::OutlinedXCircle)
                 ->color('danger')
                 ->requiresConfirmation()
+                ->modalHeading(__('Cancel order'))
+                ->modalDescription(function (): string {
+                    $record = $this->getRecord();
+
+                    if ($record instanceof MerchandiseOrder && $record->isPaid()) {
+                        return __('Cancel this paid order? Sort any refund or revised invoice with the treasurer and member outside the app.');
+                    }
+
+                    return __('Cancel this order? It will not be fulfilled.');
+                })
                 ->visible(function (): bool {
                     $record = $this->getRecord();
                     $user = auth()->user();
@@ -204,7 +367,11 @@ class ViewMerchandiseOrder extends ViewRecord
                     }
 
                     try {
-                        app(CancelMerchandiseOrderAction::class)($record, $user);
+                        app(CancelMerchandiseOrderAction::class)(
+                            $record,
+                            $user,
+                            allowManager: $user->manages($record->team),
+                        );
                     } catch (ValidationException $exception) {
                         Notification::make()
                             ->title(collect($exception->errors())->flatten()->first() ?: __('Could not cancel order.'))
