@@ -17,7 +17,6 @@
         ->implode('|');
     $toggleLineMethod = $goodsIn ? 'toggleArrived' : 'toggleLine';
     $toggleAllMethod = $goodsIn ? 'toggleArrivedSelectAll' : 'toggleSelectAll';
-    $selectAllLabel = $goodsIn ? __('Mark all arrived') : __('Select all');
     $boardKey = $goodsIn ? 'goods-in' : ($editable ? 'draft' : 'sent');
 @endphp
 
@@ -35,7 +34,11 @@
         <table class="w-full table-auto divide-y divide-gray-200 text-sm dark:divide-white/10">
             <thead class="bg-gray-50 dark:bg-white/5">
                 <tr>
-                    @if ($editable)
+                    @if ($editable && $goodsIn)
+                        <th class="w-10 px-3 py-2 text-center text-sm font-semibold text-gray-950 dark:text-white">
+                            {{ __('Arrived') }}
+                        </th>
+                    @elseif ($editable)
                         <th class="w-10 px-3 py-2 text-start">
                             <input
                                 type="checkbox"
@@ -45,7 +48,7 @@
                                 x-data
                                 x-init="$el.indeterminate = @js($someSelected)"
                                 class="fi-checkbox-input rounded border-gray-300 text-primary-600 shadow-sm outline-none transition duration-75 focus:ring-2 focus:ring-primary-600 disabled:opacity-70 dark:border-white/10 dark:bg-white/5 dark:checked:border-primary-500 dark:checked:bg-primary-500"
-                                aria-label="{{ $selectAllLabel }}"
+                                aria-label="{{ __('Select all') }}"
                             />
                         </th>
                     @endif
@@ -72,7 +75,10 @@
                         'bg-primary-50/40 dark:bg-primary-400/10' => $editable && $selected,
                     ])>
                         @if ($editable && filled($lineId))
-                            <td class="px-3 py-2 align-middle">
+                            <td @class([
+                                'px-3 py-2 align-middle',
+                                'text-center' => $goodsIn,
+                            ])>
                                 <input
                                     type="checkbox"
                                     wire:key="supplier-order-line-{{ $boardKey }}-{{ $lineId }}-{{ $selected ? '1' : '0' }}"

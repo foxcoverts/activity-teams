@@ -33,4 +33,4 @@ As an Activity Manager, I want to generate a supplier order per supplier from ap
 
 ## Progress
 
-Done. Draft board (supplier picker, draft vs past orders, checkbox in/out, select all with no on-hand, qty/on-hand hint), send, on-screen export table + CSV (`order-{supplier}-{sent_at}.csv`, label-union columns), whole-line goods in on the sent board (picker shows `arrived/total` or `complete`). File name still says manufacturer for link stability; product language is **supplier**.
+Done. Draft board (supplier picker, past orders jump to the sent view, checkbox in/out, select all with no on-hand, qty/on-hand hint), send opens the sent view, on-screen export table + CSV (`order-{supplier}-{sent_at}.csv`, label-union columns), whole-line goods in on the sent **view** (**Arrived** column + mark-all in the Lines section footer; picker shows `arrived/total` or `complete`). File name still says manufacturer for link stability; product language is **supplier**.
