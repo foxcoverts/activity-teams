@@ -6,6 +6,7 @@ use App\Actions\ApproveMerchandiseOrderAction;
 use App\Actions\RejectMerchandiseOrderAction;
 use App\Actions\SetMerchandiseOrderDiscountAction;
 use App\Actions\SetMerchandiseOrderLinePriceAction;
+use App\Filament\Support\MerchandiseMoneyInput;
 use App\Filament\Support\SubmitsOnModEnter;
 use App\Filament\Teams\Resources\MerchandiseShops\MerchandiseShopResource;
 use App\Models\MerchandiseOrder;
@@ -156,7 +157,7 @@ class ItemsRelationManager extends RelationManager
                         ];
                     })
                     ->schema(fn (MerchandiseOrderLine $record): array => [
-                        self::moneyInput('approved_unit_price')
+                        MerchandiseMoneyInput::make('approved_unit_price')
                             ->label(__('Price'))
                             ->required()
                             ->rules([
@@ -166,21 +167,21 @@ class ItemsRelationManager extends RelationManager
                                 'lte:'.$record->listUnitPrice(),
                             ])
                             ->afterStateUpdated(function (TextInput $component, Set $set, mixed $state) use ($record): void {
-                                $formatted = self::formatMoneyState($state);
+                                $formatted = MerchandiseMoneyInput::formatState($state);
 
                                 if ($formatted !== null && (string) $state !== $formatted) {
                                     $component->state($formatted);
                                 }
 
                                 $approved = is_numeric($formatted ?? $state) ? (float) ($formatted ?? $state) : 0.0;
-                                $set('discount', self::formatMoneyState(
+                                $set('discount', MerchandiseMoneyInput::formatState(
                                     max(0, round($record->listUnitPrice() - $approved, 2)),
                                 ));
                             })
                             ->helperText(__('List price :amount', [
                                 'amount' => Number::currency($record->listUnitPrice(), 'GBP', 'en_GB'),
                             ])),
-                        self::moneyInput('discount')
+                        MerchandiseMoneyInput::make('discount')
                             ->label(__('Discount'))
                             ->required()
                             ->rules([
@@ -190,14 +191,14 @@ class ItemsRelationManager extends RelationManager
                                 'lte:'.$record->listUnitPrice(),
                             ])
                             ->afterStateUpdated(function (TextInput $component, Set $set, mixed $state) use ($record): void {
-                                $formatted = self::formatMoneyState($state);
+                                $formatted = MerchandiseMoneyInput::formatState($state);
 
                                 if ($formatted !== null && (string) $state !== $formatted) {
                                     $component->state($formatted);
                                 }
 
                                 $discount = is_numeric($formatted ?? $state) ? (float) ($formatted ?? $state) : 0.0;
-                                $set('approved_unit_price', self::formatMoneyState(
+                                $set('approved_unit_price', MerchandiseMoneyInput::formatState(
                                     max(0, round($record->listUnitPrice() - $discount, 2)),
                                 ));
                             }),
@@ -248,7 +249,7 @@ class ItemsRelationManager extends RelationManager
                 ];
             })
             ->schema([
-                self::moneyInput('order_discount')
+                MerchandiseMoneyInput::make('order_discount')
                     ->label(__('Order discount'))
                     ->required()
                     ->rules(['numeric', 'min:0', 'decimal:0,2'])
@@ -465,52 +466,6 @@ class ItemsRelationManager extends RelationManager
 
         return $order instanceof MerchandiseOrder
             && (float) $order->order_discount > 0;
-    }
-
-    private static function moneyInput(string $name): TextInput
-    {
-        // type=text so trailing pence stay visible; $money mask does not pad to 2dp on load.
-        return TextInput::make($name)
-            ->prefix('£')
-            ->type('text')
-            ->inputMode('decimal')
-            ->extraAlpineAttributes([
-                'x-on:blur' => <<<'JS'
-                    if ($el.value === '' || Number.isNaN(Number($el.value))) {
-                        return
-                    }
-
-                    const formatted = Number($el.value).toFixed(2)
-
-                    if ($el.value !== formatted) {
-                        $el.value = formatted
-                        $el.dispatchEvent(new Event('input', { bubbles: true }))
-                    }
-                JS,
-            ])
-            ->formatStateUsing(fn (mixed $state): ?string => self::formatMoneyState($state))
-            ->dehydrateStateUsing(fn (mixed $state): ?string => self::formatMoneyState($state))
-            ->live(onBlur: true)
-            ->afterStateUpdated(function (TextInput $component, mixed $state): void {
-                $formatted = self::formatMoneyState($state);
-
-                if ($formatted !== null && (string) $state !== $formatted) {
-                    $component->state($formatted);
-                }
-            });
-    }
-
-    private static function formatMoneyState(mixed $state): ?string
-    {
-        if ($state === null || $state === '') {
-            return null;
-        }
-
-        if (! is_numeric($state)) {
-            return null;
-        }
-
-        return number_format((float) $state, 2, '.', '');
     }
 
     private function priceHtml(float $approved, float $list, bool $discounted): HtmlString

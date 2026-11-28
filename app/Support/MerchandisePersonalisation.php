@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Illuminate\Support\Number;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -11,7 +12,7 @@ final class MerchandisePersonalisation
      * Normalise catalogue field definitions: ensure each row has a stable key.
      *
      * @param  array<int, mixed>  $fields
-     * @return list<array{key: string, label: string, required: bool}>
+     * @return list<array{key: string, label: string, required: bool, surcharge: ?string}>
      */
     public static function normalizeFields(array $fields): array
     {
@@ -38,6 +39,7 @@ final class MerchandisePersonalisation
                 'key' => $key,
                 'label' => $label,
                 'required' => (bool) ($row['required'] ?? false),
+                'surcharge' => self::normalizeSurcharge($row['surcharge'] ?? null),
             ];
         }
 
@@ -47,9 +49,9 @@ final class MerchandisePersonalisation
     /**
      * Validate and snapshot answers against the item’s field definitions.
      *
-     * @param  list<array{key: string, label: string, required: bool}>  $fields
+     * @param  list<array{key: string, label: string, required: bool, surcharge: ?string}>  $fields
      * @param  array<string, mixed>  $answers  keyed by field key
-     * @return list<array{key: string, label: string, value: string}>
+     * @return list<array{key: string, label: string, value: string, surcharge: ?string}>
      */
     public static function snapshotAnswers(array $fields, array $answers): array
     {
@@ -73,6 +75,7 @@ final class MerchandisePersonalisation
                 'key' => $key,
                 'label' => $field['label'],
                 'value' => $value,
+                'surcharge' => self::normalizeSurcharge($field['surcharge'] ?? null),
             ];
         }
 
@@ -82,7 +85,7 @@ final class MerchandisePersonalisation
     /**
      * Stable fingerprint so identical personalisation merges basket lines.
      *
-     * @param  list<array{key: string, label: string, value: string}>  $snapshot
+     * @param  list<array{key: string, label: string, value: string, surcharge?: ?string}>  $snapshot
      */
     public static function fingerprint(array $snapshot): string
     {
@@ -92,5 +95,66 @@ final class MerchandisePersonalisation
             ->all();
 
         return hash('xxh128', json_encode($pairs, JSON_THROW_ON_ERROR));
+    }
+
+    /**
+     * Sum per-unit surcharges from an answered personalisation snapshot.
+     *
+     * @param  list<array{key?: string, label?: string, value?: string, surcharge?: ?string}>  $snapshot
+     */
+    public static function surchargeTotal(array $snapshot): float
+    {
+        $total = 0.0;
+
+        foreach ($snapshot as $row) {
+            $surcharge = self::normalizeSurcharge($row['surcharge'] ?? null);
+
+            if ($surcharge === null) {
+                continue;
+            }
+
+            $total += (float) $surcharge;
+        }
+
+        return round($total, 2);
+    }
+
+    /**
+     * Field label for shop UI, with optional “(+$X.XX)” when charged.
+     *
+     * @param  array{key?: string, label: string, required?: bool, surcharge?: ?string}  $field
+     */
+    public static function displayLabel(array $field): string
+    {
+        $label = $field['label'];
+        $surcharge = self::normalizeSurcharge($field['surcharge'] ?? null);
+
+        if ($surcharge === null) {
+            return $label;
+        }
+
+        return $label.' (+'.Number::currency((float) $surcharge, 'GBP', 'en_GB').')';
+    }
+
+    /**
+     * Normalise a surcharge to a two-decimal pound string, or null when free / invalid / negative.
+     */
+    public static function normalizeSurcharge(mixed $value): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        if (! is_numeric($value)) {
+            return null;
+        }
+
+        $amount = (float) $value;
+
+        if ($amount <= 0) {
+            return null;
+        }
+
+        return number_format($amount, 2, '.', '');
     }
 }

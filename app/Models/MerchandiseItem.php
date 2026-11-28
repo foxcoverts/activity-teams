@@ -97,7 +97,7 @@ class MerchandiseItem extends Model
     }
 
     /**
-     * @return list<array{key: string, label: string, required: bool}>
+     * @return list<array{key: string, label: string, required: bool, surcharge: ?string}>
      */
     public function personalisationFieldDefinitions(): array
     {
