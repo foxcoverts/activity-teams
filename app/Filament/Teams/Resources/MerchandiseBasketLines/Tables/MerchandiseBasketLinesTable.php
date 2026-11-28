@@ -2,14 +2,21 @@
 
 namespace App\Filament\Teams\Resources\MerchandiseBasketLines\Tables;
 
+use App\Actions\AmendMerchandiseBasketLineAction;
+use App\Actions\SyncMerchandiseBasketReopenStateAction;
+use App\Enums\MerchandiseLineIssue;
+use App\Filament\Support\MerchandiseLineEditSchema;
 use App\Filament\Support\RefreshesNavigationChrome;
 use App\Filament\Teams\Resources\MerchandiseShops\MerchandiseShopResource;
 use App\Models\MerchandiseBasketLine;
 use App\Models\Team;
 use App\Models\User;
 use App\Support\MerchandiseVat;
+use App\Support\Palette;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Facades\Filament;
+use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
@@ -19,6 +26,7 @@ use Filament\Tables\Columns\TextInputColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
 class MerchandiseBasketLinesTable
@@ -33,19 +41,30 @@ class MerchandiseBasketLinesTable
                     ->imageSize(48)
                     ->grow(false)
                     ->getStateUsing(fn (MerchandiseBasketLine $record): ?string => $record->item?->thumbnailImage()?->thumbnailUrl())
-                    ->alt(fn (MerchandiseBasketLine $record): ?string => $record->item?->title)
-                    ->url(fn (MerchandiseBasketLine $record): ?string => static::productUrl($record)),
+                    ->alt(fn (MerchandiseBasketLine $record): ?string => $record->displayTitle()),
                 TextColumn::make('item.title')
                     ->label(__('Item'))
-                    ->url(fn (MerchandiseBasketLine $record): ?string => static::productUrl($record))
+                    ->state(fn (MerchandiseBasketLine $record): string => $record->displayTitle())
+                    ->url(fn (MerchandiseBasketLine $record): ?string => $record->item !== null
+                        ? MerchandiseShopResource::getUrl('view', ['record' => $record->item])
+                        : null)
                     ->description(function (MerchandiseBasketLine $record): ?string {
+                        $issue = $record->issue();
                         $parts = collect($record->personalisationSnapshot())
                             ->map(fn (array $row): string => $row['label'].': '.$row['value']);
 
+                        if ($issue instanceof MerchandiseLineIssue) {
+                            $parts->prepend($issue->getLabel());
+                        }
+
                         return $parts->isEmpty() ? null : $parts->implode(' · ');
-                    }),
+                    })
+                    ->color(fn (MerchandiseBasketLine $record): string|array|null => $record->issue() !== null
+                        ? Palette::uncertain()
+                        : null),
                 TextColumn::make('variant.label')
-                    ->label(__('Variant')),
+                    ->label(__('Variant'))
+                    ->state(fn (MerchandiseBasketLine $record): string => $record->displayVariantLabel()),
                 TextColumn::make('unit_price')
                     ->label(__('Price'))
                     ->alignEnd()
@@ -56,12 +75,14 @@ class MerchandiseBasketLinesTable
                     ->type('number')
                     ->rules(['required', 'integer', 'min:0'])
                     ->grow(false)
+                    ->disabled(fn (MerchandiseBasketLine $record): bool => $record->issue() === MerchandiseLineIssue::Ghost)
                     ->extraAttributes(['class' => 'basket-qty-input'])
                     ->updateStateUsing(function (MerchandiseBasketLine $record, mixed $state): mixed {
                         $quantity = (int) $state;
 
                         if ($quantity < 1) {
                             $record->delete();
+                            static::syncReopenAfterBasketChange();
 
                             return 0;
                         }
@@ -73,7 +94,6 @@ class MerchandiseBasketLinesTable
                     ->afterStateUpdated(function (?Component $livewire, mixed $state): void {
                         RefreshesNavigationChrome::dispatch($livewire);
 
-                        // Only rebuild when the line is gone — a full reset steals focus from qty.
                         if ((int) $state >= 1 || $livewire === null || ! method_exists($livewire, 'resetTable')) {
                             return;
                         }
@@ -97,6 +117,7 @@ class MerchandiseBasketLinesTable
                             ->modalSubmitActionLabel(__('Remove'))
                             ->successNotificationTitle(__('Removed'))
                             ->after(function (?Component $livewire): void {
+                                static::syncReopenAfterBasketChange();
                                 RefreshesNavigationChrome::dispatch($livewire);
                             }),
                     ),
@@ -117,9 +138,73 @@ class MerchandiseBasketLinesTable
                             ->money('GBP', locale: 'en_GB'),
                     ]),
             ])
+            ->recordActions([
+                Action::make('edit')
+                    ->label(__('Edit'))
+                    ->icon(Heroicon::OutlinedPencilSquare)
+                    ->modalHeading(__('Edit basket item'))
+                    ->modalIcon(Heroicon::OutlinedPencilSquare)
+                    ->fillForm(fn (MerchandiseBasketLine $record): array => MerchandiseLineEditSchema::fillFromBasketLine($record))
+                    ->schema(function (MerchandiseBasketLine $record): array {
+                        $record->loadMissing('item');
+
+                        if ($record->item === null || $record->issue() === MerchandiseLineIssue::Ghost) {
+                            return [];
+                        }
+
+                        return MerchandiseLineEditSchema::components(
+                            $record->item,
+                            (string) $record->merchandise_item_variant_id,
+                        );
+                    })
+                    ->visible(fn (MerchandiseBasketLine $record): bool => $record->issue() !== MerchandiseLineIssue::Ghost
+                        && $record->item !== null)
+                    ->action(function (MerchandiseBasketLine $record, array $data): void {
+                        $user = auth()->user();
+
+                        if (! $user instanceof User) {
+                            return;
+                        }
+
+                        try {
+                            $record->loadMissing('item');
+
+                            app(AmendMerchandiseBasketLineAction::class)(
+                                $record,
+                                $user,
+                                (int) $data['quantity'],
+                                $record->item !== null
+                                    ? MerchandiseLineEditSchema::resolvedVariantId(
+                                        $record->item,
+                                        $data,
+                                        (string) $record->merchandise_item_variant_id,
+                                    )
+                                    : null,
+                                MerchandiseLineEditSchema::personalisationAnswers($data),
+                            );
+                        } catch (ValidationException $exception) {
+                            Notification::make()
+                                ->title(collect($exception->errors())->flatten()->first() ?: __('Could not update item.'))
+                                ->danger()
+                                ->send();
+                        }
+                    }),
+            ])
             ->paginated(false)
             ->emptyStateHeading(__('Your basket is empty'))
             ->emptyStateDescription(__('Browse the shop and add items to get started.'));
+    }
+
+    private static function syncReopenAfterBasketChange(): void
+    {
+        $team = Filament::getTenant();
+        $user = auth()->user();
+
+        if (! $team instanceof Team || ! $user instanceof User) {
+            return;
+        }
+
+        app(SyncMerchandiseBasketReopenStateAction::class)($team, $user);
     }
 
     private static function basketLines(Builder $query): Collection
@@ -166,14 +251,5 @@ class MerchandiseBasketLinesTable
             ->with('item')
             ->get()
             ->contains(fn (MerchandiseBasketLine $line): bool => $line->vatTreatment()->includesVat());
-    }
-
-    private static function productUrl(MerchandiseBasketLine $record): ?string
-    {
-        if ($record->item === null) {
-            return null;
-        }
-
-        return MerchandiseShopResource::getUrl('view', ['record' => $record->item]);
     }
 }

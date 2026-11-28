@@ -1,7 +1,7 @@
 ---
 id: US-83
 title: "Merchandise Member Orders"
-status: partial
+status: done
 area: merchandise
 scope: extra
 ---
@@ -24,9 +24,11 @@ As a team member, I want to place and, when still allowed, amend or cancel an or
 - **Campaign and ad-hoc:** same order flow. A month-long push to assemble a large supplier order is just many member orders left open until managers send the manufacturer order; one-off requests use the same path ([merchandise-stash-domain.md](merchandise-stash-domain.md) Ordering patterns).
 - **Cutoff:** changes stop once a line is on a sent manufacturer order, or once it is handed over from stock — whichever applies to that line.
 - **Collection vs post:** informal; this story does not require postage or address fields.
-- **Reopen cancelled/rejected:** planned recovery is re-add lines to the member’s basket and highlight anything no longer available (or that the rejection reason called out), not resurrect the old order row. That is also the fix path after a manager reject for bad personalisation / availability.
-- **Manager edit of order details** (variant, personalisation, qty): deferred until member amend + reopen are proven; not part of [US-84](US-84-merchandise-order-approval.md) approve.
+- **Member amend = Reopen:** substantive member changes use **Reopen** into the basket (`Amending`), then submit. That pauses approval (Submitted) or fulfilment (Approved unpaid). Rejected recovery uses the same path — including an unchanged resubmit after a manager query (sizes were correct), so the order returns to Submitted for approval. Cancelled orders use **Reorder** (new order), not resurrecting the cancelled row.
+- **Manager Rejected recovery:** managers use **Review** (`Rejected` → `Submitted`) then normal Submitted tools. When a manager can Review, member basket Reopen is hidden for that viewer (including on their own order).
+- **Safe Approved reductions in place:** unpaid Approved lines that are still amendable may qty-down / remove / cancel without re-approval; clamp order discount and refresh amount due. A safe reopen submit that changes amount due notifies managers to update the treasurer ([US-85](US-85-merchandise-invoices.md)). Paid locks member changes — contact the manager.
+- **Managers** edit order lines in place (not via the member basket). Catalogue issues on Submitted are highlighted but Approve stays allowed.
 
 ## Progress
 
-Partial. Teams Merchandise **Shop** browse; **Basket** (add from product view with variant, qty, personalisation including optional surcharges; edit qty / remove; submit); **Orders** list/view (person entry/column with member link, basket-like items RM, pending-approval wording, cancel while submitted); managers get an in-app notice on submit. Basket submit confirm is soft next-step copy (manager review + cancel-while-waiting). Managers see status and member filters (member defaults to **Me**; clear for all team orders); member column on the list. Approval/reject/discounts are [US-84](US-84-merchandise-order-approval.md). Still open: amend after submit, reopen cancelled/rejected into basket, optional mail channel for shop notices, later statuses (invoiced / handover).
+Done. Shop browse, basket (with catalogue issue blockers and edit), submit, Orders list/view, cancel, reopen/reorder, Approved safe in-place reduce/remove, manager conversational line edit, resubmission callout after Approved/Rejected needs-look. Approval/reject/discounts remain [US-84](US-84-merchandise-order-approval.md). Optional shop mail and stale-basket nudge stay deferred under [US-36](US-36-merchandise-stash-requests.md).

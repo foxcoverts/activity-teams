@@ -1,7 +1,11 @@
 <x-mail::message>
 {{ __('Dear Treasurer,') }}
 
+@if ($isUpdate)
+{{ __('Please can you update the invoice for the below items. The amount due has changed.') }}
+@else
 {{ __('Please can you raise an invoice for the below items.') }}
+@endif
 
 **{{ __('Invoice') }}:** {{ $member?->name ?? __('Unknown') }}@if (filled($member?->email)) &lt;{{ $member->email }}&gt;@endif
 

@@ -46,6 +46,7 @@ class MerchandiseOrderTreasurerRequestMail extends Mailable implements ShouldQue
     public function __construct(
         public MerchandiseOrder $order,
         public User $actor,
+        public bool $isUpdate = false,
     ) {
         $this->afterCommit();
         $this->order->loadMissing(['team', 'user', 'lines']);
@@ -83,9 +84,9 @@ class MerchandiseOrderTreasurerRequestMail extends Mailable implements ShouldQue
         $team = $this->order->team;
 
         $envelope = new Envelope(
-            subject: __('Please invoice :name', [
-                'name' => $memberName,
-            ]),
+            subject: $this->isUpdate
+                ? __('Please update the invoice for :name', ['name' => $memberName])
+                : __('Please invoice :name', ['name' => $memberName]),
             replyTo: filled($this->actor->email)
                 ? [new Address($this->actor->email, $this->actor->name)]
                 : [],
@@ -121,6 +122,7 @@ class MerchandiseOrderTreasurerRequestMail extends Mailable implements ShouldQue
                 'hasOrderDiscount' => $this->hasOrderDiscount,
                 'hasVat' => $this->hasVat,
                 'showSubtotalRows' => $this->showSubtotalRows,
+                'isUpdate' => $this->isUpdate,
             ],
         );
     }
