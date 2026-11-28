@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Enums\MerchandiseLineIssue;
 use App\Enums\MerchandiseVatTreatment;
+use App\Support\MerchandiseLineAvailability;
 use App\Support\MerchandisePersonalisation;
 use App\Support\MerchandiseVat;
 use Database\Factories\MerchandiseBasketLineFactory;
@@ -22,6 +24,8 @@ class MerchandiseBasketLine extends Model
         'user_id',
         'merchandise_item_id',
         'merchandise_item_variant_id',
+        'item_title',
+        'variant_label',
         'quantity',
         'personalisation',
     ];
@@ -59,6 +63,21 @@ class MerchandiseBasketLine extends Model
         $value = $this->personalisation;
 
         return is_array($value) ? array_values($value) : [];
+    }
+
+    public function issue(): ?MerchandiseLineIssue
+    {
+        return MerchandiseLineAvailability::forBasketLine($this);
+    }
+
+    public function displayTitle(): string
+    {
+        return MerchandiseLineAvailability::displayTitle($this);
+    }
+
+    public function displayVariantLabel(): string
+    {
+        return MerchandiseLineAvailability::displayVariantLabel($this);
     }
 
     /**
