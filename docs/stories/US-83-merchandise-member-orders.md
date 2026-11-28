@@ -12,7 +12,7 @@ As a team member, I want to place and, when still allowed, amend or cancel an or
 
 ## Acceptance criteria
 
-- Any current member of the team can browse that team’s **available** catalogue items and submit an order with line items (item, size, quantity, personalisation when required). Mothballed items are not offered for new orders ([US-82](US-82-merchandise-catalogue-and-stock.md)).
+- Any current member of the team can browse that team’s **available** catalogue items and submit an order with line items (item, size, quantity, personalisation when required). Answered personalisation fields that carry a surcharge increase the line unit price ([US-82](US-82-merchandise-catalogue-and-stock.md)). Mothballed items are not offered for new orders.
 - Submitting an order notifies relevant managers ([US-36](US-36-merchandise-stash-requests.md) notification moments).
 - The member can amend or cancel an order (or its lines) until those lines have been sent on a manufacturer order, or until handed over when fulfilled from stock ([US-86](US-86-merchandise-manufacturer-orders.md), [US-87](US-87-merchandise-picking-and-handover.md)).
 - The member can see the status of their own orders (submitted, approved, rejected, invoiced, awaiting handover, complete, etc.).
@@ -29,4 +29,4 @@ As a team member, I want to place and, when still allowed, amend or cancel an or
 
 ## Progress
 
-Partial. Teams Merchandise **Shop** browse; **Basket** (add from product view with variant, qty, personalisation; edit qty / remove; submit); **Orders** list/view (person entry/column with member link, basket-like items RM, pending-approval wording, cancel while submitted); managers get an in-app notice on submit. Basket submit confirm is soft next-step copy (manager review + cancel-while-waiting). Managers see status and member filters (member defaults to **Me**; clear for all team orders); member column on the list. Approval/reject/discounts are [US-84](US-84-merchandise-order-approval.md). Still open: amend after submit, reopen cancelled/rejected into basket, optional mail channel for shop notices, later statuses (invoiced / handover).
+Partial. Teams Merchandise **Shop** browse; **Basket** (add from product view with variant, qty, personalisation including optional surcharges; edit qty / remove; submit); **Orders** list/view (person entry/column with member link, basket-like items RM, pending-approval wording, cancel while submitted); managers get an in-app notice on submit. Basket submit confirm is soft next-step copy (manager review + cancel-while-waiting). Managers see status and member filters (member defaults to **Me**; clear for all team orders); member column on the list. Approval/reject/discounts are [US-84](US-84-merchandise-order-approval.md). Still open: amend after submit, reopen cancelled/rejected into basket, optional mail channel for shop notices, later statuses (invoiced / handover).

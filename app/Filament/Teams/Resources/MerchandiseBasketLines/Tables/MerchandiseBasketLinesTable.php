@@ -14,7 +14,6 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\TextInputColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 class MerchandiseBasketLinesTable
@@ -42,8 +41,9 @@ class MerchandiseBasketLinesTable
                     }),
                 TextColumn::make('variant.label')
                     ->label(__('Variant')),
-                TextColumn::make('variant.price')
+                TextColumn::make('unit_price')
                     ->label(__('Price'))
+                    ->state(fn (MerchandiseBasketLine $record): float => $record->unitPrice())
                     ->money('GBP')
                     ->alignEnd(),
                 TextInputColumn::make('quantity')
@@ -103,14 +103,18 @@ class MerchandiseBasketLinesTable
                     ->summarize(
                         Summarizer::make('total')
                             ->label(__('Total'))
-                            ->using(fn (Builder $query): float => (float) $query
-                                ->join(
-                                    'merchandise_item_variants as merchandise_item_variants_summary',
-                                    'merchandise_item_variants_summary.id',
-                                    '=',
-                                    'merchandise_basket_lines.merchandise_item_variant_id',
-                                )
-                                ->sum(DB::raw('merchandise_item_variants_summary.price * merchandise_basket_lines.quantity')))
+                            ->using(function (Builder $query): float {
+                                $ids = (clone $query)->pluck('id');
+
+                                return round(
+                                    MerchandiseBasketLine::query()
+                                        ->whereKey($ids)
+                                        ->with('variant')
+                                        ->get()
+                                        ->sum(fn (MerchandiseBasketLine $line): float => $line->lineTotal()),
+                                    2,
+                                );
+                            })
                             ->money('GBP', locale: 'en_GB'),
                     ),
             ])

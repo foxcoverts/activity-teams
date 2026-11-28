@@ -134,7 +134,7 @@ class MerchandiseOrderLine extends Model
     }
 
     /**
-     * @return list<array{key: string, label: string, value: string}>
+     * @return list<array{key: string, label: string, value: string, surcharge?: ?string}>
      */
     public function personalisationSnapshot(): array
     {

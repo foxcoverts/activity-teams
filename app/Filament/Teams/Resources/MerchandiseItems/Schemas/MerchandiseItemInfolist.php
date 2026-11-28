@@ -135,11 +135,16 @@ class MerchandiseItemInfolist
                             ->hiddenLabel()
                             ->table([
                                 TableColumn::make(__('Field')),
+                                TableColumn::make(__('Surcharge')),
                                 TableColumn::make(__('Required')),
                             ])
                             ->schema([
                                 TextEntry::make('label')
                                     ->hiddenLabel(),
+                                TextEntry::make('surcharge')
+                                    ->label(__('Surcharge'))
+                                    ->money('GBP')
+                                    ->placeholder('-'),
                                 TextEntry::make('required')
                                     ->label(__('Required'))
                                     ->formatStateUsing(fn (mixed $state): string => $state ? __('Yes') : __('No')),
