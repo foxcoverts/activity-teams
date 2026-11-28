@@ -107,9 +107,30 @@ class MerchandiseOrder extends Model
         ), 2);
     }
 
+    /**
+     * VAT already included in plus-VAT line totals (informational — not added
+     * again on top of {@see total()}).
+     */
+    public function vatTotal(): float
+    {
+        return round((float) $this->lines->sum(
+            fn (MerchandiseOrderLine $line): float => $line->vatAmount(),
+        ), 2);
+    }
+
+    public function hasVat(): bool
+    {
+        return $this->lines->contains(
+            fn (MerchandiseOrderLine $line): bool => $line->vatTreatment()->includesVat(),
+        );
+    }
+
     public function total(): float
     {
-        return max(0, round($this->itemsSubtotal() - (float) $this->order_discount, 2));
+        return max(0, round(
+            $this->itemsSubtotal() - (float) $this->order_discount,
+            2,
+        ));
     }
 
     /**

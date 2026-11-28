@@ -355,7 +355,10 @@
                                 >
                                     @foreach ($variants as $variant)
                                         @php
-                                            $optionPrice = \Illuminate\Support\Number::currency((float) $variant->price, 'GBP', 'en_GB');
+                                            $optionPrice = \App\Support\MerchandiseVat::formatMemberPrice(
+                                                (float) $variant->price,
+                                                $item->vat_treatment ?? \App\Enums\MerchandiseVatTreatment::NoVat,
+                                            );
                                         @endphp
                                         <option value="{{ $variant->getKey() }}">
                                             {{ $variant->label }} - {{ $optionPrice }}
@@ -381,7 +384,7 @@
                     @foreach ($personalisationFields as $field)
                         <div class="space-y-1.5">
                             <label for="personalisation-{{ $field['key'] }}" class="block text-sm font-medium text-gray-950 dark:text-white">
-                                {{ \App\Support\MerchandisePersonalisation::displayLabel($field) }}
+                                {{ \App\Support\MerchandisePersonalisation::displayLabel($field, $item->vat_treatment ?? \App\Enums\MerchandiseVatTreatment::NoVat) }}
                                 @if ($field['required'])
                                     <span class="text-danger-600">*</span>
                                 @endif
