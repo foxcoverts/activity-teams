@@ -5,10 +5,10 @@ namespace App\Actions;
 use App\Enums\MerchandiseOrderStatus;
 use App\Models\MerchandiseOrder;
 use App\Models\User;
-use App\Support\ResolveMerchandiseOrderRejectedInbox;
+use App\Support\ResolveMerchandiseOrderDeclinedInbox;
 use Illuminate\Validation\ValidationException;
 
-class RestoreRejectedMerchandiseOrderForReviewAction
+class RestoreDeclinedMerchandiseOrderForReviewAction
 {
     public function __invoke(MerchandiseOrder $order, User $user): MerchandiseOrder
     {
@@ -28,15 +28,15 @@ class RestoreRejectedMerchandiseOrderForReviewAction
 
         $order->update([
             'status' => MerchandiseOrderStatus::Submitted,
-            'rejected_at' => null,
-            'rejection_reason' => null,
+            'declined_at' => null,
+            'decline_reason' => null,
             'resubmitted_at' => now(),
-            'prior_review_status' => MerchandiseOrderStatus::Rejected->value,
+            'prior_review_status' => MerchandiseOrderStatus::Declined->value,
         ]);
 
         $order = $order->refresh()->load(['lines', 'user', 'team']);
 
-        app(ResolveMerchandiseOrderRejectedInbox::class)($order);
+        app(ResolveMerchandiseOrderDeclinedInbox::class)($order);
 
         return $order;
     }

@@ -45,7 +45,7 @@ enum MailChannel: string implements HasLabel
             self::TasksMail => __('When you are assigned a task.'),
             self::TasksUpdates => __('Changes and cancellations for tasks assigned to you.'),
             self::TasksComments => __('Comments on a task.'),
-            self::ShopMail => __('Reminders when items have been sitting in your shop basket, and when a shop order is rejected.'),
+            self::ShopMail => __('Reminders when items have been sitting in your shop basket, and when a shop order is declined.'),
         };
     }
 

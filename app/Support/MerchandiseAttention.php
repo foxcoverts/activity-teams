@@ -157,17 +157,17 @@ final class MerchandiseAttention
 
     private function needsOrderingCount(): int
     {
-        return $this->approvedLines()->needsOrdering()->count();
+        return $this->acceptedLines()->needsOrdering()->count();
     }
 
     private function readyToPickCount(): int
     {
-        return $this->approvedLines()->readyToHandOver()->count();
+        return $this->acceptedLines()->readyToHandOver()->count();
     }
 
     private function onOrderCount(): int
     {
-        return $this->approvedLines()->onOrder()->count();
+        return $this->acceptedLines()->onOrder()->count();
     }
 
     private function unpaidCount(): int
@@ -181,14 +181,14 @@ final class MerchandiseAttention
     /**
      * @return Builder<MerchandiseOrderLine>
      */
-    private function approvedLines(): Builder
+    private function acceptedLines(): Builder
     {
         return MerchandiseOrderLine::query()
             ->whereHas(
                 'order',
                 fn ($orders) => $orders
                     ->whereBelongsTo($this->team)
-                    ->where('status', MerchandiseOrderStatus::Approved),
+                    ->where('status', MerchandiseOrderStatus::Accepted),
             );
     }
 }

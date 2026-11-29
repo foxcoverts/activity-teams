@@ -9,23 +9,23 @@ use Illuminate\Validation\ValidationException;
 
 class SetMerchandiseOrderLinePriceAction
 {
-    public function __invoke(MerchandiseOrderLine $line, User $user, string|float $approvedUnitPrice): MerchandiseOrderLine
+    public function __invoke(MerchandiseOrderLine $line, User $user, string|float $acceptedUnitPrice): MerchandiseOrderLine
     {
         $line->loadMissing('order.team');
         $order = $line->order;
 
         if ($order === null || ! $user->can('discount', $order)) {
             throw ValidationException::withMessages([
-                'approved_unit_price' => __('You cannot change prices on this order.'),
+                'accepted_unit_price' => __('You cannot change prices on this order.'),
             ]);
         }
 
         $listPrice = $line->listUnitPrice();
 
         $validated = Validator::make(
-            ['approved_unit_price' => $approvedUnitPrice],
+            ['accepted_unit_price' => $acceptedUnitPrice],
             [
-                'approved_unit_price' => [
+                'accepted_unit_price' => [
                     'required',
                     'numeric',
                     'min:0',
@@ -34,12 +34,12 @@ class SetMerchandiseOrderLinePriceAction
                 ],
             ],
             [
-                'approved_unit_price.lte' => __('The approved price cannot be higher than the list price.'),
+                'accepted_unit_price.lte' => __('The accepted price cannot be higher than the list price.'),
             ],
         )->validate();
 
         $line->update([
-            'approved_unit_price' => number_format((float) $validated['approved_unit_price'], 2, '.', ''),
+            'accepted_unit_price' => number_format((float) $validated['accepted_unit_price'], 2, '.', ''),
         ]);
 
         $this->clampOrderDiscount($line);

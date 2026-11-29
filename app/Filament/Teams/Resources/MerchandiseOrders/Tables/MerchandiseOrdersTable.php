@@ -43,7 +43,7 @@ class MerchandiseOrdersTable
                 TextColumn::make('total')
                     ->label(__('Total'))
                     ->state(fn (MerchandiseOrder $record): string => Number::currency(
-                        $record->status === MerchandiseOrderStatus::Approved
+                        $record->status === MerchandiseOrderStatus::Accepted
                             ? (float) $record->amount_due
                             : $record->total(),
                         'GBP',
@@ -81,7 +81,7 @@ class MerchandiseOrdersTable
                             $nested->whereNull('treasurer_invoice_requested_at')
                                 ->orWhereNull('treasurer_invoice_amount_due')
                                 ->orWhereNotNull('paid_at')
-                                ->orWhere('status', '!=', MerchandiseOrderStatus::Approved)
+                                ->orWhere('status', '!=', MerchandiseOrderStatus::Accepted)
                                 ->orWhereColumn('amount_due', 'treasurer_invoice_amount_due');
                         }),
                         blank: fn (Builder $query): Builder => $query,

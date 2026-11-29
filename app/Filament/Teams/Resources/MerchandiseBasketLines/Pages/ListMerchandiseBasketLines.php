@@ -272,8 +272,8 @@ class ListMerchandiseBasketLines extends ListRecords
         $reopen = $this->reopenOrder();
 
         if ($reopen instanceof MerchandiseOrder) {
-            $copy = $reopen->amendingFromStatus() === MerchandiseOrderStatus::Approved
-                ? __('Submitting may keep this order approved if you only reduced or removed items, or send it back for manager review if you made other changes.')
+            $copy = $reopen->amendingFromStatus() === MerchandiseOrderStatus::Accepted
+                ? __('Submitting may keep this order accepted if you only reduced or removed items, or send it back for manager review if you made other changes.')
                 : __('Submitting will send this order for manager review again if you changed anything.');
 
             return new HtmlString('<p>'.e($copy).'</p>');

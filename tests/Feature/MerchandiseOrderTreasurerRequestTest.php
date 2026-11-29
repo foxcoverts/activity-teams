@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Actions\ApproveMerchandiseOrderAction;
+use App\Actions\AcceptMerchandiseOrderAction;
 use App\Actions\RequestMerchandiseOrderTreasurerInvoiceAction;
 use App\Mail\MerchandiseOrderTreasurerRequestMail;
 use App\Models\MerchandiseOrder;
@@ -54,12 +54,12 @@ class MerchandiseOrderTreasurerRequestTest extends TestCase
         $member = User::factory()->teamMember($team)->create(['name' => 'Alex Member']);
         $order = MerchandiseOrder::factory()->for($team)->for($member, 'user')->withLine([
             'unit_price' => '20.00',
-            'approved_unit_price' => '20.00',
+            'accepted_unit_price' => '20.00',
             'quantity' => 1,
         ])->create();
 
         $this->actingAs($manager);
-        app(ApproveMerchandiseOrderAction::class)(
+        app(AcceptMerchandiseOrderAction::class)(
             $order,
             $manager,
             null,
@@ -91,12 +91,12 @@ class MerchandiseOrderTreasurerRequestTest extends TestCase
         $member = User::factory()->teamMember($team)->create(['name' => 'Alex Member']);
         $order = MerchandiseOrder::factory()->for($team)->for($member, 'user')->withLine([
             'unit_price' => '20.00',
-            'approved_unit_price' => '20.00',
+            'accepted_unit_price' => '20.00',
             'quantity' => 1,
         ])->create();
 
         $this->actingAs($manager);
-        app(ApproveMerchandiseOrderAction::class)(
+        app(AcceptMerchandiseOrderAction::class)(
             $order,
             $manager,
             null,
@@ -137,9 +137,9 @@ class MerchandiseOrderTreasurerRequestTest extends TestCase
         $manager = User::factory()->teamManager($team)->create();
         $member = User::factory()->teamMember($team)->create(['name' => 'Alex Member']);
 
-        $order = MerchandiseOrder::factory()->for($team)->for($member, 'user')->approved()->withLine([
+        $order = MerchandiseOrder::factory()->for($team)->for($member, 'user')->accepted()->withLine([
             'unit_price' => '20.00',
-            'approved_unit_price' => '20.00',
+            'accepted_unit_price' => '20.00',
             'quantity' => 1,
         ])->create([
             'amount_due' => '20.00',

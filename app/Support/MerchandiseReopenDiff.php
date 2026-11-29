@@ -45,7 +45,7 @@ final class MerchandiseReopenDiff
 
         $prior = $order->amendingFromStatus();
 
-        if ($prior !== MerchandiseOrderStatus::Approved) {
+        if ($prior !== MerchandiseOrderStatus::Accepted) {
             return self::NeedsLook;
         }
 
