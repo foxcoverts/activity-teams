@@ -51,13 +51,13 @@ class AmendMerchandiseOrderLineAction
         $isOwner = (string) $order->user_id === (string) $user->getKey();
 
         if ($memberSafeReduceOnly || ($isOwner && ! $isManager)) {
-            if ($order->status !== MerchandiseOrderStatus::Approved || $order->isPaid()) {
+            if ($order->status !== MerchandiseOrderStatus::Accepted || $order->isPaid()) {
                 throw ValidationException::withMessages([
                     'line' => __('Reopen this order to make that change.'),
                 ]);
             }
 
-            if ($variantId !== null && (string) $variantId !== (string) $line->merchandise_item_variant_id) {
+            if ($variantId !== null && $variantId !== (string) $line->merchandise_item_variant_id) {
                 throw ValidationException::withMessages([
                     'variant' => __('Reopen this order to change the option.'),
                 ]);
@@ -77,7 +77,7 @@ class AmendMerchandiseOrderLineAction
 
             $line->update(['quantity' => $quantity]);
 
-            $refresh = app(RefreshMerchandiseOrderAmountDueAction::class)($order->refresh());
+            $refresh = resolve(RefreshMerchandiseOrderAmountDueAction::class)($order->refresh());
 
             return [
                 'line' => $line->refresh(),
@@ -85,10 +85,10 @@ class AmendMerchandiseOrderLineAction
             ];
         }
 
-        // Manager (or unrestricted) edit while Submitted / Approved.
+        // Manager (or unrestricted) edit while Submitted / Accepted.
         if (! in_array($order->status, [
             MerchandiseOrderStatus::Submitted,
-            MerchandiseOrderStatus::Approved,
+            MerchandiseOrderStatus::Accepted,
         ], true)) {
             throw ValidationException::withMessages([
                 'line' => __('This order cannot be edited right now.'),
@@ -146,10 +146,10 @@ class AmendMerchandiseOrderLineAction
                     $attributes['unit_price'] = number_format($unitPrice, 2, '.', '');
 
                     if ($order->status === MerchandiseOrderStatus::Submitted
-                        || $line->approved_unit_price === null
+                        || $line->accepted_unit_price === null
                         || ! $line->hasUnitDiscount()
                     ) {
-                        $attributes['approved_unit_price'] = $attributes['unit_price'];
+                        $attributes['accepted_unit_price'] = $attributes['unit_price'];
                     }
                 }
             }
@@ -166,8 +166,8 @@ class AmendMerchandiseOrderLineAction
 
             $amountDueChanged = false;
 
-            if ($order->status === MerchandiseOrderStatus::Approved) {
-                $refresh = app(RefreshMerchandiseOrderAmountDueAction::class)($order->refresh());
+            if ($order->status === MerchandiseOrderStatus::Accepted) {
+                $refresh = resolve(RefreshMerchandiseOrderAmountDueAction::class)($order->refresh());
                 $amountDueChanged = $refresh['amount_due_changed'];
             }
 

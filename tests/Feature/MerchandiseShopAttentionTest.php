@@ -117,9 +117,9 @@ class MerchandiseShopAttentionTest extends TestCase
         $variant->forceFill(['stock_quantity' => 0])->save();
 
         $order = MerchandiseOrder::factory()->for($this->team)->for($this->member)->create([
-            'status' => MerchandiseOrderStatus::Approved,
+            'status' => MerchandiseOrderStatus::Accepted,
             'submitted_at' => now()->subDay(),
-            'approved_at' => now()->subDay(),
+            'accepted_at' => now()->subDay(),
             'amount_due' => 0,
             'paid_at' => now()->subDay(),
         ]);
@@ -151,18 +151,18 @@ class MerchandiseShopAttentionTest extends TestCase
     public function test_orders_payment_and_needs_ordering_filters(): void
     {
         $paid = MerchandiseOrder::factory()->for($this->team)->for($this->member)->create([
-            'status' => MerchandiseOrderStatus::Approved,
+            'status' => MerchandiseOrderStatus::Accepted,
             'amount_due' => 10,
             'paid_at' => now(),
             'submitted_at' => now()->subDay(),
-            'approved_at' => now()->subDay(),
+            'accepted_at' => now()->subDay(),
         ]);
         $unpaid = MerchandiseOrder::factory()->for($this->team)->for($this->member)->create([
-            'status' => MerchandiseOrderStatus::Approved,
+            'status' => MerchandiseOrderStatus::Accepted,
             'amount_due' => 12,
             'paid_at' => null,
             'submitted_at' => now()->subDay(),
-            'approved_at' => now()->subDay(),
+            'accepted_at' => now()->subDay(),
         ]);
 
         Livewire::test(ListMerchandiseOrders::class)
@@ -202,9 +202,9 @@ class MerchandiseShopAttentionTest extends TestCase
         $variant = $item->variants()->firstOrFail();
 
         $order = MerchandiseOrder::factory()->for($this->team)->for($this->member)->create([
-            'status' => MerchandiseOrderStatus::Approved,
+            'status' => MerchandiseOrderStatus::Accepted,
             'submitted_at' => now()->subDay(),
-            'approved_at' => now()->subDay(),
+            'accepted_at' => now()->subDay(),
             'amount_due' => 0,
             'paid_at' => now(),
         ]);

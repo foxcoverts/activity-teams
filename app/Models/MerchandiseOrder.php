@@ -24,15 +24,15 @@ class MerchandiseOrder extends Model
         'amending_from',
         'order_discount',
         'amount_due',
-        'rejection_reason',
-        'approval_note',
+        'decline_reason',
+        'acceptance_note',
         'submitted_at',
         'cancelled_at',
-        'approved_at',
+        'accepted_at',
         'paid_at',
         'treasurer_invoice_requested_at',
         'treasurer_invoice_amount_due',
-        'rejected_at',
+        'declined_at',
         'resubmitted_at',
         'prior_review_status',
     ];
@@ -64,14 +64,14 @@ class MerchandiseOrder extends Model
 
     public function scopeUnpaid(Builder $query): void
     {
-        $query->where('status', MerchandiseOrderStatus::Approved)
+        $query->where('status', MerchandiseOrderStatus::Accepted)
             ->where('amount_due', '>', 0)
             ->whereNull('paid_at');
     }
 
     public function scopePaid(Builder $query): void
     {
-        $query->where('status', MerchandiseOrderStatus::Approved)
+        $query->where('status', MerchandiseOrderStatus::Accepted)
             ->whereNotNull('paid_at');
     }
 
@@ -84,11 +84,11 @@ class MerchandiseOrder extends Model
     }
 
     /**
-     * Approved orders with at least one line still needing a backorder (partial OK).
+     * Accepted orders with at least one line still needing a backorder (partial OK).
      */
     public function scopeNeedsOrdering(Builder $query): void
     {
-        $query->where('status', MerchandiseOrderStatus::Approved)
+        $query->where('status', MerchandiseOrderStatus::Accepted)
             ->whereHas(
                 'lines',
                 fn (Builder $lines): Builder => $lines
@@ -127,8 +127,8 @@ class MerchandiseOrder extends Model
         return $this->status === MerchandiseOrderStatus::Submitted
             && $this->resubmitted_at !== null
             && in_array($this->prior_review_status, [
-                MerchandiseOrderStatus::Approved->value,
-                MerchandiseOrderStatus::Rejected->value,
+                MerchandiseOrderStatus::Accepted->value,
+                MerchandiseOrderStatus::Declined->value,
             ], true);
     }
 
@@ -152,8 +152,8 @@ class MerchandiseOrder extends Model
         }
 
         return match ($this->status) {
-            MerchandiseOrderStatus::Submitted, MerchandiseOrderStatus::Rejected => true,
-            MerchandiseOrderStatus::Approved => ! $this->isPaid(),
+            MerchandiseOrderStatus::Submitted, MerchandiseOrderStatus::Declined => true,
+            MerchandiseOrderStatus::Accepted => ! $this->isPaid(),
             default => false,
         };
     }
@@ -161,7 +161,7 @@ class MerchandiseOrder extends Model
     public function canBeReorderedByMember(): bool
     {
         return in_array($this->status, [
-            MerchandiseOrderStatus::Approved,
+            MerchandiseOrderStatus::Accepted,
             MerchandiseOrderStatus::Cancelled,
         ], true);
     }
@@ -178,7 +178,7 @@ class MerchandiseOrder extends Model
             return true;
         }
 
-        if ($this->status === MerchandiseOrderStatus::Approved
+        if ($this->status === MerchandiseOrderStatus::Accepted
             && ! $this->isPaid()
             && $this->allLinesCanBeAmended()
         ) {
@@ -198,7 +198,7 @@ class MerchandiseOrder extends Model
             return true;
         }
 
-        if ($this->status === MerchandiseOrderStatus::Approved
+        if ($this->status === MerchandiseOrderStatus::Accepted
             && $this->allLinesCanBeAmended()
         ) {
             return true;
@@ -222,7 +222,7 @@ class MerchandiseOrder extends Model
 
     public function canBeRestoredForReviewByManager(): bool
     {
-        return $this->status === MerchandiseOrderStatus::Rejected
+        return $this->status === MerchandiseOrderStatus::Declined
             && $this->allLinesCanBeAmended();
     }
 
@@ -242,7 +242,7 @@ class MerchandiseOrder extends Model
         }
 
         if (
-            $this->status === MerchandiseOrderStatus::Approved
+            $this->status === MerchandiseOrderStatus::Accepted
             && (float) $this->amount_due > 0
         ) {
             return MerchandiseOrderPaymentStatus::Unpaid;
@@ -305,11 +305,11 @@ class MerchandiseOrder extends Model
             'amount_due' => 'decimal:2',
             'submitted_at' => 'datetime',
             'cancelled_at' => 'datetime',
-            'approved_at' => 'datetime',
+            'accepted_at' => 'datetime',
             'paid_at' => 'datetime',
             'treasurer_invoice_requested_at' => 'datetime',
             'treasurer_invoice_amount_due' => 'decimal:2',
-            'rejected_at' => 'datetime',
+            'declined_at' => 'datetime',
             'resubmitted_at' => 'datetime',
         ];
     }

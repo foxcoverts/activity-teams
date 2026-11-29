@@ -2,19 +2,15 @@
 
 namespace App\Notifications;
 
-use App\Enums\MailChannel;
 use App\Filament\Teams\Resources\MerchandiseOrders\MerchandiseOrderResource;
 use App\Models\MerchandiseOrder;
 use App\Models\Team;
-use App\Models\User;
 use App\Notifications\Concerns\RecordsInbox;
 use App\Notifications\Contracts\ClearsWhenSubjectViewed;
-use App\Notifications\Messages\MailMessage;
-use App\Support\TeamMailIdentity;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
 
-class MerchandiseOrderRejectedNotification extends Notification implements ClearsWhenSubjectViewed
+class MerchandiseOrderAcceptedNotification extends Notification implements ClearsWhenSubjectViewed
 {
     use Queueable;
     use RecordsInbox;
@@ -28,20 +24,16 @@ class MerchandiseOrderRejectedNotification extends Notification implements Clear
 
     public function inboxTitle(object $notifiable): string
     {
-        return __('Shop order rejected');
+        return __('Shop order accepted');
     }
 
     public function inboxBody(object $notifiable): string
     {
-        $reason = $this->order->rejection_reason;
-
-        if (filled($reason)) {
-            return __('Your shop order was rejected: :reason', [
-                'reason' => $reason,
-            ]);
+        if ((float) $this->order->amount_due <= 0) {
+            return __('Your shop order was accepted. There is nothing to pay.');
         }
 
-        return __('Your shop order was rejected.');
+        return __('Your shop order was accepted.');
     }
 
     public function inboxUrl(object $notifiable): ?string
@@ -60,11 +52,6 @@ class MerchandiseOrderRejectedNotification extends Notification implements Clear
         );
     }
 
-    public function inboxChannel(): ?MailChannel
-    {
-        return MailChannel::ShopMail;
-    }
-
     public function inboxSubject(): ?MerchandiseOrder
     {
         return $this->order;
@@ -73,6 +60,11 @@ class MerchandiseOrderRejectedNotification extends Notification implements Clear
     public function inboxTeam(?object $notifiable = null): ?Team
     {
         return $this->order->team;
+    }
+
+    public function inboxInAppOnly(): bool
+    {
+        return true;
     }
 
     /**
@@ -93,32 +85,5 @@ class MerchandiseOrderRejectedNotification extends Notification implements Clear
         $order = MerchandiseOrder::query()->whereKey($data['rebuild']['merchandise_order_id'])->firstOrFail();
 
         return new self($order);
-    }
-
-    public function toMail(object $notifiable): MailMessage
-    {
-        assert($notifiable instanceof User);
-
-        $this->order->loadMissing('team');
-
-        $mail = (new MailMessage)
-            ->subject(__('Shop order rejected'))
-            ->greeting(__('Hello :name,', ['name' => $notifiable->name]))
-            ->line($this->inboxBody($notifiable))
-            ->line(__('Open the order to see what to change, then reopen it into your basket and submit it again.'));
-
-        $url = $this->inboxUrl($notifiable);
-
-        if (filled($url)) {
-            $mail->action(__('View order'), $url);
-        }
-
-        $team = $this->order->team;
-
-        if ($team instanceof Team) {
-            TeamMailIdentity::applyToMailMessage($mail, $team);
-        }
-
-        return $mail;
     }
 }

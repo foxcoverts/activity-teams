@@ -5,31 +5,31 @@ namespace App\Actions;
 use App\Enums\MerchandiseOrderStatus;
 use App\Models\MerchandiseOrder;
 use App\Models\User;
-use App\Notifications\MerchandiseOrderApprovedNotification;
+use App\Notifications\MerchandiseOrderAcceptedNotification;
 use App\Support\ResolveMerchandiseOrderSubmittedInbox;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
-class ApproveMerchandiseOrderAction
+class AcceptMerchandiseOrderAction
 {
     public function __invoke(
         MerchandiseOrder $order,
         User $user,
-        ?string $approvalNote = null,
+        ?string $acceptanceNote = null,
         ?string $treasurerEmail = null,
     ): MerchandiseOrder {
         $order->loadMissing(['team', 'user', 'lines']);
 
-        if (! $user->can('approve', $order)) {
+        if (! $user->can('accept', $order)) {
             throw ValidationException::withMessages([
-                'order' => __('You cannot approve this order.'),
+                'order' => __('You cannot accept this order.'),
             ]);
         }
 
         if (! $order->canBeReviewed()) {
             throw ValidationException::withMessages([
-                'order' => __('This order can no longer be approved.'),
+                'order' => __('This order can no longer be accepted.'),
             ]);
         }
 
@@ -50,21 +50,21 @@ class ApproveMerchandiseOrderAction
             )->validate();
         }
 
-        $order = DB::transaction(function () use ($order, $approvalNote, $amountDue): MerchandiseOrder {
+        $order = DB::transaction(function () use ($order, $acceptanceNote, $amountDue): MerchandiseOrder {
             foreach ($order->lines as $line) {
-                if ($line->approved_unit_price === null) {
+                if ($line->accepted_unit_price === null) {
                     $line->update([
-                        'approved_unit_price' => $line->unit_price,
+                        'accepted_unit_price' => $line->unit_price,
                     ]);
                 }
             }
 
             $order->update([
-                'status' => MerchandiseOrderStatus::Approved,
-                'approved_at' => now(),
-                'rejected_at' => null,
-                'rejection_reason' => null,
-                'approval_note' => filled($approvalNote) ? trim($approvalNote) : null,
+                'status' => MerchandiseOrderStatus::Accepted,
+                'accepted_at' => now(),
+                'declined_at' => null,
+                'decline_reason' => null,
+                'acceptance_note' => filled($acceptanceNote) ? trim($acceptanceNote) : null,
                 'amount_due' => number_format($amountDue, 2, '.', ''),
                 'paid_at' => $amountDue > 0 ? null : now(),
             ]);
@@ -84,7 +84,7 @@ class ApproveMerchandiseOrderAction
             $member = $order->user;
 
             if ($member instanceof User && ! $member->is($user)) {
-                $member->notify(new MerchandiseOrderApprovedNotification($order));
+                $member->notify(new MerchandiseOrderAcceptedNotification($order));
             }
         }
 

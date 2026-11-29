@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Enums\MerchandiseAvailability;
+use App\Enums\MerchandiseLineIssue;
 use App\Enums\MerchandiseOrderStatus;
 use App\Enums\TeamFeature;
 use App\Models\MerchandiseBasketLine;
@@ -17,7 +18,7 @@ use App\Support\MerchandiseLineAvailability;
 use App\Support\MerchandiseOrderLineFingerprint;
 use App\Support\MerchandiseReopenDiff;
 use App\Support\ResolveMerchandiseBasketStaleInbox;
-use App\Support\ResolveMerchandiseOrderRejectedInbox;
+use App\Support\ResolveMerchandiseOrderDeclinedInbox;
 use App\Support\ResolveMerchandiseOrderSubmittedInbox;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -39,7 +40,7 @@ class SubmitMerchandiseOrderAction
         $lines = MerchandiseBasketLine::query()
             ->forTeamUser($team, $user)
             ->with(['item', 'variant'])
-            ->orderBy('created_at')
+            ->oldest()
             ->get();
 
         if ($lines->isEmpty()) {
@@ -49,7 +50,7 @@ class SubmitMerchandiseOrderAction
         }
 
         foreach ($lines as $line) {
-            if (MerchandiseLineAvailability::forBasketLine($line) !== null) {
+            if (MerchandiseLineAvailability::forBasketLine($line) instanceof MerchandiseLineIssue) {
                 throw ValidationException::withMessages([
                     'basket' => __('One or more basket items need attention before you can submit. Fix or remove them and try again.'),
                 ]);
@@ -73,13 +74,13 @@ class SubmitMerchandiseOrderAction
         $reopenId = MerchandiseBasketMeta::reopenOrderId($team, $user);
 
         $result = filled($reopenId)
-            ? $this->submitReopened($team, $user, $lines, (string) $reopenId)
+            ? $this->submitReopened($team, $user, $lines, $reopenId)
             : [
                 'order' => $this->createNewOrder($team, $user, $lines),
                 'outcome' => 'created',
             ];
 
-        app(ResolveMerchandiseBasketStaleInbox::class)($team, $user);
+        resolve(ResolveMerchandiseBasketStaleInbox::class)($team, $user);
 
         return $result;
     }
@@ -108,12 +109,12 @@ class SubmitMerchandiseOrderAction
         $classification = MerchandiseReopenDiff::classify($order, $lines);
         $prior = $order->amendingFromStatus() ?? MerchandiseOrderStatus::Submitted;
 
-        // Rejected identical still resubmits: the member is confirming the order
-        // after a manager query (e.g. sizes were correct). Restoring Rejected
-        // would leave nobody able to approve.
+        // Declined identical still resubmits: the member is confirming the order
+        // after a manager query (e.g. sizes were correct). Restoring Declined
+        // would leave nobody able to accept.
         if (
             $classification === MerchandiseReopenDiff::Identical
-            && $prior !== MerchandiseOrderStatus::Rejected
+            && $prior !== MerchandiseOrderStatus::Declined
         ) {
             DB::transaction(function () use ($team, $user, $order, $prior): void {
                 $order->update([
@@ -131,18 +132,18 @@ class SubmitMerchandiseOrderAction
             ];
         }
 
-        if ($classification === MerchandiseReopenDiff::SafeOnly && $prior === MerchandiseOrderStatus::Approved) {
+        if ($classification === MerchandiseReopenDiff::SafeOnly && $prior === MerchandiseOrderStatus::Accepted) {
             $amountDueChanged = false;
 
             $order = DB::transaction(function () use ($team, $user, $order, $lines, &$amountDueChanged): MerchandiseOrder {
                 $this->applySafeBasketReductions($order, $lines);
 
                 $order->update([
-                    'status' => MerchandiseOrderStatus::Approved,
+                    'status' => MerchandiseOrderStatus::Accepted,
                     'amending_from' => null,
                 ]);
 
-                $refresh = app(RefreshMerchandiseOrderAmountDueAction::class)($order->refresh());
+                $refresh = resolve(RefreshMerchandiseOrderAmountDueAction::class)($order->refresh());
                 $amountDueChanged = $refresh['amount_due_changed'];
 
                 MerchandiseBasketLine::query()->forTeamUser($team, $user)->delete();
@@ -169,18 +170,18 @@ class SubmitMerchandiseOrderAction
                 'amending_from' => null,
                 'submitted_at' => now(),
                 'cancelled_at' => null,
-                'rejection_reason' => null,
-                'rejected_at' => null,
-                'approval_note' => null,
+                'decline_reason' => null,
+                'declined_at' => null,
+                'acceptance_note' => null,
                 'order_discount' => '0.00',
                 'amount_due' => '0.00',
                 'paid_at' => null,
             ];
 
-            if (in_array($prior, [MerchandiseOrderStatus::Approved, MerchandiseOrderStatus::Rejected], true)) {
+            if (in_array($prior, [MerchandiseOrderStatus::Accepted, MerchandiseOrderStatus::Declined], true)) {
                 $attributes['resubmitted_at'] = now();
                 $attributes['prior_review_status'] = $prior->value;
-                $attributes['approved_at'] = null;
+                $attributes['accepted_at'] = null;
             }
 
             $order->update($attributes);
@@ -191,10 +192,10 @@ class SubmitMerchandiseOrderAction
             return $order->refresh()->load(['lines', 'user', 'team']);
         });
 
-        app(ResolveMerchandiseOrderSubmittedInbox::class)($order);
+        resolve(ResolveMerchandiseOrderSubmittedInbox::class)($order);
 
-        if ($prior === MerchandiseOrderStatus::Rejected) {
-            app(ResolveMerchandiseOrderRejectedInbox::class)($order);
+        if ($prior === MerchandiseOrderStatus::Declined) {
+            resolve(ResolveMerchandiseOrderDeclinedInbox::class)($order);
         }
 
         $this->notifyManagers($order);
@@ -285,7 +286,7 @@ class SubmitMerchandiseOrderAction
                 'variant_label' => $line->variant_label ?? $line->variant?->label ?? __('Unavailable option'),
                 'unit_price' => $unitPrice,
                 'vat_treatment' => $line->vatTreatment(),
-                'approved_unit_price' => $unitPrice,
+                'accepted_unit_price' => $unitPrice,
                 'quantity' => $line->quantity,
                 'personalisation' => $line->personalisation,
                 'sort' => $index,

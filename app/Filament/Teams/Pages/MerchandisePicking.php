@@ -98,7 +98,7 @@ class MerchandisePicking extends Page implements HasTable
                         'order',
                         fn (Builder $orders): Builder => $orders
                             ->whereBelongsTo($team)
-                            ->where('status', MerchandiseOrderStatus::Approved),
+                            ->where('status', MerchandiseOrderStatus::Accepted),
                     )
                     ->readyToHandOver(),
             )

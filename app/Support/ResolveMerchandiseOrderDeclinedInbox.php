@@ -4,15 +4,15 @@ namespace App\Support;
 
 use App\Models\InboxNotification;
 use App\Models\MerchandiseOrder;
-use App\Notifications\MerchandiseOrderRejectedNotification;
+use App\Notifications\MerchandiseOrderDeclinedNotification;
 
-final class ResolveMerchandiseOrderRejectedInbox
+final class ResolveMerchandiseOrderDeclinedInbox
 {
     public function __invoke(MerchandiseOrder $order): void
     {
         InboxNotification::query()
             ->whereNull('read_at')
-            ->where('type', MerchandiseOrderRejectedNotification::class)
+            ->where('type', MerchandiseOrderDeclinedNotification::class)
             ->where('data->subject_type', MerchandiseOrder::class)
             ->where('data->subject_id', $order->getKey())
             ->orderBy('id')

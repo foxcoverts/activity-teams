@@ -33,7 +33,7 @@ class MerchandiseOrderAmountDueChangedNotification extends Notification
     {
         $this->order->loadMissing('user');
 
-        return __('Amount due changed on an approved shop order for :name. Update the treasurer invoice.', [
+        return __('Amount due changed on an accepted shop order for :name. Update the treasurer invoice.', [
             'name' => $this->order->user?->name ?? __('a member'),
         ]);
     }

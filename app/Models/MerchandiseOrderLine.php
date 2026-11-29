@@ -32,7 +32,7 @@ class MerchandiseOrderLine extends Model
         'variant_label',
         'unit_price',
         'vat_treatment',
-        'approved_unit_price',
+        'accepted_unit_price',
         'quantity',
         'handed_over_quantity',
         'personalisation',
@@ -75,7 +75,7 @@ class MerchandiseOrderLine extends Model
                 'order',
                 fn (Builder $orders): Builder => $orders
                     ->whereBelongsTo($team)
-                    ->where('status', MerchandiseOrderStatus::Approved),
+                    ->where('status', MerchandiseOrderStatus::Accepted),
             )
             ->whereHas(
                 'item',
@@ -231,7 +231,7 @@ class MerchandiseOrderLine extends Model
     }
 
     /**
-     * Fulfilment stage for an approved line (picking / supplier / handed over).
+     * Fulfilment stage for an accepted line (picking / supplier / handed over).
      */
     public function fulfilmentStatus(): MerchandiseOrderLineFulfilmentStatus
     {
@@ -331,21 +331,21 @@ class MerchandiseOrderLine extends Model
         return (float) $this->unit_price;
     }
 
-    public function approvedUnitPrice(): float
+    public function acceptedUnitPrice(): float
     {
-        return $this->approved_unit_price !== null
-            ? (float) $this->approved_unit_price
+        return $this->accepted_unit_price !== null
+            ? (float) $this->accepted_unit_price
             : $this->listUnitPrice();
     }
 
     public function hasUnitDiscount(): bool
     {
-        return round($this->approvedUnitPrice(), 2) < round($this->listUnitPrice(), 2);
+        return round($this->acceptedUnitPrice(), 2) < round($this->listUnitPrice(), 2);
     }
 
     public function unitDiscountAmount(): float
     {
-        return max(0, round($this->listUnitPrice() - $this->approvedUnitPrice(), 2));
+        return max(0, round($this->listUnitPrice() - $this->acceptedUnitPrice(), 2));
     }
 
     public function listLineTotal(): float
@@ -355,7 +355,7 @@ class MerchandiseOrderLine extends Model
 
     public function lineTotal(): float
     {
-        return round($this->approvedUnitPrice() * $this->quantity, 2);
+        return round($this->acceptedUnitPrice() * $this->quantity, 2);
     }
 
     public function vatTreatment(): MerchandiseVatTreatment
@@ -366,7 +366,7 @@ class MerchandiseOrderLine extends Model
     }
 
     /**
-     * VAT embedded in the approved (member-facing) line total for Inc VAT
+     * VAT embedded in the accepted (member-facing) line total for Inc VAT
      * and Plus VAT lines.
      */
     public function vatAmount(): float
@@ -387,7 +387,7 @@ class MerchandiseOrderLine extends Model
             'arrived_at' => 'datetime',
             'unit_price' => 'decimal:2',
             'vat_treatment' => MerchandiseVatTreatment::class,
-            'approved_unit_price' => 'decimal:2',
+            'accepted_unit_price' => 'decimal:2',
             'quantity' => 'integer',
             'handed_over_quantity' => 'integer',
             'personalisation' => 'array',
