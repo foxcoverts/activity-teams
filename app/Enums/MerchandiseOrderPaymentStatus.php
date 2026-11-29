@@ -18,7 +18,7 @@ enum MerchandiseOrderPaymentStatus: string implements HasColor, HasIcon, HasLabe
     {
         return match ($this) {
             self::None => __('—'),
-            self::Unpaid => __('Unpaid'),
+            self::Unpaid => __('Awaiting payment'),
             self::Paid => __('Paid'),
         };
     }

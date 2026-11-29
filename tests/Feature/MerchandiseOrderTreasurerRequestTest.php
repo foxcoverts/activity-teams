@@ -16,7 +16,7 @@ class MerchandiseOrderTreasurerRequestTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_first_treasurer_request_asks_to_raise_an_invoice(): void
+    public function test_first_treasurer_request_asks_to_arrange_payment(): void
     {
         Mail::fake();
 
@@ -32,7 +32,7 @@ class MerchandiseOrderTreasurerRequestTest extends TestCase
         Mail::assertQueued(MerchandiseOrderTreasurerRequestMail::class, function (MerchandiseOrderTreasurerRequestMail $mail) use ($order): bool {
             return $mail->order->is($order)
                 && $mail->isUpdate === false
-                && $mail->envelope()->subject === __('Please invoice :name', [
+                && $mail->envelope()->subject === __('Please arrange payment for :name', [
                     'name' => $order->user?->name,
                 ]);
         });
@@ -80,7 +80,7 @@ class MerchandiseOrderTreasurerRequestTest extends TestCase
         });
     }
 
-    public function test_resend_after_amount_due_change_asks_to_update_the_invoice(): void
+    public function test_resend_after_amount_due_change_asks_to_update_the_payment_request(): void
     {
         Mail::fake();
 
@@ -116,7 +116,7 @@ class MerchandiseOrderTreasurerRequestTest extends TestCase
         Mail::assertQueued(MerchandiseOrderTreasurerRequestMail::class, function (MerchandiseOrderTreasurerRequestMail $mail) use ($order): bool {
             return $mail->order->is($order)
                 && $mail->isUpdate === true
-                && $mail->envelope()->subject === __('Please update the invoice for :name', [
+                && $mail->envelope()->subject === __('Order changed for :name — please sort payment difference', [
                     'name' => $order->user?->name,
                 ]);
         });
