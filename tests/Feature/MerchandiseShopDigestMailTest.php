@@ -90,7 +90,7 @@ class MerchandiseShopDigestMailTest extends TestCase
         $sent = app('mail.manager')->mailer()->getSymfonyTransport()->messages();
         $this->assertCount(1, $sent);
         $message = $sent->first()->getOriginalMessage();
-        $this->assertStringContainsString('Shop order declined', $message->getSubject());
+        $this->assertStringContainsString('Shop order needs a few changes', $message->getSubject());
         $this->assertStringContainsString('Wrong size run', $message->getHtmlBody());
     }
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Actions\AcceptMerchandiseOrderAction;
@@ -9,37 +11,37 @@ use App\Models\MerchandiseOrder;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
-class MerchandiseOrderTreasurerRequestTest extends TestCase
+final class MerchandiseOrderTreasurerRequestTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_first_treasurer_request_asks_to_raise_an_invoice(): void
+    public function test_first_treasurer_request_asks_to_arrange_payment(): void
     {
         Mail::fake();
 
         [$manager, $order] = $this->unpaidApprovedOrderWithoutTreasurerRequest();
 
         $this->actingAs($manager);
-        app(RequestMerchandiseOrderTreasurerInvoiceAction::class)(
+        resolve(RequestMerchandiseOrderTreasurerInvoiceAction::class)(
             $order,
             $manager,
             'treasurer@example.test',
         );
 
-        Mail::assertQueued(MerchandiseOrderTreasurerRequestMail::class, function (MerchandiseOrderTreasurerRequestMail $mail) use ($order): bool {
-            return $mail->order->is($order)
-                && $mail->isUpdate === false
-                && $mail->envelope()->subject === __('Please invoice :name', [
-                    'name' => $order->user?->name,
-                ]);
-        });
+        Mail::assertQueued(MerchandiseOrderTreasurerRequestMail::class, fn (MerchandiseOrderTreasurerRequestMail $mail): bool => $mail->order->is($order)
+            && $mail->isUpdate === false
+            && $mail->envelope()->subject === __('Please arrange payment for :name', [
+                'name' => $order->user?->name,
+            ]));
 
         $order = $order->fresh();
-        $this->assertNotNull($order->treasurer_invoice_requested_at);
+        $this->assertInstanceOf(Carbon::class, $order->treasurer_invoice_requested_at);
         $this->assertSame('20.00', $order->treasurer_invoice_amount_due);
+        $this->assertInstanceOf(MerchandiseOrder::class, $order);
         $this->assertFalse($order->treasurerInvoiceNeedsUpdate());
     }
 
@@ -59,7 +61,7 @@ class MerchandiseOrderTreasurerRequestTest extends TestCase
         ])->create();
 
         $this->actingAs($manager);
-        app(AcceptMerchandiseOrderAction::class)(
+        resolve(AcceptMerchandiseOrderAction::class)(
             $order,
             $manager,
             null,
@@ -67,20 +69,19 @@ class MerchandiseOrderTreasurerRequestTest extends TestCase
         );
 
         $order = $order->fresh();
+        $this->assertInstanceOf(MerchandiseOrder::class, $order);
         $this->assertFalse($order->treasurerInvoiceNeedsUpdate());
 
-        app(RequestMerchandiseOrderTreasurerInvoiceAction::class)(
+        resolve(RequestMerchandiseOrderTreasurerInvoiceAction::class)(
             $order,
             $manager,
             'treasurer@example.test',
         );
 
-        Mail::assertQueued(MerchandiseOrderTreasurerRequestMail::class, function (MerchandiseOrderTreasurerRequestMail $mail) use ($order): bool {
-            return $mail->order->is($order) && $mail->isUpdate === false;
-        });
+        Mail::assertQueued(MerchandiseOrderTreasurerRequestMail::class, fn (MerchandiseOrderTreasurerRequestMail $mail): bool => $mail->order->is($order) && $mail->isUpdate === false);
     }
 
-    public function test_resend_after_amount_due_change_asks_to_update_the_invoice(): void
+    public function test_resend_after_amount_due_change_asks_to_update_the_payment_request(): void
     {
         Mail::fake();
 
@@ -96,7 +97,7 @@ class MerchandiseOrderTreasurerRequestTest extends TestCase
         ])->create();
 
         $this->actingAs($manager);
-        app(AcceptMerchandiseOrderAction::class)(
+        resolve(AcceptMerchandiseOrderAction::class)(
             $order,
             $manager,
             null,
@@ -104,25 +105,25 @@ class MerchandiseOrderTreasurerRequestTest extends TestCase
         );
 
         $order = $order->fresh();
+        $this->assertInstanceOf(MerchandiseOrder::class, $order);
         $order->update(['amount_due' => '12.00']);
         $this->assertTrue($order->fresh()->treasurerInvoiceNeedsUpdate());
 
-        app(RequestMerchandiseOrderTreasurerInvoiceAction::class)(
+        resolve(RequestMerchandiseOrderTreasurerInvoiceAction::class)(
             $order->fresh(),
             $manager,
             'treasurer@example.test',
         );
 
-        Mail::assertQueued(MerchandiseOrderTreasurerRequestMail::class, function (MerchandiseOrderTreasurerRequestMail $mail) use ($order): bool {
-            return $mail->order->is($order)
-                && $mail->isUpdate === true
-                && $mail->envelope()->subject === __('Please update the invoice for :name', [
-                    'name' => $order->user?->name,
-                ]);
-        });
+        Mail::assertQueued(MerchandiseOrderTreasurerRequestMail::class, fn (MerchandiseOrderTreasurerRequestMail $mail): bool => $mail->order->is($order)
+            && $mail->isUpdate
+            && $mail->envelope()->subject === __('Order changed for :name — please sort payment difference', [
+                'name' => $order->user?->name,
+            ]));
 
         $order = $order->fresh();
         $this->assertSame('12.00', $order->treasurer_invoice_amount_due);
+        $this->assertInstanceOf(MerchandiseOrder::class, $order);
         $this->assertFalse($order->treasurerInvoiceNeedsUpdate());
     }
 

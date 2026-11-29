@@ -2,12 +2,12 @@
 {{ __('Dear Treasurer,') }}
 
 @if ($isUpdate)
-{{ __('Please can you update the invoice for the below items. The amount due has changed.') }}
+{{ __('The member has changed their order and the amount due is now different. Please can you help sort out the payment difference for the items below?') }}
 @else
-{{ __('Please can you raise an invoice for the below items.') }}
+{{ __('Please can you arrange payment for the below items.') }}
 @endif
 
-**{{ __('Invoice') }}:** {{ $member?->name ?? __('Unknown') }}@if (filled($member?->email)) &lt;{{ $member->email }}&gt;@endif
+**{{ __('Member') }}:** {{ $member?->name ?? __('Unknown') }}@if (filled($member?->email)) &lt;{{ $member->email }}&gt;@endif
 
 <x-mail::table>
 | {{ __('Description') }} | {{ __('Amount') }} |

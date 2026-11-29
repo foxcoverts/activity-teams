@@ -8,11 +8,11 @@ scope: extra
 
 ## Story
 
-As an Activity Manager, I want to generate a supplier order per supplier from approved lines that need buying, and to check items off as they arrive in batches, so that I can send a clear order outward and track partial deliveries.
+As an Activity Manager, I want to generate a supplier order per supplier from accepted lines that need buying, and to check items off as they arrive in batches, so that I can send a clear order outward and track partial deliveries.
 
 ## Acceptance criteria
 
-- Managers can build a supplier order for one supplier (from the team’s controlled list) from approved lines associated with that supplier ([US-82](US-82-merchandise-catalogue-and-stock.md)). Cupboard top-up beyond member demand is ordered with the supplier outside the app; the app does not model restock qty on the supplier order.
+- Managers can build a supplier order for one supplier (from the team’s controlled list) from accepted lines associated with that supplier ([US-82](US-82-merchandise-catalogue-and-stock.md)). Cupboard top-up beyond member demand is ordered with the supplier outside the app; the app does not model restock qty on the supplier order.
 - The supplier order can be exported on-screen and as CSV (same columns) for emailing as-is, editing outside the app, or retyping into a supplier portal.
 - Once lines are included on a sent supplier order, members can no longer amend those lines ([US-83](US-83-merchandise-member-orders.md)).
 - Managers can record goods in against supplier order lines in partial batches across multiple deliveries and multiple supplier orders.
@@ -22,8 +22,8 @@ As an Activity Manager, I want to generate a supplier order per supplier from ap
 
 ## Decisions
 
-- **Batch windows:** ordering deadlines stay informal (including a month-long campaign). Managers gather approved lines, then send one supplier order; no campaign entity in this story.
-- **Supplier reject:** if the supplier cannot fulfil, managers reject or adjust the affected member lines with a reason ([US-84](US-84-merchandise-order-approval.md)).
+- **Batch windows:** ordering deadlines stay informal (including a month-long campaign). Managers gather accepted lines, then send one supplier order; no campaign entity in this story.
+- **Supplier decline:** if the supplier cannot fulfil, managers decline or adjust the affected member lines with a reason ([US-84](US-84-merchandise-order-approval.md)).
 - **Grouping:** lines group by the catalogue item’s supplier association, not ad-hoc typing at order time.
 - **Line link:** each member order line has at most one `merchandise_backorder_id` (whole-line attachment). One open draft per team+supplier.
 - **No cupboard reorder engine:** managers may buy more than demand when emailing the supplier; the app only tracks which member lines are on the order.

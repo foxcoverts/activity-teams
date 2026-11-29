@@ -18,13 +18,13 @@ class RequestMerchandiseOrderTreasurerInvoiceAction
 
         if (! $actor->can('requestTreasurerInvoice', $order)) {
             throw ValidationException::withMessages([
-                'order' => __('You cannot request a treasurer invoice for this order.'),
+                'order' => __('You cannot ask the treasurer to arrange payment for this order.'),
             ]);
         }
 
         if (! $order->isUnpaid()) {
             throw ValidationException::withMessages([
-                'order' => __('This order does not need a treasurer invoice.'),
+                'order' => __('This order does not need the treasurer to arrange payment.'),
             ]);
         }
 

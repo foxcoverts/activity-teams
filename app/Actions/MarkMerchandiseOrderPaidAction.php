@@ -20,7 +20,7 @@ class MarkMerchandiseOrderPaidAction
 
         if (! $order->isUnpaid()) {
             throw ValidationException::withMessages([
-                'order' => __('This order is not unpaid.'),
+                'order' => __('This order is not awaiting payment.'),
             ]);
         }
 

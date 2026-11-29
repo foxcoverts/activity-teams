@@ -23,7 +23,7 @@
 @if ($rows === [])
     <p class="flush-table-panel__empty text-sm text-gray-500 dark:text-gray-400">
         {{ $editable && ! $goodsIn
-            ? __('No approved lines need ordering from this supplier.')
+            ? __('No accepted lines need ordering from this supplier.')
             : __('No lines on this backorder.') }}
     </p>
 @else
