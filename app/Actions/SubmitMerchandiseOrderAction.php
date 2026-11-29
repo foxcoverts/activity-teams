@@ -17,7 +17,7 @@ use App\Support\MerchandiseLineAvailability;
 use App\Support\MerchandiseOrderLineFingerprint;
 use App\Support\MerchandiseReopenDiff;
 use App\Support\ResolveMerchandiseBasketStaleInbox;
-use App\Support\ResolveMerchandiseOrderRejectedInbox;
+use App\Support\ResolveMerchandiseOrderDeclinedInbox;
 use App\Support\ResolveMerchandiseOrderSubmittedInbox;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -108,12 +108,12 @@ class SubmitMerchandiseOrderAction
         $classification = MerchandiseReopenDiff::classify($order, $lines);
         $prior = $order->amendingFromStatus() ?? MerchandiseOrderStatus::Submitted;
 
-        // Rejected identical still resubmits: the member is confirming the order
-        // after a manager query (e.g. sizes were correct). Restoring Rejected
-        // would leave nobody able to approve.
+        // Declined identical still resubmits: the member is confirming the order
+        // after a manager query (e.g. sizes were correct). Restoring Declined
+        // would leave nobody able to accept.
         if (
             $classification === MerchandiseReopenDiff::Identical
-            && $prior !== MerchandiseOrderStatus::Rejected
+            && $prior !== MerchandiseOrderStatus::Declined
         ) {
             DB::transaction(function () use ($team, $user, $order, $prior): void {
                 $order->update([
@@ -131,14 +131,14 @@ class SubmitMerchandiseOrderAction
             ];
         }
 
-        if ($classification === MerchandiseReopenDiff::SafeOnly && $prior === MerchandiseOrderStatus::Approved) {
+        if ($classification === MerchandiseReopenDiff::SafeOnly && $prior === MerchandiseOrderStatus::Accepted) {
             $amountDueChanged = false;
 
             $order = DB::transaction(function () use ($team, $user, $order, $lines, &$amountDueChanged): MerchandiseOrder {
                 $this->applySafeBasketReductions($order, $lines);
 
                 $order->update([
-                    'status' => MerchandiseOrderStatus::Approved,
+                    'status' => MerchandiseOrderStatus::Accepted,
                     'amending_from' => null,
                 ]);
 
@@ -169,18 +169,18 @@ class SubmitMerchandiseOrderAction
                 'amending_from' => null,
                 'submitted_at' => now(),
                 'cancelled_at' => null,
-                'rejection_reason' => null,
-                'rejected_at' => null,
-                'approval_note' => null,
+                'decline_reason' => null,
+                'declined_at' => null,
+                'acceptance_note' => null,
                 'order_discount' => '0.00',
                 'amount_due' => '0.00',
                 'paid_at' => null,
             ];
 
-            if (in_array($prior, [MerchandiseOrderStatus::Approved, MerchandiseOrderStatus::Rejected], true)) {
+            if (in_array($prior, [MerchandiseOrderStatus::Accepted, MerchandiseOrderStatus::Declined], true)) {
                 $attributes['resubmitted_at'] = now();
                 $attributes['prior_review_status'] = $prior->value;
-                $attributes['approved_at'] = null;
+                $attributes['accepted_at'] = null;
             }
 
             $order->update($attributes);
@@ -193,8 +193,8 @@ class SubmitMerchandiseOrderAction
 
         app(ResolveMerchandiseOrderSubmittedInbox::class)($order);
 
-        if ($prior === MerchandiseOrderStatus::Rejected) {
-            app(ResolveMerchandiseOrderRejectedInbox::class)($order);
+        if ($prior === MerchandiseOrderStatus::Declined) {
+            app(ResolveMerchandiseOrderDeclinedInbox::class)($order);
         }
 
         $this->notifyManagers($order);
@@ -285,7 +285,7 @@ class SubmitMerchandiseOrderAction
                 'variant_label' => $line->variant_label ?? $line->variant?->label ?? __('Unavailable option'),
                 'unit_price' => $unitPrice,
                 'vat_treatment' => $line->vatTreatment(),
-                'approved_unit_price' => $unitPrice,
+                'accepted_unit_price' => $unitPrice,
                 'quantity' => $line->quantity,
                 'personalisation' => $line->personalisation,
                 'sort' => $index,

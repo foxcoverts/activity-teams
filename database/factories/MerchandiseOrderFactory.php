@@ -24,13 +24,13 @@ class MerchandiseOrderFactory extends Factory
             'status' => MerchandiseOrderStatus::Submitted,
             'order_discount' => '0.00',
             'amount_due' => '0.00',
-            'rejection_reason' => null,
-            'approval_note' => null,
+            'decline_reason' => null,
+            'acceptance_note' => null,
             'submitted_at' => now(),
             'cancelled_at' => null,
-            'approved_at' => null,
+            'accepted_at' => null,
             'paid_at' => null,
-            'rejected_at' => null,
+            'declined_at' => null,
         ];
     }
 
@@ -42,14 +42,14 @@ class MerchandiseOrderFactory extends Factory
         ]);
     }
 
-    public function approved(?string $amountDue = null): static
+    public function accepted(?string $amountDue = null): static
     {
         return $this->state(function () use ($amountDue): array {
             $due = $amountDue ?? '0.00';
 
             return [
-                'status' => MerchandiseOrderStatus::Approved,
-                'approved_at' => now(),
+                'status' => MerchandiseOrderStatus::Accepted,
+                'accepted_at' => now(),
                 'amount_due' => $due,
                 'paid_at' => (float) $due > 0 ? null : now(),
             ];
@@ -58,26 +58,36 @@ class MerchandiseOrderFactory extends Factory
 
     public function unpaid(string $amountDue = '10.00'): static
     {
-        return $this->approved($amountDue);
+        return $this->accepted($amountDue);
     }
 
     public function paid(string $amountDue = '10.00'): static
     {
         return $this->state(fn (): array => [
-            'status' => MerchandiseOrderStatus::Approved,
-            'approved_at' => now(),
+            'status' => MerchandiseOrderStatus::Accepted,
+            'accepted_at' => now(),
             'amount_due' => $amountDue,
             'paid_at' => now(),
         ]);
     }
 
-    public function rejected(?string $reason = null): static
+    public function declined(?string $reason = null): static
     {
         return $this->state(fn (): array => [
-            'status' => MerchandiseOrderStatus::Rejected,
-            'rejected_at' => now(),
-            'rejection_reason' => $reason ?? 'Not available.',
+            'status' => MerchandiseOrderStatus::Declined,
+            'declined_at' => now(),
+            'decline_reason' => $reason ?? 'Not available.',
         ]);
+    }
+
+    public function approved(?string $amountDue = null): static
+    {
+        return $this->accepted($amountDue);
+    }
+
+    public function rejected(?string $reason = null): static
+    {
+        return $this->declined($reason);
     }
 
     public function withLine(?array $overrides = null): static

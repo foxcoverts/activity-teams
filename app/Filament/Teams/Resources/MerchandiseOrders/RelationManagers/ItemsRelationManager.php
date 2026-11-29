@@ -2,9 +2,9 @@
 
 namespace App\Filament\Teams\Resources\MerchandiseOrders\RelationManagers;
 
+use App\Actions\AcceptMerchandiseOrderAction;
 use App\Actions\AmendMerchandiseOrderLineAction;
-use App\Actions\ApproveMerchandiseOrderAction;
-use App\Actions\RejectMerchandiseOrderAction;
+use App\Actions\DeclineMerchandiseOrderAction;
 use App\Actions\RemoveMerchandiseOrderLineAction;
 use App\Actions\SetMerchandiseOrderDiscountAction;
 use App\Actions\SetMerchandiseOrderLinePriceAction;
@@ -103,7 +103,7 @@ class ItemsRelationManager extends RelationManager
                     ->alignEnd()
                     ->html()
                     ->state(fn (MerchandiseOrderLine $record): HtmlString => $this->priceHtml(
-                        $record->approvedUnitPrice(),
+                        $record->acceptedUnitPrice(),
                         $record->listUnitPrice(),
                         $record->hasUnitDiscount(),
                     )),
@@ -116,7 +116,7 @@ class ItemsRelationManager extends RelationManager
                     ->state(fn (MerchandiseOrderLine $record) => $record->fulfilmentStatus())
                     ->url(fn (MerchandiseOrderLine $record): ?string => $this->fulfilmentStatusUrlFor($record))
                     ->visible(fn (): bool => $this->getOwnerRecord() instanceof MerchandiseOrder
-                        && $this->getOwnerRecord()->status === MerchandiseOrderStatus::Approved),
+                        && $this->getOwnerRecord()->status === MerchandiseOrderStatus::Accepted),
                 TextColumn::make('line_total')
                     ->label(__('Total'))
                     ->alignEnd()
@@ -132,7 +132,7 @@ class ItemsRelationManager extends RelationManager
                             ->visible(fn (): bool => $this->hasOrderDiscount())
                             ->using(function (Builder $query): float {
                                 return (float) $query->sum(DB::raw(
-                                    'COALESCE(approved_unit_price, unit_price) * quantity',
+                                    'COALESCE(accepted_unit_price, unit_price) * quantity',
                                 ));
                             })
                             ->money('GBP', locale: 'en_GB'),
@@ -169,8 +169,8 @@ class ItemsRelationManager extends RelationManager
             ->paginated(false)
             ->headerActions([
                 $this->orderDiscountAction(),
-                $this->approveAction(),
-                $this->rejectAction(),
+                $this->acceptAction(),
+                $this->declineAction(),
             ])
             ->recordActions([
                 $this->editLineAction(),
@@ -200,9 +200,9 @@ class ItemsRelationManager extends RelationManager
                     return false;
                 }
 
-                // Qty-only member edit on Approved cannot increase, so qty 1 is Remove-only.
+                // Qty-only member edit on Accepted cannot increase, so qty 1 is Remove-only.
                 $memberSafeOnly = ! $user->manages($order->team)
-                    && $order->status === MerchandiseOrderStatus::Approved;
+                    && $order->status === MerchandiseOrderStatus::Accepted;
 
                 if ($memberSafeOnly && (int) $record->quantity <= 1) {
                     return false;
@@ -229,7 +229,7 @@ class ItemsRelationManager extends RelationManager
 
                 $isManager = $user->manages($order->team);
                 $memberSafeOnly = ! $isManager
-                    && $order->status === MerchandiseOrderStatus::Approved;
+                    && $order->status === MerchandiseOrderStatus::Accepted;
 
                 if ($memberSafeOnly) {
                     return MerchandiseLineEditSchema::components(
@@ -256,7 +256,7 @@ class ItemsRelationManager extends RelationManager
 
                 $isManager = $user->manages($order->team);
                 $memberSafeOnly = ! $isManager
-                    && $order->status === MerchandiseOrderStatus::Approved;
+                    && $order->status === MerchandiseOrderStatus::Accepted;
 
                 try {
                     $record->loadMissing('item');
@@ -374,16 +374,16 @@ class ItemsRelationManager extends RelationManager
             ->modalIcon(Heroicon::OutlinedBanknotes)
             ->visible(fn (): bool => $this->canManageDiscounts())
             ->fillForm(function (MerchandiseOrderLine $record): array {
-                $approved = $record->approvedUnitPrice();
+                $accepted = $record->acceptedUnitPrice();
                 $list = $record->listUnitPrice();
 
                 return [
-                    'approved_unit_price' => number_format($approved, 2, '.', ''),
-                    'discount' => number_format(max(0, $list - $approved), 2, '.', ''),
+                    'accepted_unit_price' => number_format($accepted, 2, '.', ''),
+                    'discount' => number_format(max(0, $list - $accepted), 2, '.', ''),
                 ];
             })
             ->schema(fn (MerchandiseOrderLine $record): array => [
-                MerchandiseMoneyInput::make('approved_unit_price')
+                MerchandiseMoneyInput::make('accepted_unit_price')
                     ->label(__('Price'))
                     ->required()
                     ->rules([
@@ -399,9 +399,9 @@ class ItemsRelationManager extends RelationManager
                             $component->state($formatted);
                         }
 
-                        $approved = is_numeric($formatted ?? $state) ? (float) ($formatted ?? $state) : 0.0;
+                        $accepted = is_numeric($formatted ?? $state) ? (float) ($formatted ?? $state) : 0.0;
                         $set('discount', MerchandiseMoneyInput::formatState(
-                            max(0, round($record->listUnitPrice() - $approved, 2)),
+                            max(0, round($record->listUnitPrice() - $accepted, 2)),
                         ));
                     })
                     ->helperText(__('List price :amount', [
@@ -424,7 +424,7 @@ class ItemsRelationManager extends RelationManager
                         }
 
                         $discount = is_numeric($formatted ?? $state) ? (float) ($formatted ?? $state) : 0.0;
-                        $set('approved_unit_price', MerchandiseMoneyInput::formatState(
+                        $set('accepted_unit_price', MerchandiseMoneyInput::formatState(
                             max(0, round($record->listUnitPrice() - $discount, 2)),
                         ));
                     }),
@@ -439,7 +439,7 @@ class ItemsRelationManager extends RelationManager
                 app(SetMerchandiseOrderLinePriceAction::class)(
                     $record,
                     $user,
-                    $data['approved_unit_price'] ?? $record->listUnitPrice(),
+                    $data['accepted_unit_price'] ?? $record->listUnitPrice(),
                 );
 
                 $this->refreshOrderTotals();
@@ -508,13 +508,13 @@ class ItemsRelationManager extends RelationManager
             });
     }
 
-    public function approveAction(): Action
+    public function acceptAction(): Action
     {
-        return Action::make('approve')
-            ->label(__('Approve'))
+        return Action::make('accept')
+            ->label(__('Accept'))
             ->icon(Heroicon::OutlinedCheckCircle)
             ->color(Palette::positive())
-            ->modalHeading(__('Approve order'))
+            ->modalHeading(__('Accept order'))
             ->modalIcon(Heroicon::OutlinedCheckCircle)
             ->modalDescription(function (): ?string {
                 $order = $this->getOwnerRecord();
@@ -559,7 +559,7 @@ class ItemsRelationManager extends RelationManager
                         ->helperText(__('Asks the treasurer to invoice the member. The member and you are copied.'));
                 }
 
-                $fields[] = Textarea::make('approval_note')
+                $fields[] = Textarea::make('acceptance_note')
                     ->label(__('Note'))
                     ->rows(3)
                     ->maxLength(2000)
@@ -574,7 +574,7 @@ class ItemsRelationManager extends RelationManager
 
                 return $order instanceof MerchandiseOrder
                     && $user instanceof User
-                    && $user->can('approve', $order);
+                    && $user->can('accept', $order);
             })
             ->action(function (array $data): void {
                 $order = $this->getOwnerRecord();
@@ -585,15 +585,15 @@ class ItemsRelationManager extends RelationManager
                 }
 
                 try {
-                    app(ApproveMerchandiseOrderAction::class)(
+                    app(AcceptMerchandiseOrderAction::class)(
                         $order,
                         $user,
-                        $data['approval_note'] ?? null,
+                        $data['acceptance_note'] ?? null,
                         $data['treasurer_email'] ?? null,
                     );
                 } catch (ValidationException $exception) {
                     Notification::make()
-                        ->title(collect($exception->errors())->flatten()->first() ?: __('Could not approve order.'))
+                        ->title(collect($exception->errors())->flatten()->first() ?: __('Could not accept order.'))
                         ->danger()
                         ->send();
 
@@ -601,7 +601,7 @@ class ItemsRelationManager extends RelationManager
                 }
 
                 Notification::make()
-                    ->title(__('Order approved'))
+                    ->title(__('Order accepted'))
                     ->success()
                     ->send();
 
@@ -609,17 +609,17 @@ class ItemsRelationManager extends RelationManager
             });
     }
 
-    public function rejectAction(): Action
+    public function declineAction(): Action
     {
-        return Action::make('reject')
-            ->label(__('Reject'))
+        return Action::make('decline')
+            ->label(__('Decline'))
             ->icon(Heroicon::OutlinedNoSymbol)
             ->color(Palette::destructive())
-            ->modalHeading(__('Reject order'))
+            ->modalHeading(__('Decline order'))
             ->modalIcon(Heroicon::OutlinedNoSymbol)
-            ->modalDescription(__('Explain what needs to change. The member can reopen into their basket later to fix and submit again.'))
+            ->modalDescription(__('Explain what needs to change. The member can reopen into their basket later to update and submit again.'))
             ->schema([
-                Textarea::make('rejection_reason')
+                Textarea::make('decline_reason')
                     ->label(__('Reason'))
                     ->rows(4)
                     ->required()
@@ -633,7 +633,7 @@ class ItemsRelationManager extends RelationManager
 
                 return $order instanceof MerchandiseOrder
                     && $user instanceof User
-                    && $user->can('reject', $order);
+                    && $user->can('decline', $order);
             })
             ->action(function (array $data): void {
                 $order = $this->getOwnerRecord();
@@ -644,14 +644,14 @@ class ItemsRelationManager extends RelationManager
                 }
 
                 try {
-                    app(RejectMerchandiseOrderAction::class)(
+                    app(DeclineMerchandiseOrderAction::class)(
                         $order,
                         $user,
-                        (string) ($data['rejection_reason'] ?? ''),
+                        (string) ($data['decline_reason'] ?? ''),
                     );
                 } catch (ValidationException $exception) {
                     Notification::make()
-                        ->title(collect($exception->errors())->flatten()->first() ?: __('Could not reject order.'))
+                        ->title(collect($exception->errors())->flatten()->first() ?: __('Could not decline order.'))
                         ->danger()
                         ->send();
 
@@ -659,7 +659,7 @@ class ItemsRelationManager extends RelationManager
                 }
 
                 Notification::make()
-                    ->title(__('Order rejected'))
+                    ->title(__('Order declined'))
                     ->success()
                     ->send();
 
@@ -711,20 +711,20 @@ class ItemsRelationManager extends RelationManager
             : 0.0;
     }
 
-    private function priceHtml(float $approved, float $list, bool $discounted): HtmlString
+    private function priceHtml(float $accepted, float $list, bool $discounted): HtmlString
     {
-        $approvedLabel = Number::currency($approved, 'GBP', 'en_GB');
+        $acceptedLabel = Number::currency($accepted, 'GBP', 'en_GB');
 
         if (! $discounted) {
-            return new HtmlString(e($approvedLabel));
+            return new HtmlString(e($acceptedLabel));
         }
 
         $listLabel = Number::currency($list, 'GBP', 'en_GB');
-        $offLabel = Number::currency(max(0, round($list - $approved, 2)), 'GBP', 'en_GB');
+        $offLabel = Number::currency(max(0, round($list - $accepted, 2)), 'GBP', 'en_GB');
 
         return new HtmlString(
             '<span class="inline-flex flex-col items-end gap-0.5">'
-            .'<span class="font-semibold text-gray-950 dark:text-white">'.e($approvedLabel).'</span>'
+            .'<span class="font-semibold text-gray-950 dark:text-white">'.e($acceptedLabel).'</span>'
             .'<span class="text-xs font-medium text-danger-600 dark:text-danger-400">−'.e($offLabel).'</span>'
             .'<span class="text-xs text-gray-500 line-through dark:text-gray-400">'.e($listLabel).'</span>'
             .'</span>'

@@ -113,14 +113,14 @@ class MerchandiseOrderPolicy
         if ($this->managesOrderTeam($user, $merchandiseOrder)
             && in_array($merchandiseOrder->status, [
                 MerchandiseOrderStatus::Submitted,
-                MerchandiseOrderStatus::Approved,
+                MerchandiseOrderStatus::Accepted,
             ], true)
         ) {
             return true;
         }
 
         return (string) $merchandiseOrder->user_id === (string) $user->getKey()
-            && $merchandiseOrder->status === MerchandiseOrderStatus::Approved
+            && $merchandiseOrder->status === MerchandiseOrderStatus::Accepted
             && ! $merchandiseOrder->isPaid();
     }
 
@@ -130,13 +130,13 @@ class MerchandiseOrderPolicy
             && $merchandiseOrder->canBeReviewed();
     }
 
-    public function approve(User $user, MerchandiseOrder $merchandiseOrder): bool
+    public function accept(User $user, MerchandiseOrder $merchandiseOrder): bool
     {
         return $this->managesOrderTeam($user, $merchandiseOrder)
             && $merchandiseOrder->canBeReviewed();
     }
 
-    public function reject(User $user, MerchandiseOrder $merchandiseOrder): bool
+    public function decline(User $user, MerchandiseOrder $merchandiseOrder): bool
     {
         return $this->managesOrderTeam($user, $merchandiseOrder)
             && $merchandiseOrder->canBeReviewed();
@@ -145,7 +145,7 @@ class MerchandiseOrderPolicy
     public function handOver(User $user, MerchandiseOrder $merchandiseOrder): bool
     {
         return $this->managesOrderTeam($user, $merchandiseOrder)
-            && $merchandiseOrder->status === MerchandiseOrderStatus::Approved;
+            && $merchandiseOrder->status === MerchandiseOrderStatus::Accepted;
     }
 
     public function markPaid(User $user, MerchandiseOrder $merchandiseOrder): bool

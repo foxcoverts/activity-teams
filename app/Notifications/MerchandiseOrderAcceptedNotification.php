@@ -10,7 +10,7 @@ use App\Notifications\Contracts\ClearsWhenSubjectViewed;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
 
-class MerchandiseOrderApprovedNotification extends Notification implements ClearsWhenSubjectViewed
+class MerchandiseOrderAcceptedNotification extends Notification implements ClearsWhenSubjectViewed
 {
     use Queueable;
     use RecordsInbox;
@@ -24,16 +24,16 @@ class MerchandiseOrderApprovedNotification extends Notification implements Clear
 
     public function inboxTitle(object $notifiable): string
     {
-        return __('Shop order approved');
+        return __('Shop order accepted');
     }
 
     public function inboxBody(object $notifiable): string
     {
         if ((float) $this->order->amount_due <= 0) {
-            return __('Your shop order was approved. There is nothing to pay.');
+            return __('Your shop order was accepted. There is nothing to pay.');
         }
 
-        return __('Your shop order was approved.');
+        return __('Your shop order was accepted.');
     }
 
     public function inboxUrl(object $notifiable): ?string

@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Actions\ApproveMerchandiseOrderAction;
+use App\Actions\AcceptMerchandiseOrderAction;
 use App\Actions\DeleteUserAction;
 use App\Actions\PassKeyAction;
 use App\Enums\MembershipRole;
@@ -28,8 +28,8 @@ use App\Notifications\EmailBouncedNotification;
 use App\Notifications\KeyHolderLeavingNotification;
 use App\Notifications\LastManagerLeavingNotification;
 use App\Notifications\LeadNeededNotification;
-use App\Notifications\MerchandiseOrderApprovedNotification;
-use App\Notifications\MerchandiseOrderRejectedNotification;
+use App\Notifications\MerchandiseOrderAcceptedNotification;
+use App\Notifications\MerchandiseOrderDeclinedNotification;
 use App\Notifications\MerchandiseOrderSubmittedNotification;
 use App\Notifications\NewsPublishedNotification;
 use App\Notifications\TaskHeldNotification;
@@ -111,12 +111,12 @@ class InboxClearOnActionTest extends TestCase
         $manager = User::factory()->teamManager($team)->create();
         $member = User::factory()->teamMember($team)->create();
         $order = MerchandiseOrder::factory()->for($team)->for($member)->withLine()->create();
-        $approved = MerchandiseOrder::factory()->for($team)->for($member)->approved()->withLine()->create();
-        $rejected = MerchandiseOrder::factory()->for($team)->for($member)->rejected()->withLine()->create();
+        $approved = MerchandiseOrder::factory()->for($team)->for($member)->accepted()->withLine()->create();
+        $rejected = MerchandiseOrder::factory()->for($team)->for($member)->declined()->withLine()->create();
 
         $manager->notify(new MerchandiseOrderSubmittedNotification($order));
-        $member->notify(new MerchandiseOrderApprovedNotification($approved));
-        $member->notify(new MerchandiseOrderRejectedNotification($rejected));
+        $member->notify(new MerchandiseOrderAcceptedNotification($approved));
+        $member->notify(new MerchandiseOrderDeclinedNotification($rejected));
 
         $this->actingAs($manager);
         Filament::setCurrentPanel('teams');
@@ -134,8 +134,8 @@ class InboxClearOnActionTest extends TestCase
         Livewire::test(ViewMerchandiseOrder::class, ['record' => $rejected->getKey()])
             ->assertSuccessful();
 
-        $this->assertNotNull($member->notifications()->where('type', MerchandiseOrderApprovedNotification::class)->first()?->read_at);
-        $this->assertNotNull($member->notifications()->where('type', MerchandiseOrderRejectedNotification::class)->first()?->read_at);
+        $this->assertNotNull($member->notifications()->where('type', MerchandiseOrderAcceptedNotification::class)->first()?->read_at);
+        $this->assertNotNull($member->notifications()->where('type', MerchandiseOrderDeclinedNotification::class)->first()?->read_at);
     }
 
     public function test_approving_a_merchandise_order_marks_submitted_notices_read(): void
@@ -149,7 +149,7 @@ class InboxClearOnActionTest extends TestCase
 
         $manager->notify(new MerchandiseOrderSubmittedNotification($order));
 
-        app(ApproveMerchandiseOrderAction::class)($order, $manager, null, 'treasurer@example.test');
+        app(AcceptMerchandiseOrderAction::class)($order, $manager, null, 'treasurer@example.test');
 
         $this->assertNotNull($manager->notifications()->where('type', MerchandiseOrderSubmittedNotification::class)->first()?->read_at);
     }

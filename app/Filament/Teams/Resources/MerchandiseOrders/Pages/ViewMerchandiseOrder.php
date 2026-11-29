@@ -7,7 +7,7 @@ use App\Actions\MarkMerchandiseOrderPaidAction;
 use App\Actions\ReopenMerchandiseOrderAction;
 use App\Actions\ReorderMerchandiseOrderAction;
 use App\Actions\RequestMerchandiseOrderTreasurerInvoiceAction;
-use App\Actions\RestoreRejectedMerchandiseOrderForReviewAction;
+use App\Actions\RestoreDeclinedMerchandiseOrderForReviewAction;
 use App\Filament\Teams\Resources\MerchandiseBasketLines\MerchandiseBasketLineResource;
 use App\Filament\Teams\Resources\MerchandiseHistories\MerchandiseHistoryResource;
 use App\Filament\Teams\Resources\MerchandiseOrders\MerchandiseOrderResource;
@@ -212,7 +212,7 @@ class ViewMerchandiseOrder extends ViewRecord
                 ->color('primary')
                 ->requiresConfirmation()
                 ->modalHeading(__('Return to review?'))
-                ->modalDescription(__('This returns the order to Submitted so you can edit, discount, approve, or reject again.'))
+                ->modalDescription(__('This returns the order to Submitted so you can edit, discount, accept, or decline again.'))
                 ->modalSubmitActionLabel(__('Review'))
                 ->visible(function (): bool {
                     $record = $this->getRecord();
@@ -231,7 +231,7 @@ class ViewMerchandiseOrder extends ViewRecord
                     }
 
                     try {
-                        app(RestoreRejectedMerchandiseOrderForReviewAction::class)($record, $user);
+                        app(RestoreDeclinedMerchandiseOrderForReviewAction::class)($record, $user);
                     } catch (ValidationException $exception) {
                         Notification::make()
                             ->title(collect($exception->errors())->flatten()->first() ?: __('Could not return this order for review.'))
@@ -246,7 +246,7 @@ class ViewMerchandiseOrder extends ViewRecord
                         ->success()
                         ->send();
 
-                    // Remount the page (and Items relation manager) so Approve / Reject / edit
+                    // Remount the page (and Items relation manager) so Accept / Decline / edit
                     // appear immediately with the new Submitted status.
                     $this->redirect(static::getUrl(['record' => $this->getRecord()]));
                 }),

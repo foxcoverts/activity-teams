@@ -10,7 +10,7 @@ use App\Models\MerchandiseOrder;
 use App\Models\Team;
 use App\Models\User;
 use App\Notifications\MerchandiseOrderAmountDueChangedNotification;
-use App\Notifications\MerchandiseOrderRejectedNotification;
+use App\Notifications\MerchandiseOrderDeclinedNotification;
 use App\Notifications\MerchandiseOrderSubmittedNotification;
 use App\Support\CombinedDigest;
 use App\Support\MailPreference;
@@ -57,7 +57,7 @@ class MerchandiseShopDigestMailTest extends TestCase
         $manager = User::factory()->teamManager($team)->create();
         $member = User::factory()->teamMember($team)->create();
         $order = MerchandiseOrder::factory()->for($team)->for($member)->create([
-            'status' => MerchandiseOrderStatus::Approved,
+            'status' => MerchandiseOrderStatus::Accepted,
             'amount_due' => '10.00',
         ]);
 
@@ -69,17 +69,17 @@ class MerchandiseShopDigestMailTest extends TestCase
         $this->assertNull($row->data['mail_channel']);
     }
 
-    public function test_member_rejected_order_notice_is_emailed_by_sole_digest(): void
+    public function test_member_declined_order_notice_is_emailed_by_sole_digest(): void
     {
         $team = Team::factory()->withShop()->create();
         $member = User::factory()->teamMember($team)->create();
         $order = MerchandiseOrder::factory()->for($team)->for($member)->create([
-            'status' => MerchandiseOrderStatus::Rejected,
-            'rejection_reason' => 'Wrong size run',
-            'rejected_at' => now(),
+            'status' => MerchandiseOrderStatus::Declined,
+            'decline_reason' => 'Wrong size run',
+            'declined_at' => now(),
         ]);
 
-        $member->notify(new MerchandiseOrderRejectedNotification($order));
+        $member->notify(new MerchandiseOrderDeclinedNotification($order));
 
         $row = $member->notifications()->first();
         $this->assertSame(MailChannel::ShopMail->value, $row->data['mail_channel']);
@@ -90,7 +90,7 @@ class MerchandiseShopDigestMailTest extends TestCase
         $sent = app('mail.manager')->mailer()->getSymfonyTransport()->messages();
         $this->assertCount(1, $sent);
         $message = $sent->first()->getOriginalMessage();
-        $this->assertStringContainsString('Shop order rejected', $message->getSubject());
+        $this->assertStringContainsString('Shop order declined', $message->getSubject());
         $this->assertStringContainsString('Wrong size run', $message->getHtmlBody());
     }
 
