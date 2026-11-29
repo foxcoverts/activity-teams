@@ -6,9 +6,9 @@ use App\Actions\SendMerchandiseBackorderAction;
 use App\Actions\SyncMerchandiseBackorderDraftLinesAction;
 use App\Enums\MerchandiseOrderStatus;
 use App\Filament\Teams\Resources\MerchandiseBackorders\MerchandiseBackorderResource;
+use App\Models\MerchandiseBackorder;
 use App\Models\MerchandiseOrderLine;
 use App\Models\MerchandiseSupplier;
-use App\Models\MerchandiseBackorder;
 use App\Models\Team;
 use App\Models\User;
 use App\Support\MerchandiseBackorderExporter;
@@ -345,7 +345,7 @@ class ManageMerchandiseBackorders extends Page
                             )
                             ->where('merchandise_items.team_id', $team->getKey())
                             ->where('merchandise_orders.team_id', $team->getKey())
-                            ->where('merchandise_orders.status', MerchandiseOrderStatus::Approved)
+                            ->where('merchandise_orders.status', MerchandiseOrderStatus::Accepted)
                             ->whereNull('merchandise_order_lines.merchandise_backorder_id');
                     });
             })

@@ -6,7 +6,7 @@ use App\Enums\MerchandiseOrderStatus;
 use App\Models\MerchandiseBasketMeta;
 use App\Models\MerchandiseOrder;
 use App\Models\User;
-use App\Support\ResolveMerchandiseOrderRejectedInbox;
+use App\Support\ResolveMerchandiseOrderDeclinedInbox;
 use App\Support\ResolveMerchandiseOrderSubmittedInbox;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -55,7 +55,7 @@ class CancelMerchandiseOrderAction
             $order = $order->refresh();
 
             app(ResolveMerchandiseOrderSubmittedInbox::class)($order);
-            app(ResolveMerchandiseOrderRejectedInbox::class)($order);
+            app(ResolveMerchandiseOrderDeclinedInbox::class)($order);
 
             return $order;
         });

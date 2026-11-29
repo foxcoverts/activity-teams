@@ -24,7 +24,7 @@ class MerchandiseOrderLineFactory extends Factory
             'variant_label' => 'One size',
             'unit_price' => fake()->randomFloat(2, 5, 40),
             'vat_treatment' => MerchandiseVatTreatment::NoVat,
-            'approved_unit_price' => fn (array $attributes): string => number_format((float) $attributes['unit_price'], 2, '.', ''),
+            'accepted_unit_price' => fn (array $attributes): string => number_format((float) $attributes['unit_price'], 2, '.', ''),
             'quantity' => 1,
             'handed_over_quantity' => 0,
             'personalisation' => null,

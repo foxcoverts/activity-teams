@@ -9,8 +9,8 @@ use App\Notifications\BookingHeldNotification;
 use App\Notifications\CommentNotification;
 use App\Notifications\Contracts\ClearsWhenSubjectViewed;
 use App\Notifications\MerchandiseBasketStaleNotification;
-use App\Notifications\MerchandiseOrderApprovedNotification;
-use App\Notifications\MerchandiseOrderRejectedNotification;
+use App\Notifications\MerchandiseOrderAcceptedNotification;
+use App\Notifications\MerchandiseOrderDeclinedNotification;
 use App\Notifications\NewsPublishedNotification;
 use App\Notifications\TaskHeldNotification;
 use Illuminate\Database\Eloquent\Model;
@@ -28,8 +28,8 @@ final class MarkSubjectInboxRead
         BookingHeldNotification::class,
         CommentNotification::class,
         MerchandiseBasketStaleNotification::class,
-        MerchandiseOrderApprovedNotification::class,
-        MerchandiseOrderRejectedNotification::class,
+        MerchandiseOrderAcceptedNotification::class,
+        MerchandiseOrderDeclinedNotification::class,
         NewsPublishedNotification::class,
         TaskHeldNotification::class,
     ];

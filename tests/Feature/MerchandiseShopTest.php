@@ -2,11 +2,11 @@
 
 namespace Tests\Feature;
 
-use App\Actions\ApproveMerchandiseOrderAction;
+use App\Actions\AcceptMerchandiseOrderAction;
+use App\Actions\DeclineMerchandiseOrderAction;
 use App\Actions\EnsureMerchandiseBackorderDraftAction;
 use App\Actions\HandOverMerchandiseOrderLineAction;
 use App\Actions\RecordMerchandiseGiftAction;
-use App\Actions\RejectMerchandiseOrderAction;
 use App\Actions\SendMerchandiseBackorderAction;
 use App\Actions\SetMerchandiseOrderDiscountAction;
 use App\Actions\SetMerchandiseOrderLinePriceAction;
@@ -58,8 +58,8 @@ use App\Models\MerchandiseOrderLine;
 use App\Models\MerchandiseSupplier;
 use App\Models\Team;
 use App\Models\User;
-use App\Notifications\MerchandiseOrderApprovedNotification;
-use App\Notifications\MerchandiseOrderRejectedNotification;
+use App\Notifications\MerchandiseOrderAcceptedNotification;
+use App\Notifications\MerchandiseOrderDeclinedNotification;
 use App\Notifications\MerchandiseOrderSubmittedNotification;
 use App\Support\MerchandiseBackorderExporter;
 use App\Support\MerchandiseVariantOptions;
@@ -888,7 +888,7 @@ class MerchandiseShopTest extends TestCase
         $order = MerchandiseOrder::query()->where('user_id', $member->getKey())->first();
         $this->assertNotNull($order);
         $this->assertSame('18.50', $order->lines->first()->unit_price);
-        $this->assertSame('18.50', $order->lines->first()->approved_unit_price);
+        $this->assertSame('18.50', $order->lines->first()->accepted_unit_price);
         $this->assertSame('3.50', $order->lines->first()->personalisationSnapshot()[0]['surcharge']);
     }
 
@@ -978,7 +978,7 @@ class MerchandiseShopTest extends TestCase
             'variant_label' => 'M',
             // Gross snapshot: £10 net × 1.2 = £12
             'unit_price' => '12.00',
-            'approved_unit_price' => '12.00',
+            'accepted_unit_price' => '12.00',
             'vat_treatment' => MerchandiseVatTreatment::PlusVat,
             'quantity' => 2,
             'sort' => 0,
@@ -990,7 +990,7 @@ class MerchandiseShopTest extends TestCase
             'variant_label' => 'L',
             // Already gross at catalogue: £24
             'unit_price' => '24.00',
-            'approved_unit_price' => '24.00',
+            'accepted_unit_price' => '24.00',
             'vat_treatment' => MerchandiseVatTreatment::IncVat,
             'quantity' => 1,
             'sort' => 1,
@@ -1001,7 +1001,7 @@ class MerchandiseShopTest extends TestCase
             'item_title' => 'Zero-rated badge',
             'variant_label' => 'One size',
             'unit_price' => '5.00',
-            'approved_unit_price' => '5.00',
+            'accepted_unit_price' => '5.00',
             'vat_treatment' => MerchandiseVatTreatment::NoVat,
             'quantity' => 1,
             'sort' => 2,
@@ -1024,7 +1024,7 @@ class MerchandiseShopTest extends TestCase
             ->assertSee('£12.00')
             ->assertTableColumnSummarySet('line_total', 'vat', 8)
             ->assertTableColumnSummarySet('line_total', 'total_due', 53)
-            ->callAction('approve', [
+            ->callAction('accept', [
                 'treasurer_email' => 'treasurer@example.test',
             ])
             ->assertHasNoErrors();
@@ -1062,7 +1062,7 @@ class MerchandiseShopTest extends TestCase
             'item_title' => 'Trade shirt',
             'variant_label' => 'M',
             'unit_price' => '16.20',
-            'approved_unit_price' => '16.20',
+            'accepted_unit_price' => '16.20',
             'vat_treatment' => MerchandiseVatTreatment::PlusVat,
             'quantity' => 1,
         ]);
@@ -1078,7 +1078,7 @@ class MerchandiseShopTest extends TestCase
 
         $component
             ->callTableAction('discountLine', $line->fresh(), [
-                'approved_unit_price' => '10.00',
+                'accepted_unit_price' => '10.00',
                 'discount' => '6.20',
             ])
             ->assertHasNoErrors()
@@ -1088,7 +1088,7 @@ class MerchandiseShopTest extends TestCase
         // discountLineAction() used to leave actions dead until page reload.
         $component
             ->callTableAction('discountLine', $line->fresh(), [
-                'approved_unit_price' => '0.00',
+                'accepted_unit_price' => '0.00',
                 'discount' => '16.20',
             ])
             ->assertHasNoErrors()
@@ -1097,7 +1097,7 @@ class MerchandiseShopTest extends TestCase
             ])
             ->assertHasNoErrors();
 
-        $this->assertSame('0.00', $line->fresh()->approved_unit_price);
+        $this->assertSame('0.00', $line->fresh()->accepted_unit_price);
         $this->assertSame(0.0, $order->fresh()->load('lines')->total());
     }
 
@@ -1114,7 +1114,7 @@ class MerchandiseShopTest extends TestCase
             'variant_label' => 'M',
             // £13.50 net + 20% = £16.20 gross
             'unit_price' => '16.20',
-            'approved_unit_price' => '16.20',
+            'accepted_unit_price' => '16.20',
             'vat_treatment' => MerchandiseVatTreatment::PlusVat,
             'quantity' => 1,
         ]);
@@ -1123,13 +1123,13 @@ class MerchandiseShopTest extends TestCase
         $this->assertSame(2.7, $order->vatTotal());
         $this->assertSame(16.2, $order->total());
 
-        $line->update(['approved_unit_price' => '0.00']);
+        $line->update(['accepted_unit_price' => '0.00']);
         $order->refresh()->load('lines');
         $this->assertSame(0.0, $order->itemsSubtotal());
         $this->assertSame(0.0, $order->vatTotal());
         $this->assertSame(0.0, $order->total());
 
-        $line->update(['approved_unit_price' => '16.20']);
+        $line->update(['accepted_unit_price' => '16.20']);
         $order->update(['order_discount' => '16.20']);
         $order->refresh()->load('lines');
         $this->assertSame(0.0, $order->total());
@@ -1250,7 +1250,7 @@ class MerchandiseShopTest extends TestCase
 
         Livewire::test(ViewMerchandiseOrder::class, ['record' => $order->getKey()])
             ->assertSuccessful()
-            ->assertSee('Pending approval')
+            ->assertSee('Pending acceptance')
             ->assertSee('Waiting for a team manager to review this order.')
             ->assertSee('Items')
             ->assertSee('Named polo')
@@ -1267,7 +1267,7 @@ class MerchandiseShopTest extends TestCase
         $this->assertTrue($order->fresh()->status->value === 'cancelled');
     }
 
-    public function test_manager_can_discount_approve_and_reject_orders(): void
+    public function test_manager_can_discount_accept_and_decline_orders(): void
     {
         Notification::fake();
         Mail::fake();
@@ -1284,7 +1284,7 @@ class MerchandiseShopTest extends TestCase
             'item_title' => 'Polo',
             'variant_label' => 'M',
             'unit_price' => '20.00',
-            'approved_unit_price' => '20.00',
+            'accepted_unit_price' => '20.00',
             'quantity' => 2,
             'sort' => 0,
         ]);
@@ -1293,7 +1293,7 @@ class MerchandiseShopTest extends TestCase
         $this->assertSame(MerchandiseOrderPaymentStatus::None, $order->paymentStatus());
 
         $this->actingAs($outsider);
-        $this->assertFalse($outsider->can('approve', $order));
+        $this->assertFalse($outsider->can('accept', $order));
         $this->assertFalse($outsider->can('discount', $order));
 
         $this->actingAs($manager);
@@ -1301,7 +1301,7 @@ class MerchandiseShopTest extends TestCase
         Filament::setTenant($team);
 
         app(SetMerchandiseOrderLinePriceAction::class)($line, $manager, '15.00');
-        $this->assertSame('15.00', $line->fresh()->approved_unit_price);
+        $this->assertSame('15.00', $line->fresh()->accepted_unit_price);
         $this->assertSame(30.0, $order->fresh()->load('lines')->itemsSubtotal());
 
         app(SetMerchandiseOrderDiscountAction::class)($order->fresh()->load('lines'), $manager, '5.00');
@@ -1312,7 +1312,7 @@ class MerchandiseShopTest extends TestCase
             'pageClass' => ViewMerchandiseOrder::class,
         ])
             ->callTableAction('discountLine', $line->fresh(), [
-                'approved_unit_price' => '10.00',
+                'accepted_unit_price' => '10.00',
                 'discount' => '10.00',
             ])
             ->assertHasNoErrors()
@@ -1332,30 +1332,30 @@ class MerchandiseShopTest extends TestCase
             ->assertSuccessful()
             ->assertActionExists('viewIssued')
             ->assertActionHasUrl('viewIssued', $issuedUrl)
-            ->assertActionDoesNotExist('approve')
-            ->assertActionDoesNotExist('reject');
+            ->assertActionDoesNotExist('accept')
+            ->assertActionDoesNotExist('decline');
 
         Livewire::test(ItemsRelationManager::class, [
             'ownerRecord' => $order->fresh(),
             'pageClass' => ViewMerchandiseOrder::class,
         ])
-            ->assertActionExists('approve')
-            ->assertActionExists('reject')
-            ->callAction('approve', [
-                'approval_note' => 'Polo allowance applied',
+            ->assertActionExists('accept')
+            ->assertActionExists('decline')
+            ->callAction('accept', [
+                'acceptance_note' => 'Polo allowance applied',
                 'treasurer_email' => 'treasurer@example.test',
             ])
             ->assertHasNoErrors();
 
         $order->refresh();
-        $this->assertSame(MerchandiseOrderStatus::Approved, $order->status);
-        $this->assertNotNull($order->approved_at);
-        $this->assertSame('Polo allowance applied', $order->approval_note);
+        $this->assertSame(MerchandiseOrderStatus::Accepted, $order->status);
+        $this->assertNotNull($order->accepted_at);
+        $this->assertSame('Polo allowance applied', $order->acceptance_note);
         $this->assertSame('15.00', $order->amount_due);
         $this->assertNull($order->paid_at);
         $this->assertTrue($order->isUnpaid());
-        $this->assertFalse($manager->can('approve', $order));
-        Notification::assertNotSentTo($member, MerchandiseOrderApprovedNotification::class);
+        $this->assertFalse($manager->can('accept', $order));
+        Notification::assertNotSentTo($member, MerchandiseOrderAcceptedNotification::class);
         Mail::assertQueued(MerchandiseOrderTreasurerRequestMail::class, function (MerchandiseOrderTreasurerRequestMail $mail) use ($order): bool {
             return $mail->order->is($order);
         });
@@ -1370,48 +1370,48 @@ class MerchandiseShopTest extends TestCase
         $this->assertTrue($order->isPaid());
         $this->assertFalse($manager->can('markPaid', $order));
 
-        $rejectable = MerchandiseOrder::factory()->for($team)->for($member)->withLine([
+        $declineable = MerchandiseOrder::factory()->for($team)->for($member)->withLine([
             'unit_price' => '10.00',
-            'approved_unit_price' => '10.00',
+            'accepted_unit_price' => '10.00',
             'quantity' => 1,
         ])->create();
 
         Livewire::test(ItemsRelationManager::class, [
-            'ownerRecord' => $rejectable,
+            'ownerRecord' => $declineable,
             'pageClass' => ViewMerchandiseOrder::class,
         ])
-            ->callAction('reject', ['rejection_reason' => 'Please fix the name spelling'])
+            ->callAction('decline', ['decline_reason' => 'Please fix the name spelling'])
             ->assertHasNoErrors();
 
-        $rejectable->refresh();
-        $this->assertSame(MerchandiseOrderStatus::Rejected, $rejectable->status);
-        $this->assertSame('Please fix the name spelling', $rejectable->rejection_reason);
-        $this->assertNotSame(MerchandiseOrderStatus::Cancelled, $rejectable->status);
-        Notification::assertSentTo($member, MerchandiseOrderRejectedNotification::class);
+        $declineable->refresh();
+        $this->assertSame(MerchandiseOrderStatus::Declined, $declineable->status);
+        $this->assertSame('Please fix the name spelling', $declineable->decline_reason);
+        $this->assertNotSame(MerchandiseOrderStatus::Cancelled, $declineable->status);
+        Notification::assertSentTo($member, MerchandiseOrderDeclinedNotification::class);
 
         $ownOrder = MerchandiseOrder::factory()->for($team)->for($manager)->withLine([
             'unit_price' => '8.00',
-            'approved_unit_price' => '8.00',
+            'accepted_unit_price' => '8.00',
             'quantity' => 1,
         ])->create();
 
-        app(ApproveMerchandiseOrderAction::class)($ownOrder, $manager, null, 'treasurer@example.test');
-        Notification::assertNotSentTo($manager, MerchandiseOrderApprovedNotification::class);
+        app(AcceptMerchandiseOrderAction::class)($ownOrder, $manager, null, 'treasurer@example.test');
+        Notification::assertNotSentTo($manager, MerchandiseOrderAcceptedNotification::class);
 
         $ownRejectable = MerchandiseOrder::factory()->for($team)->for($manager)->withLine([
             'unit_price' => '8.00',
-            'approved_unit_price' => '8.00',
+            'accepted_unit_price' => '8.00',
             'quantity' => 1,
         ])->create();
 
-        app(RejectMerchandiseOrderAction::class)($ownRejectable, $manager, 'Changing my mind');
-        Notification::assertNotSentTo($manager, MerchandiseOrderRejectedNotification::class);
+        app(DeclineMerchandiseOrderAction::class)($ownRejectable, $manager, 'Changing my mind');
+        Notification::assertNotSentTo($manager, MerchandiseOrderDeclinedNotification::class);
 
         $this->expectException(ValidationException::class);
         app(SetMerchandiseOrderLinePriceAction::class)($line->fresh(), $manager, '10.00');
     }
 
-    public function test_approving_a_zero_due_order_marks_paid_and_notifies_without_treasurer_mail(): void
+    public function test_accepting_a_zero_due_order_marks_paid_and_notifies_without_treasurer_mail(): void
     {
         Notification::fake();
         Mail::fake();
@@ -1422,18 +1422,18 @@ class MerchandiseShopTest extends TestCase
 
         $order = MerchandiseOrder::factory()->for($team)->for($member)->withLine([
             'unit_price' => '10.00',
-            'approved_unit_price' => '10.00',
+            'accepted_unit_price' => '10.00',
             'quantity' => 1,
         ])->create();
 
         app(SetMerchandiseOrderLinePriceAction::class)($order->lines->first(), $manager, '0.00');
-        app(ApproveMerchandiseOrderAction::class)($order->fresh()->load('lines'), $manager);
+        app(AcceptMerchandiseOrderAction::class)($order->fresh()->load('lines'), $manager);
 
         $order->refresh();
         $this->assertSame('0.00', $order->amount_due);
         $this->assertNotNull($order->paid_at);
         $this->assertTrue($order->isPaid());
-        Notification::assertSentTo($member, MerchandiseOrderApprovedNotification::class);
+        Notification::assertSentTo($member, MerchandiseOrderAcceptedNotification::class);
         Mail::assertNothingQueued();
     }
 
@@ -2192,7 +2192,7 @@ class MerchandiseShopTest extends TestCase
             'title' => 'Polo',
             'merchandise_supplier_id' => $active->getKey(),
         ]);
-        $order = MerchandiseOrder::factory()->for($team)->for($member)->approved()->create();
+        $order = MerchandiseOrder::factory()->for($team)->for($member)->accepted()->create();
         MerchandiseOrderLine::factory()->for($order, 'order')->create([
             'merchandise_item_id' => $item->getKey(),
             'merchandise_item_variant_id' => $item->variants()->firstOrFail()->getKey(),
@@ -2228,7 +2228,7 @@ class MerchandiseShopTest extends TestCase
         $variant = $item->variants()->firstOrFail();
         $variant->update(['stock_quantity' => 0, 'label' => 'M · Black']);
 
-        $order = MerchandiseOrder::factory()->for($team)->for($member)->approved()->create();
+        $order = MerchandiseOrder::factory()->for($team)->for($member)->accepted()->create();
         $line = MerchandiseOrderLine::factory()->for($order, 'order')->create([
             'merchandise_item_id' => $item->getKey(),
             'merchandise_item_variant_id' => $variant->getKey(),
@@ -2246,7 +2246,7 @@ class MerchandiseShopTest extends TestCase
         ]);
         $stockedVariant = $stockedItem->variants()->firstOrFail();
         $stockedVariant->update(['stock_quantity' => 5, 'label' => 'One size']);
-        $stockedOrder = MerchandiseOrder::factory()->for($team)->for($member)->approved()->create();
+        $stockedOrder = MerchandiseOrder::factory()->for($team)->for($member)->accepted()->create();
         $stockedLine = MerchandiseOrderLine::factory()->for($stockedOrder, 'order')->create([
             'merchandise_item_id' => $stockedItem->getKey(),
             'merchandise_item_variant_id' => $stockedVariant->getKey(),
@@ -2329,7 +2329,7 @@ class MerchandiseShopTest extends TestCase
         $variant = $item->variants()->firstOrFail();
         $variant->update(['stock_quantity' => 0]);
 
-        $order = MerchandiseOrder::factory()->for($team)->for($member)->approved()->create();
+        $order = MerchandiseOrder::factory()->for($team)->for($member)->accepted()->create();
         $line = MerchandiseOrderLine::factory()->for($order, 'order')->create([
             'merchandise_item_id' => $item->getKey(),
             'merchandise_item_variant_id' => $variant->getKey(),
@@ -2417,7 +2417,7 @@ class MerchandiseShopTest extends TestCase
             'merchandise_supplier_id' => $supplier->getKey(),
         ]);
 
-        $order = MerchandiseOrder::factory()->for($team)->for($member)->approved()->create();
+        $order = MerchandiseOrder::factory()->for($team)->for($member)->accepted()->create();
         $poloLine = MerchandiseOrderLine::factory()->for($order, 'order')->create([
             'merchandise_item_id' => $polo->getKey(),
             'merchandise_item_variant_id' => $variant->getKey(),
@@ -2469,7 +2469,7 @@ class MerchandiseShopTest extends TestCase
             'supplier_code' => null,
         ]);
 
-        $order = MerchandiseOrder::factory()->for($team)->for($member)->approved()->create();
+        $order = MerchandiseOrder::factory()->for($team)->for($member)->accepted()->create();
         $poloLine = MerchandiseOrderLine::factory()->for($order, 'order')->create([
             'merchandise_item_id' => $polo->getKey(),
             'merchandise_item_variant_id' => $polo->variants()->firstOrFail()->getKey(),
@@ -2510,7 +2510,7 @@ class MerchandiseShopTest extends TestCase
         $item = MerchandiseItem::factory()->for($team)->create([
             'merchandise_supplier_id' => $supplier->getKey(),
         ]);
-        $order = MerchandiseOrder::factory()->for($team)->for($member)->approved()->create();
+        $order = MerchandiseOrder::factory()->for($team)->for($member)->accepted()->create();
         $line = MerchandiseOrderLine::factory()->for($order, 'order')->create([
             'merchandise_item_id' => $item->getKey(),
             'merchandise_item_variant_id' => $item->variants()->firstOrFail()->getKey(),
@@ -2536,7 +2536,7 @@ class MerchandiseShopTest extends TestCase
         $this->assertNull($line->fresh()->merchandise_backorder_id);
     }
 
-    public function test_approved_order_items_show_fulfilment_status_linked_for_managers(): void
+    public function test_accepted_order_items_show_fulfilment_status_linked_for_managers(): void
     {
         $team = Team::factory()->withShop()->create();
         $manager = User::factory()->teamManager($team)->create();
@@ -2554,7 +2554,7 @@ class MerchandiseShopTest extends TestCase
         $supplierVariant = $supplierItem->variants()->firstOrFail();
         $supplierVariant->update(['stock_quantity' => 0]);
 
-        $order = MerchandiseOrder::factory()->for($team)->for($member)->approved()->create();
+        $order = MerchandiseOrder::factory()->for($team)->for($member)->accepted()->create();
 
         $ready = MerchandiseOrderLine::factory()->for($order, 'order')->create([
             'merchandise_item_id' => $stockItem->getKey(),
@@ -2658,7 +2658,7 @@ class MerchandiseShopTest extends TestCase
         $variant = $item->variants()->firstOrFail();
         $variant->update(['stock_quantity' => 5, 'label' => 'One size']);
 
-        $order = MerchandiseOrder::factory()->for($team)->for($member)->approved()->create();
+        $order = MerchandiseOrder::factory()->for($team)->for($member)->accepted()->create();
         $line = MerchandiseOrderLine::factory()->for($order, 'order')->create([
             'merchandise_item_id' => $item->getKey(),
             'merchandise_item_variant_id' => $variant->getKey(),
@@ -2711,7 +2711,7 @@ class MerchandiseShopTest extends TestCase
         $variant = $item->variants()->firstOrFail();
         $variant->update(['stock_quantity' => 0]);
 
-        $order = MerchandiseOrder::factory()->for($team)->for($member)->approved()->create();
+        $order = MerchandiseOrder::factory()->for($team)->for($member)->accepted()->create();
         $line = MerchandiseOrderLine::factory()->for($order, 'order')->create([
             'merchandise_item_id' => $item->getKey(),
             'merchandise_item_variant_id' => $variant->getKey(),
@@ -2799,7 +2799,7 @@ class MerchandiseShopTest extends TestCase
         $item = MerchandiseItem::factory()->for($team)->create();
         $variant = $item->variants()->firstOrFail();
         $variant->update(['stock_quantity' => 2]);
-        $order = MerchandiseOrder::factory()->for($team)->for($member)->approved()->create();
+        $order = MerchandiseOrder::factory()->for($team)->for($member)->accepted()->create();
         $line = MerchandiseOrderLine::factory()->for($order, 'order')->create([
             'merchandise_item_id' => $item->getKey(),
             'merchandise_item_variant_id' => $variant->getKey(),

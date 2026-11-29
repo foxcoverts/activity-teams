@@ -14,7 +14,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class MerchandiseOrderRejectedNotification extends Notification implements ClearsWhenSubjectViewed
+class MerchandiseOrderDeclinedNotification extends Notification implements ClearsWhenSubjectViewed
 {
     use Queueable;
     use RecordsInbox;
@@ -28,15 +28,15 @@ class MerchandiseOrderRejectedNotification extends Notification implements Clear
 
     public function inboxBody(object $notifiable): string
     {
-        $reason = $this->order->rejection_reason;
+        $reason = $this->order->decline_reason;
 
         if (filled($reason)) {
-            return __('Your shop order was rejected: :reason', [
+            return __('Your shop order was declined: :reason', [
                 'reason' => $reason,
             ]);
         }
 
-        return __('Your shop order was rejected.');
+        return __('Your shop order was declined.');
     }
 
     public function inboxUrl(object $notifiable): ?string
@@ -97,7 +97,7 @@ class MerchandiseOrderRejectedNotification extends Notification implements Clear
         $this->order->loadMissing('team');
 
         $mail = (new MailMessage)
-            ->subject(__('Shop order rejected'))
+            ->subject(__('Shop order declined'))
             ->greeting(__('Hello :name,', ['name' => $notifiable->name]))
             ->line($this->inboxBody($notifiable));
 
