@@ -85,8 +85,8 @@ class MerchandiseOrderTreasurerRequestMail extends Mailable implements ShouldQue
 
         $envelope = new Envelope(
             subject: $this->isUpdate
-                ? __('Please update the invoice for :name', ['name' => $memberName])
-                : __('Please invoice :name', ['name' => $memberName]),
+                ? __('Order changed for :name — please sort payment difference', ['name' => $memberName])
+                : __('Please arrange payment for :name', ['name' => $memberName]),
             replyTo: filled($this->actor->email)
                 ? [new Address($this->actor->email, $this->actor->name)]
                 : [],

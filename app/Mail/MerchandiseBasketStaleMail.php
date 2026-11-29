@@ -48,7 +48,7 @@ class MerchandiseBasketStaleMail extends Mailable implements ShouldQueue
     public function content(): Content
     {
         $intro = $this->pausedOrder
-            ? __('This order will not continue until you submit it again or cancel the reopen.')
+            ? __('This order is waiting for you to submit it again or cancel the reopen.')
             : __('You may have forgotten these items in your basket.');
 
         return new Content(

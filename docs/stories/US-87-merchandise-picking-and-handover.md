@@ -12,7 +12,7 @@ As an Activity Manager, I want a picking list for stock items and a way to mark 
 
 ## Acceptance criteria
 
-- Managers can generate a picking list for approved lines fulfilled from on-hand stock.
+- Managers can generate a picking list for accepted lines fulfilled from on-hand stock.
 - Picking / issuing from stock reduces the simple stock quantity on that size ([US-82](US-82-merchandise-catalogue-and-stock.md)).
 - Managers can mark order lines (or quantities on a line) as handed over to the member, including partial handovers over time and across deliveries from [US-86](US-86-merchandise-manufacturer-orders.md).
 - Handover writes an issued-item record ([US-24](US-24-equipment-merchandise-allocation.md)).
@@ -30,4 +30,4 @@ As an Activity Manager, I want a picking list for stock items and a way to mark 
 
 ## Progress
 
-Done. **Picking** nav queue lists approved lines that are arrived (`arrived_at`) or coverable from cupboard stock (not on a supplier order). **Hand over** supports partial qty; cupboard path decrements `stock_quantity`; arrived path does not. Each handover writes `MerchandiseHistory` (`OrderHandover`) with qty + order line link. Supplier board excludes fully handed lines and fully stock-coverable unattached lines. Goods-in cannot clear `arrived_at` after handover. Gift create: historical vs from cupboard.
+Done. **Picking** nav queue lists accepted lines that are arrived (`arrived_at`) or coverable from cupboard stock (not on a supplier order). **Hand over** supports partial qty; cupboard path decrements `stock_quantity`; arrived path does not. Each handover writes `MerchandiseHistory` (`OrderHandover`) with qty + order line link. Supplier board excludes fully handed lines and fully stock-coverable unattached lines. Goods-in cannot clear `arrived_at` after handover. Gift create: historical vs from cupboard.

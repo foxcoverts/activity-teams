@@ -62,7 +62,7 @@ final class MerchandiseAttention
             ],
             [
                 'key' => 'update_invoice',
-                'label' => __('Update invoice'),
+                'label' => __('Update payment request'),
                 'value' => $this->updateInvoiceCount(),
                 'href' => MerchandiseOrderResource::getUrl('index', [
                     ...$urlParams,
@@ -106,7 +106,7 @@ final class MerchandiseAttention
             ],
             [
                 'key' => 'unpaid',
-                'label' => __('Unpaid'),
+                'label' => __('Awaiting payment'),
                 'value' => $this->unpaidCount(),
                 'href' => MerchandiseOrderResource::getUrl('index', [
                     ...$urlParams,

@@ -298,7 +298,7 @@ class ItemsRelationManager extends RelationManager
                 if ($result['amount_due_changed'] && $order->fresh()->isUnpaid()) {
                     Notification::make()
                         ->title(__('Amount due changed'))
-                        ->body(__('Send an updated treasurer invoice request when you are ready.'))
+                        ->body(__('The member changed their order, so the amount due is now different. Send an updated payment request when you are ready.'))
                         ->warning()
                         ->send();
                 }
@@ -354,7 +354,7 @@ class ItemsRelationManager extends RelationManager
                 if ($result['amount_due_changed'] && ! $result['order_cancelled']) {
                     Notification::make()
                         ->title(__('Amount due changed'))
-                        ->body(__('Send an updated treasurer invoice request when you are ready.'))
+                        ->body(__('The member changed their order, so the amount due is now different. Send an updated payment request when you are ready.'))
                         ->warning()
                         ->send();
                 }
@@ -556,7 +556,7 @@ class ItemsRelationManager extends RelationManager
                         ->email()
                         ->required()
                         ->maxLength(255)
-                        ->helperText(__('Asks the treasurer to invoice the member. The member and you are copied.'));
+                        ->helperText(__('Asks the treasurer to arrange payment with the member. The member and you are copied.'));
                 }
 
                 $fields[] = Textarea::make('acceptance_note')

@@ -39,12 +39,12 @@ class MerchandiseOrderInfolist
                                     MerchandiseOrderStatus::Submitted => __('Waiting for a team manager to review this order.'),
                                     MerchandiseOrderStatus::Amending => __('The member is amending this order in their basket.'),
                                     MerchandiseOrderStatus::Accepted => $record->isUnpaid()
-                                        ? __('This order is accepted. Payment is outstanding.')
+                                        ? __('This order is accepted. Payment is still to be arranged.')
                                         : ($record->isPaid() && (float) $record->amount_due <= 0
                                             ? __('This order is accepted. There is nothing to pay.')
                                             : __('This order is accepted.')),
-                                    MerchandiseOrderStatus::Declined => __('This order was declined. A manager can Review it to edit, discount, accept, or decline again, or the member can Reopen it into their basket.'),
-                                    MerchandiseOrderStatus::Cancelled => __('This order was cancelled and will not be fulfilled.'),
+                                    MerchandiseOrderStatus::Declined => __('This order needs a few changes. A manager can Review it to edit, discount, accept, or decline again, or the member can Reopen it into their basket.'),
+                                    MerchandiseOrderStatus::Cancelled => __('This order was cancelled and will not go ahead.'),
                                 };
                             }),
                         TextEntry::make('payment_status')
