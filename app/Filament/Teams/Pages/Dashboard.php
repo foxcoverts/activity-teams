@@ -24,7 +24,7 @@ class Dashboard extends BaseDashboard
 {
     protected static ?string $title = 'Teams';
 
-    protected static ?string $navigationLabel = 'Dashboard';
+    protected static ?string $navigationLabel = 'Overview';
 
     protected static string $panel = 'teams';
 

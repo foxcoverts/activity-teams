@@ -32,7 +32,7 @@ class Reports extends Page
 
     protected static string|\UnitEnum|null $navigationGroup = NavigationGroup::Manage;
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 3;
 
     protected string $view = 'filament.teams.pages.reports';
 

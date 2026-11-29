@@ -10,6 +10,7 @@ use App\Enums\BookingStatus;
 use App\Enums\MembershipRole;
 use App\Enums\ScheduleNudgeTier;
 use App\Enums\TentativeTriage;
+use App\Filament\Teams\Pages\Dashboard;
 use App\Filament\Teams\Pages\ManagerDashboard;
 use App\Filament\Teams\Widgets\Manager\EmailBouncesWidget;
 use App\Filament\Teams\Widgets\Manager\ManagerAllCaughtUpWidget;
@@ -68,6 +69,13 @@ class ManagerAttentionDashboardTest extends TestCase
     {
         $this->assertTrue(ManagerDashboard::canAccess());
         $this->get(ManagerDashboard::getUrl(tenant: $this->team))->assertOk();
+    }
+
+    public function test_manager_dashboard_sits_ungrouped_after_overview(): void
+    {
+        $this->assertSame('Overview', Dashboard::getNavigationLabel());
+        $this->assertNull(ManagerDashboard::getNavigationGroup());
+        $this->assertSame(-4, ManagerDashboard::getNavigationSort());
     }
 
     public function test_system_admins_can_open_the_manager_dashboard_without_membership(): void

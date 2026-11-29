@@ -332,7 +332,8 @@ class ActivityTeamsTest extends TestCase
             ->get('/teams/'.$team->slug)
             ->assertOk()
             ->assertSeeTextInOrder([
-                'Dashboard',
+                'Overview',
+                'Manager',
                 'Home',
                 'Bookings',
                 'Manage',
