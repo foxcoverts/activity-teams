@@ -28,7 +28,7 @@ class MerchandiseOrderDeclinedNotification extends Notification implements Clear
 
     public function inboxTitle(object $notifiable): string
     {
-        return __('Shop order declined');
+        return __('Shop order needs changes');
     }
 
     public function inboxBody(object $notifiable): string
@@ -36,12 +36,12 @@ class MerchandiseOrderDeclinedNotification extends Notification implements Clear
         $reason = $this->order->decline_reason;
 
         if (filled($reason)) {
-            return __('Your shop order was declined: :reason', [
+            return __('Your shop order needs a few changes: :reason', [
                 'reason' => $reason,
             ]);
         }
 
-        return __('Your shop order was declined.');
+        return __('Your shop order needs a few changes.');
     }
 
     public function inboxUrl(object $notifiable): ?string
@@ -102,7 +102,7 @@ class MerchandiseOrderDeclinedNotification extends Notification implements Clear
         $this->order->loadMissing('team');
 
         $mail = (new MailMessage)
-            ->subject(__('Shop order declined'))
+            ->subject(__('Shop order needs a few changes'))
             ->greeting(__('Hello :name,', ['name' => $notifiable->name]))
             ->line($this->inboxBody($notifiable))
             ->line(__('Open the order to see what to change, then reopen it into your basket and submit it again.'));

@@ -40,7 +40,7 @@ class MerchandiseBasketStaleNotification extends Notification implements ClearsW
         $teamName = $this->meta->team?->name ?? __('your team');
 
         if ($this->meta->isReopenBasket()) {
-            return __('Your :team shop order is paused in your basket and will not continue until you submit it or cancel the reopen.', [
+            return __('Your :team shop order is paused in your basket and is waiting for you to submit it or cancel the reopen.', [
                 'team' => $teamName,
             ]);
         }
