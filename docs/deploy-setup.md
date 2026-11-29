@@ -67,15 +67,21 @@ Keep these as **repository** secrets so both the Test workflow and the deploy jo
 | `SSH_USERNAME` | SSH user |
 | `SSH_PORT` | SSH port |
 | `SSH_PATH` | Absolute path to the web app root on the server |
+| `APP_NAME` | Display name (optional; defaults to `Activity Teams`) |
+| `APP_URL` | Public site URL (optional; defaults to `https://climbfoxcoverts.co.uk`) |
+| `APP_ENV` / `APP_DEBUG` | Optional overrides (default `production` / `false`) |
+| `APP_MAINTENANCE_DRIVER` / `LOG_CHANNEL` / `LOG_LEVEL` | Optional overrides (default `file` / `stack` / `error`) |
+| `SESSION_DRIVER` / `QUEUE_CONNECTION` / `CACHE_STORE` / `FILESYSTEM_DISK` / `BROADCAST_CONNECTION` | Optional overrides (default `database` / `database` / `database` / `local` / `log`) |
 | `DB_CONNECTION` | Activity Teams DB driver (optional; defaults to `mariadb`) |
 | `DB_HOST` / `DB_PORT` / `DB_NAME` / `DB_USERNAME` | Activity Teams DB |
 | `LEGACY_DB_CONNECTION` | Legacy DB driver (optional; falls back to `DB_CONNECTION`, then `mariadb`) |
 | `LEGACY_DB_HOST` / `LEGACY_DB_PORT` / `LEGACY_DB_DATABASE` / `LEGACY_DB_USERNAME` | Co-located legacy DB |
 | `LEGACY_DOCUMENTS_PATH` | Server path to legacy upload parent (omit if unused) |
 | `MAILER` / `MAIL_HOST` / `MAIL_PORT` / `MAIL_ENCRYPTION` / `MAIL_USERNAME` / `MAIL_FROM_ADDRESS` | Outbound mail as needed |
+| `MAIL_FROM_NAME` | From display name (optional; falls back to `APP_NAME`, then `Activity Teams`) |
 | `MAIL_INBOUND_DOMAIN` | Keep `climbfoxcoverts.co.uk` unless you change inbound later |
 
-`APP_URL`, `APP_NAME`, and `MAIL_FROM_NAME` are set in the deploy workflow (`https://climbfoxcoverts.co.uk`, quoted `Activity Teams`).
+Store variable values **without** surrounding quotes (e.g. `Fox Coverts`, not `"Fox Coverts"`). The workflow wraps sensitive values when writing `.env`.
 
 ### ForwardEmail webhooks
 
@@ -106,7 +112,8 @@ Only these aliases post to the site inbound webhook. Everything else on the doma
 ### How `create-dotenv` writes `.env`
 
 - Every `DOTENV_*` key in the workflow is written. Unset GitHub vars become **empty** `.env` lines and override Laravel `env()` defaults — so optional drivers use workflow fallbacks (`vars.X || 'mariadb'`) instead of relying on PHP defaults.
-- Values are written **as-is**; the action does **not** auto-quote. Spaces, `#`, or embedded `"` in a value will break dotenv parsing unless the quotes are already in the workflow (as with `APP_NAME` / `MAIL_FROM_NAME`) or included in the GitHub variable/secret value itself (e.g. `"My App"`). Prefer values without spaces or `#` for hosts, paths, and passwords when you can.
+- Values are written **as-is**; the action does **not** auto-quote. The workflow wraps names, URLs, hosts, usernames, passwords, paths, and secrets with `format('"{0}"', …)` so spaces and `#` survive. Do **not** put quotes inside the GitHub variable/secret value itself, or you will get double-quoted garbage in `.env`.
+- Simple enums (drivers, ports, log level, `true`/`false`) stay unquoted; they have no spaces by convention.
 
 ## G. IONOS / server (before first real deploy)
 
