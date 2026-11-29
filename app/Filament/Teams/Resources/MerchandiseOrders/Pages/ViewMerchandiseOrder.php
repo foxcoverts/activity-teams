@@ -129,24 +129,24 @@ class ViewMerchandiseOrder extends ViewRecord
                     $record = $this->getRecord();
 
                     return $record instanceof MerchandiseOrder && $record->treasurerInvoiceNeedsUpdate()
-                        ? __('Update treasurer invoice')
-                        : __('Request treasurer invoice');
+                        ? __('Update payment request')
+                        : __('Ask treasurer to arrange payment');
                 })
                 ->icon(Heroicon::OutlinedEnvelope)
                 ->modalHeading(function (): string {
                     $record = $this->getRecord();
 
                     return $record instanceof MerchandiseOrder && $record->treasurerInvoiceNeedsUpdate()
-                        ? __('Update treasurer invoice')
-                        : __('Request treasurer invoice');
+                        ? __('Update payment request')
+                        : __('Ask treasurer to arrange payment');
                 })
                 ->modalIcon(Heroicon::OutlinedEnvelope)
                 ->modalDescription(function (): string {
                     $record = $this->getRecord();
 
                     return $record instanceof MerchandiseOrder && $record->treasurerInvoiceNeedsUpdate()
-                        ? __('Asks the treasurer to update the member invoice to the new amount due. The member and you are copied. Reply-To is you.')
-                        : __('Asks the treasurer to invoice the member. The member and you are copied. Reply-To is you.');
+                        ? __('The member changed their order, so the amount due is now different. Ask the treasurer to update the payment request. The member and you are copied. Reply-To is you.')
+                        : __('Asks the treasurer to arrange payment with the member. The member and you are copied. Reply-To is you.');
                 })
                 ->fillForm(function (): array {
                     $record = $this->getRecord();
@@ -200,7 +200,7 @@ class ViewMerchandiseOrder extends ViewRecord
                     }
 
                     Notification::make()
-                        ->title(__('Treasurer request queued'))
+                        ->title(__('Payment request queued'))
                         ->success()
                         ->send();
 
@@ -345,10 +345,10 @@ class ViewMerchandiseOrder extends ViewRecord
                     $record = $this->getRecord();
 
                     if ($record instanceof MerchandiseOrder && $record->isPaid()) {
-                        return __('Cancel this paid order? Sort any refund or revised invoice with the treasurer and member outside the app.');
+                        return __('Cancel this paid order? Please sort any refund or payment adjustment with the treasurer and member outside the app.');
                     }
 
-                    return __('Cancel this order? It will not be fulfilled.');
+                    return __('Cancel this order? It will not go ahead.');
                 })
                 ->visible(function (): bool {
                     $record = $this->getRecord();

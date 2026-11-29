@@ -58,7 +58,7 @@ class MerchandiseOrdersTable
                     ->label(__('Payment'))
                     ->options([
                         'paid' => __('Paid'),
-                        'unpaid' => __('Unpaid'),
+                        'unpaid' => __('Awaiting payment'),
                     ])
                     ->query(function (Builder $query, array $data): Builder {
                         $value = $data['value'] ?? null;
@@ -71,7 +71,7 @@ class MerchandiseOrdersTable
                     })
                     ->visible(fn (): bool => self::viewerManagesTenant()),
                 TernaryFilter::make('invoice_update')
-                    ->label(__('Invoice update'))
+                    ->label(__('Payment request update'))
                     ->placeholder(__('All'))
                     ->trueLabel(__('Needs update'))
                     ->falseLabel(__('Does not need update'))

@@ -1262,7 +1262,7 @@ class MerchandiseShopTest extends TestCase
         Livewire::test(ViewMerchandiseOrder::class, ['record' => $order->getKey()])
             ->assertSuccessful()
             ->assertSee('Cancelled')
-            ->assertSee('This order was cancelled and will not be fulfilled.');
+            ->assertSee('This order was cancelled and will not go ahead.');
 
         $this->assertTrue($order->fresh()->status->value === 'cancelled');
     }
