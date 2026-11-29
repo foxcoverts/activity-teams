@@ -30,20 +30,20 @@ class MerchandiseOrderInfolist
                                 if ($record->status === MerchandiseOrderStatus::Submitted && $record->isResubmission()) {
                                     $prior = $record->priorReviewStatus();
 
-                                    return $prior === MerchandiseOrderStatus::Rejected
-                                        ? __('Resubmission — previously rejected. Review the updated lines before approving.')
-                                        : __('Resubmission — previously approved. The member changed the order and sent it for review again.');
+                                    return $prior === MerchandiseOrderStatus::Declined
+                                        ? __('Resubmission — previously declined. Review the updated lines before accepting.')
+                                        : __('Resubmission — previously accepted. The member changed the order and sent it for review again.');
                                 }
 
                                 return match ($record->status) {
                                     MerchandiseOrderStatus::Submitted => __('Waiting for a team manager to review this order.'),
                                     MerchandiseOrderStatus::Amending => __('The member is amending this order in their basket.'),
-                                    MerchandiseOrderStatus::Approved => $record->isUnpaid()
-                                        ? __('This order is approved. Payment is outstanding.')
+                                    MerchandiseOrderStatus::Accepted => $record->isUnpaid()
+                                        ? __('This order is accepted. Payment is outstanding.')
                                         : ($record->isPaid() && (float) $record->amount_due <= 0
-                                            ? __('This order is approved. There is nothing to pay.')
-                                            : __('This order is approved.')),
-                                    MerchandiseOrderStatus::Rejected => __('This order was rejected. A manager can Review it to edit, discount, approve, or reject again, or the member can Reopen it into their basket.'),
+                                            ? __('This order is accepted. There is nothing to pay.')
+                                            : __('This order is accepted.')),
+                                    MerchandiseOrderStatus::Declined => __('This order was declined. A manager can Review it to edit, discount, accept, or decline again, or the member can Reopen it into their basket.'),
                                     MerchandiseOrderStatus::Cancelled => __('This order was cancelled and will not be fulfilled.'),
                                 };
                             }),
@@ -55,34 +55,34 @@ class MerchandiseOrderInfolist
                         TextEntry::make('amount_due')
                             ->label(__('Amount due'))
                             ->formatStateUsing(fn (mixed $state): string => Number::currency((float) $state, 'GBP', 'en_GB'))
-                            ->visible(fn (MerchandiseOrder $record): bool => $record->status === MerchandiseOrderStatus::Approved),
+                            ->visible(fn (MerchandiseOrder $record): bool => $record->status === MerchandiseOrderStatus::Accepted),
                         TextEntry::make('submitted_at')
                             ->label(__('Submitted'))
                             ->dateTime('j M Y H:i')
                             ->placeholder('-'),
-                        TextEntry::make('approved_at')
-                            ->label(__('Approved'))
+                        TextEntry::make('accepted_at')
+                            ->label(__('Accepted'))
                             ->dateTime('j M Y H:i')
                             ->placeholder('-')
-                            ->visible(fn (MerchandiseOrder $record): bool => $record->status === MerchandiseOrderStatus::Approved),
+                            ->visible(fn (MerchandiseOrder $record): bool => $record->status === MerchandiseOrderStatus::Accepted),
                         TextEntry::make('paid_at')
                             ->label(__('Paid'))
                             ->dateTime('j M Y H:i')
                             ->placeholder('-')
                             ->visible(fn (MerchandiseOrder $record): bool => $record->isPaid()),
-                        TextEntry::make('rejected_at')
-                            ->label(__('Rejected'))
+                        TextEntry::make('declined_at')
+                            ->label(__('Declined'))
                             ->dateTime('j M Y H:i')
                             ->placeholder('-')
-                            ->visible(fn (MerchandiseOrder $record): bool => $record->status === MerchandiseOrderStatus::Rejected),
-                        TextEntry::make('rejection_reason')
-                            ->label(__('Rejection reason'))
+                            ->visible(fn (MerchandiseOrder $record): bool => $record->status === MerchandiseOrderStatus::Declined),
+                        TextEntry::make('decline_reason')
+                            ->label(__('Reason'))
                             ->placeholder('-')
-                            ->visible(fn (MerchandiseOrder $record): bool => $record->status === MerchandiseOrderStatus::Rejected),
-                        TextEntry::make('approval_note')
-                            ->label(__('Approval note'))
+                            ->visible(fn (MerchandiseOrder $record): bool => $record->status === MerchandiseOrderStatus::Declined),
+                        TextEntry::make('acceptance_note')
+                            ->label(__('Manager note'))
                             ->placeholder('-')
-                            ->visible(fn (MerchandiseOrder $record): bool => filled($record->approval_note)),
+                            ->visible(fn (MerchandiseOrder $record): bool => filled($record->acceptance_note)),
                         PersonEntry::make('user.name')
                             ->label(__('Member'))
                             ->memberUrl(),

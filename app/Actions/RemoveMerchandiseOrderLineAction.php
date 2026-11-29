@@ -34,14 +34,14 @@ class RemoveMerchandiseOrderLineAction
         $isOwner = (string) $order->user_id === (string) $user->getKey();
 
         if ($isOwner && ! $isManager) {
-            if ($order->status !== MerchandiseOrderStatus::Approved || $order->isPaid()) {
+            if ($order->status !== MerchandiseOrderStatus::Accepted || $order->isPaid()) {
                 throw ValidationException::withMessages([
                     'line' => __('Reopen this order to make that change.'),
                 ]);
             }
         } elseif (! in_array($order->status, [
             MerchandiseOrderStatus::Submitted,
-            MerchandiseOrderStatus::Approved,
+            MerchandiseOrderStatus::Accepted,
         ], true)) {
             throw ValidationException::withMessages([
                 'line' => __('This order cannot be edited right now.'),
@@ -53,7 +53,7 @@ class RemoveMerchandiseOrderLineAction
             $order->refresh()->load('lines');
 
             if ($order->lines->isEmpty()) {
-                app(CancelMerchandiseOrderAction::class)(
+                resolve(CancelMerchandiseOrderAction::class)(
                     $order,
                     $user,
                     allowManager: $user->manages($order->team),
@@ -68,8 +68,8 @@ class RemoveMerchandiseOrderLineAction
 
             $amountDueChanged = false;
 
-            if ($order->status === MerchandiseOrderStatus::Approved) {
-                $refresh = app(RefreshMerchandiseOrderAmountDueAction::class)($order);
+            if ($order->status === MerchandiseOrderStatus::Accepted) {
+                $refresh = resolve(RefreshMerchandiseOrderAmountDueAction::class)($order);
                 $amountDueChanged = $refresh['amount_due_changed'];
             }
 

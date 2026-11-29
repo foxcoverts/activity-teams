@@ -6,7 +6,7 @@ use App\Enums\MerchandiseOrderStatus;
 use App\Models\MerchandiseBasketMeta;
 use App\Models\MerchandiseOrder;
 use App\Models\User;
-use App\Support\ResolveMerchandiseOrderRejectedInbox;
+use App\Support\ResolveMerchandiseOrderDeclinedInbox;
 use App\Support\ResolveMerchandiseOrderSubmittedInbox;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -42,7 +42,7 @@ class CancelMerchandiseOrderAction
 
         return DB::transaction(function () use ($order, $user, $isOwner): MerchandiseOrder {
             if ($order->status === MerchandiseOrderStatus::Amending && $isOwner) {
-                app(ClearMerchandiseBasketAction::class)($order->team, $user, restoreAmendingOrder: false);
+                resolve(ClearMerchandiseBasketAction::class)($order->team, $user, restoreAmendingOrder: false);
                 MerchandiseBasketMeta::clearReopenOrder($order->team, $user);
             }
 
@@ -54,8 +54,8 @@ class CancelMerchandiseOrderAction
 
             $order = $order->refresh();
 
-            app(ResolveMerchandiseOrderSubmittedInbox::class)($order);
-            app(ResolveMerchandiseOrderRejectedInbox::class)($order);
+            resolve(ResolveMerchandiseOrderSubmittedInbox::class)($order);
+            resolve(ResolveMerchandiseOrderDeclinedInbox::class)($order);
 
             return $order;
         });
