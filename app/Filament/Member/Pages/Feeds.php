@@ -4,6 +4,7 @@ namespace App\Filament\Member\Pages;
 
 use App\Models\User;
 use App\Support\Palette;
+use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\TextInput\Actions\CopyAction;
@@ -49,6 +50,7 @@ class Feeds extends Page
             ->label(__('Feeds'))
             ->icon(Heroicon::OutlinedRss)
             ->url(fn (): string => static::getUrl(panel: 'member'))
+            ->extraAttributes(TourTarget::attributes('member.user-menu.feeds'))
             ->sort(1);
     }
 

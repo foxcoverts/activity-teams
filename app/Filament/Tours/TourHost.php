@@ -111,7 +111,7 @@ class TourHost extends Component implements HasActions, HasSchemas
      * @return array{
      *     unplayed: list<array{key: string, label: string}>,
      *     played: list<array{key: string, label: string}>,
-     *     other: list<array{key: string, label: string, url: ?string}>,
+     *     other: list<array{key: string, label: string, url: ?string, finished: bool}>,
      * }
      */
     private function helpViewData(): array
@@ -128,6 +128,8 @@ class TourHost extends Component implements HasActions, HasSchemas
                 'other' => [],
             ];
         }
+
+        $finishedKeys = $completions->forUser($user)->keys()->all();
 
         return [
             'unplayed' => $registry->unplayedForPage($user, $pageClass, $completions)
@@ -147,6 +149,7 @@ class TourHost extends Component implements HasActions, HasSchemas
                     'key' => $tour->key(),
                     'label' => $tour->label(),
                     'url' => $this->tourUrl($tour),
+                    'finished' => in_array($tour->key(), $finishedKeys, true),
                 ])
                 ->all(),
         ];
@@ -238,6 +241,7 @@ class TourHost extends Component implements HasActions, HasSchemas
 
         $payload = [
             'key' => $tour->key(),
+            'overlayClickBehavior' => $tour->overlayClickBehavior(),
             'steps' => array_map(
                 fn ($step): array => $step->toArray(),
                 $tour->steps(),
@@ -247,7 +251,7 @@ class TourHost extends Component implements HasActions, HasSchemas
         // Livewire morphs the top bar (Help shortcut) before queued JS runs; Driver.js
         // also waits briefly for step targets that appear with that refresh.
         $this->js(
-            'window.runAppTour('.json_encode($payload['key']).', '.json_encode($payload['steps']).', $wire)',
+            'window.runAppTour('.json_encode($payload).', $wire)',
         );
     }
 

@@ -15,6 +15,7 @@ use App\Filament\Tours\ToursPlugin;
 use App\Http\Middleware\RequireProfileConfirmation;
 use App\Http\Middleware\ShowPublicBookingSummary;
 use App\Tours\Member\DashboardTour;
+use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -66,11 +67,16 @@ class MemberPanelProvider extends PanelProvider
                 ChangePassword::class,
             ])
             ->userMenuItems([
+                EditProfile::userMenuItem(),
                 Action::make('help')
                     ->label(__('Help'))
                     ->icon(Heroicon::OutlinedQuestionMarkCircle)
                     ->alpineClickHandler('$dispatch(\'tours-open-help\')')
-                    ->sort(-10),
+                    ->extraAttributes(TourTarget::attributes('member.user-menu.help'))
+                    // Keep sort >= 0. A negative sort places Help before the theme switcher;
+                    // Filament then treats Profile as a non-link header when the first
+                    // before-theme item has no URL (user-menu.blade.php $hasProfileHeader).
+                    ->sort(0),
                 NotificationSettings::userMenuItem(),
                 Feeds::userMenuItem(),
                 ChangePassword::userMenuItem(),

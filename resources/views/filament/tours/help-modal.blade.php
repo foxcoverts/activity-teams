@@ -58,7 +58,20 @@
                 @foreach ($other as $tour)
                     <li
                         class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-gray-50 px-4 py-3 ring-1 ring-gray-950/5 dark:bg-white/5 dark:ring-white/10">
-                        <span class="text-sm font-medium text-gray-950 dark:text-white">{{ $tour['label'] }}</span>
+                        <span class="flex min-w-0 items-center gap-2.5 text-sm font-medium text-gray-950 dark:text-white">
+                            @if ($tour['finished'])
+                                <x-filament::icon
+                                    :icon="Heroicon::OutlinedCheckCircle"
+                                    class="size-5 shrink-0 text-gray-400 dark:text-gray-500"
+                                />
+                            @else
+                                <x-filament::icon
+                                    :icon="Heroicon::OutlinedPlayCircle"
+                                    class="size-5 shrink-0 text-primary-600 dark:text-primary-400"
+                                />
+                            @endif
+                            <span class="truncate">{{ $tour['label'] }}</span>
+                        </span>
                         <div class="flex flex-wrap gap-2">
                             @if ($tour['url'])
                                 <x-filament::button size="sm" color="gray" tag="a" :href="$tour['url']">
@@ -67,7 +80,7 @@
                             @endif
                             <x-filament::button size="sm" color="gray"
                                 wire:click="replayTour({{ \Illuminate\Support\Js::from($tour['key']) }})">
-                                {{ __('Start') }}
+                                {{ $tour['finished'] ? __('Replay') : __('Start') }}
                             </x-filament::button>
                         </div>
                     </li>
@@ -80,7 +93,10 @@
         <p class="text-sm text-gray-500 dark:text-gray-400">{{ __('No tours are available yet.') }}</p>
     @endif
 
-    <div class="border-t border-gray-200 pt-4 dark:border-white/10">
+    <div
+        class="border-t border-gray-200 pt-4 dark:border-white/10"
+        data-tour="member.help.auto-start"
+    >
         <label class="flex items-start gap-3">
             <input type="checkbox" wire:model.live="toursAutoStart"
                 class="mt-1 rounded border-gray-300 text-primary-600 shadow-sm focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-900" />

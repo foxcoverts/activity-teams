@@ -40,11 +40,24 @@ class {{ class }} implements Tour
     }
 
     /**
+     * @return 'none'|'close'|'nextStep'
+     */
+    public function overlayClickBehavior(): string
+    {
+        return 'none';
+    }
+
+    /**
      * @return list<TourStep>
      */
     public function steps(): array
     {
         return [
+            // TourStep::make('data-tour-key', __('Title'), __('Description.'))
+            //     ->allowPageInteraction()
+            //     ->advanceOn('click')
+            //     ->ensure(\App\Tours\TourEnsure::UserMenuOpen),
+            // TourStep::make('.fi-css-selector', __('Title'), __('Description.')),
             TourStep::make(
                 null,
                 __('Step title'),

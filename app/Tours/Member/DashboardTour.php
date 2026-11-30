@@ -4,6 +4,7 @@ namespace App\Tours\Member;
 
 use App\Filament\Member\Pages\Dashboard;
 use App\Tours\Contracts\Tour;
+use App\Tours\TourEnsure;
 use App\Tours\TourStep;
 
 class DashboardTour implements Tour
@@ -41,6 +42,14 @@ class DashboardTour implements Tour
     }
 
     /**
+     * @return 'none'|'close'|'nextStep'
+     */
+    public function overlayClickBehavior(): string
+    {
+        return 'none';
+    }
+
+    /**
      * @return list<TourStep>
      */
     public function steps(): array
@@ -54,19 +63,54 @@ class DashboardTour implements Tour
                 ]),
             ),
             TourStep::make(
-                'member.dashboard.help',
-                __('Help is nearby'),
-                __('When a page has a new walkthrough, a Help button appears in the top bar. You can also open Help anytime from the user menu.'),
-                'bottom',
-            ),
-            TourStep::make(
-                null,
-                __('Automatic tours'),
-                __('Tours can start automatically the first time you open a page. Turn that off from :help → :preference. You can still start or replay tours from the Help menu.', [
+                '.fi-user-menu-trigger',
+                __('Your account'),
+                __('Open your account menu to reach :profile, settings, and :help. Tap your avatar to open it.', [
+                    'profile' => '<strong>'.__('Profile').'</strong>',
                     'help' => '<strong>'.__('Help').'</strong>',
+                ]),
+                'bottom',
+            )->allowPageInteraction()->advanceOn('click'),
+            TourStep::make(
+                'member.user-menu.profile',
+                __('Profile'),
+                __('Update your personal details, contact details, and emergency contact details in :profile.', [
+                    'profile' => '<strong>'.__('Profile').'</strong>',
+                ]),
+                'left',
+            )->ensure(TourEnsure::UserMenuOpen),
+            TourStep::make(
+                'member.user-menu.notifications',
+                __('Notifications'),
+                __('Choose what you are emailed about in :notifications.', [
+                    'notifications' => '<strong>'.__('Notifications').'</strong>',
+                ]),
+                'left',
+            )->ensure(TourEnsure::UserMenuOpen),
+            TourStep::make(
+                'member.user-menu.help',
+                __('Help'),
+                __('Open :help anytime for walkthroughs of this site. You can start or replay them from here.', [
+                    'help' => '<strong>'.__('Help').'</strong>',
+                ]),
+                'left',
+            )->ensure(TourEnsure::UserMenuOpen),
+            TourStep::make(
+                'member.dashboard.help',
+                __('Help when you need it'),
+                __('When a page has a new walkthrough, a :help button also appears in the top bar. Tap it to open Help now.', [
+                    'help' => '<strong>'.__('Help').'</strong>',
+                ]),
+                'bottom',
+            )->allowPageInteraction()->advanceOn('click'),
+            TourStep::make(
+                'member.help.auto-start',
+                __('Automatic tours'),
+                __('Tours can start automatically the first time you open a page. Turn that off with :preference. You can still start or replay tours from Help whenever you like.', [
                     'preference' => '<strong>'.__('Automatically start tours').'</strong>',
                 ]),
-            ),
+                'top',
+            )->ensure(TourEnsure::HelpModalOpen)->allowPageInteraction(),
         ];
     }
 }

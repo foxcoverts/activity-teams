@@ -27,7 +27,7 @@ On Livewire components that use `InteractsWithActions`, Filament resolves mounte
 
 ## In-app tours
 
-Create new tours with `vendor/bin/sail artisan make:tour` (or `php artisan make:tour` inside Sail), then fill in the stub and register the class on the panel `ToursPlugin::make()->tours([…])` list. Do **not** copy or invent structure from existing tour classes — they may lag the stub; the generator is the source of truth. Persist completions by the tour’s stable string `KEY`, never `::class`. Prefer `data-tour` targets via `TourTarget::attributes()`.
+Create new tours with `vendor/bin/sail artisan make:tour` (or `php artisan make:tour` inside Sail), then fill in the stub and register the class on the panel `ToursPlugin::make()->tours([…])` list. Do **not** copy or invent structure from existing tour classes — they may lag the stub; the generator is the source of truth. Persist completions by the tour’s stable string `KEY`, never `::class`. Prefer `data-tour` targets via `TourTarget::attributes()`. Use `TourStep` flags for interaction (`allowPageInteraction()`, `advanceOn()`, `ensure(TourEnsure::…)`) and `overlayClickBehavior()` on the tour (default `none`). CSS selectors are allowed when the target is Filament chrome you do not own.
 
 ## System admin is not a team manager
 

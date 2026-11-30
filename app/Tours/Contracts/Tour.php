@@ -22,6 +22,13 @@ interface Tour
     public function autoStart(): bool;
 
     /**
+     * Driver.js overlay click: none (ignore), close (skip tour), or nextStep.
+     *
+     * @return 'none'|'close'|'nextStep'
+     */
+    public function overlayClickBehavior(): string;
+
+    /**
      * @return list<TourStep>
      */
     public function steps(): array;

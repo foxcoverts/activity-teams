@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Filament\Admin\Resources\Users\Pages\EditUser;
 use App\Filament\Auth\EditProfile;
+use App\Filament\Member\Pages\Dashboard;
 use App\Filament\Pages\ChangePassword;
 use App\Models\User;
 use App\Support\Avatars;
@@ -137,6 +138,23 @@ class MemberProfileTest extends TestCase
             ->assertDontSee('filament-panels::');
 
         $this->get($changePasswordUrl)->assertOk();
+    }
+
+    public function test_the_member_user_menu_keeps_profile_linked_when_help_is_present(): void
+    {
+        $user = User::factory()->create();
+        $profileUrl = EditProfile::getUrl(panel: 'member');
+
+        Filament::setCurrentPanel('member');
+        $this->actingAs($user);
+
+        // Help must not use a negative sort: that places it before the theme switcher and
+        // makes Filament render Profile as a non-link header (no href).
+        $this->get(Dashboard::getUrl(panel: 'member'))
+            ->assertOk()
+            ->assertSee('Help')
+            ->assertSee('Profile')
+            ->assertSee($profileUrl, escape: false);
     }
 
     public function test_change_password_is_in_the_user_menu_not_the_sidebar(): void
