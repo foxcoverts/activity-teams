@@ -1,0 +1,95 @@
+@php
+    use Filament\Support\Icons\Heroicon;
+@endphp
+
+<div class="space-y-6">
+    @if (count($unplayed) > 0 || count($played) > 0)
+        <div class="space-y-3">
+            <h3 class="text-sm font-semibold text-gray-950 dark:text-white">{{ __('On this page') }}</h3>
+            <ul class="space-y-2">
+                @foreach ($unplayed as $tour)
+                    <li
+                        class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-gray-50 px-4 py-3 ring-1 ring-gray-950/5 dark:bg-white/5 dark:ring-white/10">
+                        <span class="flex min-w-0 items-center gap-2.5 text-sm font-medium text-gray-950 dark:text-white">
+                            <x-filament::icon
+                                :icon="Heroicon::OutlinedPlayCircle"
+                                class="size-5 shrink-0 text-primary-600 dark:text-primary-400"
+                            />
+                            <span class="truncate">{{ $tour['label'] }}</span>
+                        </span>
+                        <div class="flex flex-wrap gap-2">
+                            <x-filament::button size="sm" wire:click="startTour({{ \Illuminate\Support\Js::from($tour['key']) }})">
+                                {{ __('Start') }}
+                            </x-filament::button>
+                            <x-filament::button size="sm" color="gray"
+                                wire:click="dismissTour({{ \Illuminate\Support\Js::from($tour['key']) }})">
+                                {{ __('Dismiss') }}
+                            </x-filament::button>
+                        </div>
+                    </li>
+                @endforeach
+                @foreach ($played as $tour)
+                    <li
+                        class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-gray-50 px-4 py-3 ring-1 ring-gray-950/5 dark:bg-white/5 dark:ring-white/10">
+                        <span class="flex min-w-0 items-center gap-2.5 text-sm font-medium text-gray-950 dark:text-white">
+                            <x-filament::icon
+                                :icon="Heroicon::OutlinedCheckCircle"
+                                class="size-5 shrink-0 text-gray-400 dark:text-gray-500"
+                            />
+                            <span class="truncate">{{ $tour['label'] }}</span>
+                        </span>
+                        <x-filament::button size="sm" color="gray"
+                            wire:click="replayTour({{ \Illuminate\Support\Js::from($tour['key']) }})">
+                            {{ __('Replay') }}
+                        </x-filament::button>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    @if (count($other) > 0)
+        <div class="space-y-3">
+            <div>
+                <h3 class="text-sm font-semibold text-gray-950 dark:text-white">{{ __('Other pages') }}</h3>
+                <p class="text-sm text-gray-500 dark:text-gray-400">{{ __('Walkthroughs that start on a different page') }}</p>
+            </div>
+            <ul class="space-y-2">
+                @foreach ($other as $tour)
+                    <li
+                        class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-gray-50 px-4 py-3 ring-1 ring-gray-950/5 dark:bg-white/5 dark:ring-white/10">
+                        <span class="text-sm font-medium text-gray-950 dark:text-white">{{ $tour['label'] }}</span>
+                        <div class="flex flex-wrap gap-2">
+                            @if ($tour['url'])
+                                <x-filament::button size="sm" color="gray" tag="a" :href="$tour['url']">
+                                    {{ __('Open page') }}
+                                </x-filament::button>
+                            @endif
+                            <x-filament::button size="sm" color="gray"
+                                wire:click="replayTour({{ \Illuminate\Support\Js::from($tour['key']) }})">
+                                {{ __('Start') }}
+                            </x-filament::button>
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    @if (count($unplayed) === 0 && count($played) === 0 && count($other) === 0)
+        <p class="text-sm text-gray-500 dark:text-gray-400">{{ __('No tours are available yet.') }}</p>
+    @endif
+
+    <div class="border-t border-gray-200 pt-4 dark:border-white/10">
+        <label class="flex items-start gap-3">
+            <input type="checkbox" wire:model.live="toursAutoStart"
+                class="mt-1 rounded border-gray-300 text-primary-600 shadow-sm focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-900" />
+            <span>
+                <span class="block text-sm font-medium text-gray-950 dark:text-white">{{ __('Automatically start tours') }}</span>
+                <span class="block text-sm text-gray-500 dark:text-gray-400">
+                    {{ __('When enabled, a new tour may start the first time you open a matching page.') }}
+                </span>
+            </span>
+        </label>
+    </div>
+</div>

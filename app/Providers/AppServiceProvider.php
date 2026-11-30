@@ -2,12 +2,14 @@
 
 namespace App\Providers;
 
+use App\Filament\Tours\TourHost;
 use App\Http\Responses\FilamentLoginResponse;
 use App\Http\Responses\FilamentRegistrationResponse;
 use App\Models\User;
 use App\Notifications\Channels\InboxDatabaseChannel;
 use App\Qualifications\CatalogueCompiler;
 use App\Qualifications\QualificationCatalogue;
+use App\Tours\TourRegistry;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse as LoginResponseContract;
 use Filament\Auth\Http\Responses\Contracts\RegistrationResponse as RegistrationResponseContract;
 use Filament\Support\Facades\FilamentView;
@@ -17,6 +19,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\ChannelManager;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -24,6 +27,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(CatalogueCompiler::class);
         $this->app->singleton(QualificationCatalogue::class);
+        $this->app->singleton(TourRegistry::class);
 
         $this->app->bind(LoginResponseContract::class, FilamentLoginResponse::class);
         $this->app->bind(RegistrationResponseContract::class, FilamentRegistrationResponse::class);
@@ -31,6 +35,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Livewire::component('filament.tours.tour-host', TourHost::class);
+
         $this->app->make(ChannelManager::class)->extend('inbox-database', fn (): InboxDatabaseChannel => new InboxDatabaseChannel);
 
         Model::shouldBeStrict(! $this->app->isProduction());

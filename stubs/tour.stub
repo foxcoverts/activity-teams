@@ -1,0 +1,55 @@
+<?php
+
+namespace {{ namespace }};
+
+use App\Tours\Contracts\Tour;
+use App\Tours\TourStep;
+
+class {{ class }} implements Tour
+{
+    public const KEY = '{{ key }}';
+
+    public function key(): string
+    {
+        return self::KEY;
+    }
+
+    public function rank(): int
+    {
+        return 100;
+    }
+
+    public function label(): string
+    {
+        return __('Tour label');
+    }
+
+    /**
+     * @return list<class-string>
+     */
+    public function pages(): array
+    {
+        return [
+            // \App\Filament\Member\Pages\Dashboard::class,
+        ];
+    }
+
+    public function autoStart(): bool
+    {
+        return true;
+    }
+
+    /**
+     * @return list<TourStep>
+     */
+    public function steps(): array
+    {
+        return [
+            TourStep::make(
+                null,
+                __('Step title'),
+                __('Step description.'),
+            ),
+        ];
+    }
+}

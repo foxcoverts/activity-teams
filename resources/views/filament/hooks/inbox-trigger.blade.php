@@ -6,13 +6,10 @@
 
     $user = filament()->auth()->user();
     $count = $user instanceof User ? InboxResource::unreadCount() : 0;
-    $label =
-        $count > 0
-            ? trans_choice(':count unread notification|:count unread notifications', $count, ['count' => $count])
-            : __('Inbox');
+    $label = trans_choice(':count unread notification|:count unread notifications', $count, ['count' => $count]);
 @endphp
 
-@if ($user instanceof User)
-    <x-filament::icon-button :badge="$count > 0 ? (string) $count : null" :badge-color="Palette::informative()" color="gray" :href="InboxResource::getUrl(panel: 'member')" :icon="Heroicon::OutlinedEnvelope"
+@if ($user instanceof User && $count > 0)
+    <x-filament::icon-button :badge="(string) $count" :badge-color="Palette::informative()" color="gray" :href="InboxResource::getUrl(panel: 'member')" :icon="Heroicon::OutlinedEnvelope"
         icon-size="lg" :label="$label" tag="a" :tooltip="$label" />
 @endif

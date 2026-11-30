@@ -25,6 +25,10 @@ The gitignored file `.agent-accounts.json` lists local logins that are safe for 
 
 On Livewire components that use `InteractsWithActions`, Filament resolves mounted actions by method name after each request. `Action::make('assign')` must be returned from `assignAction()` (or a method literally named `assign`). Nested actions in an `ActionGroup` follow the same rule. A mismatch (for example `Action::make('assignTask')` on `assignAction()`) renders the trigger but clicks do nothing. Prefer `BookingTasks` / `TaskAssigneePanel` as the naming pattern, and cover new panel actions with `callAction` / `mountAction` tests.
 
+## In-app tours
+
+Create new tours with `vendor/bin/sail artisan make:tour` (or `php artisan make:tour` inside Sail), then fill in the stub and register the class on the panel `ToursPlugin::make()->tours([…])` list. Do **not** copy or invent structure from existing tour classes — they may lag the stub; the generator is the source of truth. Persist completions by the tour’s stable string `KEY`, never `::class`. Prefer `data-tour` targets via `TourTarget::attributes()`.
+
 ## System admin is not a team manager
 
 `User::isSystemAdmin()` does **not** imply `manages($team)`. Prefer `manages($team)` (or lead checks) for booking create/update, attendance override/rollcall, debrief complete, and manager booking triage. Allow `isSystemAdmin() || manages($team)` only where product rules intentionally let admins act without membership (equipment sets, catalog give, members/roles, Manager bounce dashboard access without triage). Do not invent a helper that treats every admin as a manager.

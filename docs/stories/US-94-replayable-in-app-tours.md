@@ -1,0 +1,29 @@
+---
+id: US-94
+title: "Replayable in-app tours"
+status: partial
+area: communications
+scope: extra
+---
+
+## Story
+
+As a member, I want interactive how-to tours in the app that I can replay, so that evergreen “how the site works” guidance does not have to live as news posts.
+
+## Acceptance criteria
+
+- Tours are code-defined in git (PHP classes with a stable string `key`, `rank`, `label`, page match, steps, and `autoStart`), registered explicitly per Filament panel — not authored only in the database.
+- Completions are stored per user and tour key (complete or dismiss/skip). Raw PHP class names are not stored as keys.
+- On first visit to a matching page, an eligible tour may auto-start when the tour allows it and the member has not turned off global auto-start.
+- Only one tour overlay mounts at a time; when several match a page, `rank()` (lower first, then `key`) decides order.
+- A shared Help modal lists: unplayed tours on this page (Start / Dismiss), previously played or skipped on this page (Replay), then other tours for the panel. A toggle “Automatically start tours” lives in that modal (not Notification settings).
+- User-menu Help always opens that modal. A header Help shortcut appears only while the current page has unplayed matching tours (same modal).
+- Replay clears the completion for that tour and remounts from the first step.
+- The first member dashboard tour teaches the auto-start preference.
+- `php artisan make:tour` scaffolds new tours; agents and developers prefer that generator over copying existing tours.
+- News stays for announcements and time-bound notices; how-tos belong in tours.
+- Member panel is in scope for v1. Teams/Admin tours and advanced step features (hints, modal preconditions) wait until needed.
+
+## Progress
+
+Partial. Runner, Help modal (menu + contextual header shortcut), auto-start preference, `make:tour`, and the member dashboard tour are in place. Further tours (e.g. booking response, merchandise) and Teams/Admin registration follow as separate work on the same runner.
