@@ -2,6 +2,7 @@
 
 namespace App\Tours\Contracts;
 
+use App\Models\User;
 use App\Tours\TourStep;
 
 interface Tour
@@ -20,6 +21,12 @@ interface Tour
     public function pages(): array;
 
     public function autoStart(): bool;
+
+    /**
+     * Whether the live UI this tour needs is present for the user on this page.
+     * Unavailable tours stay out of unplayed / auto-start / the Help badge.
+     */
+    public function isAvailable(User $user, ?string $pageClass): bool;
 
     /**
      * Driver.js overlay click: none (ignore), close (skip tour), or nextStep.

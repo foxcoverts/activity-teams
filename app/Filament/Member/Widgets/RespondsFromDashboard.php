@@ -42,9 +42,9 @@ trait RespondsFromDashboard
         return $this->dashboardTaskResponseAction(TaskAttendeeStatus::Declined);
     }
 
-    public function respondGroupFor(Booking $booking): ActionGroup
+    public function respondGroupFor(Booking $booking, bool $tourTarget = false): ActionGroup
     {
-        return DashboardRespondActions::make($booking, $this);
+        return DashboardRespondActions::make($booking, $this, $tourTarget);
     }
 
     public function taskRespondGroupFor(Task $task): ActionGroup

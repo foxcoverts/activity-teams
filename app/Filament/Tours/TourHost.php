@@ -110,8 +110,8 @@ class TourHost extends Component implements HasActions, HasSchemas
     /**
      * @return array{
      *     unplayed: list<array{key: string, label: string}>,
-     *     played: list<array{key: string, label: string}>,
-     *     other: list<array{key: string, label: string, url: ?string, finished: bool}>,
+     *     played: list<array{key: string, label: string, available: bool}>,
+     *     other: list<array{key: string, label: string, url: ?string, finished: bool, available: bool}>,
      * }
      */
     private function helpViewData(): array
@@ -142,6 +142,7 @@ class TourHost extends Component implements HasActions, HasSchemas
                 ->map(fn (Tour $tour): array => [
                     'key' => $tour->key(),
                     'label' => $tour->label(),
+                    'available' => $tour->isAvailable($user, $pageClass),
                 ])
                 ->all(),
             'other' => $registry->otherTours($user, $pageClass)
@@ -150,6 +151,7 @@ class TourHost extends Component implements HasActions, HasSchemas
                     'label' => $tour->label(),
                     'url' => $this->tourUrl($tour),
                     'finished' => in_array($tour->key(), $finishedKeys, true),
+                    'available' => $tour->isAvailable($user, $pageClass),
                 ])
                 ->all(),
         ];
@@ -161,6 +163,10 @@ class TourHost extends Component implements HasActions, HasSchemas
         $tour = app(TourRegistry::class)->find($key);
 
         if ($user === null || $tour === null) {
+            return;
+        }
+
+        if (! $tour->isAvailable($user, $this->currentPageClass())) {
             return;
         }
 

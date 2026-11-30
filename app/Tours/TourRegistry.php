@@ -26,6 +26,20 @@ final class TourRegistry
     }
 
     /**
+     * Merge tour classes into the registry (deduped). Panel plugins boot in sequence;
+     * each must add rather than replace so Help keeps a cross-panel catalogue.
+     *
+     * @param  list<class-string<Tour>>  $tourClasses
+     */
+    public function registerTours(array $tourClasses): void
+    {
+        $this->tourClasses = array_values(array_unique([
+            ...$this->tourClasses,
+            ...$tourClasses,
+        ]));
+    }
+
+    /**
      * @return Collection<int, Tour>
      */
     public function all(): Collection
@@ -65,6 +79,7 @@ final class TourRegistry
     {
         return $this->forPage($pageClass)
             ->reject(fn (Tour $tour): bool => $completions->hasFinished($user, $tour->key()))
+            ->filter(fn (Tour $tour): bool => $tour->isAvailable($user, $pageClass))
             ->values();
     }
 
@@ -97,7 +112,7 @@ final class TourRegistry
         }
 
         return $this->unplayedForPage($user, $pageClass, $completions)
-            ->first(fn (Tour $tour): bool => $tour->autoStart());
+            ->first(fn (Tour $tour): bool => $tour->autoStart() && $tour->isAvailable($user, $pageClass));
     }
 
     /**

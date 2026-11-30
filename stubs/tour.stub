@@ -2,6 +2,7 @@
 
 namespace {{ namespace }};
 
+use App\Models\User;
 use App\Tours\Contracts\Tour;
 use App\Tours\TourStep;
 
@@ -40,6 +41,15 @@ class {{ class }} implements Tour
     }
 
     /**
+     * Return false when the live UI this tour needs is missing (e.g. no outstanding invite).
+     * Unavailable tours stay out of unplayed, auto-start, and the Help badge.
+     */
+    public function isAvailable(User $user, ?string $pageClass): bool
+    {
+        return true;
+    }
+
+    /**
      * @return 'none'|'close'|'nextStep'
      */
     public function overlayClickBehavior(): string
@@ -56,7 +66,7 @@ class {{ class }} implements Tour
             // TourStep::make('data-tour-key', __('Title'), __('Description.'))
             //     ->allowPageInteraction()
             //     ->advanceOn('click')
-            //     ->ensure(\App\Tours\TourEnsure::UserMenuOpen),
+            //     ->ensure(\App\Tours\TourEnsure::UserMenuOpen), // must not click the advanceOn target
             // TourStep::make('.fi-css-selector', __('Title'), __('Description.')),
             TourStep::make(
                 null,

@@ -9,6 +9,7 @@
     $showStatus ??= true;
     $showResponse ??= false;
     $showTeam ??= true;
+    $tourRespond ??= false;
     $dimPast ??= true;
     $warning ??= null;
 
@@ -124,7 +125,7 @@
             <p class="text-sm text-gray-600 dark:text-gray-400">
                 {{ $own->isSame(BookingAttendeeStatus::Tentative) ? __('Please confirm if you can make it') : __('Can you help with this?') }}
             </p>
-            {!! $this->respondGroupFor($booking)->toHtml() !!}
+            {!! $this->respondGroupFor($booking, $tourRespond)->toHtml() !!}
         </div>
     @endif
 </li>

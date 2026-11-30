@@ -10,10 +10,15 @@ use App\Filament\Navigation\CrossPanelLinks;
 use App\Filament\Pages\ChangePassword;
 use App\Filament\Teams\NavigationGroup;
 use App\Filament\Teams\Pages\Dashboard;
+use App\Filament\Tours\ToursPlugin;
 use App\Http\Middleware\RememberTenantTeam;
 use App\Http\Middleware\RequireProfileConfirmation;
 use App\Http\Middleware\ShowPublicBookingSummary;
 use App\Models\Team;
+use App\Tours\Member\DashboardTour;
+use App\Tours\Member\RespondToBookingTour;
+use App\Tours\TourTarget;
+use Filament\Actions\Action;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -21,6 +26,7 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -48,6 +54,10 @@ class TeamsPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/theme.css')
             ->plugin(FilamentActivitylog::make())
             ->plugin(FilamentFullCalendarPlugin::make())
+            ->plugin(ToursPlugin::make()->tours([
+                DashboardTour::class,
+                RespondToBookingTour::class,
+            ]))
             ->tenant(Team::class, slugAttribute: 'slug')
             ->tenantMiddleware([
                 RememberTenantTeam::class,
@@ -60,6 +70,12 @@ class TeamsPanelProvider extends PanelProvider
             ])
             ->userMenuItems([
                 EditProfile::userMenuItem(),
+                Action::make('help')
+                    ->label(__('Help'))
+                    ->icon(Heroicon::OutlinedQuestionMarkCircle)
+                    ->alpineClickHandler('$dispatch(\'tours-open-help\')')
+                    ->extraAttributes(TourTarget::attributes('member.user-menu.help'))
+                    ->sort(0),
                 NotificationSettings::userMenuItem(),
                 Feeds::userMenuItem(),
                 ChangePassword::userMenuItem(),

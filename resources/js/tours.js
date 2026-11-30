@@ -8,6 +8,7 @@ let suppressRecord = false;
 const ensureHandlers = {
     'user-menu-open': ensureUserMenuOpen,
     'help-modal-open': ensureHelpModalOpen,
+    'respond-menu-open': ensureRespondMenuOpen,
 };
 
 function isVisible(element) {
@@ -41,15 +42,27 @@ function ensureHelpModalOpen() {
         return;
     }
 
-    const shortcut = document.querySelector('[data-tour="member.dashboard.help"] button, [data-tour="member.dashboard.help"]');
+    // Open via Livewire — do not click the Help shortcut. That control is the
+    // current step's advanceOn target; a programmatic click would advance twice
+    // (once from advanceOn, once from Next's moveNext) and skip the last step.
+    window.Livewire?.dispatch('tours-open-help');
+}
 
-    if (shortcut) {
-        shortcut.click();
+function ensureRespondMenuOpen() {
+    const root = document.querySelector('[data-tour="member.dashboard.respond-choice"]');
+    const panel = root?.querySelector('.fi-dropdown-panel');
 
+    if (isVisible(panel)) {
         return;
     }
 
-    window.Livewire?.dispatch('tours-open-help');
+    // Open via the Filament dropdown shell (mousedown), not a .click() on the
+    // Respond button — that button is often the current step's advanceOn target.
+    const dropdownTrigger = root?.querySelector('.fi-dropdown-trigger');
+
+    if (dropdownTrigger) {
+        dropdownTrigger.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0, cancelable: true }));
+    }
 }
 
 function runEnsure(name) {
@@ -62,14 +75,110 @@ function runEnsure(name) {
 
 function ensureDelay(name) {
     if (name === 'help-modal-open') {
-        return 200;
+        return 400;
     }
 
-    if (name === 'user-menu-open') {
+    if (name === 'user-menu-open' || name === 'respond-menu-open') {
         return 100;
     }
 
     return 0;
+}
+
+/**
+ * Match Driver's own lookup: presence in the document, not computed visibility.
+ * A strict visibility check was timing out for 5s on targets that were already there.
+ */
+function waitForSelector(selector, timeoutMs = 3000) {
+    return new Promise((resolve) => {
+        if (!selector) {
+            resolve(true);
+
+            return;
+        }
+
+        if (document.querySelector(selector)) {
+            resolve(true);
+
+            return;
+        }
+
+        const startedAt = Date.now();
+
+        const timer = window.setInterval(() => {
+            if (document.querySelector(selector)) {
+                window.clearInterval(timer);
+                resolve(true);
+
+                return;
+            }
+
+            if (Date.now() - startedAt >= timeoutMs) {
+                window.clearInterval(timer);
+                resolve(false);
+            }
+        }, 50);
+    });
+}
+
+function sleep(ms) {
+    return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
+function setNextBusy(instance, busy) {
+    const nextButton = instance.getState?.()?.popover?.nextButton;
+
+    if (!nextButton) {
+        return;
+    }
+
+    if (busy) {
+        if (!nextButton.dataset.idleLabel) {
+            nextButton.dataset.idleLabel = nextButton.textContent ?? '';
+        }
+
+        nextButton.disabled = true;
+        nextButton.setAttribute('aria-busy', 'true');
+        nextButton.textContent = nextButton.dataset.idleLabel
+            ? `${nextButton.dataset.idleLabel}…`
+            : '…';
+
+        return;
+    }
+
+    nextButton.disabled = false;
+    nextButton.removeAttribute('aria-busy');
+
+    if (nextButton.dataset.idleLabel) {
+        nextButton.textContent = nextButton.dataset.idleLabel;
+        delete nextButton.dataset.idleLabel;
+    }
+}
+
+async function prepareNextStep(instance, nextStep) {
+    const nextEnsure = nextStep?.data?.ensure;
+    const nextElement = nextStep?.element;
+    const needsWait = Boolean(nextEnsure) || Boolean(nextElement && !document.querySelector(nextElement));
+
+    if (!needsWait) {
+        return;
+    }
+
+    setNextBusy(instance, true);
+
+    try {
+        runEnsure(nextEnsure);
+
+        const delay = ensureDelay(nextEnsure);
+
+        if (delay > 0) {
+            await sleep(delay);
+        }
+
+        await waitForSelector(nextElement);
+    } finally {
+        setNextBusy(instance, false);
+    }
 }
 
 window.runAppTour = function runAppTour(config, component) {
@@ -102,23 +211,25 @@ window.runAppTour = function runAppTour(config, component) {
                 title: step.title,
                 description: step.description,
                 side: step.side || 'bottom',
-                onNextClick: (_element, _stepConfig, { driver: instance }) => {
+                onNextClick: async (_element, _stepConfig, { driver: instance }) => {
                     if (instance.isLastStep()) {
                         instance.moveNext();
 
                         return;
                     }
 
-                    const nextIndex = (instance.getActiveIndex() ?? 0) + 1;
-                    const nextEnsure = instance.getConfig().steps?.[nextIndex]?.data?.ensure;
+                    const currentIndex = instance.getActiveIndex() ?? 0;
+                    const nextIndex = currentIndex + 1;
+                    const nextStep = instance.getConfig().steps?.[nextIndex];
 
-                    runEnsure(nextEnsure);
+                    await prepareNextStep(instance, nextStep);
 
-                    window.setTimeout(() => {
-                        if (activeDriver === instance) {
-                            instance.moveNext();
-                        }
-                    }, ensureDelay(nextEnsure));
+                    // Ensures must not click the current step's advanceOn target, but if
+                    // they do (or the visitor clicks it during prepare), Driver may already
+                    // have advanced — calling moveNext again would skip a step.
+                    if (activeDriver === instance && (instance.getActiveIndex() ?? 0) === currentIndex) {
+                        instance.moveNext();
+                    }
                 },
             },
         };
@@ -129,10 +240,17 @@ window.runAppTour = function runAppTour(config, component) {
     activeDriver = driver({
         showProgress: true,
         animate: true,
+        duration: 200,
         allowClose: true,
         overlayOpacity: 0.5,
         stagePadding: 8,
-        waitForElement: 3000,
+        // Never use Driver's wait UI — it greys the popover and skips the backdrop.
+        waitForElement: 0,
+        waitForRemovedElement: 0,
+        onElementMissing: () => {
+            // Livewire morphs can detach the highlighted node briefly; rebind on the
+            // next mutation via Driver's selector lookup instead of greying the tour.
+        },
         overlayClickBehavior,
         steps: driverSteps,
         onHighlightStarted: (_element, step) => {

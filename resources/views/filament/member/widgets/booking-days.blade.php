@@ -2,9 +2,11 @@
     $showStatus ??= true;
     $showResponse ??= false;
     $showTeam ??= true;
+    $tourRespond ??= false;
     $dimPast ??= true;
     $warnings ??= [];
     $days = $bookings->groupBy(fn ($booking) => localDate($booking->start_at, $booking->timezone)->toDateString());
+    $tourRespondBookingId = $tourRespond ? $bookings->first()?->getKey() : null;
 @endphp
 
 <ul class="space-y-3">
@@ -29,6 +31,7 @@
                         'showStatus' => $showStatus,
                         'showResponse' => $showResponse,
                         'dimPast' => $dimPast,
+                        'tourRespond' => $tourRespondBookingId !== null && $booking->getKey() === $tourRespondBookingId,
                     ])
                 @endforeach
             </ul>

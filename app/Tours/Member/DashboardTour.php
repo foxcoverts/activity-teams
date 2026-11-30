@@ -3,6 +3,7 @@
 namespace App\Tours\Member;
 
 use App\Filament\Member\Pages\Dashboard;
+use App\Models\User;
 use App\Tours\Contracts\Tour;
 use App\Tours\TourEnsure;
 use App\Tours\TourStep;
@@ -37,6 +38,11 @@ class DashboardTour implements Tour
     }
 
     public function autoStart(): bool
+    {
+        return true;
+    }
+
+    public function isAvailable(User $user, ?string $pageClass): bool
     {
         return true;
     }

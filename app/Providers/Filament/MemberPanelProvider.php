@@ -15,6 +15,7 @@ use App\Filament\Tours\ToursPlugin;
 use App\Http\Middleware\RequireProfileConfirmation;
 use App\Http\Middleware\ShowPublicBookingSummary;
 use App\Tours\Member\DashboardTour;
+use App\Tours\Member\RespondToBookingTour;
 use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Http\Middleware\Authenticate;
@@ -58,6 +59,7 @@ class MemberPanelProvider extends PanelProvider
             ->plugin(FilamentFullCalendarPlugin::make())
             ->plugin(ToursPlugin::make()->tours([
                 DashboardTour::class,
+                RespondToBookingTour::class,
             ]))
             ->navigationGroups(NavigationGroup::class)
             ->discoverResources(in: app_path('Filament/Member/Resources'), for: 'App\\Filament\\Member\\Resources')
