@@ -538,9 +538,7 @@ class TaskAssigneeTest extends TestCase
             ->assertSee('fi-ta-person', false)
             ->assertSee('fi-ta-person-description', false)
             ->assertSee('md:fi-visible', false)
-            ->assertSee('data-size-from="md"', false)
-            ->assertSee('--fi-person-avatar-size: 32px', false)
-            ->assertSee('--fi-person-avatar-size-from: 48px', false)
+            ->assertSeeHtml('height: 32px; width: 32px')
             ->assertSeeHtml($memberUrl)
             ->assertSee(str_replace('&', '&amp;', $avatarUrl), false);
 
@@ -548,8 +546,8 @@ class TaskAssigneeTest extends TestCase
 
         $this->assertSame('md', $column->getHeadingVisibleFrom());
         $this->assertSame($statusLabel, $column->getPersonDescription());
-        $this->assertTrue($column->usesResponsiveDescribedAvatarSize());
-        $this->assertSame(48, $column->getPersonSize());
+        $this->assertFalse($column->usesResponsiveDescribedAvatarSize());
+        $this->assertSame(32, $column->getPersonSize());
     }
 
     private function taskContext(): array

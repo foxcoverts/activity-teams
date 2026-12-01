@@ -396,7 +396,7 @@ class DashboardTest extends TestCase
         Livewire::test(ThisWeekWidget::class)->assertDontSeeHtml('opacity-60');
     }
 
-    public function test_your_tasks_lists_overdue_before_assigned_and_includes_needs_action_invites(): void
+    public function test_your_tasks_lists_overdue_before_assigned_and_excludes_invites(): void
     {
         $team = $this->enableTasks();
         $overdue = $this->assignedTask($team, TaskAttendeeStatus::Accepted, [
@@ -404,7 +404,7 @@ class DashboardTest extends TestCase
             'due_at' => now()->subDay(),
             'priority' => TaskPriority::Low,
         ]);
-        $invite = $this->assignedTask($team, TaskAttendeeStatus::NeedsAction, [
+        $this->assignedTask($team, TaskAttendeeStatus::NeedsAction, [
             'summary' => 'Invite to restock',
             'due_at' => now()->addDays(3),
             'priority' => TaskPriority::High,
@@ -424,15 +424,103 @@ class DashboardTest extends TestCase
             ->assertSee('Overdue')
             ->assertSee('Assigned')
             ->assertSee('Overdue pad check')
-            ->assertSee('overdue')
-            ->assertSee('Invite to restock')
-            ->assertSee('Awaiting response')
-            ->assertDontSee('Declined task');
+            ->assertSeeHtml('bg-red-50')
+            ->assertDontSee('Invite to restock')
+            ->assertDontSee('Declined task')
+            ->assertSeeHtml('title="Low"');
 
         $this->assertSame([$overdue->id], $widget->viewData('overdue')->pluck('id')->all());
-        $this->assertSame([$invite->id, $laterLow->id], $widget->viewData('assigned')->pluck('id')->all());
+        $this->assertSame([$laterLow->id], $widget->viewData('assigned')->pluck('id')->all());
         $this->assertSame(TaskResource::getUrl('index'), $widget->viewData('tasksUrl'));
         Livewire::test(AllCaughtUpWidget::class)->assertDontSee("You're all caught up");
+    }
+
+    public function test_needs_response_lists_task_invites_with_respond_actions(): void
+    {
+        $team = $this->enableTasks();
+        $invite = $this->assignedTask($team, TaskAttendeeStatus::NeedsAction, [
+            'summary' => 'Invite to restock',
+            'due_at' => now()->addDays(3),
+            'priority' => TaskPriority::High,
+        ]);
+        $this->assignedTask($team, TaskAttendeeStatus::Accepted, [
+            'summary' => 'Already accepted',
+            'due_at' => now()->addWeek(),
+        ]);
+
+        $widget = Livewire::test(NeedsResponseWidget::class)
+            ->assertSee('Needs your response')
+            ->assertSee('Tasks')
+            ->assertSee('Invite to restock')
+            ->assertSee('Can you take this on?')
+            ->assertSee(__('Respond'))
+            ->assertDontSee('Already accepted');
+
+        $this->assertSame([$invite->id], $widget->viewData('tasks')->pluck('id')->all());
+        $this->assertSame(1, $widget->viewData('tasksTotal'));
+        Livewire::test(AssignedTasksWidget::class)->assertDontSee('Invite to restock');
+    }
+
+    public function test_accepting_a_task_invite_from_the_dashboard_moves_it_to_your_tasks(): void
+    {
+        $invite = $this->assignedTask($this->enableTasks(), TaskAttendeeStatus::NeedsAction, [
+            'summary' => 'Please accept me',
+            'due_at' => now()->addDays(2),
+        ]);
+
+        Livewire::test(NeedsResponseWidget::class)
+            ->assertSee('Please accept me')
+            ->callAction('respondTaskAccepted', arguments: ['task' => (string) $invite->getKey()])
+            ->assertHasNoErrors()
+            ->assertDispatched('dashboard-updated')
+            ->assertDontSee('Please accept me');
+
+        $this->assertSame(TaskAttendeeStatus::Accepted, $invite->fresh()->attendance?->status);
+
+        Livewire::test(AssignedTasksWidget::class)
+            ->assertSee('Your tasks')
+            ->assertSee('Please accept me');
+    }
+
+    public function test_declining_a_task_invite_from_the_dashboard_removes_it(): void
+    {
+        $invite = $this->assignedTask($this->enableTasks(), TaskAttendeeStatus::NeedsAction, [
+            'summary' => 'Please decline me',
+            'due_at' => now()->addDays(2),
+        ]);
+
+        Livewire::test(NeedsResponseWidget::class)
+            ->assertSee('Please decline me')
+            ->callAction('respondTaskDeclined', arguments: ['task' => (string) $invite->getKey()])
+            ->assertHasNoErrors()
+            ->assertDispatched('dashboard-updated')
+            ->assertDontSee('Needs your response');
+
+        $this->assertSame(TaskAttendeeStatus::Declined, $invite->fresh()->attendance?->status);
+        Livewire::test(AssignedTasksWidget::class)->assertDontSee('Please decline me');
+        Livewire::test(AllCaughtUpWidget::class)->assertSee("You're all caught up");
+    }
+
+    public function test_your_tasks_shows_one_row_by_default_and_all_tasks_when_truncated(): void
+    {
+        $team = $this->enableTasks();
+
+        foreach (range(1, 5) as $day) {
+            $this->assignedTask($team, TaskAttendeeStatus::Accepted, [
+                'summary' => "Assigned {$day}",
+                'due_at' => now()->addDays($day),
+                'priority' => TaskPriority::Medium,
+            ]);
+        }
+
+        $widget = Livewire::test(AssignedTasksWidget::class)
+            ->assertSee('Your tasks')
+            ->assertSee('Show more')
+            ->assertSee('All tasks');
+
+        $this->assertCount(4, $widget->viewData('assigned'));
+        $this->assertSame(5, $widget->viewData('assignedTotal'));
+        $widget->assertSeeHtml('x-show="!expanded"');
     }
 
     public function test_your_tasks_alone_prevents_all_caught_up(): void
@@ -454,7 +542,7 @@ class DashboardTest extends TestCase
             'due_at' => now()->subDay(),
         ]);
 
-        foreach (range(1, 6) as $day) {
+        foreach (range(1, 5) as $day) {
             $this->assignedTask($team, TaskAttendeeStatus::Accepted, [
                 'summary' => "Assigned {$day}",
                 'due_at' => now()->addDays($day),
@@ -462,7 +550,14 @@ class DashboardTest extends TestCase
             ]);
         }
 
-        Livewire::test(AssignedTasksWidget::class)->assertSee('All tasks');
+        $widget = Livewire::test(AssignedTasksWidget::class)
+            ->assertSee('All tasks')
+            ->assertSee('Show more');
+
+        $this->assertCount(1, $widget->viewData('overdue'));
+        $this->assertCount(3, $widget->viewData('assigned'));
+        $this->assertSame(1, $widget->viewData('overdueTotal'));
+        $this->assertSame(5, $widget->viewData('assignedTotal'));
     }
 
     public function test_completing_a_task_from_the_dashboard_refreshes_sections(): void

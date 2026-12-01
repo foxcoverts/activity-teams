@@ -22,6 +22,10 @@ class MemberDashboard
 {
     public const PREVIEW_LIMIT = 5;
 
+    public const TASKS_DEFAULT_VISIBLE = 1;
+
+    public const TASKS_REVEALED_VISIBLE = 4;
+
     public const WINDOW_DAYS = 7;
 
     public const MAYBE_MONTHS = 3;
@@ -58,7 +62,14 @@ class MemberDashboard
     }
 
     /**
-     * @return array{awaiting: Collection<int, Booking>, awaitingTotal: int, maybe: Collection<int, Booking>, maybeTotal: int}
+     * @return array{
+     *     awaiting: Collection<int, Booking>,
+     *     awaitingTotal: int,
+     *     maybe: Collection<int, Booking>,
+     *     maybeTotal: int,
+     *     tasks: Collection<int, Task>,
+     *     tasksTotal: int
+     * }
      */
     public function needsResponse(): array
     {
@@ -66,12 +77,15 @@ class MemberDashboard
         $maybe = $this->outstandingAfterWindow(BookingAttendeeStatus::Tentative)
             ->filter(fn (Booking $booking): bool => $booking->start_at->lte(now()->addMonths(self::MAYBE_MONTHS)))
             ->values();
+        $tasks = $this->taskInvites();
 
         return [
             'awaiting' => $awaiting->take(self::PREVIEW_LIMIT)->values(),
             'awaitingTotal' => $awaiting->count(),
             'maybe' => $maybe->take(self::PREVIEW_LIMIT)->values(),
             'maybeTotal' => $maybe->count(),
+            'tasks' => $tasks->take(self::PREVIEW_LIMIT)->values(),
+            'tasksTotal' => $tasks->count(),
         ];
     }
 
@@ -106,32 +120,28 @@ class MemberDashboard
     }
 
     /**
-     * Open tasks assigned to the member (including needs-action invites). Overdue rows are exclusive to that block.
+     * Open tasks the member has accepted (or marked maybe / in process). Overdue rows are exclusive to that block.
+     * Needs-action invites belong in {@see needsResponse()} instead.
      *
      * @return array{overdue: Collection<int, Task>, overdueTotal: int, assigned: Collection<int, Task>, assignedTotal: int}
      */
     public function assignedTasks(): array
     {
-        $active = array_map(
+        $accepted = array_map(
             fn (TaskAttendeeStatus $status): string => $status->value,
-            TaskAttendeeStatus::activeAssignments(),
+            array_values(array_filter(
+                TaskAttendeeStatus::activeAssignments(),
+                fn (TaskAttendeeStatus $status): bool => $status !== TaskAttendeeStatus::NeedsAction,
+            )),
         );
 
-        $base = Task::query()
-            ->visibleTo($this->user)
-            ->open()
-            ->when($this->team instanceof Team, fn (Builder $query) => $query->forTeam($this->team))
+        $base = $this->tasksQuery()
             ->whereHas(
                 'attendance',
                 fn (Builder $attendance): Builder => $attendance
                     ->where('user_id', $this->user->getKey())
-                    ->whereIn('status', $active),
-            )
-            ->with([
-                'team',
-                'venue',
-                'attendance' => fn ($attendance) => $attendance->where('user_id', $this->user->getKey()),
-            ]);
+                    ->whereIn('status', $accepted),
+            );
 
         $overdueAll = (clone $base)
             ->whereNotNull('due_at')
@@ -146,10 +156,13 @@ class MemberDashboard
             ->orderedForList()
             ->get();
 
+        $overdue = $overdueAll->take(self::TASKS_REVEALED_VISIBLE)->values();
+        $assignedSlots = self::TASKS_REVEALED_VISIBLE - $overdue->count();
+
         return [
-            'overdue' => $overdueAll->take(self::PREVIEW_LIMIT)->values(),
+            'overdue' => $overdue,
             'overdueTotal' => $overdueAll->count(),
-            'assigned' => $assignedAll->take(self::PREVIEW_LIMIT)->values(),
+            'assigned' => $assignedAll->take($assignedSlots)->values(),
             'assignedTotal' => $assignedAll->count(),
         ];
     }
@@ -171,6 +184,7 @@ class MemberDashboard
             || $this->unreadPreview()->isNotEmpty()
             || $needs['awaiting']->isNotEmpty()
             || $needs['maybe']->isNotEmpty()
+            || $needs['tasks']->isNotEmpty()
             || $tasks['overdue']->isNotEmpty()
             || $tasks['assigned']->isNotEmpty()
             || $debriefsDue->isNotEmpty()
@@ -264,6 +278,40 @@ class MemberDashboard
                 $this->windowStart($booking)->addDays(self::WINDOW_DAYS)
             ))
             ->values();
+    }
+
+    /**
+     * Open task invites awaiting the member's Accept / Decline.
+     *
+     * @return Collection<int, Task>
+     */
+    private function taskInvites(): Collection
+    {
+        return $this->tasksQuery()
+            ->whereHas(
+                'attendance',
+                fn (Builder $attendance): Builder => $attendance
+                    ->where('user_id', $this->user->getKey())
+                    ->where('status', TaskAttendeeStatus::NeedsAction),
+            )
+            ->orderedForList()
+            ->get();
+    }
+
+    /**
+     * @return Builder<Task>
+     */
+    private function tasksQuery(): Builder
+    {
+        return Task::query()
+            ->visibleTo($this->user)
+            ->open()
+            ->when($this->team instanceof Team, fn (Builder $query) => $query->forTeam($this->team))
+            ->with([
+                'team',
+                'venue',
+                'attendance' => fn ($attendance) => $attendance->where('user_id', $this->user->getKey()),
+            ]);
     }
 
     /**
