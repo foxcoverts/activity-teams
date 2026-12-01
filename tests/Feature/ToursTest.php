@@ -6,14 +6,34 @@ use App\Enums\BookingAttendeeStatus;
 use App\Enums\MembershipRole;
 use App\Filament\Member\Pages\Dashboard;
 use App\Filament\Member\Pages\NotificationSettings;
+use App\Filament\Member\Resources\Bookings\Pages\ListBookings as MemberListBookings;
+use App\Filament\Member\Resources\Inbox\Pages\ListNotifications;
+use App\Filament\Member\Resources\Keys\Pages\ListKeys;
 use App\Filament\Teams\Pages\Dashboard as TeamsDashboard;
+use App\Filament\Teams\Resources\Activities\Pages\ListActivities;
+use App\Filament\Teams\Resources\Bookings\Pages\CreateBooking;
+use App\Filament\Teams\Resources\Bookings\Pages\ListBookings;
+use App\Filament\Teams\Resources\Bookings\Pages\ViewBooking;
+use App\Filament\Teams\Resources\Keys\Pages\ListKeys as TeamsListKeys;
+use App\Filament\Teams\Resources\Venues\Pages\ListVenues;
 use App\Filament\Tours\TourHost;
+use App\Models\Activity;
 use App\Models\Booking;
+use App\Models\Key;
+use App\Models\Lock;
 use App\Models\Team;
 use App\Models\User;
 use App\Models\UserTourCompletion;
+use App\Models\Venue;
+use App\Notifications\LeadNeededNotification;
+use App\Tours\Member\BookingViewTour;
 use App\Tours\Member\DashboardTour;
+use App\Tours\Member\InboxTour;
+use App\Tours\Member\PassKeyTour;
 use App\Tours\Member\RespondToBookingTour;
+use App\Tours\Teams\ActivitiesTour;
+use App\Tours\Teams\CreateBookingTour;
+use App\Tours\Teams\VenuesTour;
 use App\Tours\TourCompletions;
 use App\Tours\TourEnsure;
 use App\Tours\TourRegistry;
@@ -38,6 +58,12 @@ class ToursTest extends TestCase
         app(TourRegistry::class)->setTours([
             DashboardTour::class,
             RespondToBookingTour::class,
+            InboxTour::class,
+            BookingViewTour::class,
+            CreateBookingTour::class,
+            PassKeyTour::class,
+            ActivitiesTour::class,
+            VenuesTour::class,
         ]);
     }
 
@@ -89,7 +115,47 @@ class ToursTest extends TestCase
             [DashboardTour::KEY],
             $registry->unplayedForPage($user, $component->get('pageClass'), $completions)->map->key()->all(),
         );
-        $this->assertTrue($registry->otherTours($user, $component->get('pageClass'))->isEmpty());
+        $this->assertFalse(
+            $registry->otherTours($user, $component->get('pageClass'))
+                ->contains(fn ($tour): bool => $tour->key() === CreateBookingTour::KEY),
+            'Manager-only tours stay out of Help when the user manages no teams',
+        );
+    }
+
+    public function test_help_hides_manager_tours_from_members_who_manage_no_teams(): void
+    {
+        $member = User::factory()->teamMember()->create(['tours_auto_start' => false]);
+        $manager = User::factory()->teamManager()->create(['tours_auto_start' => false]);
+
+        $this->assertFalse((new CreateBookingTour)->isOffered($member));
+        $this->assertFalse((new ActivitiesTour)->isOffered($member));
+        $this->assertFalse((new VenuesTour)->isOffered($member));
+        $this->assertTrue((new CreateBookingTour)->isOffered($manager));
+
+        $method = new ReflectionMethod(TourHost::class, 'helpViewData');
+
+        $memberOther = collect(
+            $method->invoke(
+                Livewire::actingAs($member)
+                    ->test(TourHost::class, ['pageClassOverride' => Dashboard::class])
+                    ->instance(),
+            )['other'],
+        )->pluck('key');
+
+        $managerOther = collect(
+            $method->invoke(
+                Livewire::actingAs($manager)
+                    ->test(TourHost::class, ['pageClassOverride' => Dashboard::class])
+                    ->instance(),
+            )['other'],
+        )->pluck('key');
+
+        $this->assertFalse($memberOther->contains(CreateBookingTour::KEY));
+        $this->assertFalse($memberOther->contains(ActivitiesTour::KEY));
+        $this->assertFalse($memberOther->contains(VenuesTour::KEY));
+        $this->assertTrue($managerOther->contains(CreateBookingTour::KEY));
+        $this->assertTrue($managerOther->contains(ActivitiesTour::KEY));
+        $this->assertTrue($managerOther->contains(VenuesTour::KEY));
     }
 
     public function test_other_page_tours_in_help_include_finished_state_for_start_vs_replay(): void
@@ -210,10 +276,11 @@ class ToursTest extends TestCase
 
     public function test_finishing_a_tour_clears_the_active_shortcut_flag(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['tours_auto_start' => false]);
 
         Livewire::actingAs($user)
             ->test(TourHost::class, ['pageClassOverride' => Dashboard::class])
+            ->call('startTour', DashboardTour::KEY)
             ->assertSet('activeTourKey', DashboardTour::KEY)
             ->call('tourFinished', DashboardTour::KEY)
             ->assertSet('activeTourKey', null);
@@ -224,6 +291,82 @@ class ToursTest extends TestCase
                 ->instance()
                 ->shouldShowShortcut(),
         );
+    }
+
+    public function test_dormant_progress_keeps_the_help_shortcut_visible(): void
+    {
+        $user = User::factory()->create(['tours_auto_start' => false]);
+
+        UserTourCompletion::factory()->create([
+            'user_id' => $user->getKey(),
+            'tour_key' => DashboardTour::KEY,
+        ]);
+
+        $component = Livewire::actingAs($user)
+            ->test(TourHost::class, ['pageClassOverride' => Dashboard::class]);
+
+        $this->assertFalse($component->instance()->shouldShowShortcut());
+
+        $component
+            ->set('dormantTourKey', DashboardTour::KEY)
+            ->set('dormantStepIndex', 2);
+
+        $this->assertTrue($component->instance()->shouldShowShortcut());
+    }
+
+    public function test_resume_tour_dispatches_from_the_given_step_index(): void
+    {
+        $user = User::factory()->create(['tours_auto_start' => false]);
+
+        $component = Livewire::actingAs($user)
+            ->test(TourHost::class, ['pageClassOverride' => Dashboard::class])
+            ->set('dormantTourKey', DashboardTour::KEY)
+            ->set('dormantStepIndex', 3)
+            ->call('resumeTour', DashboardTour::KEY, 3, Dashboard::class)
+            ->assertSet('activeTourKey', DashboardTour::KEY)
+            ->assertSet('dormantTourKey', null)
+            ->assertSet('dormantStepIndex', null);
+
+        $this->assertTrue($component->instance()->shouldShowShortcut());
+    }
+
+    public function test_resume_tour_clears_progress_when_unavailable(): void
+    {
+        $user = User::factory()->teamMember()->create(['tours_auto_start' => false]);
+
+        Livewire::actingAs($user)
+            ->test(TourHost::class, ['pageClassOverride' => Dashboard::class])
+            ->set('dormantTourKey', RespondToBookingTour::KEY)
+            ->set('dormantStepIndex', 1)
+            ->call('resumeTour', RespondToBookingTour::KEY, 1)
+            ->assertSet('activeTourKey', null)
+            ->assertSet('dormantTourKey', null);
+    }
+
+    public function test_tour_step_includes_optional_page_in_payload(): void
+    {
+        $step = TourStep::make('member.example', 'Title', 'Body')
+            ->page(Dashboard::class)
+            ->toArray();
+
+        $this->assertSame(Dashboard::class, $step['page']);
+        $this->assertArrayHasKey('page', TourStep::make(null, 'Title', 'Body')->toArray());
+        $this->assertNull(TourStep::make(null, 'Title', 'Body')->toArray()['page']);
+    }
+
+    public function test_help_view_includes_dormant_tour_key(): void
+    {
+        $user = User::factory()->create(['tours_auto_start' => false]);
+
+        $component = Livewire::actingAs($user)
+            ->test(TourHost::class, ['pageClassOverride' => Dashboard::class])
+            ->set('dormantTourKey', DashboardTour::KEY)
+            ->set('dormantStepIndex', 1);
+
+        $method = new ReflectionMethod(TourHost::class, 'helpViewData');
+        $data = $method->invoke($component->instance());
+
+        $this->assertSame(DashboardTour::KEY, $data['dormantTourKey']);
     }
 
     public function test_toggling_auto_start_persists_on_the_user(): void
@@ -453,5 +596,351 @@ class ToursTest extends TestCase
         $this->assertNotNull($home);
         $this->assertTrue($home['available']);
         $this->assertNotNull($home['url']);
+    }
+
+    public function test_inbox_tour_is_unavailable_without_unread_notices(): void
+    {
+        $user = User::factory()->teamMember()->create();
+
+        $this->assertFalse((new InboxTour)->isAvailable($user, ListNotifications::class));
+    }
+
+    public function test_inbox_tour_auto_starts_on_the_list_when_unread_exists(): void
+    {
+        $user = User::factory()->teamMember()->create(['tours_auto_start' => true]);
+        $team = $user->teams()->firstOrFail();
+        $booking = Booking::factory()->forTeam($team)->confirmed()->create([
+            'start_at' => '2026-12-10 18:00:00',
+            'end_at' => '2026-12-10 20:00:00',
+        ]);
+        $user->notify(new LeadNeededNotification($booking, null));
+
+        foreach ([DashboardTour::KEY, RespondToBookingTour::KEY] as $key) {
+            UserTourCompletion::factory()->create([
+                'user_id' => $user->getKey(),
+                'tour_key' => $key,
+            ]);
+        }
+
+        $next = app(TourRegistry::class)->nextAutoStart($user, ListNotifications::class, app(TourCompletions::class));
+
+        $this->assertInstanceOf(InboxTour::class, $next);
+        $this->assertTrue((new InboxTour)->isAvailable($user, Dashboard::class));
+    }
+
+    public function test_inbox_tour_payload_marks_list_steps_with_page(): void
+    {
+        $tour = new InboxTour;
+        $steps = array_map(fn (TourStep $step): array => $step->toArray(), $tour->steps());
+
+        $this->assertSame(ListNotifications::class, $tour->pages()[0]);
+        $this->assertSame([Dashboard::class], $tour->entryPages());
+        $this->assertSame(Dashboard::class, $steps[0]['page']);
+        $this->assertSame(Dashboard::class, $steps[1]['page']);
+        $this->assertSame(ListNotifications::class, $steps[2]['page']);
+        $this->assertSame('click', $steps[1]['advanceOn']);
+        $this->assertSame('[data-tour="member.inbox.mark-all-read"]', $steps[3]['element']);
+    }
+
+    public function test_help_open_page_for_inbox_tour_goes_to_the_inbox_list(): void
+    {
+        $user = User::factory()->create(['tours_auto_start' => false]);
+
+        $component = Livewire::actingAs($user)
+            ->test(TourHost::class, ['pageClassOverride' => NotificationSettings::class]);
+
+        $method = new ReflectionMethod(TourHost::class, 'helpViewData');
+        $data = $method->invoke($component->instance());
+
+        $inbox = collect($data['other'])->firstWhere('key', InboxTour::KEY);
+
+        $this->assertNotNull($inbox);
+        $this->assertSame(ListNotifications::getUrl(panel: 'member'), $inbox['url']);
+    }
+
+    public function test_booking_view_tour_requires_an_eligible_booking(): void
+    {
+        $user = User::factory()->teamMember()->create();
+
+        $this->assertFalse((new BookingViewTour)->isAvailable($user, MemberListBookings::class));
+        // On the view page itself, Help can run without resolving {record}.
+        $this->assertTrue((new BookingViewTour)->isAvailable($user, ViewBooking::class));
+
+        $this->outstandingInvite($user);
+
+        $this->assertTrue((new BookingViewTour)->isAvailable($user, MemberListBookings::class));
+        $this->assertSame(40, (new BookingViewTour)->rank());
+        $this->assertSame(MemberListBookings::class, (new BookingViewTour)->pages()[0]);
+        $this->assertContains(ViewBooking::class, (new BookingViewTour)->pages());
+    }
+
+    public function test_booking_view_tour_is_available_on_view_even_when_not_an_attendee(): void
+    {
+        $user = User::factory()->teamMember()->create();
+        $team = $user->teams()->firstOrFail();
+
+        $booking = Booking::factory()
+            ->forTeam($team)
+            ->confirmed()
+            ->create([
+                'start_at' => '2026-12-10 18:00:00',
+                'end_at' => '2026-12-10 20:00:00',
+            ]);
+
+        $this->actingAs($user);
+        Filament::setCurrentPanel('teams');
+        Filament::setTenant($team);
+
+        $url = ViewBooking::getUrl(panel: 'teams', tenant: $team, parameters: ['record' => $booking]);
+        request()->headers->set('Referer', $url);
+
+        // List pages still need a booking they are on.
+        $this->assertFalse((new BookingViewTour)->isAvailable($user, MemberListBookings::class));
+        $this->assertTrue((new BookingViewTour)->isAvailable($user, ViewBooking::class));
+    }
+
+    public function test_help_lists_open_a_booking_as_available_on_the_view_page(): void
+    {
+        $user = User::factory()->teamMember()->create(['tours_auto_start' => false]);
+
+        $component = Livewire::actingAs($user)
+            ->test(TourHost::class, ['pageClassOverride' => ViewBooking::class]);
+
+        $method = new ReflectionMethod(TourHost::class, 'helpViewData');
+        $data = $method->invoke($component->instance());
+
+        $bookingTour = collect($data['unplayed'])->firstWhere('key', BookingViewTour::KEY);
+
+        $this->assertNotNull($bookingTour);
+        $this->assertTrue($bookingTour['available']);
+    }
+
+    public function test_booking_view_tour_entry_steps_precede_the_view_steps(): void
+    {
+        $tour = new BookingViewTour;
+        $steps = array_map(fn (TourStep $step): array => $step->toArray(), $tour->steps());
+
+        $this->assertSame(MemberListBookings::class, $steps[0]['page']);
+        $this->assertNull($steps[0]['element']);
+        $this->assertSame('[data-tour="member.bookings.list"]', $steps[1]['element']);
+        $this->assertSame('click', $steps[1]['advanceOn']);
+        $this->assertSame(ViewBooking::class, $steps[4]['page']);
+        $this->assertNull($steps[4]['element']);
+        $this->assertTrue($steps[6]['skipIfMissing']);
+        $this->assertTrue($steps[7]['skipIfMissing']);
+        $this->assertSame(TourEnsure::RespondMenuOpen, $steps[7]['ensure']);
+        $this->assertSame(TourEnsure::RespondMenuClosed, $steps[8]['ensure']);
+        $this->assertTrue($steps[10]['skipIfMissing']);
+        $this->assertSame([MemberListBookings::class, ListBookings::class], $tour->entryPages());
+    }
+
+    public function test_tour_step_skip_if_missing_is_in_payload(): void
+    {
+        $step = TourStep::make('member.example', 'Title', 'Body')->skipIfMissing()->toArray();
+
+        $this->assertTrue($step['skipIfMissing']);
+        $this->assertFalse(TourStep::make(null, 'Title', 'Body')->toArray()['skipIfMissing']);
+    }
+
+    public function test_starting_a_tour_off_its_pages_does_not_mount_locally(): void
+    {
+        $user = User::factory()->teamMember()->create(['tours_auto_start' => false]);
+        $this->outstandingInvite($user);
+
+        Livewire::actingAs($user)
+            ->test(TourHost::class, ['pageClassOverride' => NotificationSettings::class])
+            ->call('startTour', BookingViewTour::KEY)
+            ->assertSet('activeTourKey', null);
+    }
+
+    public function test_create_booking_tour_is_help_only_for_managers(): void
+    {
+        $member = User::factory()->teamMember()->create();
+        $manager = User::factory()->teamManager()->create();
+        $team = $manager->teams()->firstOrFail();
+
+        $this->actingAs($member);
+        Filament::setCurrentPanel('teams');
+        Filament::setTenant($member->teams()->firstOrFail());
+
+        $this->assertFalse((new CreateBookingTour)->isOffered($member));
+        $this->assertFalse((new CreateBookingTour)->isAvailable($member, CreateBooking::class));
+        $this->assertFalse((new CreateBookingTour)->autoStart());
+
+        Filament::setTenant($team);
+        $this->actingAs($manager);
+
+        $this->assertTrue((new CreateBookingTour)->isOffered($manager));
+        $this->assertTrue((new CreateBookingTour)->isAvailable($manager, CreateBooking::class));
+        $this->assertSame(50, (new CreateBookingTour)->rank());
+
+        $createSteps = array_map(
+            fn (TourStep $step): array => $step->toArray(),
+            (new CreateBookingTour)->steps(),
+        );
+        $this->assertSame('[data-tour="teams.booking.activity-label-toggle"]', $createSteps[2]['element']);
+        $this->assertSame('click', $createSteps[2]['advanceOn']);
+        $this->assertSame('[data-tour="teams.booking.activity-label"]', $createSteps[3]['element']);
+        $this->assertSame(TourEnsure::BookingActivityLabelOpen, $createSteps[3]['ensure']);
+        $this->assertStringContainsString('Private address', $createSteps[5]['description']);
+    }
+
+    public function test_pass_key_tour_is_unavailable_without_a_passable_key(): void
+    {
+        $user = User::factory()->teamMember()->create();
+
+        $this->assertFalse((new PassKeyTour)->isOffered($user));
+        $this->assertFalse((new PassKeyTour)->isAvailable($user, ListKeys::class));
+        $this->assertSame([ListKeys::class, TeamsListKeys::class], (new PassKeyTour)->pages());
+        $this->assertSame(60, (new PassKeyTour)->rank());
+    }
+
+    public function test_pass_key_tour_closes_the_pass_modal_on_the_done_step(): void
+    {
+        $steps = array_map(
+            fn (TourStep $step): array => $step->toArray(),
+            (new PassKeyTour)->steps(),
+        );
+
+        $this->assertSame(TourEnsure::PassModalOpen, $steps[3]['ensure']);
+        $this->assertSame(TourEnsure::ModalClosed, $steps[4]['ensure']);
+    }
+
+    public function test_help_open_page_for_pass_key_tour_uses_member_keys_not_teams_keys(): void
+    {
+        $user = User::factory()->teamMember()->create(['tours_auto_start' => false]);
+        $team = $user->teams()->firstOrFail();
+        Key::factory()->heldBy($user)->create();
+
+        $this->actingAs($user);
+        Filament::setCurrentPanel('teams');
+        Filament::setTenant($team);
+
+        $component = Livewire::actingAs($user)
+            ->test(TourHost::class, ['pageClassOverride' => TeamsDashboard::class]);
+
+        $method = new ReflectionMethod(TourHost::class, 'helpViewData');
+        $data = $method->invoke($component->instance());
+
+        $passKey = collect($data['other'])->firstWhere('key', PassKeyTour::KEY);
+
+        $this->assertNotNull($passKey);
+        $this->assertSame(ListKeys::getUrl(panel: 'member'), $passKey['url']);
+        $this->assertStringNotContainsString('/teams/', (string) $passKey['url']);
+    }
+
+    public function test_pass_key_tour_is_available_on_teams_keys_list_when_passable(): void
+    {
+        $manager = User::factory()->teamManager()->create();
+        $team = $manager->teams()->firstOrFail();
+        $activity = Activity::factory()->create();
+        $venue = Venue::factory()->create();
+        $team->activities()->sync([$activity->getKey()]);
+        $team->venues()->sync([$venue->getKey()]);
+        $lock = Lock::factory()->requiredFor($activity, $venue)->create();
+        Key::factory()->heldBy($manager)->unlocks($lock)->create();
+
+        $this->actingAs($manager);
+        Filament::setCurrentPanel('teams');
+        Filament::setTenant($team);
+
+        $tour = new PassKeyTour;
+
+        $this->assertTrue($tour->isOffered($manager));
+        $this->assertTrue($tour->isAvailable($manager, TeamsListKeys::class));
+        $this->assertTrue($tour->isAvailable($manager, ListKeys::class));
+        $this->assertContains(TeamsListKeys::class, $tour->pages());
+        $this->assertSame(ListKeys::class, $tour->pages()[0]);
+    }
+
+    public function test_setup_tours_are_help_only_for_managers(): void
+    {
+        $manager = User::factory()->teamManager()->create();
+        $team = $manager->teams()->firstOrFail();
+
+        $this->actingAs($manager);
+        Filament::setCurrentPanel('teams');
+        Filament::setTenant($team);
+
+        $this->assertTrue((new ActivitiesTour)->isAvailable($manager, ListActivities::class));
+        $this->assertFalse((new ActivitiesTour)->autoStart());
+        $this->assertTrue((new VenuesTour)->isAvailable($manager, ListVenues::class));
+        $this->assertFalse((new VenuesTour)->autoStart());
+        $this->assertSame(70, (new ActivitiesTour)->rank());
+        $this->assertSame(80, (new VenuesTour)->rank());
+    }
+
+    public function test_setup_tour_copy_matches_header_action_labels(): void
+    {
+        $manager = User::factory()->teamManager()->create();
+        $this->actingAs($manager);
+
+        $activitySteps = array_map(
+            fn (TourStep $step): array => $step->toArray(),
+            (new ActivitiesTour)->steps(),
+        );
+        $this->assertSame(__('Add an activity'), $activitySteps[1]['title']);
+        $this->assertStringContainsString('Add an activity', $activitySteps[1]['description']);
+        $this->assertSame(__('Need something else?'), $activitySteps[3]['title']);
+        $this->assertStringContainsString('site admin', $activitySteps[3]['description']);
+        $this->assertSame('[data-tour="teams.activities.default-audience"]', $activitySteps[5]['element']);
+        $this->assertTrue($activitySteps[5]['skipIfMissing']);
+
+        $admin = User::factory()->systemAdmin()->create();
+        $this->actingAs($admin);
+        $adminActivitySteps = array_map(
+            fn (TourStep $step): array => $step->toArray(),
+            (new ActivitiesTour)->steps(),
+        );
+        $this->assertSame(__('Give an activity'), $adminActivitySteps[1]['title']);
+        $this->assertNull(
+            collect($adminActivitySteps)->firstWhere('title', __('Need something else?')),
+        );
+        $this->assertSame('[data-tour="teams.activities.default-audience"]', $adminActivitySteps[4]['element']);
+
+        $this->actingAs($manager);
+        $managerVenueTour = new VenuesTour;
+        $managerVenueSteps = array_map(
+            fn (TourStep $step): array => $step->toArray(),
+            $managerVenueTour->steps(),
+        );
+        $this->assertSame([ListVenues::class], $managerVenueTour->pages());
+        $this->assertSame(__('Shared venues'), $managerVenueSteps[1]['title']);
+        $this->assertStringContainsString('similar-venues', $managerVenueSteps[1]['description']);
+        $this->assertStringContainsString('New venue', $managerVenueSteps[1]['description']);
+        $this->assertSame(__('New venue'), $managerVenueSteps[3]['title']);
+        $this->assertNull($managerVenueSteps[3]['advanceOn']);
+        $this->assertStringContainsString('New venue', $managerVenueSteps[3]['description']);
+        $this->assertStringContainsString('wizard', $managerVenueSteps[3]['description']);
+        $this->assertNull(
+            collect($managerVenueSteps)->firstWhere('element', '[data-tour="teams.venues.give"]'),
+        );
+
+        $this->actingAs($admin);
+        $adminVenueSteps = array_map(
+            fn (TourStep $step): array => $step->toArray(),
+            (new VenuesTour)->steps(),
+        );
+        $this->assertSame(__('Give a venue'), $adminVenueSteps[1]['title']);
+        $this->assertFalse($adminVenueSteps[2]['skipIfMissing']);
+        $this->assertSame(TourEnsure::GiveVenueModalOpen, $adminVenueSteps[2]['ensure']);
+        $this->assertSame(__('New venue'), $adminVenueSteps[4]['title']);
+        $this->assertNull($adminVenueSteps[4]['advanceOn']);
+    }
+
+    public function test_registry_includes_the_new_catalogue_tours(): void
+    {
+        $keys = app(TourRegistry::class)->all()->map->key()->all();
+
+        $this->assertSame([
+            DashboardTour::KEY,
+            RespondToBookingTour::KEY,
+            InboxTour::KEY,
+            BookingViewTour::KEY,
+            CreateBookingTour::KEY,
+            PassKeyTour::KEY,
+            ActivitiesTour::KEY,
+            VenuesTour::KEY,
+        ], $keys);
     }
 }

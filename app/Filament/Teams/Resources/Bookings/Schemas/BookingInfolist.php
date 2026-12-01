@@ -10,6 +10,7 @@ use App\Models\Booking;
 use App\Models\User;
 use App\Support\BookingWhen;
 use App\Support\Palette;
+use App\Tours\TourTarget;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Text;
@@ -39,6 +40,7 @@ class BookingInfolist
                 ])
                 ->columns(1)
                 ->columnSpanFull()
+                ->extraAttributes(TourTarget::attributes('member.booking.details'))
                 ->schema([
                     TextEntry::make('when')
                         ->label(__('When'))

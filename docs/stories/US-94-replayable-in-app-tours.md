@@ -22,8 +22,9 @@ As a member, I want interactive how-to tours in the app that I can replay, so th
 - The first member dashboard tour teaches the auto-start preference.
 - `php artisan make:tour` scaffolds new tours; agents and developers prefer that generator over copying existing tours.
 - News stays for announcements and time-bound notices; how-tos belong in tours.
-- Member and Teams panels share the Help catalogue (Home + Respond). Admin tours wait until needed.
+- Member and Teams panels share the Help catalogue. Admin tours wait until needed.
+- Multi-page tours may hand off across pages (sessionStorage progress, silent resume on planned handoff, Help Resume when the visitor wanders back). The Help shortcut stays lit for dormant progress.
 
 ## Progress
 
-Partial. Runner, Help modal (menu + contextual header shortcut), auto-start preference, `make:tour`, `isAvailable` gating, the member Home tour, and the Respond-to-a-booking tour (real invites; Member Home + Teams Overview) are in place. Further tours (e.g. merchandise) follow as separate work on the same runner.
+Partial. Runner (including multi-page handoff / Resume), Help modal, auto-start preference, `make:tour`, `isAvailable` gating, and tours for Home, Respond, Inbox, booking view, create booking, pass key, activities, and venues are in place. Further tours (e.g. merchandise, task respond) follow as separate work on the same runner.

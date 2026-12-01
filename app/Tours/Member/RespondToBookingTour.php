@@ -47,6 +47,11 @@ class RespondToBookingTour implements Tour
         return true;
     }
 
+    public function isOffered(User $user): bool
+    {
+        return true;
+    }
+
     public function isAvailable(User $user, ?string $pageClass): bool
     {
         $team = null;

@@ -41,6 +41,15 @@ class {{ class }} implements Tour
     }
 
     /**
+     * Return false to hide this tour from Help for users who can never take it
+     * (e.g. manager-only tours when the user manages no teams).
+     */
+    public function isOffered(User $user): bool
+    {
+        return true;
+    }
+
+    /**
      * Return false when the live UI this tour needs is missing (e.g. no outstanding invite).
      * Unavailable tours stay out of unplayed, auto-start, and the Help badge.
      */
@@ -67,6 +76,8 @@ class {{ class }} implements Tour
             //     ->allowPageInteraction()
             //     ->advanceOn('click')
             //     ->ensure(\App\Tours\TourEnsure::UserMenuOpen), // must not click the advanceOn target
+            //     ->page(\App\Filament\Member\Pages\Dashboard::class), // multi-page handoff
+            //     ->skipIfMissing(), // omit when the target is absent (empty panels)
             // TourStep::make('.fi-css-selector', __('Title'), __('Description.')),
             TourStep::make(
                 null,

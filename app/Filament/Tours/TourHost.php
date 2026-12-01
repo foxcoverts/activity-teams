@@ -9,6 +9,7 @@ use App\Tours\TourRegistry;
 use Filament\Actions\Action;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
+use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Concerns\InteractsWithSchemas;
@@ -29,6 +30,11 @@ class TourHost extends Component implements HasActions, HasSchemas
 
     /** Keeps the Help shortcut mounted while Driver.js is running (e.g. after Replay). */
     public ?string $activeTourKey = null;
+
+    /** Dormant mid-tour progress (client sessionStorage mirrored for Help / shortcut). */
+    public ?string $dormantTourKey = null;
+
+    public ?int $dormantStepIndex = null;
 
     /**
      * Filament page class for the browser URL. Kept across Livewire updates because
@@ -53,11 +59,20 @@ class TourHost extends Component implements HasActions, HasSchemas
 
         $this->toursAutoStart = (bool) $user->tours_auto_start;
 
-        $tour = $registry->nextAutoStart($user, $this->currentPageClass(), $completions);
+        $next = $registry->nextAutoStart($user, $this->currentPageClass(), $completions);
 
-        if ($tour instanceof Tour) {
-            $this->dispatchTour($tour);
-        }
+        // Wait for Vite tours.js — mount scripts can run before bootstrapAppTour exists.
+        $this->js(
+            '(function(context,component){var run=function(){window.bootstrapAppTour(context,component)};'
+            .'if(typeof window.bootstrapAppTour==="function"){run();return;}'
+            .'var n=0,t=setInterval(function(){n++;if(typeof window.bootstrapAppTour==="function"){clearInterval(t);run()}'
+            .'else if(n>250){clearInterval(t)}},20)})('
+            .json_encode([
+                'pageClass' => $this->currentPageClass(),
+                'autoStart' => $next instanceof Tour ? $this->tourPayload($next) : null,
+            ])
+            .', $wire)',
+        );
     }
 
     public function hydrate(): void
@@ -74,7 +89,7 @@ class TourHost extends Component implements HasActions, HasSchemas
 
     public function shouldShowShortcut(): bool
     {
-        if ($this->activeTourKey !== null) {
+        if ($this->activeTourKey !== null || $this->dormantTourKey !== null) {
             return true;
         }
 
@@ -109,9 +124,10 @@ class TourHost extends Component implements HasActions, HasSchemas
 
     /**
      * @return array{
-     *     unplayed: list<array{key: string, label: string}>,
+     *     unplayed: list<array{key: string, label: string, available: bool}>,
      *     played: list<array{key: string, label: string, available: bool}>,
      *     other: list<array{key: string, label: string, url: ?string, finished: bool, available: bool}>,
+     *     dormantTourKey: ?string,
      * }
      */
     private function helpViewData(): array
@@ -126,19 +142,25 @@ class TourHost extends Component implements HasActions, HasSchemas
                 'unplayed' => [],
                 'played' => [],
                 'other' => [],
+                'dormantTourKey' => $this->dormantTourKey,
             ];
         }
 
         $finishedKeys = $completions->forUser($user)->keys()->all();
 
         return [
-            'unplayed' => $registry->unplayedForPage($user, $pageClass, $completions)
+            // Include unavailable unfinished tours so Help does not hide them on this page.
+            // Still omit tours that are not offered to this user at all.
+            'unplayed' => $registry->unfinishedForPage($user, $pageClass, $completions)
+                ->filter(fn (Tour $tour): bool => $tour->isOffered($user))
                 ->map(fn (Tour $tour): array => [
                     'key' => $tour->key(),
                     'label' => $tour->label(),
+                    'available' => $tour->isAvailable($user, $pageClass),
                 ])
                 ->all(),
             'played' => $registry->playedForPage($user, $pageClass, $completions)
+                ->filter(fn (Tour $tour): bool => $tour->isOffered($user))
                 ->map(fn (Tour $tour): array => [
                     'key' => $tour->key(),
                     'label' => $tour->label(),
@@ -154,6 +176,7 @@ class TourHost extends Component implements HasActions, HasSchemas
                     'available' => $tour->isAvailable($user, $pageClass),
                 ])
                 ->all(),
+            'dormantTourKey' => $this->dormantTourKey,
         ];
     }
 
@@ -161,18 +184,80 @@ class TourHost extends Component implements HasActions, HasSchemas
     {
         $user = $this->user();
         $tour = app(TourRegistry::class)->find($key);
+        $pageClass = $this->currentPageClass();
 
         if ($user === null || $tour === null) {
             return;
         }
 
-        if (! $tour->isAvailable($user, $this->currentPageClass())) {
+        if (! $tour->isAvailable($user, $pageClass)) {
             return;
         }
 
         app(TourCompletions::class)->forget($user, $key);
+        $this->clearDormantProgress();
         $this->closeHelpModal();
+
+        // Off the tour’s pages (Help “Other pages” → Start): hand off to an entry
+        // page so the walkthrough does not mount on the wrong screen.
+        if ($pageClass === null || ! in_array($pageClass, $tour->pages(), true)) {
+            $entry = $this->tourEntry($tour);
+
+            if ($entry === null) {
+                return;
+            }
+
+            $this->js(
+                '(function(payload){var run=function(){window.beginAppTourHandoff(payload)};'
+                .'if(typeof window.beginAppTourHandoff==="function"){run();return;}'
+                .'var n=0,t=setInterval(function(){n++;if(typeof window.beginAppTourHandoff==="function"){clearInterval(t);run()}'
+                .'else if(n>250){clearInterval(t)}},20)})('
+                .json_encode([
+                    'key' => $tour->key(),
+                    'stepIndex' => $this->firstStepIndexForPage($tour, $entry['pageClass']),
+                    'expectedPage' => $entry['pageClass'],
+                    'expectedPages' => $tour->pages(),
+                    'url' => $entry['url'],
+                ])
+                .')',
+            );
+
+            return;
+        }
+
         $this->dispatchTour($tour);
+    }
+
+    public function resumeTour(string $key, int $stepIndex = 0, ?string $clientPageClass = null): void
+    {
+        $user = $this->user();
+        $tour = app(TourRegistry::class)->find($key);
+
+        // Livewire update requests are not the Filament page route — trust the
+        // browser page class from bootstrap / Help when provided.
+        if (is_string($clientPageClass) && $clientPageClass !== '') {
+            $this->pageClass = $clientPageClass;
+        }
+
+        $pageClass = $this->currentPageClass();
+
+        if ($user === null || $tour === null) {
+            $this->js('window.clearAppTourProgress()');
+            $this->clearDormantProgress();
+
+            return;
+        }
+
+        if (! in_array($pageClass, $tour->pages(), true) || ! $tour->isAvailable($user, $pageClass)) {
+            $this->js('window.clearAppTourProgress()');
+            $this->clearDormantProgress();
+
+            return;
+        }
+
+        $this->clearDormantProgress();
+        $this->closeHelpModal();
+        $this->dispatchTour($tour, max(0, $stepIndex));
     }
 
     public function dismissTour(string $key): void
@@ -186,6 +271,8 @@ class TourHost extends Component implements HasActions, HasSchemas
 
         app(TourCompletions::class)->skip($user, $key);
         $this->clearActiveTour($key);
+        $this->clearDormantProgress();
+        $this->js('window.clearAppTourProgress()');
         $this->closeHelpModal();
 
         Notification::make()
@@ -216,6 +303,8 @@ class TourHost extends Component implements HasActions, HasSchemas
 
         app(TourCompletions::class)->complete($user, $key);
         $this->clearActiveTour($key);
+        $this->clearDormantProgress();
+        $this->js('window.clearAppTourProgress()');
     }
 
     public function tourSkipped(string $key): void
@@ -228,6 +317,8 @@ class TourHost extends Component implements HasActions, HasSchemas
 
         app(TourCompletions::class)->skip($user, $key);
         $this->clearActiveTour($key);
+        $this->clearDormantProgress();
+        $this->js('window.clearAppTourProgress()');
     }
 
     public function updatedToursAutoStart(bool $value): void
@@ -241,24 +332,41 @@ class TourHost extends Component implements HasActions, HasSchemas
         $user->forceFill(['tours_auto_start' => $value])->save();
     }
 
-    private function dispatchTour(Tour $tour): void
+    private function dispatchTour(Tour $tour, ?int $startIndex = null): void
     {
         $this->activeTourKey = $tour->key();
 
-        $payload = [
+        $payload = $this->tourPayload($tour);
+        $startArg = $startIndex === null ? 'null' : (string) $startIndex;
+
+        // Livewire morphs the top bar (Help shortcut) before queued JS runs; Driver.js
+        // also waits briefly for step targets that appear with that refresh.
+        $this->js(
+            'window.runAppTour('.json_encode($payload).', $wire, '.$startArg.')',
+        );
+    }
+
+    /**
+     * @return array{
+     *     key: string,
+     *     pageClass: ?string,
+     *     overlayClickBehavior: string,
+     *     entryPages: list<class-string>,
+     *     steps: list<array<string, mixed>>,
+     * }
+     */
+    private function tourPayload(Tour $tour): array
+    {
+        return [
             'key' => $tour->key(),
+            'pageClass' => $this->currentPageClass(),
             'overlayClickBehavior' => $tour->overlayClickBehavior(),
+            'entryPages' => method_exists($tour, 'entryPages') ? $tour->entryPages() : [],
             'steps' => array_map(
                 fn ($step): array => $step->toArray(),
                 $tour->steps(),
             ),
         ];
-
-        // Livewire morphs the top bar (Help shortcut) before queued JS runs; Driver.js
-        // also waits briefly for step targets that appear with that refresh.
-        $this->js(
-            'window.runAppTour('.json_encode($payload).', $wire)',
-        );
     }
 
     private function clearActiveTour(string $key): void
@@ -268,19 +376,106 @@ class TourHost extends Component implements HasActions, HasSchemas
         }
     }
 
+    private function clearDormantProgress(): void
+    {
+        $this->dormantTourKey = null;
+        $this->dormantStepIndex = null;
+    }
+
+    /**
+     * First step that belongs on $pageClass (null page = any page).
+     */
+    private function firstStepIndexForPage(Tour $tour, string $pageClass): int
+    {
+        foreach ($tour->steps() as $index => $step) {
+            if ($step->page === null || $step->page === $pageClass) {
+                return $index;
+            }
+        }
+
+        return 0;
+    }
+
     private function tourUrl(Tour $tour): ?string
     {
-        $pageClass = $tour->pages()[0] ?? null;
+        // Help “Open page” uses pages()[0] — may differ from Start’s entryPages().
+        return $this->urlForPage($tour->pages()[0] ?? null);
+    }
 
-        if ($pageClass === null || ! method_exists($pageClass, 'getUrl')) {
+    /**
+     * Resolve a start URL and the page class that URL actually serves (keeps
+     * handoff expectedPage aligned with the destination).
+     *
+     * @return array{url: string, pageClass: class-string}|null
+     */
+    private function tourEntry(Tour $tour): ?array
+    {
+        /** @var list<class-string> $candidates */
+        $candidates = method_exists($tour, 'entryPages') && $tour->entryPages() !== []
+            ? $tour->entryPages()
+            : array_values(array_filter([$tour->pages()[0] ?? null]));
+
+        foreach ($candidates as $pageClass) {
+            $url = $this->urlForPage($pageClass);
+
+            if ($url === null) {
+                continue;
+            }
+
+            return [
+                'url' => $url,
+                'pageClass' => $pageClass,
+            ];
+        }
+
+        return null;
+    }
+
+    /**
+     * @param  class-string|null  $pageClass
+     */
+    private function urlForPage(?string $pageClass): ?string
+    {
+        if ($pageClass === null || $pageClass === '' || ! method_exists($pageClass, 'getUrl')) {
             return null;
         }
 
-        try {
-            return $pageClass::getUrl(panel: 'member');
-        } catch (\Throwable) {
-            return null;
+        foreach ($this->panelOrderForPage($pageClass) as $panelId) {
+            try {
+                $url = $panelId === 'teams'
+                    ? $pageClass::getUrl(panel: $panelId, tenant: Filament::getTenant())
+                    : $pageClass::getUrl(panel: $panelId);
+            } catch (\Throwable) {
+                continue;
+            }
+
+            if (is_string($url) && $url !== '') {
+                return $url;
+            }
         }
+
+        return null;
+    }
+
+    /**
+     * Prefer the panel that owns the page class. Asking Member\ListKeys for a
+     * teams-panel URL wrongly yields /teams/{tenant}/keys (403 for non-managers).
+     *
+     * @param  class-string  $pageClass
+     * @return list<string>
+     */
+    private function panelOrderForPage(string $pageClass): array
+    {
+        $current = filament()->getCurrentPanel()?->getId() ?? 'member';
+
+        $home = match (true) {
+            str_contains($pageClass, '\\Filament\\Member\\') => 'member',
+            str_contains($pageClass, '\\Filament\\Teams\\') => 'teams',
+            str_contains($pageClass, '\\Filament\\Admin\\') => 'admin',
+            default => $current,
+        };
+
+        return array_values(array_unique([$home, $current, 'member', 'teams', 'admin']));
     }
 
     private function currentPageClass(): ?string

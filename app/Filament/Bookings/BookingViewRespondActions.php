@@ -4,6 +4,7 @@ namespace App\Filament\Bookings;
 
 use App\Enums\BookingAttendeeStatus;
 use App\Models\Booking;
+use App\Tours\TourTarget;
 use Filament\Actions\ActionGroup;
 use Filament\Support\Icons\Heroicon;
 
@@ -15,7 +16,9 @@ class BookingViewRespondActions
             ->label(fn (mixed $livewire): string => static::status($livewire)->getLabel())
             ->icon(fn (mixed $livewire): Heroicon => static::status($livewire)->getIcon())
             ->color(fn (mixed $livewire): array => static::status($livewire)->getColor())
-            ->button();
+            ->button()
+            ->extraAttributes(TourTarget::attributes('member.booking.respond'))
+            ->extraDropdownAttributes(TourTarget::attributes('member.booking.respond-choice'));
     }
 
     private static function status(mixed $livewire): BookingAttendeeStatus

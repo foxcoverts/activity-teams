@@ -8,27 +8,69 @@
             <h3 class="text-sm font-semibold text-gray-950 dark:text-white">{{ __('On this page') }}</h3>
             <ul class="space-y-2">
                 @foreach ($unplayed as $tour)
+                    @php
+                        $canResume = ($dormantTourKey ?? null) === $tour['key']
+                            && (int) ($this->dormantStepIndex ?? 0) > 0;
+                        $available = $tour['available'] ?? true;
+                    @endphp
                     <li
-                        class="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-gray-50 px-4 py-3 ring-1 ring-gray-950/5 dark:bg-white/5 dark:ring-white/10">
-                        <span class="flex min-w-0 items-center gap-2.5 text-sm font-medium text-gray-950 dark:text-white">
-                            <x-filament::icon
-                                :icon="Heroicon::OutlinedPlayCircle"
-                                class="size-5 shrink-0 text-primary-600 dark:text-primary-400"
-                            />
-                            <span class="truncate">{{ $tour['label'] }}</span>
-                        </span>
-                        <div class="flex flex-wrap gap-2">
-                            <x-filament::button size="sm" wire:click="startTour({{ \Illuminate\Support\Js::from($tour['key']) }})">
-                                {{ __('Start') }}
-                            </x-filament::button>
-                            <x-filament::button size="sm" color="gray"
-                                wire:click="dismissTour({{ \Illuminate\Support\Js::from($tour['key']) }})">
-                                {{ __('Dismiss') }}
-                            </x-filament::button>
+                        class="flex flex-col gap-2 rounded-xl bg-gray-50 px-4 py-3 ring-1 ring-gray-950/5 dark:bg-white/5 dark:ring-white/10">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <span class="flex min-w-0 items-center gap-2.5 text-sm font-medium text-gray-950 dark:text-white">
+                                @if ($available)
+                                    <x-filament::icon
+                                        :icon="Heroicon::OutlinedPlayCircle"
+                                        class="size-5 shrink-0 text-primary-600 dark:text-primary-400"
+                                    />
+                                @else
+                                    <x-filament::icon
+                                        :icon="Heroicon::OutlinedPauseCircle"
+                                        class="size-5 shrink-0 text-gray-400 dark:text-gray-500"
+                                    />
+                                @endif
+                                <span class="truncate">{{ $tour['label'] }}</span>
+                            </span>
+                            <div class="flex flex-wrap gap-2">
+                                @if ($canResume)
+                                    <x-filament::button
+                                        size="sm"
+                                        :disabled="! $available"
+                                        wire:click="resumeTour({{ \Illuminate\Support\Js::from($tour['key']) }}, {{ (int) $this->dormantStepIndex }}, {{ \Illuminate\Support\Js::from($this->pageClass) }})"
+                                    >
+                                        {{ __('Resume') }}
+                                    </x-filament::button>
+                                @else
+                                    <x-filament::button
+                                        size="sm"
+                                        color="gray"
+                                        :disabled="! $available"
+                                        wire:click="startTour({{ \Illuminate\Support\Js::from($tour['key']) }})"
+                                    >
+                                        {{ __('Start') }}
+                                    </x-filament::button>
+                                @endif
+                                <x-filament::button size="sm" color="gray"
+                                    wire:click="dismissTour({{ \Illuminate\Support\Js::from($tour['key']) }})">
+                                    {{ __('Dismiss') }}
+                                </x-filament::button>
+                            </div>
                         </div>
+                        @if ($canResume)
+                            <p class="text-xs text-gray-500 dark:text-gray-400">
+                                {{ __('You left this walkthrough unfinished.') }}
+                            </p>
+                        @elseif (! $available)
+                            <p class="text-xs text-gray-500 dark:text-gray-400">
+                                {{ __('Not available right now') }}
+                            </p>
+                        @endif
                     </li>
                 @endforeach
                 @foreach ($played as $tour)
+                    @php
+                        $canResume = ($dormantTourKey ?? null) === $tour['key']
+                            && (int) ($this->dormantStepIndex ?? 0) > 0;
+                    @endphp
                     <li
                         class="flex flex-col gap-2 rounded-xl bg-gray-50 px-4 py-3 ring-1 ring-gray-950/5 dark:bg-white/5 dark:ring-white/10">
                         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -39,20 +81,36 @@
                                 />
                                 <span class="truncate">{{ $tour['label'] }}</span>
                             </span>
-                            <x-filament::button
-                                size="sm"
-                                color="gray"
-                                :disabled="! ($tour['available'] ?? true)"
-                                wire:click="replayTour({{ \Illuminate\Support\Js::from($tour['key']) }})"
-                            >
-                                {{ __('Replay') }}
-                            </x-filament::button>
+                            <div class="flex flex-wrap gap-2">
+                                @if ($canResume)
+                                    <x-filament::button
+                                        size="sm"
+                                        :disabled="! ($tour['available'] ?? true)"
+                                        wire:click="resumeTour({{ \Illuminate\Support\Js::from($tour['key']) }}, {{ (int) $this->dormantStepIndex }}, {{ \Illuminate\Support\Js::from($this->pageClass) }})"
+                                    >
+                                        {{ __('Resume') }}
+                                    </x-filament::button>
+                                @else
+                                    <x-filament::button
+                                        size="sm"
+                                        color="gray"
+                                        :disabled="! ($tour['available'] ?? true)"
+                                        wire:click="replayTour({{ \Illuminate\Support\Js::from($tour['key']) }})"
+                                    >
+                                        {{ __('Replay') }}
+                                    </x-filament::button>
+                                @endif
+                            </div>
                         </div>
-                        @unless ($tour['available'] ?? true)
+                        @if ($canResume)
                             <p class="text-xs text-gray-500 dark:text-gray-400">
-                                {{ __('Available when you have a booking that needs a response') }}
+                                {{ __('You left this walkthrough unfinished.') }}
                             </p>
-                        @endunless
+                        @elseif (! ($tour['available'] ?? true))
+                            <p class="text-xs text-gray-500 dark:text-gray-400">
+                                {{ __('Not available right now') }}
+                            </p>
+                        @endif
                     </li>
                 @endforeach
             </ul>
@@ -76,10 +134,15 @@
                                         :icon="Heroicon::OutlinedCheckCircle"
                                         class="size-5 shrink-0 text-gray-400 dark:text-gray-500"
                                     />
-                                @else
+                                @elseif ($tour['available'] ?? true)
                                     <x-filament::icon
                                         :icon="Heroicon::OutlinedPlayCircle"
                                         class="size-5 shrink-0 text-primary-600 dark:text-primary-400"
+                                    />
+                                @else
+                                    <x-filament::icon
+                                        :icon="Heroicon::OutlinedPauseCircle"
+                                        class="size-5 shrink-0 text-gray-400 dark:text-gray-500"
                                     />
                                 @endif
                                 <span class="truncate">{{ $tour['label'] }}</span>
@@ -102,7 +165,7 @@
                         </div>
                         @unless ($tour['available'] ?? true)
                             <p class="text-xs text-gray-500 dark:text-gray-400">
-                                {{ __('Available when you have a booking that needs a response') }}
+                                {{ __('Not available right now') }}
                             </p>
                         @endunless
                     </li>

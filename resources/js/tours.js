@@ -1,14 +1,27 @@
 import { driver } from 'driver.js';
 import 'driver.js/dist/driver.css';
 
+const PROGRESS_KEY = 'app-tour-progress';
+
 let activeDriver = null;
 let activeKey = null;
+let activePageClass = null;
+let activeSteps = [];
+let activeEntryPages = [];
+let activeStepOffset = 0;
 let suppressRecord = false;
+let leaveBound = false;
 
 const ensureHandlers = {
     'user-menu-open': ensureUserMenuOpen,
     'help-modal-open': ensureHelpModalOpen,
     'respond-menu-open': ensureRespondMenuOpen,
+    'respond-menu-closed': ensureRespondMenuClosed,
+    'pass-modal-open': ensurePassModalOpen,
+    'give-activity-modal-open': ensureGiveActivityModalOpen,
+    'give-venue-modal-open': ensureGiveVenueModalOpen,
+    'modal-closed': ensureModalClosed,
+    'booking-activity-label-open': ensureBookingActivityLabelOpen,
 };
 
 function isVisible(element) {
@@ -48,9 +61,18 @@ function ensureHelpModalOpen() {
     window.Livewire?.dispatch('tours-open-help');
 }
 
+function respondMenuRoot() {
+    return document.querySelector(
+        '[data-tour="member.dashboard.respond-choice"], [data-tour="member.booking.respond-choice"]',
+    );
+}
+
+function respondMenuPanel() {
+    return respondMenuRoot()?.querySelector('.fi-dropdown-panel');
+}
+
 function ensureRespondMenuOpen() {
-    const root = document.querySelector('[data-tour="member.dashboard.respond-choice"]');
-    const panel = root?.querySelector('.fi-dropdown-panel');
+    const panel = respondMenuPanel();
 
     if (isVisible(panel)) {
         return;
@@ -58,11 +80,103 @@ function ensureRespondMenuOpen() {
 
     // Open via the Filament dropdown shell (mousedown), not a .click() on the
     // Respond button — that button is often the current step's advanceOn target.
-    const dropdownTrigger = root?.querySelector('.fi-dropdown-trigger');
+    const dropdownTrigger = respondMenuRoot()?.querySelector('.fi-dropdown-trigger');
 
     if (dropdownTrigger) {
         dropdownTrigger.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0, cancelable: true }));
     }
+}
+
+function ensureRespondMenuClosed() {
+    const panel = respondMenuPanel();
+
+    if (!isVisible(panel)) {
+        return;
+    }
+
+    const dropdownTrigger = respondMenuRoot()?.querySelector('.fi-dropdown-trigger');
+
+    if (dropdownTrigger) {
+        dropdownTrigger.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0, cancelable: true }));
+
+        return;
+    }
+
+    document.dispatchEvent(new KeyboardEvent('keydown', {
+        key: 'Escape',
+        code: 'Escape',
+        keyCode: 27,
+        bubbles: true,
+        cancelable: true,
+    }));
+}
+
+function ensureModalFieldVisible(fieldSelector, triggerSelector) {
+    if (document.querySelector(fieldSelector)) {
+        return;
+    }
+
+    const trigger = document.querySelector(triggerSelector);
+
+    // Safe: this ensure runs on the modal step; the trigger is not this step's advanceOn.
+    trigger?.click();
+}
+
+function ensurePassModalOpen() {
+    ensureModalFieldVisible(
+        '[data-tour="member.keys.pass-holder"]',
+        '[data-tour="member.keys.pass"]',
+    );
+}
+
+function ensureGiveActivityModalOpen() {
+    ensureModalFieldVisible(
+        '[data-tour="teams.activities.give-activity"]',
+        '[data-tour="teams.activities.give"]',
+    );
+}
+
+function ensureGiveVenueModalOpen() {
+    ensureModalFieldVisible(
+        '[data-tour="teams.venues.give-venue"]',
+        '[data-tour="teams.venues.give"]',
+    );
+}
+
+function openModalRoot() {
+    return document.querySelector('.fi-modal.fi-modal-open');
+}
+
+function ensureModalClosed() {
+    const openModal = openModalRoot();
+
+    if (!openModal) {
+        return;
+    }
+
+    const closeButton = openModal.querySelector('.fi-modal-close-btn');
+
+    if (closeButton) {
+        closeButton.click();
+
+        return;
+    }
+
+    // Fallback when the header close control is absent from the tab order.
+    openModal.dispatchEvent(new KeyboardEvent('keydown', {
+        key: 'Escape',
+        code: 'Escape',
+        keyCode: 27,
+        bubbles: true,
+        cancelable: true,
+    }));
+}
+
+function ensureBookingActivityLabelOpen() {
+    ensureModalFieldVisible(
+        '[data-tour="teams.booking.activity-label"], #booking-activity-label',
+        '[data-tour="teams.booking.activity-label-toggle"]',
+    );
 }
 
 function runEnsure(name) {
@@ -78,7 +192,14 @@ function ensureDelay(name) {
         return 400;
     }
 
-    if (name === 'user-menu-open' || name === 'respond-menu-open') {
+    if (
+        name === 'user-menu-open'
+        || name === 'respond-menu-open'
+        || name === 'pass-modal-open'
+        || name === 'give-activity-modal-open'
+        || name === 'give-venue-modal-open'
+        || name === 'booking-activity-label-open'
+    ) {
         return 100;
     }
 
@@ -107,6 +228,36 @@ function waitForSelector(selector, timeoutMs = 3000) {
 
         const timer = window.setInterval(() => {
             if (document.querySelector(selector)) {
+                window.clearInterval(timer);
+                resolve(true);
+
+                return;
+            }
+
+            if (Date.now() - startedAt >= timeoutMs) {
+                window.clearInterval(timer);
+                resolve(false);
+            }
+        }, 50);
+    });
+}
+
+function waitForSelectorGone(selector, timeoutMs = 3000) {
+    return waitUntil(() => !document.querySelector(selector), timeoutMs);
+}
+
+function waitUntil(predicate, timeoutMs = 3000) {
+    return new Promise((resolve) => {
+        if (predicate()) {
+            resolve(true);
+
+            return;
+        }
+
+        const startedAt = Date.now();
+
+        const timer = window.setInterval(() => {
+            if (predicate()) {
                 window.clearInterval(timer);
                 resolve(true);
 
@@ -169,10 +320,18 @@ async function prepareNextStep(instance, nextStep) {
     try {
         runEnsure(nextEnsure);
 
-        const delay = ensureDelay(nextEnsure);
+        // Table/page targets often sit under an open modal or dropdown — wait
+        // until that overlay is gone, not merely until the next selector exists.
+        if (nextEnsure === 'modal-closed') {
+            await waitForSelectorGone('.fi-modal.fi-modal-open');
+        } else if (nextEnsure === 'respond-menu-closed') {
+            await waitUntil(() => !isVisible(respondMenuPanel()));
+        } else {
+            const delay = ensureDelay(nextEnsure);
 
-        if (delay > 0) {
-            await sleep(delay);
+            if (delay > 0) {
+                await sleep(delay);
+            }
         }
 
         await waitForSelector(nextElement);
@@ -181,36 +340,361 @@ async function prepareNextStep(instance, nextStep) {
     }
 }
 
-window.runAppTour = function runAppTour(config, component) {
+function readProgress() {
+    try {
+        const raw = window.sessionStorage.getItem(PROGRESS_KEY);
+
+        if (!raw) {
+            return null;
+        }
+
+        const parsed = JSON.parse(raw);
+
+        if (!parsed || typeof parsed.key !== 'string' || typeof parsed.stepIndex !== 'number') {
+            window.sessionStorage.removeItem(PROGRESS_KEY);
+
+            return null;
+        }
+
+        return parsed;
+    } catch {
+        return null;
+    }
+}
+
+function writeProgress(progress) {
+    try {
+        window.sessionStorage.setItem(PROGRESS_KEY, JSON.stringify({
+            ...progress,
+            updatedAt: Date.now(),
+        }));
+    } catch {
+        // Private mode / quota — ignore.
+    }
+}
+
+function clearProgress() {
+    try {
+        window.sessionStorage.removeItem(PROGRESS_KEY);
+    } catch {
+        //
+    }
+}
+
+function firstStepIndexForPage(steps, pageClass) {
+    if (!pageClass || !Array.isArray(steps)) {
+        return 0;
+    }
+
+    const index = steps.findIndex((step) => !step.page || step.page === pageClass);
+
+    return index === -1 ? 0 : index;
+}
+
+function syncDormantToWire(component, progress) {
+    if (!component) {
+        return;
+    }
+
+    if (progress && !progress.handoff) {
+        component.set('dormantTourKey', progress.key);
+        component.set('dormantStepIndex', progress.stepIndex);
+
+        return;
+    }
+
+    component.set('dormantTourKey', null);
+    component.set('dormantStepIndex', null);
+}
+
+function absoluteIndex(localIndex) {
+    return activeStepOffset + localIndex;
+}
+
+function destroyWithoutRecording() {
+    if (!activeDriver) {
+        return;
+    }
+
+    suppressRecord = true;
+    activeDriver.destroy();
+    suppressRecord = false;
+    activeDriver = null;
+    activeKey = null;
+    activePageClass = null;
+    activeSteps = [];
+    activeEntryPages = [];
+    activeStepOffset = 0;
+}
+
+/**
+ * Next step after leaving the current page — skip sibling entry pages
+ * (e.g. Teams list when departing Member list for a booking view).
+ */
+function nextHandoffAbsoluteIndex(fromAbsolute) {
+    for (let index = fromAbsolute + 1; index < activeSteps.length; index += 1) {
+        const step = activeSteps[index];
+        const page = step?.page ?? null;
+
+        if (!page || page === activePageClass) {
+            continue;
+        }
+
+        if (activeEntryPages.includes(page)) {
+            continue;
+        }
+
+        return index;
+    }
+
+    return fromAbsolute + 1;
+}
+
+function persistLeavingTour() {
+    if (!activeKey || !activeDriver) {
+        return;
+    }
+
+    const index = absoluteIndex(activeDriver.getActiveIndex() ?? 0);
+    const handoffIndex = nextHandoffAbsoluteIndex(index);
+    const nextStep = activeSteps[handoffIndex];
+    const nextPage = nextStep?.page ?? null;
+
+    if (nextPage && nextPage !== activePageClass) {
+        writeProgress({
+            key: activeKey,
+            stepIndex: handoffIndex,
+            handoff: true,
+            expectedPage: nextPage,
+        });
+    } else {
+        writeProgress({
+            key: activeKey,
+            stepIndex: index,
+            handoff: false,
+            expectedPage: null,
+        });
+    }
+
+    destroyWithoutRecording();
+}
+
+function nextRunnableAbsoluteIndex(fromAbsolute) {
+    let index = fromAbsolute;
+
+    while (index < activeSteps.length) {
+        const step = activeSteps[index];
+
+        if (
+            step?.skipIfMissing
+            && step.element
+            && !document.querySelector(step.element)
+        ) {
+            index += 1;
+
+            continue;
+        }
+
+        break;
+    }
+
+    return index;
+}
+
+/**
+ * Walk backward from fromAbsolute (inclusive) to the previous step that can run
+ * on the current page. Returns -1 when none remain before leaving the page.
+ */
+function previousRunnableAbsoluteIndex(fromAbsolute) {
+    let index = fromAbsolute;
+
+    while (index >= activeStepOffset) {
+        const step = activeSteps[index];
+
+        if (step?.page && step.page !== activePageClass) {
+            return -1;
+        }
+
+        if (
+            step?.skipIfMissing
+            && step.element
+            && !document.querySelector(step.element)
+        ) {
+            index -= 1;
+
+            continue;
+        }
+
+        return index;
+    }
+
+    return -1;
+}
+
+function bindLeaveListeners() {
+    if (leaveBound) {
+        return;
+    }
+
+    leaveBound = true;
+
+    document.addEventListener('livewire:navigating', () => {
+        persistLeavingTour();
+    });
+
+    window.addEventListener('pagehide', () => {
+        persistLeavingTour();
+    });
+}
+
+window.clearAppTourProgress = function clearAppTourProgress() {
+    clearProgress();
+};
+
+window.getAppTourProgress = function getAppTourProgress() {
+    return readProgress();
+};
+
+/**
+ * Leave the current page for a tour entry page, then silent-resume on arrival.
+ */
+window.beginAppTourHandoff = function beginAppTourHandoff(payload) {
+    if (!payload?.key || !payload?.url || !payload?.expectedPage) {
+        return;
+    }
+
+    writeProgress({
+        key: payload.key,
+        stepIndex: typeof payload.stepIndex === 'number' ? payload.stepIndex : 0,
+        handoff: true,
+        expectedPage: payload.expectedPage,
+        expectedPages: Array.isArray(payload.expectedPages) ? payload.expectedPages : [payload.expectedPage],
+    });
+
+    window.location.assign(payload.url);
+};
+
+/**
+ * Decide whether to resume a handoff, keep dormant progress, or auto-start.
+ */
+window.bootstrapAppTour = function bootstrapAppTour(context, component) {
+    bindLeaveListeners();
+
+    const pageClass = context?.pageClass ?? null;
+    const progress = readProgress();
+
+    if (progress?.handoff) {
+        const expectedPages = Array.isArray(progress.expectedPages) && progress.expectedPages.length > 0
+            ? progress.expectedPages
+            : (progress.expectedPage ? [progress.expectedPage] : []);
+
+        if (pageClass && expectedPages.length > 0 && !expectedPages.includes(pageClass)) {
+            // Still on the departure page (or unrelated): keep progress dormant so
+            // Help can Resume once they reach the expected page — do not auto-start over it.
+            const dormant = {
+                ...progress,
+                handoff: false,
+            };
+            writeProgress(dormant);
+            syncDormantToWire(component, dormant);
+
+            return;
+        }
+
+        // Pass pageClass from the mount bootstrap — resumeTour runs as a Livewire
+        // update whose route is not the Filament page.
+        component?.call('resumeTour', progress.key, progress.stepIndex, pageClass);
+
+        return;
+    }
+
+    if (progress) {
+        syncDormantToWire(component, progress);
+
+        return;
+    }
+
+    syncDormantToWire(component, null);
+
+    if (context?.autoStart) {
+        window.runAppTour(context.autoStart, component);
+    }
+};
+
+window.runAppTour = function runAppTour(config, component, startIndex = null) {
     const key = config?.key;
     const steps = config?.steps;
     const overlayClickBehavior = config?.overlayClickBehavior || 'none';
+    const pageClass = config?.pageClass ?? null;
 
     if (!key || !Array.isArray(steps) || steps.length === 0) {
         return;
     }
 
+    bindLeaveListeners();
+
     if (activeDriver) {
-        suppressRecord = true;
-        activeDriver.destroy();
-        suppressRecord = false;
-        activeDriver = null;
+        destroyWithoutRecording();
     }
 
-    activeKey = key;
+    clearProgress();
+    syncDormantToWire(component, null);
 
-    const driverSteps = steps.map((step) => {
+    activeKey = key;
+    activePageClass = pageClass;
+    activeSteps = steps;
+    activeEntryPages = Array.isArray(config?.entryPages) ? config.entryPages : [];
+
+    let resolvedStart = typeof startIndex === 'number'
+        ? startIndex
+        : firstStepIndexForPage(steps, pageClass);
+
+    resolvedStart = nextRunnableAbsoluteIndex(resolvedStart);
+
+    if (resolvedStart >= steps.length) {
+        return;
+    }
+
+    // Slice so progress reads 1/N for this page’s remaining steps, not 3/12.
+    activeStepOffset = resolvedStart;
+    const visibleSteps = steps.slice(resolvedStart);
+
+    const driverSteps = visibleSteps.map((step) => {
         const driveStep = {
             element: step.element || undefined,
             allowPageInteraction: Boolean(step.allowPageInteraction),
             advanceOn: step.advanceOn || undefined,
             data: {
                 ensure: step.ensure || null,
+                page: step.page || null,
+                skipIfMissing: Boolean(step.skipIfMissing),
             },
             popover: {
                 title: step.title,
                 description: step.description,
                 side: step.side || 'bottom',
+                // Required UI action (e.g. open a booking) — Next cannot choose for them.
+                // Driver already disables Previous on the first sliced step.
+                disableButtons: step.advanceOn ? ['next'] : undefined,
+                onPrevClick: (_element, _stepConfig, { driver: instance }) => {
+                    const localIndex = instance.getActiveIndex() ?? 0;
+                    const absIndex = absoluteIndex(localIndex);
+
+                    // Same-page only — no history.back() to a prior entry page.
+                    const prevAbs = previousRunnableAbsoluteIndex(absIndex - 1);
+
+                    if (prevAbs < activeStepOffset) {
+                        return;
+                    }
+
+                    const prevLocal = prevAbs - activeStepOffset;
+
+                    if (prevLocal === localIndex - 1) {
+                        instance.movePrevious();
+                    } else {
+                        instance.drive(prevLocal);
+                    }
+                },
                 onNextClick: async (_element, _stepConfig, { driver: instance }) => {
                     if (instance.isLastStep()) {
                         instance.moveNext();
@@ -218,16 +702,57 @@ window.runAppTour = function runAppTour(config, component) {
                         return;
                     }
 
-                    const currentIndex = instance.getActiveIndex() ?? 0;
-                    const nextIndex = currentIndex + 1;
-                    const nextStep = instance.getConfig().steps?.[nextIndex];
+                    const localIndex = instance.getActiveIndex() ?? 0;
+                    const absIndex = absoluteIndex(localIndex);
+                    let nextAbs = nextRunnableAbsoluteIndex(absIndex + 1);
 
-                    await prepareNextStep(instance, nextStep);
+                    if (nextAbs >= activeSteps.length) {
+                        instance.moveNext();
 
-                    // Ensures must not click the current step's advanceOn target, but if
-                    // they do (or the visitor clicks it during prepare), Driver may already
-                    // have advanced — calling moveNext again would skip a step.
-                    if (activeDriver === instance && (instance.getActiveIndex() ?? 0) === currentIndex) {
+                        return;
+                    }
+
+                    // Skip sibling entry pages when looking for a cross-page Next.
+                    if (
+                        activeSteps[nextAbs]?.page
+                        && activeSteps[nextAbs].page !== activePageClass
+                        && activeEntryPages.includes(activeSteps[nextAbs].page)
+                    ) {
+                        nextAbs = nextHandoffAbsoluteIndex(absIndex);
+                    }
+
+                    const nextStepConfig = activeSteps[nextAbs];
+
+                    // Planned handoff: next runnable step lives on another page.
+                    if (nextStepConfig?.page && nextStepConfig.page !== activePageClass) {
+                        writeProgress({
+                            key: activeKey,
+                            stepIndex: nextAbs,
+                            handoff: true,
+                            expectedPage: nextStepConfig.page,
+                        });
+                        destroyWithoutRecording();
+
+                        return;
+                    }
+
+                    const nextLocal = nextAbs - activeStepOffset;
+                    const nextDriverStep = instance.getConfig().steps?.[nextLocal];
+
+                    await prepareNextStep(instance, nextDriverStep);
+
+                    if (activeDriver !== instance) {
+                        return;
+                    }
+
+                    // Skip optional missing steps inside this page by jumping.
+                    if (nextLocal !== localIndex + 1) {
+                        instance.drive(nextLocal);
+
+                        return;
+                    }
+
+                    if ((instance.getActiveIndex() ?? 0) === localIndex) {
                         instance.moveNext();
                     }
                 },
@@ -253,13 +778,58 @@ window.runAppTour = function runAppTour(config, component) {
         },
         overlayClickBehavior,
         steps: driverSteps,
-        onHighlightStarted: (_element, step) => {
+        onHighlightStarted: (_element, step, { driver: instance } = {}) => {
+            const localIndex = instance?.getActiveIndex?.() ?? 0;
+            const absIndex = absoluteIndex(localIndex);
+
+            writeProgress({
+                key: activeKey,
+                stepIndex: absIndex,
+                handoff: false,
+                expectedPage: null,
+            });
+
+            // Optional step vanished after mount — skip forward.
+            if (
+                step?.data?.skipIfMissing
+                && step?.element
+                && !document.querySelector(step.element)
+            ) {
+                const nextAbs = nextRunnableAbsoluteIndex(absIndex + 1);
+
+                if (nextAbs >= activeSteps.length) {
+                    instance?.moveNext();
+
+                    return;
+                }
+
+                if (activeSteps[nextAbs]?.page && activeSteps[nextAbs].page !== activePageClass) {
+                    writeProgress({
+                        key: activeKey,
+                        stepIndex: nextAbs,
+                        handoff: true,
+                        expectedPage: activeSteps[nextAbs].page,
+                    });
+                    destroyWithoutRecording();
+
+                    return;
+                }
+
+                instance?.drive(nextAbs - activeStepOffset);
+
+                return;
+            }
+
             runEnsure(step?.data?.ensure);
         },
         onDestroyed: (_element, _step, { reason } = {}) => {
             const keyToRecord = activeKey;
             activeKey = null;
             activeDriver = null;
+            activePageClass = null;
+            activeSteps = [];
+            activeEntryPages = [];
+            activeStepOffset = 0;
 
             if (suppressRecord || !keyToRecord || !component) {
                 return;
@@ -269,16 +839,28 @@ window.runAppTour = function runAppTour(config, component) {
                 return;
             }
 
+            clearProgress();
+            syncDormantToWire(component, null);
             component.call(reason === 'done' ? 'tourFinished' : 'tourSkipped', keyToRecord);
         },
     });
 
-    const firstEnsure = driverSteps[0]?.data?.ensure;
-    runEnsure(firstEnsure);
+    const startEnsure = driverSteps[0]?.data?.ensure;
+    runEnsure(startEnsure);
 
-    window.setTimeout(() => {
-        if (activeDriver) {
-            activeDriver.drive();
+    window.setTimeout(async () => {
+        if (!activeDriver) {
+            return;
         }
-    }, ensureDelay(firstEnsure));
+
+        const startElement = driverSteps[0]?.element;
+
+        if (startElement) {
+            await waitForSelector(startElement);
+        }
+
+        if (activeDriver) {
+            activeDriver.drive(0);
+        }
+    }, ensureDelay(startEnsure));
 };

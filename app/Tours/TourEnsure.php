@@ -15,4 +15,17 @@ final class TourEnsure
     public const HelpModalOpen = 'help-modal-open';
 
     public const RespondMenuOpen = 'respond-menu-open';
+
+    public const RespondMenuClosed = 'respond-menu-closed';
+
+    public const PassModalOpen = 'pass-modal-open';
+
+    public const GiveActivityModalOpen = 'give-activity-modal-open';
+
+    public const GiveVenueModalOpen = 'give-venue-modal-open';
+
+    /** Dismiss the open Filament action modal (Pass / Give, etc.). */
+    public const ModalClosed = 'modal-closed';
+
+    public const BookingActivityLabelOpen = 'booking-activity-label-open';
 }

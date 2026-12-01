@@ -1,5 +1,6 @@
 <div>
     @if ($showPanel)
+        <div {{ new \Illuminate\View\ComponentAttributeBag(\App\Tours\TourTarget::attributes('member.booking.tasks')) }}>
         <x-filament::section
             class="booking-tasks-panel"
             :heading="__('Tasks')"
@@ -67,6 +68,7 @@
                 <p class="invite-empty">{{ __('No tasks on this booking.') }}</p>
             @endforelse
         </x-filament::section>
+        </div>
     @endif
 
     <x-filament-actions::modals />

@@ -46,10 +46,7 @@ final class TourRegistry
     {
         return collect($this->tourClasses)
             ->map(fn (string $class): Tour => $this->resolve($class))
-            ->sortBy([
-                fn (Tour $tour): int => $tour->rank(),
-                fn (Tour $tour): string => $tour->key(),
-            ])
+            ->sortBy(fn (Tour $tour): string => sprintf('%05d-%s', $tour->rank(), $tour->key()))
             ->values();
     }
 
@@ -73,13 +70,26 @@ final class TourRegistry
     }
 
     /**
+     * Unfinished tours for this page that can run now (auto-start / Help shortcut).
+     *
      * @return Collection<int, Tour>
      */
     public function unplayedForPage(User $user, ?string $pageClass, TourCompletions $completions): Collection
     {
+        return $this->unfinishedForPage($user, $pageClass, $completions)
+            ->filter(fn (Tour $tour): bool => $tour->isAvailable($user, $pageClass))
+            ->values();
+    }
+
+    /**
+     * Unfinished tours for this page, including unavailable ones (Help catalogue).
+     *
+     * @return Collection<int, Tour>
+     */
+    public function unfinishedForPage(User $user, ?string $pageClass, TourCompletions $completions): Collection
+    {
         return $this->forPage($pageClass)
             ->reject(fn (Tour $tour): bool => $completions->hasFinished($user, $tour->key()))
-            ->filter(fn (Tour $tour): bool => $tour->isAvailable($user, $pageClass))
             ->values();
     }
 
@@ -101,6 +111,7 @@ final class TourRegistry
         $pageKeys = $this->forPage($pageClass)->map->key()->all();
 
         return $this->all()
+            ->filter(fn (Tour $tour): bool => $tour->isOffered($user))
             ->reject(fn (Tour $tour): bool => in_array($tour->key(), $pageKeys, true))
             ->values();
     }

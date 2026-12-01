@@ -6,6 +6,7 @@ use App\Filament\Support\RefreshesNavigationChrome;
 use App\Filament\Teams\Resources\Venues\VenueResource;
 use App\Models\Team;
 use App\Models\Venue;
+use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
@@ -26,6 +27,7 @@ class GiveVenueAction extends Action
             ->modalHeading(__('Give a venue'))
             ->modalIcon(Heroicon::OutlinedMapPin)
             ->authorize(fn (): bool => VenueResource::canViewAny() && auth()->user()?->isSystemAdmin() === true)
+            ->extraAttributes(TourTarget::attributes('teams.venues.give'))
             ->fillForm(fn (): array => [
                 'set_as_default' => VenueResource::currentTeam()?->default_venue_id === null,
             ])
@@ -47,7 +49,8 @@ class GiveVenueAction extends Action
                         );
                     })
                     ->searchable()
-                    ->required(),
+                    ->required()
+                    ->extraFieldWrapperAttributes(TourTarget::attributes('teams.venues.give-venue')),
                 Toggle::make('set_as_default')
                     ->label(__('Set as default'))
                     ->disabled(fn (): bool => VenueResource::currentTeam()?->default_venue_id === null)

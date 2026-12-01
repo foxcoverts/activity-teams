@@ -10,6 +10,8 @@
 @endphp
 
 @if ($user instanceof User && $count > 0)
-    <x-filament::icon-button :badge="(string) $count" :badge-color="Palette::informative()" color="gray" :href="InboxResource::getUrl(panel: 'member')" :icon="Heroicon::OutlinedEnvelope"
-        icon-size="lg" :label="$label" tag="a" :tooltip="$label" />
+    <span {{ new \Illuminate\View\ComponentAttributeBag(\App\Tours\TourTarget::attributes('member.header.inbox')) }}>
+        <x-filament::icon-button :badge="(string) $count" :badge-color="Palette::informative()" color="gray" :href="InboxResource::getUrl(panel: 'member')" :icon="Heroicon::OutlinedEnvelope"
+            icon-size="lg" :label="$label" tag="a" :tooltip="$label" />
+    </span>
 @endif
