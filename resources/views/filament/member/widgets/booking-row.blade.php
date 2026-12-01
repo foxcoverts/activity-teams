@@ -11,6 +11,7 @@
     $showTeam ??= true;
     $tourRespond ??= false;
     $tourOpen ??= false;
+    $tourOpenTarget ??= 'member.dashboard.debrief-open';
     $dimPast ??= true;
     $warning ??= null;
 
@@ -33,7 +34,7 @@
 @endphp
 
 <li
-    {{ (new \Illuminate\View\ComponentAttributeBag($tourOpen ? \App\Tours\TourTarget::attributes('member.dashboard.debrief-open') : []))->class([
+    {{ (new \Illuminate\View\ComponentAttributeBag($tourOpen ? \App\Tours\TourTarget::attributes($tourOpenTarget) : []))->class([
         'relative flex flex-col gap-4 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center',
         'opacity-60' => $dimPast && $booking->isPast(),
     ]) }}

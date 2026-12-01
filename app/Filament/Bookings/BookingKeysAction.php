@@ -6,6 +6,7 @@ use App\Enums\KeyHolderAttendance;
 use App\Models\Booking;
 use App\Support\BookingPeople;
 use App\Support\Palette;
+use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\View\View;
@@ -25,6 +26,7 @@ class BookingKeysAction
                 ? Palette::neutral()
                 : self::attendance($record)->getColor())
             ->tooltip(fn (Booking $record): string => self::attendance($record)->getLabel())
+            ->extraAttributes(TourTarget::attributes('member.booking.keys'))
             ->extraModalWindowAttributes(['class' => 'modal-mobile-full'])
             ->modalContent(fn (Booking $record): View => view('filament.bookings.keys-host', [
                 'booking' => $record,

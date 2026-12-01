@@ -31,6 +31,7 @@ use App\Tours\Member\BookingViewTour;
 use App\Tours\Member\CompleteDebriefTour;
 use App\Tours\Member\DashboardTour;
 use App\Tours\Member\InboxTour;
+use App\Tours\Member\LeadInstructorTour;
 use App\Tours\Member\MaybeBookingTour;
 use App\Tours\Member\PassKeyTour;
 use App\Tours\Member\RespondToBookingTour;
@@ -63,6 +64,7 @@ class ToursTest extends TestCase
             RespondToBookingTour::class,
             MaybeBookingTour::class,
             CompleteDebriefTour::class,
+            LeadInstructorTour::class,
             InboxTour::class,
             BookingViewTour::class,
             CreateBookingTour::class,
@@ -124,6 +126,29 @@ class ToursTest extends TestCase
                 'end_at' => now()->subMinutes(30),
                 'lead_instructor_id' => $user->getKey(),
             ]);
+    }
+
+    private function suitableLedBooking(User $lead, ?Team $team = null): Booking
+    {
+        $team ??= $lead->teams()->firstOrFail();
+        $other = User::factory()->teamMember()->create();
+        $team->grant($other, MembershipRole::Member);
+
+        $booking = Booking::factory()
+            ->forTeam($team)
+            ->confirmed()
+            ->create([
+                'start_at' => now()->addDay()->setTime(18, 0),
+                'end_at' => now()->addDay()->setTime(20, 0),
+                'lead_instructor_id' => $lead->getKey(),
+            ]);
+
+        $booking->attendees()->attach([
+            $lead->getKey() => ['status' => BookingAttendeeStatus::Accepted->value],
+            $other->getKey() => ['status' => BookingAttendeeStatus::Accepted->value],
+        ]);
+
+        return $booking;
     }
 
     public function test_auto_start_dispatches_an_unplayed_tour_on_mount(): void
@@ -597,6 +622,87 @@ class ToursTest extends TestCase
         )['ensure']);
     }
 
+    public function test_lead_tour_is_unavailable_without_a_suitable_led_booking(): void
+    {
+        $user = User::factory()->teamMember()->create();
+
+        $this->assertFalse((new LeadInstructorTour)->isAvailable($user, Dashboard::class));
+    }
+
+    public function test_lead_tour_is_unavailable_when_the_lead_has_no_other_attendees(): void
+    {
+        $lead = User::factory()->teamMember()->create();
+        $team = $lead->teams()->firstOrFail();
+
+        Booking::factory()
+            ->forTeam($team)
+            ->confirmed()
+            ->create([
+                'start_at' => now()->addDay()->setTime(18, 0),
+                'end_at' => now()->addDay()->setTime(20, 0),
+                'lead_instructor_id' => $lead->getKey(),
+            ]);
+
+        $this->assertFalse((new LeadInstructorTour)->isAvailable($lead, Dashboard::class));
+    }
+
+    public function test_lead_tour_auto_starts_when_a_suitable_led_booking_exists(): void
+    {
+        $lead = User::factory()->teamMember()->create(['tours_auto_start' => true]);
+
+        foreach ([
+            DashboardTour::KEY,
+            RespondToBookingTour::KEY,
+            MaybeBookingTour::KEY,
+            CompleteDebriefTour::KEY,
+        ] as $key) {
+            UserTourCompletion::factory()->create([
+                'user_id' => $lead->getKey(),
+                'tour_key' => $key,
+            ]);
+        }
+
+        $this->suitableLedBooking($lead);
+
+        $next = app(TourRegistry::class)->nextAutoStart($lead, Dashboard::class, app(TourCompletions::class));
+
+        $this->assertInstanceOf(LeadInstructorTour::class, $next);
+    }
+
+    public function test_lead_tour_payload_skips_optional_person_and_keys_targets(): void
+    {
+        $tour = new LeadInstructorTour;
+
+        $this->assertSame(28, $tour->rank());
+
+        $steps = array_map(fn (TourStep $step): array => $step->toArray(), $tour->steps());
+
+        $this->assertTrue(collect($steps)->firstWhere(
+            'element',
+            '[data-tour="member.booking.person-qualifications"]',
+        )['skipIfMissing']);
+        $this->assertTrue(collect($steps)->firstWhere(
+            'element',
+            '[data-tour="member.booking.person-keys"]',
+        )['skipIfMissing']);
+        $this->assertTrue(collect($steps)->firstWhere(
+            'element',
+            '[data-tour="member.booking.keys"]',
+        )['skipIfMissing']);
+        $this->assertSame(TourEnsure::LeadPersonQualificationsTab, collect($steps)->firstWhere(
+            'element',
+            '[data-tour="member.booking.person-qualifications"]',
+        )['ensure']);
+        $this->assertSame(TourEnsure::LeadPersonVisible, collect($steps)->firstWhere(
+            'element',
+            '[data-tour="member.booking.lead-person"]',
+        )['ensure']);
+
+        $notes = collect($steps)->firstWhere('title', __('Lead instructor notes'));
+        $this->assertNotNull($notes);
+        $this->assertFalse($notes['skipIfMissing']);
+    }
+
     public function test_respond_tour_auto_starts_when_an_outstanding_invite_exists(): void
     {
         $user = User::factory()->teamMember()->create(['tours_auto_start' => true]);
@@ -1066,6 +1172,7 @@ class ToursTest extends TestCase
             RespondToBookingTour::KEY,
             MaybeBookingTour::KEY,
             CompleteDebriefTour::KEY,
+            LeadInstructorTour::KEY,
             InboxTour::KEY,
             BookingViewTour::KEY,
             CreateBookingTour::KEY,

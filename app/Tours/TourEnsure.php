@@ -30,4 +30,13 @@ final class TourEnsure
     public const BookingActivityLabelOpen = 'booking-activity-label-open';
 
     public const CompleteDebriefModalOpen = 'complete-debrief-modal-open';
+
+    /** Expand the guest-list group that contains the lead-tour person row. */
+    public const LeadPersonVisible = 'lead-person-visible';
+
+    public const LeadPersonModalOpen = 'lead-person-modal-open';
+
+    public const LeadPersonQualificationsTab = 'lead-person-qualifications-tab';
+
+    public const LeadPersonKeysTab = 'lead-person-keys-tab';
 }

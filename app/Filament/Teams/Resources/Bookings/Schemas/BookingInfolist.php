@@ -83,6 +83,7 @@ class BookingInfolist
                                 && $record->team !== null
                                 && ($record->isLead($user) || $user->manages($record->team));
                         })
+                        ->extraAttributes(TourTarget::attributes('member.booking.lead-notes'))
                         ->columnSpanFull(),
                 ]),
             Section::make(__('Debrief'))

@@ -3,8 +3,41 @@
         <h3 class="invite-heading">{{ __('Guest list') }}</h3>
     @endif
 
+    @php
+        $viewerId = (string) auth()->id();
+        $tourPersonId = null;
+        $tourPersonScore = -1;
+
+        // Mark the best openable person for the lead tour. Group expansion is left to
+        // TourEnsure::LeadPersonVisible so collapsed groups stay shut outside the tour.
+        foreach ($groups as $group) {
+            foreach ($group['people'] as $person) {
+                if ((string) $person['id'] === $viewerId) {
+                    continue;
+                }
+
+                $canContact = ($person['can_phone'] ?? false) || ($person['can_emergency'] ?? false);
+                $canOpenPerson = ($showAccessDetails && $showQualified && ($person['qualified'] ?? false))
+                    || ($showAccessDetails && $showKeys && ($person['key_badge'] ?? null) === 'holder')
+                    || $canContact;
+
+                if (! $canOpenPerson) {
+                    continue;
+                }
+
+                $score = ((int) ($showAccessDetails && $showQualified && ($person['qualified'] ?? false)))
+                    + ((int) ($showAccessDetails && $showKeys && ($person['key_badge'] ?? null) === 'holder'))
+                    + ((int) $canContact);
+
+                if ($score > $tourPersonScore) {
+                    $tourPersonScore = $score;
+                    $tourPersonId = (string) $person['id'];
+                }
+            }
+        }
+    @endphp
     @forelse ($groups as $group)
-        <div class="invite-list guest-roster-group" wire:key="guest-group-{{ $group['key'] }}" x-data="{ expanded: @js($group['open']) }">
+        <div class="invite-list guest-roster-group" wire:key="guest-group-{{ $group['key'] }}" x-data="{ expanded: @js($group['open'] ?? false) }">
             <button type="button" class="invite-group-heading" x-on:click="expanded = ! expanded"
                 x-bind:aria-expanded="expanded">
                 <span class="flex items-center gap-2">
@@ -26,10 +59,14 @@
                         $canOpenPerson = ($showAccessDetails && $showQualified && ($person['qualified'] ?? false))
                             || ($showAccessDetails && $showKeys && ($person['key_badge'] ?? null) === 'holder')
                             || $canContact;
+                        $isTourPerson = $tourPersonId !== null && (string) $person['id'] === $tourPersonId;
                     @endphp
 
                     <div
-                        @class(['invite-row', 'invite-row--action' => $canOpenPerson])
+                        {{ (new \Illuminate\View\ComponentAttributeBag($isTourPerson ? \App\Tours\TourTarget::attributes('member.booking.lead-person') : []))->class([
+                            'invite-row',
+                            'invite-row--action' => $canOpenPerson,
+                        ]) }}
                         wire:key="guest-{{ $person['id'] }}"
                         @if ($canOpenPerson)
                             wire:click="mountTableAction('personDetails', '{{ $person['id'] }}')"

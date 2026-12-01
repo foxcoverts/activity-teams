@@ -23,6 +23,10 @@ const ensureHandlers = {
     'modal-closed': ensureModalClosed,
     'booking-activity-label-open': ensureBookingActivityLabelOpen,
     'complete-debrief-modal-open': ensureCompleteDebriefModalOpen,
+    'lead-person-visible': ensureLeadPersonVisible,
+    'lead-person-modal-open': ensureLeadPersonModalOpen,
+    'lead-person-qualifications-tab': ensureLeadPersonQualificationsTab,
+    'lead-person-keys-tab': ensureLeadPersonKeysTab,
 };
 
 function isVisible(element) {
@@ -32,7 +36,14 @@ function isVisible(element) {
 
     const style = window.getComputedStyle(element);
 
-    return style.display !== 'none' && style.visibility !== 'hidden' && style.opacity !== '0';
+    if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') {
+        return false;
+    }
+
+    // Parents with x-show/x-cloak keep children' own display intact — use layout size.
+    const rect = element.getBoundingClientRect();
+
+    return rect.width > 0 && rect.height > 0;
 }
 
 function ensureUserMenuOpen() {
@@ -187,6 +198,63 @@ function ensureCompleteDebriefModalOpen() {
     );
 }
 
+function ensureLeadPersonVisible() {
+    const person = document.querySelector('[data-tour="member.booking.lead-person"]');
+
+    if (!person || isVisible(person)) {
+        return;
+    }
+
+    const group = person.closest('.guest-roster-group');
+
+    if (!group) {
+        return;
+    }
+
+    // Expand via Alpine state — do not .click() the person row (advanceOn target).
+    // Do not fall back to heading.click() in the same turn: aria-expanded lags the
+    // assignment, so a click would toggle expanded straight back to false.
+    if (typeof window.Alpine?.$data === 'function') {
+        const data = window.Alpine.$data(group);
+
+        if (data) {
+            data.expanded = true;
+
+            return;
+        }
+    }
+
+    const heading = group.querySelector('.invite-group-heading');
+
+    if (heading && heading.getAttribute('aria-expanded') !== 'true') {
+        heading.click();
+    }
+}
+
+function ensureLeadPersonModalOpen() {
+    if (
+        document.querySelector('[data-tour="member.booking.person-qualifications"]')
+        || document.querySelector('[data-tour="member.booking.person-keys"]')
+        || document.querySelector('[data-tour="member.booking.person-contact"]')
+        || document.querySelector('.booking-person-details')
+    ) {
+        return;
+    }
+
+    ensureLeadPersonVisible();
+    document.querySelector('[data-tour="member.booking.lead-person"]')?.click();
+}
+
+function ensureLeadPersonQualificationsTab() {
+    ensureLeadPersonModalOpen();
+    document.querySelector('[data-tour="member.booking.person-qualifications-tab"]')?.click();
+}
+
+function ensureLeadPersonKeysTab() {
+    ensureLeadPersonModalOpen();
+    document.querySelector('[data-tour="member.booking.person-keys-tab"]')?.click();
+}
+
 function runEnsure(name) {
     if (!name || typeof ensureHandlers[name] !== 'function') {
         return;
@@ -208,6 +276,10 @@ function ensureDelay(name) {
         || name === 'give-venue-modal-open'
         || name === 'booking-activity-label-open'
         || name === 'complete-debrief-modal-open'
+        || name === 'lead-person-visible'
+        || name === 'lead-person-modal-open'
+        || name === 'lead-person-qualifications-tab'
+        || name === 'lead-person-keys-tab'
     ) {
         return 100;
     }
@@ -335,6 +407,8 @@ async function prepareNextStep(instance, nextStep) {
             await waitForSelectorGone('.fi-modal.fi-modal-open');
         } else if (nextEnsure === 'respond-menu-closed') {
             await waitUntil(() => !isVisible(respondMenuPanel()));
+        } else if (nextEnsure === 'lead-person-visible') {
+            await waitUntil(() => isVisible(document.querySelector('[data-tour="member.booking.lead-person"]')));
         } else {
             const delay = ensureDelay(nextEnsure);
 
@@ -494,9 +568,12 @@ function nextRunnableAbsoluteIndex(fromAbsolute) {
     while (index < activeSteps.length) {
         const step = activeSteps[index];
 
+        // Steps with ensure may create their target (e.g. open a modal after
+        // advanceOn). Leave those for onHighlightStarted — do not pre-skip.
         if (
             step?.skipIfMissing
             && step.element
+            && !step.ensure
             && !document.querySelector(step.element)
         ) {
             index += 1;
@@ -527,6 +604,7 @@ function previousRunnableAbsoluteIndex(fromAbsolute) {
         if (
             step?.skipIfMissing
             && step.element
+            && !step.ensure
             && !document.querySelector(step.element)
         ) {
             index -= 1;
@@ -538,6 +616,38 @@ function previousRunnableAbsoluteIndex(fromAbsolute) {
     }
 
     return -1;
+}
+
+/**
+ * Run a step's ensure and wait for its element when skipIfMissing would otherwise
+ * fire before advanceOn-opened UI (person modal, etc.) has appeared.
+ */
+async function ensureStepTarget(step) {
+    if (!step?.ensure) {
+        return Boolean(!step?.element || document.querySelector(step.element));
+    }
+
+    runEnsure(step.ensure);
+
+    if (step.ensure === 'modal-closed') {
+        await waitForSelectorGone('.fi-modal.fi-modal-open');
+    } else if (step.ensure === 'respond-menu-closed') {
+        await waitUntil(() => !isVisible(respondMenuPanel()));
+    } else if (step.ensure === 'lead-person-visible') {
+        await waitUntil(() => isVisible(document.querySelector('[data-tour="member.booking.lead-person"]')));
+    } else {
+        const delay = ensureDelay(step.ensure);
+
+        if (delay > 0) {
+            await sleep(delay);
+        }
+    }
+
+    if (!step.element) {
+        return true;
+    }
+
+    return waitForSelector(step.element);
 }
 
 function bindLeaveListeners() {
@@ -787,7 +897,7 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
         },
         overlayClickBehavior,
         steps: driverSteps,
-        onHighlightStarted: (_element, step, { driver: instance } = {}) => {
+        onHighlightStarted: async (_element, step, { driver: instance } = {}) => {
             const localIndex = instance?.getActiveIndex?.() ?? 0;
             const absIndex = absoluteIndex(localIndex);
 
@@ -798,38 +908,74 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
                 expectedPage: null,
             });
 
-            // Optional step vanished after mount — skip forward.
+            const stepMeta = {
+                element: step?.element ?? null,
+                ensure: step?.data?.ensure ?? null,
+                skipIfMissing: Boolean(step?.data?.skipIfMissing),
+            };
+
+            // advanceOn (e.g. open person) does not go through prepareNextStep —
+            // try ensure before treating an optional target as missing.
             if (
-                step?.data?.skipIfMissing
-                && step?.element
-                && !document.querySelector(step.element)
+                stepMeta.skipIfMissing
+                && stepMeta.element
+                && !document.querySelector(stepMeta.element)
             ) {
-                const nextAbs = nextRunnableAbsoluteIndex(absIndex + 1);
+                const revealed = await ensureStepTarget(stepMeta);
 
-                if (nextAbs >= activeSteps.length) {
-                    instance?.moveNext();
+                if (activeDriver !== instance) {
+                    return;
+                }
+
+                if (!revealed || !document.querySelector(stepMeta.element)) {
+                    const nextAbs = nextRunnableAbsoluteIndex(absIndex + 1);
+
+                    if (nextAbs >= activeSteps.length) {
+                        instance?.moveNext();
+
+                        return;
+                    }
+
+                    if (activeSteps[nextAbs]?.page && activeSteps[nextAbs].page !== activePageClass) {
+                        writeProgress({
+                            key: activeKey,
+                            stepIndex: nextAbs,
+                            handoff: true,
+                            expectedPage: activeSteps[nextAbs].page,
+                        });
+                        destroyWithoutRecording();
+
+                        return;
+                    }
+
+                    instance?.drive(nextAbs - activeStepOffset);
 
                     return;
                 }
 
-                if (activeSteps[nextAbs]?.page && activeSteps[nextAbs].page !== activePageClass) {
-                    writeProgress({
-                        key: activeKey,
-                        stepIndex: nextAbs,
-                        handoff: true,
-                        expectedPage: activeSteps[nextAbs].page,
-                    });
-                    destroyWithoutRecording();
-
-                    return;
+                if (typeof instance?.refresh === 'function') {
+                    instance.refresh();
                 }
-
-                instance?.drive(nextAbs - activeStepOffset);
 
                 return;
             }
 
-            runEnsure(step?.data?.ensure);
+            if (stepMeta.ensure) {
+                await ensureStepTarget(stepMeta);
+
+                if (activeDriver !== instance) {
+                    return;
+                }
+            }
+
+            // Expand/reveal can change target size after Driver measured — rebind.
+            if (stepMeta.ensure === 'lead-person-visible' && typeof instance?.refresh === 'function') {
+                window.requestAnimationFrame(() => {
+                    if (activeDriver === instance) {
+                        instance.refresh();
+                    }
+                });
+            }
         },
         onDestroyed: (_element, _step, { reason } = {}) => {
             const keyToRecord = activeKey;

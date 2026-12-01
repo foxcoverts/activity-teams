@@ -19,6 +19,7 @@ use App\Tours\Member\BookingViewTour;
 use App\Tours\Member\CompleteDebriefTour;
 use App\Tours\Member\DashboardTour;
 use App\Tours\Member\InboxTour;
+use App\Tours\Member\LeadInstructorTour;
 use App\Tours\Member\MaybeBookingTour;
 use App\Tours\Member\PassKeyTour;
 use App\Tours\Member\RespondToBookingTour;
@@ -67,6 +68,7 @@ class TeamsPanelProvider extends PanelProvider
                 RespondToBookingTour::class,
                 MaybeBookingTour::class,
                 CompleteDebriefTour::class,
+                LeadInstructorTour::class,
                 InboxTour::class,
                 BookingViewTour::class,
                 CreateBookingTour::class,
