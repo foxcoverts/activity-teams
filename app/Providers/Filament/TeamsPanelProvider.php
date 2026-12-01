@@ -18,6 +18,7 @@ use App\Models\Team;
 use App\Tours\Member\BookingViewTour;
 use App\Tours\Member\DashboardTour;
 use App\Tours\Member\InboxTour;
+use App\Tours\Member\MaybeBookingTour;
 use App\Tours\Member\PassKeyTour;
 use App\Tours\Member\RespondToBookingTour;
 use App\Tours\Teams\ActivitiesTour;
@@ -63,6 +64,7 @@ class TeamsPanelProvider extends PanelProvider
             ->plugin(ToursPlugin::make()->tours([
                 DashboardTour::class,
                 RespondToBookingTour::class,
+                MaybeBookingTour::class,
                 InboxTour::class,
                 BookingViewTour::class,
                 CreateBookingTour::class,

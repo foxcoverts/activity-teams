@@ -29,6 +29,7 @@ use App\Notifications\LeadNeededNotification;
 use App\Tours\Member\BookingViewTour;
 use App\Tours\Member\DashboardTour;
 use App\Tours\Member\InboxTour;
+use App\Tours\Member\MaybeBookingTour;
 use App\Tours\Member\PassKeyTour;
 use App\Tours\Member\RespondToBookingTour;
 use App\Tours\Teams\ActivitiesTour;
@@ -58,6 +59,7 @@ class ToursTest extends TestCase
         app(TourRegistry::class)->setTours([
             DashboardTour::class,
             RespondToBookingTour::class,
+            MaybeBookingTour::class,
             InboxTour::class,
             BookingViewTour::class,
             CreateBookingTour::class,
@@ -81,6 +83,25 @@ class ToursTest extends TestCase
 
         $booking->attendees()->attach($user->getKey(), [
             'status' => BookingAttendeeStatus::NeedsAction->value,
+        ]);
+
+        return $booking;
+    }
+
+    private function maybeInvite(User $user, ?Team $team = null): Booking
+    {
+        $team ??= $user->teams()->firstOrFail();
+
+        $booking = Booking::factory()
+            ->forTeam($team)
+            ->confirmed()
+            ->create([
+                'start_at' => '2026-12-10 18:00:00',
+                'end_at' => '2026-12-10 20:00:00',
+            ]);
+
+        $booking->attendees()->attach($user->getKey(), [
+            'status' => BookingAttendeeStatus::Tentative->value,
         ]);
 
         return $booking;
@@ -468,6 +489,53 @@ class ToursTest extends TestCase
         );
     }
 
+    public function test_respond_tour_is_unavailable_when_only_a_maybe_invite_exists(): void
+    {
+        $user = User::factory()->teamMember()->create();
+        $this->maybeInvite($user);
+
+        $this->assertFalse((new RespondToBookingTour)->isAvailable($user, Dashboard::class));
+    }
+
+    public function test_maybe_tour_is_unavailable_without_a_maybe_invite(): void
+    {
+        $user = User::factory()->teamMember()->create();
+        $this->outstandingInvite($user);
+
+        $this->assertFalse((new MaybeBookingTour)->isAvailable($user, Dashboard::class));
+    }
+
+    public function test_maybe_tour_auto_starts_when_a_maybe_invite_exists(): void
+    {
+        $user = User::factory()->teamMember()->create(['tours_auto_start' => true]);
+
+        foreach ([DashboardTour::KEY, RespondToBookingTour::KEY] as $key) {
+            UserTourCompletion::factory()->create([
+                'user_id' => $user->getKey(),
+                'tour_key' => $key,
+            ]);
+        }
+
+        $this->maybeInvite($user);
+
+        $next = app(TourRegistry::class)->nextAutoStart($user, Dashboard::class, app(TourCompletions::class));
+
+        $this->assertInstanceOf(MaybeBookingTour::class, $next);
+    }
+
+    public function test_maybe_tour_payload_targets_the_maybe_section(): void
+    {
+        $tour = new MaybeBookingTour;
+
+        $this->assertSame(25, $tour->rank());
+
+        $steps = array_map(fn (TourStep $step): array => $step->toArray(), $tour->steps());
+
+        $this->assertNull($steps[0]['element']);
+        $this->assertSame('[data-tour="member.dashboard.maybe"]', $steps[1]['element']);
+        $this->assertNull($steps[2]['element']);
+    }
+
     public function test_respond_tour_auto_starts_when_an_outstanding_invite_exists(): void
     {
         $user = User::factory()->teamMember()->create(['tours_auto_start' => true]);
@@ -572,7 +640,7 @@ class ToursTest extends TestCase
         $steps = array_map(fn (TourStep $step): array => $step->toArray(), $tour->steps());
 
         $this->assertNull($steps[0]['element']);
-        $this->assertSame('[data-tour="member.dashboard.needs-response"]', $steps[1]['element']);
+        $this->assertSame('[data-tour="member.dashboard.needs-action"]', $steps[1]['element']);
         $this->assertSame('[data-tour="member.dashboard.respond"]', $steps[2]['element']);
         $this->assertTrue($steps[2]['allowPageInteraction']);
         $this->assertSame('click', $steps[2]['advanceOn']);
@@ -935,6 +1003,7 @@ class ToursTest extends TestCase
         $this->assertSame([
             DashboardTour::KEY,
             RespondToBookingTour::KEY,
+            MaybeBookingTour::KEY,
             InboxTour::KEY,
             BookingViewTour::KEY,
             CreateBookingTour::KEY,

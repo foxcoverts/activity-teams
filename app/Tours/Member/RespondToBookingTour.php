@@ -68,7 +68,9 @@ class RespondToBookingTour implements Tour
 
         $needs = (new MemberDashboard($user, $team))->needsResponse();
 
-        return $needs['awaitingTotal'] > 0 || $needs['maybeTotal'] > 0;
+        // Gate on Needs action only — Maybe rows share the widget and would
+        // leave the tour without a stable target if the member answers one.
+        return $needs['awaitingTotal'] > 0;
     }
 
     /**
@@ -93,9 +95,9 @@ class RespondToBookingTour implements Tour
                 __('When a booking needs an answer from you, it appears on Home and your team overview — separate from what is coming up this week.'),
             ),
             TourStep::make(
-                'member.dashboard.needs-response',
-                __('Needs your response'),
-                __('Outstanding invites show up in this section and give you an overview of the booking details.'),
+                'member.dashboard.needs-action',
+                __('Awaiting response'),
+                __('Outstanding invites show up here and give you an overview of the booking details.'),
                 'bottom',
             ),
             TourStep::make(
