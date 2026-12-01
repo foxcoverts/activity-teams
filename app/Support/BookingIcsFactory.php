@@ -34,8 +34,8 @@ use Eluceo\iCal\Presentation\Component\Property\Parameter;
 use Eluceo\iCal\Presentation\Component\Property\Value\AppleLocationGeoValue;
 use Eluceo\iCal\Presentation\Component\Property\Value\GeoValue;
 use Eluceo\iCal\Presentation\Component\Property\Value\IntegerValue;
+use Eluceo\iCal\Presentation\Component\Property\Value\QuotedUriValue;
 use Eluceo\iCal\Presentation\Component\Property\Value\TextValue;
-use Eluceo\iCal\Presentation\Component\Property\Value\UriValue;
 use Eluceo\iCal\Presentation\Factory\CalendarFactory;
 use Eluceo\iCal\Presentation\Factory\EventFactory;
 use Generator;
@@ -265,7 +265,7 @@ class BookingIcsFactory
                 if ($coords instanceof Coords) {
                     $parameters[] = new Parameter(
                         'ALTREP',
-                        new UriValue(new Uri($this->openStreetMapUri($coords))),
+                        new QuotedUriValue(new Uri($this->openStreetMapUri($coords))),
                     );
                 }
 
