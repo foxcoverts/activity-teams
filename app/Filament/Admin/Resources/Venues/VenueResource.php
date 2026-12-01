@@ -26,6 +26,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 class VenueResource extends Resource
 {
@@ -39,6 +40,26 @@ class VenueResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
+    /**
+     * @return array<int, string>
+     */
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['name', 'street', 'street2', 'city', 'region', 'postcode', 'notes'];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        assert($record instanceof Venue);
+
+        $place = $record->optionPlaceHint();
+
+        return filled($place) ? [__('Place') => $place] : [];
+    }
+
     public static function canViewAny(): bool
     {
         $user = auth()->user();
@@ -51,6 +72,7 @@ class VenueResource extends Resource
         return $schema
             ->components(VenueLocationSchema::components(
                 includeNotes: true,
+                includeCentreQualifications: true,
             ));
     }
 
@@ -72,6 +94,9 @@ class VenueResource extends Resource
                         TextEntry::make('notes')
                             ->placeholder('-')
                             ->columnSpanFull(),
+                        TextEntry::make('requires_centre_qualifications')
+                            ->label(__('Requires centre qualifications?'))
+                            ->formatStateUsing(fn (bool $state): string => $state ? __('Yes') : __('No')),
                     ]),
                 Section::make(__('Location'))
                     ->icon(Heroicon::Map)
@@ -104,7 +129,10 @@ class VenueResource extends Resource
                     ->searchable(),
                 TextColumn::make('address')
                     ->state(fn (Venue $record): array => $record->location->addressArray())
-                    ->searchable(),
+                    ->searchable(['street', 'street2', 'city', 'region', 'postcode']),
+                TextColumn::make('requires_centre_qualifications')
+                    ->label(__('Centre quals'))
+                    ->formatStateUsing(fn (bool $state): string => $state ? __('Yes') : __('No')),
                 TextColumn::make('teams_count')
                     ->counts('teams')
                     ->label(__('Teams')),
@@ -113,6 +141,9 @@ class VenueResource extends Resource
                 Filter::make('without_team')
                     ->label(__('Not on a team'))
                     ->query(fn (Builder $query): Builder => $query->whereDoesntHave('teams')),
+                Filter::make('requires_centre_qualifications')
+                    ->label(__('Requires centre qualifications'))
+                    ->query(fn (Builder $query): Builder => $query->where('requires_centre_qualifications', true)),
             ])
             ->recordActions([
                 ViewAction::make(),

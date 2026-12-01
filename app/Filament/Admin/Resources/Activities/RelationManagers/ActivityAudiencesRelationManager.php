@@ -3,15 +3,18 @@
 namespace App\Filament\Admin\Resources\Activities\RelationManagers;
 
 use App\Filament\Admin\Resources\Activities\Schemas\ActivityAudienceForm;
+use App\Filament\Qualifications\QualificationSchema;
 use App\Filament\Support\RefreshesNavigationChrome;
 use App\Models\Activity;
 use App\Models\ActivityAudience;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -42,7 +45,47 @@ class ActivityAudiencesRelationManager extends RelationManager
             ->dehydrated(fn (string $operation): bool => $operation === 'create');
 
         return $schema
-            ->components($components);
+            ->components([
+                ...$components,
+                Section::make(__('Centre qualifications'))
+                    ->icon(Heroicon::OutlinedBuildingOffice2)
+                    ->columns(1)
+                    ->columnSpanFull()
+                    ->visibleOn('edit')
+                    ->description(function (?ActivityAudience $record): string {
+                        $base = __('At venues that require centre qualifications, leads must also meet these rows in addition to the acceptable qualifications above. Scout permit rules are not replaced. Add at least one row, or remove the set.');
+
+                        if (! $record instanceof ActivityAudience) {
+                            return $base;
+                        }
+
+                        $record->loadMissing(['qualificationRequirements', 'centreRequirement']);
+
+                        $hasScoutPermit = $record->qualificationRequirements->contains(
+                            fn ($requirement): bool => $requirement->kind === 'scout_permit',
+                        );
+
+                        if ($hasScoutPermit && $record->centreRequirement === null) {
+                            return $base.' '.__('This audience lists Scout permits. Add centre qualifications if you book venues that require them.');
+                        }
+
+                        return $base;
+                    })
+                    ->schema([
+                        Repeater::make('centreRequirements')
+                            ->relationship()
+                            ->hiddenLabel()
+                            ->maxItems(1)
+                            ->defaultItems(0)
+                            ->addActionLabel(__('Add centre qualifications'))
+                            ->schema([
+                                QualificationSchema::requirementRepeater(forCentre: true),
+                            ])
+                            ->itemLabel(__('Centre qualifications'))
+                            ->collapsible()
+                            ->columnSpanFull(),
+                    ]),
+            ]);
     }
 
     public function table(Table $table): Table
@@ -66,6 +109,21 @@ class ActivityAudiencesRelationManager extends RelationManager
                             ->map(fn ($requirement): string => (string) $requirement->summary)
                             ->implode(', ');
                     }),
+                TextColumn::make('centre_requirements')
+                    ->label(__('Centre qualifications'))
+                    ->state(function (ActivityAudience $record): string {
+                        $record->loadMissing('centreRequirement.qualificationRequirements');
+
+                        $requirements = $record->centreRequirement?->qualificationRequirements;
+
+                        if ($requirements === null || $requirements->isEmpty()) {
+                            return __('None');
+                        }
+
+                        return $requirements
+                            ->map(fn ($requirement): string => (string) $requirement->summary)
+                            ->implode(', ');
+                    }),
             ])
             ->headerActions([
                 CreateAction::make()
@@ -78,7 +136,16 @@ class ActivityAudiencesRelationManager extends RelationManager
             ])
             ->recordActions([
                 EditAction::make()
-                    ->modalIcon(Heroicon::OutlinedMegaphone),
+                    ->modalIcon(Heroicon::OutlinedMegaphone)
+                    ->after(function (ActivityAudience $record): void {
+                        $record->loadMissing('centreRequirement.qualificationRequirements');
+
+                        $centre = $record->centreRequirement;
+
+                        if ($centre !== null && $centre->qualificationRequirements->isEmpty()) {
+                            $centre->delete();
+                        }
+                    }),
                 DeleteAction::make()
                     ->before(function (ActivityAudience $record, DeleteAction $action): void {
                         if ($record->isUsedByBookings()) {

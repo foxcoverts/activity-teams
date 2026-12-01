@@ -116,7 +116,11 @@ trait InteractsWithPersonAccess
     {
         $person = User::query()->find($this->accessPersonId);
         $booking = $this->accessBooking();
-        $booking->loadMissing('activity.activityAudiences.qualificationRequirements');
+        $booking->loadMissing([
+            'venue',
+            'activity.activityAudiences.qualificationRequirements',
+            'activity.activityAudiences.centreRequirement.qualificationRequirements',
+        ]);
 
         if (! $person instanceof User) {
             return ['relevant' => [], 'other' => []];

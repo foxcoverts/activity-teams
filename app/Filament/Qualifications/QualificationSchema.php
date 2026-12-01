@@ -107,18 +107,17 @@ class QualificationSchema
         ];
     }
 
-    public static function requirementRepeater(): Repeater
+    public static function requirementRepeater(bool $forCentre = false): Repeater
     {
-        return Repeater::make('qualificationRequirements')
+        $repeater = Repeater::make('qualificationRequirements')
             ->relationship()
             ->orderColumn('sort')
             ->reorderable(false)
             ->live()
-            ->label(__('Acceptable qualifications'))
-            ->belowLabel(fn (Repeater $component): ?string => count($component->getItems()) === 0
-                ? __('This audience needs no qualifications.')
-                : null)
-            ->helperText(__('Each row is one way to qualify. Leave a field blank for any value. A higher category, permit type, level, or award covers a lower one. Permit restrictions are ignored.'))
+            ->label($forCentre ? __('Centre qualifications') : __('Acceptable qualifications'))
+            ->helperText($forCentre
+                ? __('Each row is one way to meet the centre’s requirement. Leave a field blank for any value. A higher category, permit type, level, or award covers a lower one.')
+                : __('Each row is one way to qualify. Leave a field blank for any value. A higher category, permit type, level, or award covers a lower one. Permit restrictions are ignored.'))
             ->schema(static::requirementFields())
             ->mutateRelationshipDataBeforeCreateUsing(fn (array $data): array => static::packRequirement($data))
             ->mutateRelationshipDataBeforeSaveUsing(fn (array $data): array => static::packRequirement($data))
@@ -133,8 +132,22 @@ class QualificationSchema
             ->addActionLabel(fn (Repeater $component): string => count($component->getItems()) > 0
                 ? __('Add alternative')
                 : __('Add qualification'))
-            ->defaultItems(0)
             ->columnSpanFull();
+
+        if ($forCentre) {
+            return $repeater
+                ->minItems(1)
+                ->defaultItems(1)
+                ->validationMessages([
+                    'min' => __('Add at least one centre qualification, or remove the set.'),
+                ]);
+        }
+
+        return $repeater
+            ->belowLabel(fn (Repeater $component): ?string => count($component->getItems()) === 0
+                ? __('This audience needs no qualifications.')
+                : null)
+            ->defaultItems(0);
     }
 
     private static function kindSelect(bool $editable): Select

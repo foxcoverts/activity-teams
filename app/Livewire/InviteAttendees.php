@@ -258,7 +258,9 @@ class InviteAttendees extends Component
 
         $this->booking->loadMissing([
             'team',
+            'venue',
             'activity.activityAudiences.qualificationRequirements',
+            'activity.activityAudiences.centreRequirement.qualificationRequirements',
             'attendees.qualifications',
             'attendees.notificationSettings' => $settingsForBooking,
         ]);

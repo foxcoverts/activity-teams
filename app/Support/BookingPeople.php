@@ -239,7 +239,11 @@ class BookingPeople
      */
     public static function panel(Booking $booking, User $person, string $panel): array
     {
-        $booking->loadMissing('activity.activityAudiences.qualificationRequirements');
+        $booking->loadMissing([
+            'venue',
+            'activity.activityAudiences.qualificationRequirements',
+            'activity.activityAudiences.centreRequirement.qualificationRequirements',
+        ]);
         $groups = self::qualifications($person, $booking);
 
         return [
@@ -255,8 +259,12 @@ class BookingPeople
      */
     public static function qualifications(User $person, Booking $booking): array
     {
-        $booking->loadMissing('activity.activityAudiences.qualificationRequirements');
-        $requirements = $booking->activityAudience()?->qualificationRequirements ?? collect();
+        $booking->loadMissing([
+            'venue',
+            'activity.activityAudiences.qualificationRequirements',
+            'activity.activityAudiences.centreRequirement.qualificationRequirements',
+        ]);
+        $requirements = $booking->activityAudience()?->applicableQualificationRequirements($booking) ?? collect();
 
         $asOf = $booking->qualificationAsOf();
         $relevant = [];

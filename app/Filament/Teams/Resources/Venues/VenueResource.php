@@ -26,6 +26,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Livewire\Component;
 
 class VenueResource extends Resource
@@ -42,7 +43,29 @@ class VenueResource extends Resource
 
     protected static ?string $modelLabel = 'venue';
 
+    protected static ?string $recordTitleAttribute = 'name';
+
     protected static bool $isScopedToTenant = false;
+
+    /**
+     * @return array<int, string>
+     */
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['name', 'street', 'street2', 'city', 'region', 'postcode', 'notes'];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        assert($record instanceof Venue);
+
+        $place = $record->optionPlaceHint();
+
+        return filled($place) ? [__('Place') => $place] : [];
+    }
 
     public static function canViewAny(): bool
     {
@@ -113,6 +136,7 @@ class VenueResource extends Resource
         return $schema
             ->components(VenueLocationSchema::components(
                 includeNotes: true,
+                includeCentreQualifications: true,
             ));
     }
 
@@ -126,7 +150,7 @@ class VenueResource extends Resource
                     ->searchable(),
                 TextColumn::make('address')
                     ->state(fn (Venue $record): array => $record->location->addressArray())
-                    ->searchable(),
+                    ->searchable(['street', 'street2', 'city', 'region', 'postcode']),
                 TextColumn::make('default_venue')
                     ->label(__('Default'))
                     ->state(fn (Venue $record): string => static::currentTeam()?->default_venue_id === $record->getKey()

@@ -26,6 +26,7 @@ class Venue extends Model
     protected $fillable = [
         'name',
         'notes',
+        'requires_centre_qualifications',
         'street',
         'street2',
         'city',
@@ -34,6 +35,13 @@ class Venue extends Model
         'country',
         'latitude',
         'longitude',
+    ];
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'requires_centre_qualifications' => false,
     ];
 
     /**
@@ -47,6 +55,7 @@ class Venue extends Model
         return parent::casts() + [
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
+            'requires_centre_qualifications' => 'boolean',
         ];
     }
 
@@ -66,6 +75,10 @@ class Venue extends Model
         });
 
         static::saving(function (Venue $venue): void {
+            if (filled($venue->booking_id) || filled($venue->task_id)) {
+                $venue->requires_centre_qualifications = false;
+            }
+
             if (filled($venue->booking_id) || filled($venue->task_id) || blank($venue->name)) {
                 return;
             }

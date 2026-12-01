@@ -51,7 +51,10 @@ class CreateVenue extends CreateRecord
         if (is_string($similarVenueId) && $similarVenueId !== '') {
             $venue = Venue::query()->findOrFail($similarVenueId);
         } else {
-            $venue = Venue::create(Arr::only($data, VenueLocationSchema::venueAttributes(includeNotes: true)));
+            $venue = Venue::create(Arr::only($data, VenueLocationSchema::venueAttributes(
+                includeNotes: true,
+                includeCentreQualifications: true,
+            )));
         }
 
         $team->addVenue($venue);

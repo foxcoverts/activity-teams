@@ -40,6 +40,29 @@ class VenueResourceTest extends TestCase
             ->assertCanSeeTableRecords([$archery, $climbing, $zebra], inOrder: true);
     }
 
+    public function test_the_venue_list_can_search_by_name_and_address_fields(): void
+    {
+        $manager = User::factory()->teamManager()->create();
+        $climbing = Venue::factory()->create([
+            'name' => 'Climbing Wall',
+            'city' => 'Leicester',
+        ]);
+        $other = Venue::factory()->create([
+            'name' => 'Shooting Range',
+            'city' => 'Kirkby Mallory',
+        ]);
+
+        $this->actingAs($manager);
+
+        Livewire::test(ListVenues::class)
+            ->searchTable('climb')
+            ->assertCanSeeTableRecords([$climbing])
+            ->assertCanNotSeeTableRecords([$other])
+            ->searchTable('Kirkby')
+            ->assertCanSeeTableRecords([$other])
+            ->assertCanNotSeeTableRecords([$climbing]);
+    }
+
     public function test_a_manager_can_create_a_catalog_venue_for_their_team(): void
     {
         $manager = User::factory()->teamManager()->create();

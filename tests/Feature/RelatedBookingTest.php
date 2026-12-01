@@ -18,12 +18,21 @@ use App\Support\BookingMailThread;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Livewire\Livewire;
 use Tests\TestCase;
 
 class RelatedBookingTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // weekend() fixtures are 12–13 Dec; related picker candidates use future().
+        $this->travelTo(Carbon::parse('2026-11-15 12:00:00', 'Europe/London'));
+    }
 
     public function test_a_manager_links_another_booking_of_the_same_team_on_both_sides(): void
     {
