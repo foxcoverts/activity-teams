@@ -443,6 +443,31 @@ class BookingDebriefTest extends TestCase
         $this->assertNotNull($booking->fresh()->debrief_nudged_at);
     }
 
+    public function test_debriefs_due_lists_ended_sessions_before_mail_grace(): void
+    {
+        Mail::fake();
+
+        $lead = User::factory()->teamMember()->create();
+        $booking = $this->pastBooking(lead: $lead, debrief: true, endedHoursAgo: 2);
+        $booking->forceFill([
+            'start_at' => now()->subMinutes(90),
+            'end_at' => now()->subMinutes(30),
+        ])->save();
+
+        $this->assertTrue($booking->fresh()->needsDebrief());
+        $this->assertTrue(
+            app(DebriefCatchUp::class)->outstandingLedBy($lead)->contains(
+                fn (Booking $row): bool => $row->is($booking),
+            ),
+        );
+        $this->assertTrue(app(DebriefCatchUp::class)->dueFocusedNudges($lead)->isEmpty());
+
+        app(CombinedDigest::class)->send($lead);
+
+        Mail::assertNotQueued(BookingDebriefNudgeMail::class);
+        $this->assertNull($booking->fresh()->debrief_nudged_at);
+    }
+
     public function test_week_debrief_nudge_follows_initial_stamp(): void
     {
         Mail::fake();

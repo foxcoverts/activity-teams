@@ -84,9 +84,9 @@ class Dashboard extends BaseDashboard
         }
 
         return [
+            DebriefsDueWidget::class,
             ThisWeekWidget::class,
             NeedsResponseWidget::class,
-            DebriefsDueWidget::class,
             AssignedTasksWidget::class,
             NextLedBookingWidget::class,
             AllCaughtUpWidget::class,

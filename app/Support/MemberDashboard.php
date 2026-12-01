@@ -54,8 +54,11 @@ class MemberDashboard
                             ->where('status', BookingAttendeeStatus::Declined));
                 });
             })
+            ->with(['debrief'])
             ->get()
             ->filter(fn (Booking $booking): bool => $this->inWindow($booking))
+            // Debriefs due owns incomplete post-session work; do not repeat here.
+            ->reject(fn (Booking $booking): bool => $booking->needsDebrief())
             ->values();
 
         return ['rows' => $all->take(self::PREVIEW_LIMIT)->values(), 'total' => $all->count()];

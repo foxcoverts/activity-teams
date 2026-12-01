@@ -9,6 +9,7 @@
     $showStatus ??= true;
     $showResponse ??= false;
     $showTeam ??= true;
+    $dimPast ??= true;
     $warning ??= null;
 
     $start = localDate($booking->start_at, $booking->timezone);
@@ -32,7 +33,7 @@
 <li
     @class([
         'relative flex flex-col gap-4 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center',
-        'opacity-60' => $booking->isPast(),
+        'opacity-60' => $dimPast && $booking->isPast(),
     ])
     wire:key="booking-{{ $booking->getKey() }}"
     @if ($needsAnswer)

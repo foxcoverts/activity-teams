@@ -77,9 +77,9 @@ class DashboardTest extends TestCase
     {
         $this->assertSame([
             UnreadInboxWidget::class,
+            DebriefsDueWidget::class,
             ThisWeekWidget::class,
             NeedsResponseWidget::class,
-            DebriefsDueWidget::class,
             AssignedTasksWidget::class,
             NextLedBookingWidget::class,
             AllCaughtUpWidget::class,
@@ -394,6 +394,29 @@ class DashboardTest extends TestCase
         $this->travelTo(Carbon::parse('2026-11-03 07:00:00'));
 
         Livewire::test(ThisWeekWidget::class)->assertDontSeeHtml('opacity-60');
+    }
+
+    public function test_debriefs_due_takes_ended_led_sessions_out_of_this_week_and_stays_vivid(): void
+    {
+        $team = $this->member->teams()->firstOrFail();
+        $team->enableFeature(TeamFeature::Debrief, now()->subMonths(2));
+        $team->save();
+
+        $booking = $this->booking('2026-11-03 08:00:00', BookingAttendeeStatus::Accepted, [
+            'lead_instructor_id' => $this->member->getKey(),
+            'activity_label' => 'Debrief session',
+        ]);
+
+        Livewire::test(ThisWeekWidget::class)
+            ->assertDontSee('Debrief session')
+            ->assertDontSeeHtml('opacity-60');
+
+        Livewire::test(DebriefsDueWidget::class)
+            ->assertSee('Debriefs due')
+            ->assertSee('Debrief session')
+            ->assertDontSeeHtml('opacity-60');
+
+        $this->assertTrue($booking->fresh()->needsDebrief());
     }
 
     public function test_your_tasks_lists_overdue_before_assigned_and_excludes_invites(): void

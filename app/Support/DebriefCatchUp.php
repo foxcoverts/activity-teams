@@ -99,6 +99,9 @@ final class DebriefCatchUp
     }
 
     /**
+     * Incomplete debriefs for lead dashboards. Shown once the session has ended;
+     * mail nudges still wait the one-hour grace in {@see dueFocusedNudges()}.
+     *
      * @return Collection<int, Booking>
      */
     public function outstandingLedBy(User $user): Collection
@@ -115,6 +118,8 @@ final class DebriefCatchUp
             ->where('lead_instructor_id', $user->getKey())
             ->whereIn('status', [BookingStatus::Confirmed->value, BookingStatus::Tentative->value])
             ->whereDoesntHave('debrief')
+            ->whereNotNull('end_at')
+            ->where('end_at', '<=', now())
             ->whereHas(
                 'team',
                 fn ($query) => $query->whereFeatureIsEnabled(TeamFeature::Debrief),
