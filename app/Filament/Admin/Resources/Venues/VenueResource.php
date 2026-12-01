@@ -26,6 +26,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 class VenueResource extends Resource
 {
@@ -38,6 +39,26 @@ class VenueResource extends Resource
     protected static ?int $navigationSort = 5;
 
     protected static ?string $recordTitleAttribute = 'name';
+
+    /**
+     * @return array<int, string>
+     */
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['name', 'street', 'street2', 'city', 'region', 'postcode', 'notes'];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        assert($record instanceof Venue);
+
+        $place = $record->optionPlaceHint();
+
+        return filled($place) ? [__('Place') => $place] : [];
+    }
 
     public static function canViewAny(): bool
     {
@@ -108,7 +129,7 @@ class VenueResource extends Resource
                     ->searchable(),
                 TextColumn::make('address')
                     ->state(fn (Venue $record): array => $record->location->addressArray())
-                    ->searchable(),
+                    ->searchable(['street', 'street2', 'city', 'region', 'postcode']),
                 TextColumn::make('requires_centre_qualifications')
                     ->label(__('Centre quals'))
                     ->formatStateUsing(fn (bool $state): string => $state ? __('Yes') : __('No')),

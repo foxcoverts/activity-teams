@@ -24,6 +24,7 @@ use App\Filament\Teams\Resources\Keys\KeyResource as TeamsKeyResource;
 use App\Filament\Teams\Resources\Members\MemberResource as TeamsMemberResource;
 use App\Filament\Teams\Resources\NewsPosts\NewsPostResource as TeamsNewsPostResource;
 use App\Filament\Teams\Resources\Tasks\TaskResource as TeamsTaskResource;
+use App\Filament\Teams\Resources\Venues\VenueResource as TeamsVenueResource;
 use App\Models\Activity;
 use App\Models\Audience;
 use App\Models\Booking;
@@ -61,7 +62,7 @@ class GlobalSearchTest extends TestCase
         $member = User::factory()->teamMember($team)->create(['name' => "{$marker} Member"]);
         $audience = Audience::factory()->create(['name' => 'Scouts']);
         $activity = Activity::factory()->withAudience($audience)->create();
-        $venue = Venue::factory()->create();
+        $venue = Venue::factory()->create(['name' => "{$marker} Venue"]);
         $team->activities()->sync([$activity->getKey()]);
         $team->venues()->sync([$venue->getKey()]);
         $lock = Lock::factory()->requiredFor($activity, $venue)->create();
@@ -90,6 +91,7 @@ class GlobalSearchTest extends TestCase
         $this->assertCategoryContains($categories, TeamsNewsPostResource::class, "{$marker} News");
         $this->assertCategoryContains($categories, TeamsEquipmentSetResource::class, "{$marker} Kit");
         $this->assertCategoryContains($categories, TeamsKeyResource::class, "{$marker} Key");
+        $this->assertCategoryContains($categories, TeamsVenueResource::class, "{$marker} Venue");
     }
 
     public function test_teams_member_global_search_omits_manager_only_resources(): void
@@ -130,6 +132,7 @@ class GlobalSearchTest extends TestCase
         $this->assertCategoryMissing($categories, TeamsMemberResource::class);
         $this->assertCategoryMissing($categories, TeamsKeyResource::class);
         $this->assertCategoryMissing($categories, TeamsEquipmentSetResource::class);
+        $this->assertCategoryMissing($categories, TeamsVenueResource::class);
     }
 
     public function test_teams_global_search_stays_within_the_current_tenant(): void
