@@ -165,6 +165,7 @@ class BookingForm
                 ->label(__('Audience'))
                 ->options(fn (Get $get): array => static::audienceOptions(is_string($get('activity_id')) ? $get('activity_id') : null))
                 ->default(fn (): ?string => static::defaultAudienceId(static::teamDefault('activities')))
+                ->selectablePlaceholder(false)
                 ->visible(fn (Get $get): bool => static::teamHasCatalogActivities()
                     && $get('activity_id') !== self::OTHER_ACTIVITY)
                 ->required(fn (Get $get): bool => static::teamHasCatalogActivities()
@@ -413,10 +414,16 @@ class BookingForm
 
     public static function venueOptions(): array
     {
+        // Ungrouped special option first (Pass cupboard pattern) so it stays findable
+        // above long team/catalogue lists.
+        $options = [
+            self::OTHER_VENUE => __('Private address'),
+        ];
+
         $team = Filament::getTenant();
 
         if (! $team instanceof Team) {
-            return [self::OTHER_VENUE => __('Other')];
+            return $options;
         }
 
         $teamVenues = $team->venues()
@@ -433,8 +440,6 @@ class BookingForm
             ),
         );
 
-        $options = [];
-
         if ($teamVenues !== []) {
             $options[__('This team')] = $teamVenues;
         }
@@ -442,8 +447,6 @@ class BookingForm
         if ($otherVenues !== []) {
             $options[__('Other teams')] = $otherVenues;
         }
-
-        $options[self::OTHER_VENUE] = __('Other');
 
         return $options;
     }

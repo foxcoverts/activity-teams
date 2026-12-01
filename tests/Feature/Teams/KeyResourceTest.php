@@ -3,6 +3,7 @@
 namespace Tests\Feature\Teams;
 
 use App\Filament\Admin\Resources\Users\UserResource;
+use App\Filament\Teams\Resources\Keys\KeyResource;
 use App\Filament\Teams\Resources\Keys\Pages\ListKeys;
 use App\Filament\Teams\Resources\Keys\Pages\ViewKey;
 use App\Filament\Teams\Resources\Members\MemberResource;
@@ -26,6 +27,19 @@ class KeyResourceTest extends TestCase
         parent::setUp();
 
         Filament::setCurrentPanel('teams');
+    }
+
+    public function test_keys_navigation_is_hidden_from_members_who_do_not_manage_the_team(): void
+    {
+        $member = User::factory()->teamMember()->create();
+        $team = $member->teams()->firstOrFail();
+
+        $this->actingAs($member);
+        Filament::setTenant($team);
+
+        $this->assertFalse(KeyResource::canViewAny());
+        $this->assertFalse(KeyResource::shouldRegisterNavigation());
+        $this->get(KeyResource::getUrl('index', tenant: $team))->assertForbidden();
     }
 
     public function test_the_key_ring_list_is_sorted_by_name(): void

@@ -100,6 +100,7 @@ class KeyResource extends Resource
     {
         return $table
             ->defaultSort('name')
+            ->recordUrl(fn (Key $record): string => static::getUrl('view', ['record' => $record]))
             ->columns([
                 TextColumn::make('name')
                     ->label(__('Key')),

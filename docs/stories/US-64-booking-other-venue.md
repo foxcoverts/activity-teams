@@ -23,7 +23,7 @@ As an Activity Manager, I want to add a reusable catalog venue when I need a hal
 
 ### Private booking places
 
-- The booking venue select also has an ungrouped **Other** (Pass cupboard vs Members is the pattern). Choosing it reveals name, postal fields, and optional pin on the booking form, not a catalog create modal.
+- The booking venue select has an ungrouped **Private address** option first (Pass cupboard vs Members is the pattern), above team and other-teams optgroups, so it stays findable in long lists. Choosing it reveals name, postal fields, and optional pin on the booking form, not a catalog create modal.
 - Saving upserts a `venues` row with `booking_id` set to this booking and points `bookings.venue_id` at it. Switching to a catalog venue deletes that private row. Private rows are not attached via `team_venue`.
 - Private names are not unique across bookings; two sessions may both be "Home". One private row per booking (`booking_id` unique when set).
 - Private venues are always editable on the Teams booking form. They are not on the Venues list.
@@ -39,4 +39,4 @@ As an Activity Manager, I want to add a reusable catalog venue when I need a hal
 
 ## Progress
 
-Done. Managers can create catalog venues, review and adopt similar venues through a wizard, and use catalog venues from other teams; same-name catalog rows are refused when the new place has no postcode or shares a postcode, while a new postcode against a blank namesake is allowed. Selects show a place hint so twins can be told apart. Private booking places are scoped to one booking, remain out of catalog and team pickers, can repeat names across bookings, and are updated or removed with their booking. Booking location, map, public-summary privacy, and iCalendar sequence behavior are covered by feature tests.
+Done. Managers can create catalog venues, review and adopt similar venues through a wizard, and use catalog venues from other teams; same-name catalog rows are refused when the new place has no postcode or shares a postcode, while a new postcode against a blank namesake is allowed. Soft-unique checks run when leaving Similar venues to create new (and again on submit), skipped when adopting a similar venue, and never when leaving Venue details — so an exact catalogue match can reach Use venue, while an invalid new venue is sent back to details before Confirm. Selects show a place hint so twins can be told apart. Private booking places are scoped to one booking, remain out of catalog and team pickers, can repeat names across bookings, and are updated or removed with their booking. Booking location, map, public-summary privacy, and iCalendar sequence behavior are covered by feature tests.

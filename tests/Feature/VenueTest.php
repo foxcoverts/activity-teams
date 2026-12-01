@@ -166,7 +166,38 @@ class VenueTest extends TestCase
         $this->assertSame(1, Venue::query()->whereRaw('LOWER(name) = ?', ['fox hall'])->count());
     }
 
-    public function test_catalog_name_conflict_stops_the_wizard_on_venue_details(): void
+    public function test_catalog_name_conflict_does_not_block_reaching_similar_venues(): void
+    {
+        $manager = User::factory()->teamManager()->create();
+        $team = $manager->managedTeams()->firstOrFail();
+        $venue = Venue::factory()->create([
+            'name' => 'Fox Hall',
+            'postcode' => 'AB1 2CD',
+            'city' => 'Anytown',
+        ]);
+
+        Filament::setCurrentPanel('teams');
+        $this->actingAs($manager);
+
+        Livewire::test(TeamsCreateVenue::class)
+            ->fillForm([
+                'name' => 'Fox Hall',
+                'postcode' => 'AB1 2CD',
+                'city' => 'Anytown',
+            ])
+            ->goToNextWizardStep()
+            ->assertHasNoFormErrors()
+            ->assertSeeText('Similar venues')
+            ->assertSeeText('Fox Hall')
+            ->fillForm(['similar_venue_id' => $venue->getKey()])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame(1, Venue::query()->whereRaw('LOWER(name) = ?', ['fox hall'])->count());
+        $this->assertTrue($team->venues()->whereKey($venue->getKey())->exists());
+    }
+
+    public function test_creating_a_duplicate_catalog_venue_without_choosing_similar_still_fails(): void
     {
         $manager = User::factory()->teamManager()->create();
         Venue::factory()->create([
@@ -179,10 +210,44 @@ class VenueTest extends TestCase
         $this->actingAs($manager);
 
         Livewire::test(TeamsCreateVenue::class)
-            ->fillForm(['name' => 'Fox Hall'])
+            ->fillForm([
+                'name' => 'Fox Hall',
+                'postcode' => 'AB1 2CD',
+                'city' => 'Anytown',
+            ])
+            ->call('create')
+            ->assertHasFormErrors(['postcode'])
+            ->assertSeeText('A catalog venue named Fox Hall already exists at AB1 2CD.');
+
+        $this->assertSame(1, Venue::query()->whereRaw('LOWER(name) = ?', ['fox hall'])->count());
+    }
+
+    public function test_choosing_create_new_with_a_catalog_name_conflict_returns_to_venue_details(): void
+    {
+        $manager = User::factory()->teamManager()->create();
+        Venue::factory()->create([
+            'name' => 'Fox Hall',
+            'postcode' => 'AB1 2CD',
+            'city' => 'Anytown',
+        ]);
+
+        Filament::setCurrentPanel('teams');
+        $this->actingAs($manager);
+
+        // Advance details → similar → confirm without an intervening Livewire
+        // update (set/fillForm rebuilds the wizard and resets currentStepIndex).
+        Livewire::test(TeamsCreateVenue::class)
+            ->fillForm([
+                'name' => 'Fox Hall',
+                'postcode' => 'AB1 2CD',
+                'city' => 'Anytown',
+            ])
+            ->goToNextWizardStep()
+            ->assertHasNoFormErrors()
+            ->assertSeeText('Similar venues')
             ->goToNextWizardStep()
             ->assertHasFormErrors(['postcode'])
-            ->assertSeeText('Add a postcode. "Fox Hall" already exists (Anytown, AB1 2CD).')
+            ->assertSeeText('A catalog venue named Fox Hall already exists at AB1 2CD.')
             ->assertSeeText('Venue details');
 
         $this->assertSame(1, Venue::query()->whereRaw('LOWER(name) = ?', ['fox hall'])->count());

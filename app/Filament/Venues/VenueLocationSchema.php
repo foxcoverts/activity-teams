@@ -154,14 +154,10 @@ class VenueLocationSchema
     public static function creationSteps(bool $includeNotes = false): array
     {
         return [
+            // Soft-unique is deferred past Venue details so managers can reach
+            // Similar venues and adopt an exact catalogue match (Give is admin-only).
             Step::make(__('Venue details'))
-                ->schema(static::components(includeNotes: $includeNotes))
-                ->afterValidation(function (Get $get): void {
-                    static::validateCatalogName([
-                        'name' => $get('name'),
-                        'postcode' => $get('postcode'),
-                    ]);
-                }),
+                ->schema(static::components(includeNotes: $includeNotes)),
             Step::make(__('Similar venues'))
                 ->schema([
                     Section::make(__('Check for a similar venue'))
@@ -196,7 +192,26 @@ class VenueLocationSchema
                                 ->afterStateUpdated(fn (Set $set) => $set('similar_venue_id', null)),
                         ])
                         ->visible(fn (Get $get): bool => static::similarOptions($get) !== []),
-                ]),
+                ])
+                ->afterValidation(function (Get $get, Step $component): void {
+                    // Adopting a catalogue row is always fine; creating new must be
+                    // soft-unique before Confirm (details cannot be edited there).
+                    if (filled($get('similar_venue_id'))) {
+                        return;
+                    }
+
+                    try {
+                        static::validateCatalogName(
+                            static::catalogIdentityFromWizardStep($component),
+                        );
+                    } catch (ValidationException $exception) {
+                        static::goToFirstWizardStep(
+                            $component->getContainer()->getParentComponent(),
+                        );
+
+                        throw $exception;
+                    }
+                }),
             Step::make(__('Confirm venue'))
                 ->schema([
                     Section::make(__('Venue to use'))
@@ -292,6 +307,24 @@ class VenueLocationSchema
     }
 
     /**
+     * Name/postcode live on step 1 — read them from the root schema state path
+     * (CreateRecord uses `data.*`; action wizards may use another prefix).
+     *
+     * @return array{name: mixed, postcode: mixed}
+     */
+    public static function catalogIdentityFromWizardStep(Step $step): array
+    {
+        $rootPath = $step->getRootContainer()->getStatePath();
+        $prefix = filled($rootPath) ? "{$rootPath}." : '';
+        $livewire = $step->getLivewire();
+
+        return [
+            'name' => data_get($livewire, "{$prefix}name"),
+            'postcode' => data_get($livewire, "{$prefix}postcode"),
+        ];
+    }
+
+    /**
      * @param  array<string, mixed>  $data
      */
     public static function validateCatalogName(array $data): void
@@ -346,6 +379,11 @@ class VenueLocationSchema
             withHidden: true,
         );
 
+        static::goToFirstWizardStep($wizard);
+    }
+
+    public static function goToFirstWizardStep(mixed $wizard): void
+    {
         if (! $wizard instanceof Wizard) {
             return;
         }

@@ -894,6 +894,31 @@ class AddBookingTest extends TestCase
         $this->assertSame(__('Other'), $options[BookingForm::OTHER_ACTIVITY]);
     }
 
+    public function test_venue_options_list_private_address_first(): void
+    {
+        $manager = User::factory()->teamManager()->create();
+        $team = $manager->managedTeams()->firstOrFail();
+        $elsewhere = Team::factory()->create();
+        $teamVenue = Venue::factory()->create(['name' => 'Team Hall']);
+        $team->venues()->sync([$teamVenue->getKey()]);
+        $otherVenue = Venue::factory()->create(['name' => 'Shared Hall']);
+        $elsewhere->venues()->sync([$otherVenue->getKey()]);
+        $team->venues()->detach($otherVenue->getKey());
+
+        $this->actingAs($manager);
+        Filament::setTenant($team);
+
+        $options = BookingForm::venueOptions();
+        $keys = array_keys($options);
+
+        $this->assertSame(BookingForm::OTHER_VENUE, $keys[0]);
+        $this->assertSame(__('Private address'), $options[BookingForm::OTHER_VENUE]);
+        $this->assertArrayHasKey(__('This team'), $options);
+        $this->assertArrayHasKey(__('Other teams'), $options);
+        $this->assertSame($teamVenue->optionLabel(), $options[__('This team')][(string) $teamVenue->getKey()]);
+        $this->assertArrayHasKey((string) $otherVenue->getKey(), $options[__('Other teams')]);
+    }
+
     public function test_editing_keeps_an_activity_that_lost_its_audiences(): void
     {
         $manager = User::factory()->teamManager()->create();
