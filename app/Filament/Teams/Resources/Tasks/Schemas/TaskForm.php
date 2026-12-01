@@ -108,7 +108,9 @@ class TaskForm
 
                     $venue = is_string($similarVenueId) && $similarVenueId !== ''
                         ? Venue::query()->findOrFail($similarVenueId)
-                        : Venue::create(Arr::only($data, VenueLocationSchema::venueAttributes()));
+                        : Venue::create(Arr::only($data, VenueLocationSchema::venueAttributes(
+                            includeCentreQualifications: true,
+                        )));
 
                     $team->addVenue($venue);
 

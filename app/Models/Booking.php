@@ -327,7 +327,7 @@ class Booking extends Model implements Commentable
 
     public function requiresQualification(): bool
     {
-        return $this->activityAudience()?->requiresQualification() ?? false;
+        return $this->activityAudience()?->requiresQualification($this) ?? false;
     }
 
     public function hasOfferedAudience(): bool

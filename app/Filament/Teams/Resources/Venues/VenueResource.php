@@ -113,6 +113,7 @@ class VenueResource extends Resource
         return $schema
             ->components(VenueLocationSchema::components(
                 includeNotes: true,
+                includeCentreQualifications: true,
             ));
     }
 

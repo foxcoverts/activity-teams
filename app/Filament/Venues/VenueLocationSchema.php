@@ -37,6 +37,7 @@ class VenueLocationSchema
     public static function components(
         bool $includeNotes = false,
         ?Closure $visible = null,
+        bool $includeCentreQualifications = false,
     ): array {
         $name = TextInput::make('name')
             ->required()
@@ -73,6 +74,13 @@ class VenueLocationSchema
         if ($includeNotes) {
             $details[] = Textarea::make('notes')
                 ->columnSpanFull();
+        }
+
+        if ($includeCentreQualifications) {
+            $details[] = Toggle::make('requires_centre_qualifications')
+                ->label(__('Requires centre qualifications?'))
+                ->helperText(__('When on, leads must also meet any centre qualification rows on the activity’s audience. Scout permit rules on the activity still apply.'))
+                ->default(false);
         }
 
         return [
@@ -151,13 +159,16 @@ class VenueLocationSchema
     /**
      * @return list<Step>
      */
-    public static function creationSteps(bool $includeNotes = false): array
+    public static function creationSteps(bool $includeNotes = false, bool $includeCentreQualifications = true): array
     {
         return [
             // Soft-unique is deferred past Venue details so managers can reach
             // Similar venues and adopt an exact catalogue match (Give is admin-only).
             Step::make(__('Venue details'))
-                ->schema(static::components(includeNotes: $includeNotes)),
+                ->schema(static::components(
+                    includeNotes: $includeNotes,
+                    includeCentreQualifications: $includeCentreQualifications,
+                )),
             Step::make(__('Similar venues'))
                 ->schema([
                     Section::make(__('Check for a similar venue'))
@@ -290,7 +301,7 @@ class VenueLocationSchema
     /**
      * @return list<string>
      */
-    public static function venueAttributes(bool $includeNotes = false): array
+    public static function venueAttributes(bool $includeNotes = false, bool $includeCentreQualifications = false): array
     {
         return [
             'name',
@@ -303,6 +314,7 @@ class VenueLocationSchema
             'latitude',
             'longitude',
             ...($includeNotes ? ['notes'] : []),
+            ...($includeCentreQualifications ? ['requires_centre_qualifications'] : []),
         ];
     }
 

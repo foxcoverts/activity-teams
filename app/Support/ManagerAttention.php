@@ -333,7 +333,9 @@ final class ManagerAttention
             ->where('status', BookingStatus::Tentative)
             ->where('start_at', '>', now())
             ->with([
+                'venue',
                 'activity.activityAudiences.qualificationRequirements',
+                'activity.activityAudiences.centreRequirement.qualificationRequirements',
                 'audience',
                 'venue',
                 'team',

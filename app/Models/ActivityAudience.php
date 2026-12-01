@@ -4,11 +4,14 @@ namespace App\Models;
 
 use Carbon\CarbonInterface;
 use Database\Factories\ActivityAudienceFactory;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
@@ -55,9 +58,24 @@ class ActivityAudience extends Model
         return $this->belongsTo(Audience::class);
     }
 
+    public function centreRequirement(): HasOne
+    {
+        return $this->hasOne(ActivityAudienceCentreRequirement::class);
+    }
+
+    public function centreRequirements(): HasMany
+    {
+        return $this->hasMany(ActivityAudienceCentreRequirement::class);
+    }
+
+    /**
+     * Default (non-centre) qualification rows for this pairing.
+     */
     public function qualificationRequirements(): HasMany
     {
-        return $this->hasMany(ActivityQualificationRequirement::class)->orderBy('sort');
+        return $this->hasMany(ActivityQualificationRequirement::class)
+            ->whereNull('activity_audience_centre_requirement_id')
+            ->orderBy('sort');
     }
 
     public function isUsedByBookings(): bool
@@ -68,7 +86,73 @@ class ActivityAudience extends Model
             ->exists();
     }
 
-    public function requiresQualification(): bool
+    /**
+     * @return Collection<int, ActivityQualificationRequirement>
+     */
+    public function centreQualificationRequirements(): Collection
+    {
+        if ($this->relationLoaded('centreRequirement')) {
+            $centre = $this->centreRequirement;
+
+            if (! $centre instanceof ActivityAudienceCentreRequirement) {
+                return collect();
+            }
+
+            if ($centre->relationLoaded('qualificationRequirements')) {
+                return $centre->qualificationRequirements;
+            }
+
+            return $centre->qualificationRequirements()->get();
+        }
+
+        $centre = $this->centreRequirement()->with('qualificationRequirements')->first();
+
+        return $centre?->qualificationRequirements ?? collect();
+    }
+
+    /**
+     * Requirements that count toward “relevant” quals for this booking (defaults, plus centre rows when the venue requires them).
+     *
+     * @return Collection<int, ActivityQualificationRequirement>
+     */
+    public function applicableQualificationRequirements(?Booking $booking = null): Collection
+    {
+        $defaults = $this->relationLoaded('qualificationRequirements')
+            ? $this->qualificationRequirements
+            : $this->qualificationRequirements()->get();
+
+        if (! $booking instanceof Booking || ! $this->centreRequirementsApply($booking)) {
+            return $defaults;
+        }
+
+        return $defaults->concat($this->centreQualificationRequirements())->values();
+    }
+
+    public function centreRequirementsApply(?Booking $booking): bool
+    {
+        if (! $booking instanceof Booking) {
+            return false;
+        }
+
+        $booking->loadMissing('venue');
+
+        if (! ($booking->venue?->requires_centre_qualifications ?? false)) {
+            return false;
+        }
+
+        return $this->centreQualificationRequirements()->isNotEmpty();
+    }
+
+    public function requiresQualification(?Booking $booking = null): bool
+    {
+        if ($this->defaultRequiresQualification()) {
+            return true;
+        }
+
+        return $this->centreRequirementsApply($booking);
+    }
+
+    public function defaultRequiresQualification(): bool
     {
         if ($this->relationLoaded('qualificationRequirements')) {
             return $this->qualificationRequirements->isNotEmpty();
@@ -79,15 +163,39 @@ class ActivityAudience extends Model
 
     public function metBy(User $user, Booking|CarbonInterface|null $asOf = null): bool
     {
-        $requirements = $this->relationLoaded('qualificationRequirements')
+        $booking = $asOf instanceof Booking ? $asOf : null;
+        $date = $booking?->qualificationAsOf() ?? $asOf;
+
+        if (! $this->meetsRequirementSet($this->defaultRequirementCollection(), $user, $date)) {
+            return false;
+        }
+
+        if (! $this->centreRequirementsApply($booking)) {
+            return true;
+        }
+
+        return $this->meetsRequirementSet($this->centreQualificationRequirements(), $user, $date);
+    }
+
+    /**
+     * @return Collection<int, ActivityQualificationRequirement>|EloquentCollection<int, ActivityQualificationRequirement>
+     */
+    private function defaultRequirementCollection(): Collection|EloquentCollection
+    {
+        return $this->relationLoaded('qualificationRequirements')
             ? $this->qualificationRequirements
             : $this->qualificationRequirements()->get();
+    }
 
+    /**
+     * @param  Collection<int, ActivityQualificationRequirement>|EloquentCollection<int, ActivityQualificationRequirement>  $requirements
+     */
+    private function meetsRequirementSet(Collection|EloquentCollection $requirements, User $user, ?CarbonInterface $date): bool
+    {
         if ($requirements->isEmpty()) {
             return true;
         }
 
-        $date = $asOf instanceof Booking ? $asOf->qualificationAsOf() : $asOf;
         $qualifications = $user->relationLoaded('qualifications')
             ? $user->qualifications
             : $user->qualifications()->get();

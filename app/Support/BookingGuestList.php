@@ -30,7 +30,11 @@ class BookingGuestList
     ): array {
         $booking->loadMissing('team');
 
-        $booking->loadMissing('activity.activityAudiences.qualificationRequirements');
+        $booking->loadMissing([
+            'venue',
+            'activity.activityAudiences.qualificationRequirements',
+            'activity.activityAudiences.centreRequirement.qualificationRequirements',
+        ]);
 
         $people = collect($attendees)
             ->filter(fn (mixed $attendee): bool => $attendee instanceof User)

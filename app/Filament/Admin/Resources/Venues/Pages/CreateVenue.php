@@ -60,7 +60,7 @@ class CreateVenue extends CreateRecord
         unset($data['has_map_pin'], $data['map']);
 
         return Arr::only($data, [
-            ...VenueLocationSchema::venueAttributes(includeNotes: true),
+            ...VenueLocationSchema::venueAttributes(includeNotes: true, includeCentreQualifications: true),
             'similar_venue_id',
         ]);
     }
@@ -73,6 +73,9 @@ class CreateVenue extends CreateRecord
             return Venue::query()->findOrFail($similarVenueId);
         }
 
-        return Venue::create(Arr::only($data, VenueLocationSchema::venueAttributes(includeNotes: true)));
+        return Venue::create(Arr::only($data, VenueLocationSchema::venueAttributes(
+            includeNotes: true,
+            includeCentreQualifications: true,
+        )));
     }
 }

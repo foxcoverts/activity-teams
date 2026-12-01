@@ -478,7 +478,13 @@ class AttendeesRelationManager extends RelationManager
     protected function managerGuestListContent(): View
     {
         $booking = $this->booking();
-        $booking->loadMissing(['attendees', 'team', 'activity.activityAudiences.qualificationRequirements']);
+        $booking->loadMissing([
+            'attendees',
+            'team',
+            'venue',
+            'activity.activityAudiences.qualificationRequirements',
+            'activity.activityAudiences.centreRequirement.qualificationRequirements',
+        ]);
         $actor = auth()->user();
         $canManageBooking = $actor instanceof User
             && $booking->team !== null
@@ -683,7 +689,13 @@ class AttendeesRelationManager extends RelationManager
             return false;
         }
 
-        $booking->loadMissing(['attendees', 'team', 'activity.activityAudiences.qualificationRequirements']);
+        $booking->loadMissing([
+            'attendees',
+            'team',
+            'venue',
+            'activity.activityAudiences.qualificationRequirements',
+            'activity.activityAudiences.centreRequirement.qualificationRequirements',
+        ]);
         $roster = BookingGuestList::forBooking(
             $booking,
             $booking->attendees,

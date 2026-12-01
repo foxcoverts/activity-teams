@@ -22,6 +22,7 @@ class ActivityQualificationRequirement extends Model
     protected $fillable = [
         'id',
         'activity_audience_id',
+        'activity_audience_centre_requirement_id',
         'created_at',
         'updated_at',
         'kind',
@@ -38,6 +39,17 @@ class ActivityQualificationRequirement extends Model
 
     protected static function booted(): void
     {
+        static::creating(function (ActivityQualificationRequirement $requirement): void {
+            if (
+                filled($requirement->activity_audience_centre_requirement_id)
+                && blank($requirement->activity_audience_id)
+            ) {
+                $requirement->activity_audience_id = ActivityAudienceCentreRequirement::query()
+                    ->whereKey($requirement->activity_audience_centre_requirement_id)
+                    ->value('activity_audience_id');
+            }
+        });
+
         static::saving(function (ActivityQualificationRequirement $requirement): void {
             $requirement->criteria = $requirement->normalizedCriteria();
         });
@@ -51,6 +63,11 @@ class ActivityQualificationRequirement extends Model
     public function activityAudience(): BelongsTo
     {
         return $this->belongsTo(ActivityAudience::class);
+    }
+
+    public function centreRequirement(): BelongsTo
+    {
+        return $this->belongsTo(ActivityAudienceCentreRequirement::class, 'activity_audience_centre_requirement_id');
     }
 
     public function matches(Qualification $qualification, ?CarbonInterface $asOf = null): bool
