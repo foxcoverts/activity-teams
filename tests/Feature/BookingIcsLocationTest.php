@@ -39,10 +39,9 @@ class BookingIcsLocationTest extends TestCase
         $ics = str_replace("\r\n ", '', app(BookingIcsFactory::class)->make([$booking], 'Test'));
 
         $this->assertValidIcs($ics);
-        $this->assertStringContainsString('LOCATION;ALTREP=', $ics);
         $unfolded = str_replace("\r\n ", '', $ics);
         $this->assertStringContainsString(
-            'Fox Coverts Campsite\\, 1 Scout Lane\\, Field Gate\\, Leicester\\, Leicestershire\\, LE1 1AA',
+            'LOCATION;ALTREP="https://www.openstreetmap.org/?mlat=52.6362&mlon=-1.1332#map=18/52.6362/-1.1332":Fox Coverts Campsite\\, 1 Scout Lane\\, Field Gate\\, Leicester\\, Leicestershire\\, LE1 1AA',
             $unfolded,
         );
         $this->assertStringNotContainsString('United Kingdom', explode('LOCATION', $ics)[1] ?? '');
