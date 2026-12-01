@@ -47,6 +47,11 @@ class KeyResource extends Resource
             && ($user->manages($team) || $user->isSystemAdmin());
     }
 
+    public static function shouldRegisterNavigation(): bool
+    {
+        return parent::shouldRegisterNavigation() && static::canViewAny();
+    }
+
     public static function canView(Model $record): bool
     {
         return static::canViewAny();

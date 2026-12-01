@@ -41,6 +41,12 @@ class KeyResourceTest extends TestCase
 
         $this->actingAs($member);
         $this->assertFalse(KeyResource::shouldRegisterNavigation());
+        $this->assertTrue(KeyResource::canViewAny());
+
+        // Eligible members may open the empty list; do not 403 just because none are held.
+        $this->get(KeyResource::getUrl('index'))
+            ->assertOk()
+            ->assertSee(__('No keys recorded.'));
 
         Key::factory()->heldBy($member)->create();
 
