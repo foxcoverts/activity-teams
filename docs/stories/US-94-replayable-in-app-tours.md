@@ -27,4 +27,4 @@ As a member, I want interactive how-to tours in the app that I can replay, so th
 
 ## Progress
 
-Partial. Runner (including multi-page handoff / Resume), Help modal, auto-start preference, `make:tour`, `isAvailable` gating, and tours for Home, Respond, Maybe, Inbox, booking view, create booking, pass key, activities, and venues are in place. Further tours (e.g. merchandise, task respond) follow as separate work on the same runner.
+Partial. Runner (including multi-page handoff / Resume), Help modal, auto-start preference, `make:tour`, `isAvailable` gating, and tours for Home, Respond, Maybe, Complete a debrief (equipment step skipped when absent), Inbox, booking view, create booking, pass key, activities, and venues are in place. Further tours (e.g. merchandise, task respond) follow as separate work on the same runner.

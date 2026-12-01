@@ -10,6 +10,7 @@
     $showResponse ??= false;
     $showTeam ??= true;
     $tourRespond ??= false;
+    $tourOpen ??= false;
     $dimPast ??= true;
     $warning ??= null;
 
@@ -32,10 +33,10 @@
 @endphp
 
 <li
-    @class([
+    {{ (new \Illuminate\View\ComponentAttributeBag($tourOpen ? \App\Tours\TourTarget::attributes('member.dashboard.debrief-open') : []))->class([
         'relative flex flex-col gap-4 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center',
         'opacity-60' => $dimPast && $booking->isPast(),
-    ])
+    ]) }}
     wire:key="booking-{{ $booking->getKey() }}"
     @if ($needsAnswer)
         x-data="{ open: false }"

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\BookingAttendeeStatus;
 use App\Enums\MembershipRole;
+use App\Enums\TeamFeature;
 use App\Filament\Member\Pages\Dashboard;
 use App\Filament\Member\Pages\NotificationSettings;
 use App\Filament\Member\Resources\Bookings\Pages\ListBookings as MemberListBookings;
@@ -27,6 +28,7 @@ use App\Models\UserTourCompletion;
 use App\Models\Venue;
 use App\Notifications\LeadNeededNotification;
 use App\Tours\Member\BookingViewTour;
+use App\Tours\Member\CompleteDebriefTour;
 use App\Tours\Member\DashboardTour;
 use App\Tours\Member\InboxTour;
 use App\Tours\Member\MaybeBookingTour;
@@ -60,6 +62,7 @@ class ToursTest extends TestCase
             DashboardTour::class,
             RespondToBookingTour::class,
             MaybeBookingTour::class,
+            CompleteDebriefTour::class,
             InboxTour::class,
             BookingViewTour::class,
             CreateBookingTour::class,
@@ -105,6 +108,22 @@ class ToursTest extends TestCase
         ]);
 
         return $booking;
+    }
+
+    private function outstandingDebrief(User $user, ?Team $team = null): Booking
+    {
+        $team ??= $user->teams()->firstOrFail();
+        $team->enableFeature(TeamFeature::Debrief, now()->subMonths(2));
+        $team->save();
+
+        return Booking::factory()
+            ->forTeam($team)
+            ->confirmed()
+            ->create([
+                'start_at' => now()->subHours(3),
+                'end_at' => now()->subMinutes(30),
+                'lead_instructor_id' => $user->getKey(),
+            ]);
     }
 
     public function test_auto_start_dispatches_an_unplayed_tour_on_mount(): void
@@ -534,6 +553,48 @@ class ToursTest extends TestCase
         $this->assertNull($steps[0]['element']);
         $this->assertSame('[data-tour="member.dashboard.maybe"]', $steps[1]['element']);
         $this->assertNull($steps[2]['element']);
+    }
+
+    public function test_debrief_tour_is_unavailable_without_an_outstanding_debrief(): void
+    {
+        $user = User::factory()->teamMember()->create();
+
+        $this->assertFalse((new CompleteDebriefTour)->isAvailable($user, Dashboard::class));
+    }
+
+    public function test_debrief_tour_auto_starts_when_a_debrief_is_due(): void
+    {
+        $user = User::factory()->teamMember()->create(['tours_auto_start' => true]);
+
+        foreach ([DashboardTour::KEY, RespondToBookingTour::KEY, MaybeBookingTour::KEY] as $key) {
+            UserTourCompletion::factory()->create([
+                'user_id' => $user->getKey(),
+                'tour_key' => $key,
+            ]);
+        }
+
+        $this->outstandingDebrief($user);
+
+        $next = app(TourRegistry::class)->nextAutoStart($user, Dashboard::class, app(TourCompletions::class));
+
+        $this->assertInstanceOf(CompleteDebriefTour::class, $next);
+    }
+
+    public function test_debrief_tour_skips_equipment_when_the_target_is_missing(): void
+    {
+        $tour = new CompleteDebriefTour;
+
+        $this->assertSame(27, $tour->rank());
+
+        $steps = array_map(fn (TourStep $step): array => $step->toArray(), $tour->steps());
+        $equipment = collect($steps)->firstWhere('element', '[data-tour="member.booking.debrief-equipment"]');
+
+        $this->assertNotNull($equipment);
+        $this->assertTrue($equipment['skipIfMissing']);
+        $this->assertSame(TourEnsure::CompleteDebriefModalOpen, collect($steps)->firstWhere(
+            'element',
+            '[data-tour="member.booking.debrief-session"]',
+        )['ensure']);
     }
 
     public function test_respond_tour_auto_starts_when_an_outstanding_invite_exists(): void
@@ -1004,6 +1065,7 @@ class ToursTest extends TestCase
             DashboardTour::KEY,
             RespondToBookingTour::KEY,
             MaybeBookingTour::KEY,
+            CompleteDebriefTour::KEY,
             InboxTour::KEY,
             BookingViewTour::KEY,
             CreateBookingTour::KEY,

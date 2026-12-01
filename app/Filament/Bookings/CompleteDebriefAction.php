@@ -15,6 +15,7 @@ use App\Models\EquipmentSetGroup;
 use App\Models\User;
 use App\Support\Avatars;
 use App\Support\Palette;
+use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Hidden;
@@ -46,6 +47,7 @@ class CompleteDebriefAction
             ->modalWidth(Width::TwoExtraLarge)
             ->extraModalWindowAttributes(['class' => 'confirm-attendees-panel modal-mobile-full'])
             ->modalSubmitActionLabel(__('Save debrief'))
+            ->extraAttributes(TourTarget::attributes('member.booking.complete-debrief'))
             ->visible(fn (Booking $record): bool => self::isAvailable($record, auth()->user()))
             ->fillForm(fn (Booking $record): array => self::formState($record))
             ->schema(fn (Booking $record): array => [
@@ -53,6 +55,7 @@ class CompleteDebriefAction
                     ->icon(Heroicon::OutlinedClock)
                     ->columns(1)
                     ->columnSpanFull()
+                    ->extraAttributes(TourTarget::attributes('member.booking.debrief-session'))
                     ->schema([
                         TextInput::make('hours')
                             ->label(__('Operating hours'))
@@ -82,6 +85,7 @@ class CompleteDebriefAction
                     ->columnSpanFull()
                     ->extraAttributes(fn (): array => [
                         'class' => self::equipmentUsedSectionClass($record),
+                        ...TourTarget::attributes('member.booking.debrief-equipment'),
                     ])
                     ->visible(fn (): bool => self::teamHasEquipmentSets($record))
                     ->schema(fn (): array => self::equipmentUsedSchema($record)),
@@ -89,7 +93,10 @@ class CompleteDebriefAction
                     ->icon(Heroicon::OutlinedUserGroup)
                     ->columns(1)
                     ->columnSpanFull()
-                    ->extraAttributes(['class' => 'confirm-attendees-section'])
+                    ->extraAttributes([
+                        'class' => 'confirm-attendees-section',
+                        ...TourTarget::attributes('member.booking.debrief-attendance'),
+                    ])
                     ->headerActions([
                         Action::make('revealAddPerson')
                             ->label(__('Add'))

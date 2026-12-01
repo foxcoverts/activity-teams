@@ -15,6 +15,7 @@ use App\Filament\Tours\ToursPlugin;
 use App\Http\Middleware\RequireProfileConfirmation;
 use App\Http\Middleware\ShowPublicBookingSummary;
 use App\Tours\Member\BookingViewTour;
+use App\Tours\Member\CompleteDebriefTour;
 use App\Tours\Member\DashboardTour;
 use App\Tours\Member\InboxTour;
 use App\Tours\Member\MaybeBookingTour;
@@ -68,6 +69,7 @@ class MemberPanelProvider extends PanelProvider
                 DashboardTour::class,
                 RespondToBookingTour::class,
                 MaybeBookingTour::class,
+                CompleteDebriefTour::class,
                 InboxTour::class,
                 BookingViewTour::class,
                 CreateBookingTour::class,

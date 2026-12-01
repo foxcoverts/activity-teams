@@ -3,10 +3,12 @@
     $showResponse ??= false;
     $showTeam ??= true;
     $tourRespond ??= false;
+    $tourOpen ??= false;
     $dimPast ??= true;
     $warnings ??= [];
     $days = $bookings->groupBy(fn ($booking) => localDate($booking->start_at, $booking->timezone)->toDateString());
     $tourRespondBookingId = $tourRespond ? $bookings->first()?->getKey() : null;
+    $tourOpenBookingId = $tourOpen ? $bookings->first()?->getKey() : null;
 @endphp
 
 <ul class="space-y-3">
@@ -32,6 +34,7 @@
                         'showResponse' => $showResponse,
                         'dimPast' => $dimPast,
                         'tourRespond' => $tourRespondBookingId !== null && $booking->getKey() === $tourRespondBookingId,
+                        'tourOpen' => $tourOpenBookingId !== null && $booking->getKey() === $tourOpenBookingId,
                     ])
                 @endforeach
             </ul>

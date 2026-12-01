@@ -22,6 +22,7 @@ const ensureHandlers = {
     'give-venue-modal-open': ensureGiveVenueModalOpen,
     'modal-closed': ensureModalClosed,
     'booking-activity-label-open': ensureBookingActivityLabelOpen,
+    'complete-debrief-modal-open': ensureCompleteDebriefModalOpen,
 };
 
 function isVisible(element) {
@@ -179,6 +180,13 @@ function ensureBookingActivityLabelOpen() {
     );
 }
 
+function ensureCompleteDebriefModalOpen() {
+    ensureModalFieldVisible(
+        '[data-tour="member.booking.debrief-session"]',
+        '[data-tour="member.booking.complete-debrief"]',
+    );
+}
+
 function runEnsure(name) {
     if (!name || typeof ensureHandlers[name] !== 'function') {
         return;
@@ -199,6 +207,7 @@ function ensureDelay(name) {
         || name === 'give-activity-modal-open'
         || name === 'give-venue-modal-open'
         || name === 'booking-activity-label-open'
+        || name === 'complete-debrief-modal-open'
     ) {
         return 100;
     }

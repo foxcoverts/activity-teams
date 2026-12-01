@@ -28,4 +28,6 @@ final class TourEnsure
     public const ModalClosed = 'modal-closed';
 
     public const BookingActivityLabelOpen = 'booking-activity-label-open';
+
+    public const CompleteDebriefModalOpen = 'complete-debrief-modal-open';
 }
