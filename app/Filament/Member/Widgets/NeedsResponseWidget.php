@@ -10,7 +10,7 @@ class NeedsResponseWidget extends DashboardSection
 {
     use RespondsFromDashboard;
 
-    protected static ?int $sort = 3;
+    protected static ?int $sort = 4;
 
     protected string $view = 'filament.member.widgets.needs-response';
 

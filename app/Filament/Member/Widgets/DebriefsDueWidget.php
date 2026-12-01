@@ -12,7 +12,7 @@ use Illuminate\Support\Collection;
 
 class DebriefsDueWidget extends DashboardSection
 {
-    protected static ?int $sort = 4;
+    protected static ?int $sort = 2;
 
     protected string $view = 'filament.member.widgets.debriefs-due';
 

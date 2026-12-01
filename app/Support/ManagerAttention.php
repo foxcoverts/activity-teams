@@ -144,7 +144,7 @@ final class ManagerAttention
             ->whereIn('status', [BookingStatus::Confirmed->value, BookingStatus::Tentative->value])
             ->whereDoesntHave('debrief')
             ->whereNotNull('end_at')
-            ->where('end_at', '<=', now()->subHour())
+            ->where('end_at', '<=', now())
             ->where(function ($query): void {
                 $query
                     ->where('status', BookingStatus::Confirmed->value)

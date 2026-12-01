@@ -2,8 +2,9 @@
     $showStatus ??= true;
     $showResponse ??= false;
     $showTeam ??= true;
+    $dimPast ??= true;
     $warnings ??= [];
-    $days = $bookings->groupBy(fn($booking) => localDate($booking->start_at, $booking->timezone)->toDateString());
+    $days = $bookings->groupBy(fn ($booking) => localDate($booking->start_at, $booking->timezone)->toDateString());
 @endphp
 
 <ul class="space-y-3">
@@ -27,6 +28,7 @@
                         'showTeam' => $showTeam,
                         'showStatus' => $showStatus,
                         'showResponse' => $showResponse,
+                        'dimPast' => $dimPast,
                     ])
                 @endforeach
             </ul>

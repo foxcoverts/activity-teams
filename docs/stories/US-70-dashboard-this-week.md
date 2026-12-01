@@ -12,7 +12,7 @@ As a team member, I want to see the bookings I am attending or leading in the ne
 
 ## Acceptance criteria
 
-- The window is rolling: from the start of today for seven days (today plus the next six days), in each booking's own timezone. A booking starting today, or already in progress, still shows. Bookings that ended earlier today follow the same window and ordering as any other, but their row is dimmed. They cannot be responded to.
+- The window is rolling: from the start of today for seven days (today plus the next six days), in each booking's own timezone. A booking starting today, or already in progress, still shows. Bookings that ended earlier today follow the same window and ordering as any other, but their row is dimmed. They cannot be responded to. Sessions that still need a debrief leave this section for Debriefs due ([US-42](US-42-post-session-debrief.md)) instead of appearing dimmed here.
 - Lists non-cancelled bookings in the window where the member is leading and has not declined, or whose attendance is Can help, Maybe, or Awaiting response.
 - Bookings are ordered by start time, soonest first.
 - Each row shows the date and time, activity and audience, venue name, team, and the member's own status as the existing `BookingAttendeeStatus` label, colour, and icon.

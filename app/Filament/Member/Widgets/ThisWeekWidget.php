@@ -8,7 +8,7 @@ class ThisWeekWidget extends DashboardSection
 {
     use RespondsFromDashboard;
 
-    protected static ?int $sort = 2;
+    protected static ?int $sort = 3;
 
     protected string $view = 'filament.member.widgets.this-week';
 
