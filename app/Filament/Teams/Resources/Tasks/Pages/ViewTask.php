@@ -5,6 +5,7 @@ namespace App\Filament\Teams\Resources\Tasks\Pages;
 use App\Enums\TimelineAudience;
 use App\Filament\Concerns\TogglesTimelineAudience;
 use App\Filament\Tasks\Concerns\TogglesTaskCompletion;
+use App\Filament\Tasks\TaskViewRespondActions;
 use App\Filament\Teams\Resources\Tasks\TaskResource;
 use App\Filament\Teams\Resources\Tasks\TaskStatusActions;
 use App\Filament\Teams\Resources\Tasks\TaskTimeline;
@@ -139,6 +140,7 @@ class ViewTask extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
+            TaskViewRespondActions::make(),
             TaskStatusActions::group(),
         ];
     }

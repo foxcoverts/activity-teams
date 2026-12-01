@@ -12,7 +12,7 @@ As a team member, I want my dashboard to show what needs my attention, most urge
 
 ## Acceptance criteria
 
-- The member panel dashboard is the member's landing page and replaces the current default. It is composed of the sections in [US-70](US-70-dashboard-this-week.md), [US-71](US-71-dashboard-unread-inbox.md), [US-72](US-72-dashboard-needs-response.md), Your tasks (open tasks assigned to the member, including invites), [US-73](US-73-dashboard-next-led-booking.md), and [US-74](US-74-dashboard-latest-news.md), plus the My Teams section below. Each attention section is a short preview that links to the full list; the dashboard does not duplicate booking or task management.
+- The member panel dashboard is the member's landing page and replaces the current default. It is composed of the sections in [US-70](US-70-dashboard-this-week.md), [US-71](US-71-dashboard-unread-inbox.md), [US-72](US-72-dashboard-needs-response.md), Your tasks (open tasks the member has accepted, including maybe / in process — not unanswered invites), [US-73](US-73-dashboard-next-led-booking.md), and [US-74](US-74-dashboard-latest-news.md), plus the My Teams section below. Each attention section is a short preview that links to the full list; the dashboard does not duplicate booking or task management.
 - Sections always appear in this order: Inbox, This week, Needs your response, Your tasks, Next booking you lead, You're all caught up (when it applies), My Teams, Latest news. The order is fixed. Only visibility changes. Members cannot hide or reorder sections.
 - A section with no content is not rendered at all: no heading, count, or placeholder.
 - A booking appears in at most one section. A booking in This week is not repeated in a later section, even if it also needs a response or is led by the member.
@@ -23,7 +23,7 @@ As a team member, I want my dashboard to show what needs my attention, most urge
 - My Teams lists each of the member's current teams as a card with the team avatar, name, and membership role. Each card opens that team's Teams-panel dashboard. The section is omitted when the member has no current teams. It does not affect all-caught-up visibility.
 - If the attention sections are empty, the all-caught-up message points the member to open a team from My Teams below. It does not send them to the personal rota list under a "browse team bookings" label.
 - A section that fails to load shows an error or is left out and logged. It is never presented as empty or as all caught up.
-- Responding to a booking or marking an inbox item read updates the affected sections without a page reload, and a section disappears when its last item is removed.
+- Responding to a booking or task invite, or marking an inbox item read, updates the affected sections without a page reload, and a section disappears when its last item is removed.
 - Each section shows only data the member may already see. Bookings, tasks, news, and inbox rows are scoped to the member's own teams and rows, and suspended or removed team memberships contribute nothing. Phone numbers, emails, and emergency details are not shown.
 - Cancelled and past bookings never appear.
 - Dates and times follow the display rules already used on the booking screens and omit seconds.
@@ -31,5 +31,5 @@ As a team member, I want my dashboard to show what needs my attention, most urge
 
 ## Notes
 
-- The news feed (`/news/{team:slug}`) and the member bookings and tasks lists (Filament team filters) already have team filters. Your tasks shows Overdue then Assigned; See all opens the member Tasks list.
+- The news feed (`/news/{team:slug}`) and the member bookings and tasks lists (Filament team filters) already have team filters. Your tasks shows Overdue then Assigned, one row by default with Show more revealing up to four, then All tasks when more remain. Task invites live under [US-72](US-72-dashboard-needs-response.md) Needs your response instead.
 - Teams manager attention is delivered on the Teams **Manager** dashboard ([US-41](US-41-tentative-booking-triage.md), [US-80](US-80-manager-bounce-triage-dashboard.md)). Admin triage is [US-91](US-91-admin-dashboard-triage.md).

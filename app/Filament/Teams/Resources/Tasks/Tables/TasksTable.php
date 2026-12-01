@@ -36,6 +36,7 @@ class TasksTable
                 TaskSummaryColumn::make(),
                 PersonColumn::make('attendance.user.name')
                     ->label(__('To'))
+                    ->size(32)
                     ->headingVisibleFrom('md')
                     ->description(fn (Task $record): ?string => $record->attendance?->status?->getLabel())
                     ->memberUrl()
