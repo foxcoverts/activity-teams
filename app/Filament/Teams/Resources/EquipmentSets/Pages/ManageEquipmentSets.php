@@ -8,6 +8,7 @@ use App\Models\EquipmentSet;
 use App\Models\EquipmentSetGroup;
 use App\Models\Team;
 use App\Support\Palette;
+use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Facades\Filament;
@@ -108,6 +109,7 @@ class ManageEquipmentSets extends Page
                 ->modalHeading(__('New group'))
                 ->modalIcon(Heroicon::OutlinedFolder)
                 ->model(EquipmentSetGroup::class)
+                ->extraAttributes(TourTarget::attributes('teams.equipment.new-group'))
                 ->authorize(fn (): bool => Gate::allows('create', EquipmentSetGroup::class))
                 ->schema([
                     TextInput::make('label')
@@ -197,6 +199,7 @@ class ManageEquipmentSets extends Page
             ->modalHeading(__('New equipment set'))
             ->modalIcon(Heroicon::OutlinedWrenchScrewdriver)
             ->modalSubmitActionLabel(__('Create'))
+            ->extraAttributes(TourTarget::attributes('teams.equipment.add-set'))
             ->schema(fn (array $arguments): array => EquipmentSetForm::fields(
                 lockedGroupId: (string) ($arguments['group'] ?? ''),
             ))

@@ -74,6 +74,7 @@ class Feeds extends Page
                     ->description(__('Subscribe in your calendar app. Treat these links like passwords.'))
                     ->columns(1)
                     ->columnSpanFull()
+                    ->extraAttributes(TourTarget::attributes('member.feeds.calendar'))
                     ->schema([
                         $this->feedLink(
                             'everything',
@@ -84,6 +85,7 @@ class Feeds extends Page
                             'rota',
                             __('My rota'),
                             __('Bookings and tasks you have accepted.'),
+                            TourTarget::attributes('member.feeds.rota'),
                         ),
                         $this->feedLink(
                             'bookings',
@@ -101,6 +103,7 @@ class Feeds extends Page
                     ->description(__('Subscribe in a news reader. Treat these links like passwords.'))
                     ->columns(1)
                     ->columnSpanFull()
+                    ->extraAttributes(TourTarget::attributes('member.feeds.news'))
                     ->schema([
                         $this->feedLink('atom', __('Atom')),
                         $this->feedLink('rss', __('RSS')),
@@ -141,9 +144,12 @@ class Feeds extends Page
         ];
     }
 
-    private function feedLink(string $name, string $label, ?string $helper = null): TextInput
+    /**
+     * @param  array<string, string>  $tourAttributes
+     */
+    private function feedLink(string $name, string $label, ?string $helper = null, array $tourAttributes = []): TextInput
     {
-        return TextInput::make($name)
+        $field = TextInput::make($name)
             ->label($label)
             ->helperText($helper)
             ->password()
@@ -156,6 +162,12 @@ class Feeds extends Page
             )
             ->readOnly()
             ->dehydrated(false);
+
+        if ($tourAttributes !== []) {
+            $field->extraFieldWrapperAttributes($tourAttributes);
+        }
+
+        return $field;
     }
 
     /**

@@ -2,6 +2,7 @@
     use Filament\Support\Icons\Heroicon;
 
     $showTeam ??= true;
+    $tourRespond ??= false;
     $overdue = $task->isOverdue();
     $chip =
         'inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-2.5 py-1 text-sm text-gray-700 dark:bg-white/10 dark:text-gray-300';
@@ -59,6 +60,6 @@
         <p class="text-sm text-gray-600 dark:text-gray-400">
             {{ __('Can you take this on?') }}
         </p>
-        {!! $this->taskRespondGroupFor($task)->toHtml() !!}
+        {!! $this->taskRespondGroupFor($task, $tourRespond)->toHtml() !!}
     </div>
 </li>

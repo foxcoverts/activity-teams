@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Enums\BookingAttendeeStatus;
 use App\Enums\MembershipRole;
+use App\Enums\TaskAttendeeStatus;
 use App\Enums\TeamFeature;
 use App\Filament\Member\Pages\Dashboard;
+use App\Filament\Member\Pages\Feeds;
 use App\Filament\Member\Pages\NotificationSettings;
 use App\Filament\Member\Resources\Bookings\Pages\ListBookings as MemberListBookings;
 use App\Filament\Member\Resources\Inbox\Pages\ListNotifications;
@@ -15,19 +17,26 @@ use App\Filament\Teams\Resources\Activities\Pages\ListActivities;
 use App\Filament\Teams\Resources\Bookings\Pages\CreateBooking;
 use App\Filament\Teams\Resources\Bookings\Pages\ListBookings;
 use App\Filament\Teams\Resources\Bookings\Pages\ViewBooking;
+use App\Filament\Teams\Resources\EquipmentSets\Pages\ManageEquipmentSets;
 use App\Filament\Teams\Resources\Keys\Pages\ListKeys as TeamsListKeys;
+use App\Filament\Teams\Resources\Members\Pages\ListMembers;
 use App\Filament\Teams\Resources\Venues\Pages\ListVenues;
 use App\Filament\Tours\TourHost;
 use App\Models\Activity;
 use App\Models\Booking;
+use App\Models\EquipmentSet;
+use App\Models\EquipmentSetGroup;
 use App\Models\Key;
 use App\Models\Lock;
+use App\Models\Task;
+use App\Models\TaskAttendance;
 use App\Models\Team;
 use App\Models\User;
 use App\Models\UserTourCompletion;
 use App\Models\Venue;
 use App\Notifications\LeadNeededNotification;
 use App\Tours\Member\BookingViewTour;
+use App\Tours\Member\CalendarFeedsTour;
 use App\Tours\Member\CompleteDebriefTour;
 use App\Tours\Member\DashboardTour;
 use App\Tours\Member\InboxTour;
@@ -35,8 +44,14 @@ use App\Tours\Member\LeadInstructorTour;
 use App\Tours\Member\MaybeBookingTour;
 use App\Tours\Member\PassKeyTour;
 use App\Tours\Member\RespondToBookingTour;
+use App\Tours\Member\RespondToTaskTour;
 use App\Tours\Teams\ActivitiesTour;
 use App\Tours\Teams\CreateBookingTour;
+use App\Tours\Teams\EquipmentSetsTour;
+use App\Tours\Teams\InviteBookingPeopleTour;
+use App\Tours\Teams\InviteTeamMembersTour;
+use App\Tours\Teams\ManageBookingAttendanceTour;
+use App\Tours\Teams\OrganiseEquipmentSetsTour;
 use App\Tours\Teams\VenuesTour;
 use App\Tours\TourCompletions;
 use App\Tours\TourEnsure;
@@ -63,14 +78,21 @@ class ToursTest extends TestCase
             DashboardTour::class,
             RespondToBookingTour::class,
             MaybeBookingTour::class,
+            RespondToTaskTour::class,
             CompleteDebriefTour::class,
             LeadInstructorTour::class,
             InboxTour::class,
             BookingViewTour::class,
             CreateBookingTour::class,
+            InviteBookingPeopleTour::class,
+            ManageBookingAttendanceTour::class,
             PassKeyTour::class,
+            InviteTeamMembersTour::class,
             ActivitiesTour::class,
+            EquipmentSetsTour::class,
+            OrganiseEquipmentSetsTour::class,
             VenuesTour::class,
+            CalendarFeedsTour::class,
         ]);
     }
 
@@ -1171,14 +1193,202 @@ class ToursTest extends TestCase
             DashboardTour::KEY,
             RespondToBookingTour::KEY,
             MaybeBookingTour::KEY,
+            RespondToTaskTour::KEY,
             CompleteDebriefTour::KEY,
             LeadInstructorTour::KEY,
             InboxTour::KEY,
             BookingViewTour::KEY,
             CreateBookingTour::KEY,
+            InviteBookingPeopleTour::KEY,
+            ManageBookingAttendanceTour::KEY,
             PassKeyTour::KEY,
+            InviteTeamMembersTour::KEY,
             ActivitiesTour::KEY,
+            EquipmentSetsTour::KEY,
+            OrganiseEquipmentSetsTour::KEY,
             VenuesTour::KEY,
+            CalendarFeedsTour::KEY,
         ], $keys);
+    }
+
+    public function test_task_respond_tour_is_available_with_an_outstanding_task_invite(): void
+    {
+        $user = User::factory()->teamMember()->create(['tours_auto_start' => true]);
+        $team = $user->teams()->firstOrFail();
+        $team->forceFill([
+            'features' => array_merge($team->features ?? [], [
+                TeamFeature::Tasks->value => true,
+            ]),
+        ])->save();
+
+        $this->assertFalse((new RespondToTaskTour)->isAvailable($user, Dashboard::class));
+
+        $task = Task::factory()->forTeam($team)->create();
+        TaskAttendance::query()->create([
+            'task_id' => $task->getKey(),
+            'user_id' => $user->getKey(),
+            'status' => TaskAttendeeStatus::NeedsAction,
+        ]);
+
+        $this->assertTrue((new RespondToTaskTour)->isAvailable($user, Dashboard::class));
+        $this->assertTrue((new RespondToTaskTour)->autoStart());
+        $this->assertSame(26, (new RespondToTaskTour)->rank());
+        $this->assertStringContainsString(
+            "you've been asked to complete a task",
+            (new RespondToTaskTour)->steps()[0]->description,
+        );
+    }
+
+    public function test_manager_invite_tours_are_help_only_and_role_gated(): void
+    {
+        $member = User::factory()->teamMember()->create();
+        $manager = User::factory()->teamManager()->create();
+
+        $this->assertFalse((new InviteBookingPeopleTour)->isOffered($member));
+        $this->assertTrue((new InviteBookingPeopleTour)->isOffered($manager));
+        $this->assertFalse((new InviteBookingPeopleTour)->autoStart());
+
+        $this->assertFalse((new InviteTeamMembersTour)->isOffered($member));
+        $this->assertTrue((new InviteTeamMembersTour)->isOffered($manager));
+        $this->assertFalse((new InviteTeamMembersTour)->autoStart());
+
+        $this->assertFalse((new ManageBookingAttendanceTour)->isOffered($member));
+        $this->assertTrue((new ManageBookingAttendanceTour)->isOffered($manager));
+        $this->assertFalse((new ManageBookingAttendanceTour)->autoStart());
+        $this->assertSame(56, (new ManageBookingAttendanceTour)->rank());
+
+        $this->actingAs($manager);
+        Filament::setCurrentPanel('teams');
+        Filament::setTenant($manager->teams()->firstOrFail());
+
+        $this->assertTrue((new InviteBookingPeopleTour)->isAvailable($manager, ViewBooking::class));
+        $this->assertTrue((new InviteTeamMembersTour)->isAvailable($manager, ListMembers::class));
+    }
+
+    public function test_attendance_tour_needs_another_attendee_on_the_booking(): void
+    {
+        $manager = User::factory()->teamManager()->create();
+        $team = $manager->teams()->firstOrFail();
+        $other = User::factory()->teamMember($team)->create();
+
+        $solo = Booking::factory()
+            ->forTeam($team)
+            ->confirmed()
+            ->create([
+                'start_at' => '2026-12-10 18:00:00',
+                'end_at' => '2026-12-10 20:00:00',
+            ]);
+
+        $solo->attendees()->attach($manager->getKey(), [
+            'status' => BookingAttendeeStatus::Accepted->value,
+        ]);
+
+        $shared = Booking::factory()
+            ->forTeam($team)
+            ->confirmed()
+            ->create([
+                'start_at' => '2026-12-11 18:00:00',
+                'end_at' => '2026-12-11 20:00:00',
+            ]);
+
+        $shared->attendees()->attach([
+            $manager->getKey() => ['status' => BookingAttendeeStatus::Accepted->value],
+            $other->getKey() => ['status' => BookingAttendeeStatus::NeedsAction->value],
+        ]);
+
+        $this->actingAs($manager);
+        Filament::setCurrentPanel('teams');
+        Filament::setTenant($team);
+
+        $this->get(ViewBooking::getUrl(
+            ['record' => $solo],
+            panel: 'teams',
+            tenant: $team,
+        ))->assertOk();
+
+        $tour = new ManageBookingAttendanceTour;
+
+        $this->assertFalse($tour->isAvailable($manager, ViewBooking::class));
+        $this->assertSame(
+            __('This tour needs another person on the booking.'),
+            $tour->unavailableHint($manager, ViewBooking::class),
+        );
+        $this->assertSame(
+            ViewBooking::getUrl(['record' => $shared], panel: 'teams', tenant: $team),
+            $tour->recoveryUrl($manager, ViewBooking::class),
+        );
+
+        UserTourCompletion::factory()->create([
+            'user_id' => $manager->getKey(),
+            'tour_key' => ManageBookingAttendanceTour::KEY,
+        ]);
+
+        $component = Livewire::actingAs($manager)
+            ->test(TourHost::class, ['pageClassOverride' => ViewBooking::class]);
+
+        $method = new ReflectionMethod(TourHost::class, 'helpViewData');
+        $data = $method->invoke($component->instance());
+        $row = collect($data['played'])->firstWhere('key', ManageBookingAttendanceTour::KEY);
+
+        $this->assertNotNull($row);
+        $this->assertFalse($row['available']);
+        $this->assertSame(__('This tour needs another person on the booking.'), $row['unavailableHint']);
+        $this->assertSame(__('Open booking'), $row['recoveryLabel']);
+        $this->assertSame(
+            ViewBooking::getUrl(['record' => $shared], panel: 'teams', tenant: $team),
+            $row['recoveryUrl'],
+        );
+
+        $this->get(ViewBooking::getUrl(
+            ['record' => $shared],
+            panel: 'teams',
+            tenant: $team,
+        ))->assertOk();
+
+        $this->assertTrue($tour->isAvailable($manager, ViewBooking::class));
+    }
+
+    public function test_equipment_organisation_tour_needs_two_groups_and_three_sets(): void
+    {
+        $manager = User::factory()->teamManager()->create();
+        $team = $manager->teams()->firstOrFail();
+        $team->enableFeature(TeamFeature::Debrief);
+        $team->save();
+
+        $this->actingAs($manager);
+        Filament::setCurrentPanel('teams');
+        Filament::setTenant($team);
+
+        $this->assertTrue((new EquipmentSetsTour)->isAvailable($manager, ManageEquipmentSets::class));
+        $this->assertFalse((new OrganiseEquipmentSetsTour)->isAvailable($manager, ManageEquipmentSets::class));
+
+        $first = EquipmentSetGroup::ensureDefaultFor($team);
+        $second = EquipmentSetGroup::query()->create([
+            'team_id' => $team->getKey(),
+            'label' => 'Camping',
+            'rank' => EquipmentSetGroup::nextRankFor($team),
+        ]);
+
+        foreach (['Harnesses', 'Helmets', 'Tents'] as $index => $name) {
+            EquipmentSet::query()->create([
+                'team_id' => $team->getKey(),
+                'equipment_set_group_id' => ($index < 2 ? $first : $second)->getKey(),
+                'name' => $name,
+            ]);
+        }
+
+        $this->assertTrue((new OrganiseEquipmentSetsTour)->isAvailable($manager, ManageEquipmentSets::class));
+        $this->assertFalse((new OrganiseEquipmentSetsTour)->autoStart());
+    }
+
+    public function test_calendar_feeds_tour_is_help_only_on_the_feeds_page(): void
+    {
+        $user = User::factory()->teamMember()->create();
+
+        $this->assertTrue((new CalendarFeedsTour)->isOffered($user));
+        $this->assertFalse((new CalendarFeedsTour)->autoStart());
+        $this->assertFalse((new CalendarFeedsTour)->isAvailable($user, Dashboard::class));
+        $this->assertTrue((new CalendarFeedsTour)->isAvailable($user, Feeds::class));
+        $this->assertSame(90, (new CalendarFeedsTour)->rank());
     }
 }

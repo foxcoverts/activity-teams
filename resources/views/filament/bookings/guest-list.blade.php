@@ -7,6 +7,7 @@
         $viewerId = (string) auth()->id();
         $tourPersonId = null;
         $tourPersonScore = -1;
+        $tourAttendancePersonId = null;
 
         // Mark the best openable person for the lead tour. Group expansion is left to
         // TourEnsure::LeadPersonVisible so collapsed groups stay shut outside the tour.
@@ -35,6 +36,24 @@
                 }
             }
         }
+
+        // First editable person who is not the viewer — Edit demo needs someone else.
+        if ($panel === 'teams') {
+            foreach ($groups as $group) {
+                foreach ($group['people'] as $person) {
+                    if (! ($person['can_edit'] ?? false)) {
+                        continue;
+                    }
+
+                    if ((string) $person['id'] === $viewerId) {
+                        continue;
+                    }
+
+                    $tourAttendancePersonId = (string) $person['id'];
+                    break 2;
+                }
+            }
+        }
     @endphp
     @forelse ($groups as $group)
         <div class="invite-list guest-roster-group" wire:key="guest-group-{{ $group['key'] }}" x-data="{ expanded: @js($group['open'] ?? false) }">
@@ -60,6 +79,8 @@
                             || ($showAccessDetails && $showKeys && ($person['key_badge'] ?? null) === 'holder')
                             || $canContact;
                         $isTourPerson = $tourPersonId !== null && (string) $person['id'] === $tourPersonId;
+                        $isTourAttendancePerson = $tourAttendancePersonId !== null
+                            && (string) $person['id'] === $tourAttendancePersonId;
                     @endphp
 
                     <div
@@ -104,36 +125,40 @@
                                 @endif
 
                                 @if ($showManagerMenu)
-                                    <x-filament::dropdown placement="bottom-end"
-                                        wire:key="guest-menu-{{ $person['id'] }}">
-                                        <x-slot name="trigger">
-                                            <x-filament::icon-button
-                                                color="gray"
-                                                size="sm"
-                                                :icon="\Filament\Support\Icons\Heroicon::OutlinedEllipsisHorizontal"
-                                                :label="__('More actions')"
-                                            />
-                                        </x-slot>
+                                    <span {{ (new \Illuminate\View\ComponentAttributeBag($isTourAttendancePerson ? \App\Tours\TourTarget::attributes('teams.booking.attendance-menu') : []))->class(['inline-flex']) }}>
+                                        <x-filament::dropdown placement="bottom-end"
+                                            wire:key="guest-menu-{{ $person['id'] }}">
+                                            <x-slot name="trigger">
+                                                <x-filament::icon-button
+                                                    color="gray"
+                                                    size="sm"
+                                                    :icon="\Filament\Support\Icons\Heroicon::OutlinedEllipsisHorizontal"
+                                                    :label="__('More actions')"
+                                                />
+                                            </x-slot>
 
-                                        <x-filament::dropdown.list>
-                                            @if ($canEdit)
-                                                <x-filament::dropdown.list.item
-                                                    :icon="\Filament\Support\Icons\Heroicon::OutlinedPencilSquare"
-                                                    wire:click="mountTableAction('editAttendance', '{{ $person['id'] }}')">
-                                                    {{ __('Edit') }}
-                                                </x-filament::dropdown.list.item>
-                                            @endif
+                                            <x-filament::dropdown.list>
+                                                @if ($canEdit)
+                                                    <x-filament::dropdown.list.item
+                                                        :icon="\Filament\Support\Icons\Heroicon::OutlinedPencilSquare"
+                                                        wire:click="mountTableAction('editAttendance', '{{ $person['id'] }}')"
+                                                        :attributes="new \Illuminate\View\ComponentAttributeBag($isTourAttendancePerson ? \App\Tours\TourTarget::attributes('teams.booking.edit-attendance') : [])"
+                                                    >
+                                                        {{ __('Edit') }}
+                                                    </x-filament::dropdown.list.item>
+                                                @endif
 
-                                            @if ($canRemove)
-                                                <x-filament::dropdown.list.item
-                                                    color="danger"
-                                                    :icon="\Filament\Support\Icons\Heroicon::OutlinedTrash"
-                                                    wire:click="mountTableAction('detach', '{{ $person['id'] }}')">
-                                                    {{ __('Remove') }}
-                                                </x-filament::dropdown.list.item>
-                                            @endif
-                                        </x-filament::dropdown.list>
-                                    </x-filament::dropdown>
+                                                @if ($canRemove)
+                                                    <x-filament::dropdown.list.item
+                                                        color="danger"
+                                                        :icon="\Filament\Support\Icons\Heroicon::OutlinedTrash"
+                                                        wire:click="mountTableAction('detach', '{{ $person['id'] }}')">
+                                                        {{ __('Remove') }}
+                                                    </x-filament::dropdown.list.item>
+                                                @endif
+                                            </x-filament::dropdown.list>
+                                        </x-filament::dropdown>
+                                    </span>
                                 @endif
                             </div>
                         @endif

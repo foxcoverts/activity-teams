@@ -153,31 +153,84 @@ class TourHost extends Component implements HasActions, HasSchemas
             // Still omit tours that are not offered to this user at all.
             'unplayed' => $registry->unfinishedForPage($user, $pageClass, $completions)
                 ->filter(fn (Tour $tour): bool => $tour->isOffered($user))
-                ->map(fn (Tour $tour): array => [
-                    'key' => $tour->key(),
-                    'label' => $tour->label(),
-                    'available' => $tour->isAvailable($user, $pageClass),
-                ])
+                ->map(fn (Tour $tour): array => $this->helpTourRow($tour, $user, $pageClass))
                 ->all(),
             'played' => $registry->playedForPage($user, $pageClass, $completions)
                 ->filter(fn (Tour $tour): bool => $tour->isOffered($user))
-                ->map(fn (Tour $tour): array => [
-                    'key' => $tour->key(),
-                    'label' => $tour->label(),
-                    'available' => $tour->isAvailable($user, $pageClass),
-                ])
+                ->map(fn (Tour $tour): array => $this->helpTourRow($tour, $user, $pageClass))
                 ->all(),
             'other' => $registry->otherTours($user, $pageClass)
                 ->map(fn (Tour $tour): array => [
-                    'key' => $tour->key(),
-                    'label' => $tour->label(),
-                    'url' => $this->tourUrl($tour),
+                    ...$this->helpTourRow($tour, $user, $pageClass),
+                    'url' => $this->tourUrl($tour, $user, $pageClass),
                     'finished' => in_array($tour->key(), $finishedKeys, true),
-                    'available' => $tour->isAvailable($user, $pageClass),
                 ])
                 ->all(),
             'dormantTourKey' => $this->dormantTourKey,
         ];
+    }
+
+    /**
+     * @return array{
+     *     key: string,
+     *     label: string,
+     *     available: bool,
+     *     unavailableHint: ?string,
+     *     recoveryUrl: ?string,
+     *     recoveryLabel: string,
+     * }
+     */
+    private function helpTourRow(Tour $tour, User $user, ?string $pageClass): array
+    {
+        $available = $tour->isAvailable($user, $pageClass);
+
+        return [
+            'key' => $tour->key(),
+            'label' => $tour->label(),
+            'available' => $available,
+            'unavailableHint' => $available ? null : $this->unavailableHint($tour, $user, $pageClass),
+            'recoveryUrl' => $available ? null : $this->recoveryUrl($tour, $user, $pageClass),
+            'recoveryLabel' => $this->recoveryLabel($tour),
+        ];
+    }
+
+    private function unavailableHint(Tour $tour, User $user, ?string $pageClass): string
+    {
+        if (method_exists($tour, 'unavailableHint')) {
+            $hint = $tour->unavailableHint($user, $pageClass);
+
+            if (is_string($hint) && $hint !== '') {
+                return $hint;
+            }
+        }
+
+        return __('Not available on this page');
+    }
+
+    private function recoveryUrl(Tour $tour, User $user, ?string $pageClass): ?string
+    {
+        if (method_exists($tour, 'recoveryUrl')) {
+            $url = $tour->recoveryUrl($user, $pageClass);
+
+            if (is_string($url) && $url !== '') {
+                return $url;
+            }
+        }
+
+        return null;
+    }
+
+    private function recoveryLabel(Tour $tour): string
+    {
+        if (method_exists($tour, 'recoveryLabel')) {
+            $label = $tour->recoveryLabel();
+
+            if (is_string($label) && $label !== '') {
+                return $label;
+            }
+        }
+
+        return __('Open page');
     }
 
     public function startTour(string $key): void
@@ -201,7 +254,7 @@ class TourHost extends Component implements HasActions, HasSchemas
         // Off the tour’s pages (Help “Other pages” → Start): hand off to an entry
         // page so the walkthrough does not mount on the wrong screen.
         if ($pageClass === null || ! in_array($pageClass, $tour->pages(), true)) {
-            $entry = $this->tourEntry($tour);
+            $entry = $this->tourEntry($tour, $user, $pageClass);
 
             if ($entry === null) {
                 return;
@@ -396,8 +449,15 @@ class TourHost extends Component implements HasActions, HasSchemas
         return 0;
     }
 
-    private function tourUrl(Tour $tour): ?string
+    private function tourUrl(Tour $tour, User $user, ?string $pageClass): ?string
     {
+        // Prefer a tour-specific destination (e.g. a booking that satisfies gating).
+        $recovery = $this->recoveryUrl($tour, $user, $pageClass);
+
+        if ($recovery !== null) {
+            return $recovery;
+        }
+
         // Help “Open page” uses pages()[0] — may differ from Start’s entryPages().
         return $this->urlForPage($tour->pages()[0] ?? null);
     }
@@ -408,15 +468,25 @@ class TourHost extends Component implements HasActions, HasSchemas
      *
      * @return array{url: string, pageClass: class-string}|null
      */
-    private function tourEntry(Tour $tour): ?array
+    private function tourEntry(Tour $tour, User $user, ?string $pageClass): ?array
     {
+        $recovery = $this->recoveryUrl($tour, $user, $pageClass);
+        $recoveryPage = $tour->pages()[0] ?? null;
+
+        if ($recovery !== null && is_string($recoveryPage) && $recoveryPage !== '') {
+            return [
+                'url' => $recovery,
+                'pageClass' => $recoveryPage,
+            ];
+        }
+
         /** @var list<class-string> $candidates */
         $candidates = method_exists($tour, 'entryPages') && $tour->entryPages() !== []
             ? $tour->entryPages()
             : array_values(array_filter([$tour->pages()[0] ?? null]));
 
-        foreach ($candidates as $pageClass) {
-            $url = $this->urlForPage($pageClass);
+        foreach ($candidates as $candidate) {
+            $url = $this->urlForPage($candidate);
 
             if ($url === null) {
                 continue;
@@ -424,7 +494,7 @@ class TourHost extends Component implements HasActions, HasSchemas
 
             return [
                 'url' => $url,
-                'pageClass' => $pageClass,
+                'pageClass' => $candidate,
             ];
         }
 

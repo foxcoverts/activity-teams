@@ -17,6 +17,7 @@ const ensureHandlers = {
     'help-modal-open': ensureHelpModalOpen,
     'respond-menu-open': ensureRespondMenuOpen,
     'respond-menu-closed': ensureRespondMenuClosed,
+    'task-respond-menu-open': ensureTaskRespondMenuOpen,
     'pass-modal-open': ensurePassModalOpen,
     'give-activity-modal-open': ensureGiveActivityModalOpen,
     'give-venue-modal-open': ensureGiveVenueModalOpen,
@@ -27,6 +28,14 @@ const ensureHandlers = {
     'lead-person-modal-open': ensureLeadPersonModalOpen,
     'lead-person-qualifications-tab': ensureLeadPersonQualificationsTab,
     'lead-person-keys-tab': ensureLeadPersonKeysTab,
+    'booking-people-menu-open': ensureBookingPeopleMenuOpen,
+    'booking-invite-modal-open': ensureBookingInviteModalOpen,
+    'booking-add-modal-open': ensureBookingAddModalOpen,
+    'booking-attendance-person-visible': ensureBookingAttendancePersonVisible,
+    'booking-attendance-menu-open': ensureBookingAttendanceMenuOpen,
+    'booking-edit-attendance-modal-open': ensureBookingEditAttendanceModalOpen,
+    'invite-member-modal-open': ensureInviteMemberModalOpen,
+    'equipment-add-set-modal-open': ensureEquipmentAddSetModalOpen,
 };
 
 function isVisible(element) {
@@ -123,6 +132,108 @@ function ensureRespondMenuClosed() {
     }));
 }
 
+function openDropdownByRoot(root) {
+    const panel = root?.querySelector('.fi-dropdown-panel');
+
+    if (isVisible(panel)) {
+        return;
+    }
+
+    const trigger = root?.querySelector('.fi-dropdown-trigger');
+
+    if (trigger) {
+        trigger.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0, cancelable: true }));
+    }
+}
+
+function ensureTaskRespondMenuOpen() {
+    openDropdownByRoot(document.querySelector('[data-tour="member.dashboard.task-respond-choice"]'));
+}
+
+function ensureBookingPeopleMenuOpen() {
+    openDropdownByRoot(document.querySelector('[data-tour="teams.booking.people-choice"]'));
+}
+
+function ensureBookingInviteModalOpen() {
+    if (document.querySelector('[data-tour="teams.booking.invite-panel"]')) {
+        return;
+    }
+
+    ensureBookingPeopleMenuOpen();
+    document.querySelector('[data-tour="teams.booking.invite"]')?.click();
+}
+
+function ensureBookingAddModalOpen() {
+    if (document.querySelector('[data-tour="teams.booking.add-form"]')) {
+        return;
+    }
+
+    ensureBookingPeopleMenuOpen();
+    document.querySelector('[data-tour="teams.booking.add"]')?.click();
+}
+
+function ensureBookingAttendancePersonVisible() {
+    ensureModalClosed();
+    expandGuestRosterGroup(document.querySelector('[data-tour="teams.booking.attendance-menu"]'));
+}
+
+function ensureBookingAttendanceMenuOpen() {
+    ensureBookingAttendancePersonVisible();
+    openDropdownByRoot(document.querySelector('[data-tour="teams.booking.attendance-menu"]'));
+}
+
+function ensureBookingEditAttendanceModalOpen() {
+    if (document.querySelector('[data-tour="teams.booking.edit-attendance-form"]')) {
+        return;
+    }
+
+    ensureBookingAttendanceMenuOpen();
+    document.querySelector('[data-tour="teams.booking.edit-attendance"]')?.click();
+}
+
+function expandGuestRosterGroup(target) {
+    if (!target || isVisible(target)) {
+        return;
+    }
+
+    const group = target.closest('.guest-roster-group');
+
+    if (!group) {
+        return;
+    }
+
+    // Expand via Alpine state — do not .click() an advanceOn target in the same turn.
+    if (typeof window.Alpine?.$data === 'function') {
+        const data = window.Alpine.$data(group);
+
+        if (data) {
+            data.expanded = true;
+
+            return;
+        }
+    }
+
+    const heading = group.querySelector('.invite-group-heading');
+
+    if (heading && heading.getAttribute('aria-expanded') !== 'true') {
+        heading.click();
+    }
+}
+
+function ensureInviteMemberModalOpen() {
+    ensureModalFieldVisible(
+        '[data-tour="teams.members.add-form"]',
+        '[data-tour="teams.members.add"]',
+    );
+}
+
+function ensureEquipmentAddSetModalOpen() {
+    ensureModalFieldVisible(
+        '[data-tour="teams.equipment.add-set-form"]',
+        '[data-tour="teams.equipment.add-set"]',
+    );
+}
+
 function ensureModalFieldVisible(fieldSelector, triggerSelector) {
     if (document.querySelector(fieldSelector)) {
         return;
@@ -199,36 +310,7 @@ function ensureCompleteDebriefModalOpen() {
 }
 
 function ensureLeadPersonVisible() {
-    const person = document.querySelector('[data-tour="member.booking.lead-person"]');
-
-    if (!person || isVisible(person)) {
-        return;
-    }
-
-    const group = person.closest('.guest-roster-group');
-
-    if (!group) {
-        return;
-    }
-
-    // Expand via Alpine state — do not .click() the person row (advanceOn target).
-    // Do not fall back to heading.click() in the same turn: aria-expanded lags the
-    // assignment, so a click would toggle expanded straight back to false.
-    if (typeof window.Alpine?.$data === 'function') {
-        const data = window.Alpine.$data(group);
-
-        if (data) {
-            data.expanded = true;
-
-            return;
-        }
-    }
-
-    const heading = group.querySelector('.invite-group-heading');
-
-    if (heading && heading.getAttribute('aria-expanded') !== 'true') {
-        heading.click();
-    }
+    expandGuestRosterGroup(document.querySelector('[data-tour="member.booking.lead-person"]'));
 }
 
 function ensureLeadPersonModalOpen() {
@@ -280,6 +362,15 @@ function ensureDelay(name) {
         || name === 'lead-person-modal-open'
         || name === 'lead-person-qualifications-tab'
         || name === 'lead-person-keys-tab'
+        || name === 'task-respond-menu-open'
+        || name === 'booking-people-menu-open'
+        || name === 'booking-invite-modal-open'
+        || name === 'booking-add-modal-open'
+        || name === 'booking-attendance-person-visible'
+        || name === 'booking-attendance-menu-open'
+        || name === 'booking-edit-attendance-modal-open'
+        || name === 'invite-member-modal-open'
+        || name === 'equipment-add-set-modal-open'
     ) {
         return 100;
     }
@@ -409,6 +500,9 @@ async function prepareNextStep(instance, nextStep) {
             await waitUntil(() => !isVisible(respondMenuPanel()));
         } else if (nextEnsure === 'lead-person-visible') {
             await waitUntil(() => isVisible(document.querySelector('[data-tour="member.booking.lead-person"]')));
+        } else if (nextEnsure === 'booking-attendance-person-visible') {
+            await waitForSelectorGone('.fi-modal.fi-modal-open');
+            await waitUntil(() => isVisible(document.querySelector('[data-tour="teams.booking.attendance-menu"]')));
         } else {
             const delay = ensureDelay(nextEnsure);
 
@@ -635,6 +729,9 @@ async function ensureStepTarget(step) {
         await waitUntil(() => !isVisible(respondMenuPanel()));
     } else if (step.ensure === 'lead-person-visible') {
         await waitUntil(() => isVisible(document.querySelector('[data-tour="member.booking.lead-person"]')));
+    } else if (step.ensure === 'booking-attendance-person-visible') {
+        await waitForSelectorGone('.fi-modal.fi-modal-open');
+        await waitUntil(() => isVisible(document.querySelector('[data-tour="teams.booking.attendance-menu"]')));
     } else {
         const delay = ensureDelay(step.ensure);
 
@@ -969,7 +1066,11 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
             }
 
             // Expand/reveal can change target size after Driver measured — rebind.
-            if (stepMeta.ensure === 'lead-person-visible' && typeof instance?.refresh === 'function') {
+            if (
+                (stepMeta.ensure === 'lead-person-visible'
+                    || stepMeta.ensure === 'booking-attendance-person-visible')
+                && typeof instance?.refresh === 'function'
+            ) {
                 window.requestAnimationFrame(() => {
                     if (activeDriver === instance) {
                         instance.refresh();

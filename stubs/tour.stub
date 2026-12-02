@@ -59,6 +59,32 @@ class {{ class }} implements Tour
     }
 
     /**
+     * Optional. Help copy when unavailable (British UI). Null uses the default
+     * “Not available on this page”.
+     */
+    // public function unavailableHint(User $user, ?string $pageClass): ?string
+    // {
+    //     return __('Open a booking that already has someone else on the guest list.');
+    // }
+
+    /**
+     * Optional. Help “Open …” URL when the tour needs a specific record or a
+     * better destination than pages()[0]::getUrl().
+     */
+    // public function recoveryUrl(User $user, ?string $pageClass): ?string
+    // {
+    //     return null;
+    // }
+
+    /**
+     * Optional. Label for recoveryUrl (default __('Open page')).
+     */
+    // public function recoveryLabel(): string
+    // {
+    //     return __('Open booking');
+    // }
+
+    /**
      * @return 'none'|'close'|'nextStep'
      */
     public function overlayClickBehavior(): string

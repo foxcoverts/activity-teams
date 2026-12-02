@@ -12,6 +12,7 @@
                         $canResume = ($dormantTourKey ?? null) === $tour['key']
                             && (int) ($this->dormantStepIndex ?? 0) > 0;
                         $available = $tour['available'] ?? true;
+                        $recoveryUrl = $tour['recoveryUrl'] ?? null;
                     @endphp
                     <li
                         class="flex flex-col gap-2 rounded-xl bg-gray-50 px-4 py-3 ring-1 ring-gray-950/5 dark:bg-white/5 dark:ring-white/10">
@@ -31,6 +32,11 @@
                                 <span class="truncate">{{ $tour['label'] }}</span>
                             </span>
                             <div class="flex flex-wrap gap-2">
+                                @if (! $available && filled($recoveryUrl))
+                                    <x-filament::button size="sm" color="gray" tag="a" :href="$recoveryUrl">
+                                        {{ $tour['recoveryLabel'] ?? __('Open page') }}
+                                    </x-filament::button>
+                                @endif
                                 @if ($canResume)
                                     <x-filament::button
                                         size="sm"
@@ -61,7 +67,7 @@
                             </p>
                         @elseif (! $available)
                             <p class="text-xs text-gray-500 dark:text-gray-400">
-                                {{ __('Not available right now') }}
+                                {{ $tour['unavailableHint'] ?? __('Not available on this page') }}
                             </p>
                         @endif
                     </li>
@@ -70,6 +76,8 @@
                     @php
                         $canResume = ($dormantTourKey ?? null) === $tour['key']
                             && (int) ($this->dormantStepIndex ?? 0) > 0;
+                        $available = $tour['available'] ?? true;
+                        $recoveryUrl = $tour['recoveryUrl'] ?? null;
                     @endphp
                     <li
                         class="flex flex-col gap-2 rounded-xl bg-gray-50 px-4 py-3 ring-1 ring-gray-950/5 dark:bg-white/5 dark:ring-white/10">
@@ -82,10 +90,15 @@
                                 <span class="truncate">{{ $tour['label'] }}</span>
                             </span>
                             <div class="flex flex-wrap gap-2">
+                                @if (! $available && filled($recoveryUrl))
+                                    <x-filament::button size="sm" color="gray" tag="a" :href="$recoveryUrl">
+                                        {{ $tour['recoveryLabel'] ?? __('Open page') }}
+                                    </x-filament::button>
+                                @endif
                                 @if ($canResume)
                                     <x-filament::button
                                         size="sm"
-                                        :disabled="! ($tour['available'] ?? true)"
+                                        :disabled="! $available"
                                         wire:click="resumeTour({{ \Illuminate\Support\Js::from($tour['key']) }}, {{ (int) $this->dormantStepIndex }}, {{ \Illuminate\Support\Js::from($this->pageClass) }})"
                                     >
                                         {{ __('Resume') }}
@@ -94,7 +107,7 @@
                                     <x-filament::button
                                         size="sm"
                                         color="gray"
-                                        :disabled="! ($tour['available'] ?? true)"
+                                        :disabled="! $available"
                                         wire:click="replayTour({{ \Illuminate\Support\Js::from($tour['key']) }})"
                                     >
                                         {{ __('Replay') }}
@@ -106,9 +119,9 @@
                             <p class="text-xs text-gray-500 dark:text-gray-400">
                                 {{ __('You left this walkthrough unfinished.') }}
                             </p>
-                        @elseif (! ($tour['available'] ?? true))
+                        @elseif (! $available)
                             <p class="text-xs text-gray-500 dark:text-gray-400">
-                                {{ __('Not available right now') }}
+                                {{ $tour['unavailableHint'] ?? __('Not available on this page') }}
                             </p>
                         @endif
                     </li>
@@ -125,6 +138,12 @@
             </div>
             <ul class="space-y-2">
                 @foreach ($other as $tour)
+                    @php
+                        $available = $tour['available'] ?? true;
+                        $openUrl = $available
+                            ? ($tour['url'] ?? null)
+                            : ($tour['recoveryUrl'] ?? $tour['url'] ?? null);
+                    @endphp
                     <li
                         class="flex flex-col gap-2 rounded-xl bg-gray-50 px-4 py-3 ring-1 ring-gray-950/5 dark:bg-white/5 dark:ring-white/10">
                         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -134,7 +153,7 @@
                                         :icon="Heroicon::OutlinedCheckCircle"
                                         class="size-5 shrink-0 text-gray-400 dark:text-gray-500"
                                     />
-                                @elseif ($tour['available'] ?? true)
+                                @elseif ($available)
                                     <x-filament::icon
                                         :icon="Heroicon::OutlinedPlayCircle"
                                         class="size-5 shrink-0 text-primary-600 dark:text-primary-400"
@@ -148,24 +167,26 @@
                                 <span class="truncate">{{ $tour['label'] }}</span>
                             </span>
                             <div class="flex flex-wrap gap-2">
-                                @if ($tour['url'])
-                                    <x-filament::button size="sm" color="gray" tag="a" :href="$tour['url']">
-                                        {{ __('Open page') }}
+                                @if (filled($openUrl))
+                                    <x-filament::button size="sm" color="gray" tag="a" :href="$openUrl">
+                                        {{ $available
+                                            ? __('Open page')
+                                            : ($tour['recoveryLabel'] ?? __('Open page')) }}
                                     </x-filament::button>
                                 @endif
                                 <x-filament::button
                                     size="sm"
                                     color="gray"
-                                    :disabled="! ($tour['available'] ?? true)"
+                                    :disabled="! $available"
                                     wire:click="replayTour({{ \Illuminate\Support\Js::from($tour['key']) }})"
                                 >
                                     {{ $tour['finished'] ? __('Replay') : __('Start') }}
                                 </x-filament::button>
                             </div>
                         </div>
-                        @unless ($tour['available'] ?? true)
+                        @unless ($available)
                             <p class="text-xs text-gray-500 dark:text-gray-400">
-                                {{ __('Not available right now') }}
+                                {{ $tour['unavailableHint'] ?? __('Not available on this page') }}
                             </p>
                         @endunless
                     </li>

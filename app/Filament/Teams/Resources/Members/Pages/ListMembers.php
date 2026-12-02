@@ -5,6 +5,7 @@ namespace App\Filament\Teams\Resources\Members\Pages;
 use App\Actions\SendTeamInvitationAction;
 use App\Enums\MembershipRole;
 use App\Filament\Teams\Resources\Members\MemberResource;
+use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -28,10 +29,12 @@ class ListMembers extends ListRecords
                 ->modalHeading(__('Add a member'))
                 ->modalIcon(Heroicon::User)
                 ->modalDescription(__('They are added to your team straight away and sent an invitation to take over this name with their own account.'))
+                ->extraAttributes(TourTarget::attributes('teams.members.add'))
                 ->schema([
                     TextInput::make('name')
                         ->required()
-                        ->maxLength(255),
+                        ->maxLength(255)
+                        ->extraFieldWrapperAttributes(TourTarget::attributes('teams.members.add-form')),
                     TextInput::make('email')
                         ->label('Email address to invite')
                         ->email()

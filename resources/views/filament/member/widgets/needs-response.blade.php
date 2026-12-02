@@ -47,8 +47,11 @@
             @endif
 
             @if ($tasks->isNotEmpty())
-                <h3
-                    class="@if ($awaiting->isNotEmpty() || $maybe->isNotEmpty()) mt-8 @endif mb-3 flex items-center gap-2 text-sm font-semibold">
+                @php($tourTaskId = $tasks->first()?->getKey())
+                <div {{ (new \Illuminate\View\ComponentAttributeBag(\App\Tours\TourTarget::attributes('member.dashboard.task-invites')))->class([
+                    'mt-8' => $awaiting->isNotEmpty() || $maybe->isNotEmpty(),
+                ]) }}>
+                <h3 class="mb-3 flex items-center gap-2 text-sm font-semibold">
                     {{ __('Tasks') }}
                     <x-filament::badge size="sm" :color="\App\Support\Palette::neutral()">{{ $tasksTotal }}</x-filament::badge>
                 </h3>
@@ -61,11 +64,13 @@
                                     'task' => $task,
                                     'showTeam' => $showTeam,
                                     'viewUrl' => ($viewTaskUrl)($task),
+                                    'tourRespond' => $tourTaskId !== null && $task->getKey() === $tourTaskId,
                                 ])
                             @endforeach
                         </ul>
                     </li>
                 </ul>
+                </div>
                 @if ($tasksTotal > $previewLimit)
                     <x-filament::link :href="$tasksUrl" class="mt-2">
                         {{ __('All tasks') }}

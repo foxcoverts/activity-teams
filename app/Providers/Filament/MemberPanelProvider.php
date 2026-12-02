@@ -15,6 +15,7 @@ use App\Filament\Tours\ToursPlugin;
 use App\Http\Middleware\RequireProfileConfirmation;
 use App\Http\Middleware\ShowPublicBookingSummary;
 use App\Tours\Member\BookingViewTour;
+use App\Tours\Member\CalendarFeedsTour;
 use App\Tours\Member\CompleteDebriefTour;
 use App\Tours\Member\DashboardTour;
 use App\Tours\Member\InboxTour;
@@ -22,8 +23,14 @@ use App\Tours\Member\LeadInstructorTour;
 use App\Tours\Member\MaybeBookingTour;
 use App\Tours\Member\PassKeyTour;
 use App\Tours\Member\RespondToBookingTour;
+use App\Tours\Member\RespondToTaskTour;
 use App\Tours\Teams\ActivitiesTour;
 use App\Tours\Teams\CreateBookingTour;
+use App\Tours\Teams\EquipmentSetsTour;
+use App\Tours\Teams\InviteBookingPeopleTour;
+use App\Tours\Teams\InviteTeamMembersTour;
+use App\Tours\Teams\ManageBookingAttendanceTour;
+use App\Tours\Teams\OrganiseEquipmentSetsTour;
 use App\Tours\Teams\VenuesTour;
 use App\Tours\TourTarget;
 use Filament\Actions\Action;
@@ -70,14 +77,21 @@ class MemberPanelProvider extends PanelProvider
                 DashboardTour::class,
                 RespondToBookingTour::class,
                 MaybeBookingTour::class,
+                RespondToTaskTour::class,
                 CompleteDebriefTour::class,
                 LeadInstructorTour::class,
                 InboxTour::class,
                 BookingViewTour::class,
                 CreateBookingTour::class,
+                InviteBookingPeopleTour::class,
+                ManageBookingAttendanceTour::class,
                 PassKeyTour::class,
+                InviteTeamMembersTour::class,
                 ActivitiesTour::class,
+                EquipmentSetsTour::class,
+                OrganiseEquipmentSetsTour::class,
                 VenuesTour::class,
+                CalendarFeedsTour::class,
             ]))
             ->navigationGroups(NavigationGroup::class)
             ->discoverResources(in: app_path('Filament/Member/Resources'), for: 'App\\Filament\\Member\\Resources')

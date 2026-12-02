@@ -39,4 +39,23 @@ final class TourEnsure
     public const LeadPersonQualificationsTab = 'lead-person-qualifications-tab';
 
     public const LeadPersonKeysTab = 'lead-person-keys-tab';
+
+    public const TaskRespondMenuOpen = 'task-respond-menu-open';
+
+    public const BookingPeopleMenuOpen = 'booking-people-menu-open';
+
+    public const BookingInviteModalOpen = 'booking-invite-modal-open';
+
+    public const BookingAddModalOpen = 'booking-add-modal-open';
+
+    /** Close any open modal, then expand the guest-list group for the attendance tour person. */
+    public const BookingAttendancePersonVisible = 'booking-attendance-person-visible';
+
+    public const BookingAttendanceMenuOpen = 'booking-attendance-menu-open';
+
+    public const BookingEditAttendanceModalOpen = 'booking-edit-attendance-modal-open';
+
+    public const InviteMemberModalOpen = 'invite-member-modal-open';
+
+    public const EquipmentAddSetModalOpen = 'equipment-add-set-modal-open';
 }
