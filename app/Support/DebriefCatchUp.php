@@ -4,14 +4,54 @@ namespace App\Support;
 
 use App\Enums\BookingStatus;
 use App\Enums\TeamFeature;
+use App\Filament\Member\Pages\Dashboard;
+use App\Filament\Member\Resources\Inbox\InboxResource;
 use App\Mail\BookingDebriefNudgeMail;
+use App\Mail\CombinedDigestMail;
 use App\Models\Booking;
+use App\Models\Team;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Mail;
 
 final class DebriefCatchUp
 {
+    /**
+     * Send due debrief nudges for every lead with at least one eligible booking.
+     */
+    public function sendAll(): void
+    {
+        User::query()->whereKey($this->candidateUserIds()->all())->each(function (User $user): void {
+            $this->send($user);
+        });
+    }
+
+    /**
+     * Send due focused debrief nudges for one lead (one booking → focused mail;
+     * several on a team → combined digest section for that team).
+     */
+    public function send(User $user): void
+    {
+        $focused = $this->dueFocusedNudges($user);
+
+        if ($focused->isEmpty()) {
+            return;
+        }
+
+        $focused
+            ->groupBy(fn (array $item): string => (string) $item['booking']->team_id)
+            ->each(function (Collection $items) use ($user): void {
+                if ($items->count() === 1) {
+                    $item = $items->first();
+                    $this->sendFocused($user, $item['booking'], $item['week']);
+
+                    return;
+                }
+
+                $this->sendCombined($user, $items);
+            });
+    }
+
     /**
      * @return Collection<int, array{booking: Booking, label: string, week: bool}>
      */
@@ -51,7 +91,7 @@ final class DebriefCatchUp
     }
 
     /**
-     * Outstanding incomplete debriefs for digest summaries (does not enrol sendAll alone).
+     * Outstanding incomplete debriefs for digest summaries (does not enrol CombinedDigest alone).
      *
      * @return Collection<int, array{booking: Booking, label: string}>
      */
@@ -147,5 +187,54 @@ final class DebriefCatchUp
         }
 
         $booking->forceFill(['debrief_nudged_at' => now()])->save();
+    }
+
+    /**
+     * @param  Collection<int, array{booking: Booking, label: string, week: bool}>  $items
+     */
+    private function sendCombined(User $user, Collection $items): void
+    {
+        /** @var array{booking: Booking, label: string, week: bool} $first */
+        $first = $items->first();
+        $team = $first['booking']->team;
+
+        if (! $team instanceof Team) {
+            foreach ($items as $item) {
+                $this->sendFocused($user, $item['booking'], $item['week']);
+            }
+
+            return;
+        }
+
+        $teamId = (string) $team->getKey();
+        $labels = $this->outstandingSummary($user)
+            ->filter(fn (array $row): bool => (string) $row['booking']->team_id === $teamId)
+            ->pluck('label')
+            ->values()
+            ->all();
+
+        if ($labels === []) {
+            $labels = $items->pluck('label')->values()->all();
+        }
+
+        Mail::to($user)->send(new CombinedDigestMail(
+            outstanding: null,
+            unreadRemainder: 0,
+            rota: null,
+            invitationNudges: null,
+            sessionReminders: null,
+            attentionNew: null,
+            attentionOutstanding: null,
+            debriefsDue: $labels,
+            logbookDue: null,
+            inboxUrl: InboxResource::getUrl(panel: 'member'),
+            dashboardUrl: Dashboard::getUrl(panel: 'member'),
+            managerUrl: null,
+            team: $team,
+        ));
+
+        foreach ($items as $item) {
+            $this->mark($item['booking'], $item['week']);
+        }
     }
 }

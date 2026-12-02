@@ -2,6 +2,7 @@
 
 use App\Jobs\NotifyDueNewsPosts;
 use App\Jobs\SendCombinedDigest;
+use App\Jobs\SendDebriefCatchUp;
 use App\Models\PersonalDataAcknowledgement;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -16,6 +17,7 @@ Artisan::command('news:notify-due', function () {
 })->purpose('Notify members of due news posts');
 
 Schedule::job(new SendCombinedDigest)->daily()->withoutOverlapping();
+Schedule::job(new SendDebriefCatchUp)->everyFifteenMinutes()->withoutOverlapping();
 Schedule::job(new NotifyDueNewsPosts)->everyMinute()->withoutOverlapping();
 Schedule::command('model:prune', ['--model' => PersonalDataAcknowledgement::class])->daily();
 Schedule::command('users:purge-deleted')->daily()->withoutOverlapping();

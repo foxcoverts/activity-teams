@@ -9,6 +9,7 @@ use App\Enums\BookingStatus;
 use App\Enums\TeamFeature;
 use App\Filament\Teams\Resources\Bookings\Pages\ViewBooking;
 use App\Filament\Teams\Resources\Bookings\RelationManagers\AttendeesRelationManager;
+use App\Jobs\SendDebriefCatchUp;
 use App\Mail\BookingDebriefNudgeMail;
 use App\Mail\CombinedDigestMail;
 use App\Models\Booking;
@@ -20,6 +21,7 @@ use App\Models\User;
 use App\Support\CombinedDigest;
 use App\Support\DebriefCatchUp;
 use Filament\Facades\Filament;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
@@ -426,6 +428,16 @@ class BookingDebriefTest extends TestCase
         $this->assertNull($attendance->attendance_confirmed_at);
     }
 
+    public function test_debrief_catch_up_is_scheduled_every_fifteen_minutes_without_overlapping(): void
+    {
+        $event = collect(app(Schedule::class)->events())
+            ->first(fn (object $event): bool => str_contains((string) $event->description, 'SendDebriefCatchUp'));
+
+        $this->assertNotNull($event);
+        $this->assertSame('*/15 * * * *', $event->expression);
+        $this->assertTrue($event->withoutOverlapping);
+    }
+
     public function test_focused_debrief_nudge_sends_after_grace_period(): void
     {
         Mail::fake();
@@ -433,12 +445,27 @@ class BookingDebriefTest extends TestCase
         $lead = User::factory()->teamMember()->create();
         $booking = $this->pastBooking(lead: $lead, debrief: true, endedHoursAgo: 2);
 
-        app(CombinedDigest::class)->send($lead);
+        app(DebriefCatchUp::class)->sendAll();
 
         Mail::assertQueued(BookingDebriefNudgeMail::class, function (BookingDebriefNudgeMail $mail) use ($booking, $lead): bool {
             return $mail->booking->is($booking)
                 && $mail->lead->is($lead)
                 && $mail->week === false;
+        });
+        $this->assertNotNull($booking->fresh()->debrief_nudged_at);
+    }
+
+    public function test_debrief_catch_up_job_sends_focused_nudge(): void
+    {
+        Mail::fake();
+
+        $lead = User::factory()->teamMember()->create();
+        $booking = $this->pastBooking(lead: $lead, debrief: true, endedHoursAgo: 2);
+
+        app(SendDebriefCatchUp::class)->handle(app(DebriefCatchUp::class));
+
+        Mail::assertQueued(BookingDebriefNudgeMail::class, function (BookingDebriefNudgeMail $mail) use ($booking): bool {
+            return $mail->booking->is($booking) && $mail->week === false;
         });
         $this->assertNotNull($booking->fresh()->debrief_nudged_at);
     }
@@ -462,7 +489,7 @@ class BookingDebriefTest extends TestCase
         );
         $this->assertTrue(app(DebriefCatchUp::class)->dueFocusedNudges($lead)->isEmpty());
 
-        app(CombinedDigest::class)->send($lead);
+        app(DebriefCatchUp::class)->sendAll();
 
         Mail::assertNotQueued(BookingDebriefNudgeMail::class);
         $this->assertNull($booking->fresh()->debrief_nudged_at);
@@ -476,12 +503,51 @@ class BookingDebriefTest extends TestCase
         $booking = $this->pastBooking(lead: $lead, debrief: true, endedHoursAgo: 24 * 8);
         $booking->forceFill(['debrief_nudged_at' => now()->subWeek()])->save();
 
-        app(CombinedDigest::class)->send($lead);
+        app(DebriefCatchUp::class)->sendAll();
 
         Mail::assertQueued(BookingDebriefNudgeMail::class, function (BookingDebriefNudgeMail $mail): bool {
             return $mail->week === true;
         });
         $this->assertNotNull($booking->fresh()->debrief_week_nudged_at);
+    }
+
+    public function test_multiple_due_debriefs_send_combined_catch_up_mail(): void
+    {
+        Mail::fake();
+
+        $lead = User::factory()->teamMember()->create();
+        $booking = $this->pastBooking(lead: $lead, debrief: true, endedHoursAgo: 2);
+        $other = $this->pastBooking(lead: $lead, debrief: true, endedHoursAgo: 3);
+        $other->forceFill(['team_id' => $booking->team_id])->save();
+
+        app(DebriefCatchUp::class)->sendAll();
+
+        Mail::assertQueued(CombinedDigestMail::class, function (CombinedDigestMail $mail) use ($booking, $other): bool {
+            return is_array($mail->debriefsDue)
+                && count($mail->debriefsDue) === 2
+                && in_array($booking->display_name, $mail->debriefsDue, true)
+                && in_array($other->display_name, $mail->debriefsDue, true);
+        });
+        Mail::assertNotQueued(BookingDebriefNudgeMail::class);
+        $this->assertNotNull($booking->fresh()->debrief_nudged_at);
+        $this->assertNotNull($other->fresh()->debrief_nudged_at);
+    }
+
+    public function test_combined_digest_does_not_resend_after_debrief_catch_up(): void
+    {
+        Mail::fake();
+
+        $lead = User::factory()->teamMember()->create();
+        $booking = $this->pastBooking(lead: $lead, debrief: true, endedHoursAgo: 2);
+
+        app(DebriefCatchUp::class)->sendAll();
+        Mail::assertQueued(BookingDebriefNudgeMail::class, 1);
+
+        Mail::fake();
+        app(CombinedDigest::class)->send($lead);
+
+        Mail::assertNothingQueued();
+        $this->assertNotNull($booking->fresh()->debrief_nudged_at);
     }
 
     public function test_debrief_summary_appears_in_combined_digest_when_other_content_sends(): void
