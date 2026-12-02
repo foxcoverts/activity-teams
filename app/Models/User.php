@@ -57,6 +57,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasDefaul
         'mail_preferences',
         'privacy_notice_accepted_at',
         'profile_confirmed_at',
+        'tours_auto_start',
     ];
 
     protected $hidden = [
@@ -72,6 +73,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasDefaul
         'is_system_admin' => false,
         'privacy_notice_accepted_at' => null,
         'profile_confirmed_at' => null,
+        'tours_auto_start' => true,
         'deleted_at' => null,
     ];
 
@@ -87,6 +89,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasDefaul
             'suspended' => 'boolean',
             'oversight' => 'boolean',
             'is_system_admin' => 'boolean',
+            'tours_auto_start' => 'boolean',
             'timezone' => AsTimezone::class,
             'mail_preferences' => 'array',
         ];

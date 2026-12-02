@@ -9,6 +9,7 @@ use App\Filament\Bookings\SearchesBookingsGlobally;
 use App\Filament\Member\Resources\Bookings\Pages\ListBookings;
 use App\Filament\Teams\Resources\Bookings\BookingResource as TeamsBookingResource;
 use App\Models\Booking;
+use App\Tours\TourTarget;
 use BackedEnum;
 use Filament\Actions\ViewAction;
 use Filament\Resources\Resource;
@@ -73,6 +74,7 @@ class BookingResource extends Resource
     {
         return $table
             ->recordTitleAttribute('display_name')
+            ->extraAttributes(TourTarget::attributes('member.bookings.list'))
             ->recordUrl(fn (Booking $record): string => static::viewUrl($record))
             ->defaultGroup(BookingStartDateGroup::make())
             ->groupingSettingsHidden()

@@ -25,12 +25,26 @@
             });
         "
     >
+        @php
+            $tourGroupId = $groups->first()?->getKey();
+            $tourSetId = $groups->flatMap->equipmentSets->first()?->getKey();
+            $tourMoveGroupId = $groups->first(
+                fn ($group): bool => ($this->groupCapabilities($group)['canMoveUp'] ?? false)
+                    || ($this->groupCapabilities($group)['canMoveDown'] ?? false),
+            )?->getKey() ?? $tourGroupId;
+        @endphp
         @forelse ($groups as $group)
             @php
                 $capabilities = $this->groupCapabilities($group);
+                $isTourGroup = $tourGroupId !== null && $group->getKey() === $tourGroupId;
+                $isTourMoveGroup = $tourMoveGroupId !== null && $group->getKey() === $tourMoveGroupId;
             @endphp
 
-            <div data-equipment-group="{{ $group->getKey() }}" wire:key="equipment-group-{{ $group->getKey() }}">
+            <div
+                wire:key="equipment-group-{{ $group->getKey() }}"
+                data-equipment-group="{{ $group->getKey() }}"
+                {{ (new \Illuminate\View\ComponentAttributeBag($isTourGroup ? \App\Tours\TourTarget::attributes('teams.equipment.group') : [])) }}
+            >
                 <x-filament::section
                     class="equipment-set-group-panel"
                     :has-content-el="false"
@@ -40,9 +54,9 @@
                             <button
                                 type="button"
                                 data-group-handle
-                                class="equipment-set-group-handle"
                                 title="{{ __('Drag to reorder group') }}"
                                 aria-label="{{ __('Drag to reorder group') }}"
+                                {{ (new \Illuminate\View\ComponentAttributeBag($isTourGroup ? \App\Tours\TourTarget::attributes('teams.equipment.group-handle') : []))->class(['equipment-set-group-handle']) }}
                             >
                                 <x-filament::icon
                                     icon="heroicon-o-folder"
@@ -67,7 +81,7 @@
                     </x-slot>
 
                     <x-slot name="afterHeader">
-                        <div class="flex flex-wrap items-center gap-1">
+                        <div {{ (new \Illuminate\View\ComponentAttributeBag($isTourMoveGroup ? \App\Tours\TourTarget::attributes('teams.equipment.group-move') : []))->class(['flex flex-wrap items-center gap-1']) }}>
                             @if ($capabilities['canMoveUp'])
                                 <x-filament::icon-button
                                     icon="heroicon-o-arrow-up"
@@ -190,21 +204,26 @@
                         "
                     >
                         @forelse ($group->equipmentSets as $set)
+                            @php
+                                $isTourSet = $tourSetId !== null && $set->getKey() === $tourSetId;
+                            @endphp
                             <div
-                                class="invite-row"
+                                wire:key="equipment-set-{{ $set->getKey() }}"
                                 data-set-id="{{ $set->getKey() }}"
                                 data-set-name="{{ $set->name }}"
-                                wire:key="equipment-set-{{ $set->getKey() }}"
+                                {{ (new \Illuminate\View\ComponentAttributeBag($isTourSet ? \App\Tours\TourTarget::attributes('teams.equipment.set') : []))->class(['invite-row']) }}
                             >
                                 <div class="invite-person">
-                                    <x-filament::icon-button
-                                        data-set-handle
-                                        icon="heroicon-o-arrows-right-left"
-                                        :label="__('Drag to another group')"
-                                        color="gray"
-                                        size="sm"
-                                        class="cursor-grab"
-                                    />
+                                    <span {{ (new \Illuminate\View\ComponentAttributeBag($isTourSet ? \App\Tours\TourTarget::attributes('teams.equipment.set-handle') : []))->class(['inline-flex']) }}>
+                                        <x-filament::icon-button
+                                            data-set-handle
+                                            icon="heroicon-o-arrows-right-left"
+                                            :label="__('Drag to another group')"
+                                            color="gray"
+                                            size="sm"
+                                            class="cursor-grab"
+                                        />
+                                    </span>
                                     <span class="text-sm font-medium text-gray-950 dark:text-white">{{ $set->name }}</span>
                                     @foreach ($this->activityBadges($set) as $badge)
                                         <x-filament::badge :color="$badge['color']" size="sm">
@@ -215,12 +234,14 @@
 
                                 <x-filament::dropdown placement="bottom-end">
                                     <x-slot name="trigger">
-                                        <x-filament::icon-button
-                                            icon="heroicon-o-ellipsis-vertical"
-                                            :label="__('Actions')"
-                                            color="gray"
-                                            size="sm"
-                                        />
+                                        <span {{ (new \Illuminate\View\ComponentAttributeBag($isTourSet ? \App\Tours\TourTarget::attributes('teams.equipment.set-menu') : []))->class(['inline-flex']) }}>
+                                            <x-filament::icon-button
+                                                icon="heroicon-o-ellipsis-vertical"
+                                                :label="__('Actions')"
+                                                color="gray"
+                                                size="sm"
+                                            />
+                                        </span>
                                     </x-slot>
 
                                     <x-filament::dropdown.list>

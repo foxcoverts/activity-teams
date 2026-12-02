@@ -18,6 +18,7 @@ use App\Models\User;
 use App\Support\BookingGuestList;
 use App\Support\BookingPeople;
 use App\Support\Palette;
+use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
@@ -113,7 +114,11 @@ class AttendeesRelationManager extends RelationManager
                         ->modalSubmitAction(false)
                         ->modalCancelAction(false)
                         ->modalWidth(Width::TwoExtraLarge)
-                        ->extraModalWindowAttributes(['class' => 'modal-mobile-full'])
+                        ->extraAttributes(TourTarget::attributes('teams.booking.invite'))
+                        ->extraModalWindowAttributes([
+                            'class' => 'modal-mobile-full',
+                            ...TourTarget::attributes('teams.booking.invite-panel'),
+                        ])
                         ->mountUsing(function (): void {
                             $this->inviteSession = (string) Str::ulid();
                         })
@@ -126,6 +131,8 @@ class AttendeesRelationManager extends RelationManager
                         ->icon(Heroicon::OutlinedUserPlus)
                         ->modalHeading(__('Add'))
                         ->modalIcon(Heroicon::OutlinedUserPlus)
+                        ->extraAttributes(TourTarget::attributes('teams.booking.add'))
+                        ->extraModalWindowAttributes(TourTarget::attributes('teams.booking.add-form'))
                         ->visible(fn (): bool => $this->canManageBooking()
                             && ! $this->booking()->isCancelled()
                             && (bool) auth()->user()?->can('create', [BookingAttendance::class, $this->booking()]))
@@ -158,6 +165,8 @@ class AttendeesRelationManager extends RelationManager
                     ->tooltip(__('People'))
                     ->icon(Heroicon::OutlinedUserPlus)
                     ->button()
+                    ->extraAttributes(TourTarget::attributes('teams.booking.people-menu'))
+                    ->extraDropdownAttributes(TourTarget::attributes('teams.booking.people-choice'))
                     ->color(fn (): ?array => $this->booking()->isPast() ? Palette::neutral() : null)
                     ->visible(fn (): bool => $this->canManageBooking()
                         && ! ConfirmAttendeesAction::isAvailable($this->booking(), auth()->user())
@@ -236,6 +245,7 @@ class AttendeesRelationManager extends RelationManager
                     ->icon(Heroicon::OutlinedPencilSquare)
                     ->modalHeading(__('Edit attendance'))
                     ->modalIcon(Heroicon::OutlinedClipboardDocumentCheck)
+                    ->extraModalWindowAttributes(TourTarget::attributes('teams.booking.edit-attendance-form'))
                     ->visible(fn (): bool => $this->canManageBooking())
                     ->authorize(function (User $record): bool {
                         $attendance = $record->attendance;

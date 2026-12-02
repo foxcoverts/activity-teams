@@ -18,6 +18,7 @@ use App\Livewire\RelatedBookings;
 use App\Models\Booking;
 use App\Models\User;
 use App\Support\MarkSubjectInboxRead;
+use App\Tours\TourTarget;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Grid;
@@ -100,7 +101,10 @@ class ViewBooking extends ViewRecord
                     ])
                         ->columnSpan(['default' => 1, 'lg' => 3]),
                     Group::make($sidebar)
-                        ->extraAttributes(['class' => 'invite-panel'])
+                        ->extraAttributes([
+                            'class' => 'invite-panel',
+                            ...TourTarget::attributes('member.booking.people'),
+                        ])
                         ->columnSpan(['default' => 1, 'lg' => 2]),
                     EmbeddedSchema::make('timeline')
                         ->columnSpan(['default' => 1, 'lg' => 3]),

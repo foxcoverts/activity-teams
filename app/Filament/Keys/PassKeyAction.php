@@ -8,6 +8,7 @@ use App\Filament\Support\Forms\PersonSelect;
 use App\Filament\Support\Person;
 use App\Models\Key;
 use App\Models\User;
+use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Support\Icons\Heroicon;
@@ -23,6 +24,7 @@ class PassKeyAction
             ->modalIcon(Heroicon::OutlinedKey)
             ->authorize(fn (Key $record): bool => auth()->user()?->can('pass', $record) ?? false)
             ->visible(fn (Key $record): bool => static::canShow($record))
+            ->extraAttributes(TourTarget::attributes('member.keys.pass'))
             ->schema([
                 PersonSelect::make('holder_id')
                     ->label(__('Pass to'))
@@ -39,7 +41,8 @@ class PassKeyAction
                             : null;
                     })
                     ->required()
-                    ->selectablePlaceholder(false),
+                    ->selectablePlaceholder(false)
+                    ->extraFieldWrapperAttributes(TourTarget::attributes('member.keys.pass-holder')),
             ])
             ->action(function (Key $record, array $data): void {
                 $user = auth()->user();

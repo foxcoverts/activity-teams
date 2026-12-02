@@ -10,6 +10,7 @@ use App\Models\Audience;
 use App\Models\Booking;
 use App\Models\Team;
 use App\Models\Venue;
+use App\Tours\TourTarget;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Closure;
@@ -72,6 +73,7 @@ class BookingForm
                 ->default(fn (): ?string => static::teamDefault('activities'))
                 ->searchable()
                 ->selectablePlaceholder(false)
+                ->extraFieldWrapperAttributes(TourTarget::attributes('teams.booking.activity'))
                 ->visible(fn (?Booking $record): bool => static::teamHasCatalogActivities()
                     || ($record instanceof Booking && filled($record->activity_id)))
                 ->live()
@@ -118,6 +120,7 @@ class BookingForm
                         ->label(__('Set activity name'))
                         ->icon(Heroicon::OutlinedPencilSquare)
                         ->tooltip(__('Use a different name for this booking.'))
+                        ->extraAttributes(TourTarget::attributes('teams.booking.activity-label-toggle'))
                         ->visible(fn (Get $get, ?Booking $record): bool => (
                             static::teamHasCatalogActivities()
                             || ($record instanceof Booking && filled($record->activity_id))
@@ -139,6 +142,7 @@ class BookingForm
             TextInput::make('activity_label')
                 ->label(__('Activity name'))
                 ->id('booking-activity-label')
+                ->extraFieldWrapperAttributes(TourTarget::attributes('teams.booking.activity-label'))
                 ->placeholder(function (Get $get, ?Booking $record): ?string {
                     $activityId = $get('activity_id');
 
@@ -174,6 +178,7 @@ class BookingForm
                 ->maxLength(255),
             Grid::make(['default' => 1, 'sm' => 6])
                 ->key('schedule_groups')
+                ->extraAttributes(TourTarget::attributes('teams.booking.when'))
                 ->schema([
                     FusedGroup::make([
                         DatePicker::make('start_date')
@@ -276,6 +281,7 @@ class BookingForm
                 ->searchable()
                 ->live()
                 ->required()
+                ->extraFieldWrapperAttributes(TourTarget::attributes('teams.booking.venue'))
                 ->afterStateUpdated(function (mixed $state): void {
                     $team = Filament::getTenant();
 

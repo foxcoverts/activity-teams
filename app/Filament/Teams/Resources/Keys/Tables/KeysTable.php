@@ -7,6 +7,7 @@ use App\Filament\Support\Tables\PersonColumn;
 use App\Filament\Teams\Resources\Keys\KeyResource;
 use App\Models\Key;
 use App\Models\Team;
+use App\Tours\TourTarget;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -19,6 +20,8 @@ class KeysTable
     {
         return $table
             ->defaultSort('name')
+            // Same target as Member My keys — PassKeyTour steps are shared.
+            ->extraAttributes(TourTarget::attributes('member.keys.list'))
             ->columns([
                 TextColumn::make('name')
                     ->label(__('Key'))

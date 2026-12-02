@@ -6,13 +6,14 @@ use App\Enums\BookingAttendeeStatus;
 use App\Enums\PastBookingAttendeeStatus;
 use App\Models\Booking;
 use App\Support\Palette;
+use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Support\Icons\Heroicon;
 
 class DashboardRespondActions
 {
-    public static function make(?Booking $booking = null, mixed $livewire = null): ActionGroup
+    public static function make(?Booking $booking = null, mixed $livewire = null, bool $tourTarget = false): ActionGroup
     {
         $status = $booking !== null
             ? BookingResponseChoices::currentStatus($booking)
@@ -46,7 +47,15 @@ class DashboardRespondActions
             ->color(static::triggerColor($status))
             ->icon(Heroicon::OutlinedQuestionMarkCircle)
             ->button()
-            ->dropdownTeleport();
+            // Keep the panel in-tree for the tour so we can highlight the whole list;
+            // other dashboard rows still teleport to avoid overflow clipping.
+            ->dropdownTeleport(! $tourTarget);
+
+        if ($tourTarget) {
+            $group
+                ->extraAttributes(TourTarget::attributes('member.dashboard.respond'))
+                ->extraDropdownAttributes(TourTarget::attributes('member.dashboard.respond-choice'));
+        }
 
         if ($booking !== null) {
             $group->record($booking);

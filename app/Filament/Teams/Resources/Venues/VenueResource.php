@@ -13,6 +13,7 @@ use App\Models\Team;
 use App\Models\User;
 use App\Models\Venue;
 use App\Support\Palette;
+use App\Tours\TourTarget;
 use BackedEnum;
 use Darkclow4\FilamentMapPicker\Infolists\Components\MapEntry;
 use Filament\Actions\Action;
@@ -161,8 +162,11 @@ class VenueResource extends Resource
                         ? Palette::positive()
                         : 'primary')
                     ->extraAttributes(fn (Venue $record): array => static::currentTeam()?->default_venue_id === $record->getKey()
-                        ? []
-                        : ['class' => 'team-default-action'])
+                        ? TourTarget::attributes('teams.venues.set-default')
+                        : [
+                            'class' => 'team-default-action',
+                            ...TourTarget::attributes('teams.venues.set-default'),
+                        ])
                     ->disabledClick(fn (Venue $record): bool => static::currentTeam()?->default_venue_id === $record->getKey())
                     ->action(
                         Action::make('setDefault')

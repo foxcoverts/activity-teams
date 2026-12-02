@@ -21,7 +21,7 @@ class Dashboard extends BaseDashboard
 
     protected static string $routePath = 'dashboard';
 
-    protected static ?string $title = 'Dashboard';
+    protected static ?string $title = 'Home';
 
     protected static ?string $navigationLabel = 'Home';
 

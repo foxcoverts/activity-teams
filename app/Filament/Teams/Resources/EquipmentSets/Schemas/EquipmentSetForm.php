@@ -7,6 +7,7 @@ use App\Models\Activity;
 use App\Models\EquipmentSet;
 use App\Models\EquipmentSetGroup;
 use App\Models\Team;
+use App\Tours\TourTarget;
 use Filament\Forms\Components\Component;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
@@ -39,6 +40,7 @@ class EquipmentSetForm
                 ->label(__('Name'))
                 ->required()
                 ->maxLength(255)
+                ->extraFieldWrapperAttributes(TourTarget::attributes('teams.equipment.add-set-form'))
                 ->rule(function () use ($record): Unique {
                     $rule = (new Unique('equipment_sets', 'name'));
                     $team = EquipmentSetResource::currentTeam();

@@ -9,6 +9,7 @@ use App\Filament\Teams\Resources\Bookings\Actions\EditAction;
 use App\Filament\Teams\Resources\Bookings\BookingStatusActions;
 use App\Filament\Teams\Resources\Bookings\Pages\ListBookings;
 use App\Models\Booking;
+use App\Tours\TourTarget;
 use Carbon\CarbonImmutable;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -27,6 +28,7 @@ class BookingsTable
     {
         return $table
             ->recordTitleAttribute('display_name')
+            ->extraAttributes(TourTarget::attributes('teams.bookings.list'))
             ->defaultGroup(BookingStartDateGroup::make())
             ->groupingSettingsHidden()
             ->recordClasses(fn (Booking $record): array => BookingActivityColumn::attendanceRecordClasses($record))

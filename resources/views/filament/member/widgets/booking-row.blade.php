@@ -9,6 +9,9 @@
     $showStatus ??= true;
     $showResponse ??= false;
     $showTeam ??= true;
+    $tourRespond ??= false;
+    $tourOpen ??= false;
+    $tourOpenTarget ??= 'member.dashboard.debrief-open';
     $dimPast ??= true;
     $warning ??= null;
 
@@ -31,10 +34,10 @@
 @endphp
 
 <li
-    @class([
+    {{ (new \Illuminate\View\ComponentAttributeBag($tourOpen ? \App\Tours\TourTarget::attributes($tourOpenTarget) : []))->class([
         'relative flex flex-col gap-4 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center',
         'opacity-60' => $dimPast && $booking->isPast(),
-    ])
+    ]) }}
     wire:key="booking-{{ $booking->getKey() }}"
     @if ($needsAnswer)
         x-data="{ open: false }"
@@ -124,7 +127,7 @@
             <p class="text-sm text-gray-600 dark:text-gray-400">
                 {{ $own->isSame(BookingAttendeeStatus::Tentative) ? __('Please confirm if you can make it') : __('Can you help with this?') }}
             </p>
-            {!! $this->respondGroupFor($booking)->toHtml() !!}
+            {!! $this->respondGroupFor($booking, $tourRespond)->toHtml() !!}
         </div>
     @endif
 </li>

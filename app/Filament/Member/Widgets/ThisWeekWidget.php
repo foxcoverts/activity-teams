@@ -3,6 +3,7 @@
 namespace App\Filament\Member\Widgets;
 
 use App\Filament\Member\Resources\Bookings\BookingResource;
+use App\Support\LeadTourBookings;
 
 class ThisWeekWidget extends DashboardSection
 {
@@ -14,9 +15,15 @@ class ThisWeekWidget extends DashboardSection
 
     protected function sectionData(): array
     {
+        $dashboard = $this->dashboard();
+        $preferred = (new LeadTourBookings($dashboard->user, $dashboard->team))->preferredWithSource();
+
         return [
-            ...$this->dashboard()->thisWeek(),
+            ...$dashboard->thisWeek(),
             'rotaUrl' => BookingResource::getUrl('index', ['tab' => 'rota']),
+            'leadTourOpenId' => ($preferred['source'] ?? null) === LeadTourBookings::SOURCE_THIS_WEEK
+                ? $preferred['booking']?->getKey()
+                : null,
         ];
     }
 }

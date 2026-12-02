@@ -8,6 +8,7 @@ use App\Filament\Member\Resources\Keys\Pages\ListKeys;
 use App\Filament\Member\Resources\Keys\Pages\ViewKey;
 use App\Models\Key;
 use App\Models\User;
+use App\Tours\TourTarget;
 use BackedEnum;
 use Filament\Actions\ViewAction;
 use Filament\Infolists\Components\TextEntry;
@@ -100,6 +101,7 @@ class KeyResource extends Resource
     {
         return $table
             ->defaultSort('name')
+            ->extraAttributes(TourTarget::attributes('member.keys.list'))
             ->recordUrl(fn (Key $record): string => static::getUrl('view', ['record' => $record]))
             ->columns([
                 TextColumn::make('name')

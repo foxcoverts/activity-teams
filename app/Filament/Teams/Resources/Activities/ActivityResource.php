@@ -10,6 +10,7 @@ use App\Models\Audience;
 use App\Models\Team;
 use App\Models\User;
 use App\Support\Palette;
+use App\Tours\TourTarget;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
@@ -90,8 +91,11 @@ class ActivityResource extends Resource
                         ? Palette::positive()
                         : 'primary')
                     ->extraAttributes(fn (Activity $record): array => static::currentTeam()?->default_activity_id === $record->getKey()
-                        ? []
-                        : ['class' => 'team-default-action'])
+                        ? TourTarget::attributes('teams.activities.set-default')
+                        : [
+                            'class' => 'team-default-action',
+                            ...TourTarget::attributes('teams.activities.set-default'),
+                        ])
                     ->disabledClick(fn (Activity $record): bool => static::currentTeam()?->default_activity_id === $record->getKey())
                     ->action(
                         Action::make('setDefault')
@@ -119,6 +123,7 @@ class ActivityResource extends Resource
                             ? __('None')
                             : __('Set default audience');
                     })
+                    ->extraAttributes(TourTarget::attributes('teams.activities.default-audience'))
                     ->disabledClick(fn (Activity $record): bool => $record->activityAudiences->isEmpty())
                     ->action(
                         Action::make('setDefaultAudience')

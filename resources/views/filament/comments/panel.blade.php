@@ -1,5 +1,6 @@
 <div>
     @if ($showPanel)
+        <div {{ new \Illuminate\View\ComponentAttributeBag(\App\Tours\TourTarget::attributes('member.booking.comments')) }}>
         <x-filament::section class="comments-panel" :heading="__('Comments')" :icon="\Filament\Support\Icons\Heroicon::OutlinedChatBubbleLeftRight" :has-content-el="false">
             @if ($hasOlder && !$showOlder)
                 <div class="comment-toolbar">
@@ -139,5 +140,6 @@
                 </form>
             @endif
         </x-filament::section>
+        </div>
     @endif
 </div>

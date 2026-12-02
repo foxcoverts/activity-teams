@@ -11,8 +11,29 @@ use App\Filament\Member\Pages\Feeds;
 use App\Filament\Member\Pages\NotificationSettings;
 use App\Filament\Navigation\CrossPanelLinks;
 use App\Filament\Pages\ChangePassword;
+use App\Filament\Tours\ToursPlugin;
 use App\Http\Middleware\RequireProfileConfirmation;
 use App\Http\Middleware\ShowPublicBookingSummary;
+use App\Tours\Member\BookingViewTour;
+use App\Tours\Member\CalendarFeedsTour;
+use App\Tours\Member\CompleteDebriefTour;
+use App\Tours\Member\DashboardTour;
+use App\Tours\Member\InboxTour;
+use App\Tours\Member\LeadInstructorTour;
+use App\Tours\Member\MaybeBookingTour;
+use App\Tours\Member\PassKeyTour;
+use App\Tours\Member\RespondToBookingTour;
+use App\Tours\Member\RespondToTaskTour;
+use App\Tours\Teams\ActivitiesTour;
+use App\Tours\Teams\CreateBookingTour;
+use App\Tours\Teams\EquipmentSetsTour;
+use App\Tours\Teams\InviteBookingPeopleTour;
+use App\Tours\Teams\InviteTeamMembersTour;
+use App\Tours\Teams\ManageBookingAttendanceTour;
+use App\Tours\Teams\OrganiseEquipmentSetsTour;
+use App\Tours\Teams\VenuesTour;
+use App\Tours\TourTarget;
+use Filament\Actions\Action;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -20,6 +41,7 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -51,6 +73,26 @@ class MemberPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/theme.css')
             ->plugin(FilamentActivitylog::make())
             ->plugin(FilamentFullCalendarPlugin::make())
+            ->plugin(ToursPlugin::make()->tours([
+                DashboardTour::class,
+                RespondToBookingTour::class,
+                MaybeBookingTour::class,
+                RespondToTaskTour::class,
+                CompleteDebriefTour::class,
+                LeadInstructorTour::class,
+                InboxTour::class,
+                BookingViewTour::class,
+                CreateBookingTour::class,
+                InviteBookingPeopleTour::class,
+                ManageBookingAttendanceTour::class,
+                PassKeyTour::class,
+                InviteTeamMembersTour::class,
+                ActivitiesTour::class,
+                EquipmentSetsTour::class,
+                OrganiseEquipmentSetsTour::class,
+                VenuesTour::class,
+                CalendarFeedsTour::class,
+            ]))
             ->navigationGroups(NavigationGroup::class)
             ->discoverResources(in: app_path('Filament/Member/Resources'), for: 'App\\Filament\\Member\\Resources')
             ->discoverPages(in: app_path('Filament/Member/Pages'), for: 'App\\Filament\\Member\\Pages')
@@ -59,6 +101,16 @@ class MemberPanelProvider extends PanelProvider
                 ChangePassword::class,
             ])
             ->userMenuItems([
+                EditProfile::userMenuItem(),
+                Action::make('help')
+                    ->label(__('Help'))
+                    ->icon(Heroicon::OutlinedQuestionMarkCircle)
+                    ->alpineClickHandler('$dispatch(\'tours-open-help\')')
+                    ->extraAttributes(TourTarget::attributes('member.user-menu.help'))
+                    // Keep sort >= 0. A negative sort places Help before the theme switcher;
+                    // Filament then treats Profile as a non-link header when the first
+                    // before-theme item has no URL (user-menu.blade.php $hasProfileHeader).
+                    ->sort(0),
                 NotificationSettings::userMenuItem(),
                 Feeds::userMenuItem(),
                 ChangePassword::userMenuItem(),

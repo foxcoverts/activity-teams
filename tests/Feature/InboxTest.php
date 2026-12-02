@@ -87,9 +87,9 @@ class InboxTest extends TestCase
         $manager->unreadNotifications()->first()->markReadForDelivery();
 
         Livewire::test(Topbar::class)
-            ->assertSeeHtml('href="'.e(InboxResource::getUrl(panel: 'member')).'"')
-            ->assertSeeHtml('aria-label="'.e('Inbox').'"')
-            ->assertDontSeeHtml('>1<');
+            ->assertDontSeeHtml('href="'.e(InboxResource::getUrl(panel: 'member')).'"')
+            ->assertDontSeeHtml('aria-label="'.e('1 unread notification').'"')
+            ->assertDontSeeHtml('aria-label="'.e('Inbox').'"');
     }
 
     public function test_the_inbox_when_column_shows_how_long_ago_with_a_datetime_tooltip(): void

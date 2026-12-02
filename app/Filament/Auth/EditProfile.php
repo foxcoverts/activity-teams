@@ -8,6 +8,7 @@ use App\Filament\Forms\Components\TimezoneSelect;
 use App\Filament\Schemas\ContactFields;
 use App\Models\User;
 use App\Support\Palette;
+use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Auth\Pages\EditProfile as BaseEditProfile;
 use Filament\Facades\Filament;
@@ -41,6 +42,7 @@ class EditProfile extends BaseEditProfile
             ->label(fn (): string => static::getLabel())
             ->icon(Heroicon::UserCircle)
             ->url(fn (): string => static::getUrl(panel: 'member'))
+            ->extraAttributes(TourTarget::attributes('member.user-menu.profile'))
             ->sort(-1);
     }
 

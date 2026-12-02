@@ -2,9 +2,14 @@
     $showStatus ??= true;
     $showResponse ??= false;
     $showTeam ??= true;
+    $tourRespond ??= false;
+    $tourOpen ??= false;
+    $tourOpenTarget ??= 'member.dashboard.debrief-open';
     $dimPast ??= true;
     $warnings ??= [];
     $days = $bookings->groupBy(fn ($booking) => localDate($booking->start_at, $booking->timezone)->toDateString());
+    $tourRespondBookingId = $tourRespond ? $bookings->first()?->getKey() : null;
+    $tourOpenBookingId ??= $tourOpen ? $bookings->first()?->getKey() : null;
 @endphp
 
 <ul class="space-y-3">
@@ -29,6 +34,9 @@
                         'showStatus' => $showStatus,
                         'showResponse' => $showResponse,
                         'dimPast' => $dimPast,
+                        'tourRespond' => $tourRespondBookingId !== null && $booking->getKey() === $tourRespondBookingId,
+                        'tourOpen' => $tourOpenBookingId !== null && $booking->getKey() === $tourOpenBookingId,
+                        'tourOpenTarget' => $tourOpenTarget,
                     ])
                 @endforeach
             </ul>

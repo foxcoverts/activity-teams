@@ -4,6 +4,7 @@ namespace App\Filament\Member\Widgets;
 
 use App\Models\Booking;
 use App\Support\LeadAttendanceWarning;
+use App\Support\LeadTourBookings;
 
 class NextLedBookingWidget extends DashboardSection
 {
@@ -13,7 +14,9 @@ class NextLedBookingWidget extends DashboardSection
 
     protected function sectionData(): array
     {
-        $rows = $this->dashboard()->nextLedDay();
+        $dashboard = $this->dashboard();
+        $rows = $dashboard->nextLedDay();
+        $preferred = (new LeadTourBookings($dashboard->user, $dashboard->team))->preferredWithSource();
 
         return [
             'rows' => $rows,
@@ -22,6 +25,9 @@ class NextLedBookingWidget extends DashboardSection
                     ? null
                     : LeadAttendanceWarning::message($booking),
             ])->all(),
+            'leadTourOpenId' => ($preferred['source'] ?? null) === LeadTourBookings::SOURCE_NEXT_LED
+                ? $preferred['booking']?->getKey()
+                : null,
         ];
     }
 }

@@ -7,6 +7,7 @@ use App\Filament\Teams\Resources\Activities\ActivityResource;
 use App\Models\Activity;
 use App\Models\Audience;
 use App\Models\Team;
+use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
@@ -28,6 +29,7 @@ class GiveActivityAction extends Action
             ->modalHeading(fn (): string => auth()->user()?->isSystemAdmin() ? __('Give an activity') : __('Add an activity'))
             ->modalIcon(Heroicon::OutlinedFlag)
             ->authorize(fn (): bool => ActivityResource::canViewAny())
+            ->extraAttributes(TourTarget::attributes('teams.activities.give'))
             ->fillForm(fn (): array => [
                 'set_as_default' => ActivityResource::currentTeam()?->default_activity_id === null,
             ])
@@ -50,7 +52,8 @@ class GiveActivityAction extends Action
                     })
                     ->searchable()
                     ->live()
-                    ->required(),
+                    ->required()
+                    ->extraFieldWrapperAttributes(TourTarget::attributes('teams.activities.give-activity')),
                 Select::make('default_audience_id')
                     ->label(__('Default audience'))
                     ->options(fn (Get $get): array => static::audienceOptions($get('activity_id')))

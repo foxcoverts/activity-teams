@@ -8,6 +8,7 @@ use App\Models\NotificationSetting;
 use App\Models\User;
 use App\Support\MailPreference;
 use App\Support\Palette;
+use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -69,6 +70,7 @@ class NotificationSettings extends Page implements HasTable
             ->label(__('Notifications'))
             ->icon(Heroicon::OutlinedBell)
             ->url(fn (): string => static::getUrl(panel: 'member'))
+            ->extraAttributes(TourTarget::attributes('member.user-menu.notifications'))
             ->sort(0);
     }
 

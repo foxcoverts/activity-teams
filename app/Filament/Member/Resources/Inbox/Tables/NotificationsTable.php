@@ -6,6 +6,7 @@ use App\Filament\Member\Resources\Inbox\Actions\DeleteSelectedNotificationsBulkA
 use App\Filament\Member\Resources\Inbox\Actions\MarkAllReadAction;
 use App\Filament\Member\Resources\Inbox\Actions\MarkSelectedReadBulkAction;
 use App\Models\InboxNotification;
+use App\Tours\TourTarget;
 use Filament\Support\Enums\FontWeight;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -21,7 +22,10 @@ class NotificationsTable
             : FontWeight::Normal;
 
         return $table
-            ->extraAttributes(['class' => 'inbox-notifications'])
+            ->extraAttributes([
+                'class' => 'inbox-notifications',
+                ...TourTarget::attributes('member.inbox.list'),
+            ])
             ->defaultPaginationPageOption(25)
             ->emptyStateHeading(__('No notifications'))
             ->defaultSort(fn (Builder $query): Builder => $query

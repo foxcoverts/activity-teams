@@ -26,7 +26,8 @@
                     <x-filament::tabs.item
                         :icon="QualificationResource::ICON"
                         alpine-active="tab === 'qualifications'"
-                        x-on:click="tab = 'qualifications'; $store.bookingPersonDetails.qualification = null">
+                        x-on:click="tab = 'qualifications'; $store.bookingPersonDetails.qualification = null"
+                        :attributes="new \Illuminate\View\ComponentAttributeBag(\App\Tours\TourTarget::attributes('member.booking.person-qualifications-tab'))">
                         {{ __('Qualifications') }}
                     </x-filament::tabs.item>
                 @endif
@@ -35,7 +36,8 @@
                     <x-filament::tabs.item
                         :icon="Heroicon::OutlinedKey"
                         alpine-active="tab === 'keys'"
-                        x-on:click="tab = 'keys'; $store.bookingPersonDetails.qualification = null">
+                        x-on:click="tab = 'keys'; $store.bookingPersonDetails.qualification = null"
+                        :attributes="new \Illuminate\View\ComponentAttributeBag(\App\Tours\TourTarget::attributes('member.booking.person-keys-tab'))">
                         {{ __('Keys') }}
                     </x-filament::tabs.item>
                 @endif
@@ -44,7 +46,8 @@
                     <x-filament::tabs.item
                         :icon="Heroicon::OutlinedPhoneArrowUpRight"
                         alpine-active="tab === 'contact'"
-                        x-on:click="tab = 'contact'; $store.bookingPersonDetails.qualification = null">
+                        x-on:click="tab = 'contact'; $store.bookingPersonDetails.qualification = null"
+                        :attributes="new \Illuminate\View\ComponentAttributeBag(\App\Tours\TourTarget::attributes('member.booking.person-contact-tab'))">
                         {{ __('Contact') }}
                     </x-filament::tabs.item>
                 @endif
@@ -54,6 +57,7 @@
 
     @if ($showQualifications)
         <div
+            {{ new \Illuminate\View\ComponentAttributeBag(\App\Tours\TourTarget::attributes('member.booking.person-qualifications')) }}
             class="booking-person-details__panel"
             x-show="tab === 'qualifications'"
             @if ($defaultTab !== 'qualifications') x-cloak @endif>
@@ -67,6 +71,7 @@
 
     @if ($showKeys)
         <div
+            {{ new \Illuminate\View\ComponentAttributeBag(\App\Tours\TourTarget::attributes('member.booking.person-keys')) }}
             class="booking-person-details__panel"
             x-show="tab === 'keys'"
             @if ($defaultTab !== 'keys') x-cloak @endif>
@@ -80,6 +85,7 @@
 
     @if ($showContact)
         <div
+            {{ new \Illuminate\View\ComponentAttributeBag(\App\Tours\TourTarget::attributes('member.booking.person-contact')) }}
             class="booking-person-details__panel booking-person-details__panel--contact"
             x-show="tab === 'contact'"
             @if ($defaultTab !== 'contact') x-cloak @endif>

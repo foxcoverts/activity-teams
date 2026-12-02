@@ -7,6 +7,8 @@ use App\Enums\BookingStatus;
 use App\Filament\Teams\Resources\Bookings\BookingResource;
 use App\Filament\Teams\Resources\Bookings\Schemas\BookingForm;
 use App\Models\Team;
+use App\Tours\TourTarget;
+use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
@@ -15,6 +17,12 @@ use Illuminate\Validation\ValidationException;
 class CreateBooking extends CreateRecord
 {
     protected static string $resource = BookingResource::class;
+
+    protected function getCreateFormAction(): Action
+    {
+        return parent::getCreateFormAction()
+            ->extraAttributes(TourTarget::attributes('teams.booking.create'));
+    }
 
     /**
      * @param  array<string, mixed>  $data

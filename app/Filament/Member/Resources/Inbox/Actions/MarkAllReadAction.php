@@ -6,6 +6,7 @@ use App\Filament\Concerns\HasStableLivewireKey;
 use App\Filament\Member\Resources\Inbox\InboxResource;
 use App\Filament\Support\RefreshesNavigationChrome;
 use App\Models\InboxNotification;
+use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Contracts\HasTable;
@@ -37,6 +38,7 @@ class MarkAllReadAction extends Action
             ->extraAttributes([
                 'x-cloak' => true,
                 'x-show' => '! getSelectedRecordsCount()',
+                ...TourTarget::attributes('member.inbox.mark-all-read'),
             ])
             ->action(function (Action $action): void {
                 InboxResource::getEloquentQuery()
