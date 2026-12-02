@@ -68,6 +68,11 @@ class OrganiseEquipmentSetsTour implements Tour
         return $groupCount >= 2 && $setCount >= 3;
     }
 
+    public function unavailableHint(User $user, ?string $pageClass): ?string
+    {
+        return __('This tour needs a few equipment groups and sets first.');
+    }
+
     /**
      * @return 'none'|'close'|'nextStep'
      */

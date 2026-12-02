@@ -79,6 +79,11 @@ class PassKeyTour implements Tour
             ->contains(fn (Key $key): bool => $user->can('pass', $key) && $key->hasPassDestination());
     }
 
+    public function unavailableHint(User $user, ?string $pageClass): ?string
+    {
+        return __('This tour needs a key you can pass on.');
+    }
+
     /**
      * @return 'none'|'close'|'nextStep'
      */

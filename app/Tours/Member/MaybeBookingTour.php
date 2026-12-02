@@ -70,6 +70,11 @@ class MaybeBookingTour implements Tour
         return $needs['maybeTotal'] > 0;
     }
 
+    public function unavailableHint(User $user, ?string $pageClass): ?string
+    {
+        return __('This tour needs a booking you marked as Maybe.');
+    }
+
     /**
      * @return 'none'|'close'|'nextStep'
      */

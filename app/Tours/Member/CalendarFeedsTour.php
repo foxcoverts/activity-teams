@@ -51,6 +51,25 @@ class CalendarFeedsTour implements Tour
         return $pageClass === Feeds::class;
     }
 
+    public function unavailableHint(User $user, ?string $pageClass): ?string
+    {
+        return __('Open Feeds to take this tour.');
+    }
+
+    public function recoveryUrl(User $user, ?string $pageClass): ?string
+    {
+        try {
+            return Feeds::getUrl(panel: 'member');
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    public function recoveryLabel(): string
+    {
+        return __('Open Feeds');
+    }
+
     /**
      * @return 'none'|'close'|'nextStep'
      */

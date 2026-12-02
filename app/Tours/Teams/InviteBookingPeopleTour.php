@@ -3,6 +3,7 @@
 namespace App\Tours\Teams;
 
 use App\Filament\Teams\Resources\Bookings\Pages\ViewBooking;
+use App\Models\Booking;
 use App\Models\Team;
 use App\Models\User;
 use App\Tours\Contracts\Tour;
@@ -54,6 +55,40 @@ class InviteBookingPeopleTour implements Tour
         $tenant = Filament::getTenant();
 
         return $tenant instanceof Team && $user->manages($tenant);
+    }
+
+    public function recoveryUrl(User $user, ?string $pageClass): ?string
+    {
+        $tenant = Filament::getTenant();
+
+        if (! $tenant instanceof Team || ! $user->manages($tenant)) {
+            return null;
+        }
+
+        $booking = Booking::query()
+            ->where('team_id', $tenant->getKey())
+            ->notCancelled()
+            ->orderByDesc('start_at')
+            ->first();
+
+        if (! $booking instanceof Booking) {
+            return null;
+        }
+
+        try {
+            return ViewBooking::getUrl(
+                ['record' => $booking],
+                panel: 'teams',
+                tenant: $tenant,
+            );
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    public function recoveryLabel(): string
+    {
+        return __('Open booking');
     }
 
     /**

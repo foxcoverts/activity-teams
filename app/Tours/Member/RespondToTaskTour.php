@@ -69,6 +69,11 @@ class RespondToTaskTour implements Tour
         return (new MemberDashboard($user, $team))->needsResponse()['tasksTotal'] > 0;
     }
 
+    public function unavailableHint(User $user, ?string $pageClass): ?string
+    {
+        return __('This tour needs a task waiting for your response.');
+    }
+
     /**
      * @return 'none'|'close'|'nextStep'
      */

@@ -90,6 +90,11 @@ class BookingViewTour implements Tour
         return $this->userHasEligibleBooking($user);
     }
 
+    public function unavailableHint(User $user, ?string $pageClass): ?string
+    {
+        return __('This tour needs a booking you can open.');
+    }
+
     /**
      * @return 'none'|'close'|'nextStep'
      */

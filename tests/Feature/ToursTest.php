@@ -781,6 +781,29 @@ class ToursTest extends TestCase
 
         $this->assertNotNull($respond);
         $this->assertFalse($respond['available']);
+        $this->assertSame(
+            __('This tour needs a booking waiting for your response.'),
+            $respond['unavailableHint'],
+        );
+    }
+
+    public function test_calendar_feeds_help_offers_open_feeds_when_away_from_the_page(): void
+    {
+        $user = User::factory()->teamMember()->create(['tours_auto_start' => false]);
+
+        $component = Livewire::actingAs($user)
+            ->test(TourHost::class, ['pageClassOverride' => Dashboard::class]);
+
+        $method = new ReflectionMethod(TourHost::class, 'helpViewData');
+        $data = $method->invoke($component->instance());
+
+        $feeds = collect($data['other'])->firstWhere('key', CalendarFeedsTour::KEY);
+
+        $this->assertNotNull($feeds);
+        $this->assertFalse($feeds['available']);
+        $this->assertSame(__('Open Feeds to take this tour.'), $feeds['unavailableHint']);
+        $this->assertSame(__('Open Feeds'), $feeds['recoveryLabel']);
+        $this->assertSame(Feeds::getUrl(panel: 'member'), $feeds['recoveryUrl']);
     }
 
     public function test_start_tour_is_ignored_when_respond_tour_is_unavailable(): void

@@ -94,6 +94,45 @@ class LeadInstructorTour implements Tour
         return (new LeadTourBookings($user, $team))->isAvailableOnDashboard();
     }
 
+    public function unavailableHint(User $user, ?string $pageClass): ?string
+    {
+        return __('This tour needs a session you lead with other people invited.');
+    }
+
+    public function recoveryUrl(User $user, ?string $pageClass): ?string
+    {
+        if ($pageClass !== ViewBooking::class) {
+            return null;
+        }
+
+        $booking = (new LeadTourBookings($user))->preferred();
+
+        if (! $booking instanceof Booking) {
+            return null;
+        }
+
+        $booking->loadMissing('team');
+
+        if ($booking->team === null) {
+            return null;
+        }
+
+        try {
+            return ViewBooking::getUrl(
+                ['record' => $booking],
+                panel: 'teams',
+                tenant: $booking->team,
+            );
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    public function recoveryLabel(): string
+    {
+        return __('Open booking');
+    }
+
     /**
      * @return 'none'|'close'|'nextStep'
      */

@@ -96,6 +96,45 @@ class CompleteDebriefTour implements Tour
         return $this->outstandingFor($user, $team)->isNotEmpty();
     }
 
+    public function unavailableHint(User $user, ?string $pageClass): ?string
+    {
+        return __('This tour needs a session waiting for its debrief.');
+    }
+
+    public function recoveryUrl(User $user, ?string $pageClass): ?string
+    {
+        if ($pageClass !== ViewBooking::class) {
+            return null;
+        }
+
+        $booking = $this->outstandingFor($user, null)->first();
+
+        if (! $booking instanceof Booking) {
+            return null;
+        }
+
+        $booking->loadMissing('team');
+
+        if ($booking->team === null) {
+            return null;
+        }
+
+        try {
+            return ViewBooking::getUrl(
+                ['record' => $booking],
+                panel: 'teams',
+                tenant: $booking->team,
+            );
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    public function recoveryLabel(): string
+    {
+        return __('Open booking');
+    }
+
     /**
      * @return 'none'|'close'|'nextStep'
      */

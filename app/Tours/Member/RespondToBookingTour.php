@@ -73,6 +73,11 @@ class RespondToBookingTour implements Tour
         return $needs['awaitingTotal'] > 0;
     }
 
+    public function unavailableHint(User $user, ?string $pageClass): ?string
+    {
+        return __('This tour needs a booking waiting for your response.');
+    }
+
     /**
      * @return 'none'|'close'|'nextStep'
      */

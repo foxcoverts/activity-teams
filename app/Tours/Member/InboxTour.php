@@ -66,6 +66,11 @@ class InboxTour implements Tour
         return $user->unreadNotifications()->exists();
     }
 
+    public function unavailableHint(User $user, ?string $pageClass): ?string
+    {
+        return __('This tour needs an unread notice in your inbox.');
+    }
+
     /**
      * @return 'none'|'close'|'nextStep'
      */
