@@ -59,17 +59,18 @@ class {{ class }} implements Tour
     }
 
     /**
-     * Optional. Help copy when unavailable (British UI). Null uses the default
-     * “Not available on this page”.
+     * Optional. When isAvailable() is false, Help shows this short British
+     * member/manager line (what the tour needs — not jargon). Null uses the
+     * default “Not available on this page”.
      */
     // public function unavailableHint(User $user, ?string $pageClass): ?string
     // {
-    //     return __('Open a booking that already has someone else on the guest list.');
+    //     return __('This tour needs another person on the booking.');
     // }
 
     /**
-     * Optional. Help “Open …” URL when the tour needs a specific record or a
-     * better destination than pages()[0]::getUrl().
+     * Optional. Help “Open …” URL when a better destination exists than
+     * pages()[0]::getUrl() (e.g. a booking where the tour can run).
      */
     // public function recoveryUrl(User $user, ?string $pageClass): ?string
     // {

@@ -22,6 +22,8 @@ As a member, I want interactive how-to tours in the app that I can replay, so th
 - The first member dashboard tour teaches the auto-start preference.
 - `php artisan make:tour` scaffolds new tours; agents and developers prefer that generator over copying existing tours.
 - News stays for announcements and time-bound notices; how-tos belong in tours.
+- New or substantially changed member- and manager-facing features should consider a tour (or an update to an existing one); defer only when the UI is still unsettled or Help copy alone is enough for now.
+- When a listed tour cannot run (`isAvailable` false), Help shows a short member-friendly reason (`unavailableHint`) instead of a vague “not available” line, and may offer a recovery link (`recoveryUrl` / `recoveryLabel`) to a place where the tour can run.
 - Member and Teams panels share the Help catalogue. Admin tours wait until needed.
 - Multi-page tours may hand off across pages (sessionStorage progress, silent resume on planned handoff, Help Resume when the visitor wanders back). The Help shortcut stays lit for dormant progress.
 
