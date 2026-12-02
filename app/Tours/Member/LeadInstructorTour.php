@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Support\LeadTourBookings;
 use App\Tours\Contracts\Tour;
 use App\Tours\TourEnsure;
+use App\Tours\TourOverlayClickBehavior;
 use App\Tours\TourStep;
 use Filament\Facades\Filament;
 use Illuminate\Http\Request;
@@ -133,12 +134,9 @@ class LeadInstructorTour implements Tour
         return __('Open booking');
     }
 
-    /**
-     * @return 'none'|'close'|'nextStep'
-     */
-    public function overlayClickBehavior(): string
+    public function overlayClickBehavior(): TourOverlayClickBehavior
     {
-        return 'none';
+        return TourOverlayClickBehavior::None;
     }
 
     /**

@@ -6,6 +6,7 @@ use App\Filament\Member\Pages\Dashboard as MemberDashboardPage;
 use App\Filament\Member\Resources\Inbox\Pages\ListNotifications;
 use App\Models\User;
 use App\Tours\Contracts\Tour;
+use App\Tours\TourOverlayClickBehavior;
 use App\Tours\TourStep;
 
 class InboxTour implements Tour
@@ -71,12 +72,9 @@ class InboxTour implements Tour
         return __('This tour needs an unread notice in your inbox.');
     }
 
-    /**
-     * @return 'none'|'close'|'nextStep'
-     */
-    public function overlayClickBehavior(): string
+    public function overlayClickBehavior(): TourOverlayClickBehavior
     {
-        return 'none';
+        return TourOverlayClickBehavior::None;
     }
 
     /**

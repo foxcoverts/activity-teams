@@ -8,6 +8,7 @@ use App\Models\Team;
 use App\Models\User;
 use App\Support\MemberDashboard;
 use App\Tours\Contracts\Tour;
+use App\Tours\TourOverlayClickBehavior;
 use App\Tours\TourStep;
 use Filament\Facades\Filament;
 
@@ -75,12 +76,9 @@ class MaybeBookingTour implements Tour
         return __('This tour needs a booking you marked as Maybe.');
     }
 
-    /**
-     * @return 'none'|'close'|'nextStep'
-     */
-    public function overlayClickBehavior(): string
+    public function overlayClickBehavior(): TourOverlayClickBehavior
     {
-        return 'none';
+        return TourOverlayClickBehavior::None;
     }
 
     /**

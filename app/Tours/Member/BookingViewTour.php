@@ -10,6 +10,7 @@ use App\Models\Booking;
 use App\Models\User;
 use App\Tours\Contracts\Tour;
 use App\Tours\TourEnsure;
+use App\Tours\TourOverlayClickBehavior;
 use App\Tours\TourStep;
 use Illuminate\Http\Request;
 
@@ -95,12 +96,9 @@ class BookingViewTour implements Tour
         return __('This tour needs a booking you can open.');
     }
 
-    /**
-     * @return 'none'|'close'|'nextStep'
-     */
-    public function overlayClickBehavior(): string
+    public function overlayClickBehavior(): TourOverlayClickBehavior
     {
-        return 'none';
+        return TourOverlayClickBehavior::None;
     }
 
     /**

@@ -3,6 +3,7 @@
 namespace App\Tours\Contracts;
 
 use App\Models\User;
+use App\Tours\TourOverlayClickBehavior;
 use App\Tours\TourStep;
 
 interface Tour
@@ -36,11 +37,9 @@ interface Tour
     public function isAvailable(User $user, ?string $pageClass): bool;
 
     /**
-     * Driver.js overlay click: none (ignore), close (skip tour), or nextStep.
-     *
-     * @return 'none'|'close'|'nextStep'
+     * Driver.js overlay click: ignore, close the tour, or advance.
      */
-    public function overlayClickBehavior(): string;
+    public function overlayClickBehavior(): TourOverlayClickBehavior;
 
     /**
      * @return list<TourStep>

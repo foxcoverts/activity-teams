@@ -4,6 +4,7 @@ namespace {{ namespace }};
 
 use App\Models\User;
 use App\Tours\Contracts\Tour;
+use App\Tours\TourOverlayClickBehavior;
 use App\Tours\TourStep;
 
 class {{ class }} implements Tour
@@ -85,12 +86,9 @@ class {{ class }} implements Tour
     //     return __('Open booking');
     // }
 
-    /**
-     * @return 'none'|'close'|'nextStep'
-     */
-    public function overlayClickBehavior(): string
+    public function overlayClickBehavior(): TourOverlayClickBehavior
     {
-        return 'none';
+        return TourOverlayClickBehavior::None;
     }
 
     /**

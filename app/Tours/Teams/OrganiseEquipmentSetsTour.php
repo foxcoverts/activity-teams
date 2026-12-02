@@ -7,6 +7,7 @@ use App\Filament\Teams\Resources\EquipmentSets\Pages\ManageEquipmentSets;
 use App\Models\Team;
 use App\Models\User;
 use App\Tours\Contracts\Tour;
+use App\Tours\TourOverlayClickBehavior;
 use App\Tours\TourStep;
 use Filament\Facades\Filament;
 
@@ -73,12 +74,9 @@ class OrganiseEquipmentSetsTour implements Tour
         return __('This tour needs a few equipment groups and sets first.');
     }
 
-    /**
-     * @return 'none'|'close'|'nextStep'
-     */
-    public function overlayClickBehavior(): string
+    public function overlayClickBehavior(): TourOverlayClickBehavior
     {
-        return 'none';
+        return TourOverlayClickBehavior::None;
     }
 
     /**
