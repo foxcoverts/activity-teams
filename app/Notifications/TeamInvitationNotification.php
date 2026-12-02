@@ -56,9 +56,7 @@ class TeamInvitationNotification extends Notification implements ShouldQueue
             ->line(__('This invitation expires on :date.', ['date' => $invitation->expires_at->format('j F Y')]));
 
         if (! $invitation->isSiteInvitation() && $invitation->team !== null) {
-            $from = TeamMailIdentity::from($invitation->team);
-            $message
-                ->from($from->address, $from->name)
+            TeamMailIdentity::applyToMailMessage($message, $invitation->team)
                 ->replyTo(InboundMailAddress::forTeam($invitation->team));
         }
 

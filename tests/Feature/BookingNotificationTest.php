@@ -565,6 +565,25 @@ class BookingNotificationTest extends TestCase
         Mail::assertNotSent(BookingChangedMail::class);
     }
 
+    public function test_booking_mail_thanks_line_uses_team_mail_from_name(): void
+    {
+        config(['app.name' => 'Activity Teams']);
+
+        [$booking, $attendee] = $this->bookingWithAttendee();
+        $booking->team->forceFill([
+            'name' => 'Climbing Club',
+            'mail_from_name' => 'Fox Coverts Climbing',
+        ])->save();
+
+        $html = (new BookingInviteMail($booking->fresh(), $attendee))->render();
+        $thanksAt = strpos($html, 'Thanks');
+
+        $this->assertNotFalse($thanksAt);
+        $snippet = substr($html, $thanksAt, 240);
+        $this->assertStringContainsString('Fox Coverts Climbing', $snippet);
+        $this->assertStringNotContainsString('Activity Teams', $snippet);
+    }
+
     /**
      * @param  array<string, mixed>  $bookingAttributes
      * @return array{0: Booking, 1: User, 2: User}

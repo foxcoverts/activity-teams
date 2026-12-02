@@ -12,8 +12,7 @@
 {{ __('Read more') }}
 </x-mail::button>
 
-{{ __('Thanks') }},<br>
-{{ config('app.name') }}
+<x-mail.thanks :team="$post->team" />
 
 <x-mail::preferences :url="$manageNotificationsUrl ?? null">
 {{ $manageNotificationsLabel ?? '' }}

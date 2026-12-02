@@ -95,8 +95,7 @@ class TeamInvitationDeclinedNotification extends Notification
             ->line($line);
 
         if (! $invitation->isSiteInvitation() && $invitation->team instanceof Team) {
-            $from = TeamMailIdentity::from($invitation->team);
-            $mail->from($from->address, $from->name);
+            TeamMailIdentity::applyToMailMessage($mail, $invitation->team);
         }
 
         return $mail;

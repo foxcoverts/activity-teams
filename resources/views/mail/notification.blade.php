@@ -39,8 +39,7 @@
 @if (! empty($salutation))
 {{ $salutation }}
 @else
-{{ __('Thanks') }},<br>
-{{ config('app.name') }}
+<x-mail.thanks :team="$team ?? null" />
 @endif
 
 <x-mail::preferences :url="$manageNotificationsUrl ?? null">

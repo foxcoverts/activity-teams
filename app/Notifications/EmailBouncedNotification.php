@@ -89,8 +89,7 @@ class EmailBouncedNotification extends Notification
         $team = $this->teamForManager($notifiable);
 
         if ($team instanceof Team) {
-            $from = TeamMailIdentity::from($team);
-            $mail->from($from->address, $from->name);
+            TeamMailIdentity::applyToMailMessage($mail, $team);
         }
 
         return $mail;

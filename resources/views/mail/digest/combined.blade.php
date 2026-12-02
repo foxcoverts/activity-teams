@@ -109,6 +109,5 @@
 @endif
 @endif
 
-{{ __('Thanks') }},<br>
-{{ config('app.name') }}
+<x-mail.thanks :team="$team" />
 </x-mail::message>
