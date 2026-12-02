@@ -21,6 +21,5 @@
 </x-mail::button>
 @endif
 
-{{ __('Thanks') }},<br>
-{{ config('app.name') }}
+<x-mail.thanks :team="$booking->team" />
 </x-mail::message>

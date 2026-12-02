@@ -94,8 +94,7 @@ class KeyHolderLeavingNotification extends Notification
             ]));
 
         if ($this->team instanceof Team) {
-            $from = TeamMailIdentity::from($this->team);
-            $mail->from($from->address, $from->name);
+            TeamMailIdentity::applyToMailMessage($mail, $this->team);
         }
 
         return $mail;

@@ -25,8 +25,7 @@
 </x-mail::button>
 @endif
 
-{{ __('Thanks') }},<br>
-{{ config('app.name') }}
+<x-mail.thanks :team="$task->team" />
 
 <x-mail::preferences :url="$manageNotificationsUrl ?? null">
 {{ $manageNotificationsLabel ?? '' }}

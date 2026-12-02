@@ -12,8 +12,7 @@
 {{ __('View comment') }}
 </x-mail::button>
 
-{{ __('Thanks') }},<br>
-{{ config('app.name') }}
+<x-mail.thanks :team="$comment->commentable?->team" />
 
 <x-mail::preferences :url="$manageNotificationsUrl ?? null">
 {{ $manageNotificationsLabel ?? '' }}
