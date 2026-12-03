@@ -5,6 +5,7 @@ namespace App\Tours\Member;
 use App\Filament\Member\Pages\Feeds;
 use App\Models\User;
 use App\Tours\Contracts\Tour;
+use App\Tours\TourOverlayClickBehavior;
 use App\Tours\TourStep;
 
 class CalendarFeedsTour implements Tour
@@ -70,12 +71,9 @@ class CalendarFeedsTour implements Tour
         return __('Open Feeds');
     }
 
-    /**
-     * @return 'none'|'close'|'nextStep'
-     */
-    public function overlayClickBehavior(): string
+    public function overlayClickBehavior(): TourOverlayClickBehavior
     {
-        return 'none';
+        return TourOverlayClickBehavior::None;
     }
 
     /**

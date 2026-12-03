@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Support\MemberDashboard;
 use App\Tours\Contracts\Tour;
 use App\Tours\TourEnsure;
+use App\Tours\TourOverlayClickBehavior;
 use App\Tours\TourStep;
 use Filament\Facades\Filament;
 
@@ -74,12 +75,9 @@ class RespondToTaskTour implements Tour
         return __('This tour needs a task waiting for your response.');
     }
 
-    /**
-     * @return 'none'|'close'|'nextStep'
-     */
-    public function overlayClickBehavior(): string
+    public function overlayClickBehavior(): TourOverlayClickBehavior
     {
-        return 'none';
+        return TourOverlayClickBehavior::None;
     }
 
     /**

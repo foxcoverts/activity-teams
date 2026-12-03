@@ -413,7 +413,7 @@ class TourHost extends Component implements HasActions, HasSchemas
         return [
             'key' => $tour->key(),
             'pageClass' => $this->currentPageClass(),
-            'overlayClickBehavior' => $tour->overlayClickBehavior(),
+            'overlayClickBehavior' => $tour->overlayClickBehavior()->value,
             'entryPages' => method_exists($tour, 'entryPages') ? $tour->entryPages() : [],
             'steps' => array_map(
                 fn ($step): array => $step->toArray(),

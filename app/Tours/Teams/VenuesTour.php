@@ -7,6 +7,7 @@ use App\Models\Team;
 use App\Models\User;
 use App\Tours\Contracts\Tour;
 use App\Tours\TourEnsure;
+use App\Tours\TourOverlayClickBehavior;
 use App\Tours\TourStep;
 use Filament\Facades\Filament;
 
@@ -56,12 +57,9 @@ class VenuesTour implements Tour
         return $tenant instanceof Team && $user->manages($tenant);
     }
 
-    /**
-     * @return 'none'|'close'|'nextStep'
-     */
-    public function overlayClickBehavior(): string
+    public function overlayClickBehavior(): TourOverlayClickBehavior
     {
-        return 'none';
+        return TourOverlayClickBehavior::None;
     }
 
     /**

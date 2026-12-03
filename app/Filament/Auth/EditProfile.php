@@ -82,6 +82,7 @@ class EditProfile extends BaseEditProfile
                     ->columnSpanFull()
                     ->schema(ContactFields::emergencyFields()),
                 Section::make(__('Avatar'))
+                    ->extraAttributes(TourTarget::attributes('member.edit-profile.avatar'))
                     ->icon(Heroicon::OutlinedUserCircle)
                     ->columns(1)
                     ->columnSpanFull()

@@ -6,6 +6,7 @@ use App\Filament\Member\Pages\Dashboard;
 use App\Models\User;
 use App\Tours\Contracts\Tour;
 use App\Tours\TourEnsure;
+use App\Tours\TourOverlayClickBehavior;
 use App\Tours\TourStep;
 
 class DashboardTour implements Tour
@@ -52,12 +53,9 @@ class DashboardTour implements Tour
         return true;
     }
 
-    /**
-     * @return 'none'|'close'|'nextStep'
-     */
-    public function overlayClickBehavior(): string
+    public function overlayClickBehavior(): TourOverlayClickBehavior
     {
-        return 'none';
+        return TourOverlayClickBehavior::None;
     }
 
     /**
