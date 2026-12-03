@@ -35,6 +35,7 @@ use App\Models\User;
 use App\Models\UserTourCompletion;
 use App\Models\Venue;
 use App\Notifications\LeadNeededNotification;
+use App\Tours\Member\AvatarTour;
 use App\Tours\Member\BookingViewTour;
 use App\Tours\Member\CalendarFeedsTour;
 use App\Tours\Member\CompleteDebriefTour;
@@ -76,24 +77,25 @@ class ToursTest extends TestCase
         Carbon::setTestNow('2026-11-03 12:00:00');
         Filament::setCurrentPanel('member');
         app(TourRegistry::class)->setTours([
-            DashboardTour::class,
-            RespondToBookingTour::class,
-            MaybeBookingTour::class,
-            RespondToTaskTour::class,
-            CompleteDebriefTour::class,
-            LeadInstructorTour::class,
-            InboxTour::class,
-            BookingViewTour::class,
-            CreateBookingTour::class,
-            InviteBookingPeopleTour::class,
-            ManageBookingAttendanceTour::class,
-            PassKeyTour::class,
-            InviteTeamMembersTour::class,
             ActivitiesTour::class,
-            EquipmentSetsTour::class,
-            OrganiseEquipmentSetsTour::class,
-            VenuesTour::class,
+            AvatarTour::class,
+            BookingViewTour::class,
             CalendarFeedsTour::class,
+            CompleteDebriefTour::class,
+            CreateBookingTour::class,
+            DashboardTour::class,
+            EquipmentSetsTour::class,
+            InboxTour::class,
+            InviteBookingPeopleTour::class,
+            InviteTeamMembersTour::class,
+            LeadInstructorTour::class,
+            ManageBookingAttendanceTour::class,
+            MaybeBookingTour::class,
+            OrganiseEquipmentSetsTour::class,
+            PassKeyTour::class,
+            RespondToBookingTour::class,
+            RespondToTaskTour::class,
+            VenuesTour::class,
         ]);
     }
 
@@ -1233,6 +1235,7 @@ class ToursTest extends TestCase
             OrganiseEquipmentSetsTour::KEY,
             VenuesTour::KEY,
             CalendarFeedsTour::KEY,
+            AvatarTour::KEY,
         ], $keys);
     }
 

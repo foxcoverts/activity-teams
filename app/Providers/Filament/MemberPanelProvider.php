@@ -14,6 +14,7 @@ use App\Filament\Pages\ChangePassword;
 use App\Filament\Tours\ToursPlugin;
 use App\Http\Middleware\RequireProfileConfirmation;
 use App\Http\Middleware\ShowPublicBookingSummary;
+use App\Tours\Member\AvatarTour;
 use App\Tours\Member\BookingViewTour;
 use App\Tours\Member\CalendarFeedsTour;
 use App\Tours\Member\CompleteDebriefTour;
@@ -74,24 +75,25 @@ class MemberPanelProvider extends PanelProvider
             ->plugin(FilamentActivitylog::make())
             ->plugin(FilamentFullCalendarPlugin::make())
             ->plugin(ToursPlugin::make()->tours([
-                DashboardTour::class,
-                RespondToBookingTour::class,
-                MaybeBookingTour::class,
-                RespondToTaskTour::class,
-                CompleteDebriefTour::class,
-                LeadInstructorTour::class,
-                InboxTour::class,
-                BookingViewTour::class,
-                CreateBookingTour::class,
-                InviteBookingPeopleTour::class,
-                ManageBookingAttendanceTour::class,
-                PassKeyTour::class,
-                InviteTeamMembersTour::class,
                 ActivitiesTour::class,
-                EquipmentSetsTour::class,
-                OrganiseEquipmentSetsTour::class,
-                VenuesTour::class,
+                AvatarTour::class,
+                BookingViewTour::class,
                 CalendarFeedsTour::class,
+                CompleteDebriefTour::class,
+                CreateBookingTour::class,
+                DashboardTour::class,
+                EquipmentSetsTour::class,
+                InboxTour::class,
+                InviteBookingPeopleTour::class,
+                InviteTeamMembersTour::class,
+                LeadInstructorTour::class,
+                ManageBookingAttendanceTour::class,
+                MaybeBookingTour::class,
+                OrganiseEquipmentSetsTour::class,
+                PassKeyTour::class,
+                RespondToBookingTour::class,
+                RespondToTaskTour::class,
+                VenuesTour::class,
             ]))
             ->navigationGroups(NavigationGroup::class)
             ->discoverResources(in: app_path('Filament/Member/Resources'), for: 'App\\Filament\\Member\\Resources')
