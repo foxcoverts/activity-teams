@@ -109,7 +109,7 @@ class VenueResource extends Resource
                             ->listWithLineBreaks()
                             ->placeholder('-'),
                         TextEntry::make('notes')
-                            ->placeholder('-')
+                            ->visible(fn (Venue $record): bool => filled($record->notes))
                             ->columnSpanFull(),
                     ]),
                 Section::make(__('Location'))
@@ -143,15 +143,13 @@ class VenueResource extends Resource
 
     public static function table(Table $table): Table
     {
+
         return $table
             ->defaultSort('name')
             ->columns([
                 TextColumn::make('name')
-                    ->description(fn (Venue $record): ?string => filled($record->notes) ? $record->notes : null)
-                    ->searchable(),
-                TextColumn::make('address')
-                    ->state(fn (Venue $record): array => $record->location->addressArray())
-                    ->searchable(['street', 'street2', 'city', 'region', 'postcode']),
+                    ->description(fn (Venue $record): string => implode(', ', $record->location->addressArray()))
+                    ->searchable(['name', 'street', 'street2', 'city', 'region', 'postcode']),
                 TextColumn::make('default_venue')
                     ->label(__('Default'))
                     ->state(fn (Venue $record): string => static::currentTeam()?->default_venue_id === $record->getKey()
@@ -172,7 +170,7 @@ class VenueResource extends Resource
                         Action::make('setDefault')
                             ->label('Set as default')
                             ->color('primary')
-                            ->authorize(fn (): bool => static::canViewAny())
+                            ->authorize(fn (): bool => VenueResource::canViewAny())
                             ->visible(fn (Venue $record): bool => static::currentTeam()?->default_venue_id !== $record->getKey())
                             ->action(function (Venue $record): void {
                                 $team = static::currentTeam();
