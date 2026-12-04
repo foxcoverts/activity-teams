@@ -27,6 +27,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use UnitEnum;
 
 class VenueResource extends Resource
 {
@@ -34,7 +35,7 @@ class VenueResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMapPin;
 
-    protected static string|\UnitEnum|null $navigationGroup = NavigationGroup::Catalog;
+    protected static string|UnitEnum|null $navigationGroup = NavigationGroup::Catalog;
 
     protected static ?int $navigationSort = 5;
 
@@ -89,10 +90,9 @@ class VenueResource extends Resource
                         TextEntry::make('address')
                             ->label(__('Address'))
                             ->state(fn (Venue $record): array => $record->location->addressArray())
-                            ->listWithLineBreaks()
-                            ->placeholder('-'),
+                            ->listWithLineBreaks(),
                         TextEntry::make('notes')
-                            ->placeholder('-')
+                            ->visible(fn (Venue $record): bool => filled($record->notes))
                             ->columnSpanFull(),
                         TextEntry::make('requires_centre_qualifications')
                             ->label(__('Requires centre qualifications?'))
@@ -125,11 +125,8 @@ class VenueResource extends Resource
             ->recordTitleAttribute('name')
             ->columns([
                 TextColumn::make('name')
-                    ->description(fn (Venue $record): ?string => filled($record->notes) ? $record->notes : null)
-                    ->searchable(),
-                TextColumn::make('address')
-                    ->state(fn (Venue $record): array => $record->location->addressArray())
-                    ->searchable(['street', 'street2', 'city', 'region', 'postcode']),
+                    ->description(fn (Venue $record): string => implode(', ', $record->location->addressArray()))
+                    ->searchable(['name', 'street', 'street2', 'city', 'region', 'postcode']),
                 TextColumn::make('requires_centre_qualifications')
                     ->label(__('Centre quals'))
                     ->formatStateUsing(fn (bool $state): string => $state ? __('Yes') : __('No')),
