@@ -785,53 +785,33 @@ class AddBookingTest extends TestCase
         $this->assertSame('2026-11-01 07:00', $booking->end_at->utc()->format('Y-m-d H:i'));
     }
 
-    public function test_table_edit_action_hydrates_and_saves_the_local_schedule(): void
+    public function test_table_edit_action_links_to_the_edit_page(): void
     {
         $user = User::factory()->teamManager()->create();
-        $booking = Booking::factory()->create([
-            'start_at' => Carbon::parse('2026-12-20 13:00:00', 'UTC'),
-            'end_at' => Carbon::parse('2026-12-20 16:00:00', 'UTC'),
-            'timezone' => 'America/New_York',
-        ]);
+        $team = $user->managedTeams()->firstOrFail();
+        $booking = Booking::factory()->forTeam($team)->create();
 
         $this->actingAs($user);
 
         Livewire::test(ListBookings::class)
-            ->callAction(TestAction::make('edit')->table($booking), [
-                'start_time' => '10:00',
-            ])
-            ->assertHasNoFormErrors();
-
-        $booking->refresh();
-        $this->assertSame('2026-12-20 15:00', $booking->start_at->utc()->format('Y-m-d H:i'));
-        $this->assertSame('2026-12-20 18:00', $booking->end_at->utc()->format('Y-m-d H:i'));
+            ->assertActionHasUrl(
+                TestAction::make('edit')->table($booking),
+                BookingResource::getUrl('edit', ['record' => $booking], panel: 'teams', tenant: $team),
+            );
     }
 
-    public function test_list_create_action_combines_the_schedule_fields_before_saving(): void
+    public function test_list_create_action_links_to_the_create_page(): void
     {
         $user = User::factory()->teamManager()->create();
-        $activity = Activity::factory()->create();
-        $venue = Venue::factory()->create();
-        $audienceId = $this->offerAudience($activity);
+        $team = $user->managedTeams()->firstOrFail();
 
         $this->actingAs($user);
 
         Livewire::test(ListBookings::class)
-            ->callAction('create', data: [
-                'activity_id' => $activity->id,
-                'audience_id' => $audienceId,
-                'venue_id' => $venue->id,
-                'group_name' => '1st Anytown Scouts',
-                'start_date' => '2026-10-24',
-                'start_time' => '09:30',
-                'end_time' => '11:30',
-                'timezone' => 'Europe/London',
-            ])
-            ->assertHasNoFormErrors();
-
-        $booking = Booking::query()->firstOrFail();
-        $this->assertSame('2026-10-24 08:30', $booking->start_at->utc()->format('Y-m-d H:i'));
-        $this->assertSame('2026-10-24 10:30', $booking->end_at->utc()->format('Y-m-d H:i'));
+            ->assertActionHasUrl(
+                'create',
+                BookingResource::getUrl('create', panel: 'teams', tenant: $team),
+            );
     }
 
     public function test_editing_a_booking_keeps_its_existing_duration(): void
