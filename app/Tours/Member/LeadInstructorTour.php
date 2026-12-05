@@ -36,6 +36,19 @@ class LeadInstructorTour implements Tour
     }
 
     /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'lead',
+            'instructor',
+            'roster',
+            'leading',
+        ];
+    }
+
+    /**
      * Home first — Help “Open page” lands on the member dashboard. Team overview
      * is a parallel start; the booking view continues after opening a row.
      *

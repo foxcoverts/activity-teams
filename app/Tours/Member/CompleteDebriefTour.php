@@ -37,6 +37,19 @@ class CompleteDebriefTour implements Tour
     }
 
     /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'after session',
+            'wrap-up',
+            'wrap up',
+            'debrief',
+        ];
+    }
+
+    /**
      * Home first — Help “Open page” lands on the member dashboard. Team overview
      * is a parallel start; the booking view continues after opening a row.
      *

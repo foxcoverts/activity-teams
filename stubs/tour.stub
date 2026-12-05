@@ -27,6 +27,18 @@ class {{ class }} implements Tour
     }
 
     /**
+     * Search-only synonyms for global Help search. Never shown in the UI.
+     *
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            // 'synonym',
+        ];
+    }
+
+    /**
      * @return list<class-string>
      */
     public function pages(): array

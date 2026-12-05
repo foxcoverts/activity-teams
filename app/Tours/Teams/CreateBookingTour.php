@@ -31,6 +31,18 @@ class CreateBookingTour implements Tour
     }
 
     /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'new booking',
+            'schedule',
+            'create session',
+        ];
+    }
+
+    /**
      * @return list<class-string>
      */
     public function pages(): array

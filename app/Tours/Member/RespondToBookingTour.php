@@ -33,6 +33,20 @@ class RespondToBookingTour implements Tour
     }
 
     /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'rsvp',
+            'accept',
+            'decline',
+            'going',
+            'respond',
+        ];
+    }
+
+    /**
      * @return list<class-string>
      */
     public function pages(): array

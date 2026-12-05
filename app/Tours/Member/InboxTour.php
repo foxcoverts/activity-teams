@@ -29,6 +29,19 @@ class InboxTour implements Tour
     }
 
     /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'notifications',
+            'notices',
+            'messages',
+            'inbox',
+        ];
+    }
+
+    /**
      * Inbox list first — Help “Open page” lands here. Start still hands off via
      * entryPages() to Home where the walkthrough begins.
      *

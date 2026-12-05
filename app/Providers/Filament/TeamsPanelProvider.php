@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\Auth\EditProfile;
 use App\Filament\Auth\Login;
+use App\Filament\Help\HelpResource;
 use App\Filament\Member\Pages\Feeds;
 use App\Filament\Member\Pages\NotificationSettings;
 use App\Filament\Navigation\CrossPanelLinks;
@@ -15,6 +16,7 @@ use App\Http\Middleware\RememberTenantTeam;
 use App\Http\Middleware\RequireProfileConfirmation;
 use App\Http\Middleware\ShowPublicBookingSummary;
 use App\Models\Team;
+use App\Tours\Member\AvatarTour;
 use App\Tours\Member\BookingViewTour;
 use App\Tours\Member\CalendarFeedsTour;
 use App\Tours\Member\CompleteDebriefTour;
@@ -83,6 +85,7 @@ class TeamsPanelProvider extends PanelProvider
                 InviteBookingPeopleTour::class,
                 ManageBookingAttendanceTour::class,
                 PassKeyTour::class,
+                AvatarTour::class,
                 InviteTeamMembersTour::class,
                 ActivitiesTour::class,
                 EquipmentSetsTour::class,
@@ -96,6 +99,9 @@ class TeamsPanelProvider extends PanelProvider
             ], isPersistent: true)
             ->navigationGroups(NavigationGroup::class)
             ->discoverResources(in: app_path('Filament/Teams/Resources'), for: 'App\\Filament\\Teams\\Resources')
+            ->resources([
+                HelpResource::class,
+            ])
             ->discoverPages(in: app_path('Filament/Teams/Pages'), for: 'App\\Filament\\Teams\\Pages')
             ->pages([
                 Dashboard::class,
@@ -105,7 +111,8 @@ class TeamsPanelProvider extends PanelProvider
                 Action::make('help')
                     ->label(__('Help'))
                     ->icon(Heroicon::OutlinedQuestionMarkCircle)
-                    ->alpineClickHandler('$dispatch(\'tours-open-help\')')
+                    ->url(fn (): string => HelpResource::getUrl())
+                    ->alpineClickHandler('$event.preventDefault(); $dispatch(\'tours-open-help\')')
                     ->extraAttributes(TourTarget::attributes('member.user-menu.help'))
                     ->sort(0),
                 NotificationSettings::userMenuItem(),

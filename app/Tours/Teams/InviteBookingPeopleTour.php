@@ -32,6 +32,19 @@ class InviteBookingPeopleTour implements Tour
     }
 
     /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'invite',
+            'attendees',
+            'guests',
+            'people',
+        ];
+    }
+
+    /**
      * @return list<class-string>
      */
     public function pages(): array

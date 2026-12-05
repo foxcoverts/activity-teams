@@ -32,6 +32,18 @@ class MaybeBookingTour implements Tour
     }
 
     /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'tentative',
+            'maybe',
+            'unsure',
+        ];
+    }
+
+    /**
      * @return list<class-string>
      */
     public function pages(): array

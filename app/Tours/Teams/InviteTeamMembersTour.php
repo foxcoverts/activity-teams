@@ -31,6 +31,18 @@ class InviteTeamMembersTour implements Tour
     }
 
     /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'invite',
+            'add members',
+            'team members',
+        ];
+    }
+
+    /**
      * @return list<class-string>
      */
     public function pages(): array

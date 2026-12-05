@@ -29,6 +29,18 @@ class DashboardTour implements Tour
     }
 
     /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'dashboard',
+            'overview',
+            'home',
+        ];
+    }
+
+    /**
      * @return list<class-string>
      */
     public function pages(): array

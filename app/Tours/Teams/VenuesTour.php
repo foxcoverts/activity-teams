@@ -31,6 +31,18 @@ class VenuesTour implements Tour
     }
 
     /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'venues',
+            'setup',
+            'venue',
+        ];
+    }
+
+    /**
      * @return list<class-string>
      */
     public function pages(): array

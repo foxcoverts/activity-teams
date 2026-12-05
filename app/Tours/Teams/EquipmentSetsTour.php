@@ -32,6 +32,19 @@ class EquipmentSetsTour implements Tour
     }
 
     /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'kit',
+            'gear',
+            'equipment',
+            'sets',
+        ];
+    }
+
+    /**
      * @return list<class-string>
      */
     public function pages(): array

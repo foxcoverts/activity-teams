@@ -28,6 +28,19 @@ class AvatarTour implements Tour
     }
 
     /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'photo',
+            'profile picture',
+            'picture',
+            'avatar',
+        ];
+    }
+
+    /**
      * @return list<class-string>
      */
     public function pages(): array

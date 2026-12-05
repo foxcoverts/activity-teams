@@ -28,6 +28,21 @@ class CalendarFeedsTour implements Tour
     }
 
     /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'ical',
+            'google calendar',
+            'outlook',
+            'sync',
+            'subscribe',
+            'feeds',
+        ];
+    }
+
+    /**
      * @return list<class-string>
      */
     public function pages(): array

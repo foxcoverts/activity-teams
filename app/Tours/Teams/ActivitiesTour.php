@@ -31,6 +31,18 @@ class ActivitiesTour implements Tour
     }
 
     /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'activities',
+            'setup',
+            'activity',
+        ];
+    }
+
+    /**
      * @return list<class-string>
      */
     public function pages(): array

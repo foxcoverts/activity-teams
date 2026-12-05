@@ -33,6 +33,18 @@ class RespondToTaskTour implements Tour
     }
 
     /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'task',
+            'respond',
+            'accept task',
+        ];
+    }
+
+    /**
      * @return list<class-string>
      */
     public function pages(): array

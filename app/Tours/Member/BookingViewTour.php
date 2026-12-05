@@ -34,6 +34,18 @@ class BookingViewTour implements Tour
     }
 
     /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'view booking',
+            'session',
+            'booking details',
+        ];
+    }
+
+    /**
      * Entry page first — Help “Open page” / off-page Start hand off here.
      *
      * @return list<class-string>

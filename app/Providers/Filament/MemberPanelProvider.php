@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Auth\EditProfile;
 use App\Filament\Auth\Login;
 use App\Filament\Auth\Register;
+use App\Filament\Help\HelpResource;
 use App\Filament\Member\NavigationGroup;
 use App\Filament\Member\Pages\Dashboard;
 use App\Filament\Member\Pages\Feeds;
@@ -97,6 +98,9 @@ class MemberPanelProvider extends PanelProvider
             ]))
             ->navigationGroups(NavigationGroup::class)
             ->discoverResources(in: app_path('Filament/Member/Resources'), for: 'App\\Filament\\Member\\Resources')
+            ->resources([
+                HelpResource::class,
+            ])
             ->discoverPages(in: app_path('Filament/Member/Pages'), for: 'App\\Filament\\Member\\Pages')
             ->pages([
                 Dashboard::class,
@@ -107,7 +111,8 @@ class MemberPanelProvider extends PanelProvider
                 Action::make('help')
                     ->label(__('Help'))
                     ->icon(Heroicon::OutlinedQuestionMarkCircle)
-                    ->alpineClickHandler('$dispatch(\'tours-open-help\')')
+                    ->url(fn (): string => HelpResource::getUrl())
+                    ->alpineClickHandler('$event.preventDefault(); $dispatch(\'tours-open-help\')')
                     ->extraAttributes(TourTarget::attributes('member.user-menu.help'))
                     // Keep sort >= 0. A negative sort places Help before the theme switcher;
                     // Filament then treats Profile as a non-link header when the first

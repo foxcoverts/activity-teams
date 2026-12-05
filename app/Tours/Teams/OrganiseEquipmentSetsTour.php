@@ -31,6 +31,20 @@ class OrganiseEquipmentSetsTour implements Tour
     }
 
     /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'kit',
+            'gear',
+            'groups',
+            'organise',
+            'organize',
+        ];
+    }
+
+    /**
      * @return list<class-string>
      */
     public function pages(): array
