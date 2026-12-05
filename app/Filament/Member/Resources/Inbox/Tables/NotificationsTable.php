@@ -69,13 +69,7 @@ class NotificationsTable
                             return $query;
                         }
 
-                        return $query->where(function (Builder $query) use ($value): void {
-                            $query->where('data->group', $value)
-                                ->orWhere(function (Builder $query) use ($value): void {
-                                    $query->whereNull('data->group')
-                                        ->where('data->mail_channel', 'like', $value.'.%');
-                                });
-                        });
+                        return $query->where('data->group', $value);
                     }),
             ])
             ->recordActions(InboxRespondActions::recordActions())

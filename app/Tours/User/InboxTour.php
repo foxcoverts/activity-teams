@@ -109,9 +109,9 @@ class InboxTour implements Tour
                 'bottom',
             )->ensure(TourEnsure::NotificationCentreOpen)->skipIfMissing(),
             TourStep::make(
-                null,
-                __('Done'),
-                __('The badge clears as you catch up. :open_inbox is there when you want the full list, history, or bulk select.', [
+                'member.header.inbox-open',
+                __('Full inbox'),
+                __(':open_inbox at the bottom of the panel opens the full list for history and bulk select.', [
                     'open_inbox' => '<strong>'.__('Open inbox').'</strong>',
                 ]),
             )->ensure(TourEnsure::NotificationCentreOpen),

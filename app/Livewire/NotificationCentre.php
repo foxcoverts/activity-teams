@@ -31,7 +31,7 @@ class NotificationCentre extends Component implements HasActions, HasSchemas
     use InteractsWithSchemas;
     use RespondsFromInbox;
 
-    public string $tab = 'unread';
+    public string $tab = 'all';
 
     public string $group = 'all';
 
@@ -44,14 +44,19 @@ class NotificationCentre extends Component implements HasActions, HasSchemas
             ? $this->query($user)->limit(20)->get()
             : collect();
 
+        $groupEnum = MailGroup::tryFrom($this->group);
+
         return view('livewire.notification-centre', [
             'user' => $user,
             'unreadCount' => $user instanceof User ? InboxResource::unreadCount() : 0,
             'notifications' => $notifications,
             'actors' => InboxNotification::actorsFor($notifications),
             'groups' => $this->availableGroups($user),
+            'groupLabel' => $groupEnum?->getLabel(),
             'inboxUrl' => InboxResource::getUrl(panel: 'member'),
             'bellIcon' => Heroicon::OutlinedBell,
+            'funnelIcon' => Heroicon::OutlinedFunnel,
+            'clearIcon' => Heroicon::OutlinedXMark,
         ]);
     }
 
@@ -73,7 +78,7 @@ class NotificationCentre extends Component implements HasActions, HasSchemas
 
     public function setTab(string $tab): void
     {
-        $this->tab = in_array($tab, ['unread', 'all'], true) ? $tab : 'unread';
+        $this->tab = in_array($tab, ['unread', 'all'], true) ? $tab : 'all';
     }
 
     public function setGroup(string $group): void
@@ -81,6 +86,11 @@ class NotificationCentre extends Component implements HasActions, HasSchemas
         if ($group === 'all' || MailGroup::tryFrom($group) instanceof MailGroup) {
             $this->group = $group;
         }
+    }
+
+    public function clearGroup(): void
+    {
+        $this->group = 'all';
     }
 
     public function markRead(string $id): void
@@ -234,11 +244,14 @@ class NotificationCentre extends Component implements HasActions, HasSchemas
         }
 
         return $user->notifications()
-            ->whereNull('read_at')
+            ->reorder()
+            ->orderByDesc('created_at')
+            ->limit(100)
             ->get()
             ->map(fn (InboxNotification $notification): ?MailGroup => $notification->group())
             ->filter()
             ->unique(fn (MailGroup $group): string => $group->value)
+            ->sortBy(fn (MailGroup $group): string => $group->getLabel())
             ->values();
     }
 }

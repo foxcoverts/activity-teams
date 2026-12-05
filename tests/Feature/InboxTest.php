@@ -2,13 +2,19 @@
 
 namespace Tests\Feature;
 
+use App\Enums\MailGroup;
+use App\Enums\TentativeTriage;
 use App\Filament\Member\Resources\Inbox\InboxResource;
 use App\Filament\Member\Resources\Inbox\Pages\ListNotifications;
 use App\Livewire\NotificationCentre;
 use App\Mail\LeadNeededMail;
 use App\Models\Booking;
+use App\Models\InboxNotification;
+use App\Models\NewsPost;
 use App\Models\User;
 use App\Notifications\LeadNeededNotification;
+use App\Notifications\ManagerAttentionNudgeNotification;
+use App\Notifications\NewsPublishedNotification;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -81,15 +87,18 @@ class InboxTest extends TestCase
         Filament::setCurrentPanel('teams');
         $this->actingAs($manager);
 
+        $inboxUrl = InboxResource::getUrl(panel: 'member');
+
         Livewire::test(NotificationCentre::class)
             ->assertSeeHtml('aria-label="'.e('1 unread notification').'"')
             ->assertSeeHtml('fi-inbox-bell-unread')
             ->assertSeeHtml('fi-color-primary')
+            ->assertSeeHtml('href="'.e($inboxUrl).'"')
             ->assertSee('1')
             ->dispatch('tours-open-notifications')
             ->assertSet('open', true)
             ->assertSee('Lead needed for ')
-            ->assertSee(InboxResource::getUrl(panel: 'member'));
+            ->assertSee($inboxUrl);
 
         $manager->unreadNotifications()->first()->markReadForDelivery();
 
@@ -97,8 +106,92 @@ class InboxTest extends TestCase
             ->assertSeeHtml('aria-label="'.e('Notifications').'"')
             ->assertDontSeeHtml('aria-label="'.e('1 unread notification').'"')
             ->assertDontSeeHtml('fi-inbox-bell-unread')
+            ->assertSet('tab', 'all')
             ->call('toggle')
+            ->assertSee('Lead needed for ')
+            ->call('setTab', 'unread')
             ->assertSee(__('No unread notifications'));
+    }
+
+    public function test_panel_group_filter_combines_with_unread_and_clears_from_the_toolbar(): void
+    {
+        $manager = User::factory()->teamManager()->create();
+        $team = $manager->managedTeams()->first();
+        $booking = Booking::factory()->create(['team_id' => $team->getKey()]);
+        $attentionBooking = Booking::factory()->create(['team_id' => $team->getKey()]);
+
+        $manager->notify(new LeadNeededNotification($booking, null));
+        $manager->notify(new ManagerAttentionNudgeNotification(
+            $attentionBooking,
+            TentativeTriage::Unstaffed,
+            $team,
+        ));
+        $manager->notifications()
+            ->where('type', ManagerAttentionNudgeNotification::class)
+            ->first()
+            ->markReadForDelivery();
+
+        Filament::setCurrentPanel('member');
+        $this->actingAs($manager);
+
+        Livewire::test(NotificationCentre::class)
+            ->call('toggle')
+            ->assertSee('Lead needed for ')
+            ->assertSee(__('Unstaffed'))
+            ->call('setGroup', MailGroup::Manager->value)
+            ->assertSeeHtml('wire:click="clearGroup"')
+            ->assertSee(__('Unstaffed'))
+            ->assertDontSee('Lead needed for ')
+            ->call('setTab', 'unread')
+            ->assertSee(__('No unread :filter notifications', ['filter' => __('Manager')]))
+            ->call('setGroup', MailGroup::Bookings->value)
+            ->assertSee('Lead needed for ')
+            ->call('clearGroup')
+            ->assertSet('group', 'all')
+            ->assertSee('Lead needed for ')
+            ->assertDontSee(__('Unstaffed'));
+    }
+
+    public function test_backfill_restores_group_icon_and_actor_on_legacy_inbox_rows(): void
+    {
+        $member = User::factory()->teamMember()->create();
+        $team = $member->teams()->first();
+        $post = NewsPost::factory()->forTeam($team)->published()->create([
+            'title' => 'Legacy news for filter',
+            'author_id' => $member->getKey(),
+        ]);
+
+        $member->notify(new NewsPublishedNotification($post));
+        $row = $member->notifications()->first();
+        $this->assertInstanceOf(InboxNotification::class, $row);
+
+        $data = $row->data;
+        unset($data['group'], $data['icon'], $data['actions'], $data['actor_id'], $data['team_id']);
+        $row->forceFill([
+            'data' => $data,
+            'team_id' => null,
+        ])->save();
+
+        $migration = require base_path('database/migrations/2026_12_05_221048_backfill_inbox_notification_payload_fields.php');
+        $migration->up();
+
+        $row->refresh();
+        $this->assertSame(MailGroup::News->value, $row->data['group'] ?? null);
+        $this->assertSame(MailGroup::News->getIcon()->value, $row->data['icon'] ?? null);
+        $this->assertSame([], $row->data['actions'] ?? null);
+        $this->assertSame((string) $member->getKey(), $row->data['actor_id'] ?? null);
+        $this->assertSame((string) $team->getKey(), $row->data['team_id'] ?? null);
+        $this->assertSame((string) $team->getKey(), (string) $row->team_id);
+
+        Filament::setCurrentPanel('member');
+        $this->actingAs($member);
+
+        Livewire::test(NotificationCentre::class)
+            ->call('toggle')
+            ->assertSee('Legacy news for filter')
+            ->call('setGroup', MailGroup::News->value)
+            ->assertSee('Legacy news for filter')
+            ->assertSeeHtml('wire:click="clearGroup"');
     }
 
     public function test_tapping_the_notice_icon_marks_it_read(): void
