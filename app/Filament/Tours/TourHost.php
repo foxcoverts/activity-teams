@@ -168,7 +168,8 @@ class TourHost extends Component implements HasActions, HasSchemas
 
         // Off the tour’s pages (Help “Other pages” → Start): hand off to an entry
         // page so the walkthrough does not mount on the wrong screen.
-        if ($pageClass === null || ! in_array($pageClass, $tour->pages(), true)) {
+        // Empty pages() matches every page — run in place (notification bell, etc.).
+        if (! $navigator->matchesPage($tour, $pageClass)) {
             $entry = $navigator->tourEntry($tour, $user, $pageClass);
 
             if ($entry === null) {
@@ -216,7 +217,7 @@ class TourHost extends Component implements HasActions, HasSchemas
             return;
         }
 
-        if (! in_array($pageClass, $tour->pages(), true) || ! $tour->isAvailable($user, $pageClass)) {
+        if (! app(TourNavigator::class)->matchesPage($tour, $pageClass) || ! $tour->isAvailable($user, $pageClass)) {
             $this->js('window.clearAppTourProgress()');
             $this->clearDormantProgress();
 

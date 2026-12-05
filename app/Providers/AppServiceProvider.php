@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Filament\Member\Resources\Inbox\InboxResource;
+use App\Filament\Member\Resources\Inbox\Pages\ListNotifications;
 use App\Filament\Tours\TourHost;
 use App\Http\Responses\FilamentLoginResponse;
 use App\Http\Responses\FilamentRegistrationResponse;
@@ -13,6 +15,7 @@ use App\Tours\TourRegistry;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse as LoginResponseContract;
 use Filament\Auth\Http\Responses\Contracts\RegistrationResponse as RegistrationResponseContract;
 use Filament\Support\Facades\FilamentView;
+use Filament\Tables\View\TablesRenderHook;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Model;
@@ -45,6 +48,28 @@ class AppServiceProvider extends ServiceProvider
             optimize: 'qualifications:cache',
             clear: 'qualifications:clear',
             key: 'qualifications',
+        );
+
+        FilamentView::registerRenderHook(
+            TablesRenderHook::CONTENT_BEFORE,
+            function (array $data): View|HtmlString {
+                $records = $data['records'] ?? null;
+
+                if ($records === null || count($records) === 0) {
+                    return new HtmlString('');
+                }
+
+                $livewire = Livewire::current();
+                $readFilter = $livewire instanceof ListNotifications
+                    ? ($livewire->getTableFilterState('read_state')['value'] ?? null)
+                    : null;
+
+                return view('filament.hooks.inbox-selection-idle', [
+                    'showMarkAllRead' => $readFilter !== 'read'
+                        && InboxResource::unreadCount() > 0,
+                ]);
+            },
+            scopes: ListNotifications::class,
         );
 
         FilamentView::registerRenderHook(

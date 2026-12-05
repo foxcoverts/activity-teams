@@ -18,9 +18,19 @@ class InboundReviewNotification extends Notification
         $this->afterCommit();
     }
 
-    public function inboxBody(object $notifiable): string
+    public function inboxTitle(object $notifiable): string
     {
         return self::sentence($this->count);
+    }
+
+    public function inboxBody(object $notifiable): string
+    {
+        return '';
+    }
+
+    public function inboxCollapses(): bool
+    {
+        return true;
     }
 
     public function inboxUrl(object $notifiable): ?string

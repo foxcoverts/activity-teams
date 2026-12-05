@@ -26,6 +26,7 @@ use App\Models\Team;
 use App\Models\TeamInvitation;
 use App\Models\User;
 use App\Notifications\BookingHeldNotification;
+use App\Notifications\BookingInvitationNotification;
 use App\Notifications\EmailBouncedNotification;
 use App\Notifications\InboundReviewNotification;
 use App\Notifications\KeyHolderLeavingNotification;
@@ -233,10 +234,12 @@ class InboxDigestTest extends TestCase
 
         Mail::assertNotSent(BookingInviteMail::class);
 
-        $row = $attendee->notifications()->where('type', BookingHeldNotification::class)->first();
+        $row = $attendee->notifications()->where('type', BookingInvitationNotification::class)->first();
         $this->assertNotNull($row);
         $this->assertTrue($row->data['in_app_only']);
-        $this->assertStringContainsString($booking->activity->name, $row->data['body']);
+        $this->assertStringContainsString($booking->activity->name, $row->data['title']);
+        $this->assertStringStartsWith('You’re invited to ', $row->data['title']);
+        $this->assertContains('booking_respond', $row->data['actions']);
     }
 
     public function test_a_blocked_calendar_refresh_writes_an_inbox_row_and_sends_no_ics(): void
@@ -290,6 +293,7 @@ class InboxDigestTest extends TestCase
 
         Mail::assertSent(BookingInviteMail::class, fn (BookingInviteMail $mail): bool => $mail->hasTo($attendee->email));
         $this->assertFalse($attendee->notifications()->where('type', BookingHeldNotification::class)->exists());
+        $this->assertTrue($attendee->notifications()->where('type', BookingInvitationNotification::class)->exists());
     }
 
     public function test_an_invitation_stays_on_immediate_mail(): void
@@ -330,8 +334,8 @@ class InboxDigestTest extends TestCase
         $row = $admin->notifications()->where('type', LastManagerLeavingNotification::class)->first();
 
         $this->assertNotNull($row);
-        $this->assertStringContainsString('Last Manager', $row->data['body']);
-        $this->assertStringContainsString($team->name, $row->data['body']);
+        $this->assertStringContainsString('Last Manager', $row->data['title']);
+        $this->assertStringContainsString($team->name, $row->data['title']);
         $this->assertSame(TeamResource::getUrl('index', [
             'filters' => [
                 'managers.id' => ['value' => '__empty'],
@@ -368,7 +372,7 @@ class InboxDigestTest extends TestCase
             ],
         ], panel: 'teams', tenant: $second), $urls);
         $this->assertStringContainsString('Store keys', $rows->first()->data['body']);
-        $this->assertStringContainsString('Key Holder', $rows->first()->data['body']);
+        $this->assertStringContainsString('Key Holder', $rows->first()->data['title']);
     }
 
     public function test_a_declined_team_invitation_links_to_the_placeholder_member(): void
@@ -384,7 +388,7 @@ class InboxDigestTest extends TestCase
             MemberResource::getUrl('view', ['record' => $invitation->user], panel: 'teams', tenant: $invitation->team),
             $row->data['url'],
         );
-        $this->assertStringContainsString($invitation->user->name, $row->data['body']);
+        $this->assertStringContainsString($invitation->user->name, $row->data['title']);
     }
 
     public function test_a_declined_site_invitation_links_to_the_admin_user(): void
@@ -400,7 +404,7 @@ class InboxDigestTest extends TestCase
             UserResource::getUrl('view', ['record' => $invitation->user], panel: 'admin'),
             $row->data['url'],
         );
-        $this->assertStringContainsString('system administrator', $row->data['body']);
+        $this->assertStringContainsString('system administrator', $row->data['title']);
     }
 
     public function test_unhandled_inbound_mail_coalesces_one_nudge_and_stays_quiet_until_a_newer_message(): void
@@ -416,13 +420,13 @@ class InboxDigestTest extends TestCase
 
         $this->assertSame(1, $admin->notifications()->where('type', InboundReviewNotification::class)->count());
         $this->assertSame(0, $other->notifications()->count());
-        $this->assertStringContainsString('1 message needs review', $admin->notifications()->first()->data['body']);
+        $this->assertStringContainsString('1 message needs review', $admin->notifications()->first()->data['title']);
 
         InboundMail::factory()->create();
         app(InboundReviewNudge::class)->record();
 
         $this->assertSame(1, $admin->notifications()->count());
-        $this->assertStringContainsString('2 messages need review', $admin->notifications()->first()->data['body']);
+        $this->assertStringContainsString('2 messages need review', $admin->notifications()->first()->data['title']);
 
         app(CombinedDigest::class)->send($admin);
 
@@ -437,7 +441,7 @@ class InboxDigestTest extends TestCase
         $this->assertSame(2, $admin->notifications()->count());
         $this->assertStringContainsString(
             '3 messages need review',
-            $admin->unreadNotifications()->first()->data['body'],
+            $admin->unreadNotifications()->first()->data['title'],
         );
     }
 

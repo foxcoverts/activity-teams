@@ -22,9 +22,19 @@ class TaskHeldNotification extends Notification implements ClearsWhenSubjectView
         $this->afterCommit();
     }
 
+    public function inboxTitle(object $notifiable): string
+    {
+        return __('Task update');
+    }
+
     public function inboxBody(object $notifiable): string
     {
         return $this->body;
+    }
+
+    public function inboxCollapses(): bool
+    {
+        return true;
     }
 
     public function inboxUrl(object $notifiable): ?string

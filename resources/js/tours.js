@@ -15,6 +15,7 @@ let leaveBound = false;
 const ensureHandlers = {
     'user-menu-open': ensureUserMenuOpen,
     'help-modal-open': ensureHelpModalOpen,
+    'notification-centre-open': ensureNotificationCentreOpen,
     'respond-menu-open': ensureRespondMenuOpen,
     'respond-menu-closed': ensureRespondMenuClosed,
     'task-respond-menu-open': ensureTaskRespondMenuOpen,
@@ -80,6 +81,20 @@ function ensureHelpModalOpen() {
     // current step's advanceOn target; a programmatic click would advance twice
     // (once from advanceOn, once from Next's moveNext) and skip the last step.
     window.Livewire?.dispatch('tours-open-help');
+}
+
+function notificationCentrePanel() {
+    return document.querySelector('[data-tour="member.header.inbox-panel"]');
+}
+
+function ensureNotificationCentreOpen() {
+    if (isVisible(notificationCentrePanel())) {
+        return;
+    }
+
+    // Open via Livewire — do not click the bell. That control is often the
+    // previous step's advanceOn target.
+    window.Livewire?.dispatch('tours-open-notifications');
 }
 
 function respondMenuRoot() {
@@ -346,7 +361,7 @@ function runEnsure(name) {
 }
 
 function ensureDelay(name) {
-    if (name === 'help-modal-open') {
+    if (name === 'help-modal-open' || name === 'notification-centre-open') {
         return 400;
     }
 

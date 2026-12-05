@@ -38,6 +38,18 @@ class ViewTaskResponseTest extends TestCase
             TaskAttendeeStatus::Declined,
             $task->fresh()->attendance?->status,
         );
+
+        Livewire::test(ViewTask::class, ['record' => $task->getRouteKey()])
+            ->assertActionVisible('respondTaskAccepted')
+            ->assertActionHidden('respondTaskDeclined')
+            ->assertSee(__('Declined'))
+            ->callAction('respondTaskAccepted')
+            ->assertHasNoErrors();
+
+        $this->assertSame(
+            TaskAttendeeStatus::Accepted,
+            $task->fresh()->attendance?->status,
+        );
     }
 
     public function test_awaiting_response_shows_accept_and_decline(): void

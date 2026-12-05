@@ -12,8 +12,28 @@ use Illuminate\Routing\Route;
 final class TourNavigator
 {
     /**
+     * Whether this tour may run on the given Filament page class.
+     * An empty pages() list matches every page (header-chrome tours).
+     */
+    public function matchesPage(Tour $tour, ?string $pageClass): bool
+    {
+        if ($pageClass === null || $pageClass === '') {
+            return false;
+        }
+
+        $pages = $tour->pages();
+
+        if ($pages === []) {
+            return true;
+        }
+
+        return in_array($pageClass, $pages, true);
+    }
+
+    /**
      * Prefer a tour-specific destination (e.g. a booking that satisfies gating),
      * else pages()[0] — may differ from Start’s entryPages().
+     * Global tours (empty pages()) stay on the current page when known.
      */
     public function tourUrl(Tour $tour, User $user, ?string $pageClass): ?string
     {
@@ -21,6 +41,10 @@ final class TourNavigator
 
         if ($recovery !== null) {
             return $recovery;
+        }
+
+        if ($tour->pages() === []) {
+            return $this->urlForPage($pageClass);
         }
 
         return $this->urlForPage($tour->pages()[0] ?? null);
@@ -34,6 +58,19 @@ final class TourNavigator
      */
     public function tourEntry(Tour $tour, User $user, ?string $pageClass): ?array
     {
+        if ($tour->pages() === []) {
+            if (! is_string($pageClass) || $pageClass === '') {
+                return null;
+            }
+
+            $url = $this->urlForPage($pageClass);
+
+            return $url === null ? null : [
+                'url' => $url,
+                'pageClass' => $pageClass,
+            ];
+        }
+
         $recovery = $this->recoveryUrl($tour, $user, $pageClass);
         $recoveryPage = $tour->pages()[0] ?? null;
 
@@ -73,7 +110,7 @@ final class TourNavigator
      */
     public function startEntryFromContext(Tour $tour, User $user, ?string $contextPageClass, ?string $contextUrl = null): ?array
     {
-        if (is_string($contextPageClass) && $contextPageClass !== '' && in_array($contextPageClass, $tour->pages(), true)) {
+        if ($this->matchesPage($tour, $contextPageClass)) {
             $url = is_string($contextUrl) && $contextUrl !== ''
                 ? $contextUrl
                 : $this->urlForPage($contextPageClass);

@@ -29,17 +29,32 @@ class CommentNotification extends Notification implements ClearsWhenSubjectViewe
         $this->comment->loadMissing(['author', 'commentable']);
     }
 
-    public function inboxBody(object $notifiable): string
+    public function inboxTitle(object $notifiable): string
     {
         $commentable = $this->commentable();
         $parent = $commentable instanceof Booking
             ? ($commentable->activityTitle() ?? __('a booking'))
             : ($commentable?->summary ?? __('a task'));
 
-        return __(':author commented on :activity.', [
+        return __(':author commented on :activity', [
             'author' => $this->comment->author?->name ?? __('someone'),
             'activity' => $parent,
         ]);
+    }
+
+    public function inboxBody(object $notifiable): string
+    {
+        return (string) str($this->comment->body)
+            ->stripTags()
+            ->squish()
+            ->limit(160);
+    }
+
+    public function inboxActorId(): ?string
+    {
+        $id = $this->comment->author?->getKey();
+
+        return filled($id) ? (string) $id : null;
     }
 
     public function inboxUrl(object $notifiable): ?string

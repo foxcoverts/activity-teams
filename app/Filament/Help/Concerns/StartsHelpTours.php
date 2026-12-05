@@ -183,17 +183,18 @@ trait StartsHelpTours
     protected function helpAvailabilityPageClass(Tour $tour): ?string
     {
         $context = $this->helpContextPageClass();
+        $navigator = app(TourNavigator::class);
 
-        if (is_string($context) && in_array($context, $tour->pages(), true)) {
+        if ($navigator->matchesPage($tour, $context)) {
             return $context;
         }
 
         $user = $this->helpUser();
 
         if ($user === null) {
-            return $tour->pages()[0] ?? null;
+            return $tour->pages()[0] ?? $context;
         }
 
-        return app(TourNavigator::class)->tourEntry($tour, $user, $context)['pageClass'] ?? ($tour->pages()[0] ?? null);
+        return $navigator->tourEntry($tour, $user, $context)['pageClass'] ?? ($tour->pages()[0] ?? $context);
     }
 }

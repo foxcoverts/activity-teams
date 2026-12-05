@@ -10,7 +10,6 @@ use App\Filament\Member\Pages\Dashboard;
 use App\Filament\Member\Pages\Feeds;
 use App\Filament\Member\Pages\NotificationSettings;
 use App\Filament\Member\Resources\Bookings\Pages\ListBookings as MemberListBookings;
-use App\Filament\Member\Resources\Inbox\Pages\ListNotifications;
 use App\Filament\Member\Resources\Keys\Pages\ListKeys;
 use App\Filament\Teams\Pages\Dashboard as TeamsDashboard;
 use App\Filament\Teams\Resources\Activities\Pages\ListActivities;
@@ -53,6 +52,7 @@ use App\Tours\Member\PassKeyTour;
 use App\Tours\RegisteredTours;
 use App\Tours\TourCompletions;
 use App\Tours\TourEnsure;
+use App\Tours\TourNavigator;
 use App\Tours\TourOverlayClickBehavior;
 use App\Tours\TourRegistry;
 use App\Tours\TourStep;
@@ -235,7 +235,7 @@ class ToursTest extends TestCase
 
         UserTourCompletion::factory()->create([
             'user_id' => $user->getKey(),
-            'tour_key' => DashboardTour::KEY,
+            'tour_key' => CalendarFeedsTour::KEY,
         ]);
 
         $component = Livewire::actingAs($user)
@@ -244,10 +244,10 @@ class ToursTest extends TestCase
         $method = new ReflectionMethod(TourHost::class, 'helpViewData');
         $data = $method->invoke($component->instance());
 
-        $home = collect($data['other'])->firstWhere('key', DashboardTour::KEY);
+        $feeds = collect($data['other'])->firstWhere('key', CalendarFeedsTour::KEY);
 
-        $this->assertNotNull($home);
-        $this->assertTrue($home['finished']);
+        $this->assertNotNull($feeds);
+        $this->assertTrue($feeds['finished']);
     }
 
     public function test_auto_start_is_skipped_when_the_user_preference_is_off(): void
@@ -484,6 +484,7 @@ class ToursTest extends TestCase
         $this->assertSame('[data-tour="member.dashboard.help"]', $steps[5]['element']);
         $this->assertTrue($steps[5]['allowPageInteraction']);
         $this->assertSame('click', $steps[5]['advanceOn']);
+        $this->assertTrue($steps[5]['skipIfMissing']);
 
         $this->assertSame('[data-tour="member.help.auto-start"]', $steps[6]['element']);
         $this->assertSame(TourEnsure::HelpModalOpen, $steps[6]['ensure']);
@@ -850,7 +851,23 @@ class ToursTest extends TestCase
         $this->assertNull($steps[4]['element']);
     }
 
-    public function test_teams_help_lists_home_tour_under_other_pages(): void
+    public function test_dashboard_tour_runs_on_any_page_via_account_chrome(): void
+    {
+        $tour = new DashboardTour;
+        $steps = array_map(fn (TourStep $step): array => $step->toArray(), $tour->steps());
+        $navigator = app(TourNavigator::class);
+
+        $this->assertSame([], $tour->pages());
+        $this->assertTrue($navigator->matchesPage($tour, Dashboard::class));
+        $this->assertTrue($navigator->matchesPage($tour, TeamsDashboard::class));
+        $this->assertTrue($navigator->matchesPage($tour, NotificationSettings::class));
+        $this->assertNull($steps[0]['page']);
+        $this->assertSame('.fi-user-menu-trigger', $steps[1]['element']);
+        $this->assertSame('[data-tour="member.user-menu.help"]', $steps[4]['element']);
+        $this->assertTrue($steps[5]['skipIfMissing']);
+    }
+
+    public function test_dashboard_tour_appears_on_the_current_page_help_not_other_pages(): void
     {
         $user = User::factory()->teamMember()->create(['tours_auto_start' => false]);
 
@@ -860,21 +877,18 @@ class ToursTest extends TestCase
         $method = new ReflectionMethod(TourHost::class, 'helpViewData');
         $data = $method->invoke($component->instance());
 
-        $home = collect($data['other'])->firstWhere('key', DashboardTour::KEY);
-
-        $this->assertNotNull($home);
-        $this->assertTrue($home['available']);
-        $this->assertNotNull($home['url']);
+        $this->assertNotNull(collect($data['unplayed'])->firstWhere('key', DashboardTour::KEY));
+        $this->assertNull(collect($data['other'])->firstWhere('key', DashboardTour::KEY));
     }
 
     public function test_inbox_tour_is_unavailable_without_unread_notices(): void
     {
         $user = User::factory()->teamMember()->create();
 
-        $this->assertFalse((new InboxTour)->isAvailable($user, ListNotifications::class));
+        $this->assertFalse((new InboxTour)->isAvailable($user, Dashboard::class));
     }
 
-    public function test_inbox_tour_auto_starts_on_the_list_when_unread_exists(): void
+    public function test_inbox_tour_auto_starts_on_home_when_unread_exists(): void
     {
         $user = User::factory()->teamMember()->create(['tours_auto_start' => true]);
         $team = $user->teams()->firstOrFail();
@@ -891,29 +905,39 @@ class ToursTest extends TestCase
             ]);
         }
 
-        $next = app(TourRegistry::class)->nextAutoStart($user, ListNotifications::class, app(TourCompletions::class));
+        $next = app(TourRegistry::class)->nextAutoStart($user, Dashboard::class, app(TourCompletions::class));
 
         $this->assertInstanceOf(InboxTour::class, $next);
         $this->assertTrue((new InboxTour)->isAvailable($user, Dashboard::class));
     }
 
-    public function test_inbox_tour_payload_marks_list_steps_with_page(): void
+    public function test_inbox_tour_runs_on_any_page_via_the_header_panel(): void
     {
         $tour = new InboxTour;
         $steps = array_map(fn (TourStep $step): array => $step->toArray(), $tour->steps());
+        $navigator = app(TourNavigator::class);
 
-        $this->assertSame(ListNotifications::class, $tour->pages()[0]);
-        $this->assertSame([Dashboard::class], $tour->entryPages());
-        $this->assertSame(Dashboard::class, $steps[0]['page']);
-        $this->assertSame(Dashboard::class, $steps[1]['page']);
-        $this->assertSame(ListNotifications::class, $steps[2]['page']);
+        $this->assertSame([], $tour->pages());
+        $this->assertTrue($navigator->matchesPage($tour, Dashboard::class));
+        $this->assertTrue($navigator->matchesPage($tour, NotificationSettings::class));
+        $this->assertNull($steps[0]['page']);
+        $this->assertSame('[data-tour="member.header.inbox"]', $steps[1]['element']);
         $this->assertSame('click', $steps[1]['advanceOn']);
-        $this->assertSame('[data-tour="member.inbox.mark-all-read"]', $steps[3]['element']);
+        $this->assertSame('[data-tour="member.header.inbox-list"]', $steps[2]['element']);
+        $this->assertSame('notification-centre-open', $steps[2]['ensure']);
+        $this->assertSame('[data-tour="member.header.inbox-mark-all-read"]', $steps[3]['element']);
+        $this->assertNull($steps[3]['advanceOn']);
     }
 
-    public function test_help_open_page_for_inbox_tour_goes_to_the_inbox_list(): void
+    public function test_inbox_tour_appears_on_the_current_page_help_not_other_pages(): void
     {
-        $user = User::factory()->create(['tours_auto_start' => false]);
+        $user = User::factory()->teamMember()->create(['tours_auto_start' => false]);
+        $team = $user->teams()->firstOrFail();
+        $booking = Booking::factory()->forTeam($team)->confirmed()->create([
+            'start_at' => '2026-12-10 18:00:00',
+            'end_at' => '2026-12-10 20:00:00',
+        ]);
+        $user->notify(new LeadNeededNotification($booking, null));
 
         $component = Livewire::actingAs($user)
             ->test(TourHost::class, ['pageClassOverride' => NotificationSettings::class]);
@@ -921,10 +945,8 @@ class ToursTest extends TestCase
         $method = new ReflectionMethod(TourHost::class, 'helpViewData');
         $data = $method->invoke($component->instance());
 
-        $inbox = collect($data['other'])->firstWhere('key', InboxTour::KEY);
-
-        $this->assertNotNull($inbox);
-        $this->assertSame(ListNotifications::getUrl(panel: 'member'), $inbox['url']);
+        $this->assertNotNull(collect($data['unplayed'])->firstWhere('key', InboxTour::KEY));
+        $this->assertNull(collect($data['other'])->firstWhere('key', InboxTour::KEY));
     }
 
     public function test_booking_view_tour_requires_an_eligible_booking(): void

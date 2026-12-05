@@ -22,9 +22,19 @@ class BookingHeldNotification extends Notification implements ClearsWhenSubjectV
         $this->afterCommit();
     }
 
+    public function inboxTitle(object $notifiable): string
+    {
+        return __('Booking update');
+    }
+
     public function inboxBody(object $notifiable): string
     {
         return $this->body;
+    }
+
+    public function inboxCollapses(): bool
+    {
+        return true;
     }
 
     public function inboxUrl(object $notifiable): ?string

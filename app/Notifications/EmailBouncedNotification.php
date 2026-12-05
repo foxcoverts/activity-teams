@@ -23,11 +23,21 @@ class EmailBouncedNotification extends Notification
         $this->afterCommit();
     }
 
-    public function inboxBody(object $notifiable): string
+    public function inboxTitle(object $notifiable): string
     {
-        return __(":name's email address bounced. Update their contact details so they do not miss invitations.", [
+        return __(":name's email address bounced", [
             'name' => $this->member->name,
         ]);
+    }
+
+    public function inboxBody(object $notifiable): string
+    {
+        return __('Update their contact details so they do not miss invitations.');
+    }
+
+    public function inboxActorId(): ?string
+    {
+        return (string) $this->member->getKey();
     }
 
     public function inboxUrl(object $notifiable): ?string

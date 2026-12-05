@@ -54,7 +54,8 @@ final class InboundReviewNudge
     private function refresh(InboxNotification $row, int $count, string $watermark): void
     {
         $data = $row->data;
-        $data['body'] = InboundReviewNotification::sentence($count);
+        $data['title'] = InboundReviewNotification::sentence($count);
+        $data['body'] = '';
         $data['rebuild'] = [
             'count' => $count,
             'watermark' => $watermark,

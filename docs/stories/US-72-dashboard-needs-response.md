@@ -30,3 +30,8 @@ As a team member, I want my dashboard to show the invitations I have not answere
 
 - The three-month Maybe limit is confirmed.
 - Task invites use Accept / Decline only (no Maybe), matching the task invite mail.
+- [US-67](US-67-member-notification-inbox.md) now also surfaces booking and task invitations as first-class inbox rows with inline RSVP. This dashboard section remains the focus list for unanswered invitations and Maybe bookings; the notification centre is an additional surface, not a replacement, until product revisit.
+
+## Progress
+
+Dashboard Needs response is done. Relationship to the richer inbox centre is noted above; no criteria change yet.

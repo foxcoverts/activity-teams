@@ -705,11 +705,13 @@ class NewsPostsTest extends TestCase
             ->callAction('publish');
 
         $this->assertSame(1, $member->notifications()->count());
+        $row = $member->notifications()->first();
+        $this->assertSame('Quiet publish', $row->data['title']);
         $this->assertSame(
-            $manager->name.' published “Quiet publish” for '.$team->name.'.',
-            $member->notifications()->first()->data['body']
+            $manager->name.' published this for '.$team->name.'.',
+            $row->data['body']
         );
-        $this->assertNotNull($member->notifications()->first()->data['url']);
+        $this->assertNotNull($row->data['url']);
 
         Mail::fake();
         app(CombinedDigest::class)->send($member);

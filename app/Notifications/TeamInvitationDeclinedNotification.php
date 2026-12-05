@@ -24,21 +24,33 @@ class TeamInvitationDeclinedNotification extends Notification
         $this->afterCommit();
     }
 
-    public function inboxBody(object $notifiable): string
+    public function inboxTitle(object $notifiable): string
     {
         $invitation = $this->invitation->loadMissing(['team', 'user']);
 
         if ($invitation->isSiteInvitation()) {
-            return __(':invitee declined the invitation to become :roles.', [
+            return __(':invitee declined the invitation to become :roles', [
                 'invitee' => $invitation->user->name,
                 'roles' => $invitation->siteAccessPhrase(),
             ]);
         }
 
-        return __(':invitee declined the invitation to join :team.', [
+        return __(':invitee declined the invitation to join :team', [
             'invitee' => $invitation->user->name,
             'team' => $invitation->team->name,
         ]);
+    }
+
+    public function inboxBody(object $notifiable): string
+    {
+        return '';
+    }
+
+    public function inboxActorId(): ?string
+    {
+        $id = $this->invitation->user?->getKey();
+
+        return filled($id) ? (string) $id : null;
     }
 
     public function inboxUrl(object $notifiable): ?string

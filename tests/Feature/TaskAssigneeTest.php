@@ -26,10 +26,12 @@ use App\Models\InboundMail;
 use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
+use App\Models\Venue;
 use App\Support\Avatars;
 use App\Support\InboundMailAddress;
 use App\Support\MailPreference;
 use App\Support\TaskIcsFactory;
+use App\Support\TaskMailThread;
 use App\Support\TaskNotificationWindow;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -41,6 +43,41 @@ use Tests\TestCase;
 class TaskAssigneeTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_task_mail_subject_omits_missing_due_date_and_venue(): void
+    {
+        $team = Team::factory()->withTasks()->create();
+        $venue = Venue::factory()->create(['name' => 'Fox Coverts Campsite']);
+        $team->addVenue($venue);
+
+        $withNeither = Task::factory()->forTeam($team)->create([
+            'summary' => 'Task 4',
+            'venue_id' => null,
+            'due_at' => null,
+        ]);
+        $this->assertSame('Assignment: Task 4', TaskMailThread::subject($withNeither, 'Assignment'));
+
+        $withVenue = Task::factory()->forTeam($team)->create([
+            'summary' => 'Task 4',
+            'venue_id' => $venue->getKey(),
+            'due_at' => null,
+        ]);
+        $this->assertSame(
+            'Assignment: Task 4 at Fox Coverts Campsite',
+            TaskMailThread::subject($withVenue->fresh(['venue']), 'Assignment'),
+        );
+
+        $dueAt = now()->seconds(0)->addDays(2);
+        $withDue = Task::factory()->forTeam($team)->create([
+            'summary' => 'Task 4',
+            'venue_id' => null,
+            'due_at' => $dueAt,
+        ]);
+        $this->assertSame(
+            'Assignment: Task 4, due '.localDate($dueAt, config('app.timezone'))->isoFormat('ddd D MMM YYYY HH:mm'),
+            TaskMailThread::subject($withDue, 'Assignment'),
+        );
+    }
 
     public function test_manager_can_assign_and_invite_mail_includes_attendee_partstat(): void
     {

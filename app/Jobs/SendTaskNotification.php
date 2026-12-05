@@ -10,6 +10,7 @@ use App\Mail\TaskInviteMail;
 use App\Models\Task;
 use App\Models\User;
 use App\Notifications\TaskHeldNotification;
+use App\Notifications\TaskInvitationNotification;
 use App\Support\MailPreference;
 use App\Support\TaskNotificationWindow;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -128,13 +129,17 @@ class SendTaskNotification implements ShouldQueue
         $channelActive = $hadCalendarChannel
             || ($task->isAssignedTo($assignee) && $task->assigneeHasCalendarChannel());
 
+        if ($channel === MailChannel::TasksMail) {
+            $assignee->notify(new TaskInvitationNotification($task));
+        }
+
         if (! $channelActive && ! MailPreference::allows($assignee, $channel, $task)) {
-            $assignee->notify(new TaskHeldNotification(
-                $task,
-                $channel === MailChannel::TasksMail
-                    ? __('You were assigned a task: :summary.', ['summary' => $task->summary])
-                    : __('An update to :summary is in your inbox.', ['summary' => $task->summary]),
-            ));
+            if ($channel !== MailChannel::TasksMail) {
+                $assignee->notify(new TaskHeldNotification(
+                    $task,
+                    __('An update to :summary is in your inbox.', ['summary' => $task->summary]),
+                ));
+            }
 
             return;
         }

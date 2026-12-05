@@ -11,6 +11,7 @@ use App\Mail\BookingInviteMail;
 use App\Models\Booking;
 use App\Models\User;
 use App\Notifications\BookingHeldNotification;
+use App\Notifications\BookingInvitationNotification;
 use App\Support\BookingNotificationWindow;
 use App\Support\MailPreference;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -176,16 +177,11 @@ class SendBookingNotification implements ShouldQueue
                 continue;
             }
 
+            $attendee->notify(new BookingInvitationNotification($booking));
+
             $channelActive = $booking->attendeeHasCalendarChannel($attendee);
 
             if (! $channelActive && ! MailPreference::allows($attendee, MailChannel::BookingsMail, $booking)) {
-                $attendee->notify(new BookingHeldNotification(
-                    $booking,
-                    __('You were invited to :activity.', [
-                        'activity' => $booking->activityTitle(),
-                    ]),
-                ));
-
                 continue;
             }
 

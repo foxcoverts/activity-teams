@@ -2,6 +2,7 @@
 @import '../../../vendor/saade/filament-fullcalendar/resources/css/filament-fullcalendar.css';
 
 @source '../../../app/Filament/**/*';
+@source '../../../resources/views/components/**/*';
 @source '../../../resources/views/filament/**/*';
 @source '../../../resources/views/livewire/**/*';
 @source '../../../vendor/ralphjsmit/laravel-filament-activitylog/resources/**/*.blade.php';
@@ -196,6 +197,35 @@ a.fi-in-person-heading {
 
 .inbox-notifications .fi-ta-row.fi-selected:not(.fi-striped) {
     @apply bg-primary-50 dark:bg-primary-400/10;
+}
+
+.inbox-notifications .fi-ta-row.inbox-notification--read {
+    @apply opacity-70 transition-opacity duration-150;
+}
+
+.inbox-notifications .fi-ta-row.inbox-notification--read:is(:hover, :focus-within, .fi-selected) {
+    @apply opacity-100;
+}
+
+/* Same primary attention colour as the Help shortcut, plus a soft glow. */
+.fi-inbox-bell-unread {
+    filter: drop-shadow(0 0 0.4rem color-mix(in oklab, var(--primary-500) 70%, transparent));
+}
+
+.dark .fi-inbox-bell-unread,
+:where(.dark) .fi-inbox-bell-unread {
+    filter: drop-shadow(0 0 0.45rem color-mix(in oklab, var(--primary-400) 75%, transparent));
+}
+
+.inbox-notifications .fi-ta-records .fi-ta-selection-cell {
+    /* Sit beside the row icon; default py-4 leaves the checkbox too low. */
+    @apply align-top pt-1.5 pb-4;
+}
+
+/* Respond buttons live under the description; keep actions registered but hidden. */
+.inbox-notifications .fi-ta-actions-header-cell,
+.inbox-notifications .fi-ta-records .fi-ta-cell:has(.fi-ta-actions) {
+    @apply hidden;
 }
 
 .fi-ta-col:has(.team-default-action) {
