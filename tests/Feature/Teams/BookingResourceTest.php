@@ -147,6 +147,10 @@ class BookingResourceTest extends TestCase
         Livewire::test(ViewBooking::class, ['record' => $booking->getRouteKey()])
             ->assertActionVisible('respondYes')
             ->assertActionVisible('edit')
+            ->assertActionHasUrl(
+                'edit',
+                BookingResource::getUrl('edit', ['record' => $booking], panel: 'teams', tenant: $team),
+            )
             ->assertActionHidden('delete')
             ->assertSee(__('Manage'))
             ->assertSee(__('Awaiting response'));

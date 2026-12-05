@@ -5,6 +5,7 @@ namespace Tests\Feature\Teams;
 use App\Filament\Teams\Resources\Venues\Pages\CreateVenue;
 use App\Filament\Teams\Resources\Venues\Pages\EditVenue;
 use App\Filament\Teams\Resources\Venues\Pages\ListVenues;
+use App\Filament\Teams\Resources\Venues\VenueResource;
 use App\Models\Team;
 use App\Models\User;
 use App\Models\Venue;
@@ -163,8 +164,14 @@ class VenueResourceTest extends TestCase
 
         $this->actingAs($manager);
 
+        $team = $manager->managedTeams()->firstOrFail();
+
         Livewire::test(ListVenues::class)
             ->assertActionVisible('create')
+            ->assertActionHasUrl(
+                'create',
+                VenueResource::getUrl('create', panel: 'teams', tenant: $team),
+            )
             ->assertActionHidden('give');
     }
 

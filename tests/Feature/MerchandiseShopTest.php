@@ -202,7 +202,11 @@ class MerchandiseShopTest extends TestCase
 
         Livewire::test(ListIssuedMerchandises::class)
             ->assertSuccessful()
-            ->assertActionEnabled('create');
+            ->assertActionEnabled('create')
+            ->assertActionHasUrl(
+                'create',
+                IssuedMerchandiseResource::getUrl('create', panel: 'teams', tenant: $team),
+            );
 
         Livewire::test(CreateIssuedMerchandise::class)
             ->fillForm([
