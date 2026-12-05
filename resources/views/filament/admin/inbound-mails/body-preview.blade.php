@@ -23,6 +23,15 @@
 
     $tabs['parsed'] = __('Parsed');
     $tabs['raw'] = __('Raw');
+
+    // Build panel HTML in PHP so whitespace-pre-wrap does not show Blade / Livewire markers.
+    $commentHtml = $comment !== null ? e($comment->body) : null;
+    $parsedHtml = filled($parsedBody)
+        ? e($parsedBody)
+        : '<span class="text-gray-500 italic">'.e(__('Nothing left after parsing.')).'</span>';
+    $rawHtml = filled($raw)
+        ? e($raw)
+        : '<span class="text-gray-500 italic">'.e(__('No body text.')).'</span>';
 @endphp
 
 <div
@@ -44,23 +53,11 @@
         @endforeach
     </div>
 
-    @if ($comment !== null)
-        <div x-show="tab === 'comment'" x-cloak class="prose dark:prose-invert max-w-none whitespace-pre-wrap text-sm">{{ $comment->body }}</div>
+    @if ($commentHtml !== null)
+        <div x-show="tab === 'comment'" x-cloak class="prose dark:prose-invert max-w-none whitespace-pre-wrap text-sm">{!! $commentHtml !!}</div>
     @endif
 
-    <div x-show="tab === 'parsed'" x-cloak class="prose dark:prose-invert max-w-none whitespace-pre-wrap text-sm">
-        @if (filled($parsedBody))
-            {{ $parsedBody }}
-        @else
-            <span class="text-gray-500 italic">{{ __('Nothing left after parsing.') }}</span>
-        @endif
-    </div>
+    <div x-show="tab === 'parsed'" x-cloak class="prose dark:prose-invert max-w-none whitespace-pre-wrap text-sm">{!! $parsedHtml !!}</div>
 
-    <div x-show="tab === 'raw'" x-cloak class="prose dark:prose-invert max-w-none whitespace-pre-wrap text-sm font-mono">
-        @if (filled($raw))
-            {{ $raw }}
-        @else
-            <span class="text-gray-500 italic">{{ __('No body text.') }}</span>
-        @endif
-    </div>
+    <div x-show="tab === 'raw'" x-cloak class="prose dark:prose-invert max-w-none whitespace-pre-wrap text-sm font-mono">{!! $rawHtml !!}</div>
 </div>
