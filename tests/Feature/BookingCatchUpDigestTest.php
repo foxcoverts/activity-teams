@@ -16,6 +16,7 @@ use App\Models\Booking;
 use App\Models\BookingAttendance;
 use App\Models\ManagerAttentionNotification;
 use App\Models\User;
+use App\Notifications\BookingSessionReminderNotification;
 use App\Notifications\EmailBouncedNotification;
 use App\Support\BookingCatchUp;
 use App\Support\BookingMailThread;
@@ -118,6 +119,13 @@ class BookingCatchUpDigestTest extends TestCase
             return $mail->booking->is($booking)
                 && str_contains($mail->render(), 'You said you can help with this booking');
         });
+
+        $row = $member->notifications()
+            ->where('type', BookingSessionReminderNotification::class)
+            ->first();
+        $this->assertNotNull($row);
+        $this->assertNull($row->read_at);
+        $this->assertNotNull($row->digest_notified_at);
 
         $this->assertNotNull($this->attendance($booking, $member)->session_reminded_at);
 

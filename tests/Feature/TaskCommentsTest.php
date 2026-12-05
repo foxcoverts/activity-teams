@@ -181,7 +181,8 @@ class TaskCommentsTest extends TestCase
             $this->assertSame(CommentNotification::class, $row->type);
             $this->assertSame(MailChannel::TasksComments->value, $row->data['mail_channel']);
             $this->assertStringContainsString('comment='.$comment->getKey(), $row->data['url']);
-            $this->assertNotNull($row->read_at);
+            $this->assertNull($row->read_at);
+            $this->assertNotNull($row->digest_notified_at);
         }
 
         Mail::fake();
@@ -254,7 +255,7 @@ class TaskCommentsTest extends TestCase
         $this->assertNull($row->read_at);
 
         $this->actingAs($manager);
-        $this->assertSame(1, InboxResource::unreadCount());
+        $this->assertSame(2, InboxResource::unreadCount());
     }
 
     public function test_highlight_query_and_view_page_show_comments(): void

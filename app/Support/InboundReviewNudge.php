@@ -47,6 +47,13 @@ final class InboundReviewNudge
                 continue;
             }
 
+            if ($latest instanceof InboxNotification && $latest->read_at === null) {
+                $this->refresh($latest, $count, (string) $newest);
+                $latest->forceFill(['digest_notified_at' => null])->save();
+
+                continue;
+            }
+
             $admin->notify(new InboundReviewNotification($count, (string) $newest));
         }
     }

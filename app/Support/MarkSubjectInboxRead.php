@@ -5,10 +5,14 @@ namespace App\Support;
 use App\Models\InboxNotification;
 use App\Models\User;
 use App\Notifications\AttendanceRecordedNotification;
+use App\Notifications\BookingDebriefNudgeNotification;
 use App\Notifications\BookingHeldNotification;
 use App\Notifications\BookingInvitationNotification;
+use App\Notifications\BookingLogbookNudgeNotification;
+use App\Notifications\BookingSessionReminderNotification;
 use App\Notifications\CommentNotification;
 use App\Notifications\Contracts\ClearsWhenSubjectViewed;
+use App\Notifications\ManagerAttentionNudgeNotification;
 use App\Notifications\NewsPublishedNotification;
 use App\Notifications\TaskHeldNotification;
 use App\Notifications\TaskInvitationNotification;
@@ -24,9 +28,13 @@ final class MarkSubjectInboxRead
      */
     private const TYPES = [
         AttendanceRecordedNotification::class,
+        BookingDebriefNudgeNotification::class,
         BookingHeldNotification::class,
         BookingInvitationNotification::class,
+        BookingLogbookNudgeNotification::class,
+        BookingSessionReminderNotification::class,
         CommentNotification::class,
+        ManagerAttentionNudgeNotification::class,
         NewsPublishedNotification::class,
         TaskHeldNotification::class,
         TaskInvitationNotification::class,

@@ -4,6 +4,9 @@ namespace App\Support;
 
 use App\Jobs\SendTaskNotification;
 use App\Models\Task;
+use App\Models\User;
+use App\Notifications\TaskHeldNotification;
+use App\Notifications\TaskInvitationNotification;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
@@ -44,8 +47,40 @@ class TaskNotificationWindow
             return $pending['token'];
         });
 
+        self::recordInbox($task, $kind, $assigneeUserId);
+
         SendTaskNotification::dispatch($task, $token)
             ->delay(now()->addMinute());
+    }
+
+    public static function recordInbox(Task $task, string $kind, ?string $assigneeUserId = null): void
+    {
+        $task->loadMissing(['venue', 'team', 'attendance.user']);
+
+        $assignee = filled($assigneeUserId)
+            ? User::query()->find($assigneeUserId)
+            : $task->assignee();
+
+        if (! $assignee instanceof User || $assignee->isSuspended()) {
+            return;
+        }
+
+        if ($kind === self::INVITE) {
+            $assignee->notify(new TaskInvitationNotification($task));
+
+            return;
+        }
+
+        $body = match ($kind) {
+            self::CANCELLED => __('Cancellation of :summary is in your inbox.', [
+                'summary' => $task->summary,
+            ]),
+            default => __('An update to :summary is in your inbox.', [
+                'summary' => $task->summary,
+            ]),
+        };
+
+        $assignee->notify(new TaskHeldNotification($task, $body));
     }
 
     /**

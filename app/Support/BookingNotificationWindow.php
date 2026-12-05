@@ -4,6 +4,9 @@ namespace App\Support;
 
 use App\Jobs\SendBookingNotification;
 use App\Models\Booking;
+use App\Models\User;
+use App\Notifications\BookingHeldNotification;
+use App\Notifications\BookingInvitationNotification;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
@@ -65,8 +68,64 @@ class BookingNotificationWindow
             return $pending['token'];
         });
 
+        self::recordInbox($booking, $kind, $inviteUserId, $recipientUserIds);
+
         SendBookingNotification::dispatch($booking, $token)
             ->delay(now()->addMinute());
+    }
+
+    /**
+     * Write or collapse inbox rows immediately; the delayed job only mails and stamps digest.
+     *
+     * @param  list<string>|null  $recipientUserIds
+     */
+    public static function recordInbox(Booking $booking, string $kind, ?string $inviteUserId = null, ?array $recipientUserIds = null): void
+    {
+        $booking->loadMissing(['attendees', 'activity', 'team', 'venue']);
+
+        if ($kind === self::INVITE) {
+            if ($inviteUserId === null) {
+                return;
+            }
+
+            $attendee = $booking->attendees->find($inviteUserId) ?? User::query()->find($inviteUserId);
+
+            if (! $attendee instanceof User || $attendee->isSuspended()) {
+                return;
+            }
+
+            $attendee->notify(new BookingInvitationNotification($booking));
+
+            return;
+        }
+
+        $attendees = $booking->attendees;
+
+        if (is_array($recipientUserIds)) {
+            $attendees = $attendees->filter(
+                fn (User $attendee): bool => in_array((string) $attendee->getKey(), $recipientUserIds, true),
+            );
+        }
+
+        $body = match ($kind) {
+            self::CANCELLED => __('Cancellation of :activity is in your inbox.', [
+                'activity' => $booking->activityTitle(),
+            ]),
+            self::CONFIRMED => __('Confirmation of :activity is in your inbox.', [
+                'activity' => $booking->activityTitle(),
+            ]),
+            default => __('An update to :activity is in your inbox.', [
+                'activity' => $booking->activityTitle(),
+            ]),
+        };
+
+        foreach ($attendees as $attendee) {
+            if ($attendee->isSuspended()) {
+                continue;
+            }
+
+            $attendee->notify(new BookingHeldNotification($booking, $body));
+        }
     }
 
     /**

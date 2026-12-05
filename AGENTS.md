@@ -229,7 +229,7 @@ Give every new notice a destination: the booking, key, team, person, or list the
 
 If a notice truly cannot have a destination, stop and change `ViewNotification` so it shows the message instead of redirecting. Do not add that screen before such a notice exists.
 
-The unread badge and inbox list use `read_at`. The digest outstanding queue is rows with both `read_at` and `digest_notified_at` null. When you send that notice's own email (immediate optional mail, or a one-item digest replay), call `InboxNotification::markReadForDelivery()` so both timestamps are set. Stamping only `digest_notified_at` skips the digest but leaves the row unread. A multi-item digest is the exception: it stamps only `digest_notified_at` so the inbox stays unread. Preference-blocked sends leave both null.
+The unread badge and inbox list use `read_at`. The digest outstanding queue is rows with both `read_at` and `digest_notified_at` null. When you send that notice's own email (immediate optional mail, or a one-item digest replay) and the member can clear it in-app, call `InboxNotification::markDigestNotified()` so only `digest_notified_at` is set and the unread badge stays. Use `markReadForDelivery()` when the member opens the destination, takes an action, or marks it read. Preference-blocked sends leave both null.
 
 ## Application Palette
 

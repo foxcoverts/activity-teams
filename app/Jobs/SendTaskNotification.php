@@ -131,24 +131,44 @@ class SendTaskNotification implements ShouldQueue
 
         if ($channel === MailChannel::TasksMail) {
             $assignee->notify(new TaskInvitationNotification($task));
+        } else {
+            $assignee->notify(new TaskHeldNotification(
+                $task,
+                __('An update to :summary is in your inbox.', ['summary' => $task->summary]),
+            ));
         }
 
         if (! $channelActive && ! MailPreference::allows($assignee, $channel, $task)) {
-            if ($channel !== MailChannel::TasksMail) {
-                $assignee->notify(new TaskHeldNotification(
-                    $task,
-                    __('An update to :summary is in your inbox.', ['summary' => $task->summary]),
-                ));
-            }
-
             return;
         }
 
         Mail::to($assignee)->send($message());
+        $this->markDigestNotified(
+            $assignee,
+            $channel === MailChannel::TasksMail
+                ? TaskInvitationNotification::class
+                : TaskHeldNotification::class,
+            $task,
+        );
 
         if ($task->isCancelled()) {
             $task->clearCalendarChannel($assignee);
         }
+    }
+
+    /**
+     * @param  class-string  $type
+     */
+    private function markDigestNotified(User $user, string $type, Task $task): void
+    {
+        $user->notifications()
+            ->whereNull('read_at')
+            ->where('type', $type)
+            ->where('data->subject_type', $task::class)
+            ->where('data->subject_id', $task->getKey())
+            ->latest()
+            ->first()
+            ?->markDigestNotified();
     }
 
     private function resolveAssignee(Task $task, ?string $userId): ?User

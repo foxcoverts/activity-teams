@@ -6,8 +6,11 @@ use App\Enums\InboxAction;
 use App\Enums\MailChannel;
 use App\Enums\MailGroup;
 use App\Notifications\AttendanceRecordedNotification;
+use App\Notifications\BookingDebriefNudgeNotification;
 use App\Notifications\BookingHeldNotification;
 use App\Notifications\BookingInvitationNotification;
+use App\Notifications\BookingLogbookNudgeNotification;
+use App\Notifications\BookingSessionReminderNotification;
 use App\Notifications\CommentNotification;
 use App\Notifications\EmailBouncedNotification;
 use App\Notifications\InboundReviewNotification;
@@ -17,6 +20,7 @@ use App\Notifications\KeyPassedToNotification;
 use App\Notifications\KeyReturnedToCupboardNotification;
 use App\Notifications\LastManagerLeavingNotification;
 use App\Notifications\LeadNeededNotification;
+use App\Notifications\ManagerAttentionNudgeNotification;
 use App\Notifications\NewsPublishedNotification;
 use App\Notifications\TaskHeldNotification;
 use App\Notifications\TaskInvitationNotification;
@@ -38,12 +42,22 @@ class InboxNotification extends DatabaseNotification
     }
 
     /**
-     * Mark the row read and digest-notified. Use this after sending the notice's own email, or when the member marks it read. Do not stamp only digest_notified_at unless a multi-item digest should leave the inbox unread.
+     * Mark the row read and digest-notified. Use when the member opens the destination, takes an action, or marks it read. Do not use this after sending the notice's own email — stamp digest only so the unread badge stays.
      */
     public function markReadForDelivery(): void
     {
         $this->forceFill([
             'read_at' => $this->read_at ?? now(),
+            'digest_notified_at' => $this->digest_notified_at ?? now(),
+        ])->save();
+    }
+
+    /**
+     * Record that the notice's own email was accepted (queued or sent) without clearing the unread badge.
+     */
+    public function markDigestNotified(): void
+    {
+        $this->forceFill([
             'digest_notified_at' => $this->digest_notified_at ?? now(),
         ])->save();
     }
@@ -132,7 +146,11 @@ class InboxNotification extends DatabaseNotification
             NewsPublishedNotification::class => __('News'),
             CommentNotification::class => __('Comment'),
             BookingInvitationNotification::class,
-            BookingHeldNotification::class => __('Booking'),
+            BookingHeldNotification::class,
+            BookingSessionReminderNotification::class => __('Booking'),
+            BookingDebriefNudgeNotification::class => __('Debrief due'),
+            BookingLogbookNudgeNotification::class => __('Logbook'),
+            ManagerAttentionNudgeNotification::class => __('Needs attention'),
             TaskInvitationNotification::class,
             TaskHeldNotification::class => __('Task'),
             AttendanceRecordedNotification::class => __('Attendance recorded'),
@@ -169,6 +187,9 @@ class InboxNotification extends DatabaseNotification
             CommentNotification::class,
             BookingInvitationNotification::class,
             BookingHeldNotification::class,
+            BookingSessionReminderNotification::class,
+            BookingDebriefNudgeNotification::class,
+            BookingLogbookNudgeNotification::class,
             AttendanceRecordedNotification::class,
             LeadNeededNotification::class => MailGroup::Bookings,
             TaskInvitationNotification::class,
@@ -180,7 +201,8 @@ class InboxNotification extends DatabaseNotification
             LastManagerLeavingNotification::class,
             TeamInvitationDeclinedNotification::class,
             EmailBouncedNotification::class,
-            InboundReviewNotification::class => MailGroup::Manager,
+            InboundReviewNotification::class,
+            ManagerAttentionNudgeNotification::class => MailGroup::Manager,
             default => null,
         };
     }

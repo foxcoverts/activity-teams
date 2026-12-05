@@ -16,8 +16,12 @@ use App\Models\BookingAttendance;
 use App\Models\InboxNotification;
 use App\Models\Team;
 use App\Models\User;
+use App\Notifications\BookingDebriefNudgeNotification;
+use App\Notifications\BookingLogbookNudgeNotification;
+use App\Notifications\BookingSessionReminderNotification;
 use App\Notifications\Concerns\RecordsInbox;
 use App\Notifications\LeadNeededNotification;
+use App\Notifications\ManagerAttentionNudgeNotification;
 use Illuminate\Mail\Mailable;
 use Illuminate\Notifications\Channels\MailChannel;
 use Illuminate\Notifications\Notification;
@@ -227,6 +231,22 @@ final class CombinedDigest
                 ]
                 : null;
 
+            foreach ($teamReminders as $item) {
+                $user->notify(new BookingSessionReminderNotification($item['booking']));
+            }
+
+            foreach ($teamAttentionNew->merge($teamAttentionOutstanding) as $item) {
+                $user->notify(new ManagerAttentionNudgeNotification($item['booking'], $item['triage'], $item['team']));
+            }
+
+            foreach ($teamDebriefFocused as $item) {
+                $user->notify(new BookingDebriefNudgeNotification($item['booking'], $item['week']));
+            }
+
+            foreach ($teamLogbookFocused as $item) {
+                $user->notify(new BookingLogbookNudgeNotification($item['booking']));
+            }
+
             Mail::to($user)->send(new CombinedDigestMail(
                 outstanding: $teamInboxCount === 0 ? null : $teamInboxCount,
                 unreadRemainder: $unreadRemainder,
@@ -249,14 +269,17 @@ final class CombinedDigest
                 });
             }
 
-            $this->stampCatchUp($teamNudges, $teamReminders);
+            $this->stampCatchUp($user, $teamNudges, $teamReminders);
+            $this->stampAttentionInbox($user, $teamAttentionNew->merge($teamAttentionOutstanding));
             $this->managerAttention->stamp($user, $teamAttentionNew->merge($teamAttentionOutstanding));
 
             foreach ($teamDebriefFocused as $item) {
+                StampCatchUpInbox::markDigestNotified($user, BookingDebriefNudgeNotification::class, $item['booking']);
                 $this->debriefs->mark($item['booking'], $item['week']);
             }
 
             foreach ($teamLogbookFocused as $item) {
+                StampCatchUpInbox::markDigestNotified($user, BookingLogbookNudgeNotification::class, $item['booking']);
                 $this->logbook->mark($item['attendance']);
             }
 
@@ -400,7 +423,9 @@ final class CombinedDigest
         }
 
         $item = $reminders->first();
+        $user->notify(new BookingSessionReminderNotification($item['booking']));
         Mail::to($user)->send(new BookingSessionReminderMail($item['booking'], $user));
+        StampCatchUpInbox::markDigestNotified($user, BookingSessionReminderNotification::class, $item['booking']);
         $this->catchUp->markSessionReminder($item['attendance']);
     }
 
@@ -410,7 +435,9 @@ final class CombinedDigest
     private function sendFocusedAttention(User $user, Collection $items): void
     {
         $item = $items->first();
+        $user->notify(new ManagerAttentionNudgeNotification($item['booking'], $item['triage'], $item['team']));
         Mail::to($user)->send(new ManagerAttentionNudgeMail($item['booking'], $item['triage'], $item['team']));
+        StampCatchUpInbox::markDigestNotified($user, ManagerAttentionNudgeNotification::class, $item['booking']);
         $this->managerAttention->stamp($user, $items);
     }
 
@@ -418,14 +445,25 @@ final class CombinedDigest
      * @param  Collection<int, array{attendance: BookingAttendance, booking: Booking, tier: ScheduleNudgeTier, label: string}>  $nudges
      * @param  Collection<int, array{attendance: BookingAttendance, booking: Booking, label: string}>  $reminders
      */
-    private function stampCatchUp(Collection $nudges, Collection $reminders): void
+    private function stampCatchUp(User $user, Collection $nudges, Collection $reminders): void
     {
         foreach ($nudges as $item) {
             $this->catchUp->markInvitationNudge($item['attendance'], $item['tier']);
         }
 
         foreach ($reminders as $item) {
+            StampCatchUpInbox::markDigestNotified($user, BookingSessionReminderNotification::class, $item['booking']);
             $this->catchUp->markSessionReminder($item['attendance']);
+        }
+    }
+
+    /**
+     * @param  Collection<int, array{booking: Booking, triage: TentativeTriage, label: string, team: Team}>  $items
+     */
+    private function stampAttentionInbox(User $user, Collection $items): void
+    {
+        foreach ($items as $item) {
+            StampCatchUpInbox::markDigestNotified($user, ManagerAttentionNudgeNotification::class, $item['booking']);
         }
     }
 
@@ -487,7 +525,6 @@ final class CombinedDigest
         }
 
         $row->forceFill([
-            'read_at' => now(),
             'digest_notified_at' => now(),
             'outbound_message_id' => (string) Str::uuid(),
         ])->save();

@@ -140,20 +140,21 @@ class SendBookingNotification implements ShouldQueue
                 continue;
             }
 
+            $attendee->notify(new BookingHeldNotification(
+                $booking,
+                __('An update to :activity is in your inbox.', [
+                    'activity' => $booking->activityTitle(),
+                ]),
+            ));
+
             $channelActive = $booking->attendeeHasCalendarChannel($attendee);
 
             if (! $channelActive && ! MailPreference::allows($attendee, MailChannel::BookingsUpdates, $booking)) {
-                $attendee->notify(new BookingHeldNotification(
-                    $booking,
-                    __('An update to :activity is in your inbox.', [
-                        'activity' => $booking->activityTitle(),
-                    ]),
-                ));
-
                 continue;
             }
 
             Mail::to($attendee)->send($message($attendee));
+            $this->markDigestNotified($attendee, BookingHeldNotification::class, $booking);
 
             if ($booking->isCancelled()) {
                 $booking->clearCalendarChannel($attendee);
@@ -186,7 +187,23 @@ class SendBookingNotification implements ShouldQueue
             }
 
             Mail::to($attendee)->send(new BookingInviteMail($booking, $attendee));
+            $this->markDigestNotified($attendee, BookingInvitationNotification::class, $booking);
         }
+    }
+
+    /**
+     * @param  class-string  $type
+     */
+    private function markDigestNotified(User $user, string $type, Booking $booking): void
+    {
+        $user->notifications()
+            ->whereNull('read_at')
+            ->where('type', $type)
+            ->where('data->subject_type', $booking::class)
+            ->where('data->subject_id', $booking->getKey())
+            ->latest()
+            ->first()
+            ?->markDigestNotified();
     }
 
     private function declinedViaImip(Booking $booking, User $attendee): bool

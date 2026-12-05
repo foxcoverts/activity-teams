@@ -38,7 +38,7 @@ Human-oriented working notes for this repository. Local bootstrap is in [INSTALL
 
 Outbound mail that can leave the request should be queued (`ShouldQueue`, `afterCommit()`, `$deleteWhenMissingModels = true`), except booking invite/update/confirm/cancel mail which already leaves via `SendBookingNotification` — do not double-queue those.
 
-Inbox notices need a real `inboxUrl()` destination. When a notice’s own email is sent, use `InboxNotification::markReadForDelivery()` so both `read_at` and `digest_notified_at` are set (multi-item digests stamp only `digest_notified_at`).
+Inbox notices need a real `inboxUrl()` destination. When a notice’s own email is sent and the member can clear it in-app, use `InboxNotification::markDigestNotified()` so only `digest_notified_at` is set. Use `markReadForDelivery()` when the member opens the destination, takes an action, or marks it read.
 
 ## Further reading
 

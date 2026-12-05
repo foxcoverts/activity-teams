@@ -11,6 +11,7 @@ use App\Mail\CombinedDigestMail;
 use App\Models\Booking;
 use App\Models\Team;
 use App\Models\User;
+use App\Notifications\BookingDebriefNudgeNotification;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Mail;
 
@@ -171,7 +172,9 @@ final class DebriefCatchUp
 
     public function sendFocused(User $user, Booking $booking, bool $week): void
     {
+        $user->notify(new BookingDebriefNudgeNotification($booking, $week));
         Mail::to($user)->send(new BookingDebriefNudgeMail($booking, $user, week: $week));
+        StampCatchUpInbox::markDigestNotified($user, BookingDebriefNudgeNotification::class, $booking);
         $this->mark($booking, $week);
     }
 
@@ -217,6 +220,10 @@ final class DebriefCatchUp
             $labels = $items->pluck('label')->values()->all();
         }
 
+        foreach ($items as $item) {
+            $user->notify(new BookingDebriefNudgeNotification($item['booking'], $item['week']));
+        }
+
         Mail::to($user)->send(new CombinedDigestMail(
             outstanding: null,
             unreadRemainder: 0,
@@ -234,6 +241,7 @@ final class DebriefCatchUp
         ));
 
         foreach ($items as $item) {
+            StampCatchUpInbox::markDigestNotified($user, BookingDebriefNudgeNotification::class, $item['booking']);
             $this->mark($item['booking'], $item['week']);
         }
     }

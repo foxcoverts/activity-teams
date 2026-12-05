@@ -9,6 +9,7 @@ use App\Enums\InboundMailOutcome;
 use App\Enums\MailChannel;
 use App\Enums\MailGroup;
 use App\Enums\MembershipRole;
+use App\Events\BookingChanged;
 use App\Events\BookingInvite;
 use App\Filament\Admin\Resources\Teams\TeamResource;
 use App\Filament\Admin\Resources\Users\UserResource;
@@ -57,7 +58,7 @@ class InboxDigestTest extends TestCase
         $this->assertTrue($event->withoutOverlapping);
     }
 
-    public function test_a_single_outstanding_item_emails_the_existing_mail_and_marks_it_read(): void
+    public function test_a_single_outstanding_item_emails_the_existing_mail_and_leaves_it_unread(): void
     {
         $manager = User::factory()->teamManager()->create();
         $member = User::factory()->create(['name' => 'Bounced Member']);
@@ -74,7 +75,7 @@ class InboxDigestTest extends TestCase
         $this->assertStringContainsString('Bounced Member', $message->getHtmlBody());
 
         $row = $manager->notifications()->first();
-        $this->assertNotNull($row->read_at);
+        $this->assertNull($row->read_at);
         $this->assertNotNull($row->digest_notified_at);
         $this->assertNotNull($row->outbound_message_id);
     }
@@ -287,13 +288,51 @@ class InboxDigestTest extends TestCase
 
         event(new BookingInvite($booking, $attendee->fresh()));
 
+        $this->assertTrue($attendee->fresh()->notifications()->where('type', BookingInvitationNotification::class)->exists());
+
         foreach (Queue::pushed(SendBookingNotification::class) as $job) {
             $job->handle();
         }
 
         Mail::assertSent(BookingInviteMail::class, fn (BookingInviteMail $mail): bool => $mail->hasTo($attendee->email));
         $this->assertFalse($attendee->notifications()->where('type', BookingHeldNotification::class)->exists());
-        $this->assertTrue($attendee->notifications()->where('type', BookingInvitationNotification::class)->exists());
+        $invite = $attendee->notifications()->where('type', BookingInvitationNotification::class)->first();
+        $this->assertNotNull($invite);
+        $this->assertNull($invite->read_at);
+        $this->assertNotNull($invite->digest_notified_at);
+    }
+
+    public function test_booking_updates_collapse_to_one_unread_inbox_row(): void
+    {
+        [$booking, $attendee] = $this->invitedBooking();
+        $booking->attendees()->updateExistingPivot($attendee->getKey(), [
+            'status' => BookingAttendeeStatus::Accepted->value,
+            'session_reminded_at' => now(),
+        ]);
+        $actor = User::factory()->teamManager($booking->team)->create();
+
+        Queue::fake();
+        Mail::fake();
+
+        event(new BookingChanged($booking->fresh(), $actor, ['venue_id' => null]));
+        event(new BookingChanged($booking->fresh(), $actor, ['start_at' => null]));
+
+        $this->assertSame(
+            1,
+            $attendee->fresh()->notifications()->where('type', BookingHeldNotification::class)->whereNull('read_at')->count(),
+        );
+
+        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
+            $job->handle();
+        }
+
+        $this->assertSame(
+            1,
+            $attendee->fresh()->notifications()->where('type', BookingHeldNotification::class)->count(),
+        );
+        $row = $attendee->notifications()->where('type', BookingHeldNotification::class)->first();
+        $this->assertNull($row->read_at);
+        $this->assertNotNull($row->digest_notified_at);
     }
 
     public function test_an_invitation_stays_on_immediate_mail(): void
@@ -315,7 +354,8 @@ class InboxDigestTest extends TestCase
         app(CombinedDigest::class)->send($manager);
 
         $row = $manager->notifications()->first();
-        $this->assertNotNull($row->read_at);
+        $this->assertNull($row->read_at);
+        $this->assertNotNull($row->digest_notified_at);
         $row->releaseAfterBounce();
         $row->refresh();
 
@@ -430,7 +470,9 @@ class InboxDigestTest extends TestCase
 
         app(CombinedDigest::class)->send($admin);
 
-        $this->assertNotNull($admin->notifications()->first()->read_at);
+        $afterDigest = $admin->notifications()->first();
+        $this->assertNull($afterDigest->read_at);
+        $this->assertNotNull($afterDigest->digest_notified_at);
 
         app(InboundReviewNudge::class)->record();
         $this->assertSame(1, $admin->notifications()->count());
@@ -438,10 +480,12 @@ class InboxDigestTest extends TestCase
         InboundMail::factory()->create(['outcome' => InboundMailOutcome::Failed]);
         app(InboundReviewNudge::class)->record();
 
-        $this->assertSame(2, $admin->notifications()->count());
+        $this->assertSame(1, $admin->notifications()->count());
+        $reopened = $admin->notifications()->first();
+        $this->assertNull($reopened->digest_notified_at);
         $this->assertStringContainsString(
             '3 messages need review',
-            $admin->unreadNotifications()->first()->data['title'],
+            $reopened->data['title'],
         );
     }
 
