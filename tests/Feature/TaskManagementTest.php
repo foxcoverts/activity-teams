@@ -20,6 +20,7 @@ use App\Models\Team;
 use App\Models\User;
 use App\Models\Venue;
 use App\Support\TaskIcsFactory;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -46,6 +47,25 @@ class TaskManagementTest extends TestCase
 
         $this->get(TaskResource::getUrl('index', tenant: $team))->assertForbidden();
         $this->assertFalse(TaskResource::canAccess());
+    }
+
+    public function test_create_and_edit_actions_link_to_task_pages(): void
+    {
+        $team = Team::factory()->withTasks()->create();
+        $manager = User::factory()->teamManager($team)->create();
+        $task = Task::factory()->forTeam($team)->create();
+
+        $this->actingAs($manager);
+
+        Livewire::test(ListTasks::class)
+            ->assertActionHasUrl(
+                'create',
+                TaskResource::getUrl('create', panel: 'teams', tenant: $team),
+            )
+            ->assertActionHasUrl(
+                TestAction::make('edit')->table($task),
+                TaskResource::getUrl('edit', ['record' => $task], panel: 'teams', tenant: $team),
+            );
     }
 
     public function test_managers_can_create_and_members_can_complete_tasks_when_enabled(): void

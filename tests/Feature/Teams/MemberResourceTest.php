@@ -11,6 +11,7 @@ use App\Models\Key;
 use App\Models\Lock;
 use App\Models\User;
 use App\Models\Venue;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -38,6 +39,27 @@ class MemberResourceTest extends TestCase
 
         Livewire::test(ListMembers::class)
             ->assertCanSeeTableRecords([$alex, $manager, $zebra], inOrder: true);
+    }
+
+    public function test_edit_actions_link_to_the_member_edit_page(): void
+    {
+        $manager = User::factory()->teamManager()->create();
+        $team = $manager->managedTeams()->firstOrFail();
+        $member = User::factory()->teamMember($team)->create();
+
+        $this->actingAs($manager);
+
+        Livewire::test(ListMembers::class)
+            ->assertActionHasUrl(
+                TestAction::make('edit')->table($member),
+                MemberResource::getUrl('edit', ['record' => $member], panel: 'teams', tenant: $team),
+            );
+
+        Livewire::test(ViewMember::class, ['record' => $member->getRouteKey()])
+            ->assertActionHasUrl(
+                'edit',
+                MemberResource::getUrl('edit', ['record' => $member], panel: 'teams', tenant: $team),
+            );
     }
 
     public function test_view_defaults_relation_tab_to_qualifications_when_keys_are_also_shown(): void

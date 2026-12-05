@@ -10,6 +10,7 @@ use App\Models\Team;
 use App\Models\User;
 use App\Models\Venue;
 use Filament\Actions\Action;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
@@ -36,9 +37,14 @@ class VenueResourceTest extends TestCase
         $climbing = Venue::factory()->create(['name' => 'Climbing']);
 
         $this->actingAs($manager);
+        $team = $manager->managedTeams()->firstOrFail();
 
         Livewire::test(ListVenues::class)
-            ->assertCanSeeTableRecords([$archery, $climbing, $zebra], inOrder: true);
+            ->assertCanSeeTableRecords([$archery, $climbing, $zebra], inOrder: true)
+            ->assertActionHasUrl(
+                TestAction::make('edit')->table($climbing),
+                VenueResource::getUrl('edit', ['record' => $climbing], panel: 'teams', tenant: $team),
+            );
     }
 
     public function test_the_venue_list_can_search_by_name_and_address_fields(): void

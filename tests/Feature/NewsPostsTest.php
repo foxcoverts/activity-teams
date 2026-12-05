@@ -60,6 +60,27 @@ class NewsPostsTest extends TestCase
             ->assertDontSeeText($trashedPosts->pluck('title')->all());
     }
 
+    public function test_create_and_edit_actions_link_to_news_post_pages(): void
+    {
+        $manager = User::factory()->teamManager()->create();
+        $team = $manager->managedTeams()->firstOrFail();
+        $post = NewsPost::factory()->forTeam($team)->create();
+
+        $this->actingAs($manager);
+
+        Livewire::test(ListNewsPosts::class)
+            ->assertActionHasUrl(
+                'create',
+                NewsPostResource::getUrl('create', panel: 'teams', tenant: $team),
+            );
+
+        Livewire::test(ViewNewsPost::class, ['record' => $post->getRouteKey()])
+            ->assertActionHasUrl(
+                'edit',
+                NewsPostResource::getUrl('edit', ['record' => $post], panel: 'teams', tenant: $team),
+            );
+    }
+
     public static function provideNewsPostStatuses(): array
     {
         return [
