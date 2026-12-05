@@ -2,10 +2,13 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Filament\Admin\Resources\Activities\ActivityResource;
 use App\Filament\Admin\Resources\Activities\Pages\ListActivities;
+use App\Filament\Admin\Resources\Activities\Pages\ViewActivity;
 use App\Models\Activity;
 use App\Models\Audience;
 use App\Models\User;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -32,7 +35,21 @@ class ActivityResourceTest extends TestCase
         $this->actingAs($admin);
 
         Livewire::test(ListActivities::class)
-            ->assertCanSeeTableRecords([$archery, $climbing, $zebra], inOrder: true);
+            ->assertCanSeeTableRecords([$archery, $climbing, $zebra], inOrder: true)
+            ->assertActionHasUrl(
+                'create',
+                ActivityResource::getUrl('create', panel: 'admin'),
+            )
+            ->assertActionHasUrl(
+                TestAction::make('edit')->table($climbing),
+                ActivityResource::getUrl('edit', ['record' => $climbing], panel: 'admin'),
+            );
+
+        Livewire::test(ViewActivity::class, ['record' => $climbing->getRouteKey()])
+            ->assertActionHasUrl(
+                'edit',
+                ActivityResource::getUrl('edit', ['record' => $climbing], panel: 'admin'),
+            );
     }
 
     public function test_the_activity_list_shows_audiences_and_an_empty_placeholder(): void

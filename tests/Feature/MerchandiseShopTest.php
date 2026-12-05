@@ -15,6 +15,7 @@ use App\Models\IssuedMerchandise;
 use App\Models\MerchandiseItem;
 use App\Models\Team;
 use App\Models\User;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -63,8 +64,18 @@ class MerchandiseShopTest extends TestCase
         $this->assertTrue(MerchandiseItemResource::canAccess());
         $this->assertTrue(IssuedMerchandiseResource::canAccess());
 
-        Livewire::test(ListMerchandiseItems::class)->assertSuccessful();
-        Livewire::test(ListIssuedMerchandises::class)->assertSuccessful();
+        Livewire::test(ListMerchandiseItems::class)
+            ->assertSuccessful()
+            ->assertActionHasUrl(
+                'create',
+                MerchandiseItemResource::getUrl('create', panel: 'teams', tenant: $team),
+            );
+        Livewire::test(ListIssuedMerchandises::class)
+            ->assertSuccessful()
+            ->assertActionHasUrl(
+                'create',
+                IssuedMerchandiseResource::getUrl('create', panel: 'teams', tenant: $team),
+            );
     }
 
     public function test_non_manager_members_cannot_access_merchandise_staff_resources(): void
@@ -202,7 +213,11 @@ class MerchandiseShopTest extends TestCase
 
         Livewire::test(ListIssuedMerchandises::class)
             ->assertSuccessful()
-            ->assertActionEnabled('create');
+            ->assertActionEnabled('create')
+            ->assertActionHasUrl(
+                'create',
+                IssuedMerchandiseResource::getUrl('create', panel: 'teams', tenant: $team),
+            );
 
         Livewire::test(CreateIssuedMerchandise::class)
             ->fillForm([
@@ -227,12 +242,22 @@ class MerchandiseShopTest extends TestCase
         $this->assertSame(IssuedMerchandiseSource::Gift, $issued->source);
         $this->assertSame('Historic necker', $issued->note);
 
+        Livewire::test(ListMerchandiseItems::class)
+            ->assertActionHasUrl(
+                TestAction::make('edit')->table($item),
+                MerchandiseItemResource::getUrl('edit', ['record' => $item], panel: 'teams', tenant: $team),
+            );
+
         Livewire::test(ListIssuedMerchandises::class)
             ->assertSuccessful()
             ->filterTable('merchandise_item_id', $item->getKey())
             ->assertCanSeeTableRecords([$issued])
             ->assertCanNotSeeTableRecords(
                 IssuedMerchandise::query()->where('merchandise_item_variant_id', $other->variants()->first()->getKey())->get(),
+            )
+            ->assertActionHasUrl(
+                TestAction::make('edit')->table($issued),
+                IssuedMerchandiseResource::getUrl('edit', ['record' => $issued], panel: 'teams', tenant: $team),
             );
     }
 

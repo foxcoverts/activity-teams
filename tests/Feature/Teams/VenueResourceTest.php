@@ -5,10 +5,12 @@ namespace Tests\Feature\Teams;
 use App\Filament\Teams\Resources\Venues\Pages\CreateVenue;
 use App\Filament\Teams\Resources\Venues\Pages\EditVenue;
 use App\Filament\Teams\Resources\Venues\Pages\ListVenues;
+use App\Filament\Teams\Resources\Venues\VenueResource;
 use App\Models\Team;
 use App\Models\User;
 use App\Models\Venue;
 use Filament\Actions\Action;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
@@ -35,9 +37,14 @@ class VenueResourceTest extends TestCase
         $climbing = Venue::factory()->create(['name' => 'Climbing']);
 
         $this->actingAs($manager);
+        $team = $manager->managedTeams()->firstOrFail();
 
         Livewire::test(ListVenues::class)
-            ->assertCanSeeTableRecords([$archery, $climbing, $zebra], inOrder: true);
+            ->assertCanSeeTableRecords([$archery, $climbing, $zebra], inOrder: true)
+            ->assertActionHasUrl(
+                TestAction::make('edit')->table($climbing),
+                VenueResource::getUrl('edit', ['record' => $climbing], panel: 'teams', tenant: $team),
+            );
     }
 
     public function test_the_venue_list_can_search_by_name_and_address_fields(): void
@@ -163,8 +170,14 @@ class VenueResourceTest extends TestCase
 
         $this->actingAs($manager);
 
+        $team = $manager->managedTeams()->firstOrFail();
+
         Livewire::test(ListVenues::class)
             ->assertActionVisible('create')
+            ->assertActionHasUrl(
+                'create',
+                VenueResource::getUrl('create', panel: 'teams', tenant: $team),
+            )
             ->assertActionHidden('give');
     }
 

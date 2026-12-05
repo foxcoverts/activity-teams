@@ -99,6 +99,27 @@ class DocumentResourceTest extends TestCase
             ->assertSuccessful();
     }
 
+    public function test_create_and_edit_actions_link_to_document_pages(): void
+    {
+        $manager = User::factory()->teamManager()->create();
+        $team = $manager->managedTeams()->firstOrFail();
+        $document = Document::factory()->forTeam($team)->create();
+
+        $this->actingAs($manager);
+
+        Livewire::test(ListDocuments::class)
+            ->assertActionHasUrl(
+                'create',
+                DocumentResource::getUrl('create', panel: 'teams', tenant: $team),
+            );
+
+        Livewire::test(ViewDocument::class, ['record' => $document->getRouteKey()])
+            ->assertActionHasUrl(
+                'edit',
+                DocumentResource::getUrl('edit', ['record' => $document], panel: 'teams', tenant: $team),
+            );
+    }
+
     public function test_managers_can_create_a_pdf_document_for_their_team(): void
     {
         $manager = User::factory()->teamManager()->create();
