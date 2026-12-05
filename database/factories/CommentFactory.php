@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\CommentVia;
 use App\Models\Booking;
 use App\Models\Comment;
 use App\Models\Task;
@@ -22,8 +23,23 @@ class CommentFactory extends Factory
             'commentable_type' => Booking::class,
             'commentable_id' => Booking::factory(),
             'author_id' => User::factory(),
+            'via' => CommentVia::App,
             'body' => fake()->sentence(),
         ];
+    }
+
+    public function viaEmail(): static
+    {
+        return $this->state(fn (): array => [
+            'via' => CommentVia::Email,
+        ]);
+    }
+
+    public function viaImip(): static
+    {
+        return $this->state(fn (): array => [
+            'via' => CommentVia::Imip,
+        ]);
     }
 
     public function forBooking(Booking $booking): static

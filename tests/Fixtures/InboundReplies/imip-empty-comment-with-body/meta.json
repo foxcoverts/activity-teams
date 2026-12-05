@@ -1,0 +1,7 @@
+{
+  "id": "imip-empty-comment-with-body",
+  "description": "Empty iMIP COMMENT falls back to a useful email body.",
+  "source": "imip",
+  "expected_flags": [],
+  "expected_source_used": "email_body"
+}

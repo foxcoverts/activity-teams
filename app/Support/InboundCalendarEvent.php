@@ -52,4 +52,15 @@ class InboundCalendarEvent
 
         return collect($attendees);
     }
+
+    public function comment(): ?string
+    {
+        if (! isset($this->vevent->COMMENT)) {
+            return null;
+        }
+
+        $value = trim((string) $this->vevent->COMMENT);
+
+        return $value === '' ? null : $value;
+    }
 }

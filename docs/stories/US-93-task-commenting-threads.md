@@ -20,4 +20,4 @@ As a team member or manager, I want to post comments on tasks so that we can dis
 
 ## Progress
 
-Done. Shared `Comments` Livewire / Blade and shared `CommentMail` / `CommentNotification` cover bookings and tasks. Nested replies, activity-log comment events, inbound plain-text reply → comment, and legacy todo-comment import stay out of this slice.
+Done. Shared `Comments` Livewire / Blade and shared `CommentMail` / `CommentNotification` cover bookings and tasks. Nested replies, activity-log comment events, and legacy todo-comment import stay out of this slice. Inbound plain / iMIP reply → comment is [US-96](US-96-inbound-reply-comments.md).

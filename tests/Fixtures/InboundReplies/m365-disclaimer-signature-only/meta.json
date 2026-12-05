@@ -1,0 +1,6 @@
+{
+  "id": "m365-disclaimer-signature-only",
+  "description": "Forced org disclaimer with no human reply.",
+  "source": "plain",
+  "expected_flags": ["empty_after_strip"]
+}

@@ -1,0 +1,3 @@
+www.district.example.org<http://www.district.example.org> www.example.org<http://www.example.org/>
+[Banner]
+This e-mail and any files transmitted with it contain information that may be confidential or privileged, and are intended solely for the use of the individual or entity to whom they are addressed. If you are not the intended recipient, be aware that any disclosure, copying, distribution or use of the information is prohibited and you are required to delete it from your systems. If you have received this e-mail in error, please notify us by e-mail immediately. Any opinions expressed are those of the author and do not necessarily represent the views of Example District Scouts, The Scout Association.

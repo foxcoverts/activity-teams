@@ -1,0 +1,6 @@
+{
+  "id": "short-ok-reply",
+  "description": "Short genuine reply with no quote or signature.",
+  "source": "plain",
+  "expected_flags": []
+}

@@ -1,0 +1,15 @@
+Hello.
+
+I can make the morning session.
+
+Kind regards
+Alex
+
+On Wed, 25 Nov 2026, 17:10 Team, <team+example@example.test>
+wrote:
+
+> You have been invited to help with a booking.
+>
+> Activity: Example Activity
+> Venue: Example Venue
+>

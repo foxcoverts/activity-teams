@@ -52,4 +52,15 @@ class InboundCalendarTodo
 
         return collect($attendees);
     }
+
+    public function comment(): ?string
+    {
+        if (! isset($this->vtodo->COMMENT)) {
+            return null;
+        }
+
+        $value = trim((string) $this->vtodo->COMMENT);
+
+        return $value === '' ? null : $value;
+    }
 }

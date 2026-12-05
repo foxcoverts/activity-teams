@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Contracts\Commentable;
+use App\Enums\CommentVia;
 use App\Enums\MailChannel;
 use App\Mail\CommentMail;
 use App\Models\Booking;
@@ -19,7 +20,16 @@ use Illuminate\Validation\ValidationException;
 
 class PostCommentAction
 {
-    public function __invoke(Commentable $commentable, User $author, string $body): Comment
+    /**
+     * @param  array{
+     *     via?: CommentVia,
+     *     inbound_mail_id?: string|null,
+     *     parser_version?: string|null,
+     *     notify?: bool,
+     *     created_at?: \DateTimeInterface|string|null,
+     * }  $provenance
+     */
+    public function __invoke(Commentable $commentable, User $author, string $body, array $provenance = []): Comment
     {
         abort_unless($author->can('create', [Comment::class, $commentable]), 403);
 
@@ -34,7 +44,20 @@ class PostCommentAction
         $comment = $commentable->comments()->create([
             'author_id' => $author->getKey(),
             'body' => $body,
+            'via' => $provenance['via'] ?? CommentVia::App,
+            'inbound_mail_id' => $provenance['inbound_mail_id'] ?? null,
+            'parser_version' => $provenance['parser_version'] ?? null,
         ]);
+
+        if (isset($provenance['created_at']) && $provenance['created_at'] !== null) {
+            Comment::withoutTimestamps(function () use ($comment, $provenance): void {
+                $comment->forceFill([
+                    'created_at' => $provenance['created_at'],
+                    'updated_at' => $provenance['created_at'],
+                ])->save();
+            });
+            $comment->refresh();
+        }
 
         $comment->setRelation(
             'commentable',
@@ -44,7 +67,9 @@ class PostCommentAction
         );
         $comment->setRelation('author', $author);
 
-        $this->notify($comment);
+        if ($provenance['notify'] ?? true) {
+            $this->notify($comment);
+        }
 
         return $comment;
     }
