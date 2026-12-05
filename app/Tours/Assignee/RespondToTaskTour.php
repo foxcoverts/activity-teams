@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Tours\Member;
+namespace App\Tours\Assignee;
 
 use App\Filament\Member\Pages\Dashboard as MemberDashboardPage;
 use App\Filament\Teams\Pages\Dashboard as TeamsDashboardPage;
@@ -15,7 +15,7 @@ use Filament\Facades\Filament;
 
 class RespondToTaskTour implements Tour
 {
-    public const KEY = 'member.respond-to-task';
+    public const KEY = 'assignee.respond-to-task';
 
     public function key(): string
     {

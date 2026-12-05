@@ -7,26 +7,11 @@ use App\Filament\Help\Pages\ListHelp;
 use App\Filament\Help\Pages\ViewHelp;
 use App\Filament\Member\Pages\Dashboard;
 use App\Models\User;
-use App\Tours\Member\AvatarTour;
-use App\Tours\Member\BookingViewTour;
-use App\Tours\Member\CalendarFeedsTour;
-use App\Tours\Member\CompleteDebriefTour;
-use App\Tours\Member\DashboardTour;
-use App\Tours\Member\InboxTour;
-use App\Tours\Member\LeadInstructorTour;
-use App\Tours\Member\MaybeBookingTour;
-use App\Tours\Member\PassKeyTour;
-use App\Tours\Member\RespondToBookingTour;
-use App\Tours\Member\RespondToTaskTour;
-use App\Tours\Teams\ActivitiesTour;
-use App\Tours\Teams\CreateBookingTour;
-use App\Tours\Teams\EquipmentSetsTour;
-use App\Tours\Teams\InviteBookingPeopleTour;
-use App\Tours\Teams\InviteTeamMembersTour;
-use App\Tours\Teams\ManageBookingAttendanceTour;
-use App\Tours\Teams\OrganiseEquipmentSetsTour;
-use App\Tours\Teams\VenuesTour;
+use App\Tours\Attendee\RespondToBookingTour;
+use App\Tours\Manager\ActivitiesTour;
+use App\Tours\RegisteredTours;
 use App\Tours\TourRegistry;
+use App\Tours\User\DashboardTour;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -41,27 +26,7 @@ class HelpResourceTest extends TestCase
         parent::setUp();
 
         Filament::setCurrentPanel('member');
-        app(TourRegistry::class)->setTours([
-            ActivitiesTour::class,
-            AvatarTour::class,
-            BookingViewTour::class,
-            CalendarFeedsTour::class,
-            CompleteDebriefTour::class,
-            CreateBookingTour::class,
-            DashboardTour::class,
-            EquipmentSetsTour::class,
-            InboxTour::class,
-            InviteBookingPeopleTour::class,
-            InviteTeamMembersTour::class,
-            LeadInstructorTour::class,
-            ManageBookingAttendanceTour::class,
-            MaybeBookingTour::class,
-            OrganiseEquipmentSetsTour::class,
-            PassKeyTour::class,
-            RespondToBookingTour::class,
-            RespondToTaskTour::class,
-            VenuesTour::class,
-        ]);
+        app(TourRegistry::class)->setTours(RegisteredTours::all());
     }
 
     public function test_member_can_open_help_list(): void

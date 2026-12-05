@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Tours\Teams;
+namespace App\Tours\Manager;
 
 use App\Filament\Teams\Resources\Members\Pages\ListMembers;
 use App\Models\Team;
@@ -13,7 +13,7 @@ use Filament\Facades\Filament;
 
 class InviteTeamMembersTour implements Tour
 {
-    public const KEY = 'teams.invite-team-members';
+    public const KEY = 'manager.invite-team-members';
 
     public function key(): string
     {

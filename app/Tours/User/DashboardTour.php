@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Tours\Member;
+namespace App\Tours\User;
 
 use App\Filament\Member\Pages\Dashboard;
 use App\Models\User;
@@ -11,7 +11,7 @@ use App\Tours\TourStep;
 
 class DashboardTour implements Tour
 {
-    public const KEY = 'member.dashboard';
+    public const KEY = 'user.dashboard';
 
     public function key(): string
     {

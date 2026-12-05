@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Tours\Member;
+namespace App\Tours\Attendee;
 
 use App\Filament\Member\Pages\Dashboard as MemberDashboardPage;
 use App\Filament\Teams\Pages\Dashboard as TeamsDashboardPage;
@@ -15,7 +15,7 @@ use Filament\Facades\Filament;
 
 class RespondToBookingTour implements Tour
 {
-    public const KEY = 'member.respond-to-booking';
+    public const KEY = 'attendee.respond-to-booking';
 
     public function key(): string
     {

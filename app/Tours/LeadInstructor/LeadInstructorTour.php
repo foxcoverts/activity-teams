@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Tours\Member;
+namespace App\Tours\LeadInstructor;
 
 use App\Filament\Member\Pages\Dashboard as MemberDashboardPage;
 use App\Filament\Teams\Pages\Dashboard as TeamsDashboardPage;
@@ -18,7 +18,7 @@ use Illuminate\Http\Request;
 
 class LeadInstructorTour implements Tour
 {
-    public const KEY = 'member.lead-instructor';
+    public const KEY = 'lead-instructor.leading';
 
     public function key(): string
     {

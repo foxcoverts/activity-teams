@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Tours\Member;
+namespace App\Tours\User;
 
 use App\Filament\Member\Pages\Feeds;
 use App\Models\User;
@@ -10,7 +10,7 @@ use App\Tours\TourStep;
 
 class CalendarFeedsTour implements Tour
 {
-    public const KEY = 'member.calendar-feeds';
+    public const KEY = 'user.calendar-feeds';
 
     public function key(): string
     {

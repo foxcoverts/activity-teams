@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Tours\Member;
+namespace App\Tours\User;
 
 use App\Filament\Auth\EditProfile;
 use App\Models\User;
@@ -10,7 +10,7 @@ use App\Tours\TourStep;
 
 class AvatarTour implements Tour
 {
-    public const KEY = 'member.avatar';
+    public const KEY = 'user.avatar';
 
     public function key(): string
     {

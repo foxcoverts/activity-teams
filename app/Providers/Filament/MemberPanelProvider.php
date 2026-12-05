@@ -15,25 +15,7 @@ use App\Filament\Pages\ChangePassword;
 use App\Filament\Tours\ToursPlugin;
 use App\Http\Middleware\RequireProfileConfirmation;
 use App\Http\Middleware\ShowPublicBookingSummary;
-use App\Tours\Member\AvatarTour;
-use App\Tours\Member\BookingViewTour;
-use App\Tours\Member\CalendarFeedsTour;
-use App\Tours\Member\CompleteDebriefTour;
-use App\Tours\Member\DashboardTour;
-use App\Tours\Member\InboxTour;
-use App\Tours\Member\LeadInstructorTour;
-use App\Tours\Member\MaybeBookingTour;
-use App\Tours\Member\PassKeyTour;
-use App\Tours\Member\RespondToBookingTour;
-use App\Tours\Member\RespondToTaskTour;
-use App\Tours\Teams\ActivitiesTour;
-use App\Tours\Teams\CreateBookingTour;
-use App\Tours\Teams\EquipmentSetsTour;
-use App\Tours\Teams\InviteBookingPeopleTour;
-use App\Tours\Teams\InviteTeamMembersTour;
-use App\Tours\Teams\ManageBookingAttendanceTour;
-use App\Tours\Teams\OrganiseEquipmentSetsTour;
-use App\Tours\Teams\VenuesTour;
+use App\Tours\RegisteredTours;
 use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Http\Middleware\Authenticate;
@@ -75,27 +57,7 @@ class MemberPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/theme.css')
             ->plugin(FilamentActivitylog::make())
             ->plugin(FilamentFullCalendarPlugin::make())
-            ->plugin(ToursPlugin::make()->tours([
-                ActivitiesTour::class,
-                AvatarTour::class,
-                BookingViewTour::class,
-                CalendarFeedsTour::class,
-                CompleteDebriefTour::class,
-                CreateBookingTour::class,
-                DashboardTour::class,
-                EquipmentSetsTour::class,
-                InboxTour::class,
-                InviteBookingPeopleTour::class,
-                InviteTeamMembersTour::class,
-                LeadInstructorTour::class,
-                ManageBookingAttendanceTour::class,
-                MaybeBookingTour::class,
-                OrganiseEquipmentSetsTour::class,
-                PassKeyTour::class,
-                RespondToBookingTour::class,
-                RespondToTaskTour::class,
-                VenuesTour::class,
-            ]))
+            ->plugin(ToursPlugin::make()->tours(RegisteredTours::all()))
             ->navigationGroups(NavigationGroup::class)
             ->discoverResources(in: app_path('Filament/Member/Resources'), for: 'App\\Filament\\Member\\Resources')
             ->resources([

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Tours\Member;
+namespace App\Tours\LeadInstructor;
 
 use App\Filament\Member\Pages\Dashboard as MemberDashboardPage;
 use App\Filament\Teams\Pages\Dashboard as TeamsDashboardPage;
@@ -19,7 +19,7 @@ use Illuminate\Support\Collection;
 
 class CompleteDebriefTour implements Tour
 {
-    public const KEY = 'member.complete-debrief';
+    public const KEY = 'lead-instructor.complete-debrief';
 
     public function key(): string
     {

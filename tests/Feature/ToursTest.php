@@ -35,30 +35,31 @@ use App\Models\User;
 use App\Models\UserTourCompletion;
 use App\Models\Venue;
 use App\Notifications\LeadNeededNotification;
-use App\Tours\Member\AvatarTour;
-use App\Tours\Member\BookingViewTour;
-use App\Tours\Member\CalendarFeedsTour;
-use App\Tours\Member\CompleteDebriefTour;
-use App\Tours\Member\DashboardTour;
-use App\Tours\Member\InboxTour;
-use App\Tours\Member\LeadInstructorTour;
-use App\Tours\Member\MaybeBookingTour;
+use App\Tours\Assignee\RespondToTaskTour;
+use App\Tours\Attendee\BookingViewTour;
+use App\Tours\Attendee\MaybeBookingTour;
+use App\Tours\Attendee\RespondToBookingTour;
+use App\Tours\LeadInstructor\CompleteDebriefTour;
+use App\Tours\LeadInstructor\LeadInstructorTour;
+use App\Tours\Manager\ActivitiesTour;
+use App\Tours\Manager\CreateBookingTour;
+use App\Tours\Manager\EquipmentSetsTour;
+use App\Tours\Manager\InviteBookingPeopleTour;
+use App\Tours\Manager\InviteTeamMembersTour;
+use App\Tours\Manager\ManageBookingAttendanceTour;
+use App\Tours\Manager\OrganiseEquipmentSetsTour;
+use App\Tours\Manager\VenuesTour;
 use App\Tours\Member\PassKeyTour;
-use App\Tours\Member\RespondToBookingTour;
-use App\Tours\Member\RespondToTaskTour;
-use App\Tours\Teams\ActivitiesTour;
-use App\Tours\Teams\CreateBookingTour;
-use App\Tours\Teams\EquipmentSetsTour;
-use App\Tours\Teams\InviteBookingPeopleTour;
-use App\Tours\Teams\InviteTeamMembersTour;
-use App\Tours\Teams\ManageBookingAttendanceTour;
-use App\Tours\Teams\OrganiseEquipmentSetsTour;
-use App\Tours\Teams\VenuesTour;
+use App\Tours\RegisteredTours;
 use App\Tours\TourCompletions;
 use App\Tours\TourEnsure;
 use App\Tours\TourOverlayClickBehavior;
 use App\Tours\TourRegistry;
 use App\Tours\TourStep;
+use App\Tours\User\AvatarTour;
+use App\Tours\User\CalendarFeedsTour;
+use App\Tours\User\DashboardTour;
+use App\Tours\User\InboxTour;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -76,27 +77,7 @@ class ToursTest extends TestCase
 
         Carbon::setTestNow('2026-11-03 12:00:00');
         Filament::setCurrentPanel('member');
-        app(TourRegistry::class)->setTours([
-            ActivitiesTour::class,
-            AvatarTour::class,
-            BookingViewTour::class,
-            CalendarFeedsTour::class,
-            CompleteDebriefTour::class,
-            CreateBookingTour::class,
-            DashboardTour::class,
-            EquipmentSetsTour::class,
-            InboxTour::class,
-            InviteBookingPeopleTour::class,
-            InviteTeamMembersTour::class,
-            LeadInstructorTour::class,
-            ManageBookingAttendanceTour::class,
-            MaybeBookingTour::class,
-            OrganiseEquipmentSetsTour::class,
-            PassKeyTour::class,
-            RespondToBookingTour::class,
-            RespondToTaskTour::class,
-            VenuesTour::class,
-        ]);
+        app(TourRegistry::class)->setTours(RegisteredTours::all());
     }
 
     private function outstandingInvite(User $user, ?Team $team = null): Booking
@@ -525,12 +506,16 @@ class ToursTest extends TestCase
             unlink($path);
         }
 
-        $this->artisan('make:tour', ['name' => 'Member/ExampleTour'])
-            ->assertSuccessful();
+        $this->artisan('make:tour', [
+            'name' => 'Example',
+            '--role' => 'Member',
+            '--no-interaction' => true,
+        ])->assertSuccessful();
 
         $this->assertFileExists($path);
         $contents = file_get_contents($path);
         $this->assertIsString($contents);
+        $this->assertStringContainsString('namespace App\\Tours\\Member;', $contents);
         $this->assertStringContainsString("public const KEY = 'member.example';", $contents);
         $this->assertStringContainsString('function rank(): int', $contents);
         $this->assertStringContainsString('function label(): string', $contents);

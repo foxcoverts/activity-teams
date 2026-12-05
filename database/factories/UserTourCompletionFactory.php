@@ -17,7 +17,7 @@ class UserTourCompletionFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
-            'tour_key' => 'member.dashboard',
+            'tour_key' => 'user.dashboard',
             'completed_at' => now(),
             'skipped_at' => null,
         ];

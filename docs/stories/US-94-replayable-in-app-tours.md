@@ -24,7 +24,7 @@ As a member, I want interactive how-to tours in the app that I can replay, so th
 - News stays for announcements and time-bound notices; how-tos belong in tours.
 - New or substantially changed member- and manager-facing features should consider a tour (or an update to an existing one); defer only when the UI is still unsettled or Help copy alone is enough for now.
 - When a listed tour cannot run (`isAvailable` false), Help shows a short member-friendly reason (`unavailableHint`) instead of a vague “not available” line, and may offer a recovery link (`recoveryUrl` / `recoveryLabel`) to a place where the tour can run.
-- Member and Teams panels share the Help catalogue. Admin tours wait until needed.
+- Member and Teams panels share the Help catalogue via `RegisteredTours`. Tour classes live under documented role audiences (`User`, `Oversight`, `SystemAdmin`, `Member`, `Manager`, `Attendee`, `LeadInstructor`, `Assignee`), not Filament panel folders. Oversight / System admin tours may be added when needed; register them on the panels that should list them.
 - Multi-page tours may hand off across pages (sessionStorage progress, silent resume on planned handoff, Help Resume when the visitor wanders back). The Help shortcut stays lit for dormant progress.
 - Help is also a panel-scoped pretend resource (`/help`, `/teams/{slug}/help`, and per-tour view URLs) so global search can find offered tours by label or keywords and open a tour page (Start / unavailable hint). Everyday Help remains the modal; shareable/no-JS Help URLs are secondary. Unknown tour keys are 404; not-offered is 403.
 
