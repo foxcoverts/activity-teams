@@ -8,24 +8,16 @@ use App\Filament\Admin\Resources\Venues\Pages\EditVenue;
 use App\Filament\Admin\Resources\Venues\Pages\ListVenues;
 use App\Filament\Admin\Resources\Venues\Pages\ViewVenue;
 use App\Filament\Admin\Resources\Venues\RelationManagers\TeamsRelationManager;
+use App\Filament\Admin\Resources\Venues\Tables\VenuesTable;
+use App\Filament\Venues\VenueInfolist;
 use App\Filament\Venues\VenueLocationSchema;
 use App\Models\User;
 use App\Models\Venue;
 use BackedEnum;
-use Darkclow4\FilamentMapPicker\Infolists\Components\MapEntry;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
-use Filament\Actions\EditAction;
-use Filament\Actions\ViewAction;
-use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
-use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\Filter;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use UnitEnum;
 
@@ -79,78 +71,12 @@ class VenueResource extends Resource
 
     public static function infolist(Schema $schema): Schema
     {
-        return $schema
-            ->components([
-                Section::make(__('Venue Details'))
-                    ->icon(Heroicon::BuildingOffice)
-                    ->columns(1)
-                    ->columnSpanFull()
-                    ->schema([
-                        TextEntry::make('name'),
-                        TextEntry::make('address')
-                            ->label(__('Address'))
-                            ->state(fn (Venue $record): array => $record->location->addressArray())
-                            ->listWithLineBreaks(),
-                        TextEntry::make('notes')
-                            ->visible(fn (Venue $record): bool => filled($record->notes))
-                            ->columnSpanFull(),
-                        TextEntry::make('requires_centre_qualifications')
-                            ->label(__('Requires centre qualifications?'))
-                            ->formatStateUsing(fn (bool $state): string => $state ? __('Yes') : __('No')),
-                    ]),
-                Section::make(__('Location'))
-                    ->icon(Heroicon::Map)
-                    ->columns(1)
-                    ->columnSpanFull()
-                    ->extraAttributes(['class' => 'venue-map-panel'])
-                    ->schema([
-                        MapEntry::make('location')
-                            ->hiddenLabel()
-                            ->state(fn (Venue $record): array => [
-                                'lat' => (float) $record->latitude,
-                                'lng' => (float) $record->longitude,
-                            ])
-                            ->interactive()
-                            ->height(360)
-                            ->zoom(15),
-                    ])
-                    ->visible(fn (Venue $record): bool => is_numeric($record->latitude) && is_numeric($record->longitude)),
-            ]);
+        return VenueInfolist::configure($schema);
     }
 
     public static function table(Table $table): Table
     {
-        return $table
-            ->defaultSort('name')
-            ->recordTitleAttribute('name')
-            ->columns([
-                TextColumn::make('name')
-                    ->description(fn (Venue $record): string => implode(', ', $record->location->addressArray()))
-                    ->searchable(['name', 'street', 'street2', 'city', 'region', 'postcode']),
-                TextColumn::make('requires_centre_qualifications')
-                    ->label(__('Centre quals'))
-                    ->formatStateUsing(fn (bool $state): string => $state ? __('Yes') : __('No')),
-                TextColumn::make('teams_count')
-                    ->counts('teams')
-                    ->label(__('Teams')),
-            ])
-            ->filters([
-                Filter::make('without_team')
-                    ->label(__('Not on a team'))
-                    ->query(fn (Builder $query): Builder => $query->whereDoesntHave('teams')),
-                Filter::make('requires_centre_qualifications')
-                    ->label(__('Requires centre qualifications'))
-                    ->query(fn (Builder $query): Builder => $query->where('requires_centre_qualifications', true)),
-            ])
-            ->recordActions([
-                ViewAction::make(),
-                EditAction::make(),
-            ])
-            ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
-            ]);
+        return VenuesTable::configure($table);
     }
 
     public static function getRelations(): array
