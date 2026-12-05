@@ -47,6 +47,13 @@ final class InboundReviewNudge
                 continue;
             }
 
+            if ($latest instanceof InboxNotification && $latest->read_at === null) {
+                $this->refresh($latest, $count, (string) $newest);
+                $latest->forceFill(['digest_notified_at' => null])->save();
+
+                continue;
+            }
+
             $admin->notify(new InboundReviewNotification($count, (string) $newest));
         }
     }
@@ -54,7 +61,8 @@ final class InboundReviewNudge
     private function refresh(InboxNotification $row, int $count, string $watermark): void
     {
         $data = $row->data;
-        $data['body'] = InboundReviewNotification::sentence($count);
+        $data['title'] = InboundReviewNotification::sentence($count);
+        $data['body'] = '';
         $data['rebuild'] = [
             'count' => $count,
             'watermark' => $watermark,

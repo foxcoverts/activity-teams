@@ -80,7 +80,10 @@ class ViewBookingResponseTest extends TestCase
     public function test_responding_without_an_invite_creates_a_token_for_later_emails(): void
     {
         $booking = Booking::factory()->confirmed()->create();
-        $manager = User::factory()->teamManager()->create();
+        $manager = User::factory()->teamManager($booking->team)->create();
+        $booking->attendees()->attach($manager->id, [
+            'status' => BookingAttendeeStatus::NeedsAction->value,
+        ]);
 
         Filament::setCurrentPanel('teams');
         $this->actingAs($manager);

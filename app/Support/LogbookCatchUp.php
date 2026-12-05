@@ -8,6 +8,7 @@ use App\Mail\BookingLogbookNudgeMail;
 use App\Models\Booking;
 use App\Models\BookingAttendance;
 use App\Models\User;
+use App\Notifications\BookingLogbookNudgeNotification;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Mail;
 
@@ -105,7 +106,9 @@ final class LogbookCatchUp
 
     public function sendFocused(User $user, Booking $booking, BookingAttendance $attendance): void
     {
+        $user->notify(new BookingLogbookNudgeNotification($booking));
         Mail::to($user)->send(new BookingLogbookNudgeMail($booking, $user));
+        StampCatchUpInbox::markDigestNotified($user, BookingLogbookNudgeNotification::class, $booking);
         $this->mark($attendance);
     }
 

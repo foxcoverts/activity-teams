@@ -14,6 +14,8 @@ final class TourEnsure
 
     public const HelpModalOpen = 'help-modal-open';
 
+    public const NotificationCentreOpen = 'notification-centre-open';
+
     public const RespondMenuOpen = 'respond-menu-open';
 
     public const RespondMenuClosed = 'respond-menu-closed';

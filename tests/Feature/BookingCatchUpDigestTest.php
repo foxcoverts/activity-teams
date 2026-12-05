@@ -16,6 +16,8 @@ use App\Models\Booking;
 use App\Models\BookingAttendance;
 use App\Models\ManagerAttentionNotification;
 use App\Models\User;
+use App\Notifications\BookingInvitationNotification;
+use App\Notifications\BookingSessionReminderNotification;
 use App\Notifications\EmailBouncedNotification;
 use App\Support\BookingCatchUp;
 use App\Support\BookingMailThread;
@@ -52,6 +54,9 @@ class BookingCatchUpDigestTest extends TestCase
         $member = User::factory()->teamMember()->create();
         $booking = $this->futureBooking(20);
         $this->invite($booking, $member, ageDays: 15);
+        $booking->loadMissing(['activity', 'venue', 'team']);
+        $member->notify(new BookingInvitationNotification($booking));
+        $member->notifications()->first()->markReadForDelivery();
 
         app(CombinedDigest::class)->send($member);
 
@@ -66,6 +71,12 @@ class BookingCatchUpDigestTest extends TestCase
             ScheduleNudgeTier::Month,
             $this->attendance($booking, $member)->invitation_nudge_tier,
         );
+
+        $invite = $member->notifications()->where('type', BookingInvitationNotification::class)->first();
+        $this->assertNotNull($invite);
+        $this->assertNull($invite->read_at);
+        $this->assertNull($invite->digest_notified_at);
+        $this->assertSame(1, $member->notifications()->where('type', BookingInvitationNotification::class)->count());
     }
 
     public function test_late_invite_skips_wider_tiers_and_only_sends_week(): void
@@ -118,6 +129,13 @@ class BookingCatchUpDigestTest extends TestCase
             return $mail->booking->is($booking)
                 && str_contains($mail->render(), 'You said you can help with this booking');
         });
+
+        $row = $member->notifications()
+            ->where('type', BookingSessionReminderNotification::class)
+            ->first();
+        $this->assertNotNull($row);
+        $this->assertNull($row->read_at);
+        $this->assertNotNull($row->digest_notified_at);
 
         $this->assertNotNull($this->attendance($booking, $member)->session_reminded_at);
 

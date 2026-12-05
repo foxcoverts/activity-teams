@@ -25,16 +25,30 @@ class AttendanceRecordedNotification extends Notification implements ClearsWhenS
         $this->afterCommit();
     }
 
-    public function inboxBody(object $notifiable): string
+    public function inboxTitle(object $notifiable): string
     {
         $attendance = $this->booking->attendees()->whereKey($this->attendee->getKey())->first()?->attendance;
         $status = $attendance?->status?->getLabel() ?? __('updated');
-        $activity = $this->booking->activityTitle();
 
-        return __('Your attendance for :activity was recorded as :status.', [
-            'activity' => $activity,
+        return __('Attendance recorded as :status for :activity', [
             'status' => $status,
+            'activity' => $this->booking->activityTitle(),
         ]);
+    }
+
+    public function inboxBody(object $notifiable): string
+    {
+        $this->booking->loadMissing('venue');
+
+        return collect([
+            $this->booking->start_at === null
+                ? null
+                : $this->booking->start_at->copy()
+                    ->timezone($this->booking->timezone)
+                    ->locale(config('app.locale'))
+                    ->format('j M Y, H:i'),
+            $this->booking->venue?->name,
+        ])->filter()->implode(' · ');
     }
 
     public function inboxUrl(object $notifiable): ?string

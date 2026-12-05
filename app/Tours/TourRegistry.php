@@ -64,8 +64,10 @@ final class TourRegistry
             return collect();
         }
 
+        $navigator = app(TourNavigator::class);
+
         return $this->all()
-            ->filter(fn (Tour $tour): bool => in_array($pageClass, $tour->pages(), true))
+            ->filter(fn (Tour $tour): bool => $navigator->matchesPage($tour, $pageClass))
             ->values();
     }
 

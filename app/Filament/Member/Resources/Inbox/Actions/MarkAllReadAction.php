@@ -6,7 +6,6 @@ use App\Filament\Concerns\HasStableLivewireKey;
 use App\Filament\Member\Resources\Inbox\InboxResource;
 use App\Filament\Support\RefreshesNavigationChrome;
 use App\Models\InboxNotification;
-use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Contracts\HasTable;
@@ -35,10 +34,10 @@ class MarkAllReadAction extends Action
 
                 return InboxResource::unreadCount() > 0;
             })
+            // Rendered in the reserved selection strip (inbox-selection-idle); keep the
+            // toolbar action for mount/callAction while hiding the duplicate control.
             ->extraAttributes([
-                'x-cloak' => true,
-                'x-show' => '! getSelectedRecordsCount()',
-                ...TourTarget::attributes('member.inbox.mark-all-read'),
+                'class' => 'hidden',
             ])
             ->action(function (Action $action): void {
                 InboxResource::getEloquentQuery()

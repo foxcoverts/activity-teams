@@ -17,8 +17,8 @@ use App\Filament\Member\Widgets\MyTeamsWidget;
 use App\Filament\Member\Widgets\NeedsResponseWidget;
 use App\Filament\Member\Widgets\NextLedBookingWidget;
 use App\Filament\Member\Widgets\ThisWeekWidget;
-use App\Filament\Member\Widgets\UnreadInboxWidget;
 use App\Filament\Teams\Resources\NewsPosts\Pages\ViewNewsPost;
+use App\Livewire\NotificationCentre;
 use App\Models\Activity;
 use App\Models\Audience;
 use App\Models\Booking;
@@ -76,7 +76,6 @@ class DashboardTest extends TestCase
     public function test_the_dashboard_page_shows_the_sections_in_the_fixed_order(): void
     {
         $this->assertSame([
-            UnreadInboxWidget::class,
             DebriefsDueWidget::class,
             ThisWeekWidget::class,
             NeedsResponseWidget::class,
@@ -115,7 +114,6 @@ class DashboardTest extends TestCase
             ->assertSee('Open a team below to get started.')
             ->assertDontSee('Browse team bookings');
         Livewire::test(ThisWeekWidget::class)->assertDontSee('This week');
-        Livewire::test(UnreadInboxWidget::class)->assertDontSee('Mark all read');
         Livewire::test(NeedsResponseWidget::class)->assertDontSee('Needs your response');
         Livewire::test(AssignedTasksWidget::class)->assertDontSee('Your tasks');
         Livewire::test(NextLedBookingWidget::class)->assertDontSee('Next booking you lead');
@@ -282,31 +280,15 @@ class DashboardTest extends TestCase
         Livewire::test(AllCaughtUpWidget::class)->assertSee("You're all caught up");
     }
 
-    public function test_unread_inbox_preview_refills_and_marks_rows_read(): void
+    public function test_unread_inbox_notices_block_all_caught_up_without_a_dashboard_section(): void
     {
         $booking = $this->booking('2026-12-10 09:00:00', null);
-        foreach (range(1, 7) as $i) {
-            $this->travel($i)->minutes();
-            $this->member->notify(new LeadNeededNotification($booking, null));
-        }
-        $this->travelTo(Carbon::parse('2026-11-03 12:30:00'));
+        $this->member->notify(new LeadNeededNotification($booking, null));
 
-        $component = Livewire::test(UnreadInboxWidget::class)->assertSee('Inbox')->assertSee('Mark shown read');
-
-        $this->assertCount(5, $component->viewData('rows'));
-        $this->assertSame(7, $component->viewData('total'));
-
-        $component->call('markShownRead', $component->viewData('rows')->pluck('id')->all())
-            ->assertDispatched('dashboard-updated');
-
-        $this->assertCount(2, $component->viewData('rows'));
-        $this->assertSame(2, $component->viewData('total'));
-
-        $component->assertDontSee('Mark shown read')->call('markRead', $component->viewData('rows')->first()->id);
-        $this->assertSame(1, $this->member->unreadNotifications()->count());
-
-        $component->call('markAllRead')->assertDontSee('Mark all read');
-        $this->assertSame(0, $this->member->unreadNotifications()->count());
+        Livewire::test(AllCaughtUpWidget::class)->assertDontSee("You're all caught up");
+        $this->get(Dashboard::getUrl(panel: 'member'))
+            ->assertOk()
+            ->assertDontSee('Mark shown read');
     }
 
     public function test_mark_read_cannot_touch_another_members_notifications(): void
@@ -315,7 +297,7 @@ class DashboardTest extends TestCase
         $booking = $this->booking('2026-12-10 09:00:00', null);
         $other->notify(new LeadNeededNotification($booking, null));
 
-        Livewire::test(UnreadInboxWidget::class)->call('markRead', $other->notifications()->first()->id);
+        Livewire::test(NotificationCentre::class)->call('markRead', $other->notifications()->first()->id);
 
         $this->assertSame(1, $other->unreadNotifications()->count());
     }
@@ -378,7 +360,10 @@ class DashboardTest extends TestCase
 
     public function test_marking_notices_read_refreshes_the_sidebar_and_topbar_badges(): void
     {
-        Livewire::test(UnreadInboxWidget::class)
+        $booking = $this->booking('2026-12-10 09:00:00', null);
+        $this->member->notify(new LeadNeededNotification($booking, null));
+
+        Livewire::test(NotificationCentre::class)
             ->call('markAllRead')
             ->assertDispatched('refresh-sidebar')
             ->assertDispatched('refresh-topbar');

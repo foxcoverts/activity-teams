@@ -19,20 +19,24 @@ class TaskMailThread
     {
         $task->loadMissing(['venue']);
 
-        $venue = filled($task->location?->name ?? $task->venue?->name)
-            ? ($task->location?->name ?? $task->venue?->name)
-            : __('No venue');
-
-        $due = $task->due_at !== null
-            ? localDate($task->due_at, config('app.timezone'))->isoFormat('ddd D MMM YYYY HH:mm')
-            : __('No due date');
-
-        return __(':kind: :summary at :venue, due :due', [
+        $subject = __(':kind: :summary', [
             'kind' => $kind,
             'summary' => $task->summary,
-            'venue' => $venue,
-            'due' => $due,
         ]);
+
+        $venue = $task->location?->name ?? $task->venue?->name;
+
+        if (filled($venue)) {
+            $subject .= __(' at :venue', ['venue' => $venue]);
+        }
+
+        if ($task->due_at !== null) {
+            $subject .= __(', due :due', [
+                'due' => localDate($task->due_at, config('app.timezone'))->isoFormat('ddd D MMM YYYY HH:mm'),
+            ]);
+        }
+
+        return $subject;
     }
 
     public static function reference(Task $task): string

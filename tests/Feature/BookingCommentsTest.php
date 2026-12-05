@@ -392,12 +392,12 @@ class BookingCommentsTest extends TestCase
             $this->assertSame(MailChannel::BookingsComments->value, $row->data['mail_channel']);
             $this->assertStringContainsString('comment='.$comment->getKey(), $row->data['url']);
             $this->assertStringContainsString((string) $booking->getKey(), $row->data['url']);
-            $this->assertNotNull($row->read_at);
+            $this->assertNull($row->read_at);
             $this->assertNotNull($row->digest_notified_at);
         }
 
         $this->actingAs($manager);
-        $this->assertSame(0, InboxResource::unreadCount());
+        $this->assertSame(1, InboxResource::unreadCount());
     }
 
     public function test_comment_mail_is_queued_when_comments_are_on_and_skipped_when_they_are_off(): void
@@ -434,7 +434,7 @@ class BookingCommentsTest extends TestCase
         $this->assertNull($row->digest_notified_at);
 
         $this->actingAs($manager);
-        $this->assertSame(1, InboxResource::unreadCount());
+        $this->assertSame(2, InboxResource::unreadCount());
 
         Mail::fake();
         $manager->forceFill([

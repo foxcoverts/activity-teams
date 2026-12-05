@@ -2,7 +2,6 @@
 
 namespace App\Tours\User;
 
-use App\Filament\Member\Pages\Dashboard;
 use App\Models\User;
 use App\Tours\Contracts\Tour;
 use App\Tours\TourEnsure;
@@ -34,20 +33,25 @@ class DashboardTour implements Tour
     public function keywords(): array
     {
         return [
+            'account',
+            'avatar',
             'dashboard',
-            'overview',
+            'help',
             'home',
+            'overview',
+            'profile',
+            'user menu',
         ];
     }
 
     /**
+     * Empty = every Filament page (account menu and Help are global chrome).
+     *
      * @return list<class-string>
      */
     public function pages(): array
     {
-        return [
-            Dashboard::class,
-        ];
+        return [];
     }
 
     public function autoStart(): bool
@@ -79,8 +83,8 @@ class DashboardTour implements Tour
             TourStep::make(
                 null,
                 __('Welcome'),
-                __('This is your :home. It brings together things you need to act on, what is coming up soon, and what has happened recently.', [
-                    'home' => '<span style="display:inline-flex;align-items:center;gap:0.35rem;font-weight:600">'.svg('heroicon-o-home', 'size-4')->toHtml().__('Home').'</span>',
+                __('Your account menu and :help are available on every page. This walkthrough shows where to find them.', [
+                    'help' => '<strong>'.__('Help').'</strong>',
                 ]),
             ),
             TourStep::make(
@@ -123,7 +127,7 @@ class DashboardTour implements Tour
                     'help' => '<strong>'.__('Help').'</strong>',
                 ]),
                 'bottom',
-            )->allowPageInteraction()->advanceOn('click'),
+            )->allowPageInteraction()->advanceOn('click')->skipIfMissing(),
             TourStep::make(
                 'member.help.auto-start',
                 __('Automatic tours'),

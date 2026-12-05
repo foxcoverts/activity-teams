@@ -184,7 +184,7 @@ class MemberDashboard
             );
 
         return $this->thisWeek()['rows']->isNotEmpty()
-            || $this->unreadPreview()->isNotEmpty()
+            || $this->hasUnreadInbox()
             || $needs['awaiting']->isNotEmpty()
             || $needs['maybe']->isNotEmpty()
             || $needs['tasks']->isNotEmpty()
@@ -213,18 +213,13 @@ class MemberDashboard
             ->exists();
     }
 
-    /**
-     * @return Collection<int, InboxNotification>
-     */
-    public function unreadPreview(): Collection
+    public function hasUnreadInbox(): bool
     {
         return InboxNotification::query()
             ->where('notifiable_type', $this->user->getMorphClass())
             ->where('notifiable_id', $this->user->getKey())
             ->whereNull('read_at')
-            ->orderByDesc('created_at')
-            ->limit(self::PREVIEW_LIMIT)
-            ->get();
+            ->exists();
     }
 
     /**

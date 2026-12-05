@@ -74,7 +74,7 @@ class PostCommentAction
             }
 
             Mail::to($recipient)->send(new CommentMail($comment, $recipient));
-            $this->markInboxRead($recipient, $comment);
+            $this->markInboxDigestNotified($recipient, $comment);
         }
     }
 
@@ -151,7 +151,7 @@ class PostCommentAction
             || ($author instanceof User && $recipient->is($author));
     }
 
-    private function markInboxRead(User $recipient, Comment $comment): void
+    private function markInboxDigestNotified(User $recipient, Comment $comment): void
     {
         $row = $recipient->notifications()
             ->where('type', CommentNotification::class)
@@ -161,6 +161,6 @@ class PostCommentAction
                 fn (InboxNotification $notification): bool => ($notification->data['rebuild']['comment_id'] ?? null) === $comment->getKey(),
             );
 
-        $row?->markReadForDelivery();
+        $row?->markDigestNotified();
     }
 }

@@ -126,7 +126,7 @@ These show up next to roles in UI and stories — do not treat them as the same 
 - [US-67 Member Notification Inbox](US-67-member-notification-inbox.md) — `done`
 - [US-69 Member Dashboard: What Needs My Attention](US-69-member-dashboard.md) — `done`
 - [US-70 Dashboard: My Bookings This Week](US-70-dashboard-this-week.md) — `done`
-- [US-71 Dashboard: Unread Inbox Preview](US-71-dashboard-unread-inbox.md) — `done`
+- [US-71 Dashboard: Unread Inbox Preview](US-71-dashboard-unread-inbox.md) — `retired`
 - [US-72 Dashboard: Responses Still Needed](US-72-dashboard-needs-response.md) — `done`
 - [US-73 Dashboard: Next Booking I Lead](US-73-dashboard-next-led-booking.md) — `done`
 - [US-74 Dashboard: Latest News](US-74-dashboard-latest-news.md) — `done`

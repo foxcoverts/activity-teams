@@ -2,10 +2,9 @@
 
 namespace App\Tours\User;
 
-use App\Filament\Member\Pages\Dashboard as MemberDashboardPage;
-use App\Filament\Member\Resources\Inbox\Pages\ListNotifications;
 use App\Models\User;
 use App\Tours\Contracts\Tour;
+use App\Tours\TourEnsure;
 use App\Tours\TourOverlayClickBehavior;
 use App\Tours\TourStep;
 
@@ -38,31 +37,19 @@ class InboxTour implements Tour
             'notices',
             'messages',
             'inbox',
+            'bell',
+            'rsvp',
         ];
     }
 
     /**
-     * Inbox list first — Help “Open page” lands here. Start still hands off via
-     * entryPages() to Home where the walkthrough begins.
+     * Empty = every Filament page (notification bell is global chrome).
      *
      * @return list<class-string>
      */
     public function pages(): array
     {
-        return [
-            ListNotifications::class,
-            MemberDashboardPage::class,
-        ];
-    }
-
-    /**
-     * @return list<class-string>
-     */
-    public function entryPages(): array
-    {
-        return [
-            MemberDashboardPage::class,
-        ];
+        return [];
     }
 
     public function autoStart(): bool
@@ -99,37 +86,35 @@ class InboxTour implements Tour
             TourStep::make(
                 null,
                 __('Your inbox'),
-                __('Notices from bookings and the team land here so you do not have to dig through email. Reach Inbox from Home, the header envelope, or :inbox in the menu.', [
-                    'inbox' => '<strong>'.__('Inbox').'</strong>',
-                ]),
-            )->page(MemberDashboardPage::class),
+                __('Notices from bookings and the team land here so you do not have to dig through email. The notification bell is the quick way in.'),
+            ),
             TourStep::make(
-                'member.dashboard.inbox-open',
-                __('Open Inbox'),
-                __('Open the full list to catch up. Tap :open when you are ready.', [
-                    'open' => '<strong>'.__('Open inbox').'</strong>',
-                ]),
+                'member.header.inbox',
+                __('Notification bell'),
+                __('When something is waiting, the bell glows and shows a badge. Tap it to open the panel.'),
                 'bottom',
-            )->page(MemberDashboardPage::class)->allowPageInteraction()->advanceOn('click'),
+            )->allowPageInteraction()->advanceOn('click'),
             TourStep::make(
-                'member.inbox.list',
+                'member.header.inbox-list',
                 __('A notice'),
-                __('Unread notices appear at the top with the title and when they arrived.'),
+                __('Each notice shows a title, short description, and when it arrived. Booking and task invites include respond buttons under the description.'),
                 'bottom',
-            )->page(ListNotifications::class),
+            )->ensure(TourEnsure::NotificationCentreOpen),
             TourStep::make(
-                'member.inbox.mark-all-read',
+                'member.header.inbox-mark-all-read',
                 __('Mark read'),
-                __('Clear the badge with :mark_all when you are caught up. Opening a notice also marks it read.', [
+                __('Use :mark_all when you are caught up, or tap a notice’s icon to mark that one read. Opening a notice also marks it read.', [
                     'mark_all' => '<strong>'.__('Mark all read').'</strong>',
                 ]),
                 'bottom',
-            )->page(ListNotifications::class)->allowPageInteraction()->advanceOn('click'),
+            )->ensure(TourEnsure::NotificationCentreOpen)->skipIfMissing(),
             TourStep::make(
-                null,
-                __('Done'),
-                __('The badge clears as you catch up. Home’s unread block and the header envelope appear when something new arrives.'),
-            )->page(ListNotifications::class),
+                'member.header.inbox-open',
+                __('Full inbox'),
+                __(':open_inbox at the bottom of the panel opens the full list for history and bulk select.', [
+                    'open_inbox' => '<strong>'.__('Open inbox').'</strong>',
+                ]),
+            )->ensure(TourEnsure::NotificationCentreOpen),
         ];
     }
 }

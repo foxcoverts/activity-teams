@@ -31,12 +31,23 @@ class KeyHolderLeavingNotification extends Notification
         $this->afterCommit();
     }
 
+    public function inboxTitle(object $notifiable): string
+    {
+        return __(':member still holds keys after deleting their account', [
+            'member' => $this->member->name,
+        ]);
+    }
+
     public function inboxBody(object $notifiable): string
     {
-        return __(':member has deleted their account and still holds :keys. The keys stay assigned.', [
-            'member' => $this->member->name,
+        return __(':keys stay assigned.', [
             'keys' => $this->keys->pluck('name')->join(', '),
         ]);
+    }
+
+    public function inboxActorId(): ?string
+    {
+        return (string) $this->member->getKey();
     }
 
     public function inboxUrl(object $notifiable): ?string

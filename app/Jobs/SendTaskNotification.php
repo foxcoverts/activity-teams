@@ -10,6 +10,7 @@ use App\Mail\TaskInviteMail;
 use App\Models\Task;
 use App\Models\User;
 use App\Notifications\TaskHeldNotification;
+use App\Notifications\TaskInvitationNotification;
 use App\Support\MailPreference;
 use App\Support\TaskNotificationWindow;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -54,6 +55,8 @@ class SendTaskNotification implements ShouldQueue
 
         $kinds = $pending['kinds'] ?? [];
 
+        $skipAssigneeInbox = (bool) ($pending['skip_assignee_inbox'] ?? false);
+
         if (in_array(TaskNotificationWindow::CANCELLED, $kinds, true) || $task->isCancelled()) {
             $this->send(
                 $task,
@@ -62,6 +65,7 @@ class SendTaskNotification implements ShouldQueue
                 MailChannel::TasksUpdates,
                 skipDeclined: true,
                 hadCalendarChannel: true,
+                skipAssigneeInbox: $skipAssigneeInbox,
             );
 
             if ($task->isCancelled()) {
@@ -86,6 +90,7 @@ class SendTaskNotification implements ShouldQueue
                 $assignee,
                 fn (): TaskChangedMail => new TaskChangedMail($task, $assignee, $changes),
                 MailChannel::TasksUpdates,
+                skipAssigneeInbox: $skipAssigneeInbox,
             );
 
             return;
@@ -113,6 +118,7 @@ class SendTaskNotification implements ShouldQueue
         MailChannel $channel,
         bool $skipDeclined = false,
         bool $hadCalendarChannel = false,
+        bool $skipAssigneeInbox = false,
     ): void {
         $attendance = $task->attendance;
 
@@ -128,22 +134,49 @@ class SendTaskNotification implements ShouldQueue
         $channelActive = $hadCalendarChannel
             || ($task->isAssignedTo($assignee) && $task->assigneeHasCalendarChannel());
 
-        if (! $channelActive && ! MailPreference::allows($assignee, $channel, $task)) {
+        if ($channel === MailChannel::TasksMail) {
+            $assignee->notify(new TaskInvitationNotification($task));
+        } elseif (! $skipAssigneeInbox) {
             $assignee->notify(new TaskHeldNotification(
                 $task,
-                $channel === MailChannel::TasksMail
-                    ? __('You were assigned a task: :summary.', ['summary' => $task->summary])
-                    : __('An update to :summary is in your inbox.', ['summary' => $task->summary]),
+                __('An update to :summary is in your inbox.', ['summary' => $task->summary]),
             ));
+        }
 
+        if (! $channelActive && ! MailPreference::allows($assignee, $channel, $task)) {
             return;
         }
 
         Mail::to($assignee)->send($message());
 
+        if ($channel === MailChannel::TasksMail || ! $skipAssigneeInbox) {
+            $this->markDigestNotified(
+                $assignee,
+                $channel === MailChannel::TasksMail
+                    ? TaskInvitationNotification::class
+                    : TaskHeldNotification::class,
+                $task,
+            );
+        }
+
         if ($task->isCancelled()) {
             $task->clearCalendarChannel($assignee);
         }
+    }
+
+    /**
+     * @param  class-string  $type
+     */
+    private function markDigestNotified(User $user, string $type, Task $task): void
+    {
+        $user->notifications()
+            ->whereNull('read_at')
+            ->where('type', $type)
+            ->where('data->subject_type', $task::class)
+            ->where('data->subject_id', $task->getKey())
+            ->latest()
+            ->first()
+            ?->markDigestNotified();
     }
 
     private function resolveAssignee(Task $task, ?string $userId): ?User

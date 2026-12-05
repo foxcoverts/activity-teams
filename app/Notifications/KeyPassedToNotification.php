@@ -26,14 +26,27 @@ class KeyPassedToNotification extends Notification
         $this->afterCommit();
     }
 
+    public function inboxTitle(object $notifiable): string
+    {
+        return __('You now hold :ring', [
+            'ring' => $this->ring->name,
+        ]);
+    }
+
     public function inboxBody(object $notifiable): string
     {
         $from = $this->from instanceof User ? $this->from->name : __('the cupboard');
 
-        return __('You now hold :ring. It was passed to you from :from.', [
-            'ring' => $this->ring->name,
+        return __('Passed to you from :from.', [
             'from' => $from,
         ]);
+    }
+
+    public function inboxActorId(): ?string
+    {
+        $id = $this->from?->getKey();
+
+        return filled($id) ? (string) $id : null;
     }
 
     public function inboxUrl(object $notifiable): ?string

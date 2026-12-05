@@ -25,18 +25,41 @@ class LeadNeededNotification extends Notification
         $this->afterCommit();
     }
 
+    public function inboxTitle(object $notifiable): string
+    {
+        return __('Lead needed for :activity', [
+            'activity' => $this->booking->activityTitle(),
+        ]);
+    }
+
     public function inboxBody(object $notifiable): string
     {
-        $activity = $this->booking->activityTitle();
+        $this->booking->loadMissing('venue');
+
+        $schedule = collect([
+            $this->booking->start_at === null
+                ? null
+                : $this->booking->start_at->copy()
+                    ->timezone($this->booking->timezone)
+                    ->locale(config('app.locale'))
+                    ->format('j M Y, H:i'),
+            $this->booking->venue?->name,
+        ])->filter()->implode(' · ');
 
         if ($this->previousLead instanceof User) {
-            return __(':name is no longer the lead instructor for :activity.', [
+            $left = __(':name is no longer the lead instructor.', [
                 'name' => $this->previousLead->name,
-                'activity' => $activity,
             ]);
+
+            return filled($schedule) ? $left.' '.$schedule : $left;
         }
 
-        return __('Lead needed for :activity.', ['activity' => $activity]);
+        return $schedule;
+    }
+
+    public function inboxCollapses(): bool
+    {
+        return true;
     }
 
     public function inboxUrl(object $notifiable): ?string

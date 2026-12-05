@@ -10,7 +10,6 @@ use App\Filament\Member\Widgets\MyTeamsWidget;
 use App\Filament\Member\Widgets\NeedsResponseWidget;
 use App\Filament\Member\Widgets\NextLedBookingWidget;
 use App\Filament\Member\Widgets\ThisWeekWidget;
-use App\Filament\Member\Widgets\UnreadInboxWidget;
 use App\Filament\Pages\Dashboard as BaseDashboard;
 use BackedEnum;
 use Filament\Support\Icons\Heroicon;
@@ -44,7 +43,6 @@ class Dashboard extends BaseDashboard
     public function getWidgets(): array
     {
         return [
-            UnreadInboxWidget::class,
             DebriefsDueWidget::class,
             ThisWeekWidget::class,
             NeedsResponseWidget::class,

@@ -8,6 +8,7 @@ use App\Events\TaskAssigneeChanged;
 use App\Models\Task;
 use App\Models\TaskAttendance;
 use App\Models\User;
+use App\Support\ResolveTaskInvitationInbox;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -68,6 +69,8 @@ class RespondToTaskAssigneeAction
                     changes: ['status'],
                 ));
             }
+
+            app(ResolveTaskInvitationInbox::class)($task, $attendance->user);
         });
     }
 

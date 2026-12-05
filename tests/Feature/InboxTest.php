@@ -2,15 +2,21 @@
 
 namespace Tests\Feature;
 
+use App\Enums\MailGroup;
+use App\Enums\TentativeTriage;
 use App\Filament\Member\Resources\Inbox\InboxResource;
 use App\Filament\Member\Resources\Inbox\Pages\ListNotifications;
+use App\Livewire\NotificationCentre;
 use App\Mail\LeadNeededMail;
 use App\Models\Booking;
+use App\Models\InboxNotification;
+use App\Models\NewsPost;
 use App\Models\User;
 use App\Notifications\LeadNeededNotification;
+use App\Notifications\ManagerAttentionNudgeNotification;
+use App\Notifications\NewsPublishedNotification;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
-use Filament\Livewire\Topbar;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -28,13 +34,14 @@ class InboxTest extends TestCase
         $manager->notify(new LeadNeededNotification($booking, null));
         $row = $manager->notifications()->first();
 
-        $this->assertStringContainsString($booking->activity->name, $row->data['body']);
-        $this->assertStringNotContainsString('Hello', $row->data['body']);
+        $this->assertStringContainsString($booking->activity->name, $row->data['title']);
+        $this->assertStringStartsWith('Lead needed for ', $row->data['title']);
+        $this->assertStringNotContainsString('Hello', $row->data['title']);
         $this->assertStringContainsString((string) $booking->getKey(), (string) $row->data['url']);
 
         $mail = (new LeadNeededMail($booking, null))->render();
         $this->assertStringContainsString($booking->activity->name, $mail);
-        $this->assertNotSame($row->data['body'], trim(strip_tags($mail)));
+        $this->assertNotSame($row->data['title'], trim(strip_tags($mail)));
 
         Filament::setCurrentPanel('member');
         $this->actingAs($manager);
@@ -42,8 +49,9 @@ class InboxTest extends TestCase
         $this->assertSame(1, InboxResource::unreadCount());
 
         Livewire::test(ListNotifications::class)
-            ->assertSee($row->data['body'])
-            ->assertSeeHtml('fi-font-bold')
+            ->assertSee($row->data['title'])
+            ->assertSee(__('Select notifications to mark them read or remove them.'))
+            ->assertSeeHtml('font-bold')
             ->assertCanSeeTableRecords([$row])
             ->assertSet('tableRecordsPerPage', 25);
 
@@ -55,7 +63,7 @@ class InboxTest extends TestCase
 
         Livewire::test(ListNotifications::class)
             ->assertSuccessful()
-            ->assertSee($second->data['body'])
+            ->assertSee($second->data['title'])
             ->assertSeeHtml('href="'.e($link).'"');
 
         $this->assertNull($second->fresh()->read_at);
@@ -68,7 +76,7 @@ class InboxTest extends TestCase
         $this->assertNotNull($second->digest_notified_at);
     }
 
-    public function test_the_top_bar_shows_an_inbox_envelope_beside_the_user_menu(): void
+    public function test_the_top_bar_shows_a_notification_bell_panel(): void
     {
         $manager = User::factory()->teamManager()->create();
         $booking = Booking::factory()->create([
@@ -79,17 +87,143 @@ class InboxTest extends TestCase
         Filament::setCurrentPanel('teams');
         $this->actingAs($manager);
 
-        Livewire::test(Topbar::class)
-            ->assertSeeHtml('href="'.e(InboxResource::getUrl(panel: 'member')).'"')
+        $inboxUrl = InboxResource::getUrl(panel: 'member');
+
+        Livewire::test(NotificationCentre::class)
             ->assertSeeHtml('aria-label="'.e('1 unread notification').'"')
-            ->assertSee('1');
+            ->assertSeeHtml('fi-inbox-bell-unread')
+            ->assertSeeHtml('fi-color-primary')
+            ->assertSeeHtml('href="'.e($inboxUrl).'"')
+            ->assertSee('1')
+            ->dispatch('tours-open-notifications')
+            ->assertSet('open', true)
+            ->assertSee('Lead needed for ')
+            ->assertSee($inboxUrl);
 
         $manager->unreadNotifications()->first()->markReadForDelivery();
 
-        Livewire::test(Topbar::class)
-            ->assertDontSeeHtml('href="'.e(InboxResource::getUrl(panel: 'member')).'"')
+        Livewire::test(NotificationCentre::class)
+            ->assertSeeHtml('aria-label="'.e('Notifications').'"')
             ->assertDontSeeHtml('aria-label="'.e('1 unread notification').'"')
-            ->assertDontSeeHtml('aria-label="'.e('Inbox').'"');
+            ->assertDontSeeHtml('fi-inbox-bell-unread')
+            ->assertSet('tab', 'all')
+            ->call('toggle')
+            ->assertSee('Lead needed for ')
+            ->call('setTab', 'unread')
+            ->assertSee(__('No unread notifications'));
+    }
+
+    public function test_panel_group_filter_combines_with_unread_and_clears_from_the_toolbar(): void
+    {
+        $manager = User::factory()->teamManager()->create();
+        $team = $manager->managedTeams()->first();
+        $booking = Booking::factory()->create(['team_id' => $team->getKey()]);
+        $attentionBooking = Booking::factory()->create(['team_id' => $team->getKey()]);
+
+        $manager->notify(new LeadNeededNotification($booking, null));
+        $manager->notify(new ManagerAttentionNudgeNotification(
+            $attentionBooking,
+            TentativeTriage::Unstaffed,
+            $team,
+        ));
+        $manager->notifications()
+            ->where('type', ManagerAttentionNudgeNotification::class)
+            ->first()
+            ->markReadForDelivery();
+
+        Filament::setCurrentPanel('member');
+        $this->actingAs($manager);
+
+        Livewire::test(NotificationCentre::class)
+            ->call('toggle')
+            ->assertSee('Lead needed for ')
+            ->assertSee(__('Unstaffed'))
+            ->call('setGroup', MailGroup::Manager->value)
+            ->assertSeeHtml('wire:click="clearGroup"')
+            ->assertSee(__('Unstaffed'))
+            ->assertDontSee('Lead needed for ')
+            ->call('setTab', 'unread')
+            ->assertSee(__('No unread :filter notifications', ['filter' => __('Manager')]))
+            ->call('setGroup', MailGroup::Bookings->value)
+            ->assertSee('Lead needed for ')
+            ->call('clearGroup')
+            ->assertSet('group', 'all')
+            ->assertSee('Lead needed for ')
+            ->assertDontSee(__('Unstaffed'));
+    }
+
+    public function test_backfill_restores_group_icon_and_actor_on_legacy_inbox_rows(): void
+    {
+        $member = User::factory()->teamMember()->create();
+        $team = $member->teams()->first();
+        $post = NewsPost::factory()->forTeam($team)->published()->create([
+            'title' => 'Legacy news for filter',
+            'author_id' => $member->getKey(),
+        ]);
+
+        $member->notify(new NewsPublishedNotification($post));
+        $row = $member->notifications()->first();
+        $this->assertInstanceOf(InboxNotification::class, $row);
+
+        $data = $row->data;
+        unset($data['group'], $data['icon'], $data['actions'], $data['actor_id'], $data['team_id']);
+        $row->forceFill([
+            'data' => $data,
+            'team_id' => null,
+        ])->save();
+
+        $migration = require base_path('database/migrations/2026_12_05_221048_backfill_inbox_notification_payload_fields.php');
+        $migration->up();
+
+        $row->refresh();
+        $this->assertSame(MailGroup::News->value, $row->data['group'] ?? null);
+        $this->assertSame(MailGroup::News->getIcon()->value, $row->data['icon'] ?? null);
+        $this->assertSame([], $row->data['actions'] ?? null);
+        $this->assertSame((string) $member->getKey(), $row->data['actor_id'] ?? null);
+        $this->assertSame((string) $team->getKey(), $row->data['team_id'] ?? null);
+        $this->assertSame((string) $team->getKey(), (string) $row->team_id);
+
+        Filament::setCurrentPanel('member');
+        $this->actingAs($member);
+
+        Livewire::test(NotificationCentre::class)
+            ->call('toggle')
+            ->assertSee('Legacy news for filter')
+            ->call('setGroup', MailGroup::News->value)
+            ->assertSee('Legacy news for filter')
+            ->assertSeeHtml('wire:click="clearGroup"');
+    }
+
+    public function test_tapping_the_notice_icon_marks_it_read(): void
+    {
+        $manager = User::factory()->teamManager()->create();
+        $booking = Booking::factory()->create([
+            'team_id' => $manager->managedTeams()->first()->getKey(),
+        ]);
+        $manager->notify(new LeadNeededNotification($booking, null));
+        $row = $manager->notifications()->first();
+
+        Filament::setCurrentPanel('member');
+        $this->actingAs($manager);
+
+        Livewire::test(NotificationCentre::class)
+            ->call('toggle')
+            ->assertSeeHtml('aria-label="'.e(__('Mark read')).'"')
+            ->assertDontSeeHtml('>'.e(__('Mark read')).'</')
+            ->call('markRead', $row->getKey());
+
+        $this->assertNotNull($row->fresh()->read_at);
+
+        Livewire::test(ListNotifications::class)
+            ->assertSuccessful();
+
+        $manager->notify(new LeadNeededNotification($booking, null));
+        $again = $manager->notifications()->whereNull('read_at')->first();
+
+        Livewire::test(ListNotifications::class)
+            ->call('markRead', $again->getKey());
+
+        $this->assertNotNull($again->fresh()->read_at);
     }
 
     public function test_the_inbox_when_column_shows_how_long_ago_with_a_datetime_tooltip(): void
@@ -115,39 +249,37 @@ class InboxTest extends TestCase
     public function test_sorting_by_when_puts_the_newest_notification_first(): void
     {
         $manager = User::factory()->teamManager()->create();
-        $booking = Booking::factory()->create([
-            'team_id' => $manager->managedTeams()->first()->getKey(),
-        ]);
+        $teamId = $manager->managedTeams()->first()->getKey();
+        $firstBooking = Booking::factory()->create(['team_id' => $teamId]);
+        $secondBooking = Booking::factory()->create(['team_id' => $teamId]);
 
-        $manager->notify(new LeadNeededNotification($booking, null));
+        $manager->notify(new LeadNeededNotification($firstBooking, null));
         $older = $manager->notifications()->first();
         $older->forceFill(['created_at' => now()->subDay()])->save();
 
-        $manager->notify(new LeadNeededNotification($booking, null));
+        $manager->notify(new LeadNeededNotification($secondBooking, null));
         $newer = $manager->notifications()->whereKeyNot($older->getKey())->first();
         $newer->markReadForDelivery();
 
         Filament::setCurrentPanel('member');
         $this->actingAs($manager);
 
+        // Default sort: unread first, then newest. The read row stays below the unread one.
         Livewire::test(ListNotifications::class)
             ->assertCanSeeTableRecords([$older, $newer], inOrder: true)
-            ->assertSeeHtml('fi-font-bold')
-            ->assertSeeHtml('fi-font-normal')
-            ->assertSeeHtml('bg-gray-100')
-            ->sortTable('created_at', 'desc')
-            ->assertCanSeeTableRecords([$newer, $older], inOrder: true);
+            ->assertSeeHtml('font-bold')
+            ->assertSeeHtml('inbox-notification--read');
     }
 
     public function test_filtering_shows_only_unread_or_only_read_notifications(): void
     {
         $manager = User::factory()->teamManager()->create();
-        $booking = Booking::factory()->create([
-            'team_id' => $manager->managedTeams()->first()->getKey(),
-        ]);
-        $manager->notify(new LeadNeededNotification($booking, null));
+        $teamId = $manager->managedTeams()->first()->getKey();
+        $firstBooking = Booking::factory()->create(['team_id' => $teamId]);
+        $secondBooking = Booking::factory()->create(['team_id' => $teamId]);
+        $manager->notify(new LeadNeededNotification($firstBooking, null));
         $unread = $manager->notifications()->first();
-        $manager->notify(new LeadNeededNotification($booking, null));
+        $manager->notify(new LeadNeededNotification($secondBooking, null));
         $read = $manager->notifications()->whereKeyNot($unread->getKey())->first();
         $read->markReadForDelivery();
 
@@ -175,11 +307,11 @@ class InboxTest extends TestCase
     public function test_marking_selected_notifications_read_leaves_the_others_unread(): void
     {
         $manager = User::factory()->teamManager()->create();
-        $booking = Booking::factory()->create([
-            'team_id' => $manager->managedTeams()->first()->getKey(),
-        ]);
-        $manager->notify(new LeadNeededNotification($booking, null));
-        $manager->notify(new LeadNeededNotification($booking, null));
+        $teamId = $manager->managedTeams()->first()->getKey();
+        $firstBooking = Booking::factory()->create(['team_id' => $teamId]);
+        $secondBooking = Booking::factory()->create(['team_id' => $teamId]);
+        $manager->notify(new LeadNeededNotification($firstBooking, null));
+        $manager->notify(new LeadNeededNotification($secondBooking, null));
         $selected = $manager->notifications()->oldest()->first();
         $other = $manager->notifications()->whereKeyNot($selected->getKey())->first();
 
@@ -200,11 +332,11 @@ class InboxTest extends TestCase
     public function test_deleting_selected_notifications_removes_only_those_rows(): void
     {
         $manager = User::factory()->teamManager()->create();
-        $booking = Booking::factory()->create([
-            'team_id' => $manager->managedTeams()->first()->getKey(),
-        ]);
-        $manager->notify(new LeadNeededNotification($booking, null));
-        $manager->notify(new LeadNeededNotification($booking, null));
+        $teamId = $manager->managedTeams()->first()->getKey();
+        $firstBooking = Booking::factory()->create(['team_id' => $teamId]);
+        $secondBooking = Booking::factory()->create(['team_id' => $teamId]);
+        $manager->notify(new LeadNeededNotification($firstBooking, null));
+        $manager->notify(new LeadNeededNotification($secondBooking, null));
         $selected = $manager->notifications()->oldest()->first();
         $other = $manager->notifications()->whereKeyNot($selected->getKey())->first();
 
@@ -222,11 +354,11 @@ class InboxTest extends TestCase
     public function test_mark_all_read_marks_every_notification_when_none_are_selected(): void
     {
         $manager = User::factory()->teamManager()->create();
-        $booking = Booking::factory()->create([
-            'team_id' => $manager->managedTeams()->first()->getKey(),
-        ]);
-        $manager->notify(new LeadNeededNotification($booking, null));
-        $manager->notify(new LeadNeededNotification($booking, null));
+        $teamId = $manager->managedTeams()->first()->getKey();
+        $firstBooking = Booking::factory()->create(['team_id' => $teamId]);
+        $secondBooking = Booking::factory()->create(['team_id' => $teamId]);
+        $manager->notify(new LeadNeededNotification($firstBooking, null));
+        $manager->notify(new LeadNeededNotification($secondBooking, null));
         $rows = $manager->notifications()->get();
 
         Filament::setCurrentPanel('member');

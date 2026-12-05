@@ -6,6 +6,7 @@ use App\Enums\BookingAttendeeStatus;
 use App\Models\Booking;
 use App\Models\User;
 use App\Support\DeclinedSessions;
+use App\Support\ResolveBookingInvitationInbox;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -39,7 +40,12 @@ class RespondToBookingAction
         $author = $this->user ?? (is_string($attendee) ? User::findOrFail($attendee) : $attendee);
 
         $attendance = $this->booking->attendees()->find($attendeeId)?->attendance;
-        if (($attendance?->status?->isSame($status) ?? false) && ($attendance?->comment === $comment)) {
+
+        if ($attendance === null) {
+            throw new InvalidArgumentException(__('You are not on this booking.'));
+        }
+
+        if (($attendance->status?->isSame($status) ?? false) && ($attendance->comment === $comment)) {
             return;
         }
 
@@ -97,5 +103,11 @@ class RespondToBookingAction
                 ->event('attendance_updated')
                 ->log('Attendance updated');
         });
+
+        $responder = User::query()->find($attendeeId);
+
+        if ($responder instanceof User) {
+            app(ResolveBookingInvitationInbox::class)($this->booking, $responder);
+        }
     }
 }

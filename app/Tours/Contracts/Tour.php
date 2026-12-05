@@ -23,6 +23,7 @@ interface Tour
 
     /**
      * Livewire / Filament page classes this tour matches.
+     * An empty list matches every Filament page (global chrome such as the notification bell).
      *
      * @return list<class-string>
      */

@@ -8,6 +8,7 @@ use App\Enums\BookingAttendeeStatus;
 use App\Enums\ScheduleNudgeTier;
 use App\Support\DeclinedSessions;
 use App\Support\ManagerAttention;
+use App\Support\ResolveBookingInvitationInbox;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Str;
@@ -54,6 +55,13 @@ class BookingAttendance extends Pivot
 
         static::deleted(function (BookingAttendance $attendance): void {
             ManagerAttention::flush($attendance->booking?->team_id ?? Booking::query()->whereKey($attendance->booking_id)->value('team_id'));
+
+            $booking = $attendance->booking ?? Booking::query()->find($attendance->booking_id);
+            $attendee = $attendance->user ?? User::query()->find($attendance->user_id);
+
+            if ($booking instanceof Booking && $attendee instanceof User) {
+                app(ResolveBookingInvitationInbox::class)($booking, $attendee);
+            }
         });
     }
 

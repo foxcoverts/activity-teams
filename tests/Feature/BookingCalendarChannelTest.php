@@ -118,7 +118,10 @@ class BookingCalendarChannelTest extends TestCase
         }
 
         Mail::assertSent(BookingChangedMail::class, fn (BookingChangedMail $mail): bool => $mail->hasTo($attendee->email));
-        $this->assertFalse($attendee->notifications()->where('type', BookingHeldNotification::class)->exists());
+        $row = $attendee->notifications()->where('type', BookingHeldNotification::class)->first();
+        $this->assertNotNull($row);
+        $this->assertNull($row->read_at);
+        $this->assertNotNull($row->digest_notified_at);
     }
 
     public function test_inbound_refresh_with_prefs_off_sends_ics_and_opens_the_channel(): void

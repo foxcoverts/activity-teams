@@ -25,13 +25,24 @@ class NewsPublishedNotification extends Notification implements ClearsWhenSubjec
         $this->post->loadMissing(['team', 'author']);
     }
 
+    public function inboxTitle(object $notifiable): string
+    {
+        return $this->post->title;
+    }
+
     public function inboxBody(object $notifiable): string
     {
-        return __(':author published “:title” for :team.', [
+        return __(':author published this for :team.', [
             'author' => $this->post->author?->name ?? __('someone'),
-            'title' => $this->post->title,
             'team' => $this->post->team?->name ?? __('a team'),
         ]);
+    }
+
+    public function inboxActorId(): ?string
+    {
+        $id = $this->post->author?->getKey();
+
+        return filled($id) ? (string) $id : null;
     }
 
     public function inboxUrl(object $notifiable): ?string

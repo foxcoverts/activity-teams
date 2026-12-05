@@ -25,16 +25,29 @@ class KeyReturnedToCupboardNotification extends Notification
         $this->afterCommit();
     }
 
+    public function inboxTitle(object $notifiable): string
+    {
+        return __(':ring is back in the cupboard', [
+            'ring' => $this->ring->name,
+        ]);
+    }
+
     public function inboxBody(object $notifiable): string
     {
         if ($this->previousHolder instanceof User) {
-            return __(':ring is back in the cupboard. It was previously held by :holder.', [
-                'ring' => $this->ring->name,
+            return __('Previously held by :holder.', [
                 'holder' => $this->previousHolder->name,
             ]);
         }
 
-        return __(':ring is back in the cupboard.', ['ring' => $this->ring->name]);
+        return '';
+    }
+
+    public function inboxActorId(): ?string
+    {
+        $id = $this->previousHolder?->getKey();
+
+        return filled($id) ? (string) $id : null;
     }
 
     public function inboxUrl(object $notifiable): ?string

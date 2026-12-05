@@ -26,12 +26,22 @@ class LastManagerLeavingNotification extends Notification
         $this->afterCommit();
     }
 
-    public function inboxBody(object $notifiable): string
+    public function inboxTitle(object $notifiable): string
     {
-        return __(':member was the last manager of :teams and has deleted their account.', [
+        return __(':member was the last manager of :teams', [
             'member' => $this->member->name,
             'teams' => $this->teams->pluck('name')->join(', '),
         ]);
+    }
+
+    public function inboxBody(object $notifiable): string
+    {
+        return __('They have deleted their account.');
+    }
+
+    public function inboxActorId(): ?string
+    {
+        return (string) $this->member->getKey();
     }
 
     public function inboxUrl(object $notifiable): ?string
