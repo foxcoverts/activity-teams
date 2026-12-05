@@ -49,13 +49,22 @@ A person may belong to several teams with different membership roles on each.
 | **Attendee** | On a booking roster (`booking_user`) with an attendance status (Accepted, Tentative, Declined, Needs action, …). | `BookingPolicy::view` that booking; update **their own** attendance while the booking is not past/cancelled (`BookingAttendancePolicy::update` / `acceptsInvites()`). Does **not** by itself grant team-wide member or manager powers — roster access can outlive team membership (Teams tenant via past invite). Guest list UI still requires current team membership (or manager update). |
 | **Lead instructor** | Person named on a booking (`lead_instructor_id`). Often also a team member/manager, but the lead powers are per booking. | Complete debrief from the booking header when allowed; Confirm attendees when allowed (action is lead\|manager; guest-list UI also needs current membership or manager). Lead contact windows ([US-18](US-18-lead-instructor-contact-access.md)); lead debrief nudges and lead dashboard “debriefs due”. Does **not** grant booking edit, attendance override, or other team-wide manager powers. |
 
+### Task-scoped (not membership)
+
+| Role | What it is | Typical access |
+| --- | --- | --- |
+| **Assignee** | Sole person on a task (`task_user`) with a response status (Needs action, Accepted, Declined, …). Parallel to booking **Attendee**, not a multi-person guest list ([US-79](US-79-task-assignees-and-imip.md)). | Respond to / complete that task when allowed; task view Accept/Decline; assignee mail and calendar channel. Assignment is team members only today (unlike booking guests). Does **not** by itself grant team-wide member or manager powers. |
+
+In-app tour classes live under `App\Tours\{Role}\` with KEY prefixes that match these roles (User, Oversight, System admin, Member, Manager, Attendee, Lead instructor, Assignee). **Parent** is a membership role but has no tour audience yet. Capability badges and outside contacts do not get tour folders.
+
 ### Related states (not roles)
 
 These show up next to roles in UI and stories — do not treat them as the same thing:
 
 - **Placeholder** — invited account shell before claim (no password / often no user email yet).
 - **Suspended** / **Deleted** — account lifecycle ([US-48](US-48-suspend-and-restore-a-member.md), [US-57](US-57-member-account-privacy-controls.md)); blocks normal access.
-- **Key holder** — holds a key that opens a relevant lock; a capability badge, not a membership role ([US-03](US-03-booking-venue-access-logistics.md)).
+- **Key holder** — holds a key that opens a relevant lock; a capability badge, not a membership role ([US-03](US-03-booking-venue-access-logistics.md)). Tours for key holding nest under **Member**.
+- **Treasurer** — external money contact for merchandise invoices (email copy out of the app). There is no treasurer role in the app ([merchandise-stash-domain.md](merchandise-stash-domain.md)).
 
 ## Core Qualifications & Team Management
 

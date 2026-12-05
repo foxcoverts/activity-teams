@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Filament\Auth\EditProfile;
 use App\Filament\Auth\Login;
+use App\Filament\Help\HelpResource;
 use App\Filament\Member\Pages\Feeds;
 use App\Filament\Member\Pages\NotificationSettings;
 use App\Filament\Navigation\CrossPanelLinks;
@@ -15,24 +16,7 @@ use App\Http\Middleware\RememberTenantTeam;
 use App\Http\Middleware\RequireProfileConfirmation;
 use App\Http\Middleware\ShowPublicBookingSummary;
 use App\Models\Team;
-use App\Tours\Member\BookingViewTour;
-use App\Tours\Member\CalendarFeedsTour;
-use App\Tours\Member\CompleteDebriefTour;
-use App\Tours\Member\DashboardTour;
-use App\Tours\Member\InboxTour;
-use App\Tours\Member\LeadInstructorTour;
-use App\Tours\Member\MaybeBookingTour;
-use App\Tours\Member\PassKeyTour;
-use App\Tours\Member\RespondToBookingTour;
-use App\Tours\Member\RespondToTaskTour;
-use App\Tours\Teams\ActivitiesTour;
-use App\Tours\Teams\CreateBookingTour;
-use App\Tours\Teams\EquipmentSetsTour;
-use App\Tours\Teams\InviteBookingPeopleTour;
-use App\Tours\Teams\InviteTeamMembersTour;
-use App\Tours\Teams\ManageBookingAttendanceTour;
-use App\Tours\Teams\OrganiseEquipmentSetsTour;
-use App\Tours\Teams\VenuesTour;
+use App\Tours\RegisteredTours;
 use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Http\Middleware\Authenticate;
@@ -70,32 +54,16 @@ class TeamsPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/theme.css')
             ->plugin(FilamentActivitylog::make())
             ->plugin(FilamentFullCalendarPlugin::make())
-            ->plugin(ToursPlugin::make()->tours([
-                DashboardTour::class,
-                RespondToBookingTour::class,
-                MaybeBookingTour::class,
-                RespondToTaskTour::class,
-                CompleteDebriefTour::class,
-                LeadInstructorTour::class,
-                InboxTour::class,
-                BookingViewTour::class,
-                CreateBookingTour::class,
-                InviteBookingPeopleTour::class,
-                ManageBookingAttendanceTour::class,
-                PassKeyTour::class,
-                InviteTeamMembersTour::class,
-                ActivitiesTour::class,
-                EquipmentSetsTour::class,
-                OrganiseEquipmentSetsTour::class,
-                VenuesTour::class,
-                CalendarFeedsTour::class,
-            ]))
+            ->plugin(ToursPlugin::make()->tours(RegisteredTours::all()))
             ->tenant(Team::class, slugAttribute: 'slug')
             ->tenantMiddleware([
                 RememberTenantTeam::class,
             ], isPersistent: true)
             ->navigationGroups(NavigationGroup::class)
             ->discoverResources(in: app_path('Filament/Teams/Resources'), for: 'App\\Filament\\Teams\\Resources')
+            ->resources([
+                HelpResource::class,
+            ])
             ->discoverPages(in: app_path('Filament/Teams/Pages'), for: 'App\\Filament\\Teams\\Pages')
             ->pages([
                 Dashboard::class,
@@ -105,7 +73,8 @@ class TeamsPanelProvider extends PanelProvider
                 Action::make('help')
                     ->label(__('Help'))
                     ->icon(Heroicon::OutlinedQuestionMarkCircle)
-                    ->alpineClickHandler('$dispatch(\'tours-open-help\')')
+                    ->url(fn (): string => HelpResource::getUrl())
+                    ->alpineClickHandler('$event.preventDefault(); $dispatch(\'tours-open-help\')')
                     ->extraAttributes(TourTarget::attributes('member.user-menu.help'))
                     ->sort(0),
                 NotificationSettings::userMenuItem(),

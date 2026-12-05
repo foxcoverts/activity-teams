@@ -15,6 +15,13 @@ interface Tour
     public function label(): string;
 
     /**
+     * Search-only synonyms for global Help search. Never shown in the UI.
+     *
+     * @return list<string>
+     */
+    public function keywords(): array;
+
+    /**
      * Livewire / Filament page classes this tour matches.
      *
      * @return list<class-string>

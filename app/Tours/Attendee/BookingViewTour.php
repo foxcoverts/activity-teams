@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Tours\Member;
+namespace App\Tours\Attendee;
 
 use App\Enums\BookingStatus;
 use App\Filament\Member\Resources\Bookings\Pages\ListBookings as MemberListBookings;
@@ -16,7 +16,7 @@ use Illuminate\Http\Request;
 
 class BookingViewTour implements Tour
 {
-    public const KEY = 'member.booking-view';
+    public const KEY = 'attendee.booking-view';
 
     public function key(): string
     {
@@ -31,6 +31,18 @@ class BookingViewTour implements Tour
     public function label(): string
     {
         return __('Open a booking');
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'view booking',
+            'session',
+            'booking details',
+        ];
     }
 
     /**

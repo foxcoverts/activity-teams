@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Tours\Member;
+namespace App\Tours\User;
 
 use App\Filament\Member\Pages\Dashboard;
 use App\Models\User;
@@ -11,7 +11,7 @@ use App\Tours\TourStep;
 
 class DashboardTour implements Tour
 {
-    public const KEY = 'member.dashboard';
+    public const KEY = 'user.dashboard';
 
     public function key(): string
     {
@@ -26,6 +26,18 @@ class DashboardTour implements Tour
     public function label(): string
     {
         return __('Your home');
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'dashboard',
+            'overview',
+            'home',
+        ];
     }
 
     /**

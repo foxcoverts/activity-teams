@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Tours\Teams;
+namespace App\Tours\Manager;
 
 use App\Filament\Teams\Resources\Venues\Pages\ListVenues;
 use App\Models\Team;
@@ -13,7 +13,7 @@ use Filament\Facades\Filament;
 
 class VenuesTour implements Tour
 {
-    public const KEY = 'teams.venues';
+    public const KEY = 'manager.venues';
 
     public function key(): string
     {
@@ -28,6 +28,18 @@ class VenuesTour implements Tour
     public function label(): string
     {
         return __('Team venues');
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'venues',
+            'setup',
+            'venue',
+        ];
     }
 
     /**

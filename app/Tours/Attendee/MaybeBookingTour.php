@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Tours\Member;
+namespace App\Tours\Attendee;
 
 use App\Filament\Member\Pages\Dashboard as MemberDashboardPage;
 use App\Filament\Teams\Pages\Dashboard as TeamsDashboardPage;
@@ -14,7 +14,7 @@ use Filament\Facades\Filament;
 
 class MaybeBookingTour implements Tour
 {
-    public const KEY = 'member.maybe-booking';
+    public const KEY = 'attendee.maybe-booking';
 
     public function key(): string
     {
@@ -29,6 +29,18 @@ class MaybeBookingTour implements Tour
     public function label(): string
     {
         return __('When you answered Maybe');
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'tentative',
+            'maybe',
+            'unsure',
+        ];
     }
 
     /**

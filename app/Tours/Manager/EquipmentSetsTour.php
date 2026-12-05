@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Tours\Teams;
+namespace App\Tours\Manager;
 
 use App\Enums\TeamFeature;
 use App\Filament\Teams\Resources\EquipmentSets\Pages\ManageEquipmentSets;
@@ -14,7 +14,7 @@ use Filament\Facades\Filament;
 
 class EquipmentSetsTour implements Tour
 {
-    public const KEY = 'teams.equipment-sets';
+    public const KEY = 'manager.equipment-sets';
 
     public function key(): string
     {
@@ -29,6 +29,19 @@ class EquipmentSetsTour implements Tour
     public function label(): string
     {
         return __('Equipment sets');
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'kit',
+            'gear',
+            'equipment',
+            'sets',
+        ];
     }
 
     /**

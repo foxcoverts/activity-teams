@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Tours\Teams;
+namespace App\Tours\Manager;
 
 use App\Filament\Teams\Resources\Activities\Pages\ListActivities;
 use App\Models\Team;
@@ -13,7 +13,7 @@ use Filament\Facades\Filament;
 
 class ActivitiesTour implements Tour
 {
-    public const KEY = 'teams.activities';
+    public const KEY = 'manager.activities';
 
     public function key(): string
     {
@@ -28,6 +28,18 @@ class ActivitiesTour implements Tour
     public function label(): string
     {
         return __('Team activities');
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'activities',
+            'setup',
+            'activity',
+        ];
     }
 
     /**

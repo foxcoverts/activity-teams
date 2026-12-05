@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Tours\Member;
+namespace App\Tours\Assignee;
 
 use App\Filament\Member\Pages\Dashboard as MemberDashboardPage;
 use App\Filament\Teams\Pages\Dashboard as TeamsDashboardPage;
@@ -13,9 +13,9 @@ use App\Tours\TourOverlayClickBehavior;
 use App\Tours\TourStep;
 use Filament\Facades\Filament;
 
-class RespondToBookingTour implements Tour
+class RespondToTaskTour implements Tour
 {
-    public const KEY = 'member.respond-to-booking';
+    public const KEY = 'assignee.respond-to-task';
 
     public function key(): string
     {
@@ -24,12 +24,24 @@ class RespondToBookingTour implements Tour
 
     public function rank(): int
     {
-        return 20;
+        return 26;
     }
 
     public function label(): string
     {
-        return __('Respond to a booking');
+        return __('Respond to a task');
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'task',
+            'respond',
+            'accept task',
+        ];
     }
 
     /**
@@ -67,16 +79,12 @@ class RespondToBookingTour implements Tour
             $team = $tenant;
         }
 
-        $needs = (new MemberDashboard($user, $team))->needsResponse();
-
-        // Gate on Needs action only — Maybe rows share the widget and would
-        // leave the tour without a stable target if the member answers one.
-        return $needs['awaitingTotal'] > 0;
+        return (new MemberDashboard($user, $team))->needsResponse()['tasksTotal'] > 0;
     }
 
     public function unavailableHint(User $user, ?string $pageClass): ?string
     {
-        return __('This tour needs a booking waiting for your response.');
+        return __('This tour needs a task waiting for your response.');
     }
 
     public function overlayClickBehavior(): TourOverlayClickBehavior
@@ -90,42 +98,39 @@ class RespondToBookingTour implements Tour
     public function steps(): array
     {
         return [
-            // Start with no target so the overlay mounts immediately (Driver's
-            // wait-for-element UI greys the popover without a backdrop).
             TourStep::make(
                 null,
-                __('Respond to a booking'),
-                __('When a booking needs an answer from you, it appears on Home and your team overview — separate from what is coming up this week.'),
+                __('A task for you'),
+                __('Looks like you\'ve been asked to complete a task. Outstanding task invites appear on Home and your team overview under Needs your response.'),
             ),
             TourStep::make(
-                'member.dashboard.needs-action',
-                __('Awaiting response'),
-                __('Outstanding invites show up here and give you an overview of the booking details.'),
+                'member.dashboard.task-invites',
+                __('Tasks'),
+                __('Each invite shows the summary, when it is due, and asks whether you can take it on.'),
                 'bottom',
             ),
             TourStep::make(
-                'member.dashboard.respond',
+                'member.dashboard.task-respond',
                 __('Respond'),
-                __('Open :respond to choose whether you can help.', [
+                __('Open :respond to accept or decline.', [
                     'respond' => '<strong>'.__('Respond').'</strong>',
                 ]),
                 'left',
             )->allowPageInteraction()->advanceOn('click'),
             TourStep::make(
-                '[data-tour="member.dashboard.respond-choice"] .fi-dropdown-panel',
+                '[data-tour="member.dashboard.task-respond-choice"] .fi-dropdown-panel',
                 __('Choose an answer'),
-                __('Pick :can_help, :cannot, or :maybe. You can change this later from the booking.', [
-                    'can_help' => '<strong>'.__('Can help').'</strong>',
-                    'cannot' => '<strong>'.__('Cannot make it').'</strong>',
-                    'maybe' => '<strong>'.__('Maybe').'</strong>',
+                __('Pick :accept if you can take it on, or :decline if you cannot. You can change this later from the task.', [
+                    'accept' => '<strong>'.__('Accept').'</strong>',
+                    'decline' => '<strong>'.__('Decline').'</strong>',
                 ]),
                 'left',
-            )->ensure(TourEnsure::RespondMenuOpen)->allowPageInteraction()->advanceOn('click'),
+            )->ensure(TourEnsure::TaskRespondMenuOpen)->allowPageInteraction()->advanceOn('click'),
             TourStep::make(
                 null,
                 __('Done'),
-                __('Your response is saved. Find all your :bookings in the menu.', [
-                    'bookings' => '<strong>'.__('Bookings').'</strong>',
+                __('Accepted tasks move into :your_tasks on Home. Find every task from the menu.', [
+                    'your_tasks' => '<strong>'.__('Your tasks').'</strong>',
                 ]),
             ),
         ];

@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Auth\EditProfile;
 use App\Filament\Auth\Login;
 use App\Filament\Auth\Register;
+use App\Filament\Help\HelpResource;
 use App\Filament\Member\NavigationGroup;
 use App\Filament\Member\Pages\Dashboard;
 use App\Filament\Member\Pages\Feeds;
@@ -14,25 +15,7 @@ use App\Filament\Pages\ChangePassword;
 use App\Filament\Tours\ToursPlugin;
 use App\Http\Middleware\RequireProfileConfirmation;
 use App\Http\Middleware\ShowPublicBookingSummary;
-use App\Tours\Member\AvatarTour;
-use App\Tours\Member\BookingViewTour;
-use App\Tours\Member\CalendarFeedsTour;
-use App\Tours\Member\CompleteDebriefTour;
-use App\Tours\Member\DashboardTour;
-use App\Tours\Member\InboxTour;
-use App\Tours\Member\LeadInstructorTour;
-use App\Tours\Member\MaybeBookingTour;
-use App\Tours\Member\PassKeyTour;
-use App\Tours\Member\RespondToBookingTour;
-use App\Tours\Member\RespondToTaskTour;
-use App\Tours\Teams\ActivitiesTour;
-use App\Tours\Teams\CreateBookingTour;
-use App\Tours\Teams\EquipmentSetsTour;
-use App\Tours\Teams\InviteBookingPeopleTour;
-use App\Tours\Teams\InviteTeamMembersTour;
-use App\Tours\Teams\ManageBookingAttendanceTour;
-use App\Tours\Teams\OrganiseEquipmentSetsTour;
-use App\Tours\Teams\VenuesTour;
+use App\Tours\RegisteredTours;
 use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Http\Middleware\Authenticate;
@@ -74,29 +57,12 @@ class MemberPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/theme.css')
             ->plugin(FilamentActivitylog::make())
             ->plugin(FilamentFullCalendarPlugin::make())
-            ->plugin(ToursPlugin::make()->tours([
-                ActivitiesTour::class,
-                AvatarTour::class,
-                BookingViewTour::class,
-                CalendarFeedsTour::class,
-                CompleteDebriefTour::class,
-                CreateBookingTour::class,
-                DashboardTour::class,
-                EquipmentSetsTour::class,
-                InboxTour::class,
-                InviteBookingPeopleTour::class,
-                InviteTeamMembersTour::class,
-                LeadInstructorTour::class,
-                ManageBookingAttendanceTour::class,
-                MaybeBookingTour::class,
-                OrganiseEquipmentSetsTour::class,
-                PassKeyTour::class,
-                RespondToBookingTour::class,
-                RespondToTaskTour::class,
-                VenuesTour::class,
-            ]))
+            ->plugin(ToursPlugin::make()->tours(RegisteredTours::all()))
             ->navigationGroups(NavigationGroup::class)
             ->discoverResources(in: app_path('Filament/Member/Resources'), for: 'App\\Filament\\Member\\Resources')
+            ->resources([
+                HelpResource::class,
+            ])
             ->discoverPages(in: app_path('Filament/Member/Pages'), for: 'App\\Filament\\Member\\Pages')
             ->pages([
                 Dashboard::class,
@@ -107,7 +73,8 @@ class MemberPanelProvider extends PanelProvider
                 Action::make('help')
                     ->label(__('Help'))
                     ->icon(Heroicon::OutlinedQuestionMarkCircle)
-                    ->alpineClickHandler('$dispatch(\'tours-open-help\')')
+                    ->url(fn (): string => HelpResource::getUrl())
+                    ->alpineClickHandler('$event.preventDefault(); $dispatch(\'tours-open-help\')')
                     ->extraAttributes(TourTarget::attributes('member.user-menu.help'))
                     // Keep sort >= 0. A negative sort places Help before the theme switcher;
                     // Filament then treats Profile as a non-link header when the first

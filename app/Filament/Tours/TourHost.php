@@ -4,20 +4,18 @@ namespace App\Filament\Tours;
 
 use App\Models\User;
 use App\Tours\Contracts\Tour;
+use App\Tours\HelpCatalogue;
 use App\Tours\TourCompletions;
+use App\Tours\TourNavigator;
 use App\Tours\TourRegistry;
 use Filament\Actions\Action;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
-use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
-use Filament\Pages\Page;
 use Filament\Schemas\Concerns\InteractsWithSchemas;
 use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\View\View;
-use Illuminate\Http\Request;
-use Illuminate\Routing\Route;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -115,7 +113,6 @@ class TourHost extends Component implements HasActions, HasSchemas
         return Action::make('help')
             ->label(__('Help'))
             ->modalHeading(__('Help'))
-            ->modalDescription(__('Walkthroughs for this site. Replay anytime.'))
             ->modalIcon(Heroicon::OutlinedQuestionMarkCircle)
             ->modalSubmitAction(false)
             ->modalCancelActionLabel(__('Close'))
@@ -133,8 +130,6 @@ class TourHost extends Component implements HasActions, HasSchemas
     private function helpViewData(): array
     {
         $user = $this->user();
-        $registry = app(TourRegistry::class);
-        $completions = app(TourCompletions::class);
         $pageClass = $this->currentPageClass();
 
         if ($user === null) {
@@ -146,91 +141,10 @@ class TourHost extends Component implements HasActions, HasSchemas
             ];
         }
 
-        $finishedKeys = $completions->forUser($user)->keys()->all();
-
         return [
-            // Include unavailable unfinished tours so Help does not hide them on this page.
-            // Still omit tours that are not offered to this user at all.
-            'unplayed' => $registry->unfinishedForPage($user, $pageClass, $completions)
-                ->filter(fn (Tour $tour): bool => $tour->isOffered($user))
-                ->map(fn (Tour $tour): array => $this->helpTourRow($tour, $user, $pageClass))
-                ->all(),
-            'played' => $registry->playedForPage($user, $pageClass, $completions)
-                ->filter(fn (Tour $tour): bool => $tour->isOffered($user))
-                ->map(fn (Tour $tour): array => $this->helpTourRow($tour, $user, $pageClass))
-                ->all(),
-            'other' => $registry->otherTours($user, $pageClass)
-                ->map(fn (Tour $tour): array => [
-                    ...$this->helpTourRow($tour, $user, $pageClass),
-                    'url' => $this->tourUrl($tour, $user, $pageClass),
-                    'finished' => in_array($tour->key(), $finishedKeys, true),
-                ])
-                ->all(),
+            ...app(HelpCatalogue::class)->viewData($user, $pageClass),
             'dormantTourKey' => $this->dormantTourKey,
         ];
-    }
-
-    /**
-     * @return array{
-     *     key: string,
-     *     label: string,
-     *     available: bool,
-     *     unavailableHint: ?string,
-     *     recoveryUrl: ?string,
-     *     recoveryLabel: string,
-     * }
-     */
-    private function helpTourRow(Tour $tour, User $user, ?string $pageClass): array
-    {
-        $available = $tour->isAvailable($user, $pageClass);
-
-        return [
-            'key' => $tour->key(),
-            'label' => $tour->label(),
-            'available' => $available,
-            'unavailableHint' => $available ? null : $this->unavailableHint($tour, $user, $pageClass),
-            'recoveryUrl' => $available ? null : $this->recoveryUrl($tour, $user, $pageClass),
-            'recoveryLabel' => $this->recoveryLabel($tour),
-        ];
-    }
-
-    private function unavailableHint(Tour $tour, User $user, ?string $pageClass): string
-    {
-        if (method_exists($tour, 'unavailableHint')) {
-            $hint = $tour->unavailableHint($user, $pageClass);
-
-            if (is_string($hint) && $hint !== '') {
-                return $hint;
-            }
-        }
-
-        return __('Not available on this page');
-    }
-
-    private function recoveryUrl(Tour $tour, User $user, ?string $pageClass): ?string
-    {
-        if (method_exists($tour, 'recoveryUrl')) {
-            $url = $tour->recoveryUrl($user, $pageClass);
-
-            if (is_string($url) && $url !== '') {
-                return $url;
-            }
-        }
-
-        return null;
-    }
-
-    private function recoveryLabel(Tour $tour): string
-    {
-        if (method_exists($tour, 'recoveryLabel')) {
-            $label = $tour->recoveryLabel();
-
-            if (is_string($label) && $label !== '') {
-                return $label;
-            }
-        }
-
-        return __('Open page');
     }
 
     public function startTour(string $key): void
@@ -238,6 +152,7 @@ class TourHost extends Component implements HasActions, HasSchemas
         $user = $this->user();
         $tour = app(TourRegistry::class)->find($key);
         $pageClass = $this->currentPageClass();
+        $navigator = app(TourNavigator::class);
 
         if ($user === null || $tour === null) {
             return;
@@ -254,7 +169,7 @@ class TourHost extends Component implements HasActions, HasSchemas
         // Off the tour’s pages (Help “Other pages” → Start): hand off to an entry
         // page so the walkthrough does not mount on the wrong screen.
         if ($pageClass === null || ! in_array($pageClass, $tour->pages(), true)) {
-            $entry = $this->tourEntry($tour, $user, $pageClass);
+            $entry = $navigator->tourEntry($tour, $user, $pageClass);
 
             if ($entry === null) {
                 return;
@@ -267,7 +182,7 @@ class TourHost extends Component implements HasActions, HasSchemas
                 .'else if(n>250){clearInterval(t)}},20)})('
                 .json_encode([
                     'key' => $tour->key(),
-                    'stepIndex' => $this->firstStepIndexForPage($tour, $entry['pageClass']),
+                    'stepIndex' => $navigator->firstStepIndexForPage($tour, $entry['pageClass']),
                     'expectedPage' => $entry['pageClass'],
                     'expectedPages' => $tour->pages(),
                     'url' => $entry['url'],
@@ -435,119 +350,6 @@ class TourHost extends Component implements HasActions, HasSchemas
         $this->dormantStepIndex = null;
     }
 
-    /**
-     * First step that belongs on $pageClass (null page = any page).
-     */
-    private function firstStepIndexForPage(Tour $tour, string $pageClass): int
-    {
-        foreach ($tour->steps() as $index => $step) {
-            if ($step->page === null || $step->page === $pageClass) {
-                return $index;
-            }
-        }
-
-        return 0;
-    }
-
-    private function tourUrl(Tour $tour, User $user, ?string $pageClass): ?string
-    {
-        // Prefer a tour-specific destination (e.g. a booking that satisfies gating).
-        $recovery = $this->recoveryUrl($tour, $user, $pageClass);
-
-        if ($recovery !== null) {
-            return $recovery;
-        }
-
-        // Help “Open page” uses pages()[0] — may differ from Start’s entryPages().
-        return $this->urlForPage($tour->pages()[0] ?? null);
-    }
-
-    /**
-     * Resolve a start URL and the page class that URL actually serves (keeps
-     * handoff expectedPage aligned with the destination).
-     *
-     * @return array{url: string, pageClass: class-string}|null
-     */
-    private function tourEntry(Tour $tour, User $user, ?string $pageClass): ?array
-    {
-        $recovery = $this->recoveryUrl($tour, $user, $pageClass);
-        $recoveryPage = $tour->pages()[0] ?? null;
-
-        if ($recovery !== null && is_string($recoveryPage) && $recoveryPage !== '') {
-            return [
-                'url' => $recovery,
-                'pageClass' => $recoveryPage,
-            ];
-        }
-
-        /** @var list<class-string> $candidates */
-        $candidates = method_exists($tour, 'entryPages') && $tour->entryPages() !== []
-            ? $tour->entryPages()
-            : array_values(array_filter([$tour->pages()[0] ?? null]));
-
-        foreach ($candidates as $candidate) {
-            $url = $this->urlForPage($candidate);
-
-            if ($url === null) {
-                continue;
-            }
-
-            return [
-                'url' => $url,
-                'pageClass' => $candidate,
-            ];
-        }
-
-        return null;
-    }
-
-    /**
-     * @param  class-string|null  $pageClass
-     */
-    private function urlForPage(?string $pageClass): ?string
-    {
-        if ($pageClass === null || $pageClass === '' || ! method_exists($pageClass, 'getUrl')) {
-            return null;
-        }
-
-        foreach ($this->panelOrderForPage($pageClass) as $panelId) {
-            try {
-                $url = $panelId === 'teams'
-                    ? $pageClass::getUrl(panel: $panelId, tenant: Filament::getTenant())
-                    : $pageClass::getUrl(panel: $panelId);
-            } catch (\Throwable) {
-                continue;
-            }
-
-            if (is_string($url) && $url !== '') {
-                return $url;
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * Prefer the panel that owns the page class. Asking Member\ListKeys for a
-     * teams-panel URL wrongly yields /teams/{tenant}/keys (403 for non-managers).
-     *
-     * @param  class-string  $pageClass
-     * @return list<string>
-     */
-    private function panelOrderForPage(string $pageClass): array
-    {
-        $current = filament()->getCurrentPanel()?->getId() ?? 'member';
-
-        $home = match (true) {
-            str_contains($pageClass, '\\Filament\\Member\\') => 'member',
-            str_contains($pageClass, '\\Filament\\Teams\\') => 'teams',
-            str_contains($pageClass, '\\Filament\\Admin\\') => 'admin',
-            default => $current,
-        };
-
-        return array_values(array_unique([$home, $current, 'member', 'teams', 'admin']));
-    }
-
     private function currentPageClass(): ?string
     {
         return $this->pageClassOverride ?? $this->pageClass;
@@ -561,44 +363,14 @@ class TourHost extends Component implements HasActions, HasSchemas
             return;
         }
 
-        $detected = $this->pageClassFromRoute(request()->route())
-            ?? $this->pageClassFromUrl(request()->headers->get('Referer'));
+        $navigator = app(TourNavigator::class);
+
+        $detected = $navigator->pageClassFromRoute(request()->route())
+            ?? $navigator->pageClassFromUrl(request()->headers->get('Referer'));
 
         if ($detected !== null) {
             $this->pageClass = $detected;
         }
-    }
-
-    private function pageClassFromRoute(?Route $route): ?string
-    {
-        $controller = $route?->getControllerClass();
-
-        if (! is_string($controller) || $controller === '' || ! is_subclass_of($controller, Page::class)) {
-            return null;
-        }
-
-        return $controller;
-    }
-
-    private function pageClassFromUrl(?string $url): ?string
-    {
-        if ($url === null || $url === '') {
-            return null;
-        }
-
-        $path = parse_url($url, PHP_URL_PATH);
-
-        if (! is_string($path) || $path === '') {
-            return null;
-        }
-
-        try {
-            $route = app('router')->getRoutes()->match(Request::create($path, 'GET'));
-        } catch (\Throwable) {
-            return null;
-        }
-
-        return $this->pageClassFromRoute($route);
     }
 
     private function user(): ?User

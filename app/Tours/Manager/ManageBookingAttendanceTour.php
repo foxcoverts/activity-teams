@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Tours\Teams;
+namespace App\Tours\Manager;
 
 use App\Filament\Teams\Resources\Bookings\Pages\ViewBooking;
 use App\Models\Booking;
@@ -15,7 +15,7 @@ use Illuminate\Http\Request;
 
 class ManageBookingAttendanceTour implements Tour
 {
-    public const KEY = 'teams.manage-booking-attendance';
+    public const KEY = 'manager.manage-booking-attendance';
 
     public function key(): string
     {
@@ -30,6 +30,20 @@ class ManageBookingAttendanceTour implements Tour
     public function label(): string
     {
         return __('Add or edit attendance');
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'roll call',
+            'rollcall',
+            'register',
+            'present',
+            'attendance',
+        ];
     }
 
     /**

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Tours\Teams;
+namespace App\Tours\Manager;
 
 use App\Filament\Teams\Resources\Bookings\Pages\CreateBooking;
 use App\Models\Team;
@@ -13,7 +13,7 @@ use Filament\Facades\Filament;
 
 class CreateBookingTour implements Tour
 {
-    public const KEY = 'teams.create-booking';
+    public const KEY = 'manager.create-booking';
 
     public function key(): string
     {
@@ -28,6 +28,18 @@ class CreateBookingTour implements Tour
     public function label(): string
     {
         return __('Create a booking');
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'new booking',
+            'schedule',
+            'create session',
+        ];
     }
 
     /**

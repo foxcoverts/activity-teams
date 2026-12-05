@@ -27,6 +27,18 @@ class {{ class }} implements Tour
     }
 
     /**
+     * Search-only synonyms for global Help search. Never shown in the UI.
+     *
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            // 'synonym',
+        ];
+    }
+
+    /**
      * @return list<class-string>
      */
     public function pages(): array
@@ -43,7 +55,8 @@ class {{ class }} implements Tour
 
     /**
      * Return false to hide this tour from Help for users who can never take it
-     * (e.g. manager-only tours when the user manages no teams).
+     * (e.g. Manager-folder tours when the user manages no teams). Audience folder
+     * is chosen at make:tour from the documented roles glossary.
      */
     public function isOffered(User $user): bool
     {

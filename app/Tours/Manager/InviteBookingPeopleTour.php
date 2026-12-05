@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Tours\Teams;
+namespace App\Tours\Manager;
 
 use App\Filament\Teams\Resources\Bookings\Pages\ViewBooking;
 use App\Models\Booking;
@@ -14,7 +14,7 @@ use Filament\Facades\Filament;
 
 class InviteBookingPeopleTour implements Tour
 {
-    public const KEY = 'teams.invite-booking-people';
+    public const KEY = 'manager.invite-booking-people';
 
     public function key(): string
     {
@@ -29,6 +29,19 @@ class InviteBookingPeopleTour implements Tour
     public function label(): string
     {
         return __('Invite people to a booking');
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'invite',
+            'attendees',
+            'guests',
+            'people',
+        ];
     }
 
     /**

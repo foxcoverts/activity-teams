@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Tours\Member;
+namespace App\Tours\User;
 
 use App\Filament\Member\Pages\Dashboard as MemberDashboardPage;
 use App\Filament\Member\Resources\Inbox\Pages\ListNotifications;
@@ -11,7 +11,7 @@ use App\Tours\TourStep;
 
 class InboxTour implements Tour
 {
-    public const KEY = 'member.inbox';
+    public const KEY = 'user.inbox';
 
     public function key(): string
     {
@@ -26,6 +26,19 @@ class InboxTour implements Tour
     public function label(): string
     {
         return __('Your inbox');
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'notifications',
+            'notices',
+            'messages',
+            'inbox',
+        ];
     }
 
     /**

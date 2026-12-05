@@ -33,6 +33,18 @@ class PassKeyTour implements Tour
     }
 
     /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'transfer',
+            'hand over key',
+            'pass key',
+        ];
+    }
+
+    /**
      * Member My keys first — Help “Open page” stays /keys. Teams list is a
      * parallel start (same Pass action); steps are unscoped so either page runs
      * the full walkthrough without handing off to the other list.

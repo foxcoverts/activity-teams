@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Tours\Member;
+namespace App\Tours\User;
 
 use App\Filament\Member\Pages\Feeds;
 use App\Models\User;
@@ -10,7 +10,7 @@ use App\Tours\TourStep;
 
 class CalendarFeedsTour implements Tour
 {
-    public const KEY = 'member.calendar-feeds';
+    public const KEY = 'user.calendar-feeds';
 
     public function key(): string
     {
@@ -25,6 +25,21 @@ class CalendarFeedsTour implements Tour
     public function label(): string
     {
         return __('Calendar feeds');
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function keywords(): array
+    {
+        return [
+            'ical',
+            'google calendar',
+            'outlook',
+            'sync',
+            'subscribe',
+            'feeds',
+        ];
     }
 
     /**
