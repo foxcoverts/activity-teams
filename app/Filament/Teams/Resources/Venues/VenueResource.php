@@ -2,33 +2,25 @@
 
 namespace App\Filament\Teams\Resources\Venues;
 
-use App\Filament\Support\RefreshesNavigationChrome;
 use App\Filament\Teams\NavigationGroup;
 use App\Filament\Teams\Resources\Venues\Pages\CreateVenue;
 use App\Filament\Teams\Resources\Venues\Pages\EditVenue;
 use App\Filament\Teams\Resources\Venues\Pages\ListVenues;
 use App\Filament\Teams\Resources\Venues\Pages\ViewVenue;
+use App\Filament\Teams\Resources\Venues\Tables\VenuesTable;
+use App\Filament\Venues\VenueInfolist;
 use App\Filament\Venues\VenueLocationSchema;
 use App\Models\Team;
 use App\Models\User;
 use App\Models\Venue;
-use App\Support\Palette;
-use App\Tours\TourTarget;
 use BackedEnum;
-use Darkclow4\FilamentMapPicker\Infolists\Components\MapEntry;
-use Filament\Actions\Action;
-use Filament\Actions\EditAction;
 use Filament\Facades\Filament;
-use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
-use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Livewire\Component;
 
 class VenueResource extends Resource
 {
@@ -95,41 +87,7 @@ class VenueResource extends Resource
 
     public static function infolist(Schema $schema): Schema
     {
-        return $schema
-            ->components([
-                Section::make(__('Venue Details'))
-                    ->icon(Heroicon::BuildingOffice)
-                    ->columns(1)
-                    ->columnSpanFull()
-                    ->schema([
-                        TextEntry::make('name'),
-                        TextEntry::make('address')
-                            ->label(__('Address'))
-                            ->state(fn (Venue $record): array => $record->location->addressArray())
-                            ->listWithLineBreaks()
-                            ->placeholder('-'),
-                        TextEntry::make('notes')
-                            ->visible(fn (Venue $record): bool => filled($record->notes))
-                            ->columnSpanFull(),
-                    ]),
-                Section::make(__('Location'))
-                    ->icon(Heroicon::Map)
-                    ->columns(1)
-                    ->columnSpanFull()
-                    ->extraAttributes(['class' => 'venue-map-panel'])
-                    ->schema([
-                        MapEntry::make('location')
-                            ->hiddenLabel()
-                            ->state(fn (Venue $record): array => [
-                                'lat' => (float) $record->latitude,
-                                'lng' => (float) $record->longitude,
-                            ])
-                            ->interactive()
-                            ->height(360)
-                            ->zoom(15),
-                    ])
-                    ->visible(fn (Venue $record): bool => is_numeric($record->latitude) && is_numeric($record->longitude)),
-            ]);
+        return VenueInfolist::configure($schema);
     }
 
     public static function form(Schema $schema): Schema
@@ -143,61 +101,7 @@ class VenueResource extends Resource
 
     public static function table(Table $table): Table
     {
-
-        return $table
-            ->defaultSort('name')
-            ->columns([
-                TextColumn::make('name')
-                    ->description(fn (Venue $record): string => implode(', ', $record->location->addressArray()))
-                    ->searchable(['name', 'street', 'street2', 'city', 'region', 'postcode']),
-                TextColumn::make('default_venue')
-                    ->label(__('Default'))
-                    ->state(fn (Venue $record): string => static::currentTeam()?->default_venue_id === $record->getKey()
-                        ? __('Default')
-                        : __('Set as default'))
-                    ->badge(fn (Venue $record): bool => static::currentTeam()?->default_venue_id === $record->getKey())
-                    ->color(fn (Venue $record): string|array => static::currentTeam()?->default_venue_id === $record->getKey()
-                        ? Palette::positive()
-                        : 'primary')
-                    ->extraAttributes(fn (Venue $record): array => static::currentTeam()?->default_venue_id === $record->getKey()
-                        ? TourTarget::attributes('teams.venues.set-default')
-                        : [
-                            'class' => 'team-default-action',
-                            ...TourTarget::attributes('teams.venues.set-default'),
-                        ])
-                    ->disabledClick(fn (Venue $record): bool => static::currentTeam()?->default_venue_id === $record->getKey())
-                    ->action(
-                        Action::make('setDefault')
-                            ->label('Set as default')
-                            ->color('primary')
-                            ->authorize(fn (): bool => VenueResource::canViewAny())
-                            ->visible(fn (Venue $record): bool => static::currentTeam()?->default_venue_id !== $record->getKey())
-                            ->action(function (Venue $record): void {
-                                $team = static::currentTeam();
-                                abort_unless($team instanceof Team, 404);
-
-                                $team->setDefaultVenue($record);
-                            }),
-                    ),
-            ])
-            ->recordActions([
-                EditAction::make()
-                    ->visible(fn (): bool => true)
-                    ->disabled(fn (Venue $record): bool => ! (auth()->user()?->can('update', $record) ?? false))
-                    ->tooltip(fn (Venue $record): ?string => auth()->user()?->can('update', $record)
-                        ? null
-                        : __('This venue is shared by more than one team. Contact the site admin to make changes.'))
-                    ->authorize(fn (): bool => true),
-                Action::make('remove')
-                    ->label('Remove from team')
-                    ->color(Palette::destructive())
-                    ->requiresConfirmation()
-                    ->action(function (Venue $record, Component $livewire): void {
-                        static::currentTeam()?->removeVenue($record);
-
-                        RefreshesNavigationChrome::dispatch($livewire);
-                    }),
-            ]);
+        return VenuesTable::configure($table);
     }
 
     public static function getPages(): array
