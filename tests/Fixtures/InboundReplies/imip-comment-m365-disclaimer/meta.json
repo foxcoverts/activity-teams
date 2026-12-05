@@ -1,0 +1,6 @@
+{
+  "id": "imip-comment-m365-disclaimer",
+  "description": "iMIP COMMENT is the forced M365 org disclaimer (climbing-team#142).",
+  "source": "imip",
+  "expected_flags": ["empty_after_strip"]
+}

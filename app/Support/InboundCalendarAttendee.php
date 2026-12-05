@@ -36,4 +36,17 @@ class InboundCalendarAttendee
     {
         return TaskAttendeeStatus::tryFromPartstat((string) ($this->vattendee['PARTSTAT'] ?? ''));
     }
+
+    public function responseComment(): ?string
+    {
+        if (! isset($this->vattendee['X-RESPONSE-COMMENT'])) {
+            return null;
+        }
+
+        $value = (string) $this->vattendee['X-RESPONSE-COMMENT'];
+        $value = str_replace(['\;', '\,', '\\n', '\\N'], [';', ',', "\n", "\n"], $value);
+        $value = trim($value);
+
+        return $value === '' ? null : $value;
+    }
 }

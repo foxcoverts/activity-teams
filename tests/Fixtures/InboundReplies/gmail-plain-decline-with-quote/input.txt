@@ -1,0 +1,37 @@
+Hello.
+
+Sorry I can't attend, i will be in Example City from the 11th -14th Dec.
+
+Kind regards
+Alex
+
+On Wed, 25 Nov 2026, 17:10 Team, <person@example.test>
+wrote:
+
+> Activity Teams <https://example.test/dashboard>
+> You have been invited
+>
+> You have been invited to help with a booking.
+>
+> *Activity:* Example Activity
+> *Audience:* Team
+> *Venue:* Example Venue
+> *Date:* Sat 12 Dec 2026
+> *Time:* 09:00 - 15:00
+>
+> Can you attend this event?
+> Yes
+> <https://example.test/respond/01xxxxxxxxxxxxxxxxxxxxxx01/01xxxxxxxxxxxxxxxxxxxxxx01?invite=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&choice=accepted&sequence=0>
+> No
+> <https://example.test/respond/01xxxxxxxxxxxxxxxxxxxxxx01/01xxxxxxxxxxxxxxxxxxxxxx01?invite=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&choice=declined&sequence=0>
+> Maybe
+> <https://example.test/respond/01xxxxxxxxxxxxxxxxxxxxxx01/01xxxxxxxxxxxxxxxxxxxxxx01?invite=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&choice=tentative&sequence=0>
+>
+> Thanks,
+> Activity Teams
+>
+> Manage notifications for this booking
+> <https://example.test/mail-preferences/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/booking/01xxxxxxxxxxxxxxxxxxxxxx01>
+>
+> © 2026 Activity Teams. All rights reserved.
+>

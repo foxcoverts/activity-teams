@@ -44,6 +44,10 @@ class ProcessInboundMailAction
                 return $this->handleRefresh($mail, $calendar);
             }
 
+            if ($method === null && ($resource instanceof Booking || $resource instanceof Task)) {
+                return $this->handlePlainReply($mail, $resource);
+            }
+
             return $this->queueForReview($mail, __('This message could not be processed automatically.'));
         } catch (Throwable $e) {
             $mail->outcome = InboundMailOutcome::Failed;
@@ -60,6 +64,8 @@ class ProcessInboundMailAction
         $resent = 0;
         $unmapped = 0;
         $matched = false;
+        $commentAuthor = null;
+        $commentable = null;
 
         foreach ($calendar->events() as $event) {
             $booking = $event->booking();
@@ -70,6 +76,7 @@ class ProcessInboundMailAction
 
             $matched = true;
             $mail->resource()->associate($booking);
+            $commentable = $booking;
 
             try {
                 $respond = new RespondToBookingAction($booking);
@@ -95,10 +102,10 @@ class ProcessInboundMailAction
                     continue;
                 }
 
-                // Ignore VEVENT COMMENT / X-RESPONSE-COMMENT this slice (climbing-team#142).
                 $respond($user, $status, via: 'imip');
                 $booking->markCalendarChannel($user);
                 $applied++;
+                $commentAuthor ??= $user;
 
                 if ($this->isStaleBooking($booking, $event)) {
                     (new ResendBookingIcsAction)($booking, $user, force: true);
@@ -116,6 +123,7 @@ class ProcessInboundMailAction
 
             $matched = true;
             $mail->resource()->associate($task);
+            $commentable = $task;
 
             foreach ($todo->attendees() as $attendee) {
                 $user = $attendee->user();
@@ -138,6 +146,7 @@ class ProcessInboundMailAction
                 (new RespondToTaskAssigneeAction)($task, $user, $status, via: 'imip');
                 $task->markCalendarChannel($user);
                 $applied++;
+                $commentAuthor ??= $user;
 
                 if ($this->isStaleTask($task, $todo)) {
                     (new ResendTaskIcsAction)($task, $user, force: true);
@@ -147,14 +156,16 @@ class ProcessInboundMailAction
         }
 
         if ($applied > 0) {
-            $mail->outcome = $resent > 0 ? InboundMailOutcome::Resent : InboundMailOutcome::Applied;
-            $mail->outcome_detail = $resent > 0
-                ? __('Recorded the response and resent the current calendar item.')
-                : __('Recorded the response from an iMIP reply.');
-            $mail->handled_at = $mail->freshTimestamp();
-            $mail->save();
-
-            return $mail;
+            return $this->finishWithOptionalComment(
+                $mail,
+                $commentable,
+                $commentAuthor,
+                responseRecorded: true,
+                resent: $resent > 0,
+                successDetail: $resent > 0
+                    ? __('Recorded the response and resent the current calendar item.')
+                    : __('Recorded the response from an iMIP reply.'),
+            );
         }
 
         if ($unmapped > 0 || ! $matched) {
@@ -167,6 +178,73 @@ class ProcessInboundMailAction
         }
 
         return $this->queueForReview($mail, __('No changes were applied.'));
+    }
+
+    protected function handlePlainReply(InboundMail $mail, Booking|Task $resource): InboundMail
+    {
+        $mail->resource()->associate($resource);
+
+        $author = filled($mail->from_address)
+            ? User::query()->where('email', $mail->from_address)->first()
+            : null;
+
+        if (! $author instanceof User) {
+            return $this->queueForReview(
+                $mail,
+                __('The reply came from an address that is not linked to a team member.'),
+            );
+        }
+
+        return $this->finishWithOptionalComment(
+            $mail,
+            $resource,
+            $author,
+            responseRecorded: false,
+            resent: false,
+            successDetail: __('Recorded a comment from an email reply.'),
+        );
+    }
+
+    protected function finishWithOptionalComment(
+        InboundMail $mail,
+        Booking|Task|null $commentable,
+        ?User $author,
+        bool $responseRecorded,
+        bool $resent,
+        string $successDetail,
+    ): InboundMail {
+        if (! $commentable instanceof Booking && ! $commentable instanceof Task) {
+            return $this->markHandled($mail, $resent ? InboundMailOutcome::Resent : InboundMailOutcome::Applied, $successDetail);
+        }
+
+        if (! $author instanceof User) {
+            return $this->markHandled($mail, $resent ? InboundMailOutcome::Resent : InboundMailOutcome::Applied, $successDetail);
+        }
+
+        $posted = (new PostInboundReplyCommentAction)->handle(
+            $mail,
+            $commentable,
+            $author,
+            responseRecorded: $responseRecorded,
+        );
+
+        if ($posted['queued'] && filled($posted['detail'])) {
+            return $this->queueForReview($mail, $posted['detail']);
+        }
+
+        if ($posted['comment'] !== null) {
+            return $this->markHandled(
+                $mail,
+                $resent ? InboundMailOutcome::Resent : InboundMailOutcome::Applied,
+                $successDetail,
+            );
+        }
+
+        return $this->markHandled(
+            $mail,
+            $resent ? InboundMailOutcome::Resent : InboundMailOutcome::Applied,
+            $successDetail,
+        );
     }
 
     protected function handleRefresh(InboundMail $mail, InboundCalendar $calendar): InboundMail
@@ -242,15 +320,20 @@ class ProcessInboundMailAction
         }
 
         if ($resent > 0) {
-            $mail->outcome = InboundMailOutcome::Resent;
-            $mail->outcome_detail = __('Resent the current calendar item.');
-            $mail->handled_at = $mail->freshTimestamp();
-            $mail->save();
-
-            return $mail;
+            return $this->markHandled($mail, InboundMailOutcome::Resent, __('Resent the current calendar item.'));
         }
 
         return $this->queueForReview($mail, __('No attendee matched this refresh request.'));
+    }
+
+    protected function markHandled(InboundMail $mail, InboundMailOutcome $outcome, string $detail): InboundMail
+    {
+        $mail->outcome = $outcome;
+        $mail->outcome_detail = $detail;
+        $mail->handled_at = $mail->freshTimestamp();
+        $mail->save();
+
+        return $mail;
     }
 
     protected function queueForReview(InboundMail $mail, string $detail): InboundMail

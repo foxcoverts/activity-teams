@@ -296,11 +296,12 @@ class Comments extends Component
             return __('Deleted');
         }
 
-        $created = $comment->created_at;
-        $updated = $comment->updated_at;
-
-        if ($created !== null && $updated !== null && $updated->gt($created)) {
+        if ($comment->wasManuallyEdited()) {
             return __('Edited');
+        }
+
+        if ($comment->via?->showsInThreadMeta()) {
+            return $comment->via->getLabel();
         }
 
         return '';

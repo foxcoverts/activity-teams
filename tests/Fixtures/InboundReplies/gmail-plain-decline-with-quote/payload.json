@@ -1,0 +1,61 @@
+{
+    "attachments": [],
+    "headers": {
+        "X-Gm-Message-State": "APuU4Z8qS8Z0vYZIuv/zNtVKa2Ih8eFq6zn1XmfqszDhshxVsq+JSFYl SkOS7gcDhLoJAJhWUDqy/jLoljbwO/GOn2/1RS2rwpk3JK6n5pzL6UfjuYuzwFO4H9UPRatoevA a9O7ubxfh97w+4Wk1RF5Te/vgr+x2utOXGQ==",
+        "X-Gm-Gg": "AZFdTZfOkDUOk/8iPfpUzSmf31A8W5ySHX5xmr4m1b1IdsydVyEjKCoj0PnYK6hQHlg 1x8RTp5N1X0B56j61grKP59JD1Ywe5FgkEHXH9eL0yr9HFLmM2QtjO6Ko64VIdXGPib5P9T4G5u WjHCEbaRR4VsKvRAoNx7XhOvGueVyEHBnhXPvLECp9o7Ko7vPKa/QESl6rXE1v1YjAf0/uRcHJ0 2wltbzBIQ7wk4bsVFidfl0qIzygug9gFPGfvgAW7Ob3Rlsw52GA5vFsyBvi0dQM55il/Tkb6Z5B abkqi54zgQ8S2czXYo4vBxTxDjQZZN10hJbmXmlmJiNrvEqsqVgibsNo5psXNDP8Wv/iTd5XXYJ 9a3PrayinZBdZhanwRLNHfqX+n+wGcvFR3EE=",
+        "MIME-Version": "1.0",
+        "References": "<person@example.test> <person@example.test>",
+        "In-Reply-To": "<person@example.test>",
+        "From": "Example Person <person@example.test>",
+        "Date": "Wed, 25 Nov 2026 17:28:18 +0000",
+        "X-Gm-Features": "Aa3M54piTCdSzHCeJlb-B32bMKYJV2kcejkVgeOhP5ShDNvR1IYaMnfq704qXS0",
+        "Message-ID": "<person@example.test>",
+        "Subject": "Re: Invitation: Example Activity at Example Venue, Sat 12 Dec 2026 09:00",
+        "To": "person@example.test",
+        "Content-Type": "multipart/alternative; boundary=\"000000000000d0a75306611d27f4\""
+    },
+    "text": "Hello.\n\nSorry I can't attend, i will be in Example City from the 11th -14th Dec.\n\nKind regards\nAlex\n\nOn Wed, 25 Nov 2026, 17:10 Team, <person@example.test>\nwrote:\n\n> Activity Teams <https://example.test/dashboard>\n> You have been invited\n>\n> You have been invited to help with a booking.\n>\n> *Activity:* Example Activity\n> *Audience:* Team\n> *Venue:* Example Venue\n> *Date:* Sat 12 Dec 2026\n> *Time:* 09:00 - 15:00\n>\n> Can you attend this event?\n> Yes\n> <https://example.test/respond/01xxxxxxxxxxxxxxxxxxxxxx01/01xxxxxxxxxxxxxxxxxxxxxx01?invite=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&choice=accepted&sequence=0>\n> No\n> <https://example.test/respond/01xxxxxxxxxxxxxxxxxxxxxx01/01xxxxxxxxxxxxxxxxxxxxxx01?invite=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&choice=declined&sequence=0>\n> Maybe\n> <https://example.test/respond/01xxxxxxxxxxxxxxxxxxxxxx01/01xxxxxxxxxxxxxxxxxxxxxx01?invite=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&choice=tentative&sequence=0>\n>\n> Thanks,\n> Activity Teams\n>\n> Manage notifications for this booking\n> <https://example.test/mail-preferences/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa/booking/01xxxxxxxxxxxxxxxxxxxxxx01>\n>\n> © 2026 Activity Teams. All rights reserved.\n>\n",
+    "textAsHtml": "",
+    "subject": "Re: Invitation: Example Activity at Example Venue, Sat 12 Dec 2026 09:00",
+    "references": [
+        "<person@example.test>",
+        "<person@example.test>"
+    ],
+    "date": "2026-11-25T17:28:18.000Z",
+    "to": {
+        "value": [
+            {
+                "address": "person@example.test",
+                "name": ""
+            }
+        ],
+        "html": "<span class=\"mp_address_group\"><a href=\"mailto:person@example.test\" class=\"mp_address_email\">person@example.test</a></span>",
+        "text": "person@example.test"
+    },
+    "from": {
+        "value": [
+            {
+                "address": "person@example.test",
+                "name": "Example Person"
+            }
+        ],
+        "html": "<span class=\"mp_address_group\"><span class=\"mp_address_name\">Example Person</span> &lt;<a href=\"mailto:person@example.test\" class=\"mp_address_email\">person@example.test</a>&gt;</span>",
+        "text": "\"Example Person\" <person@example.test>"
+    },
+    "messageId": "<person@example.test>",
+    "inReplyTo": "<person@example.test>",
+    "recipients": [
+        "person@example.test"
+    ],
+    "session": {
+        "recipient": "person@example.test",
+        "remoteAddress": "127.0.0.1",
+        "remotePort": 53577,
+        "clientHostname": "mail-ej1-x633.google.com",
+        "hostNameAppearsAs": "mail-ej1-x633.google.com",
+        "sender": "person@example.test",
+        "mta": "mx2.forwardemail.net",
+        "arrivalDate": "2026-11-25T17:28:31.162Z",
+        "arrivalTime": 1795627711162
+    }
+}

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Contracts\Commentable;
+use App\Enums\CommentVia;
 use App\Filament\Teams\Resources\Bookings\BookingResource;
 use App\Filament\Teams\Resources\Tasks\TaskResource;
 use Database\Factories\CommentFactory;
@@ -20,8 +21,18 @@ class Comment extends Model
 
     protected $fillable = [
         'author_id',
+        'via',
+        'inbound_mail_id',
+        'parser_version',
         'body',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'via' => CommentVia::class,
+        ];
+    }
 
     /**
      * @return MorphTo<Model, $this>
@@ -37,6 +48,22 @@ class Comment extends Model
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'author_id')->withTrashed();
+    }
+
+    /**
+     * @return BelongsTo<InboundMail, $this>
+     */
+    public function inboundMail(): BelongsTo
+    {
+        return $this->belongsTo(InboundMail::class);
+    }
+
+    public function wasManuallyEdited(): bool
+    {
+        $created = $this->created_at;
+        $updated = $this->updated_at;
+
+        return $created !== null && $updated !== null && $updated->gt($created);
     }
 
     public function url(): ?string

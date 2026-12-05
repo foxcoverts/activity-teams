@@ -4,8 +4,10 @@ namespace App\Filament\Admin\Resources\InboundMails\Schemas;
 
 use App\Models\InboundMail;
 use App\Models\User;
+use App\Support\EmailReply\InboundReplySource;
 use App\Support\InboundMailResourceLink;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Infolists\Components\ViewEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontFamily;
@@ -59,21 +61,28 @@ class InboundMailInfolist
                             ->url(fn (InboundMail $record): ?string => static::resourceUrl($record))
                             ->color(fn (InboundMail $record): ?string => static::resourceUrl($record) === null ? null : 'primary')
                             ->placeholder('-'),
+                        TextEntry::make('linked_comment')
+                            ->label(__('Linked comment'))
+                            ->state(fn (InboundMail $record): ?string => $record->linkedComment()?->body)
+                            ->limit(80)
+                            ->placeholder(__('None'))
+                            ->visible(fn (InboundMail $record): bool => $record->linkedComment() !== null),
                     ]),
                 Section::make(__('Body'))
                     ->icon(Heroicon::OutlinedChatBubbleBottomCenterText)
                     ->columns(1)
                     ->columnSpanFull()
-                    ->visible(fn (InboundMail $record): bool => filled($record->messageText()))
+                    ->visible(function (InboundMail $record): bool {
+                        $source = new InboundReplySource;
+
+                        return filled($record->messageText())
+                            || filled($source->rawPreview($record))
+                            || $record->linkedComment() !== null;
+                    })
                     ->schema([
-                        TextEntry::make('message_text')
+                        ViewEntry::make('body_preview')
                             ->hiddenLabel()
-                            ->state(fn (InboundMail $record): ?string => $record->messageText())
-                            ->formatStateUsing(fn (?string $state): string => nl2br(e($state ?? ''), false))
-                            ->html()
-                            ->limit(null)
-                            ->copyable()
-                            ->copyableState(fn (InboundMail $record): ?string => $record->messageText())
+                            ->view('filament.admin.inbound-mails.body-preview')
                             ->columnSpanFull(),
                     ]),
                 Section::make(__('Diagnostic'))

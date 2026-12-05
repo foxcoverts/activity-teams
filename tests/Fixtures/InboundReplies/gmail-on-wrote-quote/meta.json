@@ -1,0 +1,6 @@
+{
+  "id": "gmail-on-wrote-quote",
+  "description": "Gmail On ... wrote: quote after a short reply.",
+  "source": "plain",
+  "expected_flags": []
+}

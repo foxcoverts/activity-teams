@@ -1,0 +1,6 @@
+{
+  "id": "thanks-only",
+  "description": "A thanks-only reply is kept as the whole comment.",
+  "source": "plain",
+  "expected_flags": []
+}

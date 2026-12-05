@@ -1,0 +1,6 @@
+{
+  "id": "gmail-plain-decline-with-quote",
+  "description": "Live Gmail plain reply above an invite quote (anonymised).",
+  "source": "plain",
+  "expected_flags": []
+}

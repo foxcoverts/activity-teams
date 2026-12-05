@@ -1,0 +1,6 @@
+{
+  "id": "heavily-quoted-only",
+  "description": "Reply is only a quoted thread with no visible reply.",
+  "source": "plain",
+  "expected_flags": ["heavily_quoted", "empty_after_strip"]
+}

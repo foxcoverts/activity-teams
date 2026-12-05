@@ -122,6 +122,7 @@ These show up next to roles in UI and stories — do not treat them as the same 
 - [US-80 Manager Bounce / Contact-Failure Triage](US-80-manager-bounce-triage-dashboard.md) — `done`
 - [US-54 Team News Posts & Distribution](US-54-team-news-posts.md) — `done`
 - [US-55 Inbound Email Routing & Failure Alerts](US-55-inbound-email-routing-and-alerts.md) — `done`
+- [US-96 Inbound Email & iMIP Reply Comments](US-96-inbound-reply-comments.md) — `partial`
 - [US-61 Notification Settings](US-61-notification-settings.md) — `done`
 - [US-67 Member Notification Inbox](US-67-member-notification-inbox.md) — `done`
 - [US-69 Member Dashboard: What Needs My Attention](US-69-member-dashboard.md) — `done`
