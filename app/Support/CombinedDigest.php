@@ -17,6 +17,7 @@ use App\Models\InboxNotification;
 use App\Models\Team;
 use App\Models\User;
 use App\Notifications\BookingDebriefNudgeNotification;
+use App\Notifications\BookingInvitationNotification;
 use App\Notifications\BookingLogbookNudgeNotification;
 use App\Notifications\BookingSessionReminderNotification;
 use App\Notifications\Concerns\RecordsInbox;
@@ -231,6 +232,10 @@ final class CombinedDigest
                 ]
                 : null;
 
+            foreach ($teamNudges as $item) {
+                $user->notify(new BookingInvitationNotification($item['booking']));
+            }
+
             foreach ($teamReminders as $item) {
                 $user->notify(new BookingSessionReminderNotification($item['booking']));
             }
@@ -416,6 +421,7 @@ final class CombinedDigest
     {
         if ($nudges->count() === 1) {
             $item = $nudges->first();
+            $user->notify(new BookingInvitationNotification($item['booking']));
             Mail::to($user)->send(new BookingInvitationNudgeMail($item['booking'], $user));
             $this->catchUp->markInvitationNudge($item['attendance'], $item['tier']);
 
@@ -448,6 +454,7 @@ final class CombinedDigest
     private function stampCatchUp(User $user, Collection $nudges, Collection $reminders): void
     {
         foreach ($nudges as $item) {
+            // Inbox row was resurfaced before the combined mail (see send loop).
             $this->catchUp->markInvitationNudge($item['attendance'], $item['tier']);
         }
 

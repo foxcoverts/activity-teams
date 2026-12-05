@@ -13,6 +13,7 @@ class SendBookingCancelledEmail
             $event->booking,
             BookingNotificationWindow::CANCELLED,
             $event->reason,
+            actor: $event->actor,
         );
     }
 }

@@ -55,6 +55,8 @@ class SendTaskNotification implements ShouldQueue
 
         $kinds = $pending['kinds'] ?? [];
 
+        $skipAssigneeInbox = (bool) ($pending['skip_assignee_inbox'] ?? false);
+
         if (in_array(TaskNotificationWindow::CANCELLED, $kinds, true) || $task->isCancelled()) {
             $this->send(
                 $task,
@@ -63,6 +65,7 @@ class SendTaskNotification implements ShouldQueue
                 MailChannel::TasksUpdates,
                 skipDeclined: true,
                 hadCalendarChannel: true,
+                skipAssigneeInbox: $skipAssigneeInbox,
             );
 
             if ($task->isCancelled()) {
@@ -87,6 +90,7 @@ class SendTaskNotification implements ShouldQueue
                 $assignee,
                 fn (): TaskChangedMail => new TaskChangedMail($task, $assignee, $changes),
                 MailChannel::TasksUpdates,
+                skipAssigneeInbox: $skipAssigneeInbox,
             );
 
             return;
@@ -114,6 +118,7 @@ class SendTaskNotification implements ShouldQueue
         MailChannel $channel,
         bool $skipDeclined = false,
         bool $hadCalendarChannel = false,
+        bool $skipAssigneeInbox = false,
     ): void {
         $attendance = $task->attendance;
 
@@ -131,7 +136,7 @@ class SendTaskNotification implements ShouldQueue
 
         if ($channel === MailChannel::TasksMail) {
             $assignee->notify(new TaskInvitationNotification($task));
-        } else {
+        } elseif (! $skipAssigneeInbox) {
             $assignee->notify(new TaskHeldNotification(
                 $task,
                 __('An update to :summary is in your inbox.', ['summary' => $task->summary]),
@@ -143,13 +148,16 @@ class SendTaskNotification implements ShouldQueue
         }
 
         Mail::to($assignee)->send($message());
-        $this->markDigestNotified(
-            $assignee,
-            $channel === MailChannel::TasksMail
-                ? TaskInvitationNotification::class
-                : TaskHeldNotification::class,
-            $task,
-        );
+
+        if ($channel === MailChannel::TasksMail || ! $skipAssigneeInbox) {
+            $this->markDigestNotified(
+                $assignee,
+                $channel === MailChannel::TasksMail
+                    ? TaskInvitationNotification::class
+                    : TaskHeldNotification::class,
+                $task,
+            );
+        }
 
         if ($task->isCancelled()) {
             $task->clearCalendarChannel($assignee);

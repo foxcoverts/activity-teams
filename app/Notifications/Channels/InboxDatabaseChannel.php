@@ -4,6 +4,7 @@ namespace App\Notifications\Channels;
 
 use App\Models\InboxNotification;
 use App\Models\Team;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\Channels\DatabaseChannel;
 use Illuminate\Notifications\Notification;
 use RuntimeException;
@@ -60,18 +61,18 @@ class InboxDatabaseChannel extends DatabaseChannel
      */
     private function findCollapsible($notifiable, Notification $notification): ?InboxNotification
     {
-        if (! method_exists($notifiable, 'unreadNotifications')) {
+        if (! method_exists($notifiable, 'notifications')) {
             return null;
         }
 
-        $query = $notifiable->unreadNotifications()
+        $query = $notifiable->notifications()
             ->where('type', $notification::class);
 
         $subject = method_exists($notification, 'inboxSubject')
             ? $notification->inboxSubject()
             : null;
 
-        if ($subject !== null) {
+        if ($subject instanceof Model) {
             $query
                 ->where('data->subject_type', $subject::class)
                 ->where('data->subject_id', $subject->getKey());
@@ -103,10 +104,40 @@ class InboxDatabaseChannel extends DatabaseChannel
         $existing->forceFill([
             'data' => $data,
             'team_id' => $teamId ?? $existing->team_id,
+            'read_at' => null,
+            'digest_notified_at' => null,
             'created_at' => now(),
             'updated_at' => now(),
         ])->save();
 
+        $this->pruneSiblings($notifiable, $notification, $existing);
+
         return $existing->refresh();
+    }
+
+    /**
+     * @param  mixed  $notifiable
+     */
+    private function pruneSiblings($notifiable, Notification $notification, InboxNotification $keep): void
+    {
+        if (! method_exists($notifiable, 'notifications')) {
+            return;
+        }
+
+        $query = $notifiable->notifications()
+            ->where('type', $notification::class)
+            ->whereKeyNot($keep->getKey());
+
+        $subject = method_exists($notification, 'inboxSubject')
+            ? $notification->inboxSubject()
+            : null;
+
+        if ($subject instanceof Model) {
+            $query
+                ->where('data->subject_type', $subject::class)
+                ->where('data->subject_id', $subject->getKey());
+        }
+
+        $query->each(fn (InboxNotification $row) => $row->delete());
     }
 }

@@ -28,6 +28,7 @@ class SendBookingChangedEmail
             changes: array_keys($event->changes),
             previousSchedule: $event->previousSchedule,
             recipientUserIds: $recipientUserIds,
+            actor: $event->actor,
         );
     }
 }

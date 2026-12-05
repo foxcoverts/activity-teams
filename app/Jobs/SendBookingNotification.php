@@ -44,12 +44,16 @@ class SendBookingNotification implements ShouldQueue
             return;
         }
 
+        $actorUserId = filled($pending['actor_user_id'] ?? null)
+            ? (string) $pending['actor_user_id']
+            : null;
+
         if ($booking->isCancelled()) {
             $this->sendStatus($booking, fn (User $attendee): BookingCancelledMail => new BookingCancelledMail(
                 $booking,
                 $attendee,
                 $pending['cancel_reason'] ?? null,
-            ), skipDeclined: true);
+            ), skipDeclined: true, actorUserId: $actorUserId);
 
             return;
         }
@@ -72,7 +76,7 @@ class SendBookingNotification implements ShouldQueue
                 $booking,
                 $pending['recipient_user_ids'] ?? null,
                 $inviteUserIds,
-            ));
+            ), actorUserId: $actorUserId);
         } elseif (in_array(BookingNotificationWindow::UPDATED, $kinds, true)) {
             $this->sendStatus($booking, fn (User $attendee): BookingChangedMail => new BookingChangedMail(
                 $booking,
@@ -83,7 +87,7 @@ class SendBookingNotification implements ShouldQueue
                 $booking,
                 $pending['recipient_user_ids'] ?? null,
                 $inviteUserIds,
-            ));
+            ), actorUserId: $actorUserId);
         }
 
         $this->sendInvites($booking, $inviteUserIds);
@@ -120,6 +124,7 @@ class SendBookingNotification implements ShouldQueue
         bool $skipDeclined = false,
         bool $skipOrdinaryDeclined = false,
         ?array $onlyUserIds = null,
+        ?string $actorUserId = null,
     ): void {
         foreach ($booking->attendees as $attendee) {
             if ($onlyUserIds !== null && ! in_array((string) $attendee->getKey(), $onlyUserIds, true)) {
@@ -140,12 +145,16 @@ class SendBookingNotification implements ShouldQueue
                 continue;
             }
 
-            $attendee->notify(new BookingHeldNotification(
-                $booking,
-                __('An update to :activity is in your inbox.', [
-                    'activity' => $booking->activityTitle(),
-                ]),
-            ));
+            $isActor = $actorUserId !== null && (string) $attendee->getKey() === $actorUserId;
+
+            if (! $isActor) {
+                $attendee->notify(new BookingHeldNotification(
+                    $booking,
+                    __('An update to :activity is in your inbox.', [
+                        'activity' => $booking->activityTitle(),
+                    ]),
+                ));
+            }
 
             $channelActive = $booking->attendeeHasCalendarChannel($attendee);
 
@@ -154,7 +163,10 @@ class SendBookingNotification implements ShouldQueue
             }
 
             Mail::to($attendee)->send($message($attendee));
-            $this->markDigestNotified($attendee, BookingHeldNotification::class, $booking);
+
+            if (! $isActor) {
+                $this->markDigestNotified($attendee, BookingHeldNotification::class, $booking);
+            }
 
             if ($booking->isCancelled()) {
                 $booking->clearCalendarChannel($attendee);

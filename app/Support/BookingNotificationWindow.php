@@ -25,9 +25,19 @@ class BookingNotificationWindow
      * @param  array{start_at: mixed, end_at: mixed, timezone: mixed}|null  $previousSchedule
      * @param  list<string>|null  $recipientUserIds
      */
-    public static function push(Booking $booking, string $kind, ?string $cancelReason = null, ?string $inviteUserId = null, array $changes = [], ?array $previousSchedule = null, ?array $recipientUserIds = null): void
-    {
-        $token = Cache::lock(self::lockKey($booking), 10)->block(5, function () use ($booking, $kind, $cancelReason, $inviteUserId, $changes, $previousSchedule, $recipientUserIds): string {
+    public static function push(
+        Booking $booking,
+        string $kind,
+        ?string $cancelReason = null,
+        ?string $inviteUserId = null,
+        array $changes = [],
+        ?array $previousSchedule = null,
+        ?array $recipientUserIds = null,
+        ?User $actor = null,
+    ): void {
+        $actorUserId = $actor instanceof User ? (string) $actor->getKey() : null;
+
+        $token = Cache::lock(self::lockKey($booking), 10)->block(5, function () use ($booking, $kind, $cancelReason, $inviteUserId, $changes, $previousSchedule, $recipientUserIds, $actorUserId): string {
             $pending = Cache::get(self::cacheKey($booking), [
                 'token' => null,
                 'kinds' => [],
@@ -35,6 +45,7 @@ class BookingNotificationWindow
                 'invite_user_ids' => [],
                 'changes' => [],
                 'previous_schedule' => null,
+                'actor_user_id' => null,
             ]);
 
             $pending['token'] = (string) Str::uuid();
@@ -63,12 +74,16 @@ class BookingNotificationWindow
                 $pending['recipient_user_ids'] = array_values(array_unique($recipientUserIds));
             }
 
+            if ($actorUserId !== null) {
+                $pending['actor_user_id'] = $actorUserId;
+            }
+
             Cache::put(self::cacheKey($booking), $pending, now()->addMinutes(10));
 
             return $pending['token'];
         });
 
-        self::recordInbox($booking, $kind, $inviteUserId, $recipientUserIds);
+        self::recordInbox($booking, $kind, $inviteUserId, $recipientUserIds, $actor);
 
         SendBookingNotification::dispatch($booking, $token)
             ->delay(now()->addMinute());
@@ -79,8 +94,13 @@ class BookingNotificationWindow
      *
      * @param  list<string>|null  $recipientUserIds
      */
-    public static function recordInbox(Booking $booking, string $kind, ?string $inviteUserId = null, ?array $recipientUserIds = null): void
-    {
+    public static function recordInbox(
+        Booking $booking,
+        string $kind,
+        ?string $inviteUserId = null,
+        ?array $recipientUserIds = null,
+        ?User $actor = null,
+    ): void {
         $booking->loadMissing(['attendees', 'activity', 'team', 'venue']);
 
         if ($kind === self::INVITE) {
@@ -120,7 +140,7 @@ class BookingNotificationWindow
         };
 
         foreach ($attendees as $attendee) {
-            if ($attendee->isSuspended()) {
+            if ($attendee->isSuspended() || ($actor instanceof User && $attendee->is($actor))) {
                 continue;
             }
 
@@ -129,7 +149,7 @@ class BookingNotificationWindow
     }
 
     /**
-     * @return array{token: string, kinds: array<int, string>, cancel_reason: ?string, invite_user_ids: array<int, string>, changes: array<int, string>, previous_schedule: ?array, recipient_user_ids?: array<int, string>}|null
+     * @return array{token: string, kinds: array<int, string>, cancel_reason: ?string, invite_user_ids: array<int, string>, changes: array<int, string>, previous_schedule: ?array, recipient_user_ids?: array<int, string>, actor_user_id?: ?string}|null
      */
     public static function claim(Booking $booking, string $token): ?array
     {

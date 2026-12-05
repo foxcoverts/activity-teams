@@ -19,6 +19,7 @@ use App\Notifications\TaskInvitationNotification;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -47,6 +48,26 @@ class InboxInvitationCentreTest extends TestCase
         $this->assertStringContainsString((string) $booking->venue?->name, $row->body());
         $this->assertTrue($row->hasAction(InboxAction::BookingRespond));
         $this->assertNull($row->read_at);
+
+        $row->markReadForDelivery();
+        $attendee->notify(new BookingInvitationNotification($booking));
+
+        $this->assertSame(1, $attendee->notifications()->count());
+        $row = $attendee->notifications()->first();
+        $this->assertNull($row->read_at);
+        $this->assertNull($row->digest_notified_at);
+
+        $attendee->notifications()->create([
+            'id' => (string) Str::uuid(),
+            'type' => BookingInvitationNotification::class,
+            'data' => $row->data,
+            'read_at' => now(),
+            'digest_notified_at' => now(),
+        ]);
+        $this->assertSame(2, $attendee->notifications()->count());
+        $attendee->notify(new BookingInvitationNotification($booking));
+        $this->assertSame(1, $attendee->notifications()->count());
+        $row = $attendee->notifications()->first();
 
         Filament::setCurrentPanel('member');
         $this->actingAs($attendee);

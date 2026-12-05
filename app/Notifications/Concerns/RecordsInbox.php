@@ -130,7 +130,7 @@ trait RecordsInbox
     }
 
     /**
-     * When true, an unread row of the same type and subject for this notifiable is updated in place instead of creating a duplicate.
+     * When true, an existing row of the same type and subject for this notifiable (read or unread) is updated in place, resurfaced as unread, and older siblings are removed.
      */
     public function inboxCollapses(): bool
     {

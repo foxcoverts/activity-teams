@@ -14,6 +14,7 @@ class SendBookingConfirmedEmail
             BookingNotificationWindow::CONFIRMED,
             changes: array_keys($event->changes),
             previousSchedule: $event->previousSchedule,
+            actor: $event->actor,
         );
     }
 }
