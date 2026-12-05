@@ -34,11 +34,13 @@ final class CombinedDigest
         private ManagerAttentionCatchUp $managerAttention,
         private DebriefCatchUp $debriefs,
         private LogbookCatchUp $logbook,
+        private MerchandiseBasketCatchUp $baskets,
     ) {}
 
     public function sendAll(): void
     {
         $this->inbound->record();
+        $this->baskets->record();
 
         $ids = InboxNotification::query()->outstanding()->pluck('notifiable_id')
             ->merge($this->rota->candidateUserIds())
@@ -46,6 +48,7 @@ final class CombinedDigest
             ->merge($this->managerAttention->candidateUserIds())
             ->merge($this->debriefs->candidateUserIds())
             ->merge($this->logbook->candidateUserIds())
+            ->merge($this->baskets->candidateUserIds())
             ->unique()
             ->filter()
             ->values();

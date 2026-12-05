@@ -1,0 +1,144 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\MailChannel;
+use App\Enums\MailGroup;
+use App\Enums\MerchandiseOrderStatus;
+use App\Mail\CombinedDigestMail;
+use App\Models\MerchandiseOrder;
+use App\Models\Team;
+use App\Models\User;
+use App\Notifications\MerchandiseOrderAmountDueChangedNotification;
+use App\Notifications\MerchandiseOrderDeclinedNotification;
+use App\Notifications\MerchandiseOrderSubmittedNotification;
+use App\Support\CombinedDigest;
+use App\Support\MailPreference;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
+use Tests\TestCase;
+
+class MerchandiseShopDigestMailTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_manager_new_order_notice_is_emailed_by_sole_digest(): void
+    {
+        $team = Team::factory()->withShop()->create();
+        $manager = User::factory()->teamManager($team)->create();
+        $member = User::factory()->teamMember($team)->create(['name' => 'Alex Member']);
+        $order = MerchandiseOrder::factory()->for($team)->for($member)->create([
+            'status' => MerchandiseOrderStatus::Submitted,
+            'submitted_at' => now(),
+        ]);
+
+        $manager->notify(new MerchandiseOrderSubmittedNotification($order));
+
+        $row = $manager->notifications()->first();
+        $this->assertTrue((bool) $row->data['always_emailable']);
+        $this->assertFalse((bool) $row->data['in_app_only']);
+        $this->assertNull($row->data['mail_channel']);
+
+        app(CombinedDigest::class)->send($manager);
+
+        $sent = app('mail.manager')->mailer()->getSymfonyTransport()->messages();
+        $this->assertCount(1, $sent);
+        $message = $sent->first()->getOriginalMessage();
+        $this->assertStringContainsString('New shop order', $message->getSubject());
+        $this->assertStringContainsString('Alex Member', $message->getHtmlBody());
+        $this->assertNotNull($manager->notifications()->first()->read_at);
+    }
+
+    public function test_manager_amount_due_notice_is_always_emailable(): void
+    {
+        $team = Team::factory()->withShop()->create();
+        $manager = User::factory()->teamManager($team)->create();
+        $member = User::factory()->teamMember($team)->create();
+        $order = MerchandiseOrder::factory()->for($team)->for($member)->create([
+            'status' => MerchandiseOrderStatus::Accepted,
+            'amount_due' => '10.00',
+        ]);
+
+        $manager->notify(new MerchandiseOrderAmountDueChangedNotification($order));
+
+        $row = $manager->notifications()->first();
+        $this->assertTrue((bool) $row->data['always_emailable']);
+        $this->assertFalse((bool) $row->data['in_app_only']);
+        $this->assertNull($row->data['mail_channel']);
+    }
+
+    public function test_member_declined_order_notice_is_emailed_by_sole_digest(): void
+    {
+        $team = Team::factory()->withShop()->create();
+        $member = User::factory()->teamMember($team)->create();
+        $order = MerchandiseOrder::factory()->for($team)->for($member)->create([
+            'status' => MerchandiseOrderStatus::Declined,
+            'decline_reason' => 'Wrong size run',
+            'declined_at' => now(),
+        ]);
+
+        $member->notify(new MerchandiseOrderDeclinedNotification($order));
+
+        $row = $member->notifications()->first();
+        $this->assertSame(MailChannel::ShopMail->value, $row->data['mail_channel']);
+        $this->assertFalse((bool) $row->data['in_app_only']);
+
+        app(CombinedDigest::class)->send($member);
+
+        $sent = app('mail.manager')->mailer()->getSymfonyTransport()->messages();
+        $this->assertCount(1, $sent);
+        $message = $sent->first()->getOriginalMessage();
+        $this->assertStringContainsString('Shop order needs a few changes', $message->getSubject());
+        $this->assertStringContainsString('Wrong size run', $message->getHtmlBody());
+    }
+
+    public function test_manager_shop_notices_still_email_when_shop_mail_is_opted_out(): void
+    {
+        $team = Team::factory()->withShop()->create();
+        $manager = User::factory()->teamManager($team)->create();
+        $member = User::factory()->teamMember($team)->create();
+        $order = MerchandiseOrder::factory()->for($team)->for($member)->create([
+            'status' => MerchandiseOrderStatus::Submitted,
+            'submitted_at' => now(),
+        ]);
+
+        MailPreference::save($manager, MailGroup::Shop, [
+            MailChannel::ShopMail->value => '0',
+        ]);
+
+        $manager->notify(new MerchandiseOrderSubmittedNotification($order));
+        app(CombinedDigest::class)->send($manager);
+
+        $sent = app('mail.manager')->mailer()->getSymfonyTransport()->messages();
+        $this->assertCount(1, $sent);
+        $this->assertStringContainsString('New shop order', $sent->first()->getOriginalMessage()->getSubject());
+    }
+
+    public function test_two_manager_shop_notices_send_combined_digest_not_focused_mail(): void
+    {
+        Mail::fake();
+
+        $team = Team::factory()->withShop()->create();
+        $manager = User::factory()->teamManager($team)->create();
+        $member = User::factory()->teamMember($team)->create();
+        $first = MerchandiseOrder::factory()->for($team)->for($member)->create([
+            'status' => MerchandiseOrderStatus::Submitted,
+            'submitted_at' => now(),
+        ]);
+        $second = MerchandiseOrder::factory()->for($team)->for($member)->create([
+            'status' => MerchandiseOrderStatus::Submitted,
+            'submitted_at' => now(),
+        ]);
+
+        $manager->notify(new MerchandiseOrderSubmittedNotification($first));
+        $manager->notify(new MerchandiseOrderSubmittedNotification($second));
+
+        app(CombinedDigest::class)->send($manager);
+
+        Mail::assertQueued(CombinedDigestMail::class, function (CombinedDigestMail $mail) use ($manager): bool {
+            return $mail->hasTo($manager->email)
+                && $mail->outstanding === 2
+                && str_contains($mail->render(), 'new notification');
+        });
+    }
+}
