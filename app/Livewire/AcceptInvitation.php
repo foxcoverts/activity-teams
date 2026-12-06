@@ -8,6 +8,7 @@ use App\Filament\Member\Pages\Dashboard;
 use App\Filament\Schemas\ContactFields;
 use App\Models\TeamInvitation;
 use App\Models\User;
+use App\Support\PasswordPolicy;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\TextInput;
@@ -146,7 +147,8 @@ class AcceptInvitation extends SimplePage
                             ->password()
                             ->revealable(filament()->arePasswordsRevealable())
                             ->required()
-                            ->rule(Password::defaults())
+                            ->rule(Password::default())
+                            ->helperText(PasswordPolicy::helperText(app()->environment()))
                             ->same('passwordConfirmation')
                             ->validationAttribute(__('password')),
                         TextInput::make('passwordConfirmation')

@@ -32,8 +32,6 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->id('admin')
             ->path('admin')
-            ->login()
-            ->passwordReset()
             ->emailVerification()
             ->colors([
                 'primary' => Color::Sky,

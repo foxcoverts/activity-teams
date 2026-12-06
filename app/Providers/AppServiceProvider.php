@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Notifications\Channels\InboxDatabaseChannel;
 use App\Qualifications\CatalogueCompiler;
 use App\Qualifications\QualificationCatalogue;
+use App\Support\PasswordPolicy;
 use App\Tours\TourRegistry;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse as LoginResponseContract;
 use Filament\Auth\Http\Responses\Contracts\RegistrationResponse as RegistrationResponseContract;
@@ -22,6 +23,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\ChannelManager;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
@@ -43,6 +45,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->make(ChannelManager::class)->extend('inbox-database', fn (): InboxDatabaseChannel => new InboxDatabaseChannel);
 
         Model::shouldBeStrict(! $this->app->isProduction());
+
+        Password::defaults(fn (): Password => PasswordPolicy::rule($this->app->environment()));
 
         $this->optimizes(
             optimize: 'qualifications:cache',

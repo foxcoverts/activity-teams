@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Models\User;
+use App\Support\PasswordPolicy;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\TextInput;
@@ -74,6 +75,7 @@ class ChangePassword extends Page
                             ->password()
                             ->revealable(filament()->arePasswordsRevealable())
                             ->rule(Password::default())
+                            ->helperText(PasswordPolicy::helperText(app()->environment()))
                             ->required()
                             ->same('passwordConfirmation'),
                         TextInput::make('passwordConfirmation')

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\BookingAttendeeStatus;
 use App\Enums\MembershipRole;
+use App\Filament\Auth\Login;
 use App\Filament\Member\Pages\Dashboard;
 use App\Models\Booking;
 use App\Models\BookingAttendance;
@@ -12,6 +13,7 @@ use App\Models\User;
 use App\Support\Avatars;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -150,9 +152,43 @@ class AuthenticationTest extends TestCase
             ->assertForbidden();
     }
 
-    public function test_unauthenticated_admin_requests_redirect_to_login(): void
+    /**
+     * @return array<string, array{0: string}>
+     */
+    public static function panelsWithoutTheirOwnLogin(): array
     {
-        $this->get('/admin')->assertRedirect(route('filament.admin.auth.login'));
+        return [
+            'teams' => ['/teams'],
+            'admin' => ['/admin'],
+        ];
+    }
+
+    #[DataProvider('panelsWithoutTheirOwnLogin')]
+    public function test_guests_are_sent_to_the_member_login(string $path): void
+    {
+        $this->get($path)->assertRedirect(route('filament.member.auth.login'));
+    }
+
+    public function test_signing_in_returns_to_the_admin_page_that_was_requested(): void
+    {
+        $admin = User::factory()->systemAdmin()->create([
+            'email' => 'admin@example.test',
+        ]);
+
+        $this->get('/admin')->assertRedirect(route('filament.member.auth.login'));
+
+        Filament::setCurrentPanel('member');
+
+        Livewire::test(Login::class)
+            ->fillForm([
+                'email' => 'admin@example.test',
+                'password' => 'password',
+            ])
+            ->call('authenticate')
+            ->assertHasNoFormErrors()
+            ->assertRedirect(url('/admin'));
+
+        $this->assertAuthenticatedAs($admin);
     }
 
     public function test_oversight_sees_the_admin_link_in_the_members_sidebar(): void

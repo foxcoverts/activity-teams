@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Auth\EditProfile;
 use App\Filament\Auth\Login;
 use App\Filament\Auth\Register;
+use App\Filament\Auth\ResetPassword;
 use App\Filament\Help\HelpResource;
 use App\Filament\Member\NavigationGroup;
 use App\Filament\Member\Pages\Dashboard;
@@ -47,7 +48,7 @@ class MemberPanelProvider extends PanelProvider
             ->homeUrl(fn (): string => Dashboard::getUrl())
             ->login(Login::class)
             ->registration(Register::class)
-            ->passwordReset()
+            ->passwordReset(resetAction: ResetPassword::class)
             ->emailVerification()
             ->profile(EditProfile::class, isSimple: false)
             ->colors([

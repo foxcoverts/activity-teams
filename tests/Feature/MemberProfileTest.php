@@ -8,9 +8,12 @@ use App\Filament\Member\Pages\Dashboard;
 use App\Filament\Pages\ChangePassword;
 use App\Models\User;
 use App\Support\Avatars;
+use App\Support\PasswordPolicy;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Validation\Rules\Password;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -191,6 +194,28 @@ class MemberProfileTest extends TestCase
             ->assertHasNoFormErrors();
 
         $this->assertTrue(Hash::check('new-secret-pass-1', $user->fresh()->password));
+    }
+
+    public function test_change_password_uses_the_strict_policy_outside_local_and_testing(): void
+    {
+        Http::fake(['api.pwnedpasswords.com/*' => Http::response('')]);
+        Password::defaults(fn (): Password => PasswordPolicy::rule('production'));
+
+        $user = User::factory()->teamMember()->create();
+
+        Filament::setCurrentPanel('member');
+        $this->actingAs($user);
+
+        Livewire::test(ChangePassword::class)
+            ->fillForm([
+                'currentPassword' => 'password',
+                'password' => 'password1',
+                'passwordConfirmation' => 'password1',
+            ])
+            ->call('save')
+            ->assertHasFormErrors(['password']);
+
+        $this->assertTrue(Hash::check('password', $user->fresh()->password));
     }
 
     public function test_managers_cannot_set_another_persons_password(): void

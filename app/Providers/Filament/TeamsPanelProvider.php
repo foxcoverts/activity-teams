@@ -3,7 +3,6 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Auth\EditProfile;
-use App\Filament\Auth\Login;
 use App\Filament\Help\HelpResource;
 use App\Filament\Member\Pages\Feeds;
 use App\Filament\Member\Pages\NotificationSettings;
@@ -44,8 +43,6 @@ class TeamsPanelProvider extends PanelProvider
         return $panel
             ->id('teams')
             ->path('teams')
-            ->login(Login::class)
-            ->passwordReset()
             ->emailVerification()
             ->colors([
                 'primary' => Color::Sky,
