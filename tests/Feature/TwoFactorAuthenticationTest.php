@@ -6,10 +6,12 @@ use App\Filament\Auth\Login;
 use App\Filament\Member\Pages\Security;
 use App\Models\User;
 use App\Notifications\EmailAuthenticationCodeNotification;
+use App\Support\OtpTokenHeader;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Facades\Filament;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -76,7 +78,20 @@ class TwoFactorAuthenticationTest extends TestCase
 
         $html = (string) (new EmailAuthenticationCodeNotification('123456', 4))->toMail($user)->render();
 
-        $this->assertStringContainsString('Your sign-in code is 123456. It expires in 4 minutes.', $html);
+        $this->assertStringContainsString('>123456</span>', $html);
+        $this->assertStringContainsString('This code expires in 4 minutes.', $html);
+    }
+
+    public function test_the_email_code_carries_the_origin_bound_otp_token_header(): void
+    {
+        config(['app.url' => 'https://example.com']);
+        $user = User::factory()->teamMember()->create();
+
+        $user->notify(new EmailAuthenticationCodeNotification('146084', 4));
+
+        $sent = Mail::mailer()->getSymfonyTransport()->messages()->last()->getOriginalMessage();
+
+        $this->assertSame('"146084"; origin="https://example.com"', $sent->getHeaders()->getHeaderBody(OtpTokenHeader::NAME));
     }
 
     public function test_admin_without_two_factor_must_set_it_up_when_required(): void
