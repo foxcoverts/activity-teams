@@ -6,9 +6,12 @@ use App\Filament\Admin\Resources\Users\Pages\ViewUser;
 use App\Filament\Pages\ChangePassword;
 use App\Models\User;
 use App\Notifications\AccountSecurityChangedNotification;
+use App\Notifications\PasswordResetLinkNotification;
+use App\Notifications\VerifyEmailAddressNotification;
 use Filament\Actions\Testing\TestAction;
-use Filament\Auth\Notifications\ResetPassword;
+use Filament\Auth\Pages\PasswordReset\RequestPasswordReset;
 use Filament\Facades\Filament;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
@@ -66,8 +69,44 @@ class AccountRecoveryTest extends TestCase
             ->callAction(TestAction::make('sendPasswordReset'))
             ->assertHasNoActionErrors();
 
-        Notification::assertSentTo($member, ResetPassword::class, fn (ResetPassword $notification): bool => str_contains((string) $notification->url, '/password-reset/reset'));
+        Notification::assertSentTo($member, PasswordResetLinkNotification::class, fn (PasswordResetLinkNotification $notification): bool => str_contains($notification->url, '/password-reset/reset'));
         $this->assertTrue(Activity::query()->where('event', 'password_reset_link_sent')->exists());
+    }
+
+    public function test_forgot_password_sends_the_reset_link_immediately(): void
+    {
+        Notification::fake();
+        $member = User::factory()->teamMember()->create(['email' => 'member@example.test']);
+
+        Filament::setCurrentPanel('member');
+
+        Livewire::test(RequestPasswordReset::class)
+            ->fillForm(['email' => 'member@example.test'])
+            ->call('request')
+            ->assertHasNoFormErrors();
+
+        Notification::assertSentTo($member, PasswordResetLinkNotification::class);
+        $this->assertNotInstanceOf(ShouldQueue::class, new PasswordResetLinkNotification('token'));
+        $this->assertNotInstanceOf(ShouldQueue::class, new VerifyEmailAddressNotification);
+    }
+
+    public function test_reset_and_verification_mail_show_a_button_without_repeating_the_link(): void
+    {
+        $user = User::factory()->teamMember()->create();
+
+        $reset = new PasswordResetLinkNotification('token');
+        $reset->url = 'https://example.test/reset-link';
+        $verify = new VerifyEmailAddressNotification;
+        $verify->url = 'https://example.test/verify-link';
+
+        $resetHtml = (string) $reset->toMail($user)->render();
+        $verifyHtml = (string) $verify->toMail($user)->render();
+
+        $this->assertStringContainsString('Choose a new password', $resetHtml);
+        $this->assertStringContainsString('This link expires in 60 minutes.', $resetHtml);
+        $this->assertSame(1, substr_count($resetHtml, 'https://example.test/reset-link'));
+        $this->assertStringContainsString('Confirm email address', $verifyHtml);
+        $this->assertSame(1, substr_count($verifyHtml, 'https://example.test/verify-link'));
     }
 
     public function test_oversight_cannot_use_the_security_actions(): void

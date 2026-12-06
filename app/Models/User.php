@@ -9,6 +9,7 @@ use App\Enums\InvitationStatus;
 use App\Enums\MembershipRole;
 use App\Enums\PersonalDataSection;
 use App\Notifications\AccountSecurityChangedNotification;
+use App\Notifications\VerifyEmailAddressNotification;
 use App\Support\Avatars;
 use App\Support\ManagerAttention;
 use App\Support\ResolveEmailBouncedInbox;
@@ -16,7 +17,6 @@ use Database\Factories\UserFactory;
 use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
 use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
 use Filament\Auth\MultiFactor\Email\Contracts\HasEmailAuthentication;
-use Filament\Auth\Notifications\VerifyEmail;
 use Filament\Facades\Filament;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasAvatar;
@@ -223,7 +223,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
 
     public function sendEmailVerificationNotification(): void
     {
-        $notification = new VerifyEmail;
+        $notification = new VerifyEmailAddressNotification;
         $notification->url = Filament::getPanel('member')->getVerifyEmailUrl($this);
 
         $this->notify($notification);

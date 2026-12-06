@@ -3,7 +3,7 @@
 namespace App\Actions;
 
 use App\Models\User;
-use Filament\Auth\Notifications\ResetPassword as ResetPasswordNotification;
+use App\Notifications\PasswordResetLinkNotification;
 use Filament\Facades\Filament;
 use Illuminate\Contracts\Auth\CanResetPassword;
 use Illuminate\Support\Facades\Password;
@@ -38,7 +38,7 @@ class AccountRecoveryAction
             function (CanResetPassword $user, #[SensitiveParameter] string $token) use ($panel): void {
                 assert($user instanceof User);
 
-                $notification = app(ResetPasswordNotification::class, ['token' => $token]);
+                $notification = new PasswordResetLinkNotification($token);
                 $notification->url = $panel->getResetPasswordUrl($token, $user);
 
                 $user->notify($notification);
