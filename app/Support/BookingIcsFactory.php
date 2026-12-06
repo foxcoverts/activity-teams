@@ -38,6 +38,7 @@ use Eluceo\iCal\Presentation\Component\Property\Value\QuotedUriValue;
 use Eluceo\iCal\Presentation\Component\Property\Value\TextValue;
 use Eluceo\iCal\Presentation\Factory\CalendarFactory;
 use Eluceo\iCal\Presentation\Factory\EventFactory;
+use Eluceo\iCal\Presentation\Factory\TimeZoneFactory;
 use Generator;
 use Illuminate\Support\Str;
 
@@ -356,9 +357,15 @@ class BookingIcsFactory
             public function __construct(
                 private ?CalendarMethod $method,
                 private ?string $primaryTimeZoneId,
-                EventFactory $eventFactory,
+                private EventFactory $events,
             ) {
-                parent::__construct($eventFactory);
+                parent::__construct($this->events);
+            }
+
+            protected function createCalendarComponents(Calendar $calendar): iterable
+            {
+                yield from (new TimeZoneFactory)->createComponents($calendar->getTimeZones());
+                yield from $this->events->createComponents($calendar->getEvents());
             }
 
             public function createCalendar(Calendar $calendar): Component

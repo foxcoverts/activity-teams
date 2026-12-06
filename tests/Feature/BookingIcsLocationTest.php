@@ -101,6 +101,7 @@ class BookingIcsLocationTest extends TestCase
         $this->assertStringContainsString('DTSTART;TZID=Europe/London:20261114T093000', $ics);
         $this->assertStringContainsString('DTEND;TZID=Europe/London:20261114T113000', $ics);
         $this->assertStringContainsString('BEGIN:VTIMEZONE', $ics);
+        $this->assertLessThan(strpos($ics, 'BEGIN:VEVENT'), strpos($ics, 'BEGIN:VTIMEZONE'));
         $this->assertStringContainsString('TZID:Europe/London', $ics);
         $this->assertStringContainsString('X-WR-TIMEZONE:Europe/London', $ics);
         $this->assertStringNotContainsString('TZID=+00', $ics);
