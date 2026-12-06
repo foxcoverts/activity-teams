@@ -223,4 +223,67 @@ class TeamResourceTest extends TestCase
 
         $this->assertSame('Fox Coverts Testing', $team->fresh()->mail_from_name);
     }
+
+    public function test_editing_a_team_shows_and_saves_its_booking_defaults(): void
+    {
+        $admin = User::factory()->systemAdmin()->create();
+        $team = Team::factory()->create([
+            'default_booking_start' => 'next Saturday 10:00',
+            'default_booking_duration' => 150,
+        ]);
+
+        $this->actingAs($admin);
+
+        Livewire::test(EditTeam::class, ['record' => $team->slug])
+            ->assertFormSet([
+                'default_booking_start' => 'next Saturday 10:00',
+                'duration_hours' => 2,
+                'duration_minutes' => 30,
+            ])
+            ->fillForm([
+                'default_booking_start' => 'next Sunday 09:30',
+                'duration_hours' => 1,
+                'duration_minutes' => 30,
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $team->refresh();
+
+        $this->assertSame('next Sunday 09:30', $team->default_booking_start);
+        $this->assertSame(90, $team->default_booking_duration);
+    }
+
+    public function test_a_default_start_that_can_land_in_the_past_cannot_be_saved(): void
+    {
+        $admin = User::factory()->systemAdmin()->create();
+        $team = Team::factory()->create([
+            'default_booking_start' => 'next Saturday 10:00',
+            'default_booking_duration' => 120,
+        ]);
+
+        $this->actingAs($admin);
+
+        Livewire::test(EditTeam::class, ['record' => $team->slug])
+            ->fillForm(['default_booking_start' => 'yesterday 10:00'])
+            ->call('save')
+            ->assertHasFormErrors(['default_booking_start']);
+
+        $this->assertSame('next Saturday 10:00', $team->fresh()->default_booking_start);
+    }
+
+    public function test_a_default_duration_outside_the_limits_cannot_be_saved(): void
+    {
+        $admin = User::factory()->systemAdmin()->create();
+        $team = Team::factory()->create(['default_booking_duration' => 120]);
+
+        $this->actingAs($admin);
+
+        Livewire::test(EditTeam::class, ['record' => $team->slug])
+            ->fillForm(['duration_hours' => 0, 'duration_minutes' => 5])
+            ->call('save')
+            ->assertHasFormErrors(['duration_minutes']);
+
+        $this->assertSame(120, $team->fresh()->default_booking_duration);
+    }
 }

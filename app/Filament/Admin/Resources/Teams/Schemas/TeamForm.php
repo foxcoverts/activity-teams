@@ -6,9 +6,16 @@ use App\Enums\BrandColor;
 use App\Enums\MembershipRole;
 use App\Enums\TeamFeature;
 use App\Filament\Support\Forms\PersonSelect;
+use App\Filament\Teams\Resources\Bookings\Schemas\BookingForm;
 use App\Models\Team;
 use App\Support\Avatars;
+use App\Support\BookingDuration;
+use App\Support\BookingSchedule;
+use App\Support\BookingStartExpression;
 use App\Support\TwoWordMailFromName;
+use App\Support\ValidBookingStartExpression;
+use Closure;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -78,6 +85,61 @@ class TeamForm
                             ->helperText(__('Show the Merchandise group in the team navigation for catalogue items and issued kit.'))
                             ->default(false),
                     ]),
+                Section::make(__('Booking defaults'))
+                    ->icon(Heroicon::OutlinedClock)
+                    ->columns(1)
+                    ->columnSpanFull()
+                    ->schema([
+                        TextInput::make('default_booking_start')
+                            ->label(__('Default start'))
+                            ->default(BookingSchedule::DEFAULT_START)
+                            ->required()
+                            ->maxLength(BookingStartExpression::MAX_LENGTH)
+                            ->live(onBlur: true)
+                            ->rule(fn (): ValidBookingStartExpression => new ValidBookingStartExpression(BookingForm::defaultTimezone()))
+                            ->helperText(fn (Get $get): string => static::startPreview($get)),
+                        TextInput::make('duration_hours')
+                            ->label(__('Default duration: hours'))
+                            ->numeric()
+                            ->integer()
+                            ->minValue(0)
+                            ->maxValue(intdiv(BookingDuration::MAX, 60))
+                            ->required()
+                            ->dehydrated(false)
+                            ->afterStateHydrated(function (TextInput $component, ?Team $record): void {
+                                $component->state(BookingDuration::split(
+                                    $record?->bookingSchedule()->durationInMinutes() ?? BookingSchedule::DEFAULT_DURATION,
+                                )['hours']);
+                            }),
+                        TextInput::make('duration_minutes')
+                            ->label(__('Default duration: minutes'))
+                            ->numeric()
+                            ->integer()
+                            ->minValue(0)
+                            ->maxValue(59)
+                            ->required()
+                            ->dehydrated(false)
+                            ->afterStateHydrated(function (TextInput $component, ?Team $record): void {
+                                $component->state(BookingDuration::split(
+                                    $record?->bookingSchedule()->durationInMinutes() ?? BookingSchedule::DEFAULT_DURATION,
+                                )['minutes']);
+                            })
+                            ->rule(fn (Get $get): Closure => function (string $attribute, mixed $value, Closure $fail) use ($get): void {
+                                $total = BookingDuration::combine((int) $get('duration_hours'), (int) $value);
+
+                                if (! BookingDuration::isWithinBounds($total)) {
+                                    $fail(__('Use a duration between :min minutes and :max hours.', [
+                                        'min' => BookingDuration::MIN,
+                                        'max' => intdiv(BookingDuration::MAX, 60),
+                                    ]));
+                                }
+                            }),
+                        Hidden::make('default_booking_duration')
+                            ->dehydrateStateUsing(fn (Get $get): int => BookingDuration::combine(
+                                (int) $get('duration_hours'),
+                                (int) $get('duration_minutes'),
+                            )),
+                    ]),
                 Section::make(__('Mail'))
                     ->icon(Heroicon::OutlinedEnvelope)
                     ->columns(1)
@@ -103,6 +165,22 @@ class TeamForm
                             ]),
                     ]),
             ]);
+    }
+
+    private static function startPreview(Get $get): string
+    {
+        $expression = (string) $get('default_booking_start');
+        $timezone = BookingForm::defaultTimezone();
+
+        if (BookingStartExpression::problem($expression, $timezone) !== null) {
+            return __('Relative to today, for example “next Saturday 10:00” or “next Sunday 09:30”.');
+        }
+
+        $start = BookingStartExpression::resolve($expression, $timezone);
+
+        return __('New bookings would start :start.', [
+            'start' => $start?->format('D j M Y, H:i') ?? '',
+        ]);
     }
 
     private static function senderLine(Get $get, ?Team $record): ?string

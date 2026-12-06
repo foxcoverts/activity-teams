@@ -6,6 +6,7 @@ use App\Enums\BrandColor;
 use App\Enums\MembershipRole;
 use App\Enums\TeamFeature;
 use App\Support\Avatars;
+use App\Support\BookingSchedule;
 use App\Support\ResolveLastManagerLeavingInbox;
 use Carbon\CarbonInterface;
 use Database\Factories\TeamFactory;
@@ -23,6 +24,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * @property string|null $default_booking_start Relative expression such as "next Saturday 10:00".
+ * @property int|null $default_booking_duration Whole minutes.
+ */
 class Team extends Model implements HasAvatar
 {
     /** @use HasFactory<TeamFactory> */
@@ -42,6 +47,8 @@ class Team extends Model implements HasAvatar
         'features',
         'mail_from_name',
         'mail_from_local',
+        'default_booking_start',
+        'default_booking_duration',
     ];
 
     protected function casts(): array
@@ -49,7 +56,19 @@ class Team extends Model implements HasAvatar
         return [
             'color' => BrandColor::class,
             'features' => 'array',
+            'default_booking_duration' => 'integer',
         ];
+    }
+
+    /**
+     * Default start and duration (whole minutes) for new bookings in this team.
+     */
+    public function bookingSchedule(): BookingSchedule
+    {
+        return new BookingSchedule(
+            filled($this->default_booking_start) ? (string) $this->default_booking_start : null,
+            $this->default_booking_duration === null ? null : (int) $this->default_booking_duration,
+        );
     }
 
     public function featureEnabled(TeamFeature $feature): bool
