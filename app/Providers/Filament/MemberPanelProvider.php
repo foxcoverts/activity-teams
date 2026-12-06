@@ -13,6 +13,7 @@ use App\Filament\Member\Pages\Feeds;
 use App\Filament\Member\Pages\NotificationSettings;
 use App\Filament\Navigation\CrossPanelLinks;
 use App\Filament\Pages\ChangePassword;
+use App\Filament\Support\MultiFactor;
 use App\Filament\Tours\ToursPlugin;
 use App\Http\Middleware\RequireProfileConfirmation;
 use App\Http\Middleware\ShowPublicBookingSummary;
@@ -50,6 +51,7 @@ class MemberPanelProvider extends PanelProvider
             ->registration(Register::class)
             ->passwordReset(resetAction: ResetPassword::class)
             ->emailVerification()
+            ->multiFactorAuthentication(MultiFactor::providers())
             ->profile(EditProfile::class, isSimple: false)
             ->colors([
                 'primary' => Color::Sky,

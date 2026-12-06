@@ -9,6 +9,8 @@ use App\Filament\Member\Pages\Feeds;
 use App\Filament\Member\Pages\NotificationSettings;
 use App\Filament\Navigation\CrossPanelLinks;
 use App\Filament\Pages\ChangePassword;
+use App\Filament\Support\MultiFactor;
+use App\Http\Middleware\RequireAdminTwoFactor;
 use App\Http\Middleware\RequireProfileConfirmation;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -33,6 +35,8 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->emailVerification()
+            ->multiFactorAuthentication(MultiFactor::providers(), isRequired: true)
+            ->multiFactorAuthenticationRequiredMiddlewareName(RequireAdminTwoFactor::class)
             ->colors([
                 'primary' => Color::Sky,
             ])
