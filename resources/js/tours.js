@@ -775,6 +775,9 @@ function persistLeavingTour() {
             stepIndex: handoffIndex,
             handoff: true,
             expectedPage: nextPage,
+            // A reload also fires pagehide — landing back here resumes this step, not the handoff.
+            departurePage: activePageClass,
+            departureIndex: index,
         });
     } else {
         writeProgress({
@@ -867,6 +870,11 @@ function nextRunnableAbsoluteIndex(fromAbsolute) {
     while (index < activeSteps.length) {
         const step = activeSteps[index];
 
+        // Another page's targets cannot be checked from here; that page decides on arrival.
+        if (step?.page && step.page !== activePageClass) {
+            break;
+        }
+
         if (shouldPreSkipStep(step)) {
             index += 1;
 
@@ -877,6 +885,39 @@ function nextRunnableAbsoluteIndex(fromAbsolute) {
     }
 
     return index;
+}
+
+/**
+ * Progress over the steps that will actually run from this page onward, so
+ * branches (e.g. Send enabled vs disabled) and missing optional steps do not
+ * pad the total. Other pages' steps cannot be checked yet and count as runnable;
+ * sibling entry pages are skipped by Next, so they do not count.
+ */
+function runnableProgress(localIndex) {
+    const activeAbsolute = absoluteIndex(localIndex);
+    let current = 0;
+    let total = 0;
+
+    for (let index = activeStepOffset; index < activeSteps.length; index += 1) {
+        const step = activeSteps[index];
+        const onThisPage = !step?.page || step.page === activePageClass;
+
+        if (!onThisPage && activeEntryPages.includes(step.page)) {
+            continue;
+        }
+
+        if (index !== activeAbsolute && onThisPage && shouldPreSkipStep(step)) {
+            continue;
+        }
+
+        total += 1;
+
+        if (index <= activeAbsolute) {
+            current += 1;
+        }
+    }
+
+    return { current, total };
 }
 
 /**
@@ -1002,9 +1043,12 @@ window.bootstrapAppTour = function bootstrapAppTour(context, component) {
         if (pageClass && expectedPages.length > 0 && !expectedPages.includes(pageClass)) {
             // Still on the departure page (or unrelated): keep progress dormant so
             // Help can Resume once they reach the expected page — do not auto-start over it.
+            const reloadedDeparture = pageClass === progress.departurePage
+                && typeof progress.departureIndex === 'number';
             const dormant = {
                 ...progress,
                 handoff: false,
+                stepIndex: reloadedDeparture ? progress.departureIndex : progress.stepIndex,
             };
             writeProgress(dormant);
             syncDormantToWire(component, dormant);
@@ -1089,6 +1133,13 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
                 // Driver already disables Previous on the first sliced step.
                 disableButtons: step.advanceOn ? ['next'] : undefined,
                 onPrevClick: (_element, _stepConfig, { driver: instance }) => {
+                    // Backing out of a soft modal returns to its trigger — close the
+                    // dialog without letting its close-to-advance watcher fire.
+                    if (step.softModal) {
+                        clearModalAdvanceObserver();
+                        ensureModalClosed();
+                    }
+
                     const localIndex = instance.getActiveIndex() ?? 0;
                     const absIndex = absoluteIndex(localIndex);
 
@@ -1190,6 +1241,17 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
         },
         overlayClickBehavior,
         steps: driverSteps,
+        onPopoverRender: (popover, { driver: instance } = {}) => {
+            const progress = popover?.progress
+                ?? popover?.wrapper?.querySelector('.driver-popover-progress-text');
+
+            if (!progress || !instance) {
+                return;
+            }
+
+            const { current, total } = runnableProgress(instance.getActiveIndex() ?? 0);
+            progress.textContent = `${current} of ${total}`;
+        },
         onHighlightStarted: async (_element, step, { driver: instance } = {}) => {
             const localIndex = instance?.getActiveIndex?.() ?? 0;
             const absIndex = absoluteIndex(localIndex);
