@@ -18,6 +18,7 @@
     $toggleLineMethod = $goodsIn ? 'toggleArrived' : 'toggleLine';
     $toggleAllMethod = $goodsIn ? 'toggleArrivedSelectAll' : 'toggleSelectAll';
     $boardKey = $goodsIn ? 'goods-in' : ($editable ? 'draft' : 'sent');
+    $arrivedTourLineId = $editable && $goodsIn ? ($selectableRows->first()['id'] ?? null) : null;
 @endphp
 
 @if ($rows === [])
@@ -75,10 +76,15 @@
                         'bg-primary-50/40 dark:bg-primary-400/10' => $editable && $selected,
                     ])>
                         @if ($editable && filled($lineId))
-                            <td @class([
-                                'px-3 py-2 align-middle',
-                                'text-center' => $goodsIn,
-                            ])>
+                            <td
+                                @class([
+                                    'px-3 py-2 align-middle',
+                                    'text-center' => $goodsIn,
+                                ])
+                                @if ($lineId === $arrivedTourLineId)
+                                    {{ new \Illuminate\View\ComponentAttributeBag(\App\Tours\TourTarget::attributes('teams.merchandise.goods-in.arrived')) }}
+                                @endif
+                            >
                                 <input
                                     type="checkbox"
                                     wire:key="supplier-order-line-{{ $boardKey }}-{{ $lineId }}-{{ $selected ? '1' : '0' }}"

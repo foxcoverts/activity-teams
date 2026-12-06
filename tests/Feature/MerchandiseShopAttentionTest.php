@@ -49,6 +49,12 @@ class MerchandiseShopAttentionTest extends TestCase
         Filament::setTenant($this->team);
     }
 
+    public function test_shop_attention_stays_lazy_for_normal_browsing(): void
+    {
+        // Tours eager-load below-the-fold widgets; do not disable lazy loading here.
+        $this->assertTrue(ShopAttentionWidget::isLazyLoaded());
+    }
+
     public function test_shop_attention_hidden_when_shop_off_or_non_manager(): void
     {
         $teamWithoutShop = Team::factory()->create();
@@ -80,7 +86,12 @@ class MerchandiseShopAttentionTest extends TestCase
 
         $this->assertTrue(ShopAttentionWidget::canView());
         $this->assertSame(1, $items['new_orders']['value']);
+        $this->assertSame(
+            MerchandiseAttention::newOrdersUrl($this->team),
+            $items['new_orders']['href'],
+        );
         $this->assertStringContainsString('status', $items['new_orders']['href']);
+        $this->assertStringContainsString('submitted', $items['new_orders']['href']);
         $this->assertStringContainsString('all', $items['new_orders']['href']);
 
         Livewire::test(ShopAttentionWidget::class)
@@ -90,6 +101,18 @@ class MerchandiseShopAttentionTest extends TestCase
         Livewire::test(ListMerchandiseOrders::class)
             ->assertOk()
             ->assertSeeLivewire(ShopAttentionWidget::class);
+    }
+
+    public function test_orders_list_renders_the_new_orders_tour_target_with_the_page(): void
+    {
+        MerchandiseOrder::factory()->for($this->team)->for($this->member)->create([
+            'status' => MerchandiseOrderStatus::Submitted,
+            'submitted_at' => now(),
+        ]);
+
+        $this->get(ListMerchandiseOrders::getUrl(panel: 'teams', tenant: $this->team))
+            ->assertOk()
+            ->assertSee('data-tour="teams.merchandise.shop-attention-new-orders"', false);
     }
 
     public function test_orders_list_hides_shop_attention_for_members(): void
@@ -150,6 +173,10 @@ class MerchandiseShopAttentionTest extends TestCase
 
     public function test_orders_payment_and_needs_ordering_filters(): void
     {
+        $submitted = MerchandiseOrder::factory()->for($this->team)->for($this->member)->create([
+            'status' => MerchandiseOrderStatus::Submitted,
+            'submitted_at' => now(),
+        ]);
         $paid = MerchandiseOrder::factory()->for($this->team)->for($this->member)->create([
             'status' => MerchandiseOrderStatus::Accepted,
             'amount_due' => 10,
@@ -164,6 +191,12 @@ class MerchandiseShopAttentionTest extends TestCase
             'submitted_at' => now()->subDay(),
             'accepted_at' => now()->subDay(),
         ]);
+
+        Livewire::test(ListMerchandiseOrders::class)
+            ->set('tableFilters.user_id.value', 'all')
+            ->set('tableFilters.status.value', MerchandiseOrderStatus::Submitted->value)
+            ->assertCanSeeTableRecords([$submitted])
+            ->assertCanNotSeeTableRecords([$paid, $unpaid]);
 
         Livewire::test(ListMerchandiseOrders::class)
             ->set('tableFilters.user_id.value', 'all')

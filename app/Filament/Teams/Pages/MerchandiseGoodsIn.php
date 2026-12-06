@@ -8,6 +8,7 @@ use App\Filament\Teams\Resources\MerchandiseBackorders\MerchandiseBackorderResou
 use App\Models\MerchandiseBackorder;
 use App\Models\Team;
 use App\Models\User;
+use App\Tours\TourTarget;
 use BackedEnum;
 use Filament\Actions\ViewAction;
 use Filament\Facades\Filament;
@@ -82,6 +83,7 @@ class MerchandiseGoodsIn extends Page implements HasTable
     {
         return $table
             ->query($this->goodsInQuery())
+            ->extraAttributes(TourTarget::attributes('teams.merchandise.goods-in'))
             ->columns([
                 TextColumn::make('supplier.name')
                     ->label(__('Supplier'))

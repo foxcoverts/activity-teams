@@ -1,16 +1,19 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Teams\Resources\MerchandiseOrders\Schemas;
 
 use App\Enums\MerchandiseOrderPaymentStatus;
 use App\Enums\MerchandiseOrderStatus;
 use App\Filament\Support\Infolists\PersonEntry;
 use App\Models\MerchandiseOrder;
+use App\Support\MerchandiseVat;
+use App\Tours\TourTarget;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Illuminate\Support\Number;
 
 class MerchandiseOrderInfolist
 {
@@ -52,10 +55,20 @@ class MerchandiseOrderInfolist
                             ->badge()
                             ->state(fn (MerchandiseOrder $record): MerchandiseOrderPaymentStatus => $record->paymentStatus())
                             ->visible(fn (MerchandiseOrder $record): bool => $record->paymentStatus() !== MerchandiseOrderPaymentStatus::None),
+                        TextEntry::make('review_total')
+                            ->label(__('Total due'))
+                            ->state(fn (MerchandiseOrder $record): string => MerchandiseVat::formatCurrency((float) $record->loadMissing('lines')->total()))
+                            ->visible(fn (MerchandiseOrder $record): bool => in_array(
+                                $record->status,
+                                [MerchandiseOrderStatus::Submitted, MerchandiseOrderStatus::Amending],
+                                true,
+                            ))
+                            ->extraAttributes(TourTarget::attributes('teams.merchandise.orders.amount-due')),
                         TextEntry::make('amount_due')
                             ->label(__('Amount due'))
-                            ->formatStateUsing(fn (mixed $state): string => Number::currency((float) $state, 'GBP', 'en_GB'))
-                            ->visible(fn (MerchandiseOrder $record): bool => $record->status === MerchandiseOrderStatus::Accepted),
+                            ->formatStateUsing(fn (mixed $state): string => MerchandiseVat::formatCurrency((float) $state))
+                            ->visible(fn (MerchandiseOrder $record): bool => $record->status === MerchandiseOrderStatus::Accepted)
+                            ->extraAttributes(TourTarget::attributes('teams.merchandise.orders.amount-due')),
                         TextEntry::make('submitted_at')
                             ->label(__('Submitted'))
                             ->dateTime('j M Y H:i')

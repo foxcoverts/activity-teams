@@ -21,6 +21,7 @@ use App\Models\User;
 use App\Support\MerchandiseLineAvailability;
 use App\Support\MerchandiseVat;
 use App\Support\Palette;
+use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Textarea;
@@ -372,6 +373,8 @@ class ItemsRelationManager extends RelationManager
             ->tooltip(__('Adjust price'))
             ->modalHeading(__('Adjust price'))
             ->modalIcon(Heroicon::OutlinedBanknotes)
+            ->extraAttributes(TourTarget::attributes('teams.merchandise.orders.adjust-price'))
+            ->extraModalWindowAttributes(TourTarget::attributes('teams.merchandise.orders.adjust-price-form'))
             ->visible(fn (): bool => $this->canManageDiscounts())
             ->fillForm(function (MerchandiseOrderLine $record): array {
                 $accepted = $record->acceptedUnitPrice();
@@ -461,6 +464,8 @@ class ItemsRelationManager extends RelationManager
             ->modalHeading(__('Order discount'))
             ->modalIcon(Heroicon::OutlinedBanknotes)
             ->modalDescription(__('Take a value off the whole order when the credit does not belong to a single line.'))
+            ->extraAttributes(TourTarget::attributes('teams.merchandise.orders.order-discount'))
+            ->extraModalWindowAttributes(TourTarget::attributes('teams.merchandise.orders.order-discount-form'))
             ->visible(fn (): bool => $this->canManageDiscounts())
             ->fillForm(function (): array {
                 $order = $this->getOwnerRecord();
@@ -516,6 +521,8 @@ class ItemsRelationManager extends RelationManager
             ->color(Palette::positive())
             ->modalHeading(__('Accept order'))
             ->modalIcon(Heroicon::OutlinedCheckCircle)
+            ->extraAttributes(TourTarget::attributes('teams.merchandise.orders.accept'))
+            ->extraModalWindowAttributes(TourTarget::attributes('teams.merchandise.orders.accept-form'))
             ->modalDescription(function (): ?string {
                 $order = $this->getOwnerRecord();
 
@@ -618,6 +625,8 @@ class ItemsRelationManager extends RelationManager
             ->modalHeading(__('Decline order'))
             ->modalIcon(Heroicon::OutlinedNoSymbol)
             ->modalDescription(__('Explain what needs to change. The member can reopen into their basket later to update and submit again.'))
+            ->extraAttributes(TourTarget::attributes('teams.merchandise.orders.decline'))
+            ->extraModalWindowAttributes(TourTarget::attributes('teams.merchandise.orders.decline-form'))
             ->schema([
                 Textarea::make('decline_reason')
                     ->label(__('Reason'))

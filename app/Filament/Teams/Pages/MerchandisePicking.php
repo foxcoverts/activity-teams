@@ -10,6 +10,8 @@ use App\Filament\Teams\Resources\MerchandiseOrders\MerchandiseOrderResource;
 use App\Models\MerchandiseOrderLine;
 use App\Models\Team;
 use App\Models\User;
+use App\Support\Palette;
+use App\Tours\TourTarget;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
@@ -179,6 +181,7 @@ class MerchandisePicking extends Page implements HasTable
                     ->icon(Heroicon::OutlinedHandRaised)
                     ->modalHeading(__('Hand over'))
                     ->modalIcon(Heroicon::OutlinedHandRaised)
+                    ->extraAttributes(TourTarget::attributes('teams.merchandise.picking.hand-over'))
                     ->visible(fn (MerchandiseOrderLine $record): bool => $this->maxHandoverQuantity($record) >= 1)
                     ->requiresConfirmation(fn (MerchandiseOrderLine $record): bool => $this->maxHandoverQuantity($record) === 1)
                     ->modalDescription(function (MerchandiseOrderLine $record): ?string {
@@ -243,6 +246,7 @@ class MerchandisePicking extends Page implements HasTable
                 Action::make('viewOrder')
                     ->label(__('Order'))
                     ->icon(Heroicon::OutlinedClipboardDocumentList)
+                    ->color(Palette::neutral())
                     ->url(fn (MerchandiseOrderLine $record): string => MerchandiseOrderResource::getUrl(
                         'view',
                         ['record' => $record->merchandise_order_id],

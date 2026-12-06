@@ -7,6 +7,7 @@ use App\Filament\Teams\Resources\MerchandiseSuppliers\MerchandiseSupplierResourc
 use App\Models\MerchandiseItem;
 use App\Models\MerchandiseSupplier;
 use App\Models\Team;
+use App\Tours\TourTarget;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Facades\Filament;
@@ -26,6 +27,7 @@ class MerchandiseItemsTable
     {
         return $table
             ->defaultSort('title')
+            ->extraAttributes(TourTarget::attributes('teams.merchandise.items.table'))
             ->columns([
                 ImageColumn::make('thumbnail')
                     ->label(__('Image'))
@@ -43,7 +45,8 @@ class MerchandiseItemsTable
                         ? MerchandiseSupplierResource::getUrl('view', ['record' => $record->supplier])
                         : null)
                     ->color('primary')
-                    ->toggleable(),
+                    ->toggleable()
+                    ->extraAttributes(TourTarget::attributes('teams.merchandise.items.supplier')),
                 TextColumn::make('availability')
                     ->label(__('Availability'))
                     ->badge()
@@ -99,7 +102,8 @@ class MerchandiseItemsTable
             ])
             ->recordActions([
                 ViewAction::make(),
-                EditAction::make(),
+                EditAction::make()
+                    ->extraAttributes(TourTarget::attributes('teams.merchandise.items.edit')),
             ]);
     }
 
