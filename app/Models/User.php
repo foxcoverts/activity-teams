@@ -8,6 +8,7 @@ use App\Enums\AccountStatus;
 use App\Enums\InvitationStatus;
 use App\Enums\MembershipRole;
 use App\Enums\PersonalDataSection;
+use App\Notifications\AccountSecurityChangedNotification;
 use App\Support\Avatars;
 use App\Support\ManagerAttention;
 use App\Support\ResolveEmailBouncedInbox;
@@ -125,6 +126,10 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         });
 
         static::updated(function (User $user): void {
+            if (! $user->trashed() && filled($user->email) && $user->wasChanged(['app_authentication_secret', 'has_email_authentication'])) {
+                $user->notify(new AccountSecurityChangedNotification(AccountSecurityChangedNotification::TWO_FACTOR, $user->hasTwoFactor()));
+            }
+
             if ($user->wasChanged(['email_bounced_at', 'email_bounce_category', 'email'])) {
                 ManagerAttention::flushForUser($user);
 

@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Models\User;
+use App\Notifications\AccountSecurityChangedNotification;
 use App\Support\PasswordPolicy;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
@@ -115,6 +116,8 @@ class ChangePassword extends Page
         $user->forceFill([
             'password' => $data['password'],
         ])->save();
+
+        $user->notify(new AccountSecurityChangedNotification(AccountSecurityChangedNotification::PASSWORD));
 
         if (request()->hasSession()) {
             request()->session()->put([

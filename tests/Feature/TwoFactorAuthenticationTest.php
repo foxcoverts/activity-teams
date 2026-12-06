@@ -68,6 +68,15 @@ class TwoFactorAuthenticationTest extends TestCase
         Notification::assertSentTo($user, EmailAuthenticationCodeNotification::class);
     }
 
+    public function test_the_email_code_mail_shows_the_code_and_expiry(): void
+    {
+        $user = User::factory()->teamMember()->create();
+
+        $html = (string) (new EmailAuthenticationCodeNotification('123456', 4))->toMail($user)->render();
+
+        $this->assertStringContainsString('Your sign-in code is 123456. It expires in 4 minutes.', $html);
+    }
+
     public function test_admin_without_two_factor_must_set_it_up_when_required(): void
     {
         config(['auth.admin_requires_two_factor' => true]);
