@@ -12,6 +12,7 @@ use App\Models\MerchandiseSupplier;
 use App\Models\Team;
 use App\Models\User;
 use App\Support\MerchandiseBackorderExporter;
+use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
@@ -96,6 +97,7 @@ class ManageMerchandiseBackorders extends Page
                 ->icon(Heroicon::OutlinedTruck)
                 ->columns(1)
                 ->columnSpanFull()
+                ->extraAttributes(TourTarget::attributes('teams.merchandise.backorders.supplier'))
                 ->schema([
                     Select::make('supplier_id')
                         ->label(__('Supplier'))
@@ -106,6 +108,7 @@ class ManageMerchandiseBackorders extends Page
                             $this->supplierId = $state;
                             $this->orderKey = 'draft';
                             $this->data['order_key'] = 'draft';
+                            $this->dispatch('tour-choice', accepted: $this->hasCandidates($state));
                         })
                         ->required(),
                     Select::make('order_key')
@@ -144,6 +147,7 @@ class ManageMerchandiseBackorders extends Page
                 ->columnSpanFull()
                 ->extraAttributes([
                     'class' => 'flush-table-panel',
+                    ...TourTarget::attributes('teams.merchandise.backorders.board'),
                 ])
                 ->visible(fn (Get $get): bool => filled($get('supplier_id')))
                 ->description(__('Tick lines to include. A draft is created when you include the first line.'))
@@ -156,6 +160,7 @@ class ManageMerchandiseBackorders extends Page
                         ->modalHeading(__('Send backorder'))
                         ->modalDescription(__('Sending locks this order with the lines you have included. You can then export those items as a CSV for your supplier.'))
                         ->disabled(fn (): bool => ! $this->draftHasLinesToSend())
+                        ->extraAttributes(TourTarget::attributes('teams.merchandise.backorders.send'))
                         ->action(fn () => $this->sendDraft()),
                 ])
                 ->schema([
@@ -173,6 +178,30 @@ class ManageMerchandiseBackorders extends Page
             Form::make([EmbeddedSchema::make('form')])
                 ->id('form'),
         ]);
+    }
+
+    /**
+     * Tour helper: keep the chosen supplier when it has lines to order, otherwise
+     * switch to the first supplier that does so the draft board has something to show.
+     */
+    public function tourPrepareBoard(): void
+    {
+        if ($this->hasCandidates($this->supplierId ?? ($this->data['supplier_id'] ?? null))) {
+            return;
+        }
+
+        $supplierId = collect(array_keys($this->supplierOptions()))
+            ->map(fn (int|string $id): string => (string) $id)
+            ->first(fn (string $id): bool => $this->hasCandidates($id));
+
+        if ($supplierId === null) {
+            return;
+        }
+
+        $this->supplierId = $supplierId;
+        $this->orderKey = 'draft';
+        $this->data['supplier_id'] = $this->supplierId;
+        $this->data['order_key'] = 'draft';
     }
 
     public function toggleLine(string $lineId): void
@@ -419,8 +448,24 @@ class ManageMerchandiseBackorders extends Page
      */
     private function candidates(?string $supplierId): Collection
     {
+        return $this->candidatesQuery($supplierId)
+            ?->with(['order.user', 'variant.optionValues.axis', 'item'])
+            ->get()
+            ?? collect();
+    }
+
+    private function hasCandidates(?string $supplierId): bool
+    {
+        return $this->candidatesQuery($supplierId)?->exists() ?? false;
+    }
+
+    /**
+     * @return Builder<MerchandiseOrderLine>|null
+     */
+    private function candidatesQuery(?string $supplierId): ?Builder
+    {
         if (blank($supplierId)) {
-            return collect();
+            return null;
         }
 
         $supplier = MerchandiseSupplier::query()
@@ -429,13 +474,11 @@ class ManageMerchandiseBackorders extends Page
             ->first();
 
         if (! $supplier instanceof MerchandiseSupplier) {
-            return collect();
+            return null;
         }
 
         return MerchandiseOrderLine::query()
-            ->boardCandidatesForSupplier($this->team(), $supplier)
-            ->with(['order.user', 'variant.optionValues.axis', 'item'])
-            ->get();
+            ->boardCandidatesForSupplier($this->team(), $supplier);
     }
 
     /**

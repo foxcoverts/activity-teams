@@ -13,6 +13,7 @@ use App\Models\Team;
 use App\Models\User;
 use App\Support\MerchandiseVat;
 use App\Support\Palette;
+use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Facades\Filament;
@@ -34,6 +35,7 @@ class MerchandiseBasketLinesTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->extraAttributes(TourTarget::attributes('teams.shop.basket-lines'))
             ->columns([
                 ImageColumn::make('thumbnail')
                     ->label('')

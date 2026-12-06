@@ -301,6 +301,7 @@
 
                 <form wire:submit="addToBasket" class="max-w-sm space-y-4">
                     @if ($this->usesOptionAxes())
+                        <div {{ new \Illuminate\View\ComponentAttributeBag(\App\Tours\TourTarget::attributes('teams.shop.options')) }} class="space-y-4">
                         @foreach ($this->optionAxes() as $axis)
                             @php
                                 $axisId = (string) $axis->getKey();
@@ -341,8 +342,9 @@
                                 </div>
                             </div>
                         @endforeach
+                        </div>
                     @elseif ($variants->count() > 1)
-                        <div class="space-y-1.5">
+                        <div {{ new \Illuminate\View\ComponentAttributeBag(\App\Tours\TourTarget::attributes('teams.shop.options')) }} class="space-y-1.5">
                             <label for="shop-variant" class="block text-sm font-medium text-gray-950 dark:text-white">
                                 {{ __('Variant') }}
                                 <span class="text-danger-600">*</span>
@@ -381,23 +383,27 @@
                         </div>
                     @endif
 
-                    @foreach ($personalisationFields as $field)
-                        <div class="space-y-1.5">
-                            <label for="personalisation-{{ $field['key'] }}" class="block text-sm font-medium text-gray-950 dark:text-white">
-                                {{ \App\Support\MerchandisePersonalisation::displayLabel($field, $item->vat_treatment ?? \App\Enums\MerchandiseVatTreatment::NoVat) }}
-                                @if ($field['required'])
-                                    <span class="text-danger-600">*</span>
-                                @endif
-                            </label>
-                            <input
-                                id="personalisation-{{ $field['key'] }}"
-                                type="text"
-                                wire:model="personalisation.{{ $field['key'] }}"
-                                @required($field['required'])
-                                class="block w-full rounded-lg border-none bg-white px-3 py-2 text-sm text-gray-950 shadow-sm ring-1 ring-gray-950/10 focus:ring-2 focus:ring-primary-500 dark:bg-white/5 dark:text-white dark:ring-white/10 dark:focus:ring-primary-400"
-                            />
+                    @if ($personalisationFields !== [])
+                        <div {{ new \Illuminate\View\ComponentAttributeBag(\App\Tours\TourTarget::attributes('teams.shop.personalisation')) }} class="space-y-4">
+                            @foreach ($personalisationFields as $field)
+                                <div class="space-y-1.5">
+                                    <label for="personalisation-{{ $field['key'] }}" class="block text-sm font-medium text-gray-950 dark:text-white">
+                                        {{ \App\Support\MerchandisePersonalisation::displayLabel($field, $item->vat_treatment ?? \App\Enums\MerchandiseVatTreatment::NoVat) }}
+                                        @if ($field['required'])
+                                            <span class="text-danger-600">*</span>
+                                        @endif
+                                    </label>
+                                    <input
+                                        id="personalisation-{{ $field['key'] }}"
+                                        type="text"
+                                        wire:model="personalisation.{{ $field['key'] }}"
+                                        @required($field['required'])
+                                        class="block w-full rounded-lg border-none bg-white px-3 py-2 text-sm text-gray-950 shadow-sm ring-1 ring-gray-950/10 focus:ring-2 focus:ring-primary-500 dark:bg-white/5 dark:text-white dark:ring-white/10 dark:focus:ring-primary-400"
+                                    />
+                                </div>
+                            @endforeach
                         </div>
-                    @endforeach
+                    @endif
 
                     <div class="space-y-1.5">
                         <label for="shop-quantity" class="block text-sm font-medium text-gray-950 dark:text-white">
@@ -414,9 +420,11 @@
                         />
                     </div>
 
-                    <x-filament::button type="submit" icon="heroicon-o-shopping-cart">
-                        {{ __('Add to basket') }}
-                    </x-filament::button>
+                    <div {{ new \Illuminate\View\ComponentAttributeBag(\App\Tours\TourTarget::attributes('teams.shop.add-to-basket')) }}>
+                        <x-filament::button type="submit" icon="heroicon-o-shopping-cart">
+                            {{ __('Add to basket') }}
+                        </x-filament::button>
+                    </div>
                 </form>
             </div>
         </div>

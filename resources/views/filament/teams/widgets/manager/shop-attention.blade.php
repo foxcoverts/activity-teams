@@ -3,7 +3,10 @@
         @include('filament.member.widgets.failed')
     @elseif (count($items) > 0)
         <x-filament::section :heading="$heading" :icon="$icon" :icon-color="$iconColor">
-            <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            <div
+                {{ new \Illuminate\View\ComponentAttributeBag(\App\Tours\TourTarget::attributes('teams.merchandise.shop-attention')) }}
+                class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6"
+            >
                 @foreach ($items as $item)
                     @php
                         $actionable = (bool) ($item['actionable'] ?? false);
@@ -11,8 +14,12 @@
                         $css = $actionable
                             ? \Filament\Support\get_color_css_variables($color, shades: [50, 100, 400, 600, 700, 800])
                             : null;
+                        $linkTour = ($item['key'] ?? null) === 'new_orders'
+                            ? \App\Tours\TourTarget::attributes('teams.merchandise.shop-attention-new-orders')
+                            : [];
                     @endphp
                     <a href="{{ $item['href'] }}"
+                        {{ new \Illuminate\View\ComponentAttributeBag($linkTour) }}
                         @style([$css => $actionable])
                         @class([
                             'block group rounded-xl p-4',

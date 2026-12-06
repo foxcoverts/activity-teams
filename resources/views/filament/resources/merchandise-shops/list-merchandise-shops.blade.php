@@ -18,6 +18,7 @@
                 @endphp
                 <a
                     href="{{ $url }}"
+                    {{ new \Illuminate\View\ComponentAttributeBag(\App\Tours\TourTarget::attributes('teams.shop.product')) }}
                     class="group overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-gray-950/5 transition hover:ring-primary-500 dark:bg-gray-900 dark:ring-white/10 dark:hover:ring-primary-400"
                 >
                     <div class="aspect-square overflow-hidden bg-gray-100 dark:bg-gray-800">
