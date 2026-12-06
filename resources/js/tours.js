@@ -11,6 +11,8 @@ let activeEntryPages = [];
 let activeStepOffset = 0;
 let suppressRecord = false;
 let leaveBound = false;
+/** @type {MutationObserver|null} */
+let modalAdvanceObserver = null;
 
 const ensureHandlers = {
     'user-menu-open': ensureUserMenuOpen,
@@ -39,6 +41,14 @@ const ensureHandlers = {
     'equipment-add-set-modal-open': ensureEquipmentAddSetModalOpen,
 };
 
+/**
+ * Soft confirmation modals (TourStep::softModal / step.softModal): wait for the
+ * open window, redrive off Driver's dummy, advance when the dialog closes.
+ */
+function stepIsSoftModal(stepMeta) {
+    return Boolean(stepMeta?.softModal);
+}
+
 function isVisible(element) {
     if (!element || !element.isConnected) {
         return false;
@@ -54,6 +64,54 @@ function isVisible(element) {
     const rect = element.getBoundingClientRect();
 
     return rect.width > 0 && rect.height > 0;
+}
+
+function isEffectivelyDisabled(element) {
+    if (!(element instanceof Element)) {
+        return true;
+    }
+
+    if (
+        element.matches(':disabled')
+        || element.hasAttribute('disabled')
+        || element.getAttribute('aria-disabled') === 'true'
+        || element.classList.contains('fi-disabled')
+    ) {
+        return true;
+    }
+
+    // data-tour may wrap the control Filament disables — do not treat large
+    // containers (e.g. an open modal) as disabled because a child is.
+    const control = element.matches('button, a, [role="button"]')
+        ? element
+        : element.querySelector(':scope > button, :scope > a, :scope > [role="button"]');
+
+    if (! control) {
+        return false;
+    }
+
+    return control.matches(':disabled')
+        || control.hasAttribute('disabled')
+        || control.getAttribute('aria-disabled') === 'true'
+        || control.classList.contains('fi-disabled');
+}
+
+/**
+ * skipIfMissing treats a missing or disabled target as unusable (an action
+ * Filament renders disabled is still in the DOM).
+ */
+function stepTargetAbsent(step) {
+    if (!step?.element) {
+        return false;
+    }
+
+    const element = document.querySelector(step.element);
+
+    if (!element) {
+        return true;
+    }
+
+    return isEffectivelyDisabled(element);
 }
 
 function ensureUserMenuOpen() {
@@ -247,6 +305,24 @@ function ensureEquipmentAddSetModalOpen() {
         '[data-tour="teams.equipment.add-set-form"]',
         '[data-tour="teams.equipment.add-set"]',
     );
+}
+
+function isDriverDummyElement(element) {
+    return element?.id === 'driver-dummy-element';
+}
+
+/**
+ * When ensure opens a modal after Driver already latched onto the dummy
+ * placeholder, refresh() will not re-query the selector — re-drive the step.
+ */
+function redriveIfHighlightingDummy(instance, localIndex) {
+    if (! instance || ! isDriverDummyElement(instance.getActiveElement?.())) {
+        return false;
+    }
+
+    instance.drive(localIndex);
+
+    return true;
 }
 
 function ensureModalFieldVisible(fieldSelector, triggerSelector) {
@@ -608,6 +684,7 @@ function destroyWithoutRecording() {
         return;
     }
 
+    clearModalAdvanceObserver();
     suppressRecord = true;
     activeDriver.destroy();
     suppressRecord = false;
@@ -617,6 +694,46 @@ function destroyWithoutRecording() {
     activeSteps = [];
     activeEntryPages = [];
     activeStepOffset = 0;
+}
+
+function clearModalAdvanceObserver() {
+    if (!modalAdvanceObserver) {
+        return;
+    }
+
+    modalAdvanceObserver.disconnect();
+    modalAdvanceObserver = null;
+}
+
+/**
+ * Soft confirmation steps keep Next enabled (no advanceOn). When the member
+ * confirms or cancels and the Filament modal closes, move on automatically.
+ */
+function watchModalClosedThenAdvance(instance) {
+    clearModalAdvanceObserver();
+
+    if (!openModalRoot()) {
+        return;
+    }
+
+    modalAdvanceObserver = new MutationObserver(() => {
+        if (openModalRoot()) {
+            return;
+        }
+
+        clearModalAdvanceObserver();
+
+        if (activeDriver !== instance) {
+            return;
+        }
+
+        instance.moveNext();
+    });
+
+    modalAdvanceObserver.observe(document.body, {
+        childList: true,
+        subtree: true,
+    });
 }
 
 /**
@@ -671,20 +788,86 @@ function persistLeavingTour() {
     destroyWithoutRecording();
 }
 
+/**
+ * Soft-stop steps whose target is (or contains) a navigable link must not let
+ * Driver advanceOn moveNext before unload — that flashes the next popover.
+ * Capture the click, persist a handoff to the next step, destroy quietly, and
+ * leave the browser to follow the href.
+ */
+function bindAdvanceOnNavigationHandoff(localIndex) {
+    const absIndex = absoluteIndex(localIndex);
+    const step = activeSteps[absIndex];
+
+    if (step?.advanceOn !== 'click' || !step.element) {
+        return;
+    }
+
+    const target = document.querySelector(step.element);
+
+    if (!target) {
+        return;
+    }
+
+    const onClick = (event) => {
+        if (!(event.target instanceof Element)) {
+            return;
+        }
+
+        const link = event.target.closest('a[href]');
+
+        if (!link || !target.contains(link)) {
+            return;
+        }
+
+        // Prevent Driver's advanceOn listener from moveNext() before navigation.
+        event.stopImmediatePropagation();
+
+        if (!activeKey) {
+            return;
+        }
+
+        const nextAbs = nextRunnableAbsoluteIndex(absIndex + 1);
+
+        if (nextAbs >= activeSteps.length) {
+            destroyWithoutRecording();
+
+            return;
+        }
+
+        const nextPage = activeSteps[nextAbs]?.page ?? null;
+
+        writeProgress({
+            key: activeKey,
+            stepIndex: nextAbs,
+            handoff: true,
+            expectedPage: nextPage && nextPage !== activePageClass ? nextPage : activePageClass,
+        });
+        destroyWithoutRecording();
+    };
+
+    target.addEventListener('click', onClick, { capture: true, once: true });
+}
+
+/**
+ * Whether skipIfMissing can drop this step before Driver highlights it.
+ * Steps with ensure may create their target (e.g. open a modal after
+ * advanceOn) — leave those for onHighlightStarted.
+ */
+function shouldPreSkipStep(step) {
+    if (!step?.skipIfMissing || !step.element || step.ensure) {
+        return false;
+    }
+
+    return stepTargetAbsent(step);
+}
+
 function nextRunnableAbsoluteIndex(fromAbsolute) {
     let index = fromAbsolute;
 
     while (index < activeSteps.length) {
         const step = activeSteps[index];
 
-        // Steps with ensure may create their target (e.g. open a modal after
-        // advanceOn). Leave those for onHighlightStarted — do not pre-skip.
-        if (
-            step?.skipIfMissing
-            && step.element
-            && !step.ensure
-            && !document.querySelector(step.element)
-        ) {
+        if (shouldPreSkipStep(step)) {
             index += 1;
 
             continue;
@@ -710,12 +893,7 @@ function previousRunnableAbsoluteIndex(fromAbsolute) {
             return -1;
         }
 
-        if (
-            step?.skipIfMissing
-            && step.element
-            && !step.ensure
-            && !document.querySelector(step.element)
-        ) {
+        if (shouldPreSkipStep(step)) {
             index -= 1;
 
             continue;
@@ -747,6 +925,8 @@ async function ensureStepTarget(step) {
     } else if (step.ensure === 'booking-attendance-person-visible') {
         await waitForSelectorGone('.fi-modal.fi-modal-open');
         await waitUntil(() => isVisible(document.querySelector('[data-tour="teams.booking.attendance-menu"]')));
+    } else if (stepIsSoftModal(step)) {
+        await waitForSelector('.fi-modal.fi-modal-open .fi-modal-window', 3000);
     } else {
         const delay = ensureDelay(step.ensure);
 
@@ -899,6 +1079,7 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
                 ensure: step.ensure || null,
                 page: step.page || null,
                 skipIfMissing: Boolean(step.skipIfMissing),
+                softModal: Boolean(step.softModal),
             },
             popover: {
                 title: step.title,
@@ -1024,14 +1205,15 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
                 element: step?.element ?? null,
                 ensure: step?.data?.ensure ?? null,
                 skipIfMissing: Boolean(step?.data?.skipIfMissing),
+                softModal: Boolean(step?.data?.softModal),
             };
 
             // advanceOn (e.g. open person) does not go through prepareNextStep —
-            // try ensure before treating an optional target as missing.
+            // try ensure before treating an optional target as missing/disabled.
             if (
                 stepMeta.skipIfMissing
                 && stepMeta.element
-                && !document.querySelector(stepMeta.element)
+                && stepTargetAbsent(stepMeta)
             ) {
                 const revealed = await ensureStepTarget(stepMeta);
 
@@ -1039,7 +1221,7 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
                     return;
                 }
 
-                if (!revealed || !document.querySelector(stepMeta.element)) {
+                if (!revealed || stepTargetAbsent(stepMeta)) {
                     const nextAbs = nextRunnableAbsoluteIndex(absIndex + 1);
 
                     if (nextAbs >= activeSteps.length) {
@@ -1065,6 +1247,13 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
                     return;
                 }
 
+                if (
+                    stepIsSoftModal(stepMeta)
+                    && redriveIfHighlightingDummy(instance, localIndex)
+                ) {
+                    return;
+                }
+
                 if (typeof instance?.refresh === 'function') {
                     instance.refresh();
                 }
@@ -1080,10 +1269,21 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
                 }
             }
 
+            if (stepIsSoftModal(stepMeta)) {
+                if (redriveIfHighlightingDummy(instance, localIndex)) {
+                    return;
+                }
+
+                watchModalClosedThenAdvance(instance);
+            } else {
+                clearModalAdvanceObserver();
+            }
+
             // Expand/reveal can change target size after Driver measured — rebind.
             if (
                 (stepMeta.ensure === 'lead-person-visible'
-                    || stepMeta.ensure === 'booking-attendance-person-visible')
+                    || stepMeta.ensure === 'booking-attendance-person-visible'
+                    || stepIsSoftModal(stepMeta))
                 && typeof instance?.refresh === 'function'
             ) {
                 window.requestAnimationFrame(() => {
@@ -1092,8 +1292,11 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
                     }
                 });
             }
+
+            bindAdvanceOnNavigationHandoff(localIndex);
         },
         onDestroyed: (_element, _step, { reason } = {}) => {
+            clearModalAdvanceObserver();
             const keyToRecord = activeKey;
             activeKey = null;
             activeDriver = null;

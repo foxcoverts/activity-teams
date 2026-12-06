@@ -116,6 +116,19 @@ class {{ class }} implements Tour
             //     ->ensure(\App\Tours\TourEnsure::UserMenuOpen), // must not click the advanceOn target
             //     ->page(\App\Filament\Member\Pages\Dashboard::class), // multi-page handoff
             //     ->skipIfMissing(), // omit when the target is absent (empty panels)
+            //
+            // Soft Filament confirmation (explore without committing): trigger then modal.
+            // TourStep::make('action-tour-key', __('Open …'), __('… Stop before confirming.'))
+            //     ->allowPageInteraction()
+            //     ->advanceOn('click')
+            //     ->skipIfMissing(),
+            // TourStep::softModal(
+            //     \App\Tours\TourEnsure::YourModalOpen, // add constant + tours.js ensure* handler
+            //     __('Confirm?'),
+            //     __('Stop before confirming — it really does the action.'),
+            // ),
+            // TourStep::make(null, __('Done'), __('…'))->ensure(\App\Tours\TourEnsure::ModalClosed),
+            //
             // TourStep::make('.fi-css-selector', __('Title'), __('Description.')),
             TourStep::make(
                 null,

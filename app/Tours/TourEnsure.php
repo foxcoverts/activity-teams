@@ -7,6 +7,20 @@ namespace App\Tours;
  *
  * Handlers must open UI without .click() on a step that uses advanceOn('click')
  * for the same control — that double-advances and skips the following step.
+ *
+ * Soft Filament confirmation modals (explore without committing):
+ * 1. Trigger step: data-tour on the action, allowPageInteraction(), advanceOn('click'),
+ *    skipIfMissing() when the action can be absent.
+ * 2. Modal step: TourStep::softModal(TourEnsure::YourModalOpen, …) — targets the open
+ *    window, opens via ensure on Previous, advances when the dialog closes (cancel or
+ *    confirm). Add the ensure constant here and a matching ensure* handler in tours.js
+ *    that opens the dialog (click the trigger only when this step is not the advanceOn
+ *    target — softModal runs after advanceOn already opened it).
+ * 3. Optional following step: ensure(TourEnsure::ModalClosed) so Previous does not leave
+ *    a stale dialog open.
+ *
+ * Do not rely on data-tour alone for the open modal — Alpine can hide it and Driver
+ * latches onto a dummy placeholder. TourStep::softModal() uses the open window selector.
  */
 final class TourEnsure
 {

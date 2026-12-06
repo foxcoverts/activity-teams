@@ -1093,6 +1093,8 @@ class ToursTest extends TestCase
         );
 
         $this->assertSame(TourEnsure::PassModalOpen, $steps[3]['ensure']);
+        $this->assertTrue($steps[3]['softModal']);
+        $this->assertSame(TourStep::FilamentModalWindow, $steps[3]['element']);
         $this->assertSame(TourEnsure::ModalClosed, $steps[4]['ensure']);
     }
 
@@ -1212,7 +1214,7 @@ class ToursTest extends TestCase
             (new VenuesTour)->steps(),
         );
         $this->assertSame(__('Give a venue'), $adminVenueSteps[1]['title']);
-        $this->assertFalse($adminVenueSteps[2]['skipIfMissing']);
+        $this->assertTrue($adminVenueSteps[2]['softModal']);
         $this->assertSame(TourEnsure::GiveVenueModalOpen, $adminVenueSteps[2]['ensure']);
         $this->assertSame(__('New venue'), $adminVenueSteps[4]['title']);
         $this->assertNull($adminVenueSteps[4]['advanceOn']);

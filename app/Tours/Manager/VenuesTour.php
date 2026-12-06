@@ -101,14 +101,14 @@ class VenuesTour implements Tour
                 ]),
                 'bottom',
             )->allowPageInteraction()->advanceOn('click');
-            $steps[] = TourStep::make(
-                'teams.venues.give-venue',
+            $steps[] = TourStep::softModal(
+                TourEnsure::GiveVenueModalOpen,
                 __('Choose and add'),
                 __('Pick a venue. Stop before confirming if you are only exploring — :give really adds it to the team.', [
                     'give' => '<strong>'.$give.'</strong>',
                 ]),
                 'bottom',
-            )->ensure(TourEnsure::GiveVenueModalOpen)->allowPageInteraction();
+            );
         } else {
             $steps[] = TourStep::make(
                 null,

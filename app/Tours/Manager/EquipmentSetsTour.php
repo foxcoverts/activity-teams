@@ -113,14 +113,14 @@ class EquipmentSetsTour implements Tour
                 ]),
                 'left',
             )->allowPageInteraction()->advanceOn('click'),
-            TourStep::make(
-                'teams.equipment.add-set-form',
+            TourStep::softModal(
+                TourEnsure::EquipmentAddSetModalOpen,
                 __('New set'),
                 __('Name the set and optionally link activities. Stop before :create if you are only exploring — it really saves the set.', [
                     'create' => '<strong>'.__('Create').'</strong>',
                 ]),
                 'bottom',
-            )->ensure(TourEnsure::EquipmentAddSetModalOpen)->allowPageInteraction(),
+            ),
             TourStep::make(
                 'teams.equipment.new-group',
                 __('New group'),

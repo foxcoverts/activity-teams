@@ -93,14 +93,14 @@ class InviteTeamMembersTour implements Tour
                 ]),
                 'bottom',
             )->allowPageInteraction()->advanceOn('click')->skipIfMissing(),
-            TourStep::make(
-                'teams.members.add-form',
+            TourStep::softModal(
+                TourEnsure::InviteMemberModalOpen,
                 __('Name and email'),
                 __('Enter their name and the email to invite. Stop before confirming if you are only exploring — :add really invites them.', [
                     'add' => '<strong>'.__('Add a member').'</strong>',
                 ]),
                 'bottom',
-            )->ensure(TourEnsure::InviteMemberModalOpen)->allowPageInteraction()->skipIfMissing(),
+            ),
             TourStep::make(
                 null,
                 __('Done'),
