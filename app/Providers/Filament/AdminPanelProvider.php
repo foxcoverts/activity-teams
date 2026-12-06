@@ -4,11 +4,8 @@ namespace App\Providers\Filament;
 
 use App\Filament\Admin\NavigationGroup;
 use App\Filament\Admin\Pages\Dashboard;
-use App\Filament\Auth\EditProfile;
-use App\Filament\Member\Pages\Feeds;
-use App\Filament\Member\Pages\NotificationSettings;
+use App\Filament\Member\Clusters\Account;
 use App\Filament\Navigation\CrossPanelLinks;
-use App\Filament\Pages\ChangePassword;
 use App\Filament\Support\MultiFactor;
 use App\Http\Middleware\RequireAdminTwoFactor;
 use App\Http\Middleware\RequireProfileConfirmation;
@@ -50,10 +47,7 @@ class AdminPanelProvider extends PanelProvider
                 Dashboard::class,
             ])
             ->userMenuItems([
-                EditProfile::userMenuItem(),
-                NotificationSettings::userMenuItem(),
-                Feeds::userMenuItem(),
-                ChangePassword::userMenuItem(),
+                Account::userMenuItem(),
             ])
             ->navigationItems(CrossPanelLinks::forAdminPanel())
             ->discoverWidgets(in: app_path('Filament/Admin/Widgets'), for: 'App\Filament\Admin\Widgets')

@@ -4,8 +4,12 @@ namespace Tests\Feature;
 
 use App\Filament\Admin\Resources\Users\Pages\EditUser;
 use App\Filament\Auth\EditProfile;
+use App\Filament\Member\Clusters\Account;
 use App\Filament\Member\Pages\Dashboard;
-use App\Filament\Pages\ChangePassword;
+use App\Filament\Member\Pages\Feeds;
+use App\Filament\Member\Pages\NotificationSettings;
+use App\Filament\Member\Pages\Security;
+use App\Filament\Member\Pages\YourData;
 use App\Models\User;
 use App\Support\Avatars;
 use App\Support\PasswordPolicy;
@@ -97,7 +101,7 @@ class MemberProfileTest extends TestCase
             ->assertSee('https://gravatar.com/profile/avatars', false);
     }
 
-    public function test_a_team_less_system_admin_can_open_the_profile(): void
+    public function test_a_team_less_system_admin_can_open_their_details(): void
     {
         $admin = User::factory()->systemAdmin()->create();
 
@@ -106,33 +110,30 @@ class MemberProfileTest extends TestCase
 
         Livewire::test(EditProfile::class)
             ->assertOk()
-            ->assertSee('Profile')
+            ->assertSee('Details')
             ->assertSee('Personal details')
             ->assertSee('Name')
             ->assertSee('Email address')
-            ->assertSee('Privacy notice')
-            ->assertSee(route('privacy'), escape: false)
+            ->assertDontSee('Privacy notice')
             ->assertDontSee('filament-panels::');
     }
 
-    public function test_the_teams_user_menu_links_profile_and_change_password_to_the_member_panel(): void
+    public function test_the_teams_user_menu_links_account_to_the_member_panel(): void
     {
         $manager = User::factory()->teamManager()->create();
         $teamsPanel = Filament::getPanel('teams');
         $team = $manager->getDefaultTenant($teamsPanel);
-        $profileUrl = EditProfile::getUrl(panel: 'member');
-        $changePasswordUrl = ChangePassword::getUrl(panel: 'member');
+        $detailsUrl = EditProfile::getUrl(panel: 'member');
 
         $this->actingAs($manager);
 
         $this->get($teamsPanel->getUrl($team))
             ->assertOk()
-            ->assertSee('Profile')
-            ->assertSee($profileUrl, escape: false)
-            ->assertSee($changePasswordUrl, escape: false)
+            ->assertSee('Account')
+            ->assertSee($detailsUrl, escape: false)
             ->assertDontSee('filament-panels::');
 
-        $this->get($profileUrl)
+        $this->get($detailsUrl)
             ->assertOk()
             ->assertSee('Personal details')
             ->assertSee('Name')
@@ -140,50 +141,103 @@ class MemberProfileTest extends TestCase
             ->assertSee('Save changes')
             ->assertDontSee('filament-panels::');
 
-        $this->get($changePasswordUrl)->assertOk();
+        $this->get(Security::getUrl(panel: 'member'))->assertOk();
     }
 
-    public function test_the_member_user_menu_keeps_profile_linked_when_help_is_present(): void
+    public function test_the_member_user_menu_keeps_account_linked_when_help_is_present(): void
     {
         $user = User::factory()->create();
-        $profileUrl = EditProfile::getUrl(panel: 'member');
+        $detailsUrl = EditProfile::getUrl(panel: 'member');
 
         Filament::setCurrentPanel('member');
         $this->actingAs($user);
 
         // Help must not use a negative sort: that places it before the theme switcher and
-        // makes Filament render Profile as a non-link header (no href).
+        // makes Account render as a non-link header (no href).
         $this->get(Dashboard::getUrl(panel: 'member'))
             ->assertOk()
             ->assertSee('Help')
-            ->assertSee('Profile')
-            ->assertSee($profileUrl, escape: false);
+            ->assertSee('Account')
+            ->assertSee($detailsUrl, escape: false);
     }
 
-    public function test_change_password_is_in_the_user_menu_not_the_sidebar(): void
+    public function test_the_account_pages_sit_in_the_account_sub_navigation(): void
     {
         $user = User::factory()->teamMember()->create();
 
         Filament::setCurrentPanel('member');
         $this->actingAs($user);
 
-        $this->assertFalse(ChangePassword::shouldRegisterNavigation());
+        $this->assertFalse(Account::shouldRegisterNavigation());
 
-        $menuItem = Filament::getCurrentOrDefaultPanel()->getUserMenuItems()['changePassword'] ?? null;
+        foreach ([EditProfile::class, Feeds::class, NotificationSettings::class, Security::class, YourData::class] as $page) {
+            $this->assertSame(Account::class, $page::getCluster());
+            $this->assertTrue($page::shouldRegisterNavigation());
+        }
 
-        $this->assertNotNull($menuItem);
-        $this->assertSame(__('Change password'), $menuItem->getLabel());
-        $this->assertSame(ChangePassword::getUrl(panel: 'member'), $menuItem->getUrl());
+        $this->assertSame(url('account/details'), EditProfile::getUrl(panel: 'member'));
+        $this->assertSame(url('account/security'), Security::getUrl(panel: 'member'));
+        $this->assertSame(url('account/data'), YourData::getUrl(panel: 'member'));
     }
 
-    public function test_a_member_can_change_their_password_on_the_separate_page(): void
+    public function test_every_account_page_renders_for_a_member(): void
     {
         $user = User::factory()->teamMember()->create();
 
         Filament::setCurrentPanel('member');
         $this->actingAs($user);
 
-        Livewire::test(ChangePassword::class)
+        foreach ([EditProfile::class, Feeds::class, NotificationSettings::class, Security::class, YourData::class] as $page) {
+            $this->get($page::getUrl(panel: 'member'))->assertOk();
+        }
+    }
+
+    public function test_your_data_links_the_privacy_notice_and_offers_a_download(): void
+    {
+        $user = User::factory()->teamMember()->create();
+
+        Filament::setCurrentPanel('member');
+        $this->actingAs($user);
+
+        Livewire::test(YourData::class)
+            ->assertSee('Your data')
+            ->assertSee('Privacy notice')
+            ->assertSee(route('privacy'), escape: false)
+            ->assertSee('Download my data')
+            ->assertSee('Delete account');
+    }
+
+    public function test_the_account_cluster_opens_the_details_page(): void
+    {
+        $user = User::factory()->teamMember()->create();
+
+        Filament::setCurrentPanel('member');
+        $this->actingAs($user);
+
+        $this->get(Account::getUrl(panel: 'member'))
+            ->assertRedirect(EditProfile::getUrl(panel: 'member'));
+    }
+
+    public function test_old_account_urls_redirect_to_their_new_pages(): void
+    {
+        $user = User::factory()->teamMember()->create();
+
+        $this->actingAs($user);
+
+        $this->get('/profile')->assertRedirect('/account/details');
+        $this->get('/change-password')->assertRedirect('/account/security');
+        $this->get('/notification-settings')->assertRedirect('/account/notifications');
+        $this->get('/feeds')->assertRedirect('/account/feeds');
+    }
+
+    public function test_a_member_can_change_their_password_on_the_security_page(): void
+    {
+        $user = User::factory()->teamMember()->create();
+
+        Filament::setCurrentPanel('member');
+        $this->actingAs($user);
+
+        Livewire::test(Security::class)
             ->assertSee('Confirm new password')
             ->fillForm([
                 'currentPassword' => 'password',
@@ -206,7 +260,7 @@ class MemberProfileTest extends TestCase
         Filament::setCurrentPanel('member');
         $this->actingAs($user);
 
-        Livewire::test(ChangePassword::class)
+        Livewire::test(Security::class)
             ->fillForm([
                 'currentPassword' => 'password',
                 'password' => 'password1',

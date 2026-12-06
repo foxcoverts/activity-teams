@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Admin\Resources\Users\Pages\ViewUser;
-use App\Filament\Pages\ChangePassword;
+use App\Filament\Member\Pages\Security;
 use App\Models\User;
 use App\Notifications\AccountSecurityChangedNotification;
 use App\Notifications\PasswordResetLinkNotification;
@@ -148,7 +148,7 @@ class AccountRecoveryTest extends TestCase
         Filament::setCurrentPanel('member');
         $this->actingAs($user);
 
-        Livewire::test(ChangePassword::class)
+        Livewire::test(Security::class)
             ->fillForm([
                 'currentPassword' => 'password',
                 'password' => 'new-secret-pass-1',

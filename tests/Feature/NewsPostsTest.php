@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\MailChannel;
 use App\Enums\MailGroup;
 use App\Enums\MembershipRole;
+use App\Filament\Member\Clusters\Account;
 use App\Filament\Member\Pages\Feeds;
 use App\Filament\Member\Resources\NewsPosts\NewsPostResource as MemberNewsPostResource;
 use App\Filament\Member\Resources\NewsPosts\Pages\ListNewsPosts as MemberListNewsPosts;
@@ -805,7 +806,7 @@ class NewsPostsTest extends TestCase
         $this->get($tasks)->assertUnauthorized();
         $this->get($everything)->assertUnauthorized();
         $this->get(route('news.atom', $member))->assertOk();
-        $this->assertFalse(Feeds::shouldRegisterNavigation());
+        $this->assertSame(Account::class, Feeds::getCluster());
     }
 
     public function test_authenticated_panel_pages_emit_alternate_feed_links(): void

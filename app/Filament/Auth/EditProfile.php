@@ -2,50 +2,61 @@
 
 namespace App\Filament\Auth;
 
-use App\Actions\DeleteUserAction;
-use App\Actions\ExportPersonalDataAction;
 use App\Filament\Forms\Components\TimezoneSelect;
+use App\Filament\Member\Clusters\Account;
 use App\Filament\Schemas\ContactFields;
 use App\Models\User;
 use App\Support\Palette;
 use App\Tours\TourTarget;
 use Filament\Actions\Action;
-use Filament\Auth\MultiFactor\Contracts\MultiFactorAuthenticationProvider;
 use Filament\Auth\Pages\EditProfile as BaseEditProfile;
 use Filament\Facades\Filament;
-use Filament\Forms\Components\TextInput;
-use Filament\Notifications\Notification;
+use Filament\Panel;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Form;
-use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\View as SchemaView;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\Alignment;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\ValidationException;
 use SensitiveParameter;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class EditProfile extends BaseEditProfile
 {
+    protected static ?string $cluster = Account::class;
+
+    protected string $view = 'filament-panels::pages.page';
+
+    protected static ?string $slug = 'details';
+
+    protected static ?int $navigationSort = 1;
+
+    protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedUser;
+
     public static function getLabel(): string
     {
-        return __('Profile');
+        return __('Details');
     }
 
-    public static function userMenuItem(): Action
+    public static function isSimple(): bool
     {
-        return Action::make('profile')
-            ->label(fn (): string => static::getLabel())
-            ->icon(Heroicon::UserCircle)
-            ->url(fn (): string => static::getUrl(panel: 'member'))
-            ->extraAttributes(TourTarget::attributes('member.user-menu.profile'))
-            ->sort(-1);
+        return false;
+    }
+
+    public static function getRelativeRouteName(Panel $panel): string
+    {
+        return (string) str(static::getSlug($panel))->replace('/', '.');
+    }
+
+    public static function getRouteName(?Panel $panel = null): string
+    {
+        $panel ??= Filament::getCurrentOrDefaultPanel();
+
+        return $panel->generateRouteName(static::prependClusterRouteBaseName($panel, static::getRelativeRouteName($panel)));
     }
 
     public function defaultForm(Schema $schema): Schema
@@ -100,7 +111,6 @@ class EditProfile extends BaseEditProfile
                                 ->extraAttributes(['rel' => 'noopener noreferrer']),
                         ])->alignment(Alignment::End),
                     ]),
-                ContactFields::privacyNoticeLink(),
             ]);
     }
 
@@ -141,6 +151,16 @@ class EditProfile extends BaseEditProfile
         return $record;
     }
 
+    public static function getNavigationLabel(): string|Htmlable
+    {
+        return __('Details');
+    }
+
+    public function getTitle(): string|Htmlable
+    {
+        return __('Details');
+    }
+
     public function content(Schema $schema): Schema
     {
         return $schema
@@ -153,106 +173,6 @@ class EditProfile extends BaseEditProfile
                             ->alignment($this->getFormActionsAlignment())
                             ->key('form-actions'),
                     ]),
-                $this->twoFactorSection(),
-                Actions::make([
-                    $this->downloadDataAction(),
-                    $this->deleteAccountAction(),
-                ]),
             ]);
-    }
-
-    protected function twoFactorSection(): Section
-    {
-        $user = $this->getUser();
-        assert($user instanceof User);
-
-        return Section::make(__('Two-factor authentication'))
-            ->icon(Heroicon::OutlinedShieldCheck)
-            ->description(fn (): ?string => $this->twoFactorNudge($user))
-            ->columns(1)
-            ->columnSpanFull()
-            ->divided()
-            ->schema(collect(Filament::getMultiFactorAuthenticationProviders())
-                ->sortBy(fn (MultiFactorAuthenticationProvider $provider): int => $provider->isEnabled($user) ? 0 : 1)
-                ->map(fn (MultiFactorAuthenticationProvider $provider): Component => Group::make($provider->getManagementSchemaComponents())
-                    ->statePath($provider->getId()))
-                ->values()
-                ->all());
-    }
-
-    protected function twoFactorNudge(User $user): ?string
-    {
-        if ($user->hasTwoFactor()) {
-            return null;
-        }
-
-        if ($user->isSystemAdmin() || $user->hasOversight()) {
-            return __('You need two-factor authentication to use Admin. Set up an authenticator app, such as 1Password, or email codes.');
-        }
-
-        if ($user->managedTeams()->exists()) {
-            return __('Recommended for team managers. Set up an authenticator app, such as 1Password, or email codes.');
-        }
-
-        return __('Add a second step when you sign in, using an authenticator app, such as 1Password, or email codes.');
-    }
-
-    protected function downloadDataAction(): Action
-    {
-        return Action::make('downloadData')
-            ->label(__('Download my data'))
-            ->action(function (): StreamedResponse {
-                $user = $this->getUser();
-                assert($user instanceof User);
-                $payload = app(ExportPersonalDataAction::class)->export($user);
-
-                return response()->streamDownload(function () use ($payload): void {
-                    echo json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-                }, 'personal-data.json', ['Content-Type' => 'application/json']);
-            });
-    }
-
-    protected function deleteAccountAction(): Action
-    {
-        return Action::make('deleteAccount')
-            ->label(__('Delete account'))
-            ->color('danger')
-            ->schema([
-                TextInput::make('password')
-                    ->label(__('Current password'))
-                    ->password()
-                    ->revealable()
-                    ->required(),
-            ])
-            ->modalHeading(__('Delete your account'))
-            ->modalDescription(__('Your name, qualifications, past attendance history will be kept. Contact details, credentials, tokens, and preferences are removed immediately or after 30 days. You will not be able to sign in after you confirm.'))
-            ->modalSubmitActionLabel(__('Delete account'))
-            ->visible(function (): bool {
-                $user = $this->getUser();
-
-                return $user instanceof User && ! $user->isLastSystemAdmin();
-            })
-            ->action(function (array $data): void {
-                $user = $this->getUser();
-                assert($user instanceof User);
-
-                try {
-                    app(DeleteUserAction::class)->delete($user, $user, $data['password'] ?? null);
-                } catch (ValidationException $exception) {
-                    Notification::make()
-                        ->danger()
-                        ->title(collect($exception->errors())->flatten()->first() ?: __('This account cannot be deleted.'))
-                        ->send();
-
-                    return;
-                }
-
-                Filament::auth()->logout();
-                Auth::logout();
-                session()->invalidate();
-                session()->regenerateToken();
-
-                $this->redirect(route('account.deleted'));
-            });
     }
 }

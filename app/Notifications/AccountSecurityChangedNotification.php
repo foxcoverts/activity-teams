@@ -47,6 +47,6 @@ class AccountSecurityChangedNotification extends Notification implements ShouldQ
 
         return $message
             ->line(__('If you did not make this change, reset your password straight away and tell a team manager.'))
-            ->action(__('Open your profile'), EditProfile::getUrl(panel: 'member'));
+            ->action(__('Open your account'), EditProfile::getUrl(panel: 'member'));
     }
 }

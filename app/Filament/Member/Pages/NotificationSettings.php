@@ -4,11 +4,11 @@ namespace App\Filament\Member\Pages;
 
 use App\Enums\MailChannel;
 use App\Enums\MailGroup;
+use App\Filament\Member\Clusters\Account;
 use App\Models\NotificationSetting;
 use App\Models\User;
 use App\Support\MailPreference;
 use App\Support\Palette;
-use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -41,9 +41,11 @@ class NotificationSettings extends Page implements HasTable
 {
     use InteractsWithTable;
 
-    protected static bool $shouldRegisterNavigation = false;
+    protected static ?string $cluster = Account::class;
 
-    protected static ?string $slug = 'notification-settings';
+    protected static ?string $slug = 'notifications';
+
+    protected static ?int $navigationSort = 3;
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedBell;
 
@@ -62,16 +64,6 @@ class NotificationSettings extends Page implements HasTable
     public static function getNavigationLabel(): string
     {
         return __('Notifications');
-    }
-
-    public static function userMenuItem(): Action
-    {
-        return Action::make('notificationSettings')
-            ->label(__('Notifications'))
-            ->icon(Heroicon::OutlinedBell)
-            ->url(fn (): string => static::getUrl(panel: 'member'))
-            ->extraAttributes(TourTarget::attributes('member.user-menu.notifications'))
-            ->sort(0);
     }
 
     public function mount(): void

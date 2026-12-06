@@ -2,12 +2,9 @@
 
 namespace App\Providers\Filament;
 
-use App\Filament\Auth\EditProfile;
 use App\Filament\Help\HelpResource;
-use App\Filament\Member\Pages\Feeds;
-use App\Filament\Member\Pages\NotificationSettings;
+use App\Filament\Member\Clusters\Account;
 use App\Filament\Navigation\CrossPanelLinks;
-use App\Filament\Pages\ChangePassword;
 use App\Filament\Teams\NavigationGroup;
 use App\Filament\Teams\Pages\Dashboard;
 use App\Filament\Tours\ToursPlugin;
@@ -66,17 +63,14 @@ class TeamsPanelProvider extends PanelProvider
                 Dashboard::class,
             ])
             ->userMenuItems([
-                EditProfile::userMenuItem(),
+                Account::userMenuItem(),
                 Action::make('help')
                     ->label(__('Help'))
                     ->icon(Heroicon::OutlinedQuestionMarkCircle)
                     ->url(fn (): string => HelpResource::getUrl())
                     ->alpineClickHandler('$event.preventDefault(); $dispatch(\'tours-open-help\')')
                     ->extraAttributes(TourTarget::attributes('member.user-menu.help'))
-                    ->sort(0),
-                NotificationSettings::userMenuItem(),
-                Feeds::userMenuItem(),
-                ChangePassword::userMenuItem(),
+                    ->sort(1),
             ])
             ->navigationItems(CrossPanelLinks::forTeamsPanel())
             ->discoverWidgets(in: app_path('Filament/Teams/Widgets'), for: 'App\\Filament\\Teams\\Widgets')

@@ -475,19 +475,18 @@ class ToursTest extends TestCase
         $this->assertTrue($steps[1]['allowPageInteraction']);
         $this->assertSame('click', $steps[1]['advanceOn']);
 
-        $this->assertSame('[data-tour="member.user-menu.profile"]', $steps[2]['element']);
+        $this->assertSame('[data-tour="member.user-menu.account"]', $steps[2]['element']);
         $this->assertSame(TourEnsure::UserMenuOpen, $steps[2]['ensure']);
 
-        $this->assertSame('[data-tour="member.user-menu.notifications"]', $steps[3]['element']);
-        $this->assertSame('[data-tour="member.user-menu.help"]', $steps[4]['element']);
+        $this->assertSame('[data-tour="member.user-menu.help"]', $steps[3]['element']);
 
-        $this->assertSame('[data-tour="member.dashboard.help"]', $steps[5]['element']);
-        $this->assertTrue($steps[5]['allowPageInteraction']);
-        $this->assertSame('click', $steps[5]['advanceOn']);
-        $this->assertTrue($steps[5]['skipIfMissing']);
+        $this->assertSame('[data-tour="member.dashboard.help"]', $steps[4]['element']);
+        $this->assertTrue($steps[4]['allowPageInteraction']);
+        $this->assertSame('click', $steps[4]['advanceOn']);
+        $this->assertTrue($steps[4]['skipIfMissing']);
 
-        $this->assertSame('[data-tour="member.help.auto-start"]', $steps[6]['element']);
-        $this->assertSame(TourEnsure::HelpModalOpen, $steps[6]['ensure']);
+        $this->assertSame('[data-tour="member.help.auto-start"]', $steps[5]['element']);
+        $this->assertSame(TourEnsure::HelpModalOpen, $steps[5]['ensure']);
     }
 
     public function test_tour_step_resolves_data_tour_keys_and_raw_selectors(): void
@@ -863,8 +862,8 @@ class ToursTest extends TestCase
         $this->assertTrue($navigator->matchesPage($tour, NotificationSettings::class));
         $this->assertNull($steps[0]['page']);
         $this->assertSame('.fi-user-menu-trigger', $steps[1]['element']);
-        $this->assertSame('[data-tour="member.user-menu.help"]', $steps[4]['element']);
-        $this->assertTrue($steps[5]['skipIfMissing']);
+        $this->assertSame('[data-tour="member.user-menu.help"]', $steps[3]['element']);
+        $this->assertTrue($steps[4]['skipIfMissing']);
     }
 
     public function test_dashboard_tour_appears_on_the_current_page_help_not_other_pages(): void

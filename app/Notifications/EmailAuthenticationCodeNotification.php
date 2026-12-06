@@ -38,6 +38,6 @@ class EmailAuthenticationCodeNotification extends Notification
                 'code' => $this->code,
                 'minutes' => $this->codeExpiryMinutes,
             ]))
-            ->line(__('If you did not try to sign in, someone may know your password. Change it from your profile as soon as you can.'));
+            ->line(__('If you did not try to sign in, someone may know your password. Change it in your account as soon as you can.'));
     }
 }

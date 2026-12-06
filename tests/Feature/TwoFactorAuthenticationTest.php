@@ -2,8 +2,8 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Auth\EditProfile;
 use App\Filament\Auth\Login;
+use App\Filament\Member\Pages\Security;
 use App\Models\User;
 use App\Notifications\EmailAuthenticationCodeNotification;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
@@ -33,14 +33,14 @@ class TwoFactorAuthenticationTest extends TestCase
         $this->assertArrayNotHasKey('app_authentication_recovery_codes', $user->fresh()->toArray());
     }
 
-    public function test_the_profile_offers_two_factor_and_nudges_admins(): void
+    public function test_the_security_page_offers_two_factor_and_nudges_admins(): void
     {
         $admin = User::factory()->systemAdmin()->create();
 
         Filament::setCurrentPanel('member');
         $this->actingAs($admin);
 
-        Livewire::test(EditProfile::class)
+        Livewire::test(Security::class)
             ->assertSee('Two-factor authentication')
             ->assertSee('You need two-factor authentication to use Admin.');
     }

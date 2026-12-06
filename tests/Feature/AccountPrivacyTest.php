@@ -13,8 +13,8 @@ use App\Filament\Admin\Resources\Users\Pages\EditUser;
 use App\Filament\Admin\Resources\Users\Pages\ListUsers;
 use App\Filament\Admin\Resources\Users\Pages\ViewUser;
 use App\Filament\Admin\Resources\Users\RelationManagers\MembershipsRelationManager;
-use App\Filament\Auth\EditProfile;
 use App\Filament\Auth\Register;
+use App\Filament\Member\Pages\YourData;
 use App\Filament\Teams\Resources\Members\Pages\ViewMember;
 use App\Livewire\AcceptInvitation;
 use App\Models\Key;
@@ -292,14 +292,14 @@ class AccountPrivacyTest extends TestCase
             ->assertHasFormErrors(['privacy_notice_accepted']);
     }
 
-    public function test_self_delete_from_the_profile_signs_the_person_out(): void
+    public function test_self_delete_from_your_data_signs_the_person_out(): void
     {
         $user = User::factory()->teamMember()->create();
 
         Filament::setCurrentPanel('member');
         $this->actingAs($user);
 
-        Livewire::test(EditProfile::class)
+        Livewire::test(YourData::class)
             ->callAction('deleteAccount', ['password' => 'password'])
             ->assertRedirect(route('account.deleted'));
 
