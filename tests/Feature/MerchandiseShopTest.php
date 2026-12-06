@@ -2215,6 +2215,46 @@ class MerchandiseShopTest extends TestCase
             });
     }
 
+    public function test_supplier_choice_and_tour_preparation_follow_lines_to_order(): void
+    {
+        $team = Team::factory()->withShop()->create();
+        $manager = User::factory()->teamManager($team)->create();
+        $member = User::factory()->teamMember($team)->create();
+        $stocked = MerchandiseSupplier::factory()->for($team)->create(['name' => 'Alpha stock']);
+        $needed = MerchandiseSupplier::factory()->for($team)->create(['name' => 'Beta kit']);
+        $order = MerchandiseOrder::factory()->for($team)->for($member)->accepted()->create();
+
+        foreach ([[$stocked, 5], [$needed, 0]] as [$supplier, $stock]) {
+            $item = MerchandiseItem::factory()->for($team)->create([
+                'merchandise_supplier_id' => $supplier->getKey(),
+            ]);
+            $variant = $item->variants()->firstOrFail();
+            $variant->update(['stock_quantity' => $stock]);
+            MerchandiseOrderLine::factory()->for($order, 'order')->create([
+                'merchandise_item_id' => $item->getKey(),
+                'merchandise_item_variant_id' => $variant->getKey(),
+                'quantity' => 1,
+            ]);
+        }
+
+        $this->actingAs($manager);
+        Filament::setCurrentPanel('teams');
+        Filament::setTenant($team);
+
+        Livewire::test(ManageMerchandiseBackorders::class)
+            ->set('data.supplier_id', $stocked->getKey())
+            ->assertDispatched('tour-choice', accepted: false)
+            ->set('data.supplier_id', $needed->getKey())
+            ->assertDispatched('tour-choice', accepted: true)
+            ->call('tourPrepareBoard')
+            ->assertSet('supplierId', $needed->getKey());
+
+        Livewire::test(ManageMerchandiseBackorders::class, ['supplierId' => $stocked->getKey()])
+            ->call('tourPrepareBoard')
+            ->assertSet('supplierId', $needed->getKey())
+            ->assertSet('data.supplier_id', $needed->getKey());
+    }
+
     public function test_supplier_order_draft_sync_send_and_board_candidates(): void
     {
         $team = Team::factory()->withShop()->create();
@@ -2312,6 +2352,8 @@ class MerchandiseShopTest extends TestCase
             ->assertSee('Alex')
             ->assertSee('Arrived')
             ->assertSee('Mark all arrived')
+            ->assertSeeHtml('data-tour="teams.merchandise.goods-in.arrived"')
+            ->assertSeeHtml('data-tour="teams.merchandise.goods-in.mark-all"')
             ->assertActionExists('downloadCsv')
             ->assertInfolistActionExists('lines::section', 'markAllArrived');
     }

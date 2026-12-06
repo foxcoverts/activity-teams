@@ -50,13 +50,7 @@ final class MerchandiseAttention
                 'key' => 'new_orders',
                 'label' => __('New orders'),
                 'value' => $this->newOrdersCount(),
-                'href' => MerchandiseOrderResource::getUrl('index', [
-                    ...$urlParams,
-                    'filters' => [
-                        'status' => ['value' => MerchandiseOrderStatus::Submitted->value],
-                        'user_id' => ['value' => 'all'],
-                    ],
-                ]),
+                'href' => self::newOrdersUrl($this->team),
                 'color' => Palette::uncertain(),
                 'actionable' => true,
             ],
@@ -64,12 +58,9 @@ final class MerchandiseAttention
                 'key' => 'update_invoice',
                 'label' => __('Update payment request'),
                 'value' => $this->updateInvoiceCount(),
-                'href' => MerchandiseOrderResource::getUrl('index', [
-                    ...$urlParams,
-                    'filters' => [
-                        'invoice_update' => ['value' => true],
-                        'user_id' => ['value' => 'all'],
-                    ],
+                'href' => self::ordersIndexUrl($this->team, [
+                    'invoice_update' => ['value' => true],
+                    'user_id' => ['value' => 'all'],
                 ]),
                 'color' => Palette::uncertain(),
                 'actionable' => true,
@@ -78,12 +69,9 @@ final class MerchandiseAttention
                 'key' => 'needs_ordering',
                 'label' => __('Needs ordering'),
                 'value' => $this->needsOrderingCount(),
-                'href' => MerchandiseOrderResource::getUrl('index', [
-                    ...$urlParams,
-                    'filters' => [
-                        'needs_ordering' => ['value' => true],
-                        'user_id' => ['value' => 'all'],
-                    ],
+                'href' => self::ordersIndexUrl($this->team, [
+                    'needs_ordering' => ['value' => true],
+                    'user_id' => ['value' => 'all'],
                 ]),
                 'color' => Palette::uncertain(),
                 'actionable' => true,
@@ -108,12 +96,9 @@ final class MerchandiseAttention
                 'key' => 'unpaid',
                 'label' => __('Awaiting payment'),
                 'value' => $this->unpaidCount(),
-                'href' => MerchandiseOrderResource::getUrl('index', [
-                    ...$urlParams,
-                    'filters' => [
-                        'payment' => ['value' => 'unpaid'],
-                        'user_id' => ['value' => 'all'],
-                    ],
+                'href' => self::ordersIndexUrl($this->team, [
+                    'payment' => ['value' => 'unpaid'],
+                    'user_id' => ['value' => 'all'],
                 ]),
                 'color' => Palette::neutral(),
                 'actionable' => false,
@@ -137,6 +122,31 @@ final class MerchandiseAttention
             fn (array $item): int => $item['actionable'] ? $item['value'] : 0,
             $this->items(),
         ));
+    }
+
+    /**
+     * Orders list filtered to submitted orders from every member (review needed).
+     */
+    public static function newOrdersUrl(Team $team): string
+    {
+        return self::ordersIndexUrl($team, [
+            'status' => ['value' => MerchandiseOrderStatus::Submitted->value],
+            'user_id' => ['value' => 'all'],
+        ]);
+    }
+
+    /**
+     * @param  array<string, array{value: mixed}|mixed>  $filters
+     */
+    public static function ordersIndexUrl(Team $team, array $filters = []): string
+    {
+        $tenant = Filament::getTenant();
+        $urlParams = $tenant instanceof Team ? ['tenant' => $tenant] : ['tenant' => $team];
+
+        return MerchandiseOrderResource::getUrl('index', [
+            ...$urlParams,
+            'filters' => $filters,
+        ]);
     }
 
     private function newOrdersCount(): int

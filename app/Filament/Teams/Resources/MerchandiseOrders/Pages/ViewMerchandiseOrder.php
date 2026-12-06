@@ -15,6 +15,7 @@ use App\Models\MerchandiseOrder;
 use App\Models\User;
 use App\Support\MarkSubjectInboxRead;
 use App\Support\Palette;
+use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -55,6 +56,7 @@ class ViewMerchandiseOrder extends ViewRecord
             Action::make('viewIssued')
                 ->label(__('Issued history'))
                 ->icon(Heroicon::OutlinedGift)
+                ->extraAttributes(TourTarget::attributes('teams.merchandise.orders.issued-history'))
                 ->url(function (): ?string {
                     $record = $this->getRecord();
 

@@ -8,6 +8,7 @@ use App\Filament\Support\Tables\PersonColumn;
 use App\Models\MerchandiseOrder;
 use App\Models\Team;
 use App\Models\User;
+use App\Tours\TourTarget;
 use Filament\Actions\ViewAction;
 use Filament\Facades\Filament;
 use Filament\Tables\Columns\TextColumn;
@@ -22,6 +23,7 @@ class MerchandiseOrdersTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->extraAttributes(TourTarget::attributes('teams.merchandise.orders.list'))
             ->columns([
                 TextColumn::make('submitted_at')
                     ->label(__('Submitted'))

@@ -25,6 +25,9 @@ final class TourStep
         public readonly ?string $page = null,
         public readonly bool $skipIfMissing = false,
         public readonly bool $softModal = false,
+        public readonly bool $navbarShortcut = false,
+        public readonly bool $advanceOnChoice = false,
+        public readonly bool $onlyWhenDisabled = false,
     ) {}
 
     public static function make(?string $element, string $title, string $description, string $side = 'bottom'): self
@@ -60,20 +63,28 @@ final class TourStep
         );
     }
 
-    public function allowPageInteraction(bool $allow = true): self
+    /**
+     * Header / navbar chrome that appears after an action (e.g. cart shortcut after
+     * add-to-basket). Waits until the target is visible, dismisses Filament toasts
+     * that often cover it, then soft-stops on click (handoff survives navigation).
+     */
+    public static function navbarShortcut(?string $element, string $title, string $description, string $side = 'bottom'): self
     {
         return new self(
-            $this->element,
-            $this->title,
-            $this->description,
-            $this->side,
-            $allow,
-            $this->advanceOn,
-            $this->ensure,
-            $this->page,
-            $this->skipIfMissing,
-            $this->softModal,
+            $element,
+            $title,
+            $description,
+            $side,
+            allowPageInteraction: true,
+            advanceOn: 'click',
+            ensure: TourEnsure::NavbarShortcutReady,
+            navbarShortcut: true,
         );
+    }
+
+    public function allowPageInteraction(bool $allow = true): self
+    {
+        return $this->with(allowPageInteraction: $allow);
     }
 
     /**
@@ -81,34 +92,32 @@ final class TourStep
      */
     public function advanceOn(string $event = 'click'): self
     {
-        return new self(
-            $this->element,
-            $this->title,
-            $this->description,
-            $this->side,
-            $this->allowPageInteraction,
-            $event,
-            $this->ensure,
-            $this->page,
-            $this->skipIfMissing,
-            $this->softModal,
-        );
+        return $this->with(advanceOn: $event);
+    }
+
+    /**
+     * Select inside the target: the tour steps aside while its dropdown is open,
+     * advances when a different option is chosen, and returns if it closes unchanged.
+     * The page may refuse a choice by dispatching `tour-choice` with `accepted: false`.
+     */
+    public function advanceOnChoice(): self
+    {
+        return $this->with(allowPageInteraction: true, advanceOnChoice: true);
+    }
+
+    /**
+     * Branch for a control that is present but disabled (e.g. Send before any line
+     * is ticked): run only then, and skip when it is missing or enabled. Pair with
+     * an enabled-path step on the same target, which skipIfMissing() skips while disabled.
+     */
+    public function onlyWhenDisabled(): self
+    {
+        return $this->with(skipIfMissing: true, onlyWhenDisabled: true);
     }
 
     public function ensure(string $name): self
     {
-        return new self(
-            $this->element,
-            $this->title,
-            $this->description,
-            $this->side,
-            $this->allowPageInteraction,
-            $this->advanceOn,
-            $name,
-            $this->page,
-            $this->skipIfMissing,
-            $this->softModal,
-        );
+        return $this->with(ensure: $name);
     }
 
     /**
@@ -119,18 +128,7 @@ final class TourStep
      */
     public function page(string $pageClass): self
     {
-        return new self(
-            $this->element,
-            $this->title,
-            $this->description,
-            $this->side,
-            $this->allowPageInteraction,
-            $this->advanceOn,
-            $this->ensure,
-            $pageClass,
-            $this->skipIfMissing,
-            $this->softModal,
-        );
+        return $this->with(page: $pageClass);
     }
 
     /**
@@ -138,18 +136,7 @@ final class TourStep
      */
     public function skipIfMissing(bool $skip = true): self
     {
-        return new self(
-            $this->element,
-            $this->title,
-            $this->description,
-            $this->side,
-            $this->allowPageInteraction,
-            $this->advanceOn,
-            $this->ensure,
-            $this->page,
-            $skip,
-            $this->softModal,
-        );
+        return $this->with(skipIfMissing: $skip);
     }
 
     /**
@@ -164,6 +151,9 @@ final class TourStep
      *     page: ?string,
      *     skipIfMissing: bool,
      *     softModal: bool,
+     *     navbarShortcut: bool,
+     *     advanceOnChoice: bool,
+     *     onlyWhenDisabled: bool,
      * }
      */
     public function toArray(): array
@@ -179,7 +169,15 @@ final class TourStep
             'page' => $this->page,
             'skipIfMissing' => $this->skipIfMissing,
             'softModal' => $this->softModal,
+            'navbarShortcut' => $this->navbarShortcut,
+            'advanceOnChoice' => $this->advanceOnChoice,
+            'onlyWhenDisabled' => $this->onlyWhenDisabled,
         ];
+    }
+
+    private function with(mixed ...$changes): self
+    {
+        return new self(...[...get_object_vars($this), ...$changes]);
     }
 
     private function resolveElementSelector(): ?string

@@ -9,8 +9,10 @@ use App\Filament\Teams\Resources\MerchandiseBasketLines\Tables\MerchandiseBasket
 use App\Models\MerchandiseBasketLine;
 use App\Models\Team;
 use App\Models\User;
+use App\Tours\TourTarget;
 use BackedEnum;
 use Filament\Facades\Filament;
+use Filament\Navigation\NavigationItem;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
@@ -97,6 +99,19 @@ class MerchandiseBasketLineResource extends Resource
         $count = static::quantityInBasket();
 
         return $count > 0 ? (string) $count : null;
+    }
+
+    /**
+     * @return array<NavigationItem>
+     */
+    public static function getNavigationItems(): array
+    {
+        return array_map(
+            fn (NavigationItem $item): NavigationItem => $item->extraAttributes(
+                TourTarget::attributes('teams.shop.basket-nav'),
+            ),
+            parent::getNavigationItems(),
+        );
     }
 
     /**

@@ -693,6 +693,12 @@ a.fi-in-person-heading {
     @apply flex justify-end gap-2;
 }
 
+/* Tours: a choice step steps aside while its select is open (see watchChoiceThenAdvance). */
+body.tour-stepped-aside .driver-popover,
+body.tour-stepped-aside .driver-overlay {
+    visibility: hidden;
+}
+
 /* Basket qty: override TextInputColumn min-w-48; grow with digit count. */
 .fi-ta-text-input.basket-qty-input {
     @apply w-auto min-w-0 max-w-none;

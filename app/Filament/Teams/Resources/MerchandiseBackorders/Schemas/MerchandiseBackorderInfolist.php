@@ -6,6 +6,7 @@ use App\Filament\Teams\Resources\MerchandiseBackorders\Pages\ViewMerchandiseBack
 use App\Models\MerchandiseBackorder;
 use App\Models\MerchandiseOrderLine;
 use App\Support\MerchandiseBackorderExporter;
+use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Infolists\Components\ViewEntry;
@@ -61,6 +62,7 @@ class MerchandiseBackorderInfolist
                             ->color('gray')
                             ->outlined()
                             ->size(Size::Small)
+                            ->extraAttributes(TourTarget::attributes('teams.merchandise.goods-in.mark-all'))
                             ->visible(fn (MerchandiseBackorder $record): bool => $record->isSent()
                                 && $record->lines()->exists())
                             ->action(function (ViewMerchandiseBackorder $livewire): void {

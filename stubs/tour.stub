@@ -129,6 +129,9 @@ class {{ class }} implements Tour
             // ),
             // TourStep::make(null, __('Done'), __('…'))->ensure(\App\Tours\TourEnsure::ModalClosed),
             //
+            // Header chrome after an action (cart, etc.): waits + clears covering toasts.
+            // TourStep::navbarShortcut('header-tour-key', __('Shortcut'), __('Open it to continue.')),
+            //
             // TourStep::make('.fi-css-selector', __('Title'), __('Description.')),
             TourStep::make(
                 null,

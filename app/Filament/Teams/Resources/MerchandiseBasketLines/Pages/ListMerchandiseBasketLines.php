@@ -17,6 +17,7 @@ use App\Models\Team;
 use App\Models\User;
 use App\Support\MarkSubjectInboxRead;
 use App\Support\MerchandiseLineAvailability;
+use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Notifications\Notification;
@@ -109,6 +110,7 @@ class ListMerchandiseBasketLines extends ListRecords
                 : __('Submit order'))
             ->modalDescription(fn (): Htmlable => $this->submitOrderConfirmationDescription())
             ->disabled(fn (): bool => ! $this->hasBasketLines() || $this->basketHasBlockingIssues())
+            ->extraAttributes(TourTarget::attributes('teams.shop.submit-order'))
             ->action(function (): void {
                 $team = Filament::getTenant();
                 $user = auth()->user();
@@ -192,7 +194,9 @@ class ListMerchandiseBasketLines extends ListRecords
             ->modalHeading(__('Remove all items'))
             ->modalDescription(__('Remove every item from your basket?'))
             ->modalSubmitActionLabel(__('Remove all'))
-            ->visible(fn (): bool => $this->hasBasketLines())
+            ->disabled(fn (): bool => ! $this->hasBasketLines())
+            ->extraAttributes(TourTarget::attributes('teams.shop.remove-all'))
+            ->extraModalWindowAttributes(TourTarget::attributes('teams.shop.remove-all-confirm'))
             ->action(function (): void {
                 $team = Filament::getTenant();
                 $user = auth()->user();

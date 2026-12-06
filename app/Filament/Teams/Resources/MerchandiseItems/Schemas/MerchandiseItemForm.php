@@ -12,6 +12,7 @@ use App\Models\MerchandiseItemVariant;
 use App\Models\MerchandiseSupplier;
 use App\Models\Team;
 use App\Support\MerchandiseVariantOptions;
+use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Component;
@@ -45,11 +46,13 @@ class MerchandiseItemForm
                     ->tabs([
                         Tab::make(__('Details'))
                             ->icon(Heroicon::OutlinedShoppingBag)
+                            ->extraAttributes(TourTarget::attributes('teams.merchandise.items.tab-details'))
                             ->schema([
                                 Section::make(__('Details'))
                                     ->icon(Heroicon::OutlinedShoppingBag)
                                     ->columns(1)
                                     ->columnSpanFull()
+                                    ->extraAttributes(TourTarget::attributes('teams.merchandise.items.form'))
                                     ->schema([
                                         TextInput::make('title')
                                             ->label(__('Title'))
@@ -133,11 +136,13 @@ class MerchandiseItemForm
                             ]),
                         Tab::make(__('Variants'))
                             ->icon(Heroicon::OutlinedSwatch)
+                            ->extraAttributes(TourTarget::attributes('teams.merchandise.items.tab-variants'))
                             ->schema([
                                 Section::make(__('Options'))
                                     ->icon(Heroicon::OutlinedAdjustmentsHorizontal)
                                     ->columns(1)
                                     ->columnSpanFull()
+                                    ->extraAttributes(TourTarget::attributes('teams.merchandise.items.variants'))
                                     ->description(__('Optional dimensions such as Size and Colour. Leave empty for a simple labelled list of variants.'))
                                     ->schema([
                                         Repeater::make('optionAxes')
@@ -295,11 +300,13 @@ class MerchandiseItemForm
                         Tab::make(__('Stock'))
                             ->icon(Heroicon::OutlinedCube)
                             ->visible(fn (string $operation): bool => $operation === 'edit')
+                            ->extraAttributes(TourTarget::attributes('teams.merchandise.items.tab-stock'))
                             ->schema([
                                 Section::make(__('On hand'))
                                     ->icon(Heroicon::OutlinedCube)
                                     ->columns(1)
                                     ->columnSpanFull()
+                                    ->extraAttributes(TourTarget::attributes('teams.merchandise.items.stock'))
                                     ->description(__('Cupboard counts per variant. New variants start at 0. Adjust here when stock changes outside picking and goods in.'))
                                     ->schema([
                                         Repeater::make('stock_levels')
@@ -332,11 +339,13 @@ class MerchandiseItemForm
                             ]),
                         Tab::make(__('Personalisation'))
                             ->icon(Heroicon::OutlinedPencilSquare)
+                            ->extraAttributes(TourTarget::attributes('teams.merchandise.items.tab-personalisation'))
                             ->schema([
                                 Section::make(__('Personalisation'))
                                     ->icon(Heroicon::OutlinedPencilSquare)
                                     ->columns(1)
                                     ->columnSpanFull()
+                                    ->extraAttributes(TourTarget::attributes('teams.merchandise.items.personalisation'))
                                     ->description(__('Optional free-text fields collected when a member adds this item to their basket.'))
                                     ->schema([
                                         Repeater::make('personalisation_fields')

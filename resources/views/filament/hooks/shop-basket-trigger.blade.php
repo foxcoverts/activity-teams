@@ -20,15 +20,17 @@
 @endphp
 
 @if ($count > 0)
-    <x-filament::icon-button
-        :badge="(string) $count"
-        :badge-color="Palette::informative()"
-        color="gray"
-        :href="MerchandiseBasketLineResource::getUrl(panel: 'teams', tenant: $team)"
-        :icon="Heroicon::OutlinedShoppingCart"
-        icon-size="lg"
-        :label="$label"
-        tag="a"
-        :tooltip="$label"
-    />
+    <span {{ new \Illuminate\View\ComponentAttributeBag(\App\Tours\TourTarget::attributes('teams.shop.basket-icon')) }}>
+        <x-filament::icon-button
+            :badge="(string) $count"
+            :badge-color="Palette::informative()"
+            color="gray"
+            :href="MerchandiseBasketLineResource::getUrl(panel: 'teams', tenant: $team)"
+            :icon="Heroicon::OutlinedShoppingCart"
+            icon-size="lg"
+            :label="$label"
+            tag="a"
+            :tooltip="$label"
+        />
+    </span>
 @endif

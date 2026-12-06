@@ -13,6 +13,7 @@ let suppressRecord = false;
 let leaveBound = false;
 /** @type {MutationObserver|null} */
 let modalAdvanceObserver = null;
+let choiceObserver = null;
 
 const ensureHandlers = {
     'user-menu-open': ensureUserMenuOpen,
@@ -42,6 +43,20 @@ const ensureHandlers = {
     'logbook-add-modal-open': ensureLogbookAddModalOpen,
     'logbook-ignore-modal-open': ensureLogbookIgnoreModalOpen,
     'logbook-add-session-modal-open': ensureLogbookAddSessionModalOpen,
+    'merchandise-item-variants-tab': ensureMerchandiseItemVariantsTab,
+    'merchandise-item-personalisation-tab': ensureMerchandiseItemPersonalisationTab,
+    'merchandise-item-stock-tab': ensureMerchandiseItemStockTab,
+    'merchandise-accept-modal-open': ensureMerchandiseAcceptModalOpen,
+    'merchandise-decline-modal-open': ensureMerchandiseDeclineModalOpen,
+    'merchandise-adjust-price-modal-open': ensureMerchandiseAdjustPriceModalOpen,
+    'merchandise-order-discount-modal-open': ensureMerchandiseOrderDiscountModalOpen,
+    'merchandise-backorders-board-ready': ensureMerchandiseBackordersBoardReady,
+    'merchandise-send-backorder-modal-open': ensureMerchandiseSendBackorderModalOpen,
+    'merchandise-hand-over-modal-open': ensureMerchandiseHandOverModalOpen,
+    'navbar-shortcut-ready': ensureNavbarShortcutReady,
+    'shop-basket-visible': ensureNavbarShortcutReady,
+    'orders-review-filters-needed': ensureOrdersReviewFiltersNeeded,
+    'shop-remove-all-modal-open': ensureShopRemoveAllModalOpen,
 };
 
 /**
@@ -50,6 +65,13 @@ const ensureHandlers = {
  */
 function stepIsSoftModal(stepMeta) {
     return Boolean(stepMeta?.softModal);
+}
+
+/** Header chrome after an action (TourStep::navbarShortcut). */
+function stepIsNavbarShortcut(stepMeta) {
+    return Boolean(stepMeta?.navbarShortcut)
+        || stepMeta?.ensure === 'navbar-shortcut-ready'
+        || stepMeta?.ensure === 'shop-basket-visible';
 }
 
 function isVisible(element) {
@@ -100,8 +122,8 @@ function isEffectivelyDisabled(element) {
 }
 
 /**
- * skipIfMissing treats a missing or disabled target as unusable (an action
- * Filament renders disabled is still in the DOM).
+ * skipIfMissing treats a missing or disabled target as unusable (e.g. Remove all
+ * after the basket is empty still has a disabled button in the DOM).
  */
 function stepTargetAbsent(step) {
     if (!step?.element) {
@@ -114,7 +136,9 @@ function stepTargetAbsent(step) {
         return true;
     }
 
-    return isEffectivelyDisabled(element);
+    const disabled = isEffectivelyDisabled(element);
+
+    return step.onlyWhenDisabled ? !disabled : disabled;
 }
 
 function ensureUserMenuOpen() {
@@ -330,6 +354,129 @@ function ensureLogbookAddSessionModalOpen() {
     ensureLogbookModalOpen('[data-tour="member.logbook.add-session"]');
 }
 
+function ensureMerchandiseItemTab(tourKey) {
+    const trigger = document.querySelector(`[data-tour="${tourKey}"]`);
+
+    if (!trigger || trigger.classList.contains('fi-active')) {
+        return;
+    }
+
+    // Tab buttons are not advanceOn targets on the content step.
+    trigger.click();
+}
+
+function ensureMerchandiseItemVariantsTab() {
+    ensureMerchandiseItemTab('teams.merchandise.items.tab-variants');
+}
+
+function ensureMerchandiseItemPersonalisationTab() {
+    ensureMerchandiseItemTab('teams.merchandise.items.tab-personalisation');
+}
+
+function ensureMerchandiseItemStockTab() {
+    ensureMerchandiseItemTab('teams.merchandise.items.tab-stock');
+}
+
+function ensureMerchandiseAcceptModalOpen() {
+    ensureModalFieldVisible(
+        '.fi-modal.fi-modal-open .fi-modal-window',
+        '[data-tour="teams.merchandise.orders.accept"]',
+    );
+}
+
+function ensureMerchandiseDeclineModalOpen() {
+    ensureModalFieldVisible(
+        '.fi-modal.fi-modal-open .fi-modal-window',
+        '[data-tour="teams.merchandise.orders.decline"]',
+    );
+}
+
+function ensureMerchandiseAdjustPriceModalOpen() {
+    ensureModalFieldVisible(
+        '.fi-modal.fi-modal-open .fi-modal-window',
+        '[data-tour="teams.merchandise.orders.adjust-price"]',
+    );
+}
+
+function ensureMerchandiseOrderDiscountModalOpen() {
+    ensureModalFieldVisible(
+        '.fi-modal.fi-modal-open .fi-modal-window',
+        '[data-tour="teams.merchandise.orders.order-discount"]',
+    );
+}
+
+function ensureMerchandiseBackordersBoardReady() {
+    // The board also renders for a supplier with nothing to order; the page decides.
+    const wireHost = document
+        .querySelector('[data-tour="teams.merchandise.backorders.supplier"]')
+        ?.closest('[wire\\:id]');
+    const wireId = wireHost?.getAttribute('wire:id');
+    const component = wireId && window.Livewire?.find?.(wireId);
+
+    if (component && typeof component.call === 'function') {
+        component.call('tourPrepareBoard');
+    }
+}
+
+function ensureMerchandiseSendBackorderModalOpen() {
+    if (openModalRoot()) {
+        return;
+    }
+
+    const send = document.querySelector('[data-tour="teams.merchandise.backorders.send"]');
+
+    if (!send || isEffectivelyDisabled(send)) {
+        return;
+    }
+
+    send.click();
+}
+
+function ensureMerchandiseHandOverModalOpen() {
+    if (openModalRoot()) {
+        return;
+    }
+
+    document.querySelector('[data-tour="teams.merchandise.picking.hand-over"]')?.click();
+}
+
+function ensureNavbarShortcutReady() {
+    // Async wait/dismiss lives in ensureStepTarget — toast often arrives after this sync hook.
+}
+
+function ensureOrdersReviewFiltersNeeded() {
+    // Pre-skip when filters are already applied; otherwise the member clicks New orders.
+}
+
+function merchandiseOrdersReviewFiltersApplied() {
+    const listTarget = document.querySelector('[data-tour="teams.merchandise.orders.list"]');
+    const wireHost = listTarget?.closest('[wire\\:id]')
+        ?? document.querySelector('.fi-resource-list-records-page[wire\\:id], .fi-page[wire\\:id]');
+    const wireId = wireHost?.getAttribute('wire:id');
+    const component = wireId && window.Livewire?.find?.(wireId);
+
+    if (component && typeof component.get === 'function') {
+        const filters = component.get('tableFilters') ?? {};
+
+        if (filters?.status?.value === 'submitted' && filters?.user_id?.value === 'all') {
+            return true;
+        }
+    }
+
+    // Query-string handoff from Manager / recovery before Livewire hydrates filters.
+    const params = new URLSearchParams(window.location.search);
+
+    return params.get('filters[status][value]') === 'submitted'
+        && params.get('filters[user_id][value]') === 'all';
+}
+
+function ensureShopRemoveAllModalOpen() {
+    ensureModalFieldVisible(
+        '.fi-modal.fi-modal-open .fi-modal-window',
+        '[data-tour="teams.shop.remove-all"]',
+    );
+}
+
 function isDriverDummyElement(element) {
     return element?.id === 'driver-dummy-element';
 }
@@ -346,6 +493,27 @@ function redriveIfHighlightingDummy(instance, localIndex) {
     instance.drive(localIndex);
 
     return true;
+}
+
+function dismissFilamentNotifications() {
+    document
+        .querySelectorAll('.fi-no-notification-close-btn')
+        .forEach((button) => button.click());
+}
+
+/**
+ * Add-to-basket toasts often mount a beat after the header cart. Wait briefly,
+ * dismiss them, then wait for them to leave so the cart stays clickable.
+ */
+async function dismissFilamentNotificationsSoon(timeoutMs = 2500) {
+    const appeared = await waitForSelector('.fi-no-notification-close-btn', timeoutMs);
+
+    if (!appeared) {
+        return;
+    }
+
+    dismissFilamentNotifications();
+    await waitForSelectorGone('.fi-no-notification', 2000);
 }
 
 function ensureModalFieldVisible(fieldSelector, triggerSelector) {
@@ -488,6 +656,9 @@ function ensureDelay(name) {
         || name === 'logbook-add-modal-open'
         || name === 'logbook-ignore-modal-open'
         || name === 'logbook-add-session-modal-open'
+        || name === 'merchandise-item-variants-tab'
+        || name === 'merchandise-item-personalisation-tab'
+        || name === 'merchandise-item-stock-tab'
     ) {
         return 100;
     }
@@ -910,6 +1081,118 @@ function watchModalClosedThenAdvance(instance) {
     });
 }
 
+function stepBackIn(instance) {
+    document.body.classList.remove('tour-stepped-aside');
+    instance.refresh?.();
+}
+
+/**
+ * The page answers a choice with a `tour-choice` Livewire event ({ accepted }).
+ * Pages that never answer accept any choice after a short wait.
+ */
+function pageAcceptsChoice(timeoutMs = 5000) {
+    return new Promise((resolve) => {
+        const timer = window.setTimeout(() => {
+            window.removeEventListener('tour-choice', onChoice);
+            resolve(true);
+        }, timeoutMs);
+
+        function onChoice(event) {
+            window.clearTimeout(timer);
+            window.removeEventListener('tour-choice', onChoice);
+            resolve(event.detail?.accepted !== false);
+        }
+
+        window.addEventListener('tour-choice', onChoice);
+    });
+}
+
+function clearChoiceObserver() {
+    choiceObserver?.disconnect();
+    choiceObserver = null;
+    document.body.classList.remove('tour-stepped-aside');
+}
+
+/**
+ * Choice steps: Filament's select dropdown cannot sit above the popover, so
+ * step aside (hide popover and overlay) while it is open. Advance when it
+ * closes on a different option; come back when it closes unchanged.
+ */
+function watchChoiceThenAdvance(instance, selector, advance) {
+    clearChoiceObserver();
+
+    const target = selector && document.querySelector(selector);
+
+    if (!target) {
+        return;
+    }
+
+    let choiceWhenOpened = null;
+
+    choiceObserver = new MutationObserver((mutations) => {
+        if (activeDriver !== instance) {
+            clearChoiceObserver();
+
+            return;
+        }
+
+        for (const { target: selectButton } of mutations) {
+            if (
+                !(selectButton instanceof Element)
+                || selectButton.matches('input')
+                || !selectButton.getAttribute('aria-controls')?.startsWith('fi-select-input-dropdown-')
+            ) {
+                continue;
+            }
+
+            const choice = selectButton.textContent.trim();
+
+            if (selectButton.getAttribute('aria-expanded') === 'true') {
+                choiceWhenOpened ??= choice;
+                document.body.classList.add('tour-stepped-aside');
+
+                continue;
+            }
+
+            if (choiceWhenOpened === null) {
+                continue;
+            }
+
+            const chosen = choice !== choiceWhenOpened;
+            choiceWhenOpened = null;
+
+            if (!chosen) {
+                stepBackIn(instance);
+
+                continue;
+            }
+
+            pageAcceptsChoice().then((accepted) => {
+                if (activeDriver !== instance || !choiceObserver) {
+                    return;
+                }
+
+                if (!accepted) {
+                    stepBackIn(instance);
+
+                    return;
+                }
+
+                clearChoiceObserver();
+                advance();
+            });
+
+            return;
+        }
+    });
+
+    choiceObserver.observe(target, {
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['aria-expanded'],
+    });
+}
+
 /**
  * Next step after leaving the current page — skip sibling entry pages
  * (e.g. Teams list when departing Member list for a booking view).
@@ -1038,9 +1321,16 @@ function bindAdvanceOnNavigationHandoff(localIndex) {
  * Dismiss-only ensures (modal-closed, respond-menu-closed) cannot create this
  * step’s target either — pre-skip when the element is absent.
  *
- * Other ensures may reveal the target — leave those for onHighlightStarted.
+ * Most other ensures wait for onHighlightStarted (they create their target),
+ * but shop-remove-all-confirm depends on an already-disabled trigger — pre-skip
+ * so the confirm popover never flashes.
  */
 function shouldPreSkipStep(step) {
+    // Already on the filtered Orders list (e.g. handoff from Manager New orders).
+    if (step?.ensure === 'orders-review-filters-needed' && merchandiseOrdersReviewFiltersApplied()) {
+        return true;
+    }
+
     if (!step?.skipIfMissing || !step.element) {
         return false;
     }
@@ -1056,11 +1346,65 @@ function shouldPreSkipStep(step) {
         return stepTargetAbsent(step);
     }
 
-    if (step.ensure) {
-        return false;
+    if (!step.ensure) {
+        return stepTargetAbsent(step);
     }
 
-    return stepTargetAbsent(step);
+    if (step.ensure === 'shop-remove-all-modal-open') {
+        return stepTargetAbsent({
+            element: '[data-tour="teams.shop.remove-all"]',
+        });
+    }
+
+    // Soft Send / Hand over: do not burn the modal wait when the trigger is absent
+    // or still disabled (no draft lines / nothing ready to pick).
+    if (step.ensure === 'merchandise-send-backorder-modal-open') {
+        return stepTargetAbsent({
+            element: '[data-tour="teams.merchandise.backorders.send"]',
+        });
+    }
+
+    if (step.ensure === 'merchandise-hand-over-modal-open') {
+        return stepTargetAbsent({
+            element: '[data-tour="teams.merchandise.picking.hand-over"]',
+        });
+    }
+
+    if (step.ensure === 'orders-review-filters-needed') {
+        return stepTargetAbsent(step);
+    }
+
+    // Other ensures may reveal the target — leave those for onHighlightStarted.
+    return false;
+}
+
+/**
+ * Setup steps whose outcome later steps on the same page depend on, with a
+ * check for whether that setup still holds (e.g. the Orders list filters).
+ */
+const pageGates = {
+    'orders-review-filters-needed': () => merchandiseOrdersReviewFiltersApplied(),
+};
+
+/**
+ * Starting or resuming past a gate on this page whose setup no longer holds
+ * (filters cleared or changed) rewinds to that gate step.
+ */
+function rewindToUnmetGate(fromAbsolute, pageClass) {
+    for (let index = 0; index < fromAbsolute; index += 1) {
+        const step = activeSteps[index];
+        const gateHolds = pageGates[step?.ensure];
+
+        if (!gateHolds || (step.page && step.page !== pageClass)) {
+            continue;
+        }
+
+        if (!gateHolds()) {
+            return index;
+        }
+    }
+
+    return fromAbsolute;
 }
 
 function nextRunnableAbsoluteIndex(fromAbsolute) {
@@ -1169,6 +1513,16 @@ async function ensureStepTarget(step) {
     } else if (step.ensure === 'booking-attendance-person-visible') {
         await waitForSelectorGone('.fi-modal.fi-modal-open');
         await waitUntil(() => isVisible(document.querySelector('[data-tour="teams.booking.attendance-menu"]')));
+    } else if (stepIsNavbarShortcut(step)) {
+        const shortcutSelector = step.element || null;
+
+        await Promise.all([
+            waitUntil(
+                () => Boolean(shortcutSelector && isVisible(document.querySelector(shortcutSelector))),
+                5000,
+            ),
+            dismissFilamentNotificationsSoon(),
+        ]);
     } else if (stepIsSoftModal(step)) {
         await waitForSelector('.fi-modal.fi-modal-open .fi-modal-window', 3000);
     } else {
@@ -1304,17 +1658,20 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
     activeEntryPages = Array.isArray(config?.entryPages) ? config.entryPages : [];
 
     // Defer skipIfMissing until after lazy widgets/schemas have been asked to load.
-    const provisionalStart = typeof startIndex === 'number'
+    // Slice from this page’s first step so rewindToUnmetGate can still return to a
+    // gate earlier than a mid-page resume index.
+    const pageStart = firstStepIndexForPage(steps, pageClass);
+    const requestedStart = typeof startIndex === 'number'
         ? startIndex
-        : firstStepIndexForPage(steps, pageClass);
+        : pageStart;
 
-    if (provisionalStart >= steps.length) {
+    if (requestedStart >= steps.length || pageStart >= steps.length) {
         return;
     }
 
     // Slice so progress reads 1/N for this page’s remaining steps, not 3/12.
-    activeStepOffset = provisionalStart;
-    const visibleSteps = steps.slice(provisionalStart);
+    activeStepOffset = pageStart;
+    const visibleSteps = steps.slice(pageStart);
 
     const driverSteps = visibleSteps.map((step) => {
         const driveStep = {
@@ -1326,6 +1683,9 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
                 page: step.page || null,
                 skipIfMissing: Boolean(step.skipIfMissing),
                 softModal: Boolean(step.softModal),
+                navbarShortcut: Boolean(step.navbarShortcut),
+                advanceOnChoice: Boolean(step.advanceOnChoice),
+                onlyWhenDisabled: Boolean(step.onlyWhenDisabled),
             },
             popover: {
                 title: step.title,
@@ -1360,88 +1720,98 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
                         instance.drive(prevLocal);
                     }
                 },
-                onNextClick: async (_element, _stepConfig, { driver: instance }) => {
-                    if (instance.isLastStep()) {
-                        instance.moveNext();
-
-                        return;
-                    }
-
-                    const localIndex = instance.getActiveIndex() ?? 0;
-                    const absIndex = absoluteIndex(localIndex);
-
-                    setNextBusy(instance, true);
-
-                    try {
-                        // Load below-the-fold widgets before skipIfMissing drops them.
-                        await eagerLoadLazyContentForSteps(absIndex + 1);
-
-                        if (activeDriver !== instance) {
-                            return;
-                        }
-
-                        let nextAbs = nextRunnableAbsoluteIndex(absIndex + 1);
-
-                        if (nextAbs >= activeSteps.length) {
-                            instance.moveNext();
-
-                            return;
-                        }
-
-                        // Skip sibling entry pages when looking for a cross-page Next.
-                        if (
-                            activeSteps[nextAbs]?.page
-                            && activeSteps[nextAbs].page !== activePageClass
-                            && activeEntryPages.includes(activeSteps[nextAbs].page)
-                        ) {
-                            nextAbs = nextHandoffAbsoluteIndex(absIndex);
-                        }
-
-                        const nextStepConfig = activeSteps[nextAbs];
-
-                        // Planned handoff: next runnable step lives on another page.
-                        if (nextStepConfig?.page && nextStepConfig.page !== activePageClass) {
-                            writeProgress({
-                                key: activeKey,
-                                stepIndex: nextAbs,
-                                handoff: true,
-                                expectedPage: nextStepConfig.page,
-                            });
-                            destroyWithoutRecording();
-
-                            return;
-                        }
-
-                        const nextLocal = nextAbs - activeStepOffset;
-                        const nextDriverStep = instance.getConfig().steps?.[nextLocal];
-
-                        await prepareNextStep(instance, nextDriverStep);
-
-                        if (activeDriver !== instance) {
-                            return;
-                        }
-
-                        // Skip optional missing steps inside this page by jumping.
-                        if (nextLocal !== localIndex + 1) {
-                            instance.drive(nextLocal);
-
-                            return;
-                        }
-
-                        if ((instance.getActiveIndex() ?? 0) === localIndex) {
-                            instance.moveNext();
-                        }
-                    } finally {
-                        if (activeDriver === instance) {
-                            setNextBusy(instance, false);
-                        }
-                    }
-                },
+                onNextClick: (_element, _stepConfig, { driver: instance }) => advanceTour(instance),
             },
         };
 
         return driveStep;
     });
+
+    async function advanceTour(instance) {
+        if (instance.isLastStep()) {
+            instance.moveNext();
+
+            return;
+        }
+
+        const localIndex = instance.getActiveIndex() ?? 0;
+        const absIndex = absoluteIndex(localIndex);
+
+        setNextBusy(instance, true);
+
+        try {
+            // Load below-the-fold widgets before skipIfMissing drops them.
+            await eagerLoadLazyContentForSteps(absIndex + 1);
+
+            if (activeDriver !== instance) {
+                return;
+            }
+
+            let nextAbs = nextRunnableAbsoluteIndex(absIndex + 1);
+
+            if (nextAbs >= activeSteps.length) {
+                instance.moveNext();
+
+                return;
+            }
+
+            // Skip sibling entry pages when looking for a cross-page Next.
+            if (
+                activeSteps[nextAbs]?.page
+                && activeSteps[nextAbs].page !== activePageClass
+                && activeEntryPages.includes(activeSteps[nextAbs].page)
+            ) {
+                nextAbs = nextHandoffAbsoluteIndex(absIndex);
+            }
+
+            const nextStepConfig = activeSteps[nextAbs];
+
+            // Planned handoff: next runnable step lives on another page.
+            if (nextStepConfig?.page && nextStepConfig.page !== activePageClass) {
+                writeProgress({
+                    key: activeKey,
+                    stepIndex: nextAbs,
+                    handoff: true,
+                    expectedPage: nextStepConfig.page,
+                });
+
+                // Table steps ("open one to continue"): Next opens the first record.
+                const currentElement = activeSteps[absIndex]?.element;
+                const recordLink = currentElement
+                    ? document.querySelector(currentElement)?.querySelector('.fi-ta-row a[href]')
+                    : null;
+
+                destroyWithoutRecording();
+                recordLink?.click();
+
+                return;
+            }
+
+            const nextLocal = nextAbs - activeStepOffset;
+            const nextDriverStep = instance.getConfig().steps?.[nextLocal];
+
+            await prepareNextStep(instance, nextDriverStep);
+
+            if (activeDriver !== instance) {
+                return;
+            }
+
+            // Skip optional missing steps inside this page by jumping.
+            if (nextLocal !== localIndex + 1) {
+                instance.drive(nextLocal);
+
+                return;
+            }
+
+            if ((instance.getActiveIndex() ?? 0) === localIndex) {
+                instance.moveNext();
+            }
+        } finally {
+            if (activeDriver === instance) {
+                setNextBusy(instance, false);
+            }
+        }
+    }
 
     activeDriver = driver({
         showProgress: true,
@@ -1486,6 +1856,8 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
                 ensure: step?.data?.ensure ?? null,
                 skipIfMissing: Boolean(step?.data?.skipIfMissing),
                 softModal: Boolean(step?.data?.softModal),
+                navbarShortcut: Boolean(step?.data?.navbarShortcut),
+                onlyWhenDisabled: Boolean(step?.data?.onlyWhenDisabled),
             };
 
             // advanceOn (e.g. open person) does not go through prepareNextStep —
@@ -1565,10 +1937,17 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
                 clearModalAdvanceObserver();
             }
 
+            if (step?.data?.advanceOnChoice) {
+                watchChoiceThenAdvance(instance, stepMeta.element, () => advanceTour(instance));
+            } else {
+                clearChoiceObserver();
+            }
+
             // Expand/reveal can change target size after Driver measured — rebind.
             if (
                 (stepMeta.ensure === 'lead-person-visible'
                     || stepMeta.ensure === 'booking-attendance-person-visible'
+                    || stepIsNavbarShortcut(stepMeta)
                     || stepIsSoftModal(stepMeta))
                 && typeof instance?.refresh === 'function'
             ) {
@@ -1583,6 +1962,7 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
         },
         onDestroyed: (_element, _step, { reason } = {}) => {
             clearModalAdvanceObserver();
+            clearChoiceObserver();
             triggeredLazyWireIds.clear();
             triggeredLazySchemaKeys.clear();
             const keyToRecord = activeKey;
@@ -1612,13 +1992,18 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
             return;
         }
 
-        await eagerLoadLazyContentForSteps(provisionalStart);
+        await eagerLoadLazyContentForSteps(requestedStart);
 
         if (!activeDriver) {
             return;
         }
 
-        const startAbs = nextRunnableAbsoluteIndex(provisionalStart);
+        let startAbs = nextRunnableAbsoluteIndex(requestedStart);
+        startAbs = rewindToUnmetGate(startAbs, pageClass);
+
+        if (startAbs < pageStart) {
+            startAbs = pageStart;
+        }
 
         if (startAbs >= steps.length) {
             destroyWithoutRecording();

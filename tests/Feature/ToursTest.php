@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\BookingAttendeeStatus;
 use App\Enums\MembershipRole;
+use App\Enums\MerchandiseOrderStatus;
 use App\Enums\TaskAttendeeStatus;
 use App\Enums\TeamFeature;
 use App\Filament\Member\Pages\Dashboard;
@@ -13,6 +14,9 @@ use App\Filament\Member\Pages\NotificationSettings;
 use App\Filament\Member\Resources\Bookings\Pages\ListBookings as MemberListBookings;
 use App\Filament\Member\Resources\Keys\Pages\ListKeys;
 use App\Filament\Teams\Pages\Dashboard as TeamsDashboard;
+use App\Filament\Teams\Pages\ManagerDashboard;
+use App\Filament\Teams\Pages\MerchandiseGoodsIn;
+use App\Filament\Teams\Pages\MerchandisePicking;
 use App\Filament\Teams\Resources\Activities\Pages\ListActivities;
 use App\Filament\Teams\Resources\Bookings\Pages\CreateBooking;
 use App\Filament\Teams\Resources\Bookings\Pages\ListBookings;
@@ -20,6 +24,14 @@ use App\Filament\Teams\Resources\Bookings\Pages\ViewBooking;
 use App\Filament\Teams\Resources\EquipmentSets\Pages\ManageEquipmentSets;
 use App\Filament\Teams\Resources\Keys\Pages\ListKeys as TeamsListKeys;
 use App\Filament\Teams\Resources\Members\Pages\ListMembers;
+use App\Filament\Teams\Resources\MerchandiseBackorders\Pages\ManageMerchandiseBackorders;
+use App\Filament\Teams\Resources\MerchandiseBasketLines\Pages\ListMerchandiseBasketLines;
+use App\Filament\Teams\Resources\MerchandiseItems\Pages\CreateMerchandiseItem;
+use App\Filament\Teams\Resources\MerchandiseItems\Pages\EditMerchandiseItem;
+use App\Filament\Teams\Resources\MerchandiseItems\Pages\ListMerchandiseItems;
+use App\Filament\Teams\Resources\MerchandiseOrders\Pages\ListMerchandiseOrders;
+use App\Filament\Teams\Resources\MerchandiseShops\Pages\ListMerchandiseShops;
+use App\Filament\Teams\Resources\MerchandiseShops\Pages\ViewMerchandiseShop;
 use App\Filament\Teams\Resources\Venues\Pages\ListVenues;
 use App\Filament\Tours\TourHost;
 use App\Models\Activity;
@@ -28,6 +40,10 @@ use App\Models\EquipmentSet;
 use App\Models\EquipmentSetGroup;
 use App\Models\Key;
 use App\Models\Lock;
+use App\Models\MerchandiseItem;
+use App\Models\MerchandiseOrder;
+use App\Models\MerchandiseOrderLine;
+use App\Models\MerchandiseSupplier;
 use App\Models\Task;
 use App\Models\TaskAttendance;
 use App\Models\Team;
@@ -47,9 +63,16 @@ use App\Tours\Manager\EquipmentSetsTour;
 use App\Tours\Manager\InviteBookingPeopleTour;
 use App\Tours\Manager\InviteTeamMembersTour;
 use App\Tours\Manager\ManageBookingAttendanceTour;
+use App\Tours\Manager\MerchandiseBackordersTour;
+use App\Tours\Manager\MerchandiseCatalogueTour;
+use App\Tours\Manager\MerchandiseGoodsInTour;
+use App\Tours\Manager\MerchandiseOrderReviewTour;
+use App\Tours\Manager\MerchandisePickingTour;
+use App\Tours\Manager\MerchandiseStockTour;
 use App\Tours\Manager\OrganiseEquipmentSetsTour;
 use App\Tours\Manager\VenuesTour;
 use App\Tours\Member\LogbookTour;
+use App\Tours\Member\MerchandiseShopTour;
 use App\Tours\Member\OpenTeamTour;
 use App\Tours\Member\PassKeyTour;
 use App\Tours\RegisteredTours;
@@ -1197,6 +1220,13 @@ class ToursTest extends TestCase
             EquipmentSetsTour::KEY,
             OrganiseEquipmentSetsTour::KEY,
             VenuesTour::KEY,
+            MerchandiseShopTour::KEY,
+            MerchandiseCatalogueTour::KEY,
+            MerchandiseOrderReviewTour::KEY,
+            MerchandiseBackordersTour::KEY,
+            MerchandiseGoodsInTour::KEY,
+            MerchandisePickingTour::KEY,
+            MerchandiseStockTour::KEY,
             CalendarFeedsTour::KEY,
             AvatarTour::KEY,
         ], $keys);
@@ -1463,5 +1493,236 @@ class ToursTest extends TestCase
         $this->assertFalse((new CalendarFeedsTour)->isAvailable($user, Dashboard::class));
         $this->assertTrue((new CalendarFeedsTour)->isAvailable($user, Feeds::class));
         $this->assertSame(90, (new CalendarFeedsTour)->rank());
+    }
+
+    public function test_shop_tour_mentions_manager_help_only_to_managers_of_the_team(): void
+    {
+        $team = Team::factory()->withShop()->create();
+        $member = User::factory()->teamMember($team)->create();
+        $manager = User::factory()->teamManager($team)->create();
+
+        $this->actingAs($member);
+        Filament::setCurrentPanel('teams');
+        Filament::setTenant($team);
+
+        $memberDone = collect((new MerchandiseShopTour)->steps())->last()->description;
+
+        $this->assertStringContainsString('Track progress', $memberDone);
+        $this->assertStringNotContainsString('reviewing and fulfilling', $memberDone);
+
+        $this->actingAs($manager);
+        $managerDone = collect((new MerchandiseShopTour)->steps())->last()->description;
+
+        $this->assertStringContainsString('reviewing and fulfilling shop orders as a manager', $managerDone);
+    }
+
+    public function test_merchandise_tours_are_shop_gated_and_auto_start_when_available(): void
+    {
+        $memberTeam = Team::factory()->create();
+        $managerTeam = Team::factory()->create();
+        $member = User::factory()->teamMember($memberTeam)->create();
+        $manager = User::factory()->teamManager($managerTeam)->create();
+
+        $this->assertFalse((new MerchandiseShopTour)->isOffered($member));
+        $this->assertFalse((new MerchandiseCatalogueTour)->isOffered($manager));
+        $this->assertFalse((new MerchandiseOrderReviewTour)->isOffered($manager));
+        $this->assertFalse((new MerchandiseBackordersTour)->isOffered($manager));
+        $this->assertFalse((new MerchandiseGoodsInTour)->isOffered($manager));
+        $this->assertFalse((new MerchandisePickingTour)->isOffered($manager));
+        $this->assertFalse((new MerchandiseStockTour)->isOffered($manager));
+
+        $memberTeam->forceFill([
+            'features' => array_merge($memberTeam->features ?? [], [
+                TeamFeature::Shop->value => true,
+            ]),
+        ])->save();
+        $managerTeam->forceFill([
+            'features' => array_merge($managerTeam->features ?? [], [
+                TeamFeature::Shop->value => true,
+            ]),
+        ])->save();
+        $member->refresh();
+        $manager->refresh();
+
+        $this->assertTrue((new MerchandiseShopTour)->isOffered($member));
+        $this->assertTrue((new MerchandiseCatalogueTour)->isOffered($manager));
+        $this->assertTrue((new MerchandiseOrderReviewTour)->isOffered($manager));
+        $this->assertTrue((new MerchandiseBackordersTour)->isOffered($manager));
+        $this->assertTrue((new MerchandiseGoodsInTour)->isOffered($manager));
+        $this->assertTrue((new MerchandisePickingTour)->isOffered($manager));
+        $this->assertTrue((new MerchandiseStockTour)->isOffered($manager));
+        $this->assertFalse((new MerchandiseCatalogueTour)->isOffered($member));
+
+        $this->assertTrue((new MerchandiseShopTour)->autoStart());
+        $this->assertTrue((new MerchandiseCatalogueTour)->autoStart());
+        $this->assertTrue((new MerchandiseOrderReviewTour)->autoStart());
+        $this->assertTrue((new MerchandiseBackordersTour)->autoStart());
+        $this->assertTrue((new MerchandiseGoodsInTour)->autoStart());
+        $this->assertTrue((new MerchandisePickingTour)->autoStart());
+        $this->assertTrue((new MerchandiseStockTour)->autoStart());
+        $this->assertSame(81, (new MerchandiseShopTour)->rank());
+        $this->assertSame(82, (new MerchandiseCatalogueTour)->rank());
+        $this->assertSame(83, (new MerchandiseOrderReviewTour)->rank());
+        $this->assertSame(84, (new MerchandiseBackordersTour)->rank());
+        $this->assertSame(85, (new MerchandiseGoodsInTour)->rank());
+        $this->assertSame(86, (new MerchandisePickingTour)->rank());
+        $this->assertSame(87, (new MerchandiseStockTour)->rank());
+        $this->assertSame(90, (new CalendarFeedsTour)->rank());
+
+        $this->actingAs($member);
+        Filament::setCurrentPanel('teams');
+        Filament::setTenant($memberTeam);
+
+        $this->assertFalse((new MerchandiseShopTour)->isAvailable($member, ListMerchandiseShops::class));
+        $this->assertSame(
+            __('This tour needs something for sale in the shop.'),
+            (new MerchandiseShopTour)->unavailableHint($member, ListMerchandiseShops::class),
+        );
+        $this->assertSame(__('Open shop'), (new MerchandiseShopTour)->recoveryLabel());
+
+        MerchandiseItem::factory()->for($memberTeam)->create();
+
+        $this->assertTrue((new MerchandiseShopTour)->isAvailable($member, ListMerchandiseShops::class));
+        $this->assertSame([
+            ListMerchandiseShops::class,
+            ViewMerchandiseShop::class,
+            ListMerchandiseBasketLines::class,
+        ], (new MerchandiseShopTour)->pages());
+
+        $this->actingAs($manager);
+        Filament::setTenant($managerTeam);
+
+        $this->assertTrue((new MerchandiseCatalogueTour)->isAvailable($manager, ListMerchandiseItems::class));
+        $this->assertSame([
+            ListMerchandiseItems::class,
+            CreateMerchandiseItem::class,
+        ], (new MerchandiseCatalogueTour)->pages());
+        $this->assertSame(__('New item'), (new MerchandiseCatalogueTour)->recoveryLabel());
+
+        $this->assertFalse((new MerchandiseStockTour)->isAvailable($manager, ListMerchandiseItems::class));
+        $this->assertSame(
+            __('This tour needs a merchandise item to adjust stock.'),
+            (new MerchandiseStockTour)->unavailableHint($manager, ListMerchandiseItems::class),
+        );
+
+        $supplier = MerchandiseSupplier::factory()->for($managerTeam)->create();
+        $item = MerchandiseItem::factory()->for($managerTeam)->create([
+            'merchandise_supplier_id' => $supplier->getKey(),
+        ]);
+        $variant = $item->variants()->firstOrFail();
+        $variant->update(['stock_quantity' => 0]);
+
+        $this->assertTrue((new MerchandiseStockTour)->isAvailable($manager, ListMerchandiseItems::class));
+        $this->assertSame([
+            EditMerchandiseItem::class,
+            ListMerchandiseItems::class,
+        ], (new MerchandiseStockTour)->pages());
+        $this->assertSame(__('Open stock'), (new MerchandiseStockTour)->recoveryLabel());
+        $this->assertStringContainsString(
+            '/merchandise-items/'.$item->getKey().'/edit',
+            (string) (new MerchandiseStockTour)->recoveryUrl($manager, ListMerchandiseItems::class),
+        );
+
+        $this->assertFalse((new MerchandiseOrderReviewTour)->isAvailable($manager, ListMerchandiseOrders::class));
+        $this->assertSame(
+            __('This tour needs a shop order waiting for review.'),
+            (new MerchandiseOrderReviewTour)->unavailableHint($manager, ListMerchandiseOrders::class),
+        );
+
+        $order = MerchandiseOrder::factory()->for($managerTeam)->for($member)->create();
+        MerchandiseOrderLine::factory()->for($order, 'order')->create([
+            'merchandise_item_id' => $item->getKey(),
+            'merchandise_item_variant_id' => $variant->getKey(),
+            'item_title' => $item->title,
+            'variant_label' => $variant->label,
+            'quantity' => 1,
+        ]);
+
+        $this->assertTrue((new MerchandiseOrderReviewTour)->isAvailable($manager, ListMerchandiseOrders::class));
+        $this->assertStringContainsString(
+            '/orders/'.$order->getKey(),
+            (string) (new MerchandiseOrderReviewTour)->recoveryUrl($manager, ListMerchandiseOrders::class),
+        );
+        $this->assertSame(__('Open order'), (new MerchandiseOrderReviewTour)->recoveryLabel());
+
+        $reviewSteps = array_map(
+            fn (TourStep $step): array => $step->toArray(),
+            (new MerchandiseOrderReviewTour)->steps(),
+        );
+        $newOrdersSteps = collect($reviewSteps)->filter(
+            fn (array $step): bool => ($step['element'] ?? null) === '[data-tour="teams.merchandise.shop-attention-new-orders"]',
+        )->values();
+        $this->assertCount(2, $newOrdersSteps);
+        $this->assertSame(ManagerDashboard::class, $newOrdersSteps[0]['page'] ?? null);
+        $this->assertSame('click', $newOrdersSteps[0]['advanceOn'] ?? null);
+        $this->assertSame(ListMerchandiseOrders::class, $newOrdersSteps[1]['page'] ?? null);
+        $this->assertSame('orders-review-filters-needed', $newOrdersSteps[1]['ensure'] ?? null);
+        $this->assertSame('click', $newOrdersSteps[1]['advanceOn'] ?? null);
+
+        $acceptModal = collect($reviewSteps)->first(
+            fn (array $step): bool => ($step['ensure'] ?? null) === 'merchandise-accept-modal-open',
+        );
+        $this->assertNotNull($acceptModal);
+        $this->assertTrue($acceptModal['softModal'] ?? false);
+        $this->assertSame(TourStep::FilamentModalWindow, $acceptModal['element'] ?? null);
+
+        $basketShortcut = collect((new MerchandiseShopTour)->steps())
+            ->map(fn (TourStep $step): array => $step->toArray())
+            ->first(fn (array $step): bool => ($step['element'] ?? null) === '[data-tour="teams.shop.basket-icon"]');
+        $this->assertNotNull($basketShortcut);
+        $this->assertTrue($basketShortcut['navbarShortcut'] ?? false);
+        $this->assertSame('navbar-shortcut-ready', $basketShortcut['ensure'] ?? null);
+        $this->assertSame('click', $basketShortcut['advanceOn'] ?? null);
+
+        $this->assertFalse((new MerchandiseBackordersTour)->isAvailable($manager, ManageMerchandiseBackorders::class));
+        $this->assertSame(
+            __('This tour needs an accepted order that still needs ordering from a supplier.'),
+            (new MerchandiseBackordersTour)->unavailableHint($manager, ManageMerchandiseBackorders::class),
+        );
+        $this->assertFalse((new MerchandiseGoodsInTour)->isAvailable($manager, MerchandiseGoodsIn::class));
+        $this->assertSame(
+            __('This tour needs a sent supplier order with lines still awaiting arrival.'),
+            (new MerchandiseGoodsInTour)->unavailableHint($manager, MerchandiseGoodsIn::class),
+        );
+        $this->assertFalse((new MerchandisePickingTour)->isAvailable($manager, MerchandisePicking::class));
+        $this->assertSame(
+            __('This tour needs an accepted order with items ready to hand over.'),
+            (new MerchandisePickingTour)->unavailableHint($manager, MerchandisePicking::class),
+        );
+
+        $order->forceFill([
+            'status' => MerchandiseOrderStatus::Accepted,
+            'accepted_at' => now(),
+        ])->save();
+
+        $this->assertTrue((new MerchandiseBackordersTour)->isAvailable($manager, ManageMerchandiseBackorders::class));
+        $this->assertFalse((new MerchandiseGoodsInTour)->isAvailable($manager, MerchandiseGoodsIn::class));
+        $this->assertFalse((new MerchandisePickingTour)->isAvailable($manager, MerchandisePicking::class));
+        $this->assertSame(__('Open backorders'), (new MerchandiseBackordersTour)->recoveryLabel());
+
+        $backorderSteps = array_map(
+            fn (TourStep $step): array => $step->toArray(),
+            (new MerchandiseBackordersTour)->steps(),
+        );
+        $this->assertSame(
+            '[data-tour="teams.merchandise.backorders.supplier"]',
+            $backorderSteps[1]['element'] ?? null,
+        );
+        $this->assertSame(
+            'merchandise-backorders-board-ready',
+            $backorderSteps[2]['ensure'] ?? null,
+        );
+        $this->assertSame(
+            'merchandise-send-backorder-modal-open',
+            collect($backorderSteps)->first(
+                fn (array $step): bool => ($step['softModal'] ?? false) === true,
+            )['ensure'] ?? null,
+        );
+
+        $variant->update(['stock_quantity' => 5]);
+        $this->assertFalse((new MerchandiseBackordersTour)->isAvailable($manager, ManageMerchandiseBackorders::class));
+        $this->assertFalse((new MerchandiseGoodsInTour)->isAvailable($manager, MerchandiseGoodsIn::class));
+        $this->assertTrue((new MerchandisePickingTour)->isAvailable($manager, MerchandisePicking::class));
+        $this->assertSame(__('Open picking'), (new MerchandisePickingTour)->recoveryLabel());
     }
 }
