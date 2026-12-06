@@ -166,6 +166,11 @@ class ReparseInboundCommentsCommand extends Command
      */
     private function refreshMailOutcome(InboundMail $mail, array $flags, bool $hadComment = false): void
     {
+        $flags = array_values(array_filter(
+            $flags,
+            fn (string $flag): bool => $flag !== 'calendar_notification',
+        ));
+
         if ($flags === []) {
             if ($mail->outcome === InboundMailOutcome::Queued && str_contains((string) $mail->outcome_detail, 'Comment needs review:')) {
                 $mail->outcome = InboundMailOutcome::Applied;

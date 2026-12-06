@@ -46,6 +46,15 @@ final class PostInboundReplyCommentAction
         $result = $this->source->parse($mail);
 
         if ($result->isEmpty()) {
+            if (! $result->needsReview()) {
+                return [
+                    'comment' => null,
+                    'result' => $result,
+                    'queued' => false,
+                    'detail' => null,
+                ];
+            }
+
             return [
                 'comment' => null,
                 'result' => $result,

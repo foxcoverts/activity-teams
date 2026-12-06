@@ -15,7 +15,13 @@ final class ParseResult
 
     public function needsReview(): bool
     {
-        return $this->flags !== [];
+        foreach ($this->flags as $flag) {
+            if ($flag !== 'calendar_notification') {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function isEmpty(): bool

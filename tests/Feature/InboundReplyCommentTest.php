@@ -93,6 +93,52 @@ class InboundReplyCommentTest extends TestCase
         Notification::assertNothingSent();
     }
 
+    public function test_google_calendar_decline_notice_records_response_without_a_comment(): void
+    {
+        Mail::fake();
+        Notification::fake();
+
+        [$booking, $member] = $this->bookingWithAttendee();
+
+        $text = <<<'TXT'
+        Alex Example has declined this invitation.
+
+        Example Activity — Team
+        Saturday 12 Dec 2026 ⋅ 9am – 3pm
+
+        Organizer
+        Fox Coverts Climbing Team
+        person@example.test
+
+        ~~//~~
+        Sent by Google Calendar: https://calendar.google.com/calendar/
+
+        You are receiving this email because you are the event organizer.
+        TXT;
+
+        $ics = $this->ics(
+            $booking,
+            $member->email,
+            'REPLY',
+            'DECLINED',
+            (int) $booking->sequence,
+        );
+
+        $this->postMailWebhook($this->payload($booking, $member->email, $ics, text: $text))
+            ->assertOk();
+
+        $mail = InboundMail::query()->first();
+
+        $this->assertSame(0, Comment::query()->count());
+        $this->assertSame(InboundMailOutcome::Applied, $mail?->outcome);
+        $this->assertStringNotContainsString('Comment needs review:', (string) $mail?->outcome_detail);
+        $this->assertSame(
+            BookingAttendeeStatus::Declined,
+            $booking->fresh()->attendees()->find($member->getKey())?->attendance?->status,
+        );
+        Notification::assertNothingSent();
+    }
+
     public function test_plain_email_reply_posts_comment(): void
     {
         Mail::fake();
