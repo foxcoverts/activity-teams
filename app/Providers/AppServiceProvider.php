@@ -9,11 +9,16 @@ use App\Http\Responses\FilamentLoginResponse;
 use App\Http\Responses\FilamentRegistrationResponse;
 use App\Models\User;
 use App\Notifications\Channels\InboxDatabaseChannel;
+use App\Notifications\PasswordResetLinkNotification;
+use App\Notifications\VerifyEmailAddressNotification;
 use App\Qualifications\CatalogueCompiler;
 use App\Qualifications\QualificationCatalogue;
+use App\Support\PasswordPolicy;
 use App\Tours\TourRegistry;
 use Filament\Auth\Http\Responses\Contracts\LoginResponse as LoginResponseContract;
 use Filament\Auth\Http\Responses\Contracts\RegistrationResponse as RegistrationResponseContract;
+use Filament\Auth\Notifications\ResetPassword as FilamentResetPassword;
+use Filament\Auth\Notifications\VerifyEmail as FilamentVerifyEmail;
 use Filament\Support\Facades\FilamentView;
 use Filament\Tables\View\TablesRenderHook;
 use Filament\View\PanelsRenderHook;
@@ -22,6 +27,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\ChannelManager;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
@@ -34,6 +40,8 @@ class AppServiceProvider extends ServiceProvider
 
         $this->app->bind(LoginResponseContract::class, FilamentLoginResponse::class);
         $this->app->bind(RegistrationResponseContract::class, FilamentRegistrationResponse::class);
+        $this->app->bind(FilamentResetPassword::class, PasswordResetLinkNotification::class);
+        $this->app->bind(FilamentVerifyEmail::class, VerifyEmailAddressNotification::class);
     }
 
     public function boot(): void
@@ -43,6 +51,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->make(ChannelManager::class)->extend('inbox-database', fn (): InboxDatabaseChannel => new InboxDatabaseChannel);
 
         Model::shouldBeStrict(! $this->app->isProduction());
+
+        Password::defaults(fn (): Password => PasswordPolicy::rule($this->app->environment()));
 
         $this->optimizes(
             optimize: 'qualifications:cache',

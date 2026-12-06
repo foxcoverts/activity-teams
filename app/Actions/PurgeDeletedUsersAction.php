@@ -20,6 +20,9 @@ class PurgeDeletedUsersAction
         'emergency_phone',
         'password',
         'remember_token',
+        'app_authentication_secret',
+        'app_authentication_recovery_codes',
+        'has_email_authentication',
         'feed_token',
         'mail_preference_token',
         'mail_preferences',
@@ -53,7 +56,7 @@ class PurgeDeletedUsersAction
 
         foreach (self::ATTRIBUTES as $attribute) {
             $values[$attribute] = match ($attribute) {
-                'oversight', 'is_system_admin', 'suspended' => false,
+                'oversight', 'is_system_admin', 'suspended', 'has_email_authentication' => false,
                 default => null,
             };
         }

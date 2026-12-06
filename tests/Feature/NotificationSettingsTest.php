@@ -10,6 +10,7 @@ use App\Enums\MailGroup;
 use App\Events\BookingChanged;
 use App\Events\BookingInvite;
 use App\Events\LeadInstructorCleared;
+use App\Filament\Member\Clusters\Account;
 use App\Filament\Member\Pages\NotificationSettings;
 use App\Jobs\SendBookingNotification;
 use App\Livewire\ManageMailPreferences;
@@ -358,7 +359,7 @@ class NotificationSettingsTest extends TestCase
         Filament::setCurrentPanel('member');
         $this->actingAs($user);
 
-        $this->assertFalse(NotificationSettings::shouldRegisterNavigation());
+        $this->assertSame(Account::class, NotificationSettings::getCluster());
 
         Livewire::test(NotificationSettings::class)
             ->assertSee(__('News'))
@@ -408,18 +409,16 @@ class NotificationSettingsTest extends TestCase
         $this->assertTrue(MailPreference::allows($attendee->fresh(), MailChannel::BookingsMail, $booking));
     }
 
-    public function test_notifications_is_in_the_user_menu_not_the_sidebar(): void
+    public function test_notifications_is_in_the_account_cluster_not_the_sidebar(): void
     {
         $user = User::factory()->teamMember()->create();
 
         Filament::setCurrentPanel('member');
         $this->actingAs($user);
 
-        $menuItem = Filament::getCurrentOrDefaultPanel()->getUserMenuItems()['notificationSettings'] ?? null;
-
-        $this->assertNotNull($menuItem);
-        $this->assertSame(__('Notifications'), $menuItem->getLabel());
-        $this->assertSame(NotificationSettings::getUrl(panel: 'member'), $menuItem->getUrl());
+        $this->assertSame(Account::class, NotificationSettings::getCluster());
+        $this->assertTrue(NotificationSettings::shouldRegisterNavigation());
+        $this->assertSame(url('account/notifications'), NotificationSettings::getUrl(panel: 'member'));
     }
 
     public function test_one_users_preferences_do_not_affect_another(): void

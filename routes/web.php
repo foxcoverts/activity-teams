@@ -30,6 +30,10 @@ Route::match(['get', 'post'], 'mail-preferences/{user}/unsubscribe/{group}', Uns
 Route::get('invitation/{invitation}', AcceptInvitation::class)->middleware('signed')->name('invitation.show');
 Route::get('privacy', PrivacyPolicyController::class)->name('privacy');
 Route::get('account-deleted', fn () => view('account-deleted'))->name('account.deleted');
+Route::permanentRedirect('profile', 'account/details')->name('legacy.profile');
+Route::permanentRedirect('change-password', 'account/security')->name('legacy.change-password');
+Route::permanentRedirect('notification-settings', 'account/notifications')->name('legacy.notification-settings');
+Route::permanentRedirect('feeds', 'account/feeds')->name('legacy.feeds');
 Route::middleware('auth')->get('profile/confirm', ConfirmProfile::class)->name('profile.confirm');
 
 Route::middleware(AuthenticateFromParam::class.':user')->group(function () {

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Member\Pages;
 
+use App\Filament\Member\Clusters\Account;
 use App\Models\User;
 use App\Support\Palette;
 use App\Tours\TourTarget;
@@ -21,9 +22,11 @@ use Illuminate\Contracts\Support\Htmlable;
  */
 class Feeds extends Page
 {
-    protected static bool $shouldRegisterNavigation = false;
+    protected static ?string $cluster = Account::class;
 
     protected static ?string $slug = 'feeds';
+
+    protected static ?int $navigationSort = 2;
 
     protected static string|\BackedEnum|null $navigationIcon = Heroicon::OutlinedRss;
 
@@ -42,16 +45,6 @@ class Feeds extends Page
     public function getTitle(): string|Htmlable
     {
         return __('Feeds');
-    }
-
-    public static function userMenuItem(): Action
-    {
-        return Action::make('feeds')
-            ->label(__('Feeds'))
-            ->icon(Heroicon::OutlinedRss)
-            ->url(fn (): string => static::getUrl(panel: 'member'))
-            ->extraAttributes(TourTarget::attributes('member.user-menu.feeds'))
-            ->sort(1);
     }
 
     public function mount(): void

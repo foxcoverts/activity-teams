@@ -22,7 +22,7 @@ As a signed-in person, I want to maintain my own name, contact details, emergenc
 
 ## Refinement
 
-Fields already exist on `User`. The member panel hosts the custom profile (name, email, phone, emergency contact, timezone, and Gravatar avatar guidance); the manage user menu opens that same page. Notification preferences live on the Notifications page from [US-61](US-61-notification-settings.md). Annual confirmation of contact details is [US-20](US-20-annual-profile-confirmation.md).
+Fields already exist on `User`. The member panel hosts the custom profile (name, email, phone, emergency contact, timezone, and Gravatar avatar guidance); the Account menu opens its Details page (under `/account/details`). Notification preferences live on the Notifications page from [US-61](US-61-notification-settings.md). Annual confirmation of contact details is [US-20](US-20-annual-profile-confirmation.md).
 
 ## Progress
 

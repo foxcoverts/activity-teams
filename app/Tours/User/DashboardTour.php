@@ -90,25 +90,19 @@ class DashboardTour implements Tour
             TourStep::make(
                 '.fi-user-menu-trigger',
                 __('Your account'),
-                __('Open your account menu to reach :profile, settings, and :help. Tap your avatar to open it.', [
-                    'profile' => '<strong>'.__('Profile').'</strong>',
+                __('Open your account menu to reach :account, and :help. Tap your avatar to open it.', [
+                    'account' => '<strong>'.__('Account').'</strong>',
                     'help' => '<strong>'.__('Help').'</strong>',
                 ]),
                 'bottom',
             )->allowPageInteraction()->advanceOn('click'),
             TourStep::make(
-                'member.user-menu.profile',
-                __('Profile'),
-                __('Update your personal details, contact details, and emergency contact details in :profile.', [
-                    'profile' => '<strong>'.__('Profile').'</strong>',
-                ]),
-                'left',
-            )->ensure(TourEnsure::UserMenuOpen),
-            TourStep::make(
-                'member.user-menu.notifications',
-                __('Notifications'),
-                __('Choose what you are emailed about in :notifications.', [
+                'member.user-menu.account',
+                __('Account'),
+                __('Update your details in :details, choose your emails in :notifications, and manage your password and sign-in in :security.', [
+                    'details' => '<strong>'.__('Details').'</strong>',
                     'notifications' => '<strong>'.__('Notifications').'</strong>',
+                    'security' => '<strong>'.__('Security').'</strong>',
                 ]),
                 'left',
             )->ensure(TourEnsure::UserMenuOpen),

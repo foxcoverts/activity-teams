@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prependToPriorityList(AuthenticatesRequests::class, ShowPublicBookingSummary::class);
+        $middleware->redirectGuestsTo(fn (): string => route('filament.member.auth.login'));
         $middleware->validateCsrfTokens(except: [
             'mail-preferences/*/unsubscribe/*',
         ]);

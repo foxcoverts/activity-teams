@@ -24,7 +24,7 @@ class CalendarFeedsTour implements Tour
 
     public function label(): string
     {
-        return __('Calendar feeds');
+        return __('Feeds');
     }
 
     /**
@@ -100,7 +100,7 @@ class CalendarFeedsTour implements Tour
             TourStep::make(
                 null,
                 __('Feeds'),
-                __('Subscribe to calendar and news feeds from your account menu. Treat the links like passwords.'),
+                __('Subscribe to calendar and news feeds from your account. Treat the links like passwords.'),
             ),
             TourStep::make(
                 'member.feeds.calendar',

@@ -8,11 +8,15 @@ use App\Enums\AccountStatus;
 use App\Enums\InvitationStatus;
 use App\Enums\MembershipRole;
 use App\Enums\PersonalDataSection;
+use App\Notifications\AccountSecurityChangedNotification;
+use App\Notifications\VerifyEmailAddressNotification;
 use App\Support\Avatars;
 use App\Support\ManagerAttention;
 use App\Support\ResolveEmailBouncedInbox;
 use Database\Factories\UserFactory;
-use Filament\Auth\Notifications\VerifyEmail;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
+use Filament\Auth\MultiFactor\Email\Contracts\HasEmailAuthentication;
 use Filament\Facades\Filament;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasAvatar;
@@ -33,10 +37,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
+use SensitiveParameter;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
-class User extends Authenticatable implements FilamentUser, HasAvatar, HasDefaultTenant, HasTenants, MustVerifyEmail
+class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery, HasAvatar, HasDefaultTenant, HasEmailAuthentication, HasTenants, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use Concerns\HasUid, HasFactory, HasUlids, LogsActivity, Notifiable, SoftDeletes;
@@ -64,6 +69,8 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasDefaul
         'password',
         'remember_token',
         'mail_preference_token',
+        'app_authentication_secret',
+        'app_authentication_recovery_codes',
     ];
 
     protected $attributes = [
@@ -74,6 +81,9 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasDefaul
         'privacy_notice_accepted_at' => null,
         'profile_confirmed_at' => null,
         'tours_auto_start' => true,
+        'app_authentication_secret' => null,
+        'app_authentication_recovery_codes' => null,
+        'has_email_authentication' => false,
         'deleted_at' => null,
     ];
 
@@ -90,6 +100,9 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasDefaul
             'oversight' => 'boolean',
             'is_system_admin' => 'boolean',
             'tours_auto_start' => 'boolean',
+            'app_authentication_secret' => 'encrypted',
+            'app_authentication_recovery_codes' => 'encrypted:array',
+            'has_email_authentication' => 'boolean',
             'timezone' => AsTimezone::class,
             'mail_preferences' => 'array',
         ];
@@ -113,6 +126,10 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasDefaul
         });
 
         static::updated(function (User $user): void {
+            if (! $user->trashed() && filled($user->email) && $user->wasChanged(['app_authentication_secret', 'has_email_authentication'])) {
+                $user->notify(new AccountSecurityChangedNotification(AccountSecurityChangedNotification::TWO_FACTOR, $user->hasTwoFactor()));
+            }
+
             if ($user->wasChanged(['email_bounced_at', 'email_bounce_category', 'email'])) {
                 ManagerAttention::flushForUser($user);
 
@@ -146,9 +163,67 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, HasDefaul
         return filled($this->email) ? [$this->email => $this->name] : null;
     }
 
+    public function getAppAuthenticationSecret(): ?string
+    {
+        return $this->app_authentication_secret;
+    }
+
+    public function saveAppAuthenticationSecret(#[SensitiveParameter] ?string $secret): void
+    {
+        $this->app_authentication_secret = $secret;
+        $this->save();
+    }
+
+    public function getAppAuthenticationHolderName(): string
+    {
+        return (string) $this->email;
+    }
+
+    /**
+     * @return ?array<string>
+     */
+    public function getAppAuthenticationRecoveryCodes(): ?array
+    {
+        return $this->app_authentication_recovery_codes;
+    }
+
+    /**
+     * @param  ?array<string>  $codes
+     */
+    public function saveAppAuthenticationRecoveryCodes(#[SensitiveParameter] ?array $codes): void
+    {
+        $this->app_authentication_recovery_codes = $codes;
+        $this->save();
+    }
+
+    public function hasEmailAuthentication(): bool
+    {
+        return $this->has_email_authentication;
+    }
+
+    public function toggleEmailAuthentication(bool $condition): void
+    {
+        $this->has_email_authentication = $condition;
+        $this->save();
+    }
+
+    public function hasTwoFactor(): bool
+    {
+        return filled($this->app_authentication_secret) || $this->has_email_authentication;
+    }
+
+    public function resetTwoFactor(): void
+    {
+        $this->forceFill([
+            'app_authentication_secret' => null,
+            'app_authentication_recovery_codes' => null,
+            'has_email_authentication' => false,
+        ])->save();
+    }
+
     public function sendEmailVerificationNotification(): void
     {
-        $notification = new VerifyEmail;
+        $notification = new VerifyEmailAddressNotification;
         $notification->url = Filament::getPanel('member')->getVerifyEmailUrl($this);
 
         $this->notify($notification);
