@@ -14,7 +14,10 @@ class TeamFactory extends Factory
 {
     public function definition(): array
     {
-        $name = fake()->unique()->company();
+        // Team mail needs a From name of at least two words; skip one-word names such as "Kling-Ward".
+        do {
+            $name = fake()->unique()->company();
+        } while (count(preg_split('/\s+/u', trim($name), -1, PREG_SPLIT_NO_EMPTY) ?: []) < 2);
 
         return [
             'name' => $name,
