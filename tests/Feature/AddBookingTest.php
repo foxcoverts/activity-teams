@@ -428,6 +428,59 @@ class AddBookingTest extends TestCase
             ]);
     }
 
+    public function test_create_booking_starts_at_the_teams_default_start_and_duration(): void
+    {
+        $user = User::factory()->teamManager()->create(['timezone' => 'Europe/London']);
+        $user->managedTeams()->firstOrFail()->update([
+            'default_booking_start' => 'next Sunday 09:30',
+            'default_booking_duration' => 90,
+        ]);
+
+        $this->actingAs($user);
+
+        Livewire::test(CreateBooking::class)
+            ->assertFormSet([
+                'start_date' => '2026-10-04',
+                'start_time' => '09:30',
+                'end_time' => '11:00',
+                'end_date' => '2026-10-04',
+            ]);
+    }
+
+    public function test_create_booking_default_end_date_follows_a_duration_that_crosses_midnight(): void
+    {
+        $user = User::factory()->teamManager()->create(['timezone' => 'Europe/London']);
+        $user->managedTeams()->firstOrFail()->update([
+            'default_booking_start' => 'next Saturday 20:00',
+            'default_booking_duration' => 360,
+        ]);
+
+        $this->actingAs($user);
+
+        Livewire::test(CreateBooking::class)
+            ->assertFormSet([
+                'start_date' => '2026-10-03',
+                'start_time' => '20:00',
+                'end_time' => '02:00',
+                'end_date' => '2026-10-04',
+            ]);
+    }
+
+    public function test_create_booking_falls_back_to_the_standard_default_when_the_teams_start_is_unusable(): void
+    {
+        $user = User::factory()->teamManager()->create(['timezone' => 'Europe/London']);
+        $user->managedTeams()->firstOrFail()->update(['default_booking_start' => 'banana']);
+
+        $this->actingAs($user);
+
+        Livewire::test(CreateBooking::class)
+            ->assertFormSet([
+                'start_date' => '2026-10-03',
+                'start_time' => '10:00',
+                'end_time' => '12:00',
+            ]);
+    }
+
     public function test_create_booking_does_not_use_choices_from_another_team(): void
     {
         $user = User::factory()->teamManager()->create();
@@ -624,9 +677,9 @@ class AddBookingTest extends TestCase
             ->assertFormSet([
                 'timezone' => 'America/New_York',
                 'start_date' => '2026-10-17',
-                'start_time' => '09:30',
+                'start_time' => '10:00',
                 'end_date' => '2026-10-17',
-                'end_time' => '11:30',
+                'end_time' => '12:00',
             ])
             ->fillForm([
                 'activity_id' => $activity->id,
@@ -639,8 +692,8 @@ class AddBookingTest extends TestCase
 
         $booking = Booking::query()->first();
         $this->assertNotNull($booking);
-        $this->assertSame('2026-10-17 13:30', $booking->start_at->utc()->format('Y-m-d H:i'));
-        $this->assertSame('2026-10-17 15:30', $booking->end_at->utc()->format('Y-m-d H:i'));
+        $this->assertSame('2026-10-17 14:00', $booking->start_at->utc()->format('Y-m-d H:i'));
+        $this->assertSame('2026-10-17 16:00', $booking->end_at->utc()->format('Y-m-d H:i'));
         $this->assertSame('America/New_York', $booking->timezone->getName());
     }
 
@@ -749,9 +802,9 @@ class AddBookingTest extends TestCase
             ->set('data.timezone', 'Europe/London')
             ->assertFormSet([
                 'start_date' => '2026-10-17',
-                'start_time' => '14:30',
+                'start_time' => '15:00',
                 'end_date' => '2026-10-17',
-                'end_time' => '16:30',
+                'end_time' => '17:00',
             ]);
     }
 

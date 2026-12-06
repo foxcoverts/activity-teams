@@ -10,8 +10,10 @@ use App\Models\Audience;
 use App\Models\Booking;
 use App\Models\Team;
 use App\Models\Venue;
+use App\Support\BookingSchedule;
 use App\Tours\TourTarget;
 use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Closure;
 use DateTimeZone;
@@ -218,7 +220,7 @@ class BookingForm
                             ->columnSpan(['sm' => 1]),
                         DatePicker::make('end_date')
                             ->label(__('Date'))
-                            ->default(fn (): string => static::defaultScheduleStart()->toDateString())
+                            ->default(fn (): string => static::defaultScheduleEnd()->toDateString())
                             ->live()
                             ->afterStateUpdated(function (mixed $state, Set $set, Get $get): void {
                                 static::updateEndDate($state, $set, $get);
@@ -589,14 +591,21 @@ class BookingForm
         );
     }
 
-    public static function defaultScheduleStart(): Carbon
+    public static function defaultScheduleStart(): CarbonImmutable
     {
-        return Carbon::parse('next Saturday 09:30', static::defaultTimezone());
+        return static::defaultBookingSchedule()->start(static::defaultTimezone());
     }
 
-    public static function defaultScheduleEnd(): Carbon
+    public static function defaultScheduleEnd(): CarbonImmutable
     {
-        return static::defaultScheduleStart()->addHours(2);
+        return static::defaultBookingSchedule()->end(static::defaultTimezone());
+    }
+
+    private static function defaultBookingSchedule(): BookingSchedule
+    {
+        $team = Filament::getTenant();
+
+        return $team instanceof Team ? $team->bookingSchedule() : new BookingSchedule;
     }
 
     public static function shiftEndToKeepDuration(mixed $state, mixed $old, bool $isDate, Set $set, Get $get): void
