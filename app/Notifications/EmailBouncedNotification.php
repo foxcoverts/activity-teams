@@ -6,9 +6,9 @@ use App\Filament\Teams\Resources\Members\MemberResource;
 use App\Models\Team;
 use App\Models\User;
 use App\Notifications\Concerns\RecordsInbox;
+use App\Notifications\Messages\MailMessage;
 use App\Support\TeamMailIdentity;
 use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class EmailBouncedNotification extends Notification
@@ -88,9 +88,10 @@ class EmailBouncedNotification extends Notification
         $mail = (new MailMessage)
             ->subject(__('Email delivery failed'))
             ->greeting(__('Hello :name,', ['name' => $notifiable->name]))
-            ->line(__(":name's email address bounced. Update their contact details so they do not miss invitations.", [
+            ->line(__(":name's email address bounced.", [
                 'name' => $this->member->name,
-            ]));
+            ]))
+            ->line(__('Update their contact details so they do not miss invitations.'));
 
         if (filled($url)) {
             $mail->action(__('View member'), $url);

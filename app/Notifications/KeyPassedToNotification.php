@@ -8,10 +8,10 @@ use App\Filament\Member\Resources\Keys\KeyResource;
 use App\Models\Key;
 use App\Models\User;
 use App\Notifications\Concerns\RecordsInbox;
+use App\Notifications\Messages\MailMessage;
 use App\Support\InboundMailAddress;
 use App\Support\MailPreference;
 use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class KeyPassedToNotification extends Notification

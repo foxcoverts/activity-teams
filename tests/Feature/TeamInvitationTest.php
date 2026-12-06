@@ -471,7 +471,7 @@ class TeamInvitationTest extends TestCase
         $mail = $notification->toMail($this->manager);
         $this->assertSame('Invitation declined', $mail->subject);
         $this->assertStringContainsString('Sam Placeholder declined', implode(' ', $mail->introLines));
-        $this->assertStringNotContainsString('account', implode(' ', $mail->introLines));
+        $this->assertStringContainsString('They still have no account, and the invitation is closed.', implode(' ', $mail->introLines));
     }
 
     public function test_a_signed_in_user_can_accept_with_their_existing_account(): void

@@ -4,8 +4,8 @@ namespace App\Notifications;
 
 use App\Filament\Admin\Resources\InboundMails\InboundMailResource;
 use App\Notifications\Concerns\RecordsInbox;
+use App\Notifications\Messages\MailMessage;
 use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class InboundReviewNotification extends Notification
@@ -77,6 +77,7 @@ class InboundReviewNotification extends Notification
             ->subject(self::sentence($this->count))
             ->greeting(__('Hello :name,', ['name' => $notifiable->name]))
             ->line(self::sentence($this->count))
+            ->line(__('Open the queue and decide what to do with each message.'))
             ->action(__('Review inbound mail'), InboundMailResource::getUrl('index', panel: 'admin'));
     }
 }

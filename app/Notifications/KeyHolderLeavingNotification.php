@@ -7,10 +7,10 @@ use App\Models\Key;
 use App\Models\Team;
 use App\Models\User;
 use App\Notifications\Concerns\RecordsInbox;
+use App\Notifications\Messages\MailMessage;
 use App\Support\TeamMailIdentity;
 use Illuminate\Bus\Queueable;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class KeyHolderLeavingNotification extends Notification
@@ -102,7 +102,8 @@ class KeyHolderLeavingNotification extends Notification
             ->line(__(':member has deleted their account and still holds :keys. The keys stay assigned.', [
                 'member' => $this->member->name,
                 'keys' => $this->keys->pluck('name')->join(', '),
-            ]));
+            ]))
+            ->line(__('A manager needs to record where the keys are now.'));
 
         if ($this->team instanceof Team) {
             TeamMailIdentity::applyToMailMessage($mail, $this->team);

@@ -74,6 +74,7 @@ class TeamBrandColorTest extends TestCase
         Livewire::test(CreateTeam::class)
             ->fillForm([
                 'name' => 'Archery',
+                'mail_from_name' => 'Fox Coverts Archery',
                 'manager_id' => $manager->getKey(),
             ])
             ->call('create')
@@ -91,7 +92,11 @@ class TeamBrandColorTest extends TestCase
     public function test_editing_a_team_can_lock_and_clear_a_colour(): void
     {
         $admin = User::factory()->systemAdmin()->create();
-        $team = Team::factory()->create(['name' => 'Archery', 'color' => null]);
+        $team = Team::factory()->create([
+            'name' => 'Archery',
+            'mail_from_name' => 'Fox Coverts Archery',
+            'color' => null,
+        ]);
 
         Filament::setCurrentPanel('admin');
         $this->actingAs($admin);
