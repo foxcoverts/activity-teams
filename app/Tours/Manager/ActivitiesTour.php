@@ -100,14 +100,14 @@ class ActivitiesTour implements Tour
             'bottom',
         )->allowPageInteraction()->advanceOn('click');
 
-        $steps[] = TourStep::make(
-            'teams.activities.give-activity',
+        $steps[] = TourStep::softModal(
+            TourEnsure::GiveActivityModalOpen,
             __('Choose and add'),
             __('Pick an activity. Stop before confirming if you are only exploring — :give really adds it to the team.', [
                 'give' => '<strong>'.$catalogueAction.'</strong>',
             ]),
             'bottom',
-        )->ensure(TourEnsure::GiveActivityModalOpen)->allowPageInteraction();
+        );
 
         // Managers can add from the catalogue; only a site admin can create new
         // catalogue activities when something is missing.

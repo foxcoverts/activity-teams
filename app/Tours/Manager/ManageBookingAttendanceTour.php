@@ -163,12 +163,12 @@ class ManageBookingAttendanceTour implements Tour
                 ]),
                 'left',
             )->ensure(TourEnsure::BookingPeopleMenuOpen)->allowPageInteraction()->advanceOn('click')->skipIfMissing(),
-            TourStep::make(
-                'teams.booking.add-form',
+            TourStep::softModal(
+                TourEnsure::BookingAddModalOpen,
                 __('Add with a response'),
                 __('Pick the person and their status. Stop before saving if you are only exploring — it really updates the guest list.'),
                 'bottom',
-            )->ensure(TourEnsure::BookingAddModalOpen)->allowPageInteraction()->skipIfMissing(),
+            ),
             TourStep::make(
                 'teams.booking.attendance-menu',
                 __('Someone already invited'),
@@ -186,12 +186,12 @@ class ManageBookingAttendanceTour implements Tour
                 ]),
                 'left',
             )->ensure(TourEnsure::BookingAttendanceMenuOpen)->allowPageInteraction()->advanceOn('click')->skipIfMissing(),
-            TourStep::make(
-                'teams.booking.edit-attendance-form',
+            TourStep::softModal(
+                TourEnsure::BookingEditAttendanceModalOpen,
                 __('Edit attendance'),
                 __('Update their status or note. Stop before saving if you are only exploring — the change is real.'),
                 'bottom',
-            )->ensure(TourEnsure::BookingEditAttendanceModalOpen)->allowPageInteraction()->skipIfMissing(),
+            ),
             TourStep::make(
                 null,
                 __('Done'),

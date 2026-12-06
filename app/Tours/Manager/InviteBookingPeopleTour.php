@@ -143,12 +143,12 @@ class InviteBookingPeopleTour implements Tour
                 ]),
                 'left',
             )->ensure(TourEnsure::BookingPeopleMenuOpen)->allowPageInteraction()->advanceOn('click')->skipIfMissing(),
-            TourStep::make(
-                'teams.booking.invite-panel',
+            TourStep::softModal(
+                TourEnsure::BookingInviteModalOpen,
                 __('Send invites'),
                 __('Select people and send when you are ready. Stop before sending if you are only exploring — invites really go out.'),
                 'bottom',
-            )->ensure(TourEnsure::BookingInviteModalOpen)->allowPageInteraction()->skipIfMissing(),
+            ),
             TourStep::make(
                 null,
                 __('Done'),

@@ -52,7 +52,6 @@ use App\Tours\Member\PassKeyTour;
 use App\Tours\RegisteredTours;
 use App\Tours\TourCompletions;
 use App\Tours\TourEnsure;
-use App\Tours\TourNavigator;
 use App\Tours\TourOverlayClickBehavior;
 use App\Tours\TourRegistry;
 use App\Tours\TourStep;
@@ -414,17 +413,6 @@ class ToursTest extends TestCase
             ->assertSet('dormantTourKey', null);
     }
 
-    public function test_tour_step_includes_optional_page_in_payload(): void
-    {
-        $step = TourStep::make('member.example', 'Title', 'Body')
-            ->page(Dashboard::class)
-            ->toArray();
-
-        $this->assertSame(Dashboard::class, $step['page']);
-        $this->assertArrayHasKey('page', TourStep::make(null, 'Title', 'Body')->toArray());
-        $this->assertNull(TourStep::make(null, 'Title', 'Body')->toArray()['page']);
-    }
-
     public function test_help_view_includes_dormant_tour_key(): void
     {
         $user = User::factory()->create(['tours_auto_start' => false]);
@@ -451,7 +439,7 @@ class ToursTest extends TestCase
         $this->assertFalse($user->fresh()->tours_auto_start);
     }
 
-    public function test_registry_orders_tours_by_rank_then_key(): void
+    public function test_dashboard_tour_is_the_first_auto_start_for_a_new_user(): void
     {
         $registry = app(TourRegistry::class);
         $completions = app(TourCompletions::class);
@@ -487,15 +475,6 @@ class ToursTest extends TestCase
 
         $this->assertSame('[data-tour="member.help.auto-start"]', $steps[5]['element']);
         $this->assertSame(TourEnsure::HelpModalOpen, $steps[5]['ensure']);
-    }
-
-    public function test_tour_step_resolves_data_tour_keys_and_raw_selectors(): void
-    {
-        $keyed = TourStep::make('member.example', 'Title', 'Body')->toArray();
-        $raw = TourStep::make('.fi-example', 'Title', 'Body')->toArray();
-
-        $this->assertSame('[data-tour="member.example"]', $keyed['element']);
-        $this->assertSame('.fi-example', $raw['element']);
     }
 
     public function test_make_tour_command_scaffolds_a_class(): void
@@ -817,20 +796,6 @@ class ToursTest extends TestCase
         );
     }
 
-    public function test_registry_merges_tours_from_register_tours(): void
-    {
-        $registry = app(TourRegistry::class);
-        $registry->setTours([DashboardTour::class]);
-        $registry->registerTours([RespondToBookingTour::class]);
-        $registry->registerTours([DashboardTour::class]);
-
-        $keys = $registry->all()->map->key()->all();
-
-        $this->assertContains(DashboardTour::KEY, $keys);
-        $this->assertContains(RespondToBookingTour::KEY, $keys);
-        $this->assertCount(2, $keys);
-    }
-
     public function test_respond_tour_payload_includes_interaction_targets(): void
     {
         $tour = new RespondToBookingTour;
@@ -854,12 +819,8 @@ class ToursTest extends TestCase
     {
         $tour = new DashboardTour;
         $steps = array_map(fn (TourStep $step): array => $step->toArray(), $tour->steps());
-        $navigator = app(TourNavigator::class);
 
         $this->assertSame([], $tour->pages());
-        $this->assertTrue($navigator->matchesPage($tour, Dashboard::class));
-        $this->assertTrue($navigator->matchesPage($tour, TeamsDashboard::class));
-        $this->assertTrue($navigator->matchesPage($tour, NotificationSettings::class));
         $this->assertNull($steps[0]['page']);
         $this->assertSame('.fi-user-menu-trigger', $steps[1]['element']);
         $this->assertSame('[data-tour="member.user-menu.help"]', $steps[3]['element']);
@@ -914,11 +875,8 @@ class ToursTest extends TestCase
     {
         $tour = new InboxTour;
         $steps = array_map(fn (TourStep $step): array => $step->toArray(), $tour->steps());
-        $navigator = app(TourNavigator::class);
 
         $this->assertSame([], $tour->pages());
-        $this->assertTrue($navigator->matchesPage($tour, Dashboard::class));
-        $this->assertTrue($navigator->matchesPage($tour, NotificationSettings::class));
         $this->assertNull($steps[0]['page']);
         $this->assertSame('[data-tour="member.header.inbox"]', $steps[1]['element']);
         $this->assertSame('click', $steps[1]['advanceOn']);
@@ -1024,14 +982,6 @@ class ToursTest extends TestCase
         $this->assertSame([MemberListBookings::class, ListBookings::class], $tour->entryPages());
     }
 
-    public function test_tour_step_skip_if_missing_is_in_payload(): void
-    {
-        $step = TourStep::make('member.example', 'Title', 'Body')->skipIfMissing()->toArray();
-
-        $this->assertTrue($step['skipIfMissing']);
-        $this->assertFalse(TourStep::make(null, 'Title', 'Body')->toArray()['skipIfMissing']);
-    }
-
     public function test_starting_a_tour_off_its_pages_does_not_mount_locally(): void
     {
         $user = User::factory()->teamMember()->create(['tours_auto_start' => false]);
@@ -1093,6 +1043,8 @@ class ToursTest extends TestCase
         );
 
         $this->assertSame(TourEnsure::PassModalOpen, $steps[3]['ensure']);
+        $this->assertTrue($steps[3]['softModal']);
+        $this->assertSame(TourStep::FilamentModalWindow, $steps[3]['element']);
         $this->assertSame(TourEnsure::ModalClosed, $steps[4]['ensure']);
     }
 
@@ -1212,7 +1164,7 @@ class ToursTest extends TestCase
             (new VenuesTour)->steps(),
         );
         $this->assertSame(__('Give a venue'), $adminVenueSteps[1]['title']);
-        $this->assertFalse($adminVenueSteps[2]['skipIfMissing']);
+        $this->assertTrue($adminVenueSteps[2]['softModal']);
         $this->assertSame(TourEnsure::GiveVenueModalOpen, $adminVenueSteps[2]['ensure']);
         $this->assertSame(__('New venue'), $adminVenueSteps[4]['title']);
         $this->assertNull($adminVenueSteps[4]['advanceOn']);

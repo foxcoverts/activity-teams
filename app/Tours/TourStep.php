@@ -5,6 +5,12 @@ namespace App\Tours;
 final class TourStep
 {
     /**
+     * Open Filament action / confirm dialog window. Soft-modal steps target this
+     * rather than a data-tour that can detach when Alpine hides the modal.
+     */
+    public const FilamentModalWindow = '.fi-modal.fi-modal-open .fi-modal-window';
+
+    /**
      * @param  'click'|null  $advanceOn
      * @param  class-string|null  $page
      */
@@ -18,11 +24,35 @@ final class TourStep
         public readonly ?string $ensure = null,
         public readonly ?string $page = null,
         public readonly bool $skipIfMissing = false,
+        public readonly bool $softModal = false,
     ) {}
 
     public static function make(?string $element, string $title, string $description, string $side = 'bottom'): self
     {
         return new self($element, $title, $description, $side);
+    }
+
+    /**
+     * Soft confirmation / explore-only Filament modal: highlight the open window,
+     * keep Next available, re-drive after ensure opens it, and advance when the
+     * member cancels or closes (confirm also closes — same advance).
+     *
+     * Pair with a prior trigger step that uses advanceOn('click') on the action.
+     * Register a TourEnsure::*ModalOpen handler that opens the dialog without
+     * .click() on that trigger when this step is the advanceOn target.
+     */
+    public static function softModal(string $ensure, string $title, string $description, string $side = 'bottom'): self
+    {
+        return new self(
+            self::FilamentModalWindow,
+            $title,
+            $description,
+            $side,
+            allowPageInteraction: true,
+            ensure: $ensure,
+            skipIfMissing: true,
+            softModal: true,
+        );
     }
 
     public function allowPageInteraction(bool $allow = true): self
@@ -37,6 +67,7 @@ final class TourStep
             $this->ensure,
             $this->page,
             $this->skipIfMissing,
+            $this->softModal,
         );
     }
 
@@ -55,6 +86,7 @@ final class TourStep
             $this->ensure,
             $this->page,
             $this->skipIfMissing,
+            $this->softModal,
         );
     }
 
@@ -70,6 +102,7 @@ final class TourStep
             $name,
             $this->page,
             $this->skipIfMissing,
+            $this->softModal,
         );
     }
 
@@ -91,6 +124,7 @@ final class TourStep
             $this->ensure,
             $pageClass,
             $this->skipIfMissing,
+            $this->softModal,
         );
     }
 
@@ -109,6 +143,7 @@ final class TourStep
             $this->ensure,
             $this->page,
             $skip,
+            $this->softModal,
         );
     }
 
@@ -123,6 +158,7 @@ final class TourStep
      *     ensure: ?string,
      *     page: ?string,
      *     skipIfMissing: bool,
+     *     softModal: bool,
      * }
      */
     public function toArray(): array
@@ -137,6 +173,7 @@ final class TourStep
             'ensure' => $this->ensure,
             'page' => $this->page,
             'skipIfMissing' => $this->skipIfMissing,
+            'softModal' => $this->softModal,
         ];
     }
 

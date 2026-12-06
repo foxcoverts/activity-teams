@@ -127,12 +127,12 @@ class PassKeyTour implements Tour
                 ]),
                 'left',
             )->allowPageInteraction()->advanceOn('click'),
-            TourStep::make(
-                'member.keys.pass-holder',
+            TourStep::softModal(
+                TourEnsure::PassModalOpen,
                 __('Who receives it'),
                 __('Choose the cupboard or a member. Stop before confirming if you are only exploring — Confirm really passes the key.'),
                 'bottom',
-            )->ensure(TourEnsure::PassModalOpen)->allowPageInteraction(),
+            ),
             TourStep::make(
                 null,
                 __('Done'),
