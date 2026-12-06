@@ -168,7 +168,7 @@ class ReparseInboundCommentsCommand extends Command
     {
         $flags = array_values(array_filter(
             $flags,
-            fn (string $flag): bool => $flag !== 'calendar_notification',
+            fn (string $flag): bool => $flag !== 'calendar_notification' && $flag !== 'empty_after_strip',
         ));
 
         if ($flags === []) {
@@ -185,7 +185,6 @@ class ReparseInboundCommentsCommand extends Command
         }
 
         $reason = match (true) {
-            in_array('empty_after_strip', $flags, true) => __('signature/disclaimer left nothing to post.'),
             in_array('heavily_quoted', $flags, true) => __('heavily quoted.'),
             in_array('over_trimmed', $flags, true) => __('possible over-trimming.'),
             default => __('parser flagged this reply.'),

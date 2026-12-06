@@ -124,10 +124,6 @@ final class PostInboundReplyCommentAction
 
     private function reviewReason(ParseResult $result): string
     {
-        if (in_array('empty_after_strip', $result->flags, true)) {
-            return __('signature/disclaimer left nothing to post.');
-        }
-
         if (in_array('heavily_quoted', $result->flags, true)) {
             return __('heavily quoted.');
         }

@@ -59,7 +59,7 @@ class InboundReplyCommentTest extends TestCase
         Mail::assertQueued(CommentMail::class);
     }
 
-    public function test_m365_signature_comment_does_not_post_and_queues_for_review(): void
+    public function test_m365_signature_comment_does_not_post_or_queue_for_review(): void
     {
         Mail::fake();
         Notification::fake();
@@ -83,9 +83,8 @@ class InboundReplyCommentTest extends TestCase
         $mail = InboundMail::query()->first();
 
         $this->assertSame(0, Comment::query()->count());
-        $this->assertSame(InboundMailOutcome::Queued, $mail?->outcome);
-        $this->assertStringContainsString('Comment needs review:', (string) $mail?->outcome_detail);
-        $this->assertStringContainsString('Response recorded.', (string) $mail?->outcome_detail);
+        $this->assertSame(InboundMailOutcome::Applied, $mail?->outcome);
+        $this->assertStringNotContainsString('Comment needs review:', (string) $mail?->outcome_detail);
         $this->assertSame(
             BookingAttendeeStatus::Accepted,
             $booking->fresh()->attendees()->find($member->getKey())?->attendance?->status,
