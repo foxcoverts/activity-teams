@@ -4,25 +4,21 @@ namespace App\Notifications;
 
 use App\Notifications\Messages\MailMessage;
 use Filament\Auth\Notifications\Concerns\HasIntendedMailRecipient;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 use SensitiveParameter;
 
-class EmailAuthenticationCodeNotification extends Notification implements ShouldQueue
+/**
+ * Sent immediately rather than queued: the person is waiting at the sign-in screen for this code.
+ */
+class EmailAuthenticationCodeNotification extends Notification
 {
     use HasIntendedMailRecipient;
-    use Queueable;
-
-    public bool $deleteWhenMissingModels = true;
 
     public function __construct(
         #[SensitiveParameter]
         public string $code,
         public int $codeExpiryMinutes,
-    ) {
-        $this->afterCommit();
-    }
+    ) {}
 
     /**
      * @return list<string>

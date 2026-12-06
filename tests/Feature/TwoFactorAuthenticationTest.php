@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Notifications\EmailAuthenticationCodeNotification;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Facades\Filament;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
@@ -66,6 +67,7 @@ class TwoFactorAuthenticationTest extends TestCase
 
         $this->assertGuest();
         Notification::assertSentTo($user, EmailAuthenticationCodeNotification::class);
+        $this->assertNotInstanceOf(ShouldQueue::class, new EmailAuthenticationCodeNotification('123456', 4));
     }
 
     public function test_the_email_code_mail_shows_the_code_and_expiry(): void
