@@ -8,9 +8,9 @@ use App\Models\Key;
 use App\Models\Team;
 use App\Models\User;
 use App\Notifications\Concerns\RecordsInbox;
+use App\Notifications\Messages\MailMessage;
 use App\Support\TeamMailIdentity;
 use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class KeyReturnedToCupboardNotification extends Notification
@@ -109,6 +109,8 @@ class KeyReturnedToCupboardNotification extends Notification
             $mail->line(__('It was previously held by **:holder**.', [
                 'holder' => $this->previousHolder->name,
             ]));
+        } else {
+            $mail->line(__('It is available to pass out again.'));
         }
 
         $team = $this->teamForManager($notifiable);

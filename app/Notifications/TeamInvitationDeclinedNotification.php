@@ -7,9 +7,9 @@ use App\Filament\Teams\Resources\Members\MemberResource;
 use App\Models\Team;
 use App\Models\TeamInvitation;
 use App\Notifications\Concerns\RecordsInbox;
+use App\Notifications\Messages\MailMessage;
 use App\Support\TeamMailIdentity;
 use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class TeamInvitationDeclinedNotification extends Notification
@@ -104,7 +104,8 @@ class TeamInvitationDeclinedNotification extends Notification
         $mail = (new MailMessage)
             ->subject(__('Invitation declined'))
             ->greeting(__('Hello :name,', ['name' => $notifiable->name]))
-            ->line($line);
+            ->line($line)
+            ->line(__('They still have no account, and the invitation is closed.'));
 
         if (! $invitation->isSiteInvitation() && $invitation->team instanceof Team) {
             TeamMailIdentity::applyToMailMessage($mail, $invitation->team);

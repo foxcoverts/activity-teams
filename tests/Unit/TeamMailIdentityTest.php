@@ -42,6 +42,33 @@ class TeamMailIdentityTest extends TestCase
         $this->assertSame('team+river-canoe', $provisional->defaultMailFromLocal());
     }
 
+    public function test_mail_from_name_is_thin_until_it_has_two_words(): void
+    {
+        $oneWord = Team::factory()->create([
+            'name' => 'Testing',
+            'mail_from_name' => null,
+        ]);
+        $blankFallsBackToTeamName = Team::factory()->create([
+            'name' => 'Fox Coverts',
+            'mail_from_name' => null,
+        ]);
+        $twoWordOverride = Team::factory()->create([
+            'name' => 'Testing',
+            'mail_from_name' => 'Fox Coverts',
+        ]);
+        $oneWordOverride = Team::factory()->create([
+            'name' => 'Fox Coverts',
+            'mail_from_name' => 'Testing',
+        ]);
+
+        $this->assertSame('Testing', $oneWord->mailFromName());
+        $this->assertTrue($oneWord->mailFromNameIsThin());
+        $this->assertSame('Fox Coverts', $blankFallsBackToTeamName->mailFromName());
+        $this->assertFalse($blankFallsBackToTeamName->mailFromNameIsThin());
+        $this->assertFalse($twoWordOverride->mailFromNameIsThin());
+        $this->assertTrue($oneWordOverride->mailFromNameIsThin());
+    }
+
     public function test_thanks_name_prefers_mail_from_name_then_team_name_then_app_name(): void
     {
         config(['app.name' => 'Activity Teams']);

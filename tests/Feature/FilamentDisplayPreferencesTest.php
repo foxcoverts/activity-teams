@@ -183,7 +183,7 @@ class FilamentDisplayPreferencesTest extends TestCase
     public function test_slugs_must_be_url_safe(): void
     {
         $admin = User::factory()->systemAdmin()->create();
-        $team = Team::factory()->create(['slug' => 'kept-team']);
+        $team = Team::factory()->create(['name' => 'Kept Team', 'slug' => 'kept-team']);
 
         Filament::setCurrentPanel('admin');
         $this->actingAs($admin);

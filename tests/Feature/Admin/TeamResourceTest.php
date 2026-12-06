@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Filament\Admin\Resources\Teams\Pages\CreateTeam;
+use App\Filament\Admin\Resources\Teams\Pages\EditTeam;
 use App\Filament\Admin\Resources\Teams\Pages\ListTeams;
 use App\Filament\Teams\Resources\Members\MemberResource;
 use App\Models\Team;
@@ -159,5 +160,67 @@ class TeamResourceTest extends TestCase
             ->filterTable('managers.id', '__empty')
             ->assertCanSeeTableRecords([$open, $suspendedOnly])
             ->assertCanNotSeeTableRecords([$covered]);
+    }
+
+    public function test_a_one_word_from_name_cannot_be_saved(): void
+    {
+        $admin = User::factory()->systemAdmin()->create();
+        $manager = User::factory()->create();
+
+        $this->actingAs($admin);
+
+        Livewire::test(CreateTeam::class)
+            ->fillForm([
+                'name' => 'Testing',
+                'manager_id' => $manager->getKey(),
+            ])
+            ->assertSee('Mail is sent as Testing <team+testing@')
+            ->call('create')
+            ->assertHasFormErrors(['mail_from_name']);
+
+        $this->assertDatabaseMissing(Team::class, ['name' => 'Testing']);
+
+        Livewire::test(CreateTeam::class)
+            ->fillForm([
+                'name' => 'Testing',
+                'mail_from_name' => 'Fox Coverts Testing',
+                'manager_id' => $manager->getKey(),
+            ])
+            ->call('create')
+            ->assertHasNoFormErrors();
+
+        $team = Team::query()->where('name', 'Testing')->first();
+
+        $this->assertNotNull($team);
+        $this->assertSame('Fox Coverts Testing', $team->mail_from_name);
+        $this->assertFalse($team->mailFromNameIsThin());
+    }
+
+    public function test_editing_a_one_word_team_requires_a_two_word_from_name(): void
+    {
+        $admin = User::factory()->systemAdmin()->create();
+        $team = Team::factory()->create([
+            'name' => 'Testing',
+            'slug' => 'testing',
+            'mail_from_name' => null,
+        ]);
+
+        $this->actingAs($admin);
+
+        Livewire::test(EditTeam::class, ['record' => $team->slug])
+            ->assertSee('Mail is sent as Testing <team+testing@')
+            ->call('save')
+            ->assertHasFormErrors(['mail_from_name']);
+
+        $this->assertNull($team->fresh()->mail_from_name);
+
+        Livewire::test(EditTeam::class, ['record' => $team->slug])
+            ->fillForm([
+                'mail_from_name' => 'Fox Coverts Testing',
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('Fox Coverts Testing', $team->fresh()->mail_from_name);
     }
 }

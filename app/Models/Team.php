@@ -533,6 +533,13 @@ class Team extends Model implements HasAvatar
         return filled($this->mail_from_name) ? (string) $this->mail_from_name : (string) $this->name;
     }
 
+    public function mailFromNameIsThin(): bool
+    {
+        $words = preg_split('/\s+/u', trim($this->mailFromName()), -1, PREG_SPLIT_NO_EMPTY);
+
+        return ! is_array($words) || count($words) < 2;
+    }
+
     public function defaultMailFromLocal(): string
     {
         if (filled($this->slug)) {

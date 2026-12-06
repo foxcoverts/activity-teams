@@ -365,6 +365,7 @@ class ActivityTeamsTest extends TestCase
         Livewire::test(CreateTeam::class)
             ->fillForm([
                 'name' => 'Archery',
+                'mail_from_name' => 'Fox Coverts Archery',
                 'manager_id' => $manager->getKey(),
             ])
             ->call('create')
@@ -380,7 +381,7 @@ class ActivityTeamsTest extends TestCase
     public function test_system_admin_can_edit_a_team_slug(): void
     {
         $admin = User::factory()->systemAdmin()->create();
-        $team = Team::factory()->create();
+        $team = Team::factory()->create(['name' => 'River Canoe']);
 
         Filament::setCurrentPanel('admin');
         $this->actingAs($admin);
@@ -401,8 +402,8 @@ class ActivityTeamsTest extends TestCase
     public function test_a_team_slug_must_be_unique(): void
     {
         $admin = User::factory()->systemAdmin()->create();
-        $team = Team::factory()->create();
-        Team::factory()->create(['slug' => 'taken-slug']);
+        $team = Team::factory()->create(['name' => 'Indoor Climbing']);
+        Team::factory()->create(['name' => 'Taken Slug', 'slug' => 'taken-slug']);
 
         Filament::setCurrentPanel('admin');
         $this->actingAs($admin);
@@ -423,7 +424,7 @@ class ActivityTeamsTest extends TestCase
     public function test_a_team_slug_must_be_url_safe(): void
     {
         $admin = User::factory()->systemAdmin()->create();
-        $team = Team::factory()->create(['slug' => 'kept-team']);
+        $team = Team::factory()->create(['name' => 'Kept Team', 'slug' => 'kept-team']);
 
         Filament::setCurrentPanel('admin');
         $this->actingAs($admin);

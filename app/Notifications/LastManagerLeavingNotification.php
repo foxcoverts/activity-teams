@@ -6,9 +6,9 @@ use App\Filament\Admin\Resources\Teams\TeamResource;
 use App\Models\Team;
 use App\Models\User;
 use App\Notifications\Concerns\RecordsInbox;
+use App\Notifications\Messages\MailMessage;
 use Illuminate\Bus\Queueable;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class LastManagerLeavingNotification extends Notification
@@ -92,6 +92,7 @@ class LastManagerLeavingNotification extends Notification
             ->line(__(':member was the last manager of :teams and has deleted their account.', [
                 'member' => $this->member->name,
                 'teams' => $names,
-            ]));
+            ]))
+            ->line(__('The team has no manager until someone is appointed.'));
     }
 }
