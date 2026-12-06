@@ -215,12 +215,43 @@ class BookingCalendarChannelTest extends TestCase
             ->callTableAction('sendToEmail')
             ->assertNotified('Booking details have been sent to your email address.');
 
-        Mail::assertQueued(BookingIcsRefreshMail::class);
+        Mail::assertQueued(BookingInviteMail::class, fn (BookingInviteMail $mail): bool => $mail->hasTo($member->email));
+        Mail::assertNotQueued(BookingIcsRefreshMail::class);
         $this->assertFalse($booking->fresh()->attendeeHasCalendarChannel($member));
         $this->assertSame(
             BookingAttendeeStatus::NeedsAction,
             $booking->fresh()->attendees()->find($member->getKey())?->attendance?->status,
         );
+    }
+
+    public function test_guest_list_send_to_email_sends_booking_details_when_already_going(): void
+    {
+        Filament::setCurrentPanel('teams');
+
+        $manager = User::factory()->teamManager()->create();
+        $team = $manager->managedTeams()->firstOrFail();
+        $member = User::factory()->create();
+        $team->grant($member, MembershipRole::Member);
+        $booking = Booking::factory()->confirmed()->create([
+            'team_id' => $team->getKey(),
+            'lead_instructor_id' => $manager->getKey(),
+        ]);
+        $booking->attendees()->attach($member->getKey(), [
+            'status' => BookingAttendeeStatus::Accepted->value,
+            'token' => BookingAttendance::generateToken(),
+        ]);
+
+        Mail::fake();
+        $this->actingAs($member);
+
+        Livewire::test(AttendeesRelationManager::class, [
+            'ownerRecord' => $booking,
+            'pageClass' => TeamsViewBooking::class,
+        ])
+            ->callTableAction('sendToEmail');
+
+        Mail::assertQueued(BookingIcsRefreshMail::class, fn (BookingIcsRefreshMail $mail): bool => $mail->hasTo($member->email));
+        Mail::assertNotQueued(BookingInviteMail::class);
     }
 
     public function test_guest_list_hides_calendar_actions_when_declined(): void
