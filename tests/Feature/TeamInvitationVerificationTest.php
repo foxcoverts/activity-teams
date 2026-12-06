@@ -7,7 +7,7 @@ use App\Actions\SendTeamInvitationAction;
 use App\Enums\MembershipRole;
 use App\Models\Team;
 use App\Models\User;
-use Filament\Auth\Notifications\VerifyEmail;
+use App\Notifications\VerifyEmailAddressNotification;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -37,7 +37,7 @@ class TeamInvitationVerificationTest extends TestCase
             'timezone' => 'Europe/London',
         ]);
 
-        $notification = new VerifyEmail;
+        $notification = new VerifyEmailAddressNotification;
         $notification->url = Filament::getPanel('member')->getVerifyEmailUrl($user);
         $mail = $notification->toMail($user);
 

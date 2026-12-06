@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Support\Palette;
 use App\Tours\TourTarget;
 use Filament\Actions\Action;
+use Filament\Auth\MultiFactor\Contracts\MultiFactorAuthenticationProvider;
 use Filament\Auth\Pages\EditProfile as BaseEditProfile;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\TextInput;
@@ -18,6 +19,7 @@ use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Form;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\View as SchemaView;
 use Filament\Schemas\Schema;
@@ -151,11 +153,48 @@ class EditProfile extends BaseEditProfile
                             ->alignment($this->getFormActionsAlignment())
                             ->key('form-actions'),
                     ]),
+                $this->twoFactorSection(),
                 Actions::make([
                     $this->downloadDataAction(),
                     $this->deleteAccountAction(),
                 ]),
             ]);
+    }
+
+    protected function twoFactorSection(): Section
+    {
+        $user = $this->getUser();
+        assert($user instanceof User);
+
+        return Section::make(__('Two-factor authentication'))
+            ->icon(Heroicon::OutlinedShieldCheck)
+            ->description(fn (): ?string => $this->twoFactorNudge($user))
+            ->columns(1)
+            ->columnSpanFull()
+            ->divided()
+            ->schema(collect(Filament::getMultiFactorAuthenticationProviders())
+                ->sortBy(fn (MultiFactorAuthenticationProvider $provider): int => $provider->isEnabled($user) ? 0 : 1)
+                ->map(fn (MultiFactorAuthenticationProvider $provider): Component => Group::make($provider->getManagementSchemaComponents())
+                    ->statePath($provider->getId()))
+                ->values()
+                ->all());
+    }
+
+    protected function twoFactorNudge(User $user): ?string
+    {
+        if ($user->hasTwoFactor()) {
+            return null;
+        }
+
+        if ($user->isSystemAdmin() || $user->hasOversight()) {
+            return __('You need two-factor authentication to use Admin. Set up an authenticator app, such as 1Password, or email codes.');
+        }
+
+        if ($user->managedTeams()->exists()) {
+            return __('Recommended for team managers. Set up an authenticator app, such as 1Password, or email codes.');
+        }
+
+        return __('Add a second step when you sign in, using an authenticator app, such as 1Password, or email codes.');
     }
 
     protected function downloadDataAction(): Action

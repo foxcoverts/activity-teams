@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources\Users\Pages;
 
 use App\Filament\Admin\Resources\Users\UserInvitationActions;
 use App\Filament\Admin\Resources\Users\UserResource;
+use App\Filament\Admin\Resources\Users\UserSecurityActions;
 use App\Filament\Concerns\AcknowledgesPersonalData;
 use App\Models\User;
 use Filament\Actions\EditAction;
@@ -24,6 +25,7 @@ class ViewUser extends ViewRecord
 
         return [
             UserInvitationActions::group($record),
+            UserSecurityActions::group($record),
             EditAction::make(),
             RestoreAction::make(),
         ];

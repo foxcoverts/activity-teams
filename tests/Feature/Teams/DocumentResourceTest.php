@@ -37,7 +37,7 @@ class DocumentResourceTest extends TestCase
         $team = Team::factory()->create();
 
         $this->get(DocumentResource::getUrl('index', panel: 'teams', tenant: $team))
-            ->assertRedirect('/teams/login');
+            ->assertRedirect(route('filament.member.auth.login'));
     }
 
     public function test_a_suspended_member_cannot_open_team_documents(): void

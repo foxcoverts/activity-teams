@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Support\SecurityEnvironment;
 
 return [
 
@@ -113,5 +114,21 @@ return [
     */
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Admin Two-Factor Requirement
+    |--------------------------------------------------------------------------
+    |
+    | System admins and oversight must set up two-factor authentication
+    | before using the Admin panel. Local and testing environments are
+    | relaxed so local checks and the test suite are not blocked.
+    |
+    */
+
+    'admin_requires_two_factor' => (bool) env(
+        'AUTH_ADMIN_REQUIRES_TWO_FACTOR',
+        ! SecurityEnvironment::isRelaxed((string) env('APP_ENV', 'production')),
+    ),
 
 ];

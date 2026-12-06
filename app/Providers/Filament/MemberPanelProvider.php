@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Auth\EditProfile;
 use App\Filament\Auth\Login;
 use App\Filament\Auth\Register;
+use App\Filament\Auth\ResetPassword;
 use App\Filament\Help\HelpResource;
 use App\Filament\Member\NavigationGroup;
 use App\Filament\Member\Pages\Dashboard;
@@ -12,6 +13,7 @@ use App\Filament\Member\Pages\Feeds;
 use App\Filament\Member\Pages\NotificationSettings;
 use App\Filament\Navigation\CrossPanelLinks;
 use App\Filament\Pages\ChangePassword;
+use App\Filament\Support\MultiFactor;
 use App\Filament\Tours\ToursPlugin;
 use App\Http\Middleware\RequireProfileConfirmation;
 use App\Http\Middleware\ShowPublicBookingSummary;
@@ -47,8 +49,9 @@ class MemberPanelProvider extends PanelProvider
             ->homeUrl(fn (): string => Dashboard::getUrl())
             ->login(Login::class)
             ->registration(Register::class)
-            ->passwordReset()
+            ->passwordReset(resetAction: ResetPassword::class)
             ->emailVerification()
+            ->multiFactorAuthentication(MultiFactor::providers())
             ->profile(EditProfile::class, isSimple: false)
             ->colors([
                 'primary' => Color::Sky,

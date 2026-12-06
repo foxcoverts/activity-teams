@@ -7,7 +7,10 @@ use App\Filament\Forms\Components\TimezoneSelect;
 use App\Filament\Schemas\ContactFields;
 use App\Models\Team;
 use App\Models\User;
+use App\Support\PasswordPolicy;
 use Filament\Auth\Pages\Register as BaseRegister;
+use Filament\Forms\Components\TextInput;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Model;
 use Symfony\Component\HttpFoundation\Response;
@@ -40,6 +43,14 @@ class Register extends BaseRegister
                 ContactFields::privacyNoticeLink(),
                 ContactFields::privacyNoticeAcknowledgement(),
             ]);
+    }
+
+    protected function getPasswordFormComponent(): Component
+    {
+        $component = parent::getPasswordFormComponent();
+        assert($component instanceof TextInput);
+
+        return $component->helperText(PasswordPolicy::helperText(app()->environment()));
     }
 
     /**

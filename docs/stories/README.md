@@ -141,6 +141,7 @@ These show up next to roles in UI and stories — do not treat them as the same 
 - [US-58 Personal Data Viewing Acknowledgement](US-58-personal-data-viewing-acknowledgement.md) — `done`
 - [US-59 Team Member Invitations](US-59-team-member-invitations.md) — `done`
 - [US-60 Oversight & System Admin Invitations](US-60-oversight-system-admin-invitations.md) — `done`
+- [US-97 Account Security: Passwords, Two-Factor & Recovery](US-97-account-security.md) — `partial`
 
 ## Audit Streams & Collaboration
 
