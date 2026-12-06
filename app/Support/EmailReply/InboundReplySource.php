@@ -2,6 +2,7 @@
 
 namespace App\Support\EmailReply;
 
+use App\Enums\CalendarMethod;
 use App\Models\InboundMail;
 use App\Support\InboundCalendar;
 
@@ -32,7 +33,7 @@ final class InboundReplySource
             $alternatives[] = ['label' => 'component_comment', 'text' => $veventComment];
         }
 
-        if (filled($emailBody)) {
+        if (filled($emailBody) && ! $this->isReply($calendar)) {
             $alternatives[] = ['label' => 'email_body', 'text' => $emailBody];
         }
 
@@ -49,7 +50,7 @@ final class InboundReplySource
         foreach ($alternatives as $alternative) {
             $cleaned = $alternative['label'] === 'email_body'
                 ? $parser->parsePlainReply($alternative['text'])->body
-                : $parser->parseImipComment($alternative['text'], $emailBody)->body;
+                : $parser->parseImipComment($alternative['text'], $this->isReply($calendar) ? null : $emailBody)->body;
 
             if ($cleaned !== '' && ! in_array($cleaned, $cleanedBodies, true)) {
                 $cleanedBodies[] = $cleaned;
@@ -70,8 +71,15 @@ final class InboundReplySource
         $parser = new EmailReplyParser;
         $emailBody = $mail->messageText();
 
+        $calendar = $mail->calendar();
+
         if ($extracted['kind'] === 'imip' && filled($extracted['preferred'])) {
-            $result = $parser->parseImipComment($extracted['preferred'], $emailBody);
+            $result = $parser->parseImipComment(
+                $extracted['preferred'],
+                $this->isReply($calendar) ? null : $emailBody,
+            );
+        } elseif ($this->isReply($calendar)) {
+            $result = new ParseResult(body: '', flags: [], sourceUsed: 'email_body');
         } elseif (filled($emailBody)) {
             $result = $parser->parsePlainReply($emailBody);
         } else {
@@ -93,7 +101,20 @@ final class InboundReplySource
     {
         $extracted = $this->extract($mail);
 
-        return $extracted['preferred'] ?? $mail->messageText();
+        if (filled($extracted['preferred'])) {
+            return $extracted['preferred'];
+        }
+
+        if ($this->isReply($mail->calendar())) {
+            return null;
+        }
+
+        return $mail->messageText();
+    }
+
+    private function isReply(?InboundCalendar $calendar): bool
+    {
+        return $calendar?->method() === CalendarMethod::Reply;
     }
 
     private function firstAttendeeResponseComment(?InboundCalendar $calendar): ?string

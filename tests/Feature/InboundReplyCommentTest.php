@@ -59,7 +59,7 @@ class InboundReplyCommentTest extends TestCase
         Mail::assertQueued(CommentMail::class);
     }
 
-    public function test_m365_signature_comment_does_not_post_and_queues_for_review(): void
+    public function test_m365_signature_comment_does_not_post_or_queue_for_review(): void
     {
         Mail::fake();
         Notification::fake();
@@ -83,14 +83,125 @@ class InboundReplyCommentTest extends TestCase
         $mail = InboundMail::query()->first();
 
         $this->assertSame(0, Comment::query()->count());
-        $this->assertSame(InboundMailOutcome::Queued, $mail?->outcome);
-        $this->assertStringContainsString('Comment needs review:', (string) $mail?->outcome_detail);
-        $this->assertStringContainsString('Response recorded.', (string) $mail?->outcome_detail);
+        $this->assertSame(InboundMailOutcome::Applied, $mail?->outcome);
+        $this->assertStringNotContainsString('Comment needs review:', (string) $mail?->outcome_detail);
         $this->assertSame(
             BookingAttendeeStatus::Accepted,
             $booking->fresh()->attendees()->find($member->getKey())?->attendance?->status,
         );
         Notification::assertNothingSent();
+    }
+
+    public function test_google_calendar_decline_notice_records_response_without_a_comment(): void
+    {
+        Mail::fake();
+        Notification::fake();
+
+        [$booking, $member] = $this->bookingWithAttendee();
+
+        $text = <<<'TXT'
+        Alex Example has declined this invitation.
+
+        Example Activity — Team
+        Saturday 12 Dec 2026 ⋅ 9am – 3pm
+
+        Organizer
+        Fox Coverts Climbing Team
+        person@example.test
+
+        ~~//~~
+        Sent by Google Calendar: https://calendar.google.com/calendar/
+
+        You are receiving this email because you are the event organizer.
+        TXT;
+
+        $ics = $this->ics(
+            $booking,
+            $member->email,
+            'REPLY',
+            'DECLINED',
+            (int) $booking->sequence,
+        );
+
+        $this->postMailWebhook($this->payload($booking, $member->email, $ics, text: $text))
+            ->assertOk();
+
+        $mail = InboundMail::query()->first();
+
+        $this->assertSame(0, Comment::query()->count());
+        $this->assertSame(InboundMailOutcome::Applied, $mail?->outcome);
+        $this->assertStringNotContainsString('Comment needs review:', (string) $mail?->outcome_detail);
+        $this->assertSame(
+            BookingAttendeeStatus::Declined,
+            $booking->fresh()->attendees()->find($member->getKey())?->attendance?->status,
+        );
+        Notification::assertNothingSent();
+    }
+
+    public function test_imip_reply_without_a_calendar_comment_does_not_post_the_email_body(): void
+    {
+        Mail::fake();
+        Notification::fake();
+
+        [$booking, $member] = $this->bookingWithAttendee();
+
+        $ics = $this->ics(
+            $booking,
+            $member->email,
+            'REPLY',
+            'ACCEPTED',
+            (int) $booking->sequence,
+        );
+
+        $this->postMailWebhook($this->payload(
+            $booking,
+            $member->email,
+            $ics,
+            text: 'Can I bring a second rope?',
+        ))->assertOk();
+
+        $mail = InboundMail::query()->first();
+
+        $this->assertSame(0, Comment::query()->count());
+        $this->assertSame(InboundMailOutcome::Applied, $mail?->outcome);
+        $this->assertStringNotContainsString('Comment needs review:', (string) $mail?->outcome_detail);
+        $this->assertSame(
+            BookingAttendeeStatus::Accepted,
+            $booking->fresh()->attendees()->find($member->getKey())?->attendance?->status,
+        );
+        Notification::assertNothingSent();
+    }
+
+    public function test_imip_reply_posts_the_calendar_comment_when_the_email_body_differs(): void
+    {
+        Mail::fake();
+        Notification::fake();
+
+        [$booking, $member] = $this->bookingWithAttendee();
+
+        $ics = $this->ics(
+            $booking,
+            $member->email,
+            'REPLY',
+            'ACCEPTED',
+            (int) $booking->sequence,
+            comment: 'See you at the gate.',
+        );
+
+        $this->postMailWebhook($this->payload(
+            $booking,
+            $member->email,
+            $ics,
+            text: 'Phill Sparks has accepted this invitation.',
+        ))->assertOk();
+
+        $comment = Comment::query()->first();
+
+        $this->assertNotNull($comment);
+        $this->assertSame('See you at the gate.', $comment->body);
+        $this->assertSame(CommentVia::Imip, $comment->via);
+        $this->assertSame(1, Comment::query()->count());
+        $this->assertSame(InboundMailOutcome::Applied, InboundMail::query()->first()?->outcome);
     }
 
     public function test_plain_email_reply_posts_comment(): void

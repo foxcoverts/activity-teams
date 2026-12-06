@@ -90,7 +90,7 @@ class AttendeesRelationManager extends RelationManager
                                 return;
                             }
 
-                            app(ResendBookingIcsAction::class)($this->booking(), $user, force: true);
+                            app(ResendBookingIcsAction::class)($this->booking(), $user, force: true, inviteWhenUnanswered: true);
 
                             Notification::make()
                                 ->success()

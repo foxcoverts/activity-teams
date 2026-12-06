@@ -2,9 +2,11 @@
 
 namespace App\Actions;
 
+use App\Enums\BookingAttendeeStatus;
 use App\Enums\CalendarMethod;
 use App\Enums\MailChannel;
 use App\Mail\BookingIcsRefreshMail;
+use App\Mail\BookingInviteMail;
 use App\Models\Booking;
 use App\Models\User;
 use App\Notifications\BookingHeldNotification;
@@ -13,7 +15,7 @@ use Illuminate\Support\Facades\Mail;
 
 class ResendBookingIcsAction
 {
-    public function __invoke(Booking $booking, User $attendee, bool $force = false): void
+    public function __invoke(Booking $booking, User $attendee, bool $force = false, bool $inviteWhenUnanswered = false): void
     {
         if ($attendee->isSuspended() || ! $attendee->hasVerifiedEmail()) {
             return;
@@ -37,6 +39,14 @@ class ResendBookingIcsAction
         $method = $booking->isCancelled()
             ? CalendarMethod::Cancel
             : CalendarMethod::Request;
+
+        $unanswered = $booking->attendees->find($attendee->getKey())?->attendance?->status === BookingAttendeeStatus::NeedsAction;
+
+        if ($inviteWhenUnanswered && $method === CalendarMethod::Request && $unanswered) {
+            Mail::to($attendee)->queue((new BookingInviteMail($booking, $attendee))->afterCommit());
+
+            return;
+        }
 
         Mail::to($attendee)->send(new BookingIcsRefreshMail($booking, $attendee, $method));
     }

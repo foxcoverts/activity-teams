@@ -46,6 +46,15 @@ final class PostInboundReplyCommentAction
         $result = $this->source->parse($mail);
 
         if ($result->isEmpty()) {
+            if (! $result->needsReview()) {
+                return [
+                    'comment' => null,
+                    'result' => $result,
+                    'queued' => false,
+                    'detail' => null,
+                ];
+            }
+
             return [
                 'comment' => null,
                 'result' => $result,
@@ -115,10 +124,6 @@ final class PostInboundReplyCommentAction
 
     private function reviewReason(ParseResult $result): string
     {
-        if (in_array('empty_after_strip', $result->flags, true)) {
-            return __('signature/disclaimer left nothing to post.');
-        }
-
         if (in_array('heavily_quoted', $result->flags, true)) {
             return __('heavily quoted.');
         }

@@ -1,0 +1,6 @@
+{
+    "id": "google-calendar-accept-notice",
+    "description": "Google Calendar organiser accept card with no RSVP note is not a comment.",
+    "source": "plain",
+    "expected_flags": ["calendar_notification"]
+}

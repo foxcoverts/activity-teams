@@ -166,6 +166,11 @@ class ReparseInboundCommentsCommand extends Command
      */
     private function refreshMailOutcome(InboundMail $mail, array $flags, bool $hadComment = false): void
     {
+        $flags = array_values(array_filter(
+            $flags,
+            fn (string $flag): bool => $flag !== 'calendar_notification' && $flag !== 'empty_after_strip',
+        ));
+
         if ($flags === []) {
             if ($mail->outcome === InboundMailOutcome::Queued && str_contains((string) $mail->outcome_detail, 'Comment needs review:')) {
                 $mail->outcome = InboundMailOutcome::Applied;
@@ -180,7 +185,6 @@ class ReparseInboundCommentsCommand extends Command
         }
 
         $reason = match (true) {
-            in_array('empty_after_strip', $flags, true) => __('signature/disclaimer left nothing to post.'),
             in_array('heavily_quoted', $flags, true) => __('heavily quoted.'),
             in_array('over_trimmed', $flags, true) => __('possible over-trimming.'),
             default => __('parser flagged this reply.'),

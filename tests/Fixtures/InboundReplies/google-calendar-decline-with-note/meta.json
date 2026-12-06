@@ -1,0 +1,6 @@
+{
+    "id": "google-calendar-decline-with-note",
+    "description": "A note typed on a Google Calendar RSVP is kept and the organiser card is dropped.",
+    "source": "plain",
+    "expected_flags": []
+}

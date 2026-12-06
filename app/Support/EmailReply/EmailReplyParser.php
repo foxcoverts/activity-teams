@@ -9,6 +9,16 @@ final class EmailReplyParser
     public function parsePlainReply(string $text): ParseResult
     {
         $source = $this->normaliseNewlines($text);
+        $notice = $this->googleCalendarOrganizerNotice($source);
+
+        if ($notice !== null) {
+            return new ParseResult(
+                body: $notice,
+                flags: $notice === '' ? ['calendar_notification'] : [],
+                sourceUsed: 'email_body',
+            );
+        }
+
         $sourceLength = $this->meaningfulLength($source);
 
         [$visible, $flags, $preQuoteLength] = $this->extractVisibleText($source);
@@ -157,6 +167,63 @@ final class EmailReplyParser
         }
 
         return [$body, $flags, $preQuoteLength];
+    }
+
+    /**
+     * Google Calendar emails the organiser a stock "X has declined this invitation"
+     * card. That is not a reply. A note typed on the RSVP is kept; the card is not.
+     *
+     * @return string|null Note text, empty string when there is no note, or null when this is not that mail.
+     */
+    private function googleCalendarOrganizerNotice(string $source): ?string
+    {
+        $trimmed = trim($source);
+
+        if (! preg_match(
+            '/\A.+ has (?:accepted|declined|tentatively accepted) this invitation(?<note_label> with a note| and left a note)?[.:]?\s*/iu',
+            $trimmed,
+            $match,
+        )) {
+            return null;
+        }
+
+        $rest = trim(substr($trimmed, strlen($match[0])));
+        $hasNote = ($match['note_label'] ?? '') !== '';
+
+        if (! $hasNote) {
+            if ($rest !== '' && ! $this->isGoogleCalendarCard($rest)) {
+                return null;
+            }
+
+            return '';
+        }
+
+        return $this->noteBeforeCalendarCard($rest);
+    }
+
+    private function isGoogleCalendarCard(string $text): bool
+    {
+        return str_contains($text, 'Sent by Google Calendar')
+            || str_contains($text, 'You are receiving this email because you are the event organizer')
+            || str_contains($text, 'You are receiving this email because you are an attendee');
+    }
+
+    private function noteBeforeCalendarCard(string $rest): ?string
+    {
+        if (preg_match('/\A"(.+?)"\s*(?:\R{2,}|\z)/s', $rest, $quoted) === 1) {
+            $note = trim($quoted[1]);
+
+            return $note === '' ? null : $note;
+        }
+
+        $parts = preg_split("/\R{2,}/", $rest, 2) ?: [];
+        $note = trim((string) ($parts[0] ?? ''), " \t\"'");
+
+        if ($note === '' || $this->isGoogleCalendarCard($note)) {
+            return null;
+        }
+
+        return $note;
     }
 
     /**
