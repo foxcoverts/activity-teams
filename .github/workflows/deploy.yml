@@ -12,8 +12,58 @@ on:
   workflow_dispatch:
 
 jobs:
+  earlier-tests:
+    name: Earlier tests
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      already_green: ${{ steps.check.outputs.already_green }}
+    steps:
+      # A successful Test workflow for this exact commit is enough. A merge
+      # to main is a new commit, so that deploy still runs the suite. A
+      # failed lookup runs the suite rather than blocking the deploy.
+      - name: Look up a successful test run for this commit
+        id: check
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const { owner, repo } = context.repo
+            let runs = []
+
+            try {
+              const { data } = await github.rest.actions.listWorkflowRuns({
+                owner,
+                repo,
+                workflow_id: 'test.yml',
+                head_sha: context.sha,
+                status: 'completed',
+                per_page: 20,
+              })
+              runs = data.workflow_runs ?? []
+            } catch (error) {
+              core.warning(`Could not read earlier test runs, so tests will run. ${error.message}`)
+              core.setOutput('already_green', 'false')
+              return
+            }
+
+            const latest = runs
+              .slice()
+              .sort((left, right) => Date.parse(right.updated_at) - Date.parse(left.updated_at))[0]
+
+            if (latest?.conclusion === 'success') {
+              core.info(`Using the successful test run ${latest.html_url}`)
+              core.setOutput('already_green', 'true')
+              return
+            }
+
+            core.info('No successful test run for this commit. Tests will run.')
+            core.setOutput('already_green', 'false')
+
   test:
     name: Test
+    needs: earlier-tests
+    if: needs.earlier-tests.outputs.already_green != 'true'
     uses: ./.github/workflows/test.yml
     secrets:
       RALPHJSMIT_COMPOSER_USERNAME: ${{ secrets.RALPHJSMIT_COMPOSER_USERNAME }}
@@ -21,10 +71,12 @@ jobs:
 
   deployment:
     name: Deploy
-    needs: test
+    needs: [earlier-tests, test]
     # Repository variable: set to "true" only when ready to deploy.
     # Environment-scoped vars are not reliable in job-level if conditions.
-    if: ${{ vars.DEPLOY_ENABLED == 'true' }}
+    # !cancelled() lets Deploy run when Test was skipped because this commit
+    # already passed. A failed or cancelled suite still does not deploy.
+    if: ${{ vars.DEPLOY_ENABLED == 'true' && !cancelled() && (needs.test.result == 'success' || (needs.test.result == 'skipped' && needs.earlier-tests.outputs.already_green == 'true')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:
