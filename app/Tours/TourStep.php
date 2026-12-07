@@ -40,6 +40,11 @@ final class TourStep
      * Pair with a prior trigger step that uses advanceOn('click') on the action.
      * Register a TourEnsure::*ModalOpen handler that opens the dialog without
      * .click() on that trigger when this step is the advanceOn target.
+     *
+     * Always skipIfMissing: the runner pre-skips when the dialog is not open
+     * (e.g. the trigger was skipIfMissing). That avoids a multi-second ensure
+     * timeout cascade. Prefer gating the tour with isAvailable() when the
+     * walkthrough needs the trigger UI, rather than relying on skip alone.
      */
     public static function softModal(string $ensure, string $title, string $description, string $side = 'bottom'): self
     {

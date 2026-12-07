@@ -12,6 +12,7 @@ use App\Filament\Member\Resources\Qualifications\QualificationResource;
 use App\Filament\Teams\NavigationGroup as TeamsNavigationGroup;
 use App\Models\Team;
 use App\Models\User;
+use App\Tours\TourTarget;
 use Filament\Facades\Filament;
 use Filament\Navigation\NavigationItem;
 use Filament\Support\Icons\Heroicon;
@@ -67,6 +68,7 @@ class CrossPanelLinks
             ->activeIcon(Heroicon::Home)
             ->sort($sort)
             ->url(fn (): string => MemberDashboard::getUrl(panel: 'member'))
+            ->extraAttributes(TourTarget::attributes('teams.nav.home'))
             ->visible(fn (): bool => static::canAccessMemberPanel());
     }
 
@@ -78,6 +80,7 @@ class CrossPanelLinks
             ->activeIcon(Heroicon::UserGroup)
             ->sort($sort)
             ->url(fn (): string => TeamsDeepLink::url())
+            ->extraAttributes(TourTarget::attributes('member.nav.teams'))
             ->visible(fn (): bool => static::canAccessTeamsPanel());
     }
 

@@ -1,4 +1,11 @@
-<div class="fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10">
+@php
+    $outstanding = $this->outstandingBookings();
+    $tourOpenBookingId = $outstanding->first()?->getKey();
+@endphp
+
+<div {{ (new \Illuminate\View\ComponentAttributeBag(\App\Tours\TourTarget::attributes('member.logbook.outstanding')))->class([
+    'fi-section rounded-xl bg-white shadow-sm ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10',
+]) }}>
     <div class="fi-section-header flex flex-col gap-3 px-6 py-4">
         <div class="flex items-center gap-3">
             <x-filament::icon
@@ -16,7 +23,7 @@
 
     <div class="fi-section-content-ctn border-t border-gray-200 dark:border-white/10">
         <div class="fi-section-content p-6">
-            @forelse ($this->outstandingBookings() as $booking)
+            @forelse ($outstanding as $booking)
                 <div
                     class="flex flex-col gap-3 border-b border-gray-100 py-4 first:pt-0 last:border-b-0 last:pb-0 dark:border-white/5 sm:flex-row sm:items-center sm:justify-between"
                     wire:key="logbook-outstanding-{{ $booking->getKey() }}"
@@ -39,6 +46,11 @@
                             size="sm"
                             color="success"
                             wire:click="mountAction('add', { booking: '{{ $booking->getKey() }}' })"
+                            :attributes="new \Illuminate\View\ComponentAttributeBag(
+                                $tourOpenBookingId !== null && $booking->getKey() === $tourOpenBookingId
+                                    ? \App\Tours\TourTarget::attributes('member.logbook.add')
+                                    : []
+                            )"
                         >
                             {{ __('Add') }}
                         </x-filament::button>
@@ -47,6 +59,11 @@
                             color="gray"
                             outlined
                             wire:click="mountAction('ignore', { booking: '{{ $booking->getKey() }}' })"
+                            :attributes="new \Illuminate\View\ComponentAttributeBag(
+                                $tourOpenBookingId !== null && $booking->getKey() === $tourOpenBookingId
+                                    ? \App\Tours\TourTarget::attributes('member.logbook.ignore')
+                                    : []
+                            )"
                         >
                             {{ __('Ignore') }}
                         </x-filament::button>

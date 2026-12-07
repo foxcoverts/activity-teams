@@ -29,6 +29,8 @@ final class RegisteredTours
             Manager\ManageBookingAttendanceTour::class,
             Manager\OrganiseEquipmentSetsTour::class,
             Manager\VenuesTour::class,
+            Member\LogbookTour::class,
+            Member\OpenTeamTour::class,
             Member\PassKeyTour::class,
             User\AvatarTour::class,
             User\CalendarFeedsTour::class,
