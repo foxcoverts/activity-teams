@@ -6,6 +6,7 @@ use App\Enums\TaskAttendeeStatus;
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Filament\Member\Resources\Tasks\Pages\ListTasks;
+use App\Filament\Tasks\SearchesTasksGlobally;
 use App\Filament\Tasks\TaskSummaryColumn;
 use App\Filament\Teams\Resources\Tasks\TaskResource as TeamsTaskResource;
 use App\Models\Task;
@@ -24,6 +25,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class TaskResource extends Resource
 {
+    use SearchesTasksGlobally;
+
     protected static ?string $model = Task::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;

@@ -2,9 +2,11 @@
 
 namespace App\Filament\Bookings;
 
+use App\Filament\Support\GlobalSearchDetail;
 use App\Models\Booking;
 use App\Support\BookingWhen;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\HtmlString;
 
@@ -25,7 +27,22 @@ trait SearchesBookingsGlobally
     }
 
     /**
+     * Upcoming bookings first (soonest first), then past bookings (most recent first).
+     */
+    public static function modifyGlobalSearchQuery(Builder $query, string $search): void
+    {
+        $column = $query->getModel()->qualifyColumn('start_at');
+        $now = now()->toDateTimeString();
+
+        $query->reorder()
+            ->orderByRaw("case when {$column} >= ? then 0 else 1 end", [$now])
+            ->orderByRaw("case when {$column} >= ? then {$column} end asc", [$now])
+            ->orderByRaw("case when {$column} < ? then {$column} end desc", [$now]);
+    }
+
+    /**
      * When and venue sit on their own rows under the title, so a long activity and group still fit the results box.
+     * On the member panel, the team name follows so cross-team results stay clear.
      *
      * @return list<HtmlString>
      */
@@ -35,24 +52,16 @@ trait SearchesBookingsGlobally
             return [];
         }
 
-        $record->loadMissing('venue');
+        $record->loadMissing('venue', 'team');
 
         $details = [
-            static::searchDetail(Heroicon::OutlinedClock, BookingWhen::format($record)),
+            GlobalSearchDetail::row(Heroicon::OutlinedClock, BookingWhen::format($record)),
         ];
 
         if (filled($record->venue?->name)) {
-            $details[] = static::searchDetail(Heroicon::OutlinedMapPin, (string) $record->venue->name);
+            $details[] = GlobalSearchDetail::row(Heroicon::OutlinedMapPin, (string) $record->venue->name);
         }
 
-        return $details;
-    }
-
-    private static function searchDetail(Heroicon $icon, string $text): HtmlString
-    {
-        return new HtmlString(view('filament.bookings.global-search-detail', [
-            'icon' => $icon,
-            'text' => $text,
-        ])->render());
+        return GlobalSearchDetail::withTeam($details, $record->team);
     }
 }

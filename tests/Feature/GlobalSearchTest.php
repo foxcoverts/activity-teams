@@ -251,7 +251,7 @@ class GlobalSearchTest extends TestCase
         $this->assertCategoryContains($categories, AdminTeamResource::class, "{$marker} Team");
         $this->assertCategoryContains($categories, AdminUserResource::class, "{$marker} Admin");
         $this->assertCategoryContains($categories, AdminUserResource::class, "{$marker} User");
-        $this->assertCategoryContains($categories, AdminInboundMailResource::class, "{$marker} Mail");
+        $this->assertCategoryMissing($categories, AdminInboundMailResource::class);
     }
 
     public function test_team_manager_cannot_search_admin_catalog_resources(): void

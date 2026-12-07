@@ -101,5 +101,66 @@ class BookingGlobalSearchTest extends TestCase
 
         $this->assertCount(1, $results);
         $this->assertSame('Climbing · Explorers', $results->first()->title);
+        $this->assertStringContainsString($team->name, (string) $results->first()->details[2]);
+    }
+
+    public function test_booking_search_lists_upcoming_before_past_and_soonest_first(): void
+    {
+        $manager = User::factory()->teamManager()->create();
+        $team = $manager->managedTeams()->firstOrFail();
+        $audience = Audience::factory()->create(['name' => 'Scouts']);
+        $activity = Activity::factory()->withAudience($audience)->create();
+
+        $this->travelTo('2026-12-07 12:00:00');
+
+        Booking::factory()->forTeam($team)->confirmed()->create([
+            'activity_id' => $activity->getKey(),
+            'activity_label' => 'Maintenance',
+            'audience_id' => $audience->getKey(),
+            'group_name' => 'Past far',
+            'start_at' => '2024-04-02 08:00:00',
+            'end_at' => '2024-04-02 14:00:00',
+            'timezone' => 'UTC',
+        ]);
+        Booking::factory()->forTeam($team)->confirmed()->create([
+            'activity_id' => $activity->getKey(),
+            'activity_label' => 'Maintenance',
+            'audience_id' => $audience->getKey(),
+            'group_name' => 'Past recent',
+            'start_at' => '2026-12-01 09:00:00',
+            'end_at' => '2026-12-01 15:00:00',
+            'timezone' => 'UTC',
+        ]);
+        Booking::factory()->forTeam($team)->confirmed()->create([
+            'activity_id' => $activity->getKey(),
+            'activity_label' => 'Maintenance',
+            'audience_id' => $audience->getKey(),
+            'group_name' => 'Later upcoming',
+            'start_at' => '2026-12-20 09:00:00',
+            'end_at' => '2026-12-20 15:00:00',
+            'timezone' => 'UTC',
+        ]);
+        Booking::factory()->forTeam($team)->confirmed()->create([
+            'activity_id' => $activity->getKey(),
+            'activity_label' => 'Maintenance',
+            'audience_id' => $audience->getKey(),
+            'group_name' => 'This weekend',
+            'start_at' => '2026-12-13 09:00:00',
+            'end_at' => '2026-12-13 15:00:00',
+            'timezone' => 'UTC',
+        ]);
+
+        $this->actingAs($manager);
+        Filament::setCurrentPanel('teams');
+        Filament::setTenant($team);
+
+        $results = TeamsBookingResource::getGlobalSearchResults('Maintenance');
+
+        $this->assertSame([
+            'Maintenance · This weekend',
+            'Maintenance · Later upcoming',
+            'Maintenance · Past recent',
+            'Maintenance · Past far',
+        ], $results->map(fn ($result): string => (string) $result->title)->all());
     }
 }

@@ -11,6 +11,7 @@ use App\Filament\Admin\Resources\Keys\RelationManagers\LocksRelationManager;
 use App\Filament\Admin\Resources\Keys\Schemas\KeyForm;
 use App\Filament\Admin\Resources\Keys\Schemas\KeyInfolist;
 use App\Filament\Admin\Resources\Keys\Tables\KeysTable;
+use App\Filament\Keys\SearchesKeysGlobally;
 use App\Models\Key;
 use App\Models\User;
 use BackedEnum;
@@ -21,6 +22,8 @@ use Filament\Tables\Table;
 
 class KeyResource extends Resource
 {
+    use SearchesKeysGlobally;
+
     protected static ?string $model = Key::class;
 
     protected static ?string $modelLabel = 'key';

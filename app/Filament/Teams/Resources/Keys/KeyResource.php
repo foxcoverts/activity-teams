@@ -2,6 +2,7 @@
 
 namespace App\Filament\Teams\Resources\Keys;
 
+use App\Filament\Keys\SearchesKeysGlobally;
 use App\Filament\Teams\NavigationGroup;
 use App\Filament\Teams\Resources\Keys\Pages\ListKeys;
 use App\Filament\Teams\Resources\Keys\Pages\ViewKey;
@@ -21,6 +22,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class KeyResource extends Resource
 {
+    use SearchesKeysGlobally;
+
     protected static ?string $model = Key::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedKey;

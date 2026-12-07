@@ -3,6 +3,7 @@
 namespace App\Filament\Member\Resources\Keys;
 
 use App\Filament\Keys\PassKeyAction;
+use App\Filament\Keys\SearchesKeysGlobally;
 use App\Filament\Member\NavigationGroup;
 use App\Filament\Member\Resources\Keys\Pages\ListKeys;
 use App\Filament\Member\Resources\Keys\Pages\ViewKey;
@@ -22,6 +23,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 class KeyResource extends Resource
 {
+    use SearchesKeysGlobally;
+
     protected static ?string $model = Key::class;
 
     protected static ?string $modelLabel = 'key';
