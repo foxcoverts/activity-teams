@@ -4,8 +4,8 @@ namespace Database\Factories;
 
 use App\Enums\TeamFeature;
 use App\Models\Team;
+use App\Support\Slug;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Str;
 
 /**
  * @extends Factory<Team>
@@ -21,7 +21,7 @@ class TeamFactory extends Factory
 
         return [
             'name' => $name,
-            'slug' => Str::slug($name),
+            'slug' => Slug::make($name),
             'color' => null,
             'features' => [],
         ];
@@ -37,7 +37,7 @@ class TeamFactory extends Factory
 
             return [
                 'name' => $resolved,
-                'slug' => Str::slug($resolved).'-'.fake()->unique()->numerify('####'),
+                'slug' => Slug::make($resolved).'-'.fake()->unique()->numerify('####'),
             ];
         });
     }

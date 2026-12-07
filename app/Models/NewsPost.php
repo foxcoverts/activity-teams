@@ -6,6 +6,7 @@ use App\Enums\NewsPostStatus;
 use App\Filament\Teams\Resources\NewsPosts\NewsPostResource;
 use App\Jobs\NotifyDueNewsPosts;
 use App\Notifications\NewsPublishedNotification;
+use App\Support\Slug;
 use Database\Factories\NewsPostFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -52,7 +53,7 @@ class NewsPost extends Model
     {
         static::saving(function (NewsPost $newsPost): void {
             if (blank($newsPost->slug) && filled($newsPost->title)) {
-                $newsPost->slug = static::uniqueSlugFor($newsPost, Str::slug($newsPost->title));
+                $newsPost->slug = static::uniqueSlugFor($newsPost, Slug::make($newsPost->title));
             }
         });
     }
