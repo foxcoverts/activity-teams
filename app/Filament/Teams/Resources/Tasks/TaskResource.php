@@ -2,6 +2,7 @@
 
 namespace App\Filament\Teams\Resources\Tasks;
 
+use App\Filament\Tasks\SearchesTasksGlobally;
 use App\Filament\Teams\Resources\Tasks\Pages\CreateTask;
 use App\Filament\Teams\Resources\Tasks\Pages\EditTask;
 use App\Filament\Teams\Resources\Tasks\Pages\ListTasks;
@@ -21,6 +22,8 @@ use Illuminate\Database\Eloquent\Builder;
 
 class TaskResource extends Resource
 {
+    use SearchesTasksGlobally;
+
     protected static ?string $model = Task::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;

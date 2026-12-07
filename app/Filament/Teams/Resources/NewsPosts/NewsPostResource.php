@@ -2,6 +2,7 @@
 
 namespace App\Filament\Teams\Resources\NewsPosts;
 
+use App\Filament\NewsPosts\SearchesNewsPostsGlobally;
 use App\Filament\Teams\Resources\NewsPosts\Pages\CreateNewsPost;
 use App\Filament\Teams\Resources\NewsPosts\Pages\EditNewsPost;
 use App\Filament\Teams\Resources\NewsPosts\Pages\ListNewsPosts;
@@ -22,6 +23,8 @@ use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class NewsPostResource extends Resource
 {
+    use SearchesNewsPostsGlobally;
+
     protected static ?string $model = NewsPost::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedNewspaper;

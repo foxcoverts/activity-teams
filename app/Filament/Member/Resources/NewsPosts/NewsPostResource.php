@@ -3,6 +3,8 @@
 namespace App\Filament\Member\Resources\NewsPosts;
 
 use App\Filament\Member\Resources\NewsPosts\Pages\ListNewsPosts;
+use App\Filament\NewsPosts\SearchesNewsPostsGlobally;
+use App\Filament\Support\GlobalSearchDetail;
 use App\Models\NewsPost;
 use App\Models\User;
 use BackedEnum;
@@ -11,9 +13,12 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\HtmlString;
 
 class NewsPostResource extends Resource
 {
+    use SearchesNewsPostsGlobally;
+
     protected static ?string $model = NewsPost::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedNewspaper;
@@ -56,6 +61,29 @@ class NewsPostResource extends Resource
                 fn (Builder $query): Builder => $query->forUser($user)->live(),
                 fn (Builder $query): Builder => $query->whereRaw('0 = 1'),
             );
+    }
+
+    public static function getGlobalSearchResultUrl(Model $record): ?string
+    {
+        if (! $record instanceof NewsPost || ! static::canView($record)) {
+            return null;
+        }
+
+        return $record->memberUrl();
+    }
+
+    /**
+     * @return list<HtmlString>
+     */
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        if (! $record instanceof NewsPost) {
+            return [];
+        }
+
+        $record->loadMissing('team');
+
+        return GlobalSearchDetail::withTeam([], $record->team);
     }
 
     public static function table(Table $table): Table

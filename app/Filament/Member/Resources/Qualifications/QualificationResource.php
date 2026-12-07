@@ -5,6 +5,7 @@ namespace App\Filament\Member\Resources\Qualifications;
 use App\Filament\Member\NavigationGroup;
 use App\Filament\Member\Resources\Qualifications\Pages\ListQualifications;
 use App\Filament\Member\Resources\Qualifications\Pages\ViewQualification;
+use App\Filament\Support\GlobalSearchDetail;
 use App\Models\Qualification;
 use App\Models\User;
 use App\Qualifications\PermitType;
@@ -14,10 +15,13 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\HtmlString;
 
 class QualificationResource extends Resource
 {
@@ -57,6 +61,38 @@ class QualificationResource extends Resource
             'payload->category',
             'payload->permit_type',
             'payload->restrictions',
+        ];
+    }
+
+    /**
+     * Current qualifications first (never-expiring after dated current), then expired (most recent first).
+     */
+    public static function modifyGlobalSearchQuery(Builder $query, string $search): void
+    {
+        $expires = $query->getModel()->qualifyColumn('expires_on');
+        $today = now()->toDateString();
+
+        $query->reorder()
+            ->orderByRaw("case when {$expires} is not null and {$expires} < ? then 1 else 0 end", [$today])
+            ->orderByRaw("case when {$expires} is null then 1 else 0 end")
+            ->orderByRaw("case when {$expires} is not null and {$expires} >= ? then {$expires} end asc", [$today])
+            ->orderByRaw("case when {$expires} is not null and {$expires} < ? then {$expires} end desc", [$today]);
+    }
+
+    /**
+     * @return list<HtmlString>
+     */
+    public static function getGlobalSearchResultDetails(Model $record): array
+    {
+        if (! $record instanceof Qualification || $record->expires_on === null) {
+            return [];
+        }
+
+        return [
+            GlobalSearchDetail::row(
+                Heroicon::OutlinedCalendarDays,
+                $record->expires_on->format('j M Y'),
+            ),
         ];
     }
 

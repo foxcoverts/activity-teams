@@ -6,6 +6,7 @@ use App\Enums\TaskAttendeeStatus;
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Filament\Member\Resources\Tasks\Pages\ListTasks;
+use App\Filament\Tasks\SearchesTasksGlobally;
 use App\Filament\Tasks\TaskSummaryColumn;
 use App\Filament\Teams\Resources\Tasks\TaskResource as TeamsTaskResource;
 use App\Models\Task;
@@ -24,6 +25,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class TaskResource extends Resource
 {
+    use SearchesTasksGlobally;
+
     protected static ?string $model = Task::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
@@ -76,6 +79,15 @@ class TaskResource extends Resource
     public static function viewUrl(Task $task): string
     {
         return TeamsTaskResource::getUrl('view', ['record' => $task], panel: 'teams', tenant: $task->team);
+    }
+
+    public static function getGlobalSearchResultUrl(Model $record): ?string
+    {
+        if (! $record instanceof Task || ! static::canView($record)) {
+            return null;
+        }
+
+        return static::viewUrl($record);
     }
 
     public static function table(Table $table): Table

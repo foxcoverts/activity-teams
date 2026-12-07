@@ -33,6 +33,8 @@ class InboundMailResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'subject';
 
+    protected static bool $isGloballySearchable = false;
+
     protected static bool $isScopedToTenant = false;
 
     public static function getNavigationLabel(): string
