@@ -39,7 +39,7 @@
             open = false
             $wire.close()
         "
-        class="absolute end-0 z-50 mt-2 flex w-96 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10 max-sm:fixed max-sm:inset-x-4 max-sm:top-16 max-sm:bottom-4 max-sm:mt-0 max-sm:w-auto max-sm:max-w-none"
+        class="absolute end-0 z-50 mt-2 flex w-96 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl bg-white shadow-lg ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10 max-sm:fixed max-sm:inset-x-0 max-sm:top-16 max-sm:bottom-0 max-sm:mt-0 max-sm:w-auto max-sm:max-w-none max-sm:rounded-none max-sm:shadow-none max-sm:ring-0 max-sm:pb-[env(safe-area-inset-bottom)]"
         role="dialog"
         aria-label="{{ __('Notifications') }}"
         {{ new \Illuminate\View\ComponentAttributeBag(TourTarget::attributes('member.header.inbox-panel')) }}
