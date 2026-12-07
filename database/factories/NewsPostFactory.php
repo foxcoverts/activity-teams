@@ -5,8 +5,8 @@ namespace Database\Factories;
 use App\Models\NewsPost;
 use App\Models\Team;
 use App\Models\User;
+use App\Support\Slug;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Str;
 
 /**
  * @extends Factory<NewsPost>
@@ -20,7 +20,7 @@ class NewsPostFactory extends Factory
     {
         return [
             'title' => $this->faker->sentence(),
-            'slug' => fn (array $attributes): string => Str::slug($attributes['title']),
+            'slug' => fn (array $attributes): string => Slug::make($attributes['title']),
             'body' => $this->faker->paragraph(),
             'published_at' => null,
             'notified_at' => null,

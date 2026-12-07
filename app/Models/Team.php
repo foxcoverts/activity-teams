@@ -8,6 +8,7 @@ use App\Enums\TeamFeature;
 use App\Support\Avatars;
 use App\Support\BookingSchedule;
 use App\Support\ResolveLastManagerLeavingInbox;
+use App\Support\Slug;
 use Carbon\CarbonInterface;
 use Database\Factories\TeamFactory;
 use Filament\Models\Contracts\HasAvatar;
@@ -177,7 +178,7 @@ class Team extends Model implements HasAvatar
     {
         static::saving(function (Team $team): void {
             if (blank($team->slug) && filled($team->name)) {
-                $team->slug = Str::slug($team->name);
+                $team->slug = Slug::make($team->name);
             }
         });
 
@@ -566,7 +567,7 @@ class Team extends Model implements HasAvatar
         }
 
         if (filled($this->name)) {
-            $provisional = Str::slug($this->name);
+            $provisional = Slug::make($this->name);
 
             if (filled($provisional)) {
                 return 'team+'.$provisional;
