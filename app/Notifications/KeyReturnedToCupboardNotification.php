@@ -43,6 +43,11 @@ class KeyReturnedToCupboardNotification extends Notification
         return '';
     }
 
+    public function inboxSubject(): ?Key
+    {
+        return $this->ring;
+    }
+
     public function inboxActorId(): ?string
     {
         $id = $this->previousHolder?->getKey();

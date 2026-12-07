@@ -18,7 +18,7 @@ use Spatie\Activitylog\Support\LogOptions;
 class Key extends Model
 {
     /** @use HasFactory<KeyFactory> */
-    use HasFactory, HasUlids, LogsActivity;
+    use Concerns\PrunesInboxOnDelete, HasFactory, HasUlids, LogsActivity;
 
     public const CUPBOARD = 'cupboard';
 

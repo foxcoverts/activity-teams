@@ -34,9 +34,12 @@ trait RecordsInbox
             $this->inboxActions(),
         );
 
+        $context = $this->inboxContext($notifiable);
+
         $payload = [
             'title' => $this->inboxTitle($notifiable),
             'body' => $this->inboxBody($notifiable),
+            'context' => filled($context) ? $context : null,
             'url' => $this->inboxUrl($notifiable),
             'mail_channel' => $this->inboxChannel()?->value,
             'group' => $group?->value,
@@ -65,6 +68,14 @@ trait RecordsInbox
     abstract public function inboxTitle(object $notifiable): string;
 
     abstract public function inboxBody(object $notifiable): string;
+
+    /**
+     * Short line shown between the title and the body. Empty when the notice has no extra context.
+     */
+    public function inboxContext(object $notifiable): ?string
+    {
+        return null;
+    }
 
     /**
      * Destination for this notice. Every sent notice returns a URL. Do not send from a branch that would return null. `ViewNotification` marks the row read and redirects here. The notification centre may also show the row without redirecting.

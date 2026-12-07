@@ -28,7 +28,7 @@ use Spatie\Activitylog\Support\LogOptions;
 class Task extends Model implements Commentable
 {
     /** @use HasFactory<TaskFactory> */
-    use Concerns\HasComments, Concerns\HasSequence, Concerns\HasUid, HasFactory, HasUlids, LogsActivity;
+    use Concerns\HasComments, Concerns\HasSequence, Concerns\HasUid, Concerns\PrunesInboxOnDelete, HasFactory, HasUlids, LogsActivity;
 
     protected $fillable = [
         'team_id',
