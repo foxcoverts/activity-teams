@@ -55,7 +55,7 @@ trait SearchesTasksGlobally
 
         if ($record->due_at !== null) {
             $details[] = GlobalSearchDetail::row(
-                Heroicon::OutlinedClock,
+                Heroicon::OutlinedCalendarDays,
                 localDate($record->due_at)->format('j M Y, H:i'),
             );
         }
