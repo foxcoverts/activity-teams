@@ -9,6 +9,7 @@ use App\Models\LogbookEntry;
 use App\Models\User;
 use App\Support\Logbook as LogbookSupport;
 use App\Support\Palette;
+use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -101,6 +102,7 @@ class Logbook extends Page implements HasTable
             ->query(app(LogbookSupport::class)->entriesQuery($this->actor()))
             ->heading(__('Saved log'))
             ->description(__('Sessions you have added to your personal experience logbook.'))
+            ->extraAttributes(TourTarget::attributes('member.logbook.saved'))
             ->columns([
                 TextColumn::make('schedule')
                     ->label(__('Schedule'))
@@ -276,6 +278,7 @@ class Logbook extends Page implements HasTable
                 ->modalWidth(Width::Large)
                 ->extraModalWindowAttributes(['class' => 'modal-mobile-full'])
                 ->modalSubmitActionLabel(__('Save'))
+                ->extraAttributes(TourTarget::attributes('member.logbook.add-session'))
                 ->fillForm(fn (): array => LogbookEntryAction::externalFormState())
                 ->schema(fn (): array => LogbookEntryAction::externalSchema($this->actor()))
                 ->action(function (array $data): void {
@@ -308,7 +311,8 @@ class Logbook extends Page implements HasTable
             ])
                 ->label(__('Export'))
                 ->icon(Heroicon::OutlinedArrowDownTray)
-                ->button(),
+                ->button()
+                ->extraAttributes(TourTarget::attributes('member.logbook.export')),
         ];
     }
 

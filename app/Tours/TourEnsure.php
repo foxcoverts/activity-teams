@@ -74,4 +74,10 @@ final class TourEnsure
     public const InviteMemberModalOpen = 'invite-member-modal-open';
 
     public const EquipmentAddSetModalOpen = 'equipment-add-set-modal-open';
+
+    public const LogbookAddModalOpen = 'logbook-add-modal-open';
+
+    public const LogbookIgnoreModalOpen = 'logbook-ignore-modal-open';
+
+    public const LogbookAddSessionModalOpen = 'logbook-add-session-modal-open';
 }

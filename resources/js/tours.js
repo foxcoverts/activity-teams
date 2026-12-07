@@ -39,6 +39,9 @@ const ensureHandlers = {
     'booking-edit-attendance-modal-open': ensureBookingEditAttendanceModalOpen,
     'invite-member-modal-open': ensureInviteMemberModalOpen,
     'equipment-add-set-modal-open': ensureEquipmentAddSetModalOpen,
+    'logbook-add-modal-open': ensureLogbookAddModalOpen,
+    'logbook-ignore-modal-open': ensureLogbookIgnoreModalOpen,
+    'logbook-add-session-modal-open': ensureLogbookAddSessionModalOpen,
 };
 
 /**
@@ -307,6 +310,26 @@ function ensureEquipmentAddSetModalOpen() {
     );
 }
 
+function ensureLogbookModalOpen(triggerSelector) {
+    if (openModalRoot()) {
+        return;
+    }
+
+    document.querySelector(triggerSelector)?.click();
+}
+
+function ensureLogbookAddModalOpen() {
+    ensureLogbookModalOpen('[data-tour="member.logbook.add"]');
+}
+
+function ensureLogbookIgnoreModalOpen() {
+    ensureLogbookModalOpen('[data-tour="member.logbook.ignore"]');
+}
+
+function ensureLogbookAddSessionModalOpen() {
+    ensureLogbookModalOpen('[data-tour="member.logbook.add-session"]');
+}
+
 function isDriverDummyElement(element) {
     return element?.id === 'driver-dummy-element';
 }
@@ -462,6 +485,9 @@ function ensureDelay(name) {
         || name === 'booking-edit-attendance-modal-open'
         || name === 'invite-member-modal-open'
         || name === 'equipment-add-set-modal-open'
+        || name === 'logbook-add-modal-open'
+        || name === 'logbook-ignore-modal-open'
+        || name === 'logbook-add-session-modal-open'
     ) {
         return 100;
     }
@@ -853,11 +879,36 @@ function bindAdvanceOnNavigationHandoff(localIndex) {
 
 /**
  * Whether skipIfMissing can drop this step before Driver highlights it.
- * Steps with ensure may create their target (e.g. open a modal after
- * advanceOn) — leave those for onHighlightStarted.
+ *
+ * Soft modals always carry skipIfMissing + an ensure. The ensure is for
+ * Previous / redrive after the trigger already opened the dialog (advanceOn).
+ * When Next lands here with the dialog closed — typically because the trigger
+ * step was itself skipIfMissing — pre-skip immediately. Do not wait on
+ * ensureStepTarget’s ~3s modal timeout or the tour “auto-plays” through a
+ * cascade of soft-modal steps.
+ *
+ * Dismiss-only ensures (modal-closed, respond-menu-closed) cannot create this
+ * step’s target either — pre-skip when the element is absent.
+ *
+ * Other ensures may reveal the target — leave those for onHighlightStarted.
  */
 function shouldPreSkipStep(step) {
-    if (!step?.skipIfMissing || !step.element || step.ensure) {
+    if (!step?.skipIfMissing || !step.element) {
+        return false;
+    }
+
+    if (stepIsSoftModal(step)) {
+        return stepTargetAbsent(step);
+    }
+
+    if (
+        step.ensure === 'modal-closed'
+        || step.ensure === 'respond-menu-closed'
+    ) {
+        return stepTargetAbsent(step);
+    }
+
+    if (step.ensure) {
         return false;
     }
 

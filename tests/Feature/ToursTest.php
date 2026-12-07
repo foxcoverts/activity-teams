@@ -8,6 +8,7 @@ use App\Enums\TaskAttendeeStatus;
 use App\Enums\TeamFeature;
 use App\Filament\Member\Pages\Dashboard;
 use App\Filament\Member\Pages\Feeds;
+use App\Filament\Member\Pages\Logbook;
 use App\Filament\Member\Pages\NotificationSettings;
 use App\Filament\Member\Resources\Bookings\Pages\ListBookings as MemberListBookings;
 use App\Filament\Member\Resources\Keys\Pages\ListKeys;
@@ -48,6 +49,8 @@ use App\Tours\Manager\InviteTeamMembersTour;
 use App\Tours\Manager\ManageBookingAttendanceTour;
 use App\Tours\Manager\OrganiseEquipmentSetsTour;
 use App\Tours\Manager\VenuesTour;
+use App\Tours\Member\LogbookTour;
+use App\Tours\Member\OpenTeamTour;
 use App\Tours\Member\PassKeyTour;
 use App\Tours\RegisteredTours;
 use App\Tours\TourCompletions;
@@ -518,7 +521,7 @@ class ToursTest extends TestCase
             $registry->nextAutoStart($user, Dashboard::class, $completions),
         );
         $this->assertSame(
-            [DashboardTour::KEY],
+            [DashboardTour::KEY, OpenTeamTour::KEY],
             $registry->unplayedForPage($user, Dashboard::class, $completions)->map->key()->all(),
         );
     }
@@ -1176,6 +1179,7 @@ class ToursTest extends TestCase
 
         $this->assertSame([
             DashboardTour::KEY,
+            OpenTeamTour::KEY,
             RespondToBookingTour::KEY,
             MaybeBookingTour::KEY,
             RespondToTaskTour::KEY,
@@ -1188,6 +1192,7 @@ class ToursTest extends TestCase
             ManageBookingAttendanceTour::KEY,
             PassKeyTour::KEY,
             InviteTeamMembersTour::KEY,
+            LogbookTour::KEY,
             ActivitiesTour::KEY,
             EquipmentSetsTour::KEY,
             OrganiseEquipmentSetsTour::KEY,
@@ -1195,6 +1200,88 @@ class ToursTest extends TestCase
             CalendarFeedsTour::KEY,
             AvatarTour::KEY,
         ], $keys);
+    }
+
+    public function test_open_team_tour_is_offered_when_the_user_belongs_to_a_team(): void
+    {
+        $member = User::factory()->teamMember()->create();
+        $outsider = User::factory()->create();
+
+        $this->assertTrue((new OpenTeamTour)->isOffered($member));
+        $this->assertFalse((new OpenTeamTour)->isOffered($outsider));
+        $this->assertTrue((new OpenTeamTour)->isAvailable($member, Dashboard::class));
+        $this->assertFalse((new OpenTeamTour)->isAvailable($outsider, Dashboard::class));
+        $this->assertFalse((new OpenTeamTour)->autoStart());
+        $this->assertSame(15, (new OpenTeamTour)->rank());
+        $this->assertSame([Dashboard::class, TeamsDashboard::class], (new OpenTeamTour)->entryPages());
+    }
+
+    public function test_open_team_tour_hands_off_from_home_to_team_overview(): void
+    {
+        $tour = new OpenTeamTour;
+        $steps = array_map(fn (TourStep $step): array => $step->toArray(), $tour->steps());
+
+        $this->assertSame(Dashboard::class, $steps[0]['page']);
+        $this->assertSame('[data-tour="member.dashboard.my-teams"]', $steps[1]['element']);
+        $this->assertSame('[data-tour="member.dashboard.team-open"]', $steps[2]['element']);
+        $this->assertSame('click', $steps[2]['advanceOn']);
+        $this->assertSame(TeamsDashboard::class, $steps[3]['page']);
+        $this->assertNull($steps[3]['element']);
+        $this->assertSame('[data-tour="teams.nav.home"]', $steps[4]['element']);
+    }
+
+    public function test_logbook_tour_is_available_when_a_session_is_outstanding(): void
+    {
+        $user = User::factory()->teamMember()->create();
+        $team = $user->teams()->firstOrFail();
+
+        $this->assertTrue((new LogbookTour)->isOffered($user));
+        $this->assertFalse((new LogbookTour)->isAvailable($user, Dashboard::class));
+        $this->assertFalse((new LogbookTour)->isAvailable($user, Logbook::class));
+
+        $booking = Booking::factory()->forTeam($team)->confirmed()->create([
+            'start_at' => now()->subHours(4),
+            'end_at' => now()->subHours(2),
+        ]);
+        $booking->attendees()->attach($user->getKey(), [
+            'status' => BookingAttendeeStatus::Accepted->value,
+        ]);
+
+        $this->assertTrue((new LogbookTour)->isAvailable($user, Logbook::class));
+        $this->assertSame(
+            'This tour needs an accepted session waiting on your logbook.',
+            (new LogbookTour)->unavailableHint($user, Logbook::class),
+        );
+        $this->assertSame(68, (new LogbookTour)->rank());
+        $this->assertSame([Logbook::class], (new LogbookTour)->pages());
+    }
+
+    public function test_logbook_tour_walks_outstanding_add_ignore_and_export(): void
+    {
+        $steps = array_map(
+            fn (TourStep $step): array => $step->toArray(),
+            (new LogbookTour)->steps(),
+        );
+
+        $this->assertSame(Logbook::class, $steps[0]['page']);
+        $this->assertSame('[data-tour="member.logbook.outstanding"]', $steps[1]['element']);
+        $this->assertFalse($steps[1]['skipIfMissing']);
+        $this->assertSame('[data-tour="member.logbook.add"]', $steps[2]['element']);
+        $this->assertSame('click', $steps[2]['advanceOn']);
+        $this->assertFalse($steps[2]['skipIfMissing']);
+        $this->assertTrue($steps[3]['softModal']);
+        $this->assertSame(TourEnsure::LogbookAddModalOpen, $steps[3]['ensure']);
+        $this->assertSame('[data-tour="member.logbook.ignore"]', $steps[4]['element']);
+        $this->assertSame(TourEnsure::ModalClosed, $steps[4]['ensure']);
+        $this->assertFalse($steps[4]['skipIfMissing']);
+        $this->assertTrue($steps[5]['softModal']);
+        $this->assertSame(TourEnsure::LogbookIgnoreModalOpen, $steps[5]['ensure']);
+        $this->assertSame('[data-tour="member.logbook.saved"]', $steps[6]['element']);
+        $this->assertSame('[data-tour="member.logbook.add-session"]', $steps[7]['element']);
+        $this->assertTrue($steps[8]['softModal']);
+        $this->assertSame(TourEnsure::LogbookAddSessionModalOpen, $steps[8]['ensure']);
+        $this->assertSame('[data-tour="member.logbook.export"]', $steps[9]['element']);
+        $this->assertSame(TourEnsure::ModalClosed, $steps[9]['ensure']);
     }
 
     public function test_task_respond_tour_is_available_with_an_outstanding_task_invite(): void
