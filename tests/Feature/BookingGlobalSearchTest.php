@@ -8,6 +8,7 @@ use App\Models\Activity;
 use App\Models\Audience;
 use App\Models\Booking;
 use App\Models\User;
+use App\Models\Venue;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -22,11 +23,16 @@ class BookingGlobalSearchTest extends TestCase
         $team = $manager->managedTeams()->firstOrFail();
         $audience = Audience::factory()->create(['name' => 'Scouts']);
         $activity = Activity::factory()->withAudience($audience)->create(['name' => 'Wall']);
+        $venue = Venue::factory()->create(['name' => 'Fox Coverts Campsite']);
         $booking = Booking::factory()->forTeam($team)->confirmed()->create([
             'activity_id' => $activity->getKey(),
             'activity_label' => 'Climbing',
             'audience_id' => $audience->getKey(),
             'group_name' => '1st Anytown Scouts',
+            'venue_id' => $venue->getKey(),
+            'start_at' => '2026-10-24 10:30:00',
+            'end_at' => '2026-10-24 12:30:00',
+            'timezone' => 'Europe/London',
         ]);
 
         $this->actingAs($manager);
@@ -38,6 +44,12 @@ class BookingGlobalSearchTest extends TestCase
 
         $this->assertCount(1, $results);
         $this->assertSame($booking->display_name, $results->first()->title);
+        $this->assertCount(2, $results->first()->details);
+        $this->assertStringContainsString(
+            'Sat 24 Oct 2026, 11:30 to 13:30 (2 hours)',
+            (string) $results->first()->details[0],
+        );
+        $this->assertStringContainsString('Fox Coverts Campsite', (string) $results->first()->details[1]);
         $this->assertSame(
             TeamsBookingResource::getUrl('view', ['record' => $booking]),
             $results->first()->url,
