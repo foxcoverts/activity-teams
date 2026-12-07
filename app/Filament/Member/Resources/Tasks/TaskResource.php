@@ -81,6 +81,15 @@ class TaskResource extends Resource
         return TeamsTaskResource::getUrl('view', ['record' => $task], panel: 'teams', tenant: $task->team);
     }
 
+    public static function getGlobalSearchResultUrl(Model $record): ?string
+    {
+        if (! $record instanceof Task || ! static::canView($record)) {
+            return null;
+        }
+
+        return static::viewUrl($record);
+    }
+
     public static function table(Table $table): Table
     {
         return $table

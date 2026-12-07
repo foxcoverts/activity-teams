@@ -63,6 +63,15 @@ class NewsPostResource extends Resource
             );
     }
 
+    public static function getGlobalSearchResultUrl(Model $record): ?string
+    {
+        if (! $record instanceof NewsPost || ! static::canView($record)) {
+            return null;
+        }
+
+        return $record->memberUrl();
+    }
+
     /**
      * @return list<HtmlString>
      */

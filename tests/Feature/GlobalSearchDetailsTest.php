@@ -108,6 +108,8 @@ class GlobalSearchDetailsTest extends TestCase
         $this->assertStringContainsString('Not started', (string) $results->first()->details[0]);
         $this->assertStringContainsString('24 Oct 2026, 11:00', (string) $results->first()->details[1]);
         $this->assertStringContainsString('Climbing', (string) $results->first()->details[2]);
+        $this->assertSame(MemberTaskResource::viewUrl($task), $results->first()->url);
+        $this->assertStringNotContainsString('tableAction=', (string) $results->first()->url);
     }
 
     public function test_member_news_search_includes_team_name(): void
@@ -115,7 +117,7 @@ class GlobalSearchDetailsTest extends TestCase
         $member = User::factory()->teamMember()->create();
         $team = $member->teams()->firstOrFail();
         $team->forceFill(['name' => 'Climbing'])->save();
-        NewsPost::factory()->forTeam($team)->published()->create(['title' => 'Searchable news']);
+        $post = NewsPost::factory()->forTeam($team)->published()->create(['title' => 'Searchable news']);
 
         $this->actingAs($member);
         Filament::setCurrentPanel('member');
@@ -125,6 +127,8 @@ class GlobalSearchDetailsTest extends TestCase
         $this->assertCount(1, $results);
         $this->assertCount(1, $results->first()->details);
         $this->assertStringContainsString('Climbing', (string) $results->first()->details[0]);
+        $this->assertSame($post->memberUrl(), $results->first()->url);
+        $this->assertStringNotContainsString('tableAction=', (string) $results->first()->url);
     }
 
     public function test_teams_key_search_shows_cupboard_holder_or_me(): void
