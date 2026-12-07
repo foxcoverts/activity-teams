@@ -11,6 +11,7 @@
 
     $unread = $notification->read_at === null;
     $title = $notification->title();
+    $context = $notification->context();
     $body = $notification->body();
     $icon = $notification->icon() ?? Heroicon::OutlinedBell;
     $href = $url ?? $notification->destinationUrl();
@@ -94,6 +95,10 @@
                 ])>{{ $title }}</p>
             @endif
         </div>
+
+        @if (filled($context) && $context !== $title)
+            <p class="mt-0.5 text-sm text-gray-600 dark:text-gray-300">{{ $context }}</p>
+        @endif
 
         @if (filled($body) && $body !== $title)
             <p class="mt-0.5 text-sm text-gray-600 dark:text-gray-300">{{ $body }}</p>

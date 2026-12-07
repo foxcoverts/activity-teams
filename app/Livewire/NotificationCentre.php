@@ -12,6 +12,7 @@ use App\Filament\Support\RefreshesNavigationChrome;
 use App\Models\InboxNotification;
 use App\Models\User;
 use App\Support\MemberDashboard;
+use App\Support\PruneUnreachableInbox;
 use Filament\Actions\Action;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
@@ -41,7 +42,7 @@ class NotificationCentre extends Component implements HasActions, HasSchemas
     {
         $user = $this->viewer();
         $notifications = $user instanceof User
-            ? $this->query($user)->limit(20)->get()
+            ? $this->noticesFor($user)
             : collect();
 
         $groupEnum = MailGroup::tryFrom($this->group);
@@ -208,6 +209,27 @@ class NotificationCentre extends Component implements HasActions, HasSchemas
         }
 
         return Action::make($name)->hidden();
+    }
+
+    /**
+     * @return Collection<int, InboxNotification>
+     */
+    private function noticesFor(User $user): Collection
+    {
+        if ($this->open) {
+            PruneUnreachableInbox::forUser($user);
+
+            return $this->query($user)->limit(20)->get();
+        }
+
+        $notifications = $this->query($user)->limit(20)->get();
+        $pruned = PruneUnreachableInbox::prune($notifications);
+
+        if ($pruned->count() === $notifications->count()) {
+            return $pruned;
+        }
+
+        return $this->query($user)->limit(20)->get();
     }
 
     private function viewer(): ?User

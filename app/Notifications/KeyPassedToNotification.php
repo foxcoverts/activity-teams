@@ -42,6 +42,11 @@ class KeyPassedToNotification extends Notification
         ]);
     }
 
+    public function inboxSubject(): ?Key
+    {
+        return $this->ring;
+    }
+
     public function inboxActorId(): ?string
     {
         $id = $this->from?->getKey();

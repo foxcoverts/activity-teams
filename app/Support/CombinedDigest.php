@@ -62,6 +62,8 @@ final class CombinedDigest
 
     public function send(User $user): void
     {
+        PruneUnreachableInbox::forUser($user);
+
         $rotaByTeam = $this->rota->deltasByTeam($user);
         $outstanding = $user->notifications()->outstanding()->get();
         $emailable = $outstanding->filter(fn (InboxNotification $row): bool => $this->emailable($user, $row));

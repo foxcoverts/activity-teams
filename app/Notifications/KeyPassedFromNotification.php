@@ -44,6 +44,11 @@ class KeyPassedFromNotification extends Notification
         return __('It is in the cupboard.');
     }
 
+    public function inboxSubject(): ?Key
+    {
+        return $this->ring;
+    }
+
     public function inboxActorId(): ?string
     {
         $id = $this->to?->getKey();

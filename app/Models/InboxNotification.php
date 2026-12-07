@@ -25,6 +25,7 @@ use App\Notifications\NewsPublishedNotification;
 use App\Notifications\TaskHeldNotification;
 use App\Notifications\TaskInvitationNotification;
 use App\Notifications\TeamInvitationDeclinedNotification;
+use App\Support\BookingWhen;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Notifications\DatabaseNotification;
@@ -106,6 +107,24 @@ class InboxNotification extends DatabaseNotification
     public function body(): string
     {
         return (string) ($this->data['body'] ?? '');
+    }
+
+    /**
+     * Line between the title and the body. Coming up uses the live booking so the date follows the reader’s timezone and a later change of time.
+     */
+    public function context(): string
+    {
+        if ($this->type === BookingSessionReminderNotification::class) {
+            $booking = $this->preferenceSubject();
+
+            if ($booking instanceof Booking && $booking->start_at !== null && $booking->end_at !== null) {
+                return BookingWhen::format($booking);
+            }
+        }
+
+        $stored = $this->data['context'] ?? null;
+
+        return is_string($stored) ? $stored : '';
     }
 
     public function group(): ?MailGroup

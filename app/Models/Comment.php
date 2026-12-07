@@ -6,6 +6,7 @@ use App\Contracts\Commentable;
 use App\Enums\CommentVia;
 use App\Filament\Teams\Resources\Bookings\BookingResource;
 use App\Filament\Teams\Resources\Tasks\TaskResource;
+use App\Support\PruneUnreachableInbox;
 use Database\Factories\CommentFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -88,6 +89,13 @@ class Comment extends Model
         $commentable = $this->commentable;
 
         return $commentable instanceof Commentable ? $commentable->commentTeam() : null;
+    }
+
+    protected static function booted(): void
+    {
+        static::forceDeleted(function (Comment $comment): void {
+            PruneUnreachableInbox::forComment($comment);
+        });
     }
 
     public function delete()

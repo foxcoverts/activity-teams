@@ -8,6 +8,7 @@ use App\Models\Booking;
 use App\Models\Team;
 use App\Notifications\Concerns\RecordsInbox;
 use App\Notifications\Contracts\ClearsWhenSubjectViewed;
+use App\Support\BookingWhen;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
 
@@ -33,6 +34,15 @@ class BookingSessionReminderNotification extends Notification implements ClearsW
     public function inboxBody(object $notifiable): string
     {
         return __('You said you can help with this booking. It is coming up soon.');
+    }
+
+    public function inboxContext(object $notifiable): ?string
+    {
+        if ($this->booking->start_at === null || $this->booking->end_at === null) {
+            return null;
+        }
+
+        return BookingWhen::format($this->booking);
     }
 
     public function inboxUrl(object $notifiable): ?string

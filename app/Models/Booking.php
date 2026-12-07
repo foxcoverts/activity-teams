@@ -35,7 +35,7 @@ use Spatie\Activitylog\Support\LogOptions;
 class Booking extends Model implements Commentable
 {
     /** @use HasFactory<BookingFactory> */
-    use Concerns\HasComments, Concerns\HasSequence, Concerns\HasUid, HasFactory, HasUlids, LogsActivity;
+    use Concerns\HasComments, Concerns\HasSequence, Concerns\HasUid, Concerns\PrunesInboxOnDelete, HasFactory, HasUlids, LogsActivity;
 
     protected $fillable = [
         'team_id',
