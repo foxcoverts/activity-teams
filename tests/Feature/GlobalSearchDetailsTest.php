@@ -50,11 +50,13 @@ class GlobalSearchDetailsTest extends TestCase
 
         $this->assertCount(1, $results);
         $this->assertSame('Relay slabs', $results->first()->title);
-        $this->assertCount(2, $results->first()->details);
-        $this->assertStringContainsString('24 Oct 2026, 11:00', (string) $results->first()->details[0]);
-        $this->assertStringContainsString('Fox Coverts Campsite', (string) $results->first()->details[1]);
+        $this->assertCount(3, $results->first()->details);
+        $this->assertStringContainsString('Not started', (string) $results->first()->details[0]);
+        $this->assertStringContainsString('24 Oct 2026, 11:00', (string) $results->first()->details[1]);
+        $this->assertStringContainsString('Fox Coverts Campsite', (string) $results->first()->details[2]);
         $this->assertStringNotContainsString($team->name, (string) $results->first()->details[0]);
         $this->assertStringNotContainsString($team->name, (string) $results->first()->details[1]);
+        $this->assertStringNotContainsString($team->name, (string) $results->first()->details[2]);
     }
 
     public function test_task_search_omits_empty_due_date(): void
@@ -62,7 +64,7 @@ class GlobalSearchDetailsTest extends TestCase
         $manager = User::factory()->teamManager()->create();
         $team = $manager->managedTeams()->firstOrFail();
         $this->enableTasks($team);
-        Task::factory()->forTeam($team)->create([
+        Task::factory()->forTeam($team)->completed()->create([
             'summary' => 'No due date task',
             'due_at' => null,
             'venue_id' => null,
@@ -75,7 +77,8 @@ class GlobalSearchDetailsTest extends TestCase
         $results = TeamsTaskResource::getGlobalSearchResults('No due');
 
         $this->assertCount(1, $results);
-        $this->assertSame([], $results->first()->details);
+        $this->assertCount(1, $results->first()->details);
+        $this->assertStringContainsString('Completed', (string) $results->first()->details[0]);
     }
 
     public function test_member_task_search_includes_team_name(): void
@@ -101,9 +104,10 @@ class GlobalSearchDetailsTest extends TestCase
         $results = MemberTaskResource::getGlobalSearchResults('Member panel');
 
         $this->assertCount(1, $results);
-        $this->assertCount(2, $results->first()->details);
-        $this->assertStringContainsString('24 Oct 2026, 11:00', (string) $results->first()->details[0]);
-        $this->assertStringContainsString('Climbing', (string) $results->first()->details[1]);
+        $this->assertCount(3, $results->first()->details);
+        $this->assertStringContainsString('Not started', (string) $results->first()->details[0]);
+        $this->assertStringContainsString('24 Oct 2026, 11:00', (string) $results->first()->details[1]);
+        $this->assertStringContainsString('Climbing', (string) $results->first()->details[2]);
     }
 
     public function test_member_news_search_includes_team_name(): void

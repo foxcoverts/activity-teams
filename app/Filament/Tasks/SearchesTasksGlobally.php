@@ -32,7 +32,7 @@ trait SearchesTasksGlobally
     }
 
     /**
-     * Due time and venue sit under the summary. On the member panel, the team name follows.
+     * Status, due time, and venue sit under the summary. On the member panel, the team name follows.
      *
      * @return list<HtmlString>
      */
@@ -45,6 +45,13 @@ trait SearchesTasksGlobally
         $record->loadMissing('venue', 'team');
 
         $details = [];
+
+        if ($record->status instanceof TaskStatus) {
+            $details[] = GlobalSearchDetail::row(
+                $record->status->getIcon(),
+                $record->status->getLabel(),
+            );
+        }
 
         if ($record->due_at !== null) {
             $details[] = GlobalSearchDetail::row(
