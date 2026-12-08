@@ -234,6 +234,7 @@ class Booking extends Model implements Commentable
         return LogOptions::defaults()
             ->logFillable()
             ->logOnlyDirty()
+            ->dontLogEmptyChanges()
             ->setDescriptionForEvent(fn (string $eventName): string => $this->activityDescription($eventName));
     }
 

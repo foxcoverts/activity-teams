@@ -378,6 +378,15 @@ class AddBookingTest extends TestCase
         $privateVenue->refresh();
         $this->assertSame('Updated private room', $privateVenue->name);
         $this->assertSame($originalSequence + 2, $booking->sequence);
+        $this->assertSame(
+            0,
+            $booking->activities()
+                ->where('event', 'updated')
+                ->get()
+                ->filter(fn ($activity): bool => collect($activity->attribute_changes?->get('attributes', []) ?? [])->isEmpty())
+                ->count(),
+            'Sequence-only private venue edits must not leave a blank booking activity.',
+        );
 
         Livewire::test(EditBooking::class, ['record' => $booking->getRouteKey()])
             ->fillForm(['venue_id' => $catalogVenueId])
