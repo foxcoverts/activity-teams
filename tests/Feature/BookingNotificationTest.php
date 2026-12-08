@@ -10,6 +10,7 @@ use App\Events\BookingChanged;
 use App\Events\BookingConfirmed;
 use App\Events\BookingInvite;
 use App\Events\BookingRestored;
+use App\Filament\Member\Resources\Bookings\BookingResource as MemberBookingResource;
 use App\Jobs\SendBookingNotification;
 use App\Mail\BookingCancelledMail;
 use App\Mail\BookingChangedMail;
@@ -25,6 +26,7 @@ use App\Models\Venue;
 use App\Support\BookingMailThread;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
@@ -142,25 +144,50 @@ class BookingNotificationTest extends TestCase
         $this->assertStringNotContainsString('View response', $html);
     }
 
-    public function test_past_booking_keeps_the_view_link_when_they_have_not_answered(): void
+    public function test_past_booking_update_links_to_the_booking_instead_of_respond(): void
     {
-        [$booking, $attendee] = $this->bookingWithAttendee(BookingAttendeeStatus::NeedsAction, [
+        [$booking, $attendee] = $this->bookingWithAttendee(BookingAttendeeStatus::Accepted, [
             'start_at' => now()->subHours(3),
             'end_at' => now()->subHour(),
         ]);
 
         $html = (new BookingChangedMail($booking, $attendee))->render();
+        $bookingUrl = MemberBookingResource::viewUrl($booking);
 
-        $this->assertStringContainsString('View response', $html);
-        $this->assertStringContainsString(
-            route('respond', [$booking, $attendee, 'invite' => $booking->attendees()->find($attendee)->attendance->token]),
-            $html,
-        );
+        $this->assertStringContainsString('View booking', $html);
+        $this->assertStringContainsString($bookingUrl, $html);
+        $this->assertStringNotContainsString('View response', $html);
         $this->assertStringNotContainsString('choice=', $html);
-        $this->assertStringNotContainsString('#f0f9ff', $html);
-        $this->assertStringNotContainsString('Respond', $html);
         $this->assertStringNotContainsString('Change response', $html);
-        $this->assertStringNotContainsString('/bookings/'.$booking->id, $html);
+    }
+
+    public function test_update_without_an_attendance_token_links_to_the_booking(): void
+    {
+        [$booking, $attendee] = $this->bookingWithAttendee(BookingAttendeeStatus::Accepted);
+
+        DB::table('booking_user')
+            ->where('booking_id', $booking->getKey())
+            ->where('user_id', $attendee->getKey())
+            ->update(['token' => null]);
+
+        $html = (new BookingChangedMail($booking->fresh(), $attendee))->render();
+        $bookingUrl = MemberBookingResource::viewUrl($booking);
+
+        $this->assertStringContainsString('View booking', $html);
+        $this->assertStringContainsString($bookingUrl, $html);
+        $this->assertStringNotContainsString('View response', $html);
+        $this->assertStringNotContainsString('choice=', $html);
+    }
+
+    public function test_blank_audience_is_omitted_from_booking_update_mail(): void
+    {
+        [$booking, $attendee] = $this->bookingWithAttendee(BookingAttendeeStatus::Accepted);
+        $booking->forceFill(['audience_id' => null])->saveQuietly();
+
+        $html = (new BookingChangedMail($booking->fresh(['activity', 'audience', 'venue', 'team']), $attendee))->render();
+
+        $this->assertStringNotContainsString('Audience:', $html);
+        $this->assertStringContainsString('View response', $html);
     }
 
     public function test_an_update_followed_by_confirmation_sends_one_email(): void

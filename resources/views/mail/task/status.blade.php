@@ -23,6 +23,10 @@
 <x-mail::button :url="$respondUrl">
 {{ __('View response') }}
 </x-mail::button>
+@elseif ($taskUrl ?? null)
+<x-mail::button :url="$taskUrl">
+{{ __('View task') }}
+</x-mail::button>
 @endif
 
 <x-mail.thanks :team="$task->team" />

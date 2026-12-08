@@ -89,6 +89,8 @@ class ConfirmAttendanceTest extends TestCase
 
         $this->assertStringContainsString(__('You said you helped.'), $html);
         $this->assertStringNotContainsString(__('You said you can help.'), $html);
+        $this->assertStringContainsString('View booking', $html);
+        $this->assertStringNotContainsString('View response', $html);
     }
 
     public function test_confirm_attendees_action_is_hidden_before_session_day(): void

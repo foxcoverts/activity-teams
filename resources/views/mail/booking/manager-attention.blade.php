@@ -4,7 +4,9 @@
 {{ __('This tentative booking needs manager attention.') }}
 
 **{{ __('Activity') }}:** {{ $booking->activityTitle() }}<br>
-**{{ __('Audience') }}:** {{ $booking->audience?->name }}  
+@if (filled($booking->audience?->name))
+**{{ __('Audience') }}:** {{ $booking->audience->name }}  
+@endif
 **{{ __('Venue') }}:** {{ $booking->venue->name }}@if (filled($booking->group_name))  
 **{{ __('Group') }}:** {{ $booking->group_name }}@endif  
 <x-booking.schedule :booking="$booking" variant="mail" />
