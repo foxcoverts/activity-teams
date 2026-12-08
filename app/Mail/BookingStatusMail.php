@@ -4,6 +4,7 @@ namespace App\Mail;
 
 use App\Enums\CalendarMethod;
 use App\Enums\MailGroup;
+use App\Filament\Member\Resources\Bookings\BookingResource as MemberBookingResource;
 use App\Mail\Concerns\AttachesBookingCalendar;
 use App\Models\Booking;
 use App\Models\BookingAttendance;
@@ -39,7 +40,7 @@ class BookingStatusMail extends Mailable
         public array $changes = [],
         public ?array $previousSchedule = null,
     ) {
-        $this->booking->loadMissing(['activity', 'venue']);
+        $this->booking->loadMissing(['activity', 'audience', 'venue', 'team']);
         $this->attendance = $booking->attendees()->whereKey($attendee->getKey())->first()?->attendance;
     }
 
@@ -90,7 +91,7 @@ class BookingStatusMail extends Mailable
                 'leadNeededNotice' => $this->announcesLeadNeeded(),
                 'leadNotes' => $this->leadNotesForRecipient(),
                 'choiceUrls' => AttendanceResponseLinks::choices($this->booking, $this->attendee, $this->attendance),
-                'respondUrl' => $token
+                'respondUrl' => filled($token) && $this->booking->acceptsInvites()
                     ? route('respond', [
                         $this->booking,
                         $this->attendee,
@@ -98,9 +99,19 @@ class BookingStatusMail extends Mailable
                         'sequence' => $this->booking->sequence,
                     ])
                     : null,
+                'bookingUrl' => $this->bookingUrl(),
                 ...MailPreference::footerViewData($this->attendee, MailGroup::Bookings, $this->booking),
             ],
         );
+    }
+
+    protected function bookingUrl(): ?string
+    {
+        if ($this->booking->team === null) {
+            return null;
+        }
+
+        return MemberBookingResource::viewUrl($this->booking);
     }
 
     protected function booking(): Booking
