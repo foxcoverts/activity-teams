@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Actions\InviteAttendeesAction;
 use App\Actions\OverrideAttendanceAction;
 use App\Actions\RespondToBookingAction;
+use App\Actions\SaveBookingDetailsAction;
 use App\Enums\BookingAttendeeStatus;
 use App\Enums\MembershipRole;
 use App\Filament\Teams\Resources\Bookings\Pages\ViewBooking as TeamsViewBooking;
@@ -539,5 +540,49 @@ class BookingTimelineTest extends TestCase
 
         Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
             ->assertSeeHtml('set the <strong>lead instructor notes</strong>');
+    }
+
+    public function test_editing_private_venue_details_does_not_add_a_blank_booking_activity(): void
+    {
+        Filament::setCurrentPanel('teams');
+
+        $manager = User::factory()->teamManager()->create();
+        $team = $manager->managedTeams()->firstOrFail();
+
+        $this->actingAs($manager);
+
+        $booking = Booking::factory()->confirmed()->forTeam($team)->create();
+        app(SaveBookingDetailsAction::class)->update($booking, [
+            'venue_id' => 'other',
+            'private_venue' => [
+                'name' => 'Private meeting room',
+                'street' => '1 Example Road',
+            ],
+        ]);
+        $booking->refresh();
+
+        $before = $booking->activities()->where('event', 'updated')->count();
+
+        app(SaveBookingDetailsAction::class)->update($booking, [
+            'venue_id' => 'other',
+            'private_venue' => [
+                'name' => 'Updated private room',
+                'street' => '2 Example Road',
+            ],
+        ]);
+        $booking->refresh();
+
+        $this->assertSame(
+            $before,
+            $booking->activities()->where('event', 'updated')->count(),
+        );
+        $this->assertDatabaseHas('venues', [
+            'booking_id' => $booking->getKey(),
+            'name' => 'Updated private room',
+        ]);
+
+        Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
+            ->assertSee('Recent activity')
+            ->assertDontSee('made some changes');
     }
 }
