@@ -103,14 +103,16 @@ class MerchandiseShopAttentionTest extends TestCase
             ->assertSeeLivewire(ShopAttentionWidget::class);
     }
 
-    public function test_orders_list_renders_the_new_orders_tour_target_with_the_page(): void
+    public function test_shop_attention_new_orders_link_is_a_tour_target(): void
     {
         MerchandiseOrder::factory()->for($this->team)->for($this->member)->create([
             'status' => MerchandiseOrderStatus::Submitted,
             'submitted_at' => now(),
         ]);
 
-        $this->get(ListMerchandiseOrders::getUrl(panel: 'teams', tenant: $this->team))
+        // Widget stays lazy on full page loads; tours resume the placeholder. Assert the
+        // mounted widget itself exposes the New orders tour target.
+        Livewire::test(ShopAttentionWidget::class)
             ->assertOk()
             ->assertSee('data-tour="teams.merchandise.shop-attention-new-orders"', false);
     }
