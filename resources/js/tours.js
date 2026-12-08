@@ -496,6 +496,146 @@ function ensureDelay(name) {
 }
 
 /**
+ * Livewire/Filament lazy placeholders still awaiting intersection. Tours must
+ * resume these without turning lazy loading off for normal browsing.
+ */
+const triggeredLazyWireIds = new Set();
+const triggeredLazySchemaKeys = new Set();
+
+function pendingLivewireLazyElements() {
+    return Array.from(
+        document.querySelectorAll('[x-intersect*="__lazyLoad"], [x-init*="__lazyLoad"]'),
+    );
+}
+
+function pendingFilamentLazySchemas() {
+    return Array.from(document.querySelectorAll('.fi-sc-loading[aria-busy="true"]'));
+}
+
+function hasPendingLazyContent() {
+    return pendingLivewireLazyElements().length > 0
+        || pendingFilamentLazySchemas().length > 0;
+}
+
+function lazyLoadPayload(el) {
+    const expr = el.getAttribute('x-intersect')
+        || el.getAttribute('x-init')
+        || '';
+    const match = expr.match(/\$wire\.__lazyLoad\(['"]([^'"]+)['"]\)/);
+
+    return match?.[1] ?? null;
+}
+
+function triggerLivewireLazyLoad(el) {
+    const encoded = lazyLoadPayload(el);
+    const wireId = el.getAttribute('wire:id');
+
+    if (!encoded || !wireId || triggeredLazyWireIds.has(wireId) || !window.Livewire) {
+        return false;
+    }
+
+    const wire = window.Livewire.find(wireId);
+
+    if (!wire) {
+        return false;
+    }
+
+    const instance = wire.__instance;
+
+    if (instance?.isLazy && instance?.hasBeenLazyLoaded) {
+        return false;
+    }
+
+    triggeredLazyWireIds.add(wireId);
+    wire.__lazyLoad(encoded);
+
+    return true;
+}
+
+function triggerFilamentLazySchema(el) {
+    const xData = el.getAttribute('x-data') || '';
+    const keyMatch = xData.match(/schemaKey:\s*['"]([^'"]+)['"]/);
+    const idMatch = xData.match(/livewireId:\s*['"]([^'"]+)['"]/);
+
+    if (!keyMatch || !idMatch || !window.Livewire) {
+        return false;
+    }
+
+    const dedupeKey = `${idMatch[1]}:${keyMatch[1]}`;
+
+    if (triggeredLazySchemaKeys.has(dedupeKey)) {
+        return false;
+    }
+
+    const wire = window.Livewire.find(idMatch[1]);
+
+    if (!wire) {
+        return false;
+    }
+
+    triggeredLazySchemaKeys.add(dedupeKey);
+    wire.loadLazySchema(keyMatch[1]);
+
+    return true;
+}
+
+function triggerPendingLazyContent() {
+    let triggered = 0;
+
+    for (const el of pendingLivewireLazyElements()) {
+        if (triggerLivewireLazyLoad(el)) {
+            triggered += 1;
+        }
+    }
+
+    for (const el of pendingFilamentLazySchemas()) {
+        if (triggerFilamentLazySchema(el)) {
+            triggered += 1;
+        }
+    }
+
+    return triggered;
+}
+
+/**
+ * Force below-the-fold Livewire widgets / Filament schemas to mount so tour
+ * targets exist before skipIfMissing runs. Leaves normal lazy behaviour intact.
+ */
+async function eagerLoadLazyContent(timeoutMs = 5000) {
+    if (!hasPendingLazyContent()) {
+        return true;
+    }
+
+    triggerPendingLazyContent();
+
+    return waitUntil(() => {
+        triggerPendingLazyContent();
+
+        return !hasPendingLazyContent();
+    }, timeoutMs);
+}
+
+/**
+ * When upcoming same-page steps still lack their targets, resume lazy mounts
+ * before deciding which steps to skip.
+ */
+async function eagerLoadLazyContentForSteps(fromAbsolute) {
+    for (let index = fromAbsolute; index < activeSteps.length; index += 1) {
+        const step = activeSteps[index];
+
+        if (step?.page && step.page !== activePageClass) {
+            break;
+        }
+
+        if (step?.element && !document.querySelector(step.element)) {
+            await eagerLoadLazyContent();
+
+            return;
+        }
+    }
+}
+
+/**
  * Match Driver's own lookup: presence in the document, not computed visibility.
  * A strict visibility check was timing out for 5s on targets that were already there.
  */
@@ -522,6 +662,9 @@ function waitForSelector(selector, timeoutMs = 3000) {
 
                 return;
             }
+
+            // Keep waking lazy placeholders while we wait for the target.
+            triggerPendingLazyContent();
 
             if (Date.now() - startedAt >= timeoutMs) {
                 window.clearInterval(timer);
@@ -598,7 +741,8 @@ function setNextBusy(instance, busy) {
 async function prepareNextStep(instance, nextStep) {
     const nextEnsure = nextStep?.data?.ensure;
     const nextElement = nextStep?.element;
-    const needsWait = Boolean(nextEnsure) || Boolean(nextElement && !document.querySelector(nextElement));
+    const targetMissing = Boolean(nextElement && !document.querySelector(nextElement));
+    const needsWait = Boolean(nextEnsure) || targetMissing || hasPendingLazyContent();
 
     if (!needsWait) {
         return;
@@ -607,6 +751,10 @@ async function prepareNextStep(instance, nextStep) {
     setNextBusy(instance, true);
 
     try {
+        if (targetMissing || hasPendingLazyContent()) {
+            await eagerLoadLazyContent();
+        }
+
         runEnsure(nextEnsure);
 
         // Table/page targets often sit under an open modal or dropdown — wait
@@ -1002,6 +1150,10 @@ function previousRunnableAbsoluteIndex(fromAbsolute) {
  * fire before advanceOn-opened UI (person modal, etc.) has appeared.
  */
 async function ensureStepTarget(step) {
+    if (step?.element && !document.querySelector(step.element)) {
+        await eagerLoadLazyContent();
+    }
+
     if (!step?.ensure) {
         return Boolean(!step?.element || document.querySelector(step.element));
     }
@@ -1151,19 +1303,18 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
     activeSteps = steps;
     activeEntryPages = Array.isArray(config?.entryPages) ? config.entryPages : [];
 
-    let resolvedStart = typeof startIndex === 'number'
+    // Defer skipIfMissing until after lazy widgets/schemas have been asked to load.
+    const provisionalStart = typeof startIndex === 'number'
         ? startIndex
         : firstStepIndexForPage(steps, pageClass);
 
-    resolvedStart = nextRunnableAbsoluteIndex(resolvedStart);
-
-    if (resolvedStart >= steps.length) {
+    if (provisionalStart >= steps.length) {
         return;
     }
 
     // Slice so progress reads 1/N for this page’s remaining steps, not 3/12.
-    activeStepOffset = resolvedStart;
-    const visibleSteps = steps.slice(resolvedStart);
+    activeStepOffset = provisionalStart;
+    const visibleSteps = steps.slice(provisionalStart);
 
     const driverSteps = visibleSteps.map((step) => {
         const driveStep = {
@@ -1218,56 +1369,72 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
 
                     const localIndex = instance.getActiveIndex() ?? 0;
                     const absIndex = absoluteIndex(localIndex);
-                    let nextAbs = nextRunnableAbsoluteIndex(absIndex + 1);
 
-                    if (nextAbs >= activeSteps.length) {
-                        instance.moveNext();
+                    setNextBusy(instance, true);
 
-                        return;
-                    }
+                    try {
+                        // Load below-the-fold widgets before skipIfMissing drops them.
+                        await eagerLoadLazyContentForSteps(absIndex + 1);
 
-                    // Skip sibling entry pages when looking for a cross-page Next.
-                    if (
-                        activeSteps[nextAbs]?.page
-                        && activeSteps[nextAbs].page !== activePageClass
-                        && activeEntryPages.includes(activeSteps[nextAbs].page)
-                    ) {
-                        nextAbs = nextHandoffAbsoluteIndex(absIndex);
-                    }
+                        if (activeDriver !== instance) {
+                            return;
+                        }
 
-                    const nextStepConfig = activeSteps[nextAbs];
+                        let nextAbs = nextRunnableAbsoluteIndex(absIndex + 1);
 
-                    // Planned handoff: next runnable step lives on another page.
-                    if (nextStepConfig?.page && nextStepConfig.page !== activePageClass) {
-                        writeProgress({
-                            key: activeKey,
-                            stepIndex: nextAbs,
-                            handoff: true,
-                            expectedPage: nextStepConfig.page,
-                        });
-                        destroyWithoutRecording();
+                        if (nextAbs >= activeSteps.length) {
+                            instance.moveNext();
 
-                        return;
-                    }
+                            return;
+                        }
 
-                    const nextLocal = nextAbs - activeStepOffset;
-                    const nextDriverStep = instance.getConfig().steps?.[nextLocal];
+                        // Skip sibling entry pages when looking for a cross-page Next.
+                        if (
+                            activeSteps[nextAbs]?.page
+                            && activeSteps[nextAbs].page !== activePageClass
+                            && activeEntryPages.includes(activeSteps[nextAbs].page)
+                        ) {
+                            nextAbs = nextHandoffAbsoluteIndex(absIndex);
+                        }
 
-                    await prepareNextStep(instance, nextDriverStep);
+                        const nextStepConfig = activeSteps[nextAbs];
 
-                    if (activeDriver !== instance) {
-                        return;
-                    }
+                        // Planned handoff: next runnable step lives on another page.
+                        if (nextStepConfig?.page && nextStepConfig.page !== activePageClass) {
+                            writeProgress({
+                                key: activeKey,
+                                stepIndex: nextAbs,
+                                handoff: true,
+                                expectedPage: nextStepConfig.page,
+                            });
+                            destroyWithoutRecording();
 
-                    // Skip optional missing steps inside this page by jumping.
-                    if (nextLocal !== localIndex + 1) {
-                        instance.drive(nextLocal);
+                            return;
+                        }
 
-                        return;
-                    }
+                        const nextLocal = nextAbs - activeStepOffset;
+                        const nextDriverStep = instance.getConfig().steps?.[nextLocal];
 
-                    if ((instance.getActiveIndex() ?? 0) === localIndex) {
-                        instance.moveNext();
+                        await prepareNextStep(instance, nextDriverStep);
+
+                        if (activeDriver !== instance) {
+                            return;
+                        }
+
+                        // Skip optional missing steps inside this page by jumping.
+                        if (nextLocal !== localIndex + 1) {
+                            instance.drive(nextLocal);
+
+                            return;
+                        }
+
+                        if ((instance.getActiveIndex() ?? 0) === localIndex) {
+                            instance.moveNext();
+                        }
+                    } finally {
+                        if (activeDriver === instance) {
+                            setNextBusy(instance, false);
+                        }
                     }
                 },
             },
@@ -1322,12 +1489,18 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
             };
 
             // advanceOn (e.g. open person) does not go through prepareNextStep —
-            // try ensure before treating an optional target as missing/disabled.
+            // try lazy mounts / ensure before treating an optional target as missing.
             if (
                 stepMeta.skipIfMissing
                 && stepMeta.element
                 && stepTargetAbsent(stepMeta)
             ) {
+                await eagerLoadLazyContentForSteps(absIndex);
+
+                if (activeDriver !== instance) {
+                    return;
+                }
+
                 const revealed = await ensureStepTarget(stepMeta);
 
                 if (activeDriver !== instance) {
@@ -1410,6 +1583,8 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
         },
         onDestroyed: (_element, _step, { reason } = {}) => {
             clearModalAdvanceObserver();
+            triggeredLazyWireIds.clear();
+            triggeredLazySchemaKeys.clear();
             const keyToRecord = activeKey;
             activeKey = null;
             activeDriver = null;
@@ -1432,22 +1607,47 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
         },
     });
 
-    const startEnsure = driverSteps[0]?.data?.ensure;
-    runEnsure(startEnsure);
-
     window.setTimeout(async () => {
         if (!activeDriver) {
             return;
         }
 
-        const startElement = driverSteps[0]?.element;
+        await eagerLoadLazyContentForSteps(provisionalStart);
 
-        if (startElement) {
-            await waitForSelector(startElement);
+        if (!activeDriver) {
+            return;
+        }
+
+        const startAbs = nextRunnableAbsoluteIndex(provisionalStart);
+
+        if (startAbs >= steps.length) {
+            destroyWithoutRecording();
+
+            return;
+        }
+
+        const startLocal = startAbs - activeStepOffset;
+        const startStep = driverSteps[startLocal];
+        const startEnsure = startStep?.data?.ensure;
+
+        runEnsure(startEnsure);
+
+        const delay = ensureDelay(startEnsure);
+
+        if (delay > 0) {
+            await sleep(delay);
+        }
+
+        if (!activeDriver) {
+            return;
+        }
+
+        if (startStep?.element) {
+            await waitForSelector(startStep.element);
         }
 
         if (activeDriver) {
-            activeDriver.drive(0);
+            activeDriver.drive(startLocal);
         }
-    }, ensureDelay(startEnsure));
+    }, 0);
 };
