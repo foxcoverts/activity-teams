@@ -6,6 +6,7 @@ use App\Enums\BookingStatus;
 use App\Enums\TeamFeature;
 use App\Filament\Support\Infolists\LocationEntry;
 use App\Filament\Support\Infolists\PersonEntry;
+use App\Filament\Support\Infolists\WeatherEntry;
 use App\Models\Booking;
 use App\Models\User;
 use App\Support\BookingWhen;
@@ -38,6 +39,9 @@ class BookingInfolist
                 ->afterHeader([
                     static::endedBadge(),
                 ])
+                ->footer([
+                    WeatherEntry::attribution(),
+                ])
                 ->columns(1)
                 ->columnSpanFull()
                 ->extraAttributes(TourTarget::attributes('member.booking.details'))
@@ -46,6 +50,7 @@ class BookingInfolist
                         ->label(__('When'))
                         ->state(fn (Booking $record): string => BookingWhen::format($record)),
                     LocationEntry::make(),
+                    WeatherEntry::make(),
                     TextEntry::make('activity_title')
                         ->label(__('Activity'))
                         ->state(fn (Booking $record): string => $record->activityTitle())
