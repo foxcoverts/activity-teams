@@ -15,6 +15,7 @@ use App\Models\Team;
 use App\Models\User;
 use App\Models\Venue;
 use App\Support\Palette;
+use App\Support\TimelineUpdateSummary;
 use App\Support\TimelineView;
 use Carbon\CarbonInterface;
 use DateTimeInterface;
@@ -69,6 +70,9 @@ class TimelineProvider extends ServiceProvider
                 }, Booking::class)
                 ->itemIcon('debrief_completed', Heroicon::OutlinedDocumentCheck, Booking::class)
                 ->itemIconColor('debrief_completed', Palette::positive(), Booking::class)
+                ->itemIcon('updated', function (ActivityLog $activity): Heroicon {
+                    return static::bookingStatus($activity)?->getIcon() ?? Heroicon::OutlinedPencilSquare;
+                }, Booking::class)
                 ->itemIconColor('updated', function (ActivityLog $activity): array {
                     return static::bookingStatus($activity)?->getColor() ?? Palette::neutral();
                 }, Booking::class)
@@ -125,6 +129,9 @@ class TimelineProvider extends ServiceProvider
                 ->eventDescription('updated', function (ActivityLog $activity, ?string $causerName, ?string $changesSummary, Timeline $timeline): ?HtmlString {
                     return static::updatedDescription($timeline, $activity, $causerName, $changesSummary);
                 }, Booking::class)
+                ->itemIcon('updated', function (ActivityLog $activity): Heroicon {
+                    return static::taskStatus($activity)?->getIcon() ?? Heroicon::OutlinedPencilSquare;
+                }, Task::class)
                 ->itemIconColor('updated', function (ActivityLog $activity): array {
                     return static::taskStatus($activity)?->getColor() ?? Palette::neutral();
                 }, Task::class)
@@ -159,22 +166,37 @@ class TimelineProvider extends ServiceProvider
             return static::withActor($timeline, $activity, $causerName, 'noted '.$activity->description.'.', $changesSummary);
         }
 
-        $clauses = static::changeClauses($timeline, $activity);
+        $summary = TimelineUpdateSummary::forTransition(
+            $activity->subject_type,
+            data_get($activity->attribute_changes, 'old.status'),
+            data_get($activity->attribute_changes, 'attributes.status'),
+        );
 
-        if ($clauses->isEmpty()) {
+        $clauses = static::changeClauses($timeline, $activity, $summary->ignoredAttributes);
+        $formatted = $summary->summarize($clauses->all());
+
+        if ($formatted === null) {
             // Truthy empty HtmlString: null falls through to the package default and leaks filtered fields.
             return new HtmlString('');
         }
 
-        if ($clauses->count() === 1) {
-            return static::withActor($timeline, $activity, $causerName, $clauses->first().'.', escape: false);
+        $intro = static::withActor(
+            $timeline,
+            $activity,
+            $causerName,
+            $formatted['leadIn'],
+            escape: $formatted['escapeLeadIn'],
+        );
+
+        if ($formatted['listItems'] === []) {
+            return $intro;
         }
 
-        $list = '<ul>'.$clauses
+        $list = '<ul>'.collect($formatted['listItems'])
             ->map(fn (string $clause): string => '<li>'.trim((string) str($clause)->inlineMarkdown()).'</li>')
             ->implode('').'</ul>';
 
-        return new HtmlString((string) static::withActor($timeline, $activity, $causerName, 'made some changes:').$list);
+        return new HtmlString((string) $intro.$list);
     }
 
     /**
@@ -230,20 +252,21 @@ class TimelineProvider extends ServiceProvider
     /**
      * Markdown verb phrases for each changed attribute, e.g. "set the **audience** to **Scouts**".
      *
+     * @param  list<string>  $extraIgnored
      * @return Collection<int, string>
      */
-    protected static function changeClauses(Timeline $timeline, ActivityLog $activity): Collection
+    protected static function changeClauses(Timeline $timeline, ActivityLog $activity, array $extraIgnored = []): Collection
     {
         $item = new ActivityTimelineItem($activity, $timeline);
         $changes = $activity->attribute_changes;
         $attributes = collect($changes?->get('attributes', []) ?? []);
         $oldAttributes = collect($changes?->get('old', []) ?? []);
         $subject = $activity->relationLoaded('subject') ? $activity->subject : null;
-        $ignored = array_filter([
+        $ignored = array_merge(array_filter([
             $subject?->getCreatedAtColumn(),
             $subject?->getUpdatedAtColumn(),
             $subject !== null && method_exists($subject, 'getDeletedAtColumn') ? $subject->getDeletedAtColumn() : null,
-        ]);
+        ]), $extraIgnored);
 
         $hiddenForMember = [];
 
