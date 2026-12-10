@@ -193,6 +193,7 @@ class BookingTasks extends Component implements HasActions, HasSchemas
         abort_unless($viewer instanceof User && $viewer->can('view', $booking), 403);
 
         $tasks = $booking->tasks()
+            ->with('attendance.user')
             ->orderedForList()
             ->get()
             ->filter(fn (Task $task): bool => $viewer->can('view', $task))
@@ -209,6 +210,7 @@ class BookingTasks extends Component implements HasActions, HasSchemas
                     : null,
                 'overdue' => $task->isOverdue(),
                 'canToggle' => $viewer->can('complete', $task),
+                'assignee' => $task->assignee(),
                 'task' => $task,
             ];
         });

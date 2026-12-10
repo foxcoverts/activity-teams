@@ -145,6 +145,34 @@ class TaskManagementTest extends TestCase
         $this->assertFalse($booking->fresh()->tasks()->whereKey($existing)->exists());
     }
 
+    public function test_booking_tasks_panel_shows_assignee_avatar_with_tooltip(): void
+    {
+        $team = Team::factory()->withTasks()->create();
+        $manager = User::factory()->teamManager($team)->create();
+        $assignee = User::factory()->teamMember($team)->create(['name' => 'Alex Climber']);
+        $booking = Booking::factory()->forTeam($team)->create();
+
+        $assigned = Task::factory()->forTeam($team)->create(['summary' => 'Check ropes']);
+        $assigned->attendance()->create([
+            'user_id' => $assignee->getKey(),
+        ]);
+
+        $unassigned = Task::factory()->forTeam($team)->create(['summary' => 'Pack helmets']);
+
+        $booking->attachTask($assigned);
+        $booking->attachTask($unassigned);
+
+        $this->actingAs($manager);
+
+        Livewire::test(BookingTasks::class, ['record' => $booking])
+            ->assertSee('Check ropes')
+            ->assertSee('Pack helmets')
+            ->assertSeeHtml('alt="Alex Climber"')
+            ->assertSeeHtml('fi-avatar')
+            ->assertSeeHtml('size-5')
+            ->assertSeeHtml('x-tooltip.raw="Assigned to: Alex Climber"');
+    }
+
     public function test_managers_can_create_a_task_at_a_private_other_venue(): void
     {
         $team = Team::factory()->withTasks()->create();
