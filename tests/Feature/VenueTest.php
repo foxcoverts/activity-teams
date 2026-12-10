@@ -13,6 +13,7 @@ use App\Models\Booking;
 use App\Models\User;
 use App\Models\Venue;
 use App\Support\Coords;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
@@ -596,8 +597,8 @@ class VenueTest extends TestCase
         Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
             ->assertSee('Pinned Hall')
             ->assertSee('View Map')
-            ->assertInfolistActionVisible('location', 'map')
-            ->mountInfolistAction('location', 'map')
+            ->assertActionVisible(TestAction::make('map')->schemaComponent('location'))
+            ->mountAction(TestAction::make('map')->schemaComponent('location'))
             ->assertMountedActionModalSee('Pinned Hall');
 
         Filament::setCurrentPanel('teams');
@@ -605,8 +606,8 @@ class VenueTest extends TestCase
 
         Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
             ->assertSee('View Map')
-            ->assertInfolistActionVisible('location', 'map')
-            ->mountInfolistAction('location', 'map')
+            ->assertActionVisible(TestAction::make('map')->schemaComponent('location'))
+            ->mountAction(TestAction::make('map')->schemaComponent('location'))
             ->assertMountedActionModalSee('Pinned Hall');
     }
 
@@ -628,13 +629,13 @@ class VenueTest extends TestCase
         Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
             ->assertSee('Unpinned Hall')
             ->assertDontSee('View Map')
-            ->assertInfolistActionDoesNotExist('location', 'map');
+            ->assertActionDoesNotExist(TestAction::make('map')->schemaComponent('location'));
 
         Filament::setCurrentPanel('teams');
         $this->actingAs($member);
 
         Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
             ->assertDontSee('View Map')
-            ->assertInfolistActionDoesNotExist('location', 'map');
+            ->assertActionDoesNotExist(TestAction::make('map')->schemaComponent('location'));
     }
 }

@@ -277,8 +277,8 @@ class TaskManagementTest extends TestCase
             ->assertSee(__('Location'))
             ->assertSee('Pinned Hall')
             ->assertSee('View Map')
-            ->assertInfolistActionVisible('location', 'map')
-            ->mountInfolistAction('location', 'map')
+            ->assertActionVisible(TestAction::make('map')->schemaComponent('location'))
+            ->mountAction(TestAction::make('map')->schemaComponent('location'))
             ->assertMountedActionModalSee('Pinned Hall');
 
         $this->actingAs($member);
@@ -286,8 +286,8 @@ class TaskManagementTest extends TestCase
 
         Livewire::test(ViewTask::class, ['record' => $task->getRouteKey()])
             ->assertSee('View Map')
-            ->assertInfolistActionVisible('location', 'map')
-            ->mountInfolistAction('location', 'map')
+            ->assertActionVisible(TestAction::make('map')->schemaComponent('location'))
+            ->mountAction(TestAction::make('map')->schemaComponent('location'))
             ->assertMountedActionModalSee('Pinned Hall');
     }
 
@@ -316,14 +316,14 @@ class TaskManagementTest extends TestCase
             ->assertSee(__('Location'))
             ->assertSee('Unpinned Hall')
             ->assertDontSee('View Map')
-            ->assertInfolistActionDoesNotExist('location', 'map');
+            ->assertActionDoesNotExist(TestAction::make('map')->schemaComponent('location'));
 
         $this->actingAs($member);
         Filament::setTenant($team);
 
         Livewire::test(ViewTask::class, ['record' => $task->getRouteKey()])
             ->assertDontSee('View Map')
-            ->assertInfolistActionDoesNotExist('location', 'map');
+            ->assertActionDoesNotExist(TestAction::make('map')->schemaComponent('location'));
     }
 
     public function test_clearing_venue_deletes_a_private_task_venue(): void
