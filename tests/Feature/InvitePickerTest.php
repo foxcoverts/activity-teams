@@ -128,7 +128,7 @@ class InvitePickerTest extends TestCase
     public function test_qualified_parents_are_not_auto_queued_or_badged_as_parents(): void
     {
         [$manager, $booking, $qualified] = $this->teamWithRequirement();
-        $parent = User::factory()->underEighteen()->create(['name' => 'Taylor']);
+        $parent = User::factory()->underEighteen()->create(['name' => 'Taylor Youth']);
         $booking->team->grant($parent, MembershipRole::Parent);
         Qualification::factory()->forMember($parent)->mountainTraining()->create();
 
@@ -136,12 +136,12 @@ class InvitePickerTest extends TestCase
 
         Livewire::test(InviteAttendees::class, ['booking' => $booking])
             ->assertSet('queued', [$qualified->getKey()])
-            ->assertSee('Taylor')
+            ->assertSee('Taylor Youth')
             ->assertSee('Under 18')
             ->assertSee('Qualified')
             ->assertDontSee('Parent')
             ->call('toggleMembersOnly')
-            ->assertDontSee('Taylor')
+            ->assertDontSee('Taylor Youth')
             ->assertSet('queued', [$qualified->getKey()]);
     }
 
