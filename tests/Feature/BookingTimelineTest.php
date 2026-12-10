@@ -7,12 +7,16 @@ use App\Actions\OverrideAttendanceAction;
 use App\Actions\RespondToBookingAction;
 use App\Actions\SaveBookingDetailsAction;
 use App\Enums\BookingAttendeeStatus;
+use App\Enums\BookingStatus;
 use App\Enums\MembershipRole;
 use App\Filament\Teams\Resources\Bookings\Pages\ViewBooking as TeamsViewBooking;
 use App\Filament\Teams\Resources\Members\MemberResource;
+use App\Filament\Teams\Resources\Tasks\Pages\ViewTask as TeamsViewTask;
 use App\Models\ActivityAudience;
 use App\Models\Audience;
 use App\Models\Booking;
+use App\Models\Task;
+use App\Models\Team;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -583,6 +587,103 @@ class BookingTimelineTest extends TestCase
 
         Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
             ->assertSee('Recent activity')
+            ->assertDontSee('made some changes');
+    }
+
+    public function test_confirming_a_booking_with_other_changes_uses_status_lead_in_and_list(): void
+    {
+        Filament::setCurrentPanel('teams');
+
+        $manager = User::factory()->teamManager()->create(['name' => 'Phill Sparks']);
+        $team = $manager->managedTeams()->firstOrFail();
+
+        $this->actingAs($manager);
+
+        $booking = Booking::factory()->forTeam($team)->create([
+            'status' => BookingStatus::Tentative,
+            'lead_instructor_id' => null,
+        ]);
+
+        $booking->status = BookingStatus::Confirmed;
+        $booking->lead_instructor_id = $manager->getKey();
+        $booking->save();
+
+        Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
+            ->assertSee('confirmed the booking, and')
+            ->assertSeeHtml('<ul>')
+            ->assertSeeHtml('<li>set the <strong>lead instructor</strong>')
+            ->assertDontSee('made some changes')
+            ->assertDontSee('changed the status');
+    }
+
+    public function test_status_only_booking_changes_omit_the_list(): void
+    {
+        Filament::setCurrentPanel('teams');
+
+        $manager = User::factory()->teamManager()->create();
+        $team = $manager->managedTeams()->firstOrFail();
+
+        $this->actingAs($manager);
+
+        $booking = Booking::factory()->confirmed()->forTeam($team)->create();
+
+        $booking->status = BookingStatus::Tentative;
+        $booking->save();
+
+        $booking->status = BookingStatus::Cancelled;
+        $booking->save();
+
+        Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
+            ->assertSee('returned the booking to tentative.')
+            ->assertSee('cancelled the booking.')
+            ->assertDontSee('returned the booking to tentative, and')
+            ->assertDontSee('cancelled the booking, and')
+            ->assertDontSee('made some changes');
+    }
+
+    public function test_restoring_a_cancelled_booking_with_other_changes_uses_restored_lead_in(): void
+    {
+        Filament::setCurrentPanel('teams');
+
+        $manager = User::factory()->teamManager()->create();
+        $team = $manager->managedTeams()->firstOrFail();
+
+        $this->actingAs($manager);
+
+        $booking = Booking::factory()->cancelled()->forTeam($team)->create([
+            'notes' => null,
+        ]);
+
+        $booking->status = BookingStatus::Tentative;
+        $booking->notes = 'Updated notes on restore.';
+        $booking->save();
+
+        Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
+            ->assertSee('restored the booking, and')
+            ->assertSeeHtml('<ul>')
+            ->assertSeeHtml('<li>set the <strong>team notes</strong></li>')
+            ->assertDontSee('made some changes');
+    }
+
+    public function test_task_status_transitions_render_action_phrases_without_timestamp_noise(): void
+    {
+        Filament::setCurrentPanel('teams');
+
+        $team = Team::factory()->withTasks()->create();
+        $manager = User::factory()->teamManager($team)->create();
+
+        $this->actingAs($manager);
+        Filament::setTenant($team);
+
+        $task = Task::factory()->forTeam($team)->create();
+        $task->markStarted();
+        $task->markCompleted();
+
+        Livewire::test(TeamsViewTask::class, ['record' => $task->getRouteKey()])
+            ->assertSee('started the task.')
+            ->assertSee('completed the task.')
+            ->assertDontSee('started the task, and')
+            ->assertDontSee('completed the task, and')
             ->assertDontSee('made some changes');
     }
 }

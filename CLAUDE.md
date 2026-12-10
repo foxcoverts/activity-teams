@@ -49,6 +49,8 @@ Feature tests cover wiring: authorisation, persistence, that a form or action ca
 
 When already changing a feature test that only exercises pure logic through the UI, move that case to a unit test. Do not open unrelated tests only for this.
 
+In feature tests on the `teams` panel, `TestCase::actingAs()` automatically sets the Filament tenant to the user's first managed team (falling back to their first team, or `Team::first()` for system admins). Set up the team (e.g. `Team::factory()->withTasks()`) before `actingAs()`, or call `Filament::setTenant($team)` *after* `actingAs()` when targeting a different team or after mutating team features.
+
 <laravel-boost-guidelines>
 === foundation rules ===
 
