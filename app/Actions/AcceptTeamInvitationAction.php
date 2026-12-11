@@ -155,15 +155,17 @@ class AcceptTeamInvitationAction
                 continue;
             }
 
-            $needsAction = BookingAttendeeStatus::NeedsAction->value;
+            $mineStatus = BookingAttendeeStatus::from((string) $mine->status);
+            $placeholderStatus = BookingAttendeeStatus::from((string) $row->status);
+            $reconciled = $mineStatus->reconcile($placeholderStatus);
 
-            if ($mine->status === $row->status || $row->status === $needsAction) {
+            if ($reconciled === $mineStatus) {
                 continue;
             }
 
-            $update = $mine->status === $needsAction
-                ? ['status' => $row->status, 'comment' => $row->comment]
-                : ['status' => $needsAction];
+            $update = $mineStatus === BookingAttendeeStatus::NeedsAction
+                ? ['status' => $reconciled->value, 'comment' => $row->comment]
+                : ['status' => $reconciled->value];
 
             DB::table('booking_user')
                 ->where('booking_id', $row->booking_id)
