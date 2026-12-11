@@ -21,6 +21,11 @@ namespace App\Tours;
  *
  * Do not rely on data-tour alone for the open modal — Alpine can hide it and Driver
  * latches onto a dummy placeholder. TourStep::softModal() uses the open window selector.
+ *
+ * Header / navbar shortcuts that appear after an action (cart after add-to-basket):
+ * use TourStep::navbarShortcut('data-tour-key', …). That waits for the control, dismisses
+ * Filament notifications that often cover top-right chrome, then soft-stops on click
+ * with navigation handoff. Prefer that over a hand-rolled ensure + advanceOn pair.
  */
 final class TourEnsure
 {
@@ -80,4 +85,41 @@ final class TourEnsure
     public const LogbookIgnoreModalOpen = 'logbook-ignore-modal-open';
 
     public const LogbookAddSessionModalOpen = 'logbook-add-session-modal-open';
+
+    public const MerchandiseItemVariantsTab = 'merchandise-item-variants-tab';
+
+    public const MerchandiseItemPersonalisationTab = 'merchandise-item-personalisation-tab';
+
+    public const MerchandiseItemStockTab = 'merchandise-item-stock-tab';
+
+    public const MerchandiseAcceptModalOpen = 'merchandise-accept-modal-open';
+
+    public const MerchandiseDeclineModalOpen = 'merchandise-decline-modal-open';
+
+    public const MerchandiseAdjustPriceModalOpen = 'merchandise-adjust-price-modal-open';
+
+    public const MerchandiseOrderDiscountModalOpen = 'merchandise-order-discount-modal-open';
+
+    public const MerchandiseBackordersBoardReady = 'merchandise-backorders-board-ready';
+
+    public const MerchandiseSendBackorderModalOpen = 'merchandise-send-backorder-modal-open';
+
+    public const MerchandiseHandOverModalOpen = 'merchandise-hand-over-modal-open';
+
+    /**
+     * Orders list “click New orders” step: pre-skipped when status=submitted and
+     * member=all are already applied (e.g. arrived from Manager New orders).
+     */
+    public const OrdersReviewFiltersNeeded = 'orders-review-filters-needed';
+
+    /**
+     * Wait for a navbarShortcut step’s element and clear covering toasts.
+     * Prefer TourStep::navbarShortcut() over wiring this ensure by hand.
+     */
+    public const NavbarShortcutReady = 'navbar-shortcut-ready';
+
+    /** @deprecated Use TourStep::navbarShortcut() / NavbarShortcutReady. */
+    public const ShopBasketVisible = 'shop-basket-visible';
+
+    public const ShopRemoveAllModalOpen = 'shop-remove-all-modal-open';
 }

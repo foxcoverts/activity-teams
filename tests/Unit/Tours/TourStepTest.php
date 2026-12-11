@@ -75,6 +75,30 @@ class TourStepTest extends TestCase
         $this->assertSame(self::class, $step['page']);
     }
 
+    public function test_advance_on_choice_allows_page_interaction_and_survives_later_modifiers(): void
+    {
+        $plain = TourStep::make('member.example', 'Title', 'Body')->toArray();
+        $choice = TourStep::make('member.example', 'Title', 'Body')
+            ->advanceOnChoice()
+            ->skipIfMissing()
+            ->toArray();
+
+        $this->assertFalse($plain['advanceOnChoice']);
+        $this->assertTrue($choice['advanceOnChoice']);
+        $this->assertTrue($choice['allowPageInteraction']);
+        $this->assertTrue($choice['skipIfMissing']);
+    }
+
+    public function test_only_when_disabled_is_an_optional_step(): void
+    {
+        $plain = TourStep::make('member.example', 'Title', 'Body')->toArray();
+        $disabled = TourStep::make('member.example', 'Title', 'Body')->onlyWhenDisabled()->toArray();
+
+        $this->assertFalse($plain['onlyWhenDisabled']);
+        $this->assertTrue($disabled['onlyWhenDisabled']);
+        $this->assertTrue($disabled['skipIfMissing']);
+    }
+
     public function test_plain_steps_are_not_soft_modals(): void
     {
         $this->assertFalse(TourStep::make('member.pass', 'Pass', 'Description')->toArray()['softModal']);

@@ -50,6 +50,7 @@ class Team extends Model implements HasAvatar
         'mail_from_local',
         'default_booking_start',
         'default_booking_duration',
+        'treasurer_email',
     ];
 
     protected function casts(): array
@@ -382,9 +383,19 @@ class Team extends Model implements HasAvatar
         return $this->hasMany(MerchandiseItem::class);
     }
 
-    public function issuedMerchandise(): HasMany
+    public function merchandiseSuppliers(): HasMany
     {
-        return $this->hasMany(IssuedMerchandise::class);
+        return $this->hasMany(MerchandiseSupplier::class);
+    }
+
+    public function merchandiseBackorders(): HasMany
+    {
+        return $this->hasMany(MerchandiseBackorder::class);
+    }
+
+    public function merchandiseHistories(): HasMany
+    {
+        return $this->hasMany(MerchandiseHistory::class);
     }
 
     public function hasMerchandiseVariants(): bool
