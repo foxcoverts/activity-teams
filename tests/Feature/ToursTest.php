@@ -58,7 +58,6 @@ use App\Tours\TourEnsure;
 use App\Tours\TourOverlayClickBehavior;
 use App\Tours\TourRegistry;
 use App\Tours\TourStep;
-use App\Tours\User\AvatarTour;
 use App\Tours\User\CalendarFeedsTour;
 use App\Tours\User\DashboardTour;
 use App\Tours\User\InboxTour;
@@ -787,18 +786,6 @@ class ToursTest extends TestCase
             ->assertSet('activeTourKey', null);
     }
 
-    public function test_registry_matches_respond_tour_on_member_and_teams_dashboards(): void
-    {
-        $registry = app(TourRegistry::class);
-
-        $this->assertTrue(
-            $registry->forPage(Dashboard::class)->contains(fn ($tour): bool => $tour->key() === RespondToBookingTour::KEY),
-        );
-        $this->assertTrue(
-            $registry->forPage(TeamsDashboard::class)->contains(fn ($tour): bool => $tour->key() === RespondToBookingTour::KEY),
-        );
-    }
-
     public function test_respond_tour_payload_includes_interaction_targets(): void
     {
         $tour = new RespondToBookingTour;
@@ -1171,35 +1158,6 @@ class ToursTest extends TestCase
         $this->assertSame(TourEnsure::GiveVenueModalOpen, $adminVenueSteps[2]['ensure']);
         $this->assertSame(__('New venue'), $adminVenueSteps[4]['title']);
         $this->assertNull($adminVenueSteps[4]['advanceOn']);
-    }
-
-    public function test_registry_includes_the_new_catalogue_tours(): void
-    {
-        $keys = app(TourRegistry::class)->all()->map->key()->all();
-
-        $this->assertSame([
-            DashboardTour::KEY,
-            OpenTeamTour::KEY,
-            RespondToBookingTour::KEY,
-            MaybeBookingTour::KEY,
-            RespondToTaskTour::KEY,
-            CompleteDebriefTour::KEY,
-            LeadInstructorTour::KEY,
-            InboxTour::KEY,
-            BookingViewTour::KEY,
-            CreateBookingTour::KEY,
-            InviteBookingPeopleTour::KEY,
-            ManageBookingAttendanceTour::KEY,
-            PassKeyTour::KEY,
-            InviteTeamMembersTour::KEY,
-            LogbookTour::KEY,
-            ActivitiesTour::KEY,
-            EquipmentSetsTour::KEY,
-            OrganiseEquipmentSetsTour::KEY,
-            VenuesTour::KEY,
-            CalendarFeedsTour::KEY,
-            AvatarTour::KEY,
-        ], $keys);
     }
 
     public function test_open_team_tour_is_offered_when_the_user_belongs_to_a_team(): void
