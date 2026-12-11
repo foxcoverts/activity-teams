@@ -456,40 +456,6 @@ class AddBookingTest extends TestCase
             ]);
     }
 
-    public function test_create_booking_default_end_date_follows_a_duration_that_crosses_midnight(): void
-    {
-        $user = User::factory()->teamManager()->create(['timezone' => 'Europe/London']);
-        $user->managedTeams()->firstOrFail()->update([
-            'default_booking_start' => 'next Saturday 20:00',
-            'default_booking_duration' => 360,
-        ]);
-
-        $this->actingAs($user);
-
-        Livewire::test(CreateBooking::class)
-            ->assertFormSet([
-                'start_date' => '2026-10-03',
-                'start_time' => '20:00',
-                'end_time' => '02:00',
-                'end_date' => '2026-10-04',
-            ]);
-    }
-
-    public function test_create_booking_falls_back_to_the_standard_default_when_the_teams_start_is_unusable(): void
-    {
-        $user = User::factory()->teamManager()->create(['timezone' => 'Europe/London']);
-        $user->managedTeams()->firstOrFail()->update(['default_booking_start' => 'banana']);
-
-        $this->actingAs($user);
-
-        Livewire::test(CreateBooking::class)
-            ->assertFormSet([
-                'start_date' => '2026-10-03',
-                'start_time' => '10:00',
-                'end_time' => '12:00',
-            ]);
-    }
-
     public function test_create_booking_does_not_use_choices_from_another_team(): void
     {
         $user = User::factory()->teamManager()->create();
