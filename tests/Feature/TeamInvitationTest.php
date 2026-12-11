@@ -30,7 +30,6 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -311,31 +310,17 @@ class TeamInvitationTest extends TestCase
         $this->assertSame(BookingAttendeeStatus::Tentative, $booking->attendees()->find($account->id)->attendance->status);
     }
 
-    /**
-     * @return array<string, array{0: string, 1: string, 2: string}>
-     */
-    public static function attendanceMergeCases(): array
-    {
-        return [
-            'same answer' => ['accepted', 'accepted', 'accepted'],
-            'placeholder unanswered' => ['needs-action', 'accepted', 'accepted'],
-            'account unanswered' => ['declined', 'needs-action', 'declined'],
-            'different answers' => ['accepted', 'declined', 'needs-action'],
-        ];
-    }
-
-    #[DataProvider('attendanceMergeCases')]
-    public function test_attendance_on_the_same_booking_is_reconciled(string $placeholderStatus, string $accountStatus, string $expected): void
+    public function test_attendance_on_the_same_booking_is_reconciled(): void
     {
         $placeholder = $this->invite();
         $account = User::factory()->create();
         $booking = Booking::factory()->create(['team_id' => $this->team->id]);
-        $booking->attendees()->attach($placeholder->id, ['status' => $placeholderStatus]);
-        $booking->attendees()->attach($account->id, ['status' => $accountStatus]);
+        $booking->attendees()->attach($placeholder->id, ['status' => 'accepted']);
+        $booking->attendees()->attach($account->id, ['status' => 'declined']);
 
         app(AcceptTeamInvitationAction::class)->claimWith($placeholder->invitation, $account);
 
-        $this->assertSame($expected, $booking->attendees()->find($account->id)->attendance->status->value);
+        $this->assertSame('needs-action', $booking->attendees()->find($account->id)->attendance->status->value);
         $this->assertSame(1, $booking->attendees()->count());
     }
 

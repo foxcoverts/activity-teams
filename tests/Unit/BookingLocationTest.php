@@ -5,28 +5,23 @@ namespace Tests\Unit;
 use App\Models\Booking;
 use App\Models\Venue;
 use App\Support\Location;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\TestCase;
+use PHPUnit\Framework\TestCase;
 
 class BookingLocationTest extends TestCase
 {
-    use RefreshDatabase;
-
     /**
      * When a Booking has a Venue, the venue's attributes are accessible through location* helpers.
      */
     public function test_booking_location_fields_from_venue(): void
     {
-        $venue = Venue::factory()->create([
+        $venue = new Venue([
             'name' => 'Test Venue',
             'street' => '123 Test Street',
             'country' => 'GB',
             'latitude' => 51.5074,
             'longitude' => -0.1278,
         ]);
-        $booking = Booking::factory()->create([
-            'venue_id' => $venue->id,
-        ]);
+        $booking = (new Booking)->setRelation('venue', $venue);
 
         $this->assertEquals(new Location(
             name: 'Test Venue',
@@ -51,18 +46,24 @@ class BookingLocationTest extends TestCase
      */
     public function test_booking_location_fields_from_venue_are_nullable(): void
     {
-        $venue = Venue::factory()->create([
+        $venue = new Venue([
             'name' => 'Test Venue',
             'country' => null,
             'latitude' => null,
             'longitude' => null,
         ]);
-        $booking = Booking::factory()->create([
-            'venue_id' => $venue->id,
-        ]);
+        $booking = (new Booking)->setRelation('venue', $venue);
 
         $this->assertEquals('Test Venue', $booking->location->name);
         $this->assertSame([], $booking->location->addressArray());
+        $this->assertNull($booking->coords);
+    }
+
+    public function test_booking_location_and_coords_are_null_without_a_venue(): void
+    {
+        $booking = (new Booking)->setRelation('venue', null);
+
+        $this->assertNull($booking->location);
         $this->assertNull($booking->coords);
     }
 }

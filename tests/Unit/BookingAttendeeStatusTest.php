@@ -6,6 +6,7 @@ use App\Enums\BookingAttendeeResponse;
 use App\Enums\BookingAttendeeStatus;
 use App\Support\Palette;
 use Filament\Support\Icons\Heroicon;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class BookingAttendeeStatusTest extends TestCase
@@ -38,5 +39,53 @@ class BookingAttendeeStatusTest extends TestCase
 
         $this->assertSame(Palette::uncertain(), BookingAttendeeResponse::Maybe->getColor());
         $this->assertSame(Heroicon::QuestionMarkCircle, BookingAttendeeResponse::Maybe->getIcon());
+    }
+
+    /**
+     * @return array<string, array{0: BookingAttendeeStatus, 1: BookingAttendeeStatus, 2: BookingAttendeeStatus}>
+     */
+    public static function reconcileCases(): array
+    {
+        return [
+            'same answer' => [
+                BookingAttendeeStatus::Accepted,
+                BookingAttendeeStatus::Accepted,
+                BookingAttendeeStatus::Accepted,
+            ],
+            'other unanswered' => [
+                BookingAttendeeStatus::Accepted,
+                BookingAttendeeStatus::NeedsAction,
+                BookingAttendeeStatus::Accepted,
+            ],
+            'account unanswered' => [
+                BookingAttendeeStatus::NeedsAction,
+                BookingAttendeeStatus::Declined,
+                BookingAttendeeStatus::Declined,
+            ],
+            'both unanswered' => [
+                BookingAttendeeStatus::NeedsAction,
+                BookingAttendeeStatus::NeedsAction,
+                BookingAttendeeStatus::NeedsAction,
+            ],
+            'conflicting accepted and declined' => [
+                BookingAttendeeStatus::Declined,
+                BookingAttendeeStatus::Accepted,
+                BookingAttendeeStatus::NeedsAction,
+            ],
+            'conflicting accepted and tentative' => [
+                BookingAttendeeStatus::Accepted,
+                BookingAttendeeStatus::Tentative,
+                BookingAttendeeStatus::NeedsAction,
+            ],
+        ];
+    }
+
+    #[DataProvider('reconcileCases')]
+    public function test_reconcile_merges_two_attendance_statuses(
+        BookingAttendeeStatus $account,
+        BookingAttendeeStatus $placeholder,
+        BookingAttendeeStatus $expected,
+    ): void {
+        $this->assertSame($expected, $account->reconcile($placeholder));
     }
 }
