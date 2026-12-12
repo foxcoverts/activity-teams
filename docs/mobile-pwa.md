@@ -9,7 +9,7 @@ Priorities and design for a **dedicated mobile PWA** at `/m`, separate from the 
 | Piece | Status |
 | --- | --- |
 | **Early installable shell** | Done — `public/site.webmanifest` (`start_url` `/dashboard`, `scope` `/`), minimal [`public/sw.js`](../public/sw.js) + offline fallback (static only). **Transitional:** still Filament-scoped; not the `/m` product. |
-| **Dedicated `/m` client (MVP)** | Design only — this note. Build when scheduled (slices below). |
+| **Dedicated `/m` client (MVP)** | In progress — Slice 0 shell under `/m` (tabs + landings). Home shows a temporary “in development” notice with Open full site until MVP; remove that notice when the member-phone MVP ships. |
 | **Today offline read (MVP Slice 4)** | Design only. |
 | **Tiered directory / Contact PII cache + write outbox** | Beyond MVP — design kept below. |
 

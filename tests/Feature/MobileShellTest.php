@@ -1,0 +1,88 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Filament\Member\Pages\Dashboard;
+use App\Models\User;
+use App\Support\Mobile\StickyFullSite;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class MobileShellTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_guests_are_sent_to_sign_in_from_mobile_home(): void
+    {
+        $this->get(route('mobile.home'))
+            ->assertRedirect(route('filament.member.auth.login'));
+    }
+
+    public function test_member_can_open_each_mobile_tab_root(): void
+    {
+        $member = User::factory()->teamMember()->create();
+
+        $this->actingAs($member);
+
+        $this->get(route('mobile.home'))
+            ->assertOk()
+            ->assertSee(__('The mobile app is in development'), false)
+            ->assertSee(__('Open full site'), false)
+            ->assertSee(route('mobile.full-site'), false);
+
+        $this->get(route('mobile.bookings'))
+            ->assertOk()
+            ->assertSee(__('Your bookings agenda will appear here.'), false)
+            ->assertSee(__('Open on full site'), false);
+
+        $this->get(route('mobile.inbox'))
+            ->assertOk()
+            ->assertSee(__('Your inbox will appear here.'), false);
+
+        $this->get(route('mobile.more'))
+            ->assertOk()
+            ->assertSee(__('Report an incident'), false)
+            ->assertSee(__('View full site'), false);
+    }
+
+    public function test_tab_bar_links_stay_on_mobile_routes(): void
+    {
+        $member = User::factory()->teamMember()->create();
+
+        $this->actingAs($member);
+
+        $html = $this->get(route('mobile.home'))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString(route('mobile.home'), $html);
+        $this->assertStringContainsString(route('mobile.bookings'), $html);
+        $this->assertStringContainsString(route('mobile.inbox'), $html);
+        $this->assertStringContainsString(route('mobile.more'), $html);
+    }
+
+    public function test_view_full_site_sets_sticky_flag_and_opens_filament_home(): void
+    {
+        $member = User::factory()->teamMember()->create();
+
+        $this->actingAs($member);
+
+        $this->assertFalse(StickyFullSite::enabled());
+
+        $this->get(route('mobile.full-site'))
+            ->assertRedirect(Dashboard::getUrl(panel: 'member'));
+
+        $this->assertTrue(StickyFullSite::enabled());
+    }
+
+    public function test_mobile_ok_probe_returns_json_for_signed_in_members(): void
+    {
+        $member = User::factory()->teamMember()->create();
+
+        $this->actingAs($member);
+
+        $this->getJson(route('mobile.api.ok'))
+            ->assertOk()
+            ->assertExactJson(['ok' => true]);
+    }
+}
