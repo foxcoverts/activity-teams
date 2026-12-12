@@ -6,6 +6,7 @@ use App\Enums\BookingAttendeeStatus;
 use App\Enums\MailChannel;
 use App\Filament\Bookings\LogbookEntryAction;
 use App\Filament\Member\Pages\Logbook as LogbookPage;
+use App\Filament\Navigation\CrossPanelLinks;
 use App\Filament\Teams\Resources\Bookings\Pages\ViewBooking;
 use App\Mail\BookingLogbookNudgeMail;
 use App\Mail\CombinedDigestMail;
@@ -861,6 +862,17 @@ class LogbookTest extends TestCase
             ->filterTable('team_id', $team->getKey())
             ->assertCanSeeTableRecords([$linked])
             ->assertCanNotSeeTableRecords([$external, $oldExternal]);
+    }
+
+    public function test_cross_panel_logbook_link_reuses_outstanding_badge(): void
+    {
+        $member = User::factory()->teamMember()->create();
+        $booking = $this->pastBooking();
+        $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
+        $this->actingAs($member);
+
+        $this->assertSame('1', LogbookPage::getNavigationBadge());
+        $this->assertSame(LogbookPage::getNavigationBadge(), CrossPanelLinks::logbook()->getBadge());
     }
 
     private function pastBooking(?Team $team = null): Booking
