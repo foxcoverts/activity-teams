@@ -562,7 +562,8 @@ class TaskManagementTest extends TestCase
             ->assertSuccessful()
             ->assertSee('Pad check')
             ->assertSee('Check the bolts. Bring a wrench')
-            ->assertDontSee('**bolts**');
+            ->assertDontSee('**bolts**')
+            ->assertSeeHtml('fi-wrapped');
     }
 
     public function test_tasks_and_everything_feeds_include_vtodo_and_related_to(): void
