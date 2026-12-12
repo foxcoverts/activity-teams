@@ -315,6 +315,50 @@ class AddBookingTest extends TestCase
             ->assertFormFieldVisible('activity_label');
     }
 
+    public function test_changing_catalog_activity_keeps_an_existing_activity_name(): void
+    {
+        $manager = User::factory()->teamManager()->create();
+        $team = $manager->managedTeams()->firstOrFail();
+        $climbing = Activity::factory()->create(['name' => 'Climbing']);
+        $combined = Activity::factory()->create(['name' => 'Climbing & Abseiling']);
+        $team->addActivity($climbing);
+        $team->addActivity($combined);
+        $audienceId = $this->offerAudience($climbing);
+        $combined->activityAudiences()->firstOrCreate(['audience_id' => $audienceId]);
+        Venue::factory()->create();
+
+        $booking = Booking::factory()->forTeam($team)->create([
+            'activity_id' => $climbing->getKey(),
+            'audience_id' => $audienceId,
+            'activity_label' => 'Maintenance',
+        ]);
+
+        $this->actingAs($manager);
+
+        Livewire::test(EditBooking::class, ['record' => $booking->getRouteKey()])
+            ->assertFormSet([
+                'activity_id' => $climbing->getKey(),
+                'activity_label' => 'Maintenance',
+            ])
+            ->assertFormFieldVisible('activity_label')
+            ->fillForm([
+                'activity_id' => $combined->getKey(),
+            ])
+            ->assertFormSet([
+                'activity_id' => $combined->getKey(),
+                'activity_label' => 'Maintenance',
+            ])
+            ->assertFormFieldVisible('activity_label')
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $booking->refresh();
+
+        $this->assertSame($combined->getKey(), $booking->activity_id);
+        $this->assertSame('Maintenance', $booking->activity_label);
+        $this->assertSame('Maintenance', $booking->activityTitle());
+    }
+
     public function test_catalog_activity_that_requires_a_label_always_shows_required_activity_name(): void
     {
         $manager = User::factory()->teamManager()->create();

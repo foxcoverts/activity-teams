@@ -80,8 +80,17 @@ class BookingForm
                     || ($record instanceof Booking && filled($record->activity_id)))
                 ->live()
                 ->afterStateUpdated(function (mixed $state, Set $set, Get $get): void {
-                    $set('activity_label', null);
-                    $set('show_activity_label', false);
+                    // Keep a custom activity name when remapping catalog activities
+                    // (e.g. Maintenance under Climbing → Climbing & Abseiling).
+                    $activityId = is_string($state) ? $state : null;
+                    $requiresLabel = $state === self::OTHER_ACTIVITY
+                        || ! static::teamHasCatalogActivities()
+                        || static::activityRequiresLabel($activityId);
+
+                    $set(
+                        'show_activity_label',
+                        $requiresLabel || filled($get('activity_label')),
+                    );
 
                     if ($state === self::OTHER_ACTIVITY) {
                         $set('audience_id', null);
@@ -89,14 +98,14 @@ class BookingForm
                         return;
                     }
 
-                    $offered = static::audienceOptions(is_string($state) ? $state : null);
+                    $offered = static::audienceOptions($activityId);
                     $current = $get('audience_id');
 
                     if (is_string($current) && array_key_exists($current, $offered)) {
                         return;
                     }
 
-                    $set('audience_id', static::defaultAudienceId(is_string($state) ? $state : null));
+                    $set('audience_id', static::defaultAudienceId($activityId));
                 })
                 ->rule(function (?Booking $record): Closure {
                     return function (string $attribute, mixed $value, Closure $fail) use ($record): void {
