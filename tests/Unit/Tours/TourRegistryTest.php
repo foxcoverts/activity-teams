@@ -18,9 +18,16 @@ use App\Tours\Manager\EquipmentSetsTour;
 use App\Tours\Manager\InviteBookingPeopleTour;
 use App\Tours\Manager\InviteTeamMembersTour;
 use App\Tours\Manager\ManageBookingAttendanceTour;
+use App\Tours\Manager\MerchandiseBackordersTour;
+use App\Tours\Manager\MerchandiseCatalogueTour;
+use App\Tours\Manager\MerchandiseGoodsInTour;
+use App\Tours\Manager\MerchandiseOrderReviewTour;
+use App\Tours\Manager\MerchandisePickingTour;
+use App\Tours\Manager\MerchandiseStockTour;
 use App\Tours\Manager\OrganiseEquipmentSetsTour;
 use App\Tours\Manager\VenuesTour;
 use App\Tours\Member\LogbookTour;
+use App\Tours\Member\MerchandiseShopTour;
 use App\Tours\Member\OpenTeamTour;
 use App\Tours\Member\PassKeyTour;
 use App\Tours\RegisteredTours;
@@ -109,6 +116,13 @@ final class TourRegistryTest extends TestCase
             EquipmentSetsTour::KEY,
             OrganiseEquipmentSetsTour::KEY,
             VenuesTour::KEY,
+            MerchandiseShopTour::KEY,
+            MerchandiseCatalogueTour::KEY,
+            MerchandiseOrderReviewTour::KEY,
+            MerchandiseBackordersTour::KEY,
+            MerchandiseGoodsInTour::KEY,
+            MerchandisePickingTour::KEY,
+            MerchandiseStockTour::KEY,
             CalendarFeedsTour::KEY,
             AvatarTour::KEY,
         ], $keys);
