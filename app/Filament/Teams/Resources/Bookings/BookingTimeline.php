@@ -79,7 +79,7 @@ class BookingTimeline
             $timeline->modifyActivitiesQueryUsing(function (Builder $query): Builder {
                 return $query->where(function (Builder $events): void {
                     $events->whereNull('event')
-                        ->orWhereNotIn('event', ['attendees_invited', 'attendee_removed']);
+                        ->orWhereNotIn('event', ['attendees_invited', 'attendee_removed', 'attendance_confirmed']);
                 });
             });
 
