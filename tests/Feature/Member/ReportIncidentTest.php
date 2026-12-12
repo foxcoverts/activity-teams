@@ -128,6 +128,7 @@ class ReportIncidentTest extends TestCase
                     && str_contains((string) $options[(string) $firstVenue->getKey()], 'First Hall')
                     && str_contains((string) $options[(string) $secondVenue->getKey()], 'Second Hall');
             })
+            ->unmountFormComponentAction()
             ->callFormComponentAction('location_name', 'searchVenue', [
                 'venue_id' => (string) $firstVenue->getKey(),
             ])
