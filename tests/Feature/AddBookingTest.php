@@ -16,6 +16,7 @@ use App\Filament\Teams\Resources\Bookings\Pages\ViewBooking;
 use App\Filament\Teams\Resources\Bookings\Schemas\BookingForm;
 use App\Models\Activity;
 use App\Models\ActivityAudience;
+use App\Models\Audience;
 use App\Models\Booking;
 use App\Models\BookingAttendance;
 use App\Models\Team;
@@ -251,6 +252,42 @@ class AddBookingTest extends TestCase
         $booking->save();
 
         $this->assertSame($sequence + 3, $booking->sequence);
+    }
+
+    public function test_same_label_catalog_activity_remap_does_not_increment_sequence(): void
+    {
+        $booking = Booking::factory()->create([
+            'activity_label' => 'Maintenance',
+            'group_name' => '1st Anywhere',
+        ]);
+        $audience = Audience::query()->findOrFail($booking->audience_id);
+        $combined = Activity::factory()->withAudience($audience)->create(['name' => 'Climbing & Abseiling']);
+        $sequence = $booking->sequence;
+
+        $booking->activity_id = $combined->id;
+        $booking->save();
+
+        $this->assertSame($sequence, $booking->sequence);
+        $this->assertSame('Maintenance', $booking->activityTitle());
+    }
+
+    public function test_timezone_and_group_name_changes_increment_booking_sequence(): void
+    {
+        $booking = Booking::factory()->create([
+            'timezone' => 'Europe/London',
+            'group_name' => '1st Anywhere',
+        ]);
+        $sequence = $booking->sequence;
+
+        $booking->timezone = 'Europe/Paris';
+        $booking->save();
+
+        $this->assertSame($sequence + 1, $booking->sequence);
+
+        $booking->group_name = '2nd Somewhere';
+        $booking->save();
+
+        $this->assertSame($sequence + 2, $booking->sequence);
     }
 
     public function test_activity_name_field_is_hidden_until_used_and_visible_for_an_existing_label(): void

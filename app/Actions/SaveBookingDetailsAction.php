@@ -6,6 +6,7 @@ use App\Filament\Venues\VenueLocationSchema;
 use App\Models\Booking;
 use App\Models\Team;
 use App\Models\Venue;
+use App\Support\BookingRevisionSignificance;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -79,19 +80,12 @@ class SaveBookingDetailsAction
 
             if (
                 $privateVenueChanged
-                && ! $booking->isDirty([
-                    'activity_id',
-                    'audience_id',
-                    'activity_label',
-                    'start_at',
-                    'end_at',
-                    'venue_id',
-                    'status',
-                ])
+                && ! BookingRevisionSignificance::forPendingSave($booking)->affectsCalendar()
             ) {
                 $booking->sequence++;
             }
 
+            $booking->privateVenueDetailsChanged = $privateVenueChanged;
             $booking->save();
 
             if (

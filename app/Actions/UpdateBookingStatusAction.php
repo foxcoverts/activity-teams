@@ -10,6 +10,7 @@ use App\Events\BookingConfirmed;
 use App\Events\BookingRestored;
 use App\Models\Booking;
 use App\Models\User;
+use App\Support\BookingRevisionSignificance;
 use App\Support\ClearLeadNeeded;
 use App\Support\ManagerAttention;
 use Illuminate\Support\Arr;
@@ -53,13 +54,7 @@ class UpdateBookingStatusAction
         if (
             ! $booking->isCancelled()
             && $previousStatus === $booking->status
-            && $booking->wasChanged([
-                'sequence',
-                'group_name',
-                'notes',
-                'lead_instructor_id',
-                'timezone',
-            ])
+            && BookingRevisionSignificance::forSavedBooking($booking)->affectsAttendees()
         ) {
             event(new BookingChanged($booking, $actor, $booking->getChanges(), $this->previousSchedule($booking)));
         }
