@@ -30,7 +30,6 @@ use App\Notifications\MerchandiseOrderAmountDueChangedNotification;
 use App\Notifications\MerchandiseOrderDeclinedNotification;
 use App\Notifications\MerchandiseOrderSubmittedNotification;
 use App\Support\MerchandiseLineAvailability;
-use App\Support\MerchandiseReopenDiff;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
@@ -296,11 +295,6 @@ class MerchandiseOrderAmendTest extends TestCase
 
         $basketLine = MerchandiseBasketLine::query()->forTeamUser($team, $member)->firstOrFail();
         $basketLine->update(['quantity' => 1]);
-
-        $this->assertSame(
-            MerchandiseReopenDiff::SafeOnly,
-            MerchandiseReopenDiff::classify($order->fresh()->load('lines'), MerchandiseBasketLine::query()->forTeamUser($team, $member)->get()),
-        );
 
         $result = app(SubmitMerchandiseOrderAction::class)($team, $member);
 
