@@ -27,6 +27,7 @@ use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
 use App\Models\Venue;
+use App\Notifications\TaskHeldNotification;
 use App\Support\Avatars;
 use App\Support\InboundMailAddress;
 use App\Support\MailPreference;
@@ -212,6 +213,33 @@ class TaskAssigneeTest extends TestCase
 
         Mail::assertNotSent(TaskChangedMail::class);
         $this->assertSame(0, $member->fresh()->unreadNotifications()->count());
+    }
+
+    public function test_task_update_with_calendar_channel_sends_mail_without_held_inbox(): void
+    {
+        Mail::fake();
+        Queue::fake();
+
+        [$team, $manager, $member, $task] = $this->taskContext();
+
+        app(AssignTaskAction::class)($task, $member, $manager, invite: false);
+        $task->refresh()->markCalendarChannel($member);
+        Queue::fake();
+
+        $this->actingAs($manager);
+
+        $task->summary = 'Replace crash pads';
+        $task->save();
+        $task->notifyAssigneeUpdated(['summary']);
+
+        foreach (Queue::pushed(SendTaskNotification::class) as $job) {
+            $job->handle();
+        }
+
+        Mail::assertSent(TaskChangedMail::class, fn (TaskChangedMail $mail): bool => $mail->hasTo($member->email));
+        $this->assertFalse(
+            $member->notifications()->where('type', TaskHeldNotification::class)->exists(),
+        );
     }
 
     public function test_manager_completing_an_assigned_task_still_emails_the_assignee(): void

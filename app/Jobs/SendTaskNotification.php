@@ -132,37 +132,44 @@ class SendTaskNotification implements ShouldQueue
         }
 
         // Assignee acting on their own task — inbox already skipped at push time;
-        // do not send a self-update (or cancel) mail either. Task iMIP is not
-        // a reason to force mail the way booking calendar channels can be.
+        // do not send a self-update (or cancel) mail either.
         if ($skipAssigneeInbox) {
             return;
         }
 
-        $channelActive = $hadCalendarChannel
-            || ($task->isAssignedTo($assignee) && $task->assigneeHasCalendarChannel());
+        $hasCalendarChannel = $task->assigneeHasCalendarChannel();
+        // Cancel passes hadCalendarChannel to force ICS; inbox skip uses the real channel.
+        $forceMail = $hadCalendarChannel || $hasCalendarChannel;
 
-        if ($channel === MailChannel::TasksMail) {
-            $assignee->notify(new TaskInvitationNotification($task));
-        } else {
-            $assignee->notify(new TaskHeldNotification(
-                $task,
-                __('An update to :summary is in your inbox.', ['summary' => $task->summary]),
-            ));
+        // Channel force-send: ICS without a held/invite inbox row (US-76 / US-79).
+        $writeInbox = ! $hasCalendarChannel;
+
+        if ($writeInbox) {
+            if ($channel === MailChannel::TasksMail) {
+                $assignee->notify(new TaskInvitationNotification($task));
+            } else {
+                $assignee->notify(new TaskHeldNotification(
+                    $task,
+                    __('An update to :summary is in your inbox.', ['summary' => $task->summary]),
+                ));
+            }
         }
 
-        if (! $channelActive && ! MailPreference::allows($assignee, $channel, $task)) {
+        if (! $forceMail && ! MailPreference::allows($assignee, $channel, $task)) {
             return;
         }
 
         Mail::to($assignee)->send($message());
 
-        $this->markDigestNotified(
-            $assignee,
-            $channel === MailChannel::TasksMail
-                ? TaskInvitationNotification::class
-                : TaskHeldNotification::class,
-            $task,
-        );
+        if ($writeInbox) {
+            $this->markDigestNotified(
+                $assignee,
+                $channel === MailChannel::TasksMail
+                    ? TaskInvitationNotification::class
+                    : TaskHeldNotification::class,
+                $task,
+            );
+        }
 
         if ($task->isCancelled()) {
             $task->clearCalendarChannel($assignee);

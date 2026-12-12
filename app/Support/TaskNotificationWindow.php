@@ -75,6 +75,11 @@ class TaskNotificationWindow
             return;
         }
 
+        // Calendar channel force-sends ICS without a held/invite inbox row (US-76 / US-79).
+        if ($task->assigneeHasCalendarChannel()) {
+            return;
+        }
+
         if ($kind === self::INVITE) {
             $assignee->notify(new TaskInvitationNotification($task));
 

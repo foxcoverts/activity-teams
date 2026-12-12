@@ -23,6 +23,7 @@ use App\Models\Booking;
 use App\Models\BookingAttendance;
 use App\Models\User;
 use App\Notifications\BookingHeldNotification;
+use App\Notifications\BookingInvitationNotification;
 use App\Support\InboundMailAddress;
 use App\Support\MailPreference;
 use Filament\Facades\Filament;
@@ -118,10 +119,52 @@ class BookingCalendarChannelTest extends TestCase
         }
 
         Mail::assertSent(BookingChangedMail::class, fn (BookingChangedMail $mail): bool => $mail->hasTo($attendee->email));
-        $row = $attendee->notifications()->where('type', BookingHeldNotification::class)->first();
-        $this->assertNotNull($row);
-        $this->assertNull($row->read_at);
-        $this->assertNotNull($row->digest_notified_at);
+        $this->assertFalse(
+            $attendee->notifications()->where('type', BookingHeldNotification::class)->exists(),
+            'Open calendar channel force-sends ICS without a held inbox row (US-76).',
+        );
+    }
+
+    public function test_prefs_off_without_a_calendar_channel_still_writes_a_held_inbox_row(): void
+    {
+        [$booking, $attendee, $actor] = $this->bookingWithAttendee(BookingAttendeeStatus::Accepted);
+
+        MailPreference::save($attendee->fresh(), MailGroup::Bookings, [
+            MailChannel::BookingsUpdates->value => '0',
+            MailChannel::BookingsMail->value => '0',
+        ], $booking);
+
+        Queue::fake();
+        Mail::fake();
+
+        event(new BookingChanged($booking->fresh(), $actor, ['notes' => 'Bring helmets']));
+
+        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
+            $job->handle();
+        }
+
+        Mail::assertNotSent(BookingChangedMail::class);
+        $this->assertTrue($attendee->notifications()->where('type', BookingHeldNotification::class)->exists());
+    }
+
+    public function test_invite_with_an_open_calendar_channel_sends_ics_without_an_invitation_inbox_row(): void
+    {
+        [$booking, $attendee] = $this->bookingWithAttendee(BookingAttendeeStatus::NeedsAction);
+        $booking->markCalendarChannel($attendee);
+
+        Queue::fake();
+        Mail::fake();
+
+        event(new BookingInvite($booking->fresh(['attendees']), $attendee->fresh()));
+
+        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
+            $job->handle();
+        }
+
+        Mail::assertSent(BookingInviteMail::class, fn (BookingInviteMail $mail): bool => $mail->hasTo($attendee->email));
+        $this->assertFalse(
+            $attendee->notifications()->where('type', BookingInvitationNotification::class)->exists(),
+        );
     }
 
     public function test_inbound_refresh_with_prefs_off_sends_ics_and_opens_the_channel(): void
