@@ -190,6 +190,51 @@ class TaskAssigneeTest extends TestCase
         });
     }
 
+    public function test_assignee_completing_their_own_task_does_not_email_themselves(): void
+    {
+        Mail::fake();
+        Queue::fake();
+
+        [$team, $manager, $member, $task] = $this->taskContext();
+
+        app(AssignTaskAction::class)($task, $member, $manager, invite: false);
+        Queue::fake();
+
+        $this->actingAs($member);
+
+        $task->fresh()->markCompleted();
+
+        $this->assertTrue($task->fresh()->isComplete());
+
+        foreach (Queue::pushed(SendTaskNotification::class) as $job) {
+            $job->handle();
+        }
+
+        Mail::assertNotSent(TaskChangedMail::class);
+        $this->assertSame(0, $member->fresh()->unreadNotifications()->count());
+    }
+
+    public function test_manager_completing_an_assigned_task_still_emails_the_assignee(): void
+    {
+        Mail::fake();
+        Queue::fake();
+
+        [$team, $manager, $member, $task] = $this->taskContext();
+
+        app(AssignTaskAction::class)($task, $member, $manager, invite: false);
+        Queue::fake();
+
+        $this->actingAs($manager);
+
+        $task->fresh()->markCompleted();
+
+        foreach (Queue::pushed(SendTaskNotification::class) as $job) {
+            $job->handle();
+        }
+
+        Mail::assertSent(TaskChangedMail::class, fn (TaskChangedMail $mail): bool => $mail->hasTo($member->email));
+    }
+
     public function test_adding_without_invite_marks_accepted_and_sends_no_mail(): void
     {
         Mail::fake();

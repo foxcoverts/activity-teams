@@ -131,12 +131,19 @@ class SendTaskNotification implements ShouldQueue
             return;
         }
 
+        // Assignee acting on their own task — inbox already skipped at push time;
+        // do not send a self-update (or cancel) mail either. Task iMIP is not
+        // a reason to force mail the way booking calendar channels can be.
+        if ($skipAssigneeInbox) {
+            return;
+        }
+
         $channelActive = $hadCalendarChannel
             || ($task->isAssignedTo($assignee) && $task->assigneeHasCalendarChannel());
 
         if ($channel === MailChannel::TasksMail) {
             $assignee->notify(new TaskInvitationNotification($task));
-        } elseif (! $skipAssigneeInbox) {
+        } else {
             $assignee->notify(new TaskHeldNotification(
                 $task,
                 __('An update to :summary is in your inbox.', ['summary' => $task->summary]),
@@ -149,15 +156,13 @@ class SendTaskNotification implements ShouldQueue
 
         Mail::to($assignee)->send($message());
 
-        if ($channel === MailChannel::TasksMail || ! $skipAssigneeInbox) {
-            $this->markDigestNotified(
-                $assignee,
-                $channel === MailChannel::TasksMail
-                    ? TaskInvitationNotification::class
-                    : TaskHeldNotification::class,
-                $task,
-            );
-        }
+        $this->markDigestNotified(
+            $assignee,
+            $channel === MailChannel::TasksMail
+                ? TaskInvitationNotification::class
+                : TaskHeldNotification::class,
+            $task,
+        );
 
         if ($task->isCancelled()) {
             $task->clearCalendarChannel($assignee);
