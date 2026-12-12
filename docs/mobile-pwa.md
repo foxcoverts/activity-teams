@@ -1,71 +1,471 @@
-# Mobile / PWA — exploration note
+# Mobile / PWA — dedicated member phone client
 
-Priorities and design constraints for mobile-first on-the-day use and a progressive web app. Not a relaunch blocker, not a native app commitment, and not a formal user story yet — this note is the holding place (same role as [merchandise-stash-domain](stories/merchandise-stash-domain.md)).
+Priorities and design for a **dedicated mobile PWA** at `/m`, separate from the Filament desktop site. Not a relaunch blocker, not a native app commitment, and not a formal user story yet — this note is the holding place (same role as [merchandise-stash-domain](stories/merchandise-stash-domain.md)).
 
-**Phase 0** (installable shell, online only) is in progress in the app. **Phases 1–2** (offline read cache and write outbox) stay design-only here until scheduled. Phase 0 must not be described as “offline ready.”
+**Direction:** `/m` is the primary member phone experience over time (browser and installed). Filament remains desktop / full site / admin density. Install is optional progressive enhancement, not a feature gate.
 
-## Purpose and non-goals
+## Status
 
-- Keep on-the-day mobile priorities visible so normal Filament work does not paint us into a corner.
-- Explicit non-goals until later phases: offline booking PII as a general feature, kit workflows, merchandise, admin panels, push notifications, richer offline comment posting.
+| Piece | Status |
+| --- | --- |
+| **Early installable shell** | Done — `public/site.webmanifest` (`start_url` `/dashboard`, `scope` `/`), minimal [`public/sw.js`](../public/sw.js) + offline fallback (static only). **Transitional:** still Filament-scoped; not the `/m` product. |
+| **Dedicated `/m` client (MVP)** | Design only — this note. Build when scheduled (slices below). |
+| **Today offline read (MVP Slice 4)** | Design only. |
+| **Tiered directory / Contact PII cache + write outbox** | Beyond MVP — design kept below. |
 
-## Phasing
+Phase 0 must not be described as “offline ready” or as the finished mobile product. Auto-switch Filament → `/m` stays **off** until MVP slices pass.
 
-| Phase | Scope | Status |
+## Product decision
+
+| Client | Audience | Role |
 | --- | --- | --- |
-| **0** | Installable shell: web manifest (`start_url` → member dashboard), minimal service worker (static assets + offline fallback page only), login/home return to `/dashboard` | Done |
-| **1** | On-the-day **read** cache (today’s bookings, tiered directory / roster / Contact PII) | Design only |
-| **2** | On-the-day **write** outbox (rollcall, debrief, PATCH merge, US-58 local ack sync) | Design only |
+| **Mobile PWA** (`/m`) | Phones — **installed and in-browser** — likely what most members use day to day | Primary member experience over time |
+| **Filament** (Member / Teams / Admin) | Desktop browsers + **View full site** from phone | Dense management, setup, admin, tables; complete site while mobile catches up |
 
-## Priority surfaces (mobile-first)
+Many Filament Member actions will be **re-presented** in `/m` (not abandoned on desktop). Filament Member is not deleted; phone users should not need it for routine member jobs once migrated.
 
-### Read (on the day)
+### Installed vs mobile browser (parity)
 
-- Today’s bookings (member / lead / manager views as already authorised).
-- Attendees plus contacts (time-windowed per [US-18](stories/US-18-lead-instructor-contact-access.md) / [US-19](stories/US-19-participant-lead-contact-access.md) + [US-58](stories/US-58-personal-data-viewing-acknowledgement.md)) — including **attendee → lead/manager** contact for running late / emergency, not only lead → participant.
-- Qualifications and keys ([US-52](stories/US-52-lead-instructor-session-roster.md)).
-- Tasks, related bookings, existing comments ([US-22](stories/US-22-task-management.md), [US-37](stories/US-37-related-bookings-multi-day.md), [US-40](stories/US-40-booking-commenting-threads.md)).
+**Same client:** phone browsers get `/m`, not a second-class Filament-responsive experience. Install must not unlock core member flows.
 
-### Write (on the day)
+| | Mobile browser (not installed) | Installed (standalone) |
+| --- | --- | --- |
+| **UI / routes** | `/m` shell, same screens | Same |
+| **Online member core** | Full parity | Full parity |
+| **Offline cache** | Same once SW registered and warmed | Same |
+| **Browser chrome** | Has Back / Reload / URL | None — PWA supplies Home / Back; refresh via pull-to-refresh |
+| **Entry** | Filament → `/m` equivalent if mapped and not sticky (behind auto-switch); Open app → `/m` | `start_url` → `/m` |
+| **Install affordance** | Optional “Add to Home Screen” coaching (esp. iOS) | N/A |
 
-- Rollcall / Confirm attendees ([US-42](stories/US-42-post-session-debrief.md); `ConfirmAttendanceAction`).
-- Debrief ([US-42](stories/US-42-post-session-debrief.md); `CompleteDebriefAction`).
-- Delayed / background submission when connectivity is poor.
-- Consolidation of differing pending PATCHes (outbox merge before flush) so partial rollcall marks and a later debrief payload do not stomp each other or replay as conflicting full replaces.
+**Do not:** require install for respond, booking view, or today offline; or ship “mobile web = Filament, installed = PWA”.
 
-## Team-member cache (Phase 1)
+### Why not “Filament + offline skin”
 
-Rollcall can pull in **any non-suspended team member**, not only people already on the guest list (`ConfirmAttendeesAction::searchAddable`). Caching only today’s attendees is not enough for offline rollcall.
+- iOS standalone has no Back/Reload — the PWA owns Back; refresh is pull-to-refresh.
+- Member→Teams Filament hops (`viewUrl` → `/teams/{slug}/bookings/…`) strand phones without chrome. A `/m` booking lives in one client with its own stack.
+- Offline Filament is a non-starter; offline **is** the same PWA with a cache.
+- Visual continuity is automatic when online and offline share one mobile UI.
+
+### Domain barrier (expect more PHP)
+
+Shared backend: Laravel domain Actions, policies, Support builders (`BookingGuestList`, `BookingPeople`, etc.). `/m` talks via authorised read/write contracts (not Livewire). Filament keeps calling the same Actions.
+
+**Expect more domain code — on purpose.** Dual clients stay healthy only if business rules, snapshots, and write paths live **outside** Filament Livewire/resources. As `/m` grows, extract and add Support/Actions/policies so both UIs stay thin adapters. Do not call Filament from `/m`, scrape panel HTML, or leave authorisation/merge rules only in a Filament form closure. That barrier work is normal MVP/soon cost, not scope creep to avoid.
+
+```mermaid
+flowchart TB
+  subgraph clients [Clients]
+    Filament[Filament desktop]
+    MobilePWA[Mobile PWA /m]
+  end
+  subgraph server [Laravel]
+    Actions[Domain Actions and policies]
+    Snapshots[Authorised JSON snapshots]
+  end
+  Filament --> Actions
+  MobilePWA --> Snapshots
+  Snapshots --> Actions
+  MobilePWA --> Cache[Device cache IndexedDB]
+```
+
+## Stack for `/m/*`
+
+Stay inside Laravel, Vite 8, Tailwind 4, session auth. Do **not** introduce Inertia/Vue/React for MVP unless the product owner later chooses a SPA investment.
+
+| Layer | Choice | Why |
+| --- | --- | --- |
+| **URL** | `/m/*` same origin (`auth` middleware) | Short; same session as Filament; not a subdomain for MVP |
+| **Auth** | Existing session cookie | No Sanctum/token app for MVP |
+| **UI** | Blade layouts + Vite Tailwind | Same visual system; no second CSS stack |
+| **Behaviour** | Alpine.js + small `resources/js/mobile/*` modules | Push screens, offline banner, cache reads |
+| **Data** | Session-authenticated **JSON snapshot** endpoints under `/m/api/…` or `/m/data/…` | Warm IndexedDB; same payloads online/offline |
+| **Offline** | Evolve [`public/sw.js`](../public/sw.js): precache mobile shell; navigate miss → hub/fallback; IndexedDB for booking snapshots | Phase 0 SW already exists |
+| **Not for `/m`** | Filament panels, Livewire as the offline path, a separate Node BFF | Offline Livewire is the trap already rejected |
+
+**Shell shape:** prefer a mobile app shell (Blade layout + client-side screen swaps for hub → booking → person) so offline navigation does not depend on fetching new Livewire HTML. Multi-page Blade is fine for early spikes.
+
+**Manifest (when `/m` ships):** `start_url` → `/m`; prefer `scope: "/m"` so View full site opens Filament in the **browser** (intentional). Only keep `scope: "/"` if Filament inside the installed window is desired — generally worse for panel UI.
+
+**Why not subdomain for MVP:** shared login and View full site; Sail/dev stays boring. Revisit subdomain only for a hard install boundary or separate deploy.
+
+**Stack headroom:** thin `/m` shell over Actions + outbox-shaped client is enough for online writes and later offline outbox. Growing **server** domain PHP is expected. What fails the stack: Livewire as the offline write path; auth-only in the browser; forking Filament vs PWA write shapes; treating “more domain PHP” as failure.
+
+**Deferred:** prettier brand path than `/m`; subdomain; Alpine as a direct npm dep.
+
+## Equivalence map and routing
+
+**Equivalence map (from day one):** one shared resolver (e.g. `MobileUrl` / `FilamentMobileEquivalent`) maps Filament (and other internal) URLs ↔ `/m` routes. Expand as each screen ships. Same map for inbound redirects, outbound links, markdown rewrite, and later mail/inbox deep links. Do not invent one-off redirects per feature.
+
+### Phone browser (map + sticky full-site)
+
+Behind config flag `mobile.auto_switch` (or env) — **off until MVP**:
+
+1. On a phone Filament request, if **not** sticky: resolve `/m` equivalent. Mapped → redirect. Unmapped → stay on Filament.
+2. **View full site** → Filament + session sticky flag.
+3. While sticky: no auto Filament → `/m` redirects.
+4. **Open app** / explicit `/m` clears sticky.
+5. Installed standalone: Filament is out of scope → browser; sticky applies there as a normal mobile session.
+
+### Outbound from `/m` — no accidental Filament
+
+- In-app navigation, lists, buttons, and inbox opens target **`/m` URLs** (or non-app externals), never Filament panel paths by default.
+- **Intentional** escapes only: **View full site**, or explicit “Open on full site” when there is no `/m` equivalent yet.
+- **Markdown / stored HTML** rendered in `/m`: run hrefs through the map — rewrite mapped internal links to `/m`; unmapped internals become explicit full-site affordances (not silent `/teams/…` exits).
+- Same map eventually powers mail/ICS/`inboxUrl()` (phased; Filament URLs remain valid for desktop).
+
+### Cross-client icons
+
+Rectangle = phone. **end-on = into**; **start-on = out**:
+
+| Affordance | Icon | Direction |
+| --- | --- | --- |
+| **Open app** (Filament → `/m`) | `arrow-left-end-on-rectangle` | In |
+| **View full site** (`/m` → Filament) | `arrow-right-start-on-rectangle` | Out |
+
+Also on More stubs / unmapped “open on full site”. Pure `/m` destinations use neither. Copy: British/member-safe (do not mention system admin on member surfaces).
+
+## Revised MVP (member phone core)
+
+Earlier “on-the-day read only” assumed layering PWA onto Filament. With `/m` as primary phone UX, that bar is too low.
+
+**MVP test:** a member can land on `/m`, see what’s relevant, open a booking, respond to an invite, dig into on-the-day people/contacts when online (and still read today’s bookings when offline) — without needing Filament for that loop. Everything else → **View full site**.
+
+### In MVP
+
+1. **Shell:** `/m` chrome, `start_url` `/m`, scope `/m`, View full site → browser Filament.
+2. **Equivalence map** stub + first mappings; outbound/`/m` link discipline; markdown rewrite helper. Auto-switch still off until slices pass.
+3. **Home** + **Bookings** agenda (today-anchored; my/rota default filter, sticky app pref) + **Inbox** + **booking** detail + **respond** + **person/contact/roster read**.
+4. **Today offline read** of warmed bookings/people.
+5. Visual continuity; install optional.
+
+### After MVP
+
+Comments write, tasks, optional month grid under Bookings, profile/logbook/keys, team directory, rollcall/debrief (+ outbox), oversight directory-if-easy, then the Filament-only tail.
+
+**Merchandise:** not part of `/m` MVP. After this MVP lands, merch on `/m` is a separate product call; if pursued, build it in the **merch feature area**, not as an ad-hoc More stub here.
+
+Admin density, kit ops, documents setup — **View full site**.
+
+### Booking screen parity (data)
+
+High data parity for key reads; not a Filament widget clone. Push screens OK.
+
+**Include in MVP:** booking facts; guest list; Contact PII (gated); lead quals/keys; respond online; today offline read of the same snapshot where warmed; comments/related/tasks read as practical.
+
+**Defer:** whole-team directory; live weather/maps; activity timeline; offline writes; desktop-only density.
+
+Product bar: offline = same mobile PWA with fewer actions — not a bare utility page.
+
+**Guest list manage:** bulk stays Filament; **Later** `/m` may do single-person add/remove/invite.
+
+## Mobile action map by role
+
+Timing: **MVP** · **Soon** · **Later** · **Filament-only**. Roles follow [stories/README](stories/README.md) glossary.
+
+### User / Member / Attendee
+
+| Action | Notes | When |
+| --- | --- | --- |
+| Auth (login / session) | Shared with Filament | **MVP** |
+| Home | Today, upcoming, needs response, led-next | **MVP** |
+| Booking list / detail | Facts, guest list as policy allows | **MVP** |
+| Respond (accept / maybe / decline) | Incl. lead step-down confirm | **MVP** |
+| Person / contact (US-19) | Lead (+ attending manager phone); local US-58 | **MVP** |
+| Today offline read | Same booking/person UI from cache | **MVP** |
+| View full site | Escape to Filament in browser | **MVP** |
+| Inbox (list / open) | Deep links into `/m` bookings when migrated | **MVP** |
+| Comments read | On booking | **MVP** |
+| Comments post | Online | **Soon** |
+| Related bookings / booking tasks | Read; open if in `/m` | **Soon** |
+| Tasks list / respond / complete | Assignee flows | **Soon** |
+| Calendar | Month/list under Bookings | **Soon** |
+| Team overview | Light | **Soon** |
+| Profile / emergency (edit) | Annual confirm banner sooner | **Soon** / **Later** |
+| Logbook | Quick “log from booking” sooner | **Soon** / **Later** |
+| My keys / own quals | Self lists; booking-linked key read sooner | **Soon** / **Later** |
+| News read | Inbox deep links matter | **Soon** (before or with self quals list) |
+| Report incident | Reliably reachable on most member/teams screens; `/m` and Filament | **MVP access** (More always; prefer durable overflow). Native form can follow; Filament OK initially |
+| Notification prefs | | **Later** |
+| Feeds / Security / Your data | Sensitive or rare | **Filament-only** (rows may still appear under More → Account) |
+| Help / tours | Only if `/m`-specific tours | **Omit** until then |
+
+### Lead instructor (per booking, on top of member)
+
+| Action | Notes | When |
+| --- | --- | --- |
+| Next led / debriefs due | Home affordances | **MVP** / **Soon** |
+| Roster + quals/keys ([US-52](stories/US-52-lead-instructor-session-roster.md)) | Guest list enrichment | **MVP** read · offline **Soon** |
+| Participant contact ([US-18](stories/US-18-lead-instructor-contact-access.md)) | Phone/emergency + [US-58](stories/US-58-personal-data-viewing-acknowledgement.md) | **MVP** online · offline **Soon** |
+| Booking keys summary | Who holds what for venue | **Soon** |
+| Lead notes read | | **MVP** / **Soon** |
+| Confirm attendees (rollcall) | Online first | **Soon** · offline outbox **Soon** |
+| Complete debrief | Online; no overnight offline compose | **Soon** · outbox **Soon** |
+
+### Manager (`manages($team)`)
+
+| Action | Notes | When |
+| --- | --- | --- |
+| Same on-the-day as lead | Rollcall / debrief / roster / contact | **Soon** (with lead) |
+| Manager home triage | Outstanding debriefs, needs lead/staffing | **Soon** |
+| Team member directory (read) | Names/avatars; powers rollcall search later | **Soon** |
+| Guest list manage | Dense multi-select Filament; single-person Later on `/m` | **Later** `/m` · bulk **Filament-only** |
+| Booking create / edit / status | | **Filament-only** |
+| Attendance override | | **Later** online or **Filament-only** |
+| Members admin / setup / reports / news CRUD / documents | | **Filament-only** |
+| Merchandise | Post-MVP; merch feature area if pursued | **Post-MVP / merch track** |
+| Bounce triage | | **Filament-only** |
+
+### Oversight / System admin
+
+| Action | Notes | When |
+| --- | --- | --- |
+| View full site → Admin | Default for almost all admin | **MVP** |
+| Global user directory (read) | Maybe later on same primitives as team directory | **Later** or **Filament-only** |
+| Break-glass / catalog / mail | | **Filament-only** |
+| Booking/rollcall/debrief as admin-only | Still needs `manages` / lead — do not special-case in `/m` | N/A |
+
+**Directory note:** manager **team directory** (Soon) is the natural primitive. Oversight “see all users” can reuse that shape later; do not build Admin Users into `/m` first.
+
+## End-state UX / navigation
+
+Target IA once the action map is largely on `/m` — detect nav behaviour now, before screens multiply.
+
+### Chrome
+
+- **Top bar:** Back (when stack depth > 0), title; quiet **Offline** pill when disconnected / serving cache. Prefer **pull-to-refresh** over a Reload button. Explicit retry only on dead-end offline fallback if pull isn’t available.
+- **Offline fallback:** listen for `online` / `visibilitychange`, and/or periodically probe **`/m/api/ok`** (or `/up`-style); on success, auto-navigate back to `/m` (or last intended URL). Prefer a real request over `navigator.onLine` alone.
+- **Bottom tabs (≤4):** Home · **Bookings** · Inbox · More.
+  - **Home** — attention + today (needs response, this week/today, debriefs due, next led, assigned tasks teaser).
+  - **Bookings** — **agenda** anchored around today. Prefer continuous agenda scroll; day-by-day scrub OK earlier if continuous is costly. Not labelled “Rota”; rota-relevant default. Month grid later as a segment. Tab name **Bookings** (not “Calendar”).
+  - **Inbox** — notifications; open pushes onto the right stack without a stranded Filament URL. **Tab-only** (not also under More). Optional cog → notification settings.
+  - **More** — Account and Teams push clusters, logbook, keys, quals, tasks, news, **Report an incident** (always), View full site, install coaching. Prefer incident also on a durable overflow on most `/m` screens.
+- **Teams cluster:** team header → Leaders, member directory (managers), Documents, etc. — not a second Home/Bookings.
+- **Team switcher (later polish):** Instagram-style **“{Team name} ⌄”** or **“Everything ⌄”** in the top bar. Sheet: **Everything** first (all-teams default), then each team (check current). Choosing a team focuses Home/Bookings/related listings; **Everything** clears focus. First draft may switch context only inside More → Teams.
+- **Bookings filter (sticky):** default my/rota-relevant; toggle for all/broader. Persist as **app preference** (`localStorage` / cookie) first — not production DB until worth it.
+- **No fifth tab for Lead/Manager** — powers are contextual on the booking (and Home cards).
+
+### Stacks (per tab)
+
+```mermaid
+flowchart TB
+  subgraph tabs [Bottom tabs]
+    HomeTab[Home]
+    BookingsTab[Bookings agenda]
+    InboxTab[Inbox]
+    MoreTab[More]
+  end
+  HomeTab --> Booking[Booking]
+  BookingsTab --> Booking
+  InboxTab --> Booking
+  InboxTab --> Task[Task]
+  InboxTab --> News[News]
+  MoreTab --> Task
+  MoreTab --> News
+  MoreTab --> Account[Account menu]
+  Account --> AccountHeader[Avatar name summary]
+  Account --> AccountDetails[Details]
+  Account --> AccountFeeds[Feeds]
+  Account --> AccountNotif[Notification settings]
+  Account --> AccountSecurity[Security]
+  Account --> AccountData[Your data]
+  MoreTab --> Logbook[Logbook]
+  MoreTab --> Keys[My keys]
+  MoreTab --> QualsSelf[Qualifications]
+  MoreTab --> Teams[Teams menu]
+  Teams --> TeamHeader[Team name brand]
+  Teams --> Leaders[Leaders]
+  Teams --> Members[Member list managers]
+  Teams --> Documents[Documents]
+  MoreTab --> FullSite[View full site]
+  Booking --> Person[Person]
+  Person --> Contact[Contact US-58]
+  Person --> QualsKeys[Quals and keys]
+  Booking --> Rollcall[Rollcall]
+  Booking --> Debrief[Debrief]
+  Booking --> Comments[Comments]
+  Booking --> BookingTasks[Booking tasks]
+  BookingTasks --> Task
+  Task --> TaskComments[Task detail]
+```
+
+- Home / Bookings / Inbox can all push the same Booking screen.
+- Inbox also opens Task, News, and other mapped destinations.
+- Task is first-class: More list + Home teasers + Inbox + **tasks section on Booking** when linked (no Task tab).
+- Switching tabs preserves each tab’s stack. Deep links land on the sensible tab + push; don’t always dump on Home.
+
+### Booking screen (hub of density)
+
+Single column, same online/offline:
+
+1. Facts (when, where, activity, status, notes / lead notes if allowed)
+2. **Primary actions** (role-aware): Respond · Confirm attendees · Complete debrief · Keys summary — policy-gated; offline disables or queues writes
+3. Guest list → row opens **Person** push screen
+4. Comments / related / tasks sections
+5. Single-person guest manage (Later) as overflow on guest list
+
+**Person** push: identity, attendance, Contact (US-58 gate), Quals/Keys (lead/manager). Back → booking. Never a Filament modal.
+
+### Role behaviour without mode-switching
+
+| Role | Nav difference |
+| --- | --- |
+| Member / attendee | Home + Bookings + Inbox; booking respond + limited roster/contact |
+| Lead | Same tabs; Home shows led/debrief cards; booking gains rollcall/debrief/keys/roster enrichment |
+| Manager | Same; Home may add triage; More gains team directory; booking gains manager-capable actions |
+| Oversight / admin | Same member shell if they have memberships; View full site for Admin |
+
+### Nav pitfalls
+
+- Don’t mirror Filament sidebar groups in a hamburger.
+- Don’t add a “Manager app” tab.
+- Don’t let markdown/inbox open Filament mid-stack.
+- Don’t omit the out icon on Filament exits — or use it on in-app `/m` links.
+- Don’t hide Home behind “up to Teams dashboard”.
+- **Don’t make tab roots Filament hops** — Home / Bookings / Inbox / More stay on `/m`.
+- Offline: keep tab bar; dead-end only for uncacheable routes → fallback with Home.
+
+## Member panel → first-draft `/m` nav
+
+Rule: anything in today’s Member panel nav (or Account user-menu cluster) appears in the first-draft `/m` IA. **Tab roots are always `/m` screens** — empty/incomplete landings that fill in before ship; a landing may offer a link to the matching Filament area (out icon), but the tab itself never redirects there. **More menu rows** (and nested Account/Teams rows) may Filament-exit until native. Only omit when **explicitly justified**. No silent drops.
+
+| Member surface | Today | First-draft `/m` | Notes |
+| --- | --- | --- | --- |
+| **Home** | Sidebar | Home tab root — `/m` landing until widgets | Never a Filament tab hop |
+| **Calendar** | Sidebar | Under Bookings (agenda first; month later) | Not a fifth tab |
+| **Bookings** | Sidebar | Bookings tab root → agenda as Slice 1 fills in | Stay on `/m` |
+| **News** | Sidebar | More → News; inbox deep links when mapped | At least as early as Qualifications; stub → full site OK |
+| **Tasks** | Sidebar | More → Tasks; also on booking when linked | Not a primary tab |
+| **Inbox** | Personal | Inbox tab root only | Optional Filament link on landing |
+| **My keys** | Personal | More → My keys | Stub OK |
+| **Logbook** | Personal | More → Logbook | Stub OK |
+| **Qualifications** | Personal | More → Qualifications | Filament link OK; native Later |
+| **Report an incident** | Personal | Always in More (+ prefer durable shortcut) | Safety > polish; Filament OK initially |
+| **Account (cluster)** | User menu / `/account/` | More → Account → option list | App cluster even when rows Filament-exit. Later: avatar/name summary header |
+| **Help** | Resource + user menu | **Omit** unless app-only tours exist | Filament tours don’t help from `/m` |
+| **Teams** (cross-panel) | Sidebar | More → Teams → light team menu | Not a Filament panel hop. Later: team switcher + Everything |
+| **Admin** (cross-panel) | Sidebar | More → View full site / Admin (out icon) | Filament-only by design |
+
+**First-draft chrome:** tabs Home · Bookings · Inbox · More — each tab root is an in-app `/m` screen from Slice 0. Complete More roster (Filament links OK on rows).
+
+## Build sequence
+
+Shell first, then modules until the MVP test passes. Prefer vertical value over long empty chrome.
+
+### Slice 0 — `/m` shell
+
+- Layout: top bar, pull-to-refresh, tabs Home · Bookings · Inbox · More
+- **Tab roots stay on `/m`** (incomplete landings + optional “Open on full site” OK)
+- More: full Member checklist; Report an incident always; Open app on Filament (in icon)
+- Equivalence map stub + sticky full-site (auto-switch still off)
+- Manifest `start_url` `/m`, scope `/m` when ready for install testers
+- Offline page: `online` + `/m/api/ok` probe → auto-return
+- **Done when:** phone lands in `/m`, all four tabs open `/m` roots, can hop to Filament from landings/More and back
+
+### Slice 1 — Bookings spine
+
+- Agenda (today-anchored, my/rota filter, sticky pref; continuous preferred)
+- Booking detail + respond online
+- Map Filament booking URLs ↔ `/m/bookings/{id}`
+- **Done when:** Home/Bookings → booking → respond without Filament
+
+### Slice 2 — Inbox
+
+- List/open; deep links via map
+- Cog → notification settings (Filament OK)
+- **Done when:** notification → `/m` booking (or explicit full site if unmapped)
+
+### Slice 3 — Person / contact / roster
+
+- Person push; US-18/19 + local US-58; lead quals/keys read
+- **Done when:** on-the-day contact/roster works online in `/m`
+
+### Slice 4 — Today offline read
+
+- Snapshot warm + IndexedDB; same UI from cache; writes disabled offline
+- Enhance SW for shell assets / hub
+- **Done when:** airplane mode still shows today’s warmed bookings
+
+### Slice 5 — Home attention
+
+- Needs response, this week/today, next led, debriefs due — reuse list/snapshot APIs
+- **Done when:** Home is useful triage
+
+**Discipline:** don’t block Slice 1 on offline or person PII; don’t block shell on JSON snapshots. Expand the equivalence map with every native screen.
+
+### Rollout: manual `/m` until MVP, then auto-switch
+
+1. Ship `/m` with auto-switching **OFF**.
+2. Reach `/m` only deliberately (URL, bookmark, Open app for testers, allowlist).
+3. Flag gates sticky-aware Filament → `/m` redirects and default phone post-login → `/m`.
+4. When slices 0–5 pass: turn flag **ON** in production.
+5. Equivalence map and More Filament exits work the whole time — only automatic steering waits.
+
+### Local phone testing
+
+| Approach | When it works | Limits |
+| --- | --- | --- |
+| **LAN HTTP** (`http://$(ipconfig getifaddr en0)/…`) | Layout, tabs, Filament hops, most online `/m` UI | Not a secure context — SW / install / offline usually won’t register on a phone |
+| **HTTPS tunnel** (e.g. cloudflared) | Full PWA: SW, install, offline slice | Point `APP_URL` / trust proxies / Vite at the public URL when assets break |
+| **mkcert + LAN HTTPS** | Same as tunnel without Cloudflare | Local CA on the phone is fiddly |
+
+**Practical split:** en0 for shell + bookings + inbox while auto-switch is off; cloudflared (or equivalent) for Slice 4 / Add to Home Screen / SW. Production deploy is optional for product-owner iteration.
+
+## Gap from today
+
+| Piece | Gap |
+| --- | --- |
+| Doc + architecture framing | This pass |
+| Mobile shell + `start_url` `/m` + View full site | Medium |
+| Equivalence map + sticky routing + markdown rewrite | Medium (small core, grows) |
+| Home | Medium |
+| Booking + person screens (online) | Medium–large |
+| Respond online (Action JSON) | Small–medium |
+| Snapshot APIs + today offline cache | Medium–large |
+| Contact PII + local US-58 in PWA | Medium+ |
+| Account / logbook / … migration | Large — after MVP |
+| Offline outbox | Later |
+| Offline Filament | Skip |
+
+## Beyond MVP — tiered cache and write outbox
+
+Design kept from the earlier Filament-layer note so on-the-day work does not paint us into a corner. Schedule with rollcall/debrief / directory slices, not MVP.
+
+### Priority surfaces (on the day)
+
+**Read:** today’s bookings; attendees + contacts ([US-18](stories/US-18-lead-instructor-contact-access.md) / [US-19](stories/US-19-participant-lead-contact-access.md) + [US-58](stories/US-58-personal-data-viewing-acknowledgement.md)); quals and keys ([US-52](stories/US-52-lead-instructor-session-roster.md)); tasks, related bookings, comments ([US-22](stories/US-22-task-management.md), [US-37](stories/US-37-related-bookings-multi-day.md), [US-40](stories/US-40-booking-commenting-threads.md)).
+
+**Write:** rollcall (`ConfirmAttendanceAction`); debrief (`CompleteDebriefAction`); delayed flush; consolidate differing pending PATCHes before flush.
+
+### Team-member cache
+
+Rollcall can pull in **any non-suspended team member**, not only the guest list. Caching only today’s attendees is not enough for offline rollcall.
 
 | Tier | What | Who may hold it offline | Notes |
 | --- | --- | --- | --- |
-| **Directory** | Member id, display name, avatar | Lead/manager who can run rollcall for a team with a booking spanning today | Enough to search and add someone to local rollcall marks |
-| **Roster enrichment** | In-date quals (incl. permit restrictions), key rings | Same actor; **whole team** | **Primary goal:** instant access on-site with no signal — especially qualifications ([US-52](stories/US-52-lead-instructor-session-roster.md), [US-66](stories/US-66-audience-qualification-requirements.md)). Less sensitive than Contact PII. Day-slimming (quals for today’s activity/audience; keys for today’s venues/locks) is payload/storage optimisation, not a privacy requirement; prefer useful qualification detail over aggressive trim |
-| **Contact PII** | Phone, emergency contact | Two audiences | **(A) Lead/manager:** warm whole-team contact when they have an in-window booking spanning today. **(B) Attendee / invitee (accepted/tentative), including non-team-members:** warm only what stories/policy already allow — lead phone + emergency ([US-19](stories/US-19-participant-lead-contact-access.md)); phone for team managers who are also attending (`BookingAttendancePolicy::viewPhone`). Never whole-team contact onto attendee devices. Non-members discover the booking via the **member** dashboard and open the same booking detail they already get online |
+| **Directory** | Member id, display name, avatar | Lead/manager who can run rollcall for a team with a booking spanning today | Search and add to local rollcall marks |
+| **Roster enrichment** | In-date quals (incl. permit restrictions), key rings | Same actor; **whole team** | Instant on-site access ([US-52](stories/US-52-lead-instructor-session-roster.md), [US-66](stories/US-66-audience-qualification-requirements.md)). Less sensitive than Contact PII |
+| **Contact PII** | Phone, emergency contact | Two audiences | **(A) Lead/manager:** warm whole-team contact when they have an in-window booking spanning today. **(B) Attendee / invitee (accepted/tentative):** warm only what policy allows — lead phone + emergency ([US-19](stories/US-19-participant-lead-contact-access.md)); phone for attending team managers (`BookingAttendancePolicy::viewPhone`). Never whole-team contact onto attendee devices |
 
-### Safety / hygiene
+#### Safety / hygiene
 
-- Scope prefetch by role: lead/manager directory + whole-team Contact PII + roster enrichment only when they have a booking spanning today; attendees get today’s booking snapshot plus **narrow** lead / attending-manager Contact PII. Non-member invitees do not get team directory or roster enrichment.
-- Exclude suspended members; drop them on next successful sync.
-- **Expire using story windows:** wipe Contact PII, directory, and read snapshot when [US-18](stories/US-18-lead-instructor-contact-access.md) / [US-19](stories/US-19-participant-lead-contact-access.md) (and “no remaining relevant booking today”) say the window ends; also wipe on logout or when eligibility ends. Do **not** keep the directory overnight for next-day offline debrief.
-- **Refresh while warm:** re-fetch on reconnect / periodic background sync so revoked membership, suspension, and edited phone/emergency details replace the device copy.
-- Treat device storage as sensitive (encrypted IndexedDB / platform storage where available); Contact PII is the highest-sensitivity tier.
-- Server remains source of truth; when an offline-added member flushes, server re-checks membership, suspension, and authorisation.
+- Scope prefetch by role; exclude suspended members; drop them on next successful sync.
+- **Expire using story windows:** wipe Contact PII, directory, and read snapshot when US-18/US-19 (and “no remaining relevant booking today”) say the window ends; also wipe on logout or when eligibility ends. Do **not** keep the directory overnight for next-day offline debrief.
+- **Refresh while warm:** re-fetch on reconnect / periodic background sync.
+- Treat device storage as sensitive; Contact PII is the highest-sensitivity tier.
+- Server remains source of truth on flush.
 
-**Non-team-member invitees:** no separate offline path. Same attendee read + Contact PII rules; entry is member dashboard → booking. [US-50](stories/US-50-invite-non-members.md) is still deferred for inviting; roster access outside membership is already called out in [stories/README](stories/README.md) (Attendee role).
+**Non-team-member invitees:** no separate offline path. Same attendee read + Contact PII rules. [US-50](stories/US-50-invite-non-members.md) remains deferred for inviting.
 
-**US-58 offline:** do **not** prefetch acknowledgement rows. Record acknowledgements **locally** (per-person / per-section / 30 minutes), gate Contact PII display on that local record, and **sync acknowledgements out** when signal returns for the server audit trail. If offline and there is no local acknowledgement (or it has expired), the user acknowledges again.
+**US-58 offline:** do **not** prefetch acknowledgement rows. Record acknowledgements **locally** (per-person / per-section / 30 minutes), gate Contact PII on that local record, and **sync acknowledgements out** when signal returns. If offline with no local ack (or expired), acknowledge again.
 
-**Team size:** not expected to be a problem for typical teams. Monitor payload bytes per tier and device storage growth once a cache exists — not a design blocker up front.
+### Snapshot retention
 
-## Snapshot retention (Phase 1)
+- Prefetch only when the actor has at least one relevant booking **spanning today** (booking timezone).
+- Pending outbox ≠ directory: keep queued write payloads; directory and Contact PII can be wiped.
+- No overnight offline debrief for now — completing debrief after the day is an **online** action.
+- Later (parked): light next-day warm (ulid + name + attendance awaiting debrief) without Contact PII.
 
-- **Warm only when useful:** prefetch only when the actor has at least one relevant booking **spanning today** (booking timezone) where they are lead or manager (or, for attendees, a booking they attend today).
-- **Pending outbox ≠ directory:** if rollcall / debrief is already composed and only waiting to flush, keep the queued payload; directory and Contact PII can be wiped.
-- **Not composed by end of day:** no overnight offline debrief for now. Completing debrief after the day is an **online** action.
-- **Later (not now):** a next-day warm could stay light — member ulid + name, plus attendance for bookings awaiting debrief — without Contact PII. Parked.
-
-## Sync / write outbox (Phase 2)
+### Sync / write outbox
 
 ```mermaid
 flowchart LR
@@ -78,31 +478,32 @@ flowchart LR
   Actions --> Server[ServerOfRecord]
 ```
 
-### Conflict / late-sync assumptions
+**Conflict / late-sync:**
 
-- **Debrief already completed** when an offline debrief finally flushes: non-error. Another lead/manager got there first; expect same/similar data. Drop or no-op the local payload and refresh from server. **No actor-facing notice.**
-- **Attendance mark conflicts:** **later timestamp wins** (after device–server delta). Prefer per-attendee marks with client event time over whole-form last-write.
+- **Debrief already completed** when offline debrief flushes: non-error; drop/no-op and refresh. **No actor-facing notice.**
+- **Attendance mark conflicts:** later timestamp wins (after device–server delta). Prefer per-attendee marks with client event time.
 
 ## Design constraints (“don’t block”)
 
-Use these during normal feature work:
+Use during normal feature work (Filament and `/m`):
 
-- **Client time is a sync norm:** device clocks drift. Any offline-originated event that orders, expires, or conflicts on time should carry the device’s event time **and** send device `now` on each sync/flush so a **device–server delta** can normalise times. Prefer this pattern by default for new sync payloads.
-- Prefer invokable Actions (or similar domain services) for attendance, debrief, and other on-the-day mutations; avoid Filament-only side effects that a sync path cannot reuse.
+- **Client time is a sync norm:** offline-originated events that order, expire, or conflict should carry device event time **and** send device `now` on each sync/flush for a device–server delta.
+- Prefer invokable Actions (or similar domain services) for attendance, debrief, and other on-the-day mutations; avoid Filament-only side effects a sync path cannot reuse.
 - Prefer merge-friendly write shapes (per-attendee marks with client timestamps) over “replace entire form state” where possible.
-- Avoid baking critical on-the-day data only into Livewire ephemeral state or one-shot modal closes with no durable draft model.
-- Keep Contact PII display behind US-58 and calendar-day windows. Offline: local ack → optional outbox sync. Warm whole-team contact only onto lead/manager devices; warm lead (+ attending manager phone) onto attendee devices per US-19. Offline booking detail must match existing story visibility. Keep directory / roster / contact tiers separable.
-- Prefer progressive enhancement on booking view / today’s schedule surfaces rather than desktop-only dense tables for the same jobs.
+- Avoid baking critical on-the-day data only into Livewire ephemeral state.
+- Keep Contact PII behind US-58 and calendar-day windows. Keep directory / roster / contact tiers separable.
+- Prefer progressive enhancement on booking / today’s schedule surfaces rather than desktop-only dense tables for the same jobs.
 - When changing rollcall “add person” search or team-member listing, prefer shapes that could back a prefetchable directory snapshot (stable ids, name, avatar, team scope).
+- Prefer snapshot-friendly Support builders; expect ongoing domain extraction so Filament and `/m` stay thin over shared domain.
 
 ## Current anchors
 
 - Write logic already lives in invokable Actions used by Filament modals.
 - UI already uses `modal-mobile-full` in several booking panels; responsive affordances are not the same as offline/PWA.
-- No general member API yet (`routes/api.php` is webhooks-only) — later offline clients need stable, authorisation-aware read/write contracts, including a team directory snapshot for rollcall.
-- GDPR / contact windows are calendar-day based in the booking timezone — offline caches must respect expiry, not just “last sync”.
-- Phase 0: `public/site.webmanifest` (`start_url` `/dashboard`), browser icons partial, minimal service worker + offline fallback page (static only).
+- No general member API yet (`routes/api.php` is webhooks-only) — `/m` needs stable, authorisation-aware read/write contracts.
+- GDPR / contact windows are calendar-day based in the booking timezone — offline caches must respect expiry.
+- Transitional shell: `public/site.webmanifest` (`start_url` `/dashboard`, `scope` `/`), minimal service worker + offline fallback (static only). Retarget to `/m` when the client ships.
 
 ## Formal stories
 
-No dedicated PWA user story yet. Add a `US-xx` when Phase 1 or 2 is scheduled and needs backlog status and acceptance criteria. Until then this note is enough.
+No dedicated PWA user story yet. Add a `US-xx` when the `/m` MVP build is scheduled and needs backlog status and acceptance criteria. Until then this note is enough.
