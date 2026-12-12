@@ -28,7 +28,10 @@ class MobileShellTest extends TestCase
             ->assertOk()
             ->assertSee(__('The mobile app is in development'), false)
             ->assertSee(__('Open full site'), false)
-            ->assertSee(route('mobile.full-site'), false);
+            ->assertSee(route('mobile.full-site'), false)
+            ->assertSee('color-scheme', false)
+            ->assertSee('prefers-color-scheme', false)
+            ->assertSee('dark:bg-slate-950', false);
 
         $this->get(route('mobile.bookings'))
             ->assertOk()
@@ -42,7 +45,14 @@ class MobileShellTest extends TestCase
         $this->get(route('mobile.more'))
             ->assertOk()
             ->assertSee(__('Report an incident'), false)
+            ->assertSee(__('Settings'), false)
+            ->assertSee(route('mobile.settings'), false)
             ->assertSee(__('View full site'), false);
+
+        $this->get(route('mobile.settings'))
+            ->assertOk()
+            ->assertSee(__('Appearance'), false)
+            ->assertSee(route('mobile.more'), false);
     }
 
     public function test_tab_bar_links_stay_on_mobile_routes(): void

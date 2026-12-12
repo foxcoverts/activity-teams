@@ -51,6 +51,11 @@ class MoreController extends Controller
                     'external' => true,
                 ],
                 [
+                    'label' => __('Settings'),
+                    'url' => route('mobile.settings'),
+                    'external' => false,
+                ],
+                [
                     'label' => __('View full site'),
                     'url' => route('mobile.full-site'),
                     'external' => true,

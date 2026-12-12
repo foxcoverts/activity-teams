@@ -77,6 +77,7 @@ Stay inside Laravel, Vite 8, Tailwind 4, session auth. Do **not** introduce Iner
 | **URL** | `/m/*` same origin (`auth` middleware) | Short; same session as Filament; not a subdomain for MVP |
 | **Auth** | Existing session cookie | No Sanctum/token app for MVP |
 | **UI** | Blade layouts + Vite Tailwind | Same visual system; no second CSS stack |
+| **Appearance** | System **`prefers-color-scheme`** (Tailwind `dark:` media) from Slice 0 | Light and dark kept honest as screens land; optional manual override later under **More → Settings** |
 | **Behaviour** | Alpine.js + small `resources/js/mobile/*` modules | Push screens, offline banner, cache reads |
 | **Data** | Session-authenticated **JSON snapshot** endpoints under `/m/api/…` or `/m/data/…` | Warm IndexedDB; same payloads online/offline |
 | **Offline** | Evolve [`public/sw.js`](../public/sw.js): precache mobile shell; navigate miss → hub/fallback; IndexedDB for booking snapshots | Phase 0 SW already exists |
@@ -232,6 +233,8 @@ Target IA once the action map is largely on `/m` — detect nav behaviour now, b
 
 ### Chrome
 
+- **Appearance:** follow OS **`prefers-color-scheme`** from Slice 0 (Tailwind `dark:` media + `color-scheme: light dark`). Design and review screens in both light and dark. Optional manual override later under **More → Settings** (in-app only).
+- **Settings (`/m/settings`):** More → Settings — phone-client prefs, future appearance toggle, and any app diagnostics/stats discovered along the way. Not a Filament surface; no out icon.
 - **Top bar:** Back (when stack depth > 0), title; quiet **Offline** pill when disconnected / serving cache. Prefer **pull-to-refresh** over a Reload button. Explicit retry only on dead-end offline fallback if pull isn’t available.
 - **Offline fallback:** listen for `online` / `visibilitychange`, and/or periodically probe **`/m/api/ok`** (or `/up`-style); on success, auto-navigate back to `/m` (or last intended URL). Prefer a real request over `navigator.onLine` alone.
 - **Bottom tabs (≤4):** Home · **Bookings** · Inbox · More.
@@ -276,6 +279,7 @@ flowchart TB
   Teams --> Leaders[Leaders]
   Teams --> Members[Member list managers]
   Teams --> Documents[Documents]
+  MoreTab --> Settings[Settings]
   MoreTab --> FullSite[View full site]
   Booking --> Person[Person]
   Person --> Contact[Contact US-58]
@@ -343,6 +347,7 @@ Rule: anything in today’s Member panel nav (or Account user-menu cluster) appe
 | **Account (cluster)** | User menu / `/account/` | More → Account → option list | App cluster even when rows Filament-exit. Later: avatar/name summary header |
 | **Help** | Resource + user menu | **Omit** unless app-only tours exist | Filament tours don’t help from `/m` |
 | **Teams** (cross-panel) | Sidebar | More → Teams → light team menu | Not a Filament panel hop. Later: team switcher + Everything |
+| **Settings** (app-only) | — | More → Settings (`/m/settings`) | In-app only: appearance prefs later, device/app stats; never Filament-exit |
 | **Admin** (cross-panel) | Sidebar | More → View full site / Admin (out icon) | Filament-only by design |
 
 **First-draft chrome:** tabs Home · Bookings · Inbox · More — each tab root is an in-app `/m` screen from Slice 0. Complete More roster (Filament links OK on rows).

@@ -31,7 +31,7 @@
     ];
 @endphp
 
-<nav class="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+<nav class="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-slate-800 dark:bg-slate-950/95"
     aria-label="{{ __('Primary') }}">
     <ul class="mx-auto flex max-w-lg items-stretch justify-around px-1 pt-1">
         @foreach ($items as $item)
@@ -40,7 +40,7 @@
             @endphp
             <li class="flex-1">
                 <a href="{{ route($item['route']) }}"
-                    class="flex flex-col items-center gap-0.5 px-1 py-2 text-xs {{ $active ? 'font-semibold text-sky-600' : 'text-slate-500' }}"
+                    class="flex flex-col items-center gap-0.5 px-1 py-2 text-xs {{ $active ? 'font-semibold text-sky-600 dark:text-sky-400' : 'text-slate-500 dark:text-slate-400' }}"
                     @if ($active) aria-current="page" @endif>
                     <x-dynamic-component :component="$active ? $item['iconActive'] : $item['icon']" class="size-6" />
                     <span>{{ $item['label'] }}</span>

@@ -1,14 +1,15 @@
 <x-mobile.layout :title="$title" :tab="$tab">
-    <ul class="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+    <ul
+        class="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
         @foreach ($rows as $row)
             <li>
                 <a href="{{ $row['url'] }}"
-                    class="flex items-center justify-between gap-3 px-4 py-3.5 text-sm font-medium text-slate-900 hover:bg-slate-50">
+                    class="flex items-center justify-between gap-3 px-4 py-3.5 text-sm font-medium text-slate-900 hover:bg-slate-50 dark:text-slate-100 dark:hover:bg-slate-800/80">
                     <span>{{ $row['label'] }}</span>
                     @if ($row['external'] ?? false)
-                        <x-heroicon-o-arrow-right-start-on-rectangle class="size-5 shrink-0 text-slate-400" />
+                        <x-heroicon-o-arrow-right-start-on-rectangle class="size-5 shrink-0 text-slate-400 dark:text-slate-500" />
                     @else
-                        <x-heroicon-o-chevron-right class="size-5 shrink-0 text-slate-400" />
+                        <x-heroicon-o-chevron-right class="size-5 shrink-0 text-slate-400 dark:text-slate-500" />
                     @endif
                 </a>
             </li>
