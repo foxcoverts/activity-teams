@@ -86,11 +86,24 @@
     </main>
     <script>
         (() => {
-            const RETURN_URL = '/m';
+            const FALLBACK_URL = '/m';
             const OK_URL = '/m/api/ok';
             const UP_URL = '/up';
             const POLL_MS = 15000;
             let returning = false;
+
+            // SW serves this body for the failed navigate, so the address bar
+            // usually still holds the intended URL. Only fall back to /m when
+            // the document itself is /offline.html.
+            function returnUrl() {
+                const path = window.location.pathname;
+
+                if (path === '/offline.html' || path.endsWith('/offline.html')) {
+                    return FALLBACK_URL;
+                }
+
+                return window.location.href;
+            }
 
             async function networkIsBack() {
                 try {
@@ -129,11 +142,11 @@
                 }
 
                 returning = true;
-                window.location.replace(RETURN_URL);
+                window.location.replace(returnUrl());
             }
 
             document.getElementById('offline-retry')?.addEventListener('click', () => {
-                void maybeReturn().then((_) => {
+                void maybeReturn().then(() => {
                     if (! returning) {
                         window.location.reload();
                     }

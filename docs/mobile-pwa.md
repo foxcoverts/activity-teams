@@ -371,7 +371,7 @@ Shell first, then modules until the MVP test passes. Prefer vertical value over 
 - More: Member checklist including Account + Teams push clusters; Report an incident always; Open app on Filament (in icon)
 - Equivalence map + sticky full-site (auto-switch still off)
 - Manifest `start_url` `/m`, scope `/m`
-- Offline page: `online` + `/m/api/ok` probe → auto-return
+- Offline page: `online` + `/m/api/ok` probe → reload the intended URL (fall back to `/m` only if the document is `/offline.html`)
 - **Done when:** phone lands in `/m`, all four tabs open `/m` roots, can hop to Filament from landings/More and back
 
 ### Slice 1 — Bookings spine

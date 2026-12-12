@@ -51,6 +51,8 @@ class PwaShellTest extends TestCase
         $this->assertStringContainsString('not available offline yet', $html);
         $this->assertStringContainsString('/m/api/ok', $html);
         $this->assertStringContainsString("addEventListener('online'", $html);
+        $this->assertStringContainsString('offline.html', $html);
+        $this->assertStringContainsString('window.location.href', $html);
         $this->assertFileExists(public_path('sw.js'));
     }
 
