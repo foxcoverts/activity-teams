@@ -13,6 +13,12 @@ let suppressRecord = false;
 let leaveBound = false;
 /** @type {MutationObserver|null} */
 let modalAdvanceObserver = null;
+/**
+ * Set when an advanceOn('click') trigger that opens the next soft-modal step is
+ * clicked. Soft-modal ensure then waits for that open instead of .click()ing the
+ * same control again (a second Filament mountAction can cancel the first).
+ */
+let expectSoftModalFromAdvanceOn = false;
 
 const ensureHandlers = {
     'user-menu-open': ensureUserMenuOpen,
@@ -315,6 +321,8 @@ function ensureLogbookModalOpen(triggerSelector) {
         return;
     }
 
+    // Previous / resume only — ensureStepTarget waits for an in-flight advanceOn
+    // open before calling this, so a second click does not cancel mountAction.
     document.querySelector(triggerSelector)?.click();
 }
 
@@ -970,6 +978,9 @@ function persistLeavingTour() {
  * Driver advanceOn moveNext before unload — that flashes the next popover.
  * Capture the click, persist a handoff to the next step, destroy quietly, and
  * leave the browser to follow the href.
+ *
+ * When the next runnable step is a soft modal, also latch expectSoftModalFromAdvanceOn
+ * so ensureStepTarget waits for the dialog instead of re-clicking this trigger.
  */
 function bindAdvanceOnNavigationHandoff(localIndex) {
     const absIndex = absoluteIndex(localIndex);
@@ -985,9 +996,15 @@ function bindAdvanceOnNavigationHandoff(localIndex) {
         return;
     }
 
+    const nextSoftModal = stepIsSoftModal(activeSteps[absIndex + 1]);
+
     const onClick = (event) => {
         if (!(event.target instanceof Element)) {
             return;
+        }
+
+        if (nextSoftModal) {
+            expectSoftModalFromAdvanceOn = true;
         }
 
         const link = event.target.closest('a[href]');
@@ -1158,24 +1175,39 @@ async function ensureStepTarget(step) {
         return Boolean(!step?.element || document.querySelector(step.element));
     }
 
-    runEnsure(step.ensure);
+    // Soft modals: advanceOn already clicked the trigger. Wait for that open
+    // instead of .click()ing again — a second mountAction can cancel the first
+    // (Logbook Add is Livewire-backed and often still in flight here). Previous
+    // / resume still call ensure to open the dialog when the latch is clear.
+    if (stepIsSoftModal(step)) {
+        const windowSelector = '.fi-modal.fi-modal-open .fi-modal-window';
+        const expectOpen = expectSoftModalFromAdvanceOn;
+        expectSoftModalFromAdvanceOn = false;
 
-    if (step.ensure === 'modal-closed') {
-        await waitForSelectorGone('.fi-modal.fi-modal-open');
-    } else if (step.ensure === 'respond-menu-closed') {
-        await waitUntil(() => !isVisible(respondMenuPanel()));
-    } else if (step.ensure === 'lead-person-visible') {
-        await waitUntil(() => isVisible(document.querySelector('[data-tour="member.booking.lead-person"]')));
-    } else if (step.ensure === 'booking-attendance-person-visible') {
-        await waitForSelectorGone('.fi-modal.fi-modal-open');
-        await waitUntil(() => isVisible(document.querySelector('[data-tour="teams.booking.attendance-menu"]')));
-    } else if (stepIsSoftModal(step)) {
-        await waitForSelector('.fi-modal.fi-modal-open .fi-modal-window', 3000);
+        if (expectOpen) {
+            await waitForSelector(windowSelector, 3000);
+        } else if (! await waitForSelector(windowSelector, 50)) {
+            runEnsure(step.ensure);
+            await waitForSelector(windowSelector, 3000);
+        }
     } else {
-        const delay = ensureDelay(step.ensure);
+        runEnsure(step.ensure);
 
-        if (delay > 0) {
-            await sleep(delay);
+        if (step.ensure === 'modal-closed') {
+            await waitForSelectorGone('.fi-modal.fi-modal-open');
+        } else if (step.ensure === 'respond-menu-closed') {
+            await waitUntil(() => !isVisible(respondMenuPanel()));
+        } else if (step.ensure === 'lead-person-visible') {
+            await waitUntil(() => isVisible(document.querySelector('[data-tour="member.booking.lead-person"]')));
+        } else if (step.ensure === 'booking-attendance-person-visible') {
+            await waitForSelectorGone('.fi-modal.fi-modal-open');
+            await waitUntil(() => isVisible(document.querySelector('[data-tour="teams.booking.attendance-menu"]')));
+        } else {
+            const delay = ensureDelay(step.ensure);
+
+            if (delay > 0) {
+                await sleep(delay);
+            }
         }
     }
 
@@ -1583,6 +1615,7 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
         },
         onDestroyed: (_element, _step, { reason } = {}) => {
             clearModalAdvanceObserver();
+            expectSoftModalFromAdvanceOn = false;
             triggeredLazyWireIds.clear();
             triggeredLazySchemaKeys.clear();
             const keyToRecord = activeKey;
