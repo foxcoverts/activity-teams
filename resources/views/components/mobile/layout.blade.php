@@ -15,17 +15,17 @@
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f172a">
     <title>{{ $title . ' — ' . config('app.name') }}</title>
     @include('partials.browser-icons')
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/mobile.css', 'resources/js/mobile/shell.js'])
 </head>
 
 <body class="font-sans antialiased bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
     <div class="mx-auto flex min-h-dvh max-w-lg flex-col">
         <header
-            class="sticky top-0 z-20 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95">
+            class="mobile-header sticky top-0 z-20 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95">
             <div class="flex items-center gap-3">
                 @if (filled($backUrl))
-                    <a href="{{ $backUrl }}"
-                        class="inline-flex items-center justify-center rounded-lg p-1.5 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                    <a href="{{ $backUrl }}" data-mobile-nav="back"
+                        class="inline-flex items-center justify-center rounded-lg p-1.5 text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
                         aria-label="{{ __('Back') }}">
                         <x-heroicon-o-chevron-left class="size-6" />
                     </a>
@@ -36,7 +36,7 @@
             </div>
         </header>
 
-        <main class="flex-1 px-4 py-4 pb-24">
+        <main class="mobile-main flex-1 px-4 py-4 pb-24">
             {{ $slot }}
         </main>
 

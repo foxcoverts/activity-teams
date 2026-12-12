@@ -31,7 +31,11 @@ class MobileShellTest extends TestCase
             ->assertSee(route('mobile.full-site'), false)
             ->assertSee('color-scheme', false)
             ->assertSee('prefers-color-scheme', false)
-            ->assertSee('dark:bg-slate-950', false);
+            ->assertSee('dark:bg-slate-950', false)
+            ->assertSee('mobile-main', false)
+            ->assertSee('mobile-header', false)
+            ->assertSee('mobile-tab-bar', false)
+            ->assertSee('data-mobile-nav="tab"', false);
 
         $this->get(route('mobile.bookings'))
             ->assertOk()

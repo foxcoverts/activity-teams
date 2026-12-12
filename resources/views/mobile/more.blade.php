@@ -4,7 +4,8 @@
         @foreach ($rows as $row)
             <li>
                 <a href="{{ $row['url'] }}"
-                    class="flex items-center justify-between gap-3 px-4 py-3.5 text-sm font-medium text-slate-900 hover:bg-slate-50 dark:text-slate-100 dark:hover:bg-slate-800/80">
+                    @if (! ($row['external'] ?? false)) data-mobile-nav="push" @endif
+                    class="flex items-center justify-between gap-3 px-4 py-3.5 text-sm font-medium text-slate-900 transition-colors hover:bg-slate-50 dark:text-slate-100 dark:hover:bg-slate-800/80">
                     <span>{{ $row['label'] }}</span>
                     @if ($row['external'] ?? false)
                         <x-heroicon-o-arrow-right-start-on-rectangle class="size-5 shrink-0 text-slate-400 dark:text-slate-500" />

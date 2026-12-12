@@ -1,0 +1,63 @@
+const NAV_KEY = 'mobile.nav';
+
+/**
+ * Record whether the next /m navigation is a tab change, push, or back
+ * so cross-document view transitions can pick a direction when supported.
+ */
+document.addEventListener(
+    'click',
+    (event) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+            return;
+        }
+
+        const link = event.target instanceof Element ? event.target.closest('a[data-mobile-nav]') : null;
+
+        if (!(link instanceof HTMLAnchorElement) || link.target === '_blank' || link.hasAttribute('download')) {
+            return;
+        }
+
+        try {
+            sessionStorage.setItem(NAV_KEY, link.dataset.mobileNav ?? 'tab');
+        } catch {
+            // Private mode / blocked storage — transitions still crossfade.
+        }
+    },
+    true,
+);
+
+function applyNavType(viewTransition) {
+    if (!viewTransition?.types) {
+        return;
+    }
+
+    let type = 'tab';
+
+    try {
+        type = sessionStorage.getItem(NAV_KEY) ?? 'tab';
+    } catch {
+        // ignore
+    }
+
+    viewTransition.types.add(type);
+}
+
+window.addEventListener('pageswap', (event) => {
+    if (event.viewTransition) {
+        applyNavType(event.viewTransition);
+    }
+});
+
+window.addEventListener('pagereveal', (event) => {
+    if (!event.viewTransition) {
+        return;
+    }
+
+    applyNavType(event.viewTransition);
+
+    try {
+        sessionStorage.removeItem(NAV_KEY);
+    } catch {
+        // ignore
+    }
+});

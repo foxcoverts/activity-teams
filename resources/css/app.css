@@ -9,8 +9,3 @@
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
-
-/* Mobile shell follows the OS appearance (Tailwind dark: = prefers-color-scheme). */
-.color-scheme-light-dark {
-    color-scheme: light dark;
-}
