@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Enums\BookingAttendeeStatus;
 use App\Enums\MailChannel;
+use App\Enums\MembershipRole;
 use App\Filament\Bookings\LogbookEntryAction;
 use App\Filament\Member\Pages\Logbook as LogbookPage;
+use App\Filament\Navigation\CrossPanelLinks;
 use App\Filament\Teams\Resources\Bookings\Pages\ViewBooking;
 use App\Mail\BookingLogbookNudgeMail;
 use App\Mail\CombinedDigestMail;
@@ -184,6 +186,26 @@ class LogbookTest extends TestCase
         $this->assertNotNull($attendance->logbook_ignored_at);
         $this->assertTrue(app(Logbook::class)->outstanding($member)->isEmpty());
         $this->assertTrue(app(Logbook::class)->canAdd($member, $booking->fresh()));
+    }
+
+    public function test_ignoring_an_outstanding_session_refreshes_the_nav_badge(): void
+    {
+        $member = User::factory()->teamMember()->create();
+        $booking = $this->pastBooking();
+        $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
+
+        $this->actingAs($member);
+        Filament::setCurrentPanel('member');
+
+        $this->assertSame('1', LogbookPage::getNavigationBadge());
+
+        Livewire::test(LogbookPage::class)
+            ->callAction('ignore', arguments: ['booking' => (string) $booking->getKey()])
+            ->assertNotified(__('Removed from outstanding'))
+            ->assertDispatched('refresh-sidebar')
+            ->assertDispatched('refresh-topbar');
+
+        $this->assertNull(LogbookPage::getNavigationBadge());
     }
 
     public function test_remove_deletes_entry_and_ignores_so_it_stays_off_outstanding(): void
@@ -861,6 +883,36 @@ class LogbookTest extends TestCase
             ->filterTable('team_id', $team->getKey())
             ->assertCanSeeTableRecords([$linked])
             ->assertCanNotSeeTableRecords([$external, $oldExternal]);
+    }
+
+    public function test_cross_panel_logbook_link_reuses_outstanding_badge(): void
+    {
+        $member = User::factory()->teamMember()->create();
+        $booking = $this->pastBooking();
+        $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
+        $this->actingAs($member);
+
+        $this->assertSame('1', LogbookPage::getNavigationBadge());
+        $this->assertSame(LogbookPage::getNavigationBadge(), CrossPanelLinks::logbook()->getBadge());
+    }
+
+    public function test_outstanding_badge_counts_sessions_from_other_teams_tenants(): void
+    {
+        $member = User::factory()->create();
+        $climbing = Team::factory()->create(['name' => 'Climbing']);
+        $archery = Team::factory()->create(['name' => 'Archery']);
+        $climbing->grant($member, MembershipRole::Member);
+        $archery->grant($member, MembershipRole::Member);
+
+        $booking = $this->pastBooking($climbing);
+        $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
+
+        $this->actingAs($member);
+        Filament::setCurrentPanel('teams');
+        Filament::setTenant($archery);
+
+        $this->assertSame('1', LogbookPage::getNavigationBadge());
+        $this->assertSame('1', CrossPanelLinks::logbook()->getBadge());
     }
 
     private function pastBooking(?Team $team = null): Booking

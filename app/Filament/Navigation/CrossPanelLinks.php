@@ -145,6 +145,7 @@ class CrossPanelLinks
             ->group(TeamsNavigationGroup::Personal)
             ->icon(Heroicon::OutlinedBookOpen)
             ->sort(3)
+            ->badge(fn (): ?string => Logbook::getNavigationBadge())
             ->url(fn (): string => Logbook::getUrl(panel: 'member'))
             ->visible(fn (): bool => static::canAccessMemberPanel());
     }
