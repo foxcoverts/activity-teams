@@ -152,6 +152,33 @@ class OverrideAttendanceTest extends TestCase
         Mail::assertNothingQueued();
     }
 
+    public function test_a_manager_recording_their_own_attendance_stays_silent(): void
+    {
+        Mail::fake();
+
+        $manager = User::factory()->teamManager()->create();
+        $booking = Booking::factory()->create();
+        $this->attend($booking, $manager, BookingAttendeeStatus::NeedsAction);
+
+        app(OverrideAttendanceAction::class)(
+            $booking,
+            $manager,
+            $manager,
+            BookingAttendeeStatus::Accepted,
+            'Said yes in the hut',
+        );
+
+        $this->assertSame(
+            BookingAttendeeStatus::Accepted,
+            $booking->attendees()->find($manager)->attendance->status,
+        );
+        $this->assertFalse(
+            $manager->notifications()->where('type', AttendanceRecordedNotification::class)->exists(),
+        );
+        Mail::assertNothingSent();
+        Mail::assertNothingQueued();
+    }
+
     public function test_a_maybe_recorded_by_a_manager_asks_for_a_definite_answer(): void
     {
         Mail::fake();
