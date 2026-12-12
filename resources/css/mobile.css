@@ -132,3 +132,23 @@
         animation: none !important;
     }
 }
+
+/*
+ * Attendance colour bar — same RGB cues as Filament calendar/table rows
+ * (BookingAttendanceBar / booking-row--attendance-*).
+ */
+.mobile-booking-row.booking-row--attendance-accepted {
+    border-inline-start: 0.2rem solid rgb(22 163 74);
+}
+
+.mobile-booking-row.booking-row--attendance-tentative {
+    border-inline-start: 0.2rem solid rgb(217 119 6);
+}
+
+.mobile-booking-row.booking-row--attendance-needs-action {
+    border-inline-start: 0.2rem solid rgb(107 114 128);
+}
+
+.mobile-booking-row.booking-row--attendance-declined {
+    border-inline-start: 0.2rem solid rgb(220 38 38);
+}

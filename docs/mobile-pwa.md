@@ -9,7 +9,7 @@ Priorities and design for a **dedicated mobile PWA** at `/m`, separate from the 
 | Piece | Status |
 | --- | --- |
 | **Early installable shell** | Done — `public/site.webmanifest` (`start_url` `/dashboard`, `scope` `/`), minimal [`public/sw.js`](../public/sw.js) + offline fallback (static only). **Transitional:** still Filament-scoped; not the `/m` product. |
-| **Dedicated `/m` client (MVP)** | In progress — Slice 0 shell under `/m` (tabs + landings). Home shows a temporary “in development” notice with Open full site until MVP; remove that notice when the member-phone MVP ships. |
+| **Dedicated `/m` client (MVP)** | In progress — Slice 0 shell under `/m`; Bookings tab has a rota-style stacked list (attendance bar; Filament exit per row). Home still shows a temporary “in development” notice until MVP. |
 | **Today offline read (MVP Slice 4)** | Design only. |
 | **Tiered directory / Contact PII cache + write outbox** | Beyond MVP — design kept below. |
 
@@ -147,6 +147,10 @@ Comments write, tasks, optional month grid under Bookings, profile/logbook/keys,
 **Merchandise:** not part of `/m` MVP. After this MVP lands, merch on `/m` is a separate product call; if pursued, build it in the **merch feature area**, not as an ad-hoc More stub here.
 
 Admin density, kit ops, documents setup — **View full site**.
+
+### Steal Filament UX that already fits a phone
+
+Before inventing `/m` patterns, **reuse Member (and other) Filament UI that already works in a narrow viewport**: attendance colour bars, booking-row chips (time, venue, team brand, response, lead), status colours from `Palette` / enums, icons, British copy, and similar list density. Prefer shared Support helpers, Blade partials, or CSS classes over a parallel visual language. Skip dense desktop-only chrome (multi-column forms, tenant switcher). **Tables are unlikely to be the right `/m` view** — prefer stacked rows, push screens, and chips (dashboard widget rows are the better inheritance than Filament resource tables). When something is almost right, adapt it rather than redesigning from scratch.
 
 ### Booking screen parity (data)
 
@@ -371,6 +375,7 @@ Shell first, then modules until the MVP test passes. Prefer vertical value over 
 ### Slice 1 — Bookings spine
 
 - Agenda (today-anchored, my/rota filter, sticky pref; continuous preferred)
+- **First cut:** simple rota-style list on the Bookings tab. Reuse Member rota query semantics and **steal** the Filament booking-row language that fits mobile (attendance colour bar, time/venue/team chips as practical). Tap may Filament-exit until native detail lands.
 - Booking detail + respond online
 - Map Filament booking URLs ↔ `/m/bookings/{id}`
 - **Done when:** Home/Bookings → booking → respond without Filament
@@ -494,6 +499,7 @@ flowchart LR
 
 Use during normal feature work (Filament and `/m`):
 
+- **Prefer existing phone-fit Filament UX on `/m`:** when building mobile screens, check Member widgets, booking rows, badges, and palette colours first; reuse or extract rather than inventing a second look. Do not port Filament resource tables into `/m` — use stacked lists / push screens instead.
 - **Client time is a sync norm:** offline-originated events that order, expire, or conflict should carry device event time **and** send device `now` on each sync/flush for a device–server delta.
 - Prefer invokable Actions (or similar domain services) for attendance, debrief, and other on-the-day mutations; avoid Filament-only side effects a sync path cannot reuse.
 - Prefer merge-friendly write shapes (per-attendee marks with client timestamps) over “replace entire form state” where possible.

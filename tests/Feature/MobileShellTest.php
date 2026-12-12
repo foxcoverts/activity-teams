@@ -39,7 +39,7 @@ class MobileShellTest extends TestCase
 
         $this->get(route('mobile.bookings'))
             ->assertOk()
-            ->assertSee(__('Your bookings agenda will appear here.'), false)
+            ->assertSee(__('Nothing on your rota right now.'), false)
             ->assertSee(__('Open on full site'), false);
 
         $this->get(route('mobile.inbox'))
