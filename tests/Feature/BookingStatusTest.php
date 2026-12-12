@@ -629,18 +629,17 @@ class BookingStatusTest extends TestCase
         $this->assertFalse($attendeeManager->notifications()->where('type', LeadNeededNotification::class)->exists());
         Mail::assertNotQueued(LeadNeededMail::class);
 
-        Mail::assertSent(BookingChangedMail::class, function (BookingChangedMail $mail) use ($actor): bool {
+        // Actor cleared the lead themselves — no self update mail (unless calendar channel).
+        Mail::assertNotSent(BookingChangedMail::class, fn (BookingChangedMail $mail): bool => $mail->hasTo($actor->email));
+
+        Mail::assertSent(BookingChangedMail::class, function (BookingChangedMail $mail) use ($attendeeManager): bool {
             $html = $mail->render();
 
-            return $mail->hasTo($actor->email)
+            return $mail->hasTo($attendeeManager->email)
                 && str_contains($html, 'Booking updated')
                 && str_contains($html, 'Lead instructor needed')
                 && str_contains($html, 'This booking has no lead instructor.')
                 && str_contains($html, 'border-left: 4px solid #d97706');
-        });
-        Mail::assertSent(BookingChangedMail::class, function (BookingChangedMail $mail) use ($attendeeManager): bool {
-            return $mail->hasTo($attendeeManager->email)
-                && str_contains($mail->render(), 'Lead instructor needed');
         });
         Mail::assertSent(BookingChangedMail::class, function (BookingChangedMail $mail) use ($lead): bool {
             $html = $mail->render();
