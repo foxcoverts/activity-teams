@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Actions\ConfirmAttendanceAction;
 use App\Actions\InviteAttendeesAction;
 use App\Actions\OverrideAttendanceAction;
 use App\Actions\RespondToBookingAction;
@@ -442,6 +443,45 @@ class BookingTimelineTest extends TestCase
         Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
             ->assertDontSee('invited')
             ->assertDontSee('Casey');
+    }
+
+    public function test_confirming_attendance_uses_past_tense_and_is_hidden_from_members(): void
+    {
+        Filament::setCurrentPanel('teams');
+
+        $manager = User::factory()->teamManager()->create(['name' => 'Manager']);
+        $team = $manager->managedTeams()->firstOrFail();
+        $attendee = User::factory()->create(['name' => 'Casey']);
+        $onlooker = User::factory()->create(['name' => 'Onlooker']);
+        $team->grant($attendee, MembershipRole::Member);
+        $team->grant($onlooker, MembershipRole::Member);
+
+        $booking = Booking::factory()->confirmed()->forTeam($team)->create([
+            'start_at' => now()->subHour(),
+            'end_at' => now()->addHour(),
+        ]);
+        $booking->attendees()->attach($attendee->id, [
+            'status' => BookingAttendeeStatus::Tentative->value,
+        ]);
+
+        $this->actingAs($manager);
+        app(ConfirmAttendanceAction::class)($booking, $manager, [
+            (string) $attendee->getKey() => ConfirmAttendanceAction::MARK_CONFIRM,
+        ]);
+
+        Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
+            ->assertSee('confirmed')
+            ->assertSeeHtml('<strong>Helped</strong>')
+            ->assertSee('Casey')
+            ->assertDontSeeHtml('recorded <strong>Can help</strong>')
+            ->call('toggleTimelineAudience')
+            ->assertSet('timelineAsMember', true)
+            ->assertDontSeeHtml('<strong>Helped</strong>');
+
+        $this->actingAs($onlooker);
+
+        Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
+            ->assertDontSeeHtml('<strong>Helped</strong>');
     }
 
     public function test_managers_can_preview_the_member_timeline(): void

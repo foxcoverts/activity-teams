@@ -4,6 +4,7 @@ namespace App\Providers\Filament;
 
 use App\Enums\BookingAttendeeStatus;
 use App\Enums\BookingStatus;
+use App\Enums\PastBookingAttendeeStatus;
 use App\Enums\TaskAttendeeStatus;
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
@@ -465,6 +466,15 @@ class TimelineProvider extends ServiceProvider
         }
 
         if (filled($name) && $status instanceof BookingAttendeeStatus) {
+            if ($activity->event === 'attendance_confirmed') {
+                $pastStatus = PastBookingAttendeeStatus::from($status->value);
+
+                return [$causerName, __('confirmed **:status** for :name.', [
+                    'status' => $pastStatus->getLabel(),
+                    'name' => $name,
+                ])];
+            }
+
             return [$causerName, __('recorded **:status** for :name.', [
                 'status' => $status->getLabel(),
                 'name' => $name,

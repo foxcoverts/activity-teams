@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Enums\BookingAttendeeStatus;
+use App\Enums\PastBookingAttendeeStatus;
 use App\Models\Booking;
 use App\Models\BookingAttendance;
 use App\Models\User;
@@ -123,7 +124,6 @@ class ConfirmAttendanceAction
 
         $clearLead = $booking->lead_instructor_id === $attendee->getKey()
             && $status !== BookingAttendeeStatus::Accepted;
-        $newlyConfirmed = $mark === self::MARK_CONFIRM && ! $existing->isAttendanceConfirmed();
 
         $properties = [
             'attendee_id' => $attendee->getKey(),
@@ -145,14 +145,16 @@ class ConfirmAttendanceAction
                 ->withProperties($properties)
                 ->event('lead_stepped_down')
                 ->log('lead_stepped_down');
-        } elseif ($statusChanged || $newlyConfirmed) {
+        } elseif ($statusChanged) {
+            $pastStatus = PastBookingAttendeeStatus::from($status->value);
+
             activity()
                 ->causedBy($actor)
                 ->performedOn($booking)
                 ->withProperties($properties)
                 ->event('attendance_confirmed')
                 ->log(__('Confirmed :status for :name.', [
-                    'status' => $status->getLabel(),
+                    'status' => $pastStatus->getLabel(),
                     'name' => $attendee->name,
                 ]));
         }
