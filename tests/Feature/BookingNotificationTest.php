@@ -496,7 +496,10 @@ class BookingNotificationTest extends TestCase
 
     public function test_changing_the_activity_bumps_sequence_and_sends_an_update(): void
     {
-        [$booking, $attendee, $actor] = $this->bookingWithAttendee();
+        [$booking, $attendee, $actor] = $this->bookingWithAttendee(bookingAttributes: [
+            'activity_label' => null,
+            'group_name' => null,
+        ]);
         $audience = Audience::query()->findOrFail($booking->audience_id);
         $kayaking = Activity::factory()->withAudience($audience)->create(['name' => 'Kayaking']);
         $booking->activity_id = $kayaking->id;
@@ -520,6 +523,87 @@ class BookingNotificationTest extends TestCase
                 && str_contains($this->mailLine($html, 'Activity'), 'Kayaking (changed)')
                 && str_contains($html, 'background-color: #fafafa')
                 && str_contains($html, 'border-left: 4px solid #18181b');
+        });
+    }
+
+    public function test_same_label_activity_remap_stays_quiet(): void
+    {
+        [$booking, $attendee, $actor] = $this->bookingWithAttendee(bookingAttributes: [
+            'activity_label' => 'Maintenance',
+            'group_name' => '1st Anywhere',
+        ]);
+        $audience = Audience::query()->findOrFail($booking->audience_id);
+        $combined = Activity::factory()->withAudience($audience)->create(['name' => 'Climbing & Abseiling']);
+        $sequence = $booking->sequence;
+
+        Queue::fake();
+        Mail::fake();
+
+        $booking->activity_id = $combined->id;
+        $booking->save();
+
+        $this->assertSame($sequence, $booking->sequence);
+
+        app(UpdateBookingStatusAction::class)($booking->refresh(), $actor);
+
+        $this->assertCount(0, Queue::pushed(SendBookingNotification::class));
+        Mail::assertNothingSent();
+        $this->assertSame(0, $attendee->fresh()->unreadNotifications()->count());
+    }
+
+    public function test_audience_remap_under_group_name_stays_quiet(): void
+    {
+        [$booking, , $actor] = $this->bookingWithAttendee(bookingAttributes: [
+            'activity_label' => null,
+            'group_name' => '1st Anywhere',
+        ]);
+        $otherAudience = Audience::factory()->create(['name' => 'Adults']);
+        $booking->loadMissing('activity');
+        $booking->activity->activityAudiences()->firstOrCreate([
+            'audience_id' => $otherAudience->getKey(),
+        ]);
+        $sequence = $booking->sequence;
+
+        Queue::fake();
+        Mail::fake();
+
+        $booking->audience_id = $otherAudience->id;
+        $booking->save();
+
+        $this->assertSame($sequence, $booking->sequence);
+
+        app(UpdateBookingStatusAction::class)($booking->refresh(), $actor);
+
+        $this->assertCount(0, Queue::pushed(SendBookingNotification::class));
+        Mail::assertNothingSent();
+    }
+
+    public function test_changing_the_activity_label_sends_an_update(): void
+    {
+        [$booking, $attendee, $actor] = $this->bookingWithAttendee(bookingAttributes: [
+            'activity_label' => 'Maintenance',
+        ]);
+
+        Queue::fake();
+        Mail::fake();
+
+        $booking->activity_label = 'Tower checks';
+        $booking->save();
+
+        $this->assertSame(1, $booking->sequence);
+
+        app(UpdateBookingStatusAction::class)($booking->refresh(), $actor);
+
+        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
+            $job->handle();
+        }
+
+        Mail::assertSent(BookingChangedMail::class, function (BookingChangedMail $mail) use ($attendee): bool {
+            $html = $mail->render();
+
+            return $mail->hasTo($attendee->email)
+                && str_contains($html, 'Changes')
+                && str_contains($this->mailLine($html, 'Activity'), 'Tower checks (changed)');
         });
     }
 
