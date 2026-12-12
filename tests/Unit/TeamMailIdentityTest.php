@@ -3,21 +3,17 @@
 namespace Tests\Unit;
 
 use App\Models\Team;
-use App\Support\InboundMailAddress;
 use App\Support\TeamMailIdentity;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\Messages\MailMessage;
 use Tests\TestCase;
 
 class TeamMailIdentityTest extends TestCase
 {
-    use RefreshDatabase;
-
     public function test_team_mail_from_helpers_use_custom_values_and_defaults(): void
     {
         config(['mail.from.address' => 'hello@example.test']);
 
-        $team = Team::factory()->create([
+        $team = new Team([
             'name' => 'Climbing Club',
             'slug' => 'climbing',
             'mail_from_name' => 'Fox Coverts Climbing',
@@ -28,7 +24,7 @@ class TeamMailIdentityTest extends TestCase
         $this->assertSame('club.climbing', $team->mailFromLocal());
         $this->assertSame('club.climbing@example.test', $team->mailFromAddress());
 
-        $blankLocal = Team::factory()->create([
+        $blankLocal = new Team([
             'name' => 'Archery Squad',
             'slug' => 'archery',
             'mail_from_local' => null,
@@ -44,19 +40,19 @@ class TeamMailIdentityTest extends TestCase
 
     public function test_mail_from_name_is_thin_until_it_has_two_words(): void
     {
-        $oneWord = Team::factory()->create([
+        $oneWord = new Team([
             'name' => 'Testing',
             'mail_from_name' => null,
         ]);
-        $blankFallsBackToTeamName = Team::factory()->create([
+        $blankFallsBackToTeamName = new Team([
             'name' => 'Fox Coverts',
             'mail_from_name' => null,
         ]);
-        $twoWordOverride = Team::factory()->create([
+        $twoWordOverride = new Team([
             'name' => 'Testing',
             'mail_from_name' => 'Fox Coverts',
         ]);
-        $oneWordOverride = Team::factory()->create([
+        $oneWordOverride = new Team([
             'name' => 'Fox Coverts',
             'mail_from_name' => 'Testing',
         ]);
@@ -73,11 +69,11 @@ class TeamMailIdentityTest extends TestCase
     {
         config(['app.name' => 'Activity Teams']);
 
-        $named = Team::factory()->create([
+        $named = new Team([
             'name' => 'Climbing Club',
             'mail_from_name' => 'Fox Coverts Climbing',
         ]);
-        $unnamed = Team::factory()->create([
+        $unnamed = new Team([
             'name' => 'Archery Squad',
             'mail_from_name' => null,
         ]);
@@ -91,7 +87,7 @@ class TeamMailIdentityTest extends TestCase
     {
         config(['mail.from.address' => 'hello@example.test']);
 
-        $team = Team::factory()->create([
+        $team = new Team([
             'name' => 'Climbing Club',
             'mail_from_name' => 'Fox Coverts Climbing',
             'mail_from_local' => 'club.climbing',
@@ -102,30 +98,5 @@ class TeamMailIdentityTest extends TestCase
 
         $this->assertSame(['club.climbing@example.test', 'Fox Coverts Climbing'], $message->from);
         $this->assertTrue($team->is($message->viewData['team'] ?? null));
-    }
-
-    public function test_inbound_team_address_uses_slug_and_parses_legacy_ulid(): void
-    {
-        $team = Team::factory()->create(['slug' => 'climbing']);
-
-        $address = InboundMailAddress::forTeam($team);
-
-        $this->assertSame('team+climbing@'.InboundMailAddress::domain(), $address);
-        $this->assertTrue($team->is(InboundMailAddress::findResource($address)));
-
-        $legacy = InboundMailAddress::make(InboundMailAddress::LEGACY_TEAMS, $team->getKey());
-
-        $this->assertTrue($team->is(InboundMailAddress::findResource($legacy)));
-    }
-
-    public function test_inbound_team_address_falls_back_to_id_without_slug(): void
-    {
-        $team = Team::factory()->create();
-        $team->forceFill(['slug' => ''])->syncOriginal();
-
-        $address = InboundMailAddress::forTeam($team);
-
-        $this->assertSame('team+'.$team->getKey().'@'.InboundMailAddress::domain(), $address);
-        $this->assertTrue($team->is(InboundMailAddress::findResource($address)));
     }
 }

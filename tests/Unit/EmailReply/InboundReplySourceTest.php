@@ -4,7 +4,7 @@ namespace Tests\Unit\EmailReply;
 
 use App\Models\InboundMail;
 use App\Support\EmailReply\InboundReplySource;
-use Tests\TestCase;
+use PHPUnit\Framework\TestCase;
 
 class InboundReplySourceTest extends TestCase
 {
