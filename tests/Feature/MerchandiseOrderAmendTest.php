@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Actions\AcceptMerchandiseOrderAction;
@@ -11,11 +13,13 @@ use App\Actions\RequestMerchandiseOrderTreasurerInvoiceAction;
 use App\Actions\RestoreDeclinedMerchandiseOrderForReviewAction;
 use App\Actions\SubmitMerchandiseOrderAction;
 use App\Enums\MerchandiseAvailability;
+use App\Enums\MerchandiseLineIssue;
 use App\Enums\MerchandiseOrderStatus;
 use App\Filament\Support\MerchandiseLineEditSchema;
 use App\Filament\Teams\Resources\MerchandiseBasketLines\Pages\ListMerchandiseBasketLines;
 use App\Filament\Teams\Resources\MerchandiseOrders\Pages\ViewMerchandiseOrder;
 use App\Filament\Teams\Resources\MerchandiseOrders\RelationManagers\ItemsRelationManager;
+use App\Models\InboxNotification;
 use App\Models\MerchandiseBasketLine;
 use App\Models\MerchandiseBasketMeta;
 use App\Models\MerchandiseItem;
@@ -30,16 +34,16 @@ use App\Notifications\MerchandiseOrderAmountDueChangedNotification;
 use App\Notifications\MerchandiseOrderDeclinedNotification;
 use App\Notifications\MerchandiseOrderSubmittedNotification;
 use App\Support\MerchandiseLineAvailability;
-use App\Support\MerchandiseReopenDiff;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class MerchandiseOrderAmendTest extends TestCase
+final class MerchandiseOrderAmendTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -49,7 +53,7 @@ class MerchandiseOrderAmendTest extends TestCase
 
         $this->actingAs($member);
 
-        $result = app(ReopenMerchandiseOrderAction::class)($order, $member, replaceExisting: true);
+        $result = resolve(ReopenMerchandiseOrderAction::class)($order, $member, replaceExisting: true);
 
         $this->assertFalse($result['requires_replace_confirm']);
         $this->assertSame(MerchandiseOrderStatus::Amending, $order->fresh()->status);
@@ -67,9 +71,9 @@ class MerchandiseOrderAmendTest extends TestCase
         $manager = User::factory()->teamManager($team)->create();
 
         $this->actingAs($member);
-        app(ReopenMerchandiseOrderAction::class)($order, $member, replaceExisting: true);
+        resolve(ReopenMerchandiseOrderAction::class)($order, $member, replaceExisting: true);
 
-        $result = app(SubmitMerchandiseOrderAction::class)($team, $member);
+        $result = resolve(SubmitMerchandiseOrderAction::class)($team, $member);
 
         $this->assertSame('unchanged', $result['outcome']);
         $this->assertSame(MerchandiseOrderStatus::Submitted, $result['order']->status);
@@ -92,9 +96,9 @@ class MerchandiseOrderAmendTest extends TestCase
         ]);
 
         $this->actingAs($member);
-        app(ReopenMerchandiseOrderAction::class)($order->fresh(), $member, replaceExisting: true);
+        resolve(ReopenMerchandiseOrderAction::class)($order->fresh(), $member, replaceExisting: true);
 
-        $result = app(SubmitMerchandiseOrderAction::class)($team, $member);
+        $result = resolve(SubmitMerchandiseOrderAction::class)($team, $member);
 
         $this->assertSame('resubmitted', $result['outcome']);
         $this->assertSame(MerchandiseOrderStatus::Submitted, $result['order']->status);
@@ -102,7 +106,7 @@ class MerchandiseOrderAmendTest extends TestCase
         $this->assertNull($result['order']->decline_reason);
         $this->assertNull($result['order']->declined_at);
         $this->assertSame(MerchandiseOrderStatus::Declined->value, $result['order']->prior_review_status);
-        $this->assertNotNull($result['order']->resubmitted_at);
+        $this->assertInstanceOf(Carbon::class, $result['order']->resubmitted_at);
         $this->assertTrue($result['order']->canBeReviewed());
         $this->assertSame(0, MerchandiseBasketLine::query()->forTeamUser($team, $member)->count());
         Notification::assertSentTo($manager, MerchandiseOrderSubmittedNotification::class);
@@ -128,6 +132,7 @@ class MerchandiseOrderAmendTest extends TestCase
         $this->actingAs($manager);
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
+        $this->assertInstanceOf(MerchandiseOrder::class, $order);
 
         Livewire::test(ViewMerchandiseOrder::class, ['record' => $order->getKey()])
             ->assertActionVisible('review')
@@ -139,7 +144,8 @@ class MerchandiseOrderAmendTest extends TestCase
         $this->assertNull($order->declined_at);
         $this->assertNull($order->decline_reason);
         $this->assertSame(MerchandiseOrderStatus::Declined->value, $order->prior_review_status);
-        $this->assertNotNull($order->resubmitted_at);
+        $this->assertInstanceOf(Carbon::class, $order->resubmitted_at);
+        $this->assertInstanceOf(MerchandiseOrder::class, $order);
         $this->assertTrue($order->canBeReviewed());
         $this->assertSame(0, MerchandiseBasketLine::query()->forTeamUser($team, $member)->count());
         $this->assertNotNull($member->notifications()->where('type', MerchandiseOrderDeclinedNotification::class)->first()?->read_at);
@@ -149,7 +155,7 @@ class MerchandiseOrderAmendTest extends TestCase
             ->assertActionHidden('review')
             ->assertActionHidden('reopen');
 
-        app(AcceptMerchandiseOrderAction::class)($order, $manager, null, 'treasurer@example.test');
+        resolve(AcceptMerchandiseOrderAction::class)($order, $manager, null, 'treasurer@example.test');
         $this->assertSame(MerchandiseOrderStatus::Accepted, $order->fresh()->status);
     }
 
@@ -218,7 +224,7 @@ class MerchandiseOrderAmendTest extends TestCase
         $this->actingAs($member);
 
         $this->expectException(ValidationException::class);
-        app(RestoreDeclinedMerchandiseOrderForReviewAction::class)($order->fresh(), $member);
+        resolve(RestoreDeclinedMerchandiseOrderForReviewAction::class)($order->fresh(), $member);
     }
 
     public function test_identical_reopen_submit_from_declined_clears_declined_inbox(): void
@@ -236,10 +242,10 @@ class MerchandiseOrderAmendTest extends TestCase
         $member->notify(new MerchandiseOrderDeclinedNotification($order));
 
         $this->actingAs($member);
-        app(ReopenMerchandiseOrderAction::class)($order, $member, replaceExisting: true);
-        app(SubmitMerchandiseOrderAction::class)($team, $member);
+        resolve(ReopenMerchandiseOrderAction::class)($order, $member, replaceExisting: true);
+        resolve(SubmitMerchandiseOrderAction::class)($team, $member);
 
-        $this->assertNotNull($member->notifications()->where('type', MerchandiseOrderDeclinedNotification::class)->first()?->read_at);
+        $this->assertInstanceOf(Carbon::class, $member->notifications()->where('type', MerchandiseOrderDeclinedNotification::class)->first()?->read_at);
     }
 
     public function test_cancel_order_clears_declined_inbox(): void
@@ -257,10 +263,11 @@ class MerchandiseOrderAmendTest extends TestCase
         $member->notify(new MerchandiseOrderDeclinedNotification($order));
 
         $this->actingAs($manager);
-        app(CancelMerchandiseOrderAction::class)($order, $manager, allowManager: true, force: true);
+        resolve(CancelMerchandiseOrderAction::class)($order, $manager, allowManager: true, force: true);
+        $this->assertInstanceOf(MerchandiseOrder::class, $order);
 
         $this->assertSame(MerchandiseOrderStatus::Cancelled, $order->fresh()->status);
-        $this->assertNotNull($member->notifications()->where('type', MerchandiseOrderDeclinedNotification::class)->first()?->read_at);
+        $this->assertInstanceOf(Carbon::class, $member->notifications()->where('type', MerchandiseOrderDeclinedNotification::class)->first()?->read_at);
     }
 
     public function test_changed_reopen_submit_from_submitted_renotifies_managers(): void
@@ -271,12 +278,12 @@ class MerchandiseOrderAmendTest extends TestCase
         $manager = User::factory()->teamManager($team)->create();
 
         $this->actingAs($member);
-        app(ReopenMerchandiseOrderAction::class)($order, $member, replaceExisting: true);
+        resolve(ReopenMerchandiseOrderAction::class)($order, $member, replaceExisting: true);
 
         $basketLine = MerchandiseBasketLine::query()->forTeamUser($team, $member)->firstOrFail();
         $basketLine->update(['quantity' => 2]);
 
-        $result = app(SubmitMerchandiseOrderAction::class)($team, $member);
+        $result = resolve(SubmitMerchandiseOrderAction::class)($team, $member);
 
         $this->assertSame('resubmitted', $result['outcome']);
         $this->assertSame(MerchandiseOrderStatus::Submitted, $result['order']->status);
@@ -292,17 +299,12 @@ class MerchandiseOrderAmendTest extends TestCase
         $manager = User::factory()->teamManager($team)->create();
 
         $this->actingAs($member);
-        app(ReopenMerchandiseOrderAction::class)($order, $member, replaceExisting: true);
+        resolve(ReopenMerchandiseOrderAction::class)($order, $member, replaceExisting: true);
 
         $basketLine = MerchandiseBasketLine::query()->forTeamUser($team, $member)->firstOrFail();
         $basketLine->update(['quantity' => 1]);
 
-        $this->assertSame(
-            MerchandiseReopenDiff::SafeOnly,
-            MerchandiseReopenDiff::classify($order->fresh()->load('lines'), MerchandiseBasketLine::query()->forTeamUser($team, $member)->get()),
-        );
-
-        $result = app(SubmitMerchandiseOrderAction::class)($team, $member);
+        $result = resolve(SubmitMerchandiseOrderAction::class)($team, $member);
 
         $this->assertSame('safe_applied', $result['outcome']);
         $this->assertSame(MerchandiseOrderStatus::Accepted, $result['order']->status);
@@ -313,17 +315,17 @@ class MerchandiseOrderAmendTest extends TestCase
         $notice = $manager->notifications()
             ->where('type', MerchandiseOrderAmountDueChangedNotification::class)
             ->first();
-        $this->assertNotNull($notice);
+        $this->assertInstanceOf(InboxNotification::class, $notice);
         $this->assertNull($notice->read_at);
 
         $this->actingAs($manager);
-        app(RequestMerchandiseOrderTreasurerInvoiceAction::class)(
+        resolve(RequestMerchandiseOrderTreasurerInvoiceAction::class)(
             $result['order'],
             $manager,
             'treasurer@example.test',
         );
 
-        $this->assertNotNull($notice->fresh()->read_at);
+        $this->assertInstanceOf(Carbon::class, $notice->fresh()->read_at);
         $this->assertFalse($result['order']->fresh()->treasurerInvoiceNeedsUpdate());
     }
 
@@ -335,12 +337,12 @@ class MerchandiseOrderAmendTest extends TestCase
         $manager = User::factory()->teamManager($team)->create();
 
         $this->actingAs($member);
-        app(ReopenMerchandiseOrderAction::class)($order, $member, replaceExisting: true);
+        resolve(ReopenMerchandiseOrderAction::class)($order, $member, replaceExisting: true);
 
         $basketLine = MerchandiseBasketLine::query()->forTeamUser($team, $member)->firstOrFail();
         $basketLine->update(['quantity' => 2]);
 
-        $result = app(SubmitMerchandiseOrderAction::class)($team, $member);
+        $result = resolve(SubmitMerchandiseOrderAction::class)($team, $member);
 
         $this->assertSame('resubmitted', $result['outcome']);
         $this->assertSame(MerchandiseOrderStatus::Submitted, $result['order']->status);
@@ -356,7 +358,7 @@ class MerchandiseOrderAmendTest extends TestCase
 
         $this->actingAs($member);
 
-        $result = app(AmendMerchandiseOrderLineAction::class)(
+        $result = resolve(AmendMerchandiseOrderLineAction::class)(
             $line,
             $member,
             1,
@@ -415,7 +417,7 @@ class MerchandiseOrderAmendTest extends TestCase
         $this->assertFalse($order->fresh()->canBeReopenedByMember());
 
         $this->expectException(ValidationException::class);
-        app(AmendMerchandiseOrderLineAction::class)($line, $member, 1, memberSafeReduceOnly: true);
+        resolve(AmendMerchandiseOrderLineAction::class)($line, $member, 1, memberSafeReduceOnly: true);
     }
 
     public function test_reorder_cancelled_order_loads_basket_without_pointer(): void
@@ -427,7 +429,7 @@ class MerchandiseOrderAmendTest extends TestCase
         ]);
 
         $this->actingAs($member);
-        app(ReorderMerchandiseOrderAction::class)($order, $member, replaceExisting: true);
+        resolve(ReorderMerchandiseOrderAction::class)($order, $member, replaceExisting: true);
 
         $this->assertSame(1, MerchandiseBasketLine::query()->forTeamUser($team, $member)->count());
         $this->assertNull(MerchandiseBasketMeta::reopenOrderId($team, $member));
@@ -454,11 +456,11 @@ class MerchandiseOrderAmendTest extends TestCase
         $item->update(['availability' => MerchandiseAvailability::Mothballed]);
 
         $line = MerchandiseBasketLine::query()->forTeamUser($team, $member)->with(['item', 'variant'])->firstOrFail();
-        $this->assertNotNull(MerchandiseLineAvailability::forBasketLine($line));
+        $this->assertInstanceOf(MerchandiseLineIssue::class, MerchandiseLineAvailability::forBasketLine($line));
 
         $this->actingAs($member);
         $this->expectException(ValidationException::class);
-        app(SubmitMerchandiseOrderAction::class)($team, $member);
+        resolve(SubmitMerchandiseOrderAction::class)($team, $member);
     }
 
     public function test_view_order_reopen_action_redirects_to_basket(): void

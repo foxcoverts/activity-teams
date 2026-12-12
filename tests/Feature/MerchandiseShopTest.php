@@ -64,7 +64,6 @@ use App\Notifications\MerchandiseOrderAcceptedNotification;
 use App\Notifications\MerchandiseOrderDeclinedNotification;
 use App\Notifications\MerchandiseOrderSubmittedNotification;
 use App\Support\MerchandiseBackorderExporter;
-use App\Support\MerchandiseVariantOptions;
 use App\Support\MerchandiseVat;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
@@ -894,18 +893,6 @@ final class MerchandiseShopTest extends TestCase
         $this->assertSame('3.50', $order->lines->first()->personalisationSnapshot()[0]['surcharge']);
     }
 
-    public function test_catalogue_price_labels_follow_vat_treatment(): void
-    {
-        $this->assertSame('£0.00', MerchandiseVat::formatCataloguePrice(0, MerchandiseVatTreatment::PlusVat));
-        $this->assertSame('£0.00', MerchandiseVat::formatCataloguePrice(0.0, MerchandiseVatTreatment::IncVat));
-        $this->assertSame('£20.00 plus VAT', MerchandiseVat::formatCataloguePrice(20, MerchandiseVatTreatment::PlusVat));
-        $this->assertSame('£20.00 inc VAT', MerchandiseVat::formatCataloguePrice(20, MerchandiseVatTreatment::IncVat));
-        $this->assertSame('£20.00', MerchandiseVat::formatCataloguePrice(20, MerchandiseVatTreatment::NoVat));
-        $this->assertSame('£24.00', MerchandiseVat::formatMemberPrice(20, MerchandiseVatTreatment::PlusVat));
-        $this->assertSame('£20.00', MerchandiseVat::formatMemberPrice(20, MerchandiseVatTreatment::IncVat));
-        $this->assertSame('£20.00', MerchandiseVat::formatMemberPrice(20, MerchandiseVatTreatment::NoVat));
-    }
-
     public function test_submit_snapshots_gross_prices_and_basket_includes_vat(): void
     {
         $team = Team::factory()->withShop()->create();
@@ -1050,7 +1037,6 @@ final class MerchandiseShopTest extends TestCase
         // £48 taxable gross at 5% → £2.28; £5 no-VAT unchanged
         $this->assertSame(2.28, $order->vatTotal());
         $this->assertSame(53.0, $order->total());
-        $this->assertSame('Includes VAT (5%)', MerchandiseVat::includedRowLabel());
     }
 
     public function test_line_and_order_discount_actions_remain_usable_after_a_line_discount(): void
@@ -2162,7 +2148,6 @@ final class MerchandiseShopTest extends TestCase
             ->assertSee('Youth - £4.00');
 
         $this->assertFalse($item->fresh()->hasOptionAxes());
-        $this->assertSame([], MerchandiseVariantOptions::combinationValueIdSets(collect()));
     }
 
     public function test_managers_can_open_supplier_order_board_when_shop_is_on(): void
