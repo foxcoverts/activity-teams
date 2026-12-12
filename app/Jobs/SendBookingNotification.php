@@ -146,6 +146,13 @@ class SendBookingNotification implements ShouldQueue
             }
 
             $isActor = $actorUserId !== null && (string) $attendee->getKey() === $actorUserId;
+            $channelActive = $booking->attendeeHasCalendarChannel($attendee);
+
+            // Actor: no self inbox. Still send ICS when a calendar channel is
+            // open (US-76); otherwise skip update/confirm/cancel mail too.
+            if ($isActor && ! $channelActive) {
+                continue;
+            }
 
             if (! $isActor) {
                 $attendee->notify(new BookingHeldNotification(
@@ -155,8 +162,6 @@ class SendBookingNotification implements ShouldQueue
                     ]),
                 ));
             }
-
-            $channelActive = $booking->attendeeHasCalendarChannel($attendee);
 
             if (! $channelActive && ! MailPreference::allows($attendee, MailChannel::BookingsUpdates, $booking)) {
                 continue;
