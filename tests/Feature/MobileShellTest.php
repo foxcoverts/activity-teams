@@ -46,12 +46,18 @@ class MobileShellTest extends TestCase
             ->assertOk()
             ->assertSee(__('Your inbox will appear here.'), false);
 
-        $this->get(route('mobile.more'))
+        $more = $this->get(route('mobile.more'))
             ->assertOk()
             ->assertSee(__('Report an incident'), false)
             ->assertSee(__('Settings'), false)
             ->assertSee(route('mobile.settings'), false)
             ->assertSee(__('View full site'), false);
+
+        $this->assertGreaterThanOrEqual(
+            8,
+            substr_count($more->getContent(), 'data-slot="icon"'),
+            'Each More row should render a leading icon (plus trailing affordances).',
+        );
 
         $this->get(route('mobile.settings'))
             ->assertOk()
