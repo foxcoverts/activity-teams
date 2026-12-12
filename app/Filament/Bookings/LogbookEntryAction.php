@@ -2,6 +2,7 @@
 
 namespace App\Filament\Bookings;
 
+use App\Filament\Support\RefreshesNavigationChrome;
 use App\Filament\Support\SubmitsOnModEnter;
 use App\Filament\Teams\Resources\Bookings\BookingResource;
 use App\Models\Booking;
@@ -67,7 +68,7 @@ class LogbookEntryAction
             ->extraModalFooterActions(fn (Action $action): array => [
                 self::copyFromDebriefAction($action),
             ])
-            ->action(function (Booking $record, array $data): void {
+            ->action(function (Action $action, Booking $record, array $data): void {
                 $user = auth()->user();
 
                 if (! $user instanceof User) {
@@ -75,6 +76,7 @@ class LogbookEntryAction
                 }
 
                 $entry = self::entryFor($user, $record);
+                $wasNew = ! $entry instanceof LogbookEntry;
 
                 try {
                     if ($entry instanceof LogbookEntry) {
@@ -91,9 +93,13 @@ class LogbookEntryAction
                     return;
                 }
 
+                if ($wasNew) {
+                    RefreshesNavigationChrome::dispatch($action->getLivewire());
+                }
+
                 Notification::make()
                     ->success()
-                    ->title($entry instanceof LogbookEntry ? __('Logbook entry saved') : __('Added to logbook'))
+                    ->title($wasNew ? __('Added to logbook') : __('Logbook entry saved'))
                     ->send();
             });
     }

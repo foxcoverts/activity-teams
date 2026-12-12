@@ -187,6 +187,26 @@ class LogbookTest extends TestCase
         $this->assertTrue(app(Logbook::class)->canAdd($member, $booking->fresh()));
     }
 
+    public function test_ignoring_an_outstanding_session_refreshes_the_nav_badge(): void
+    {
+        $member = User::factory()->teamMember()->create();
+        $booking = $this->pastBooking();
+        $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
+
+        $this->actingAs($member);
+        Filament::setCurrentPanel('member');
+
+        $this->assertSame('1', LogbookPage::getNavigationBadge());
+
+        Livewire::test(LogbookPage::class)
+            ->callAction('ignore', arguments: ['booking' => (string) $booking->getKey()])
+            ->assertNotified(__('Removed from outstanding'))
+            ->assertDispatched('refresh-sidebar')
+            ->assertDispatched('refresh-topbar');
+
+        $this->assertNull(LogbookPage::getNavigationBadge());
+    }
+
     public function test_remove_deletes_entry_and_ignores_so_it_stays_off_outstanding(): void
     {
         $member = User::factory()->teamMember()->create();
