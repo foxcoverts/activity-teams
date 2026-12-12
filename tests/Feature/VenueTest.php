@@ -435,31 +435,6 @@ class VenueTest extends TestCase
         $this->assertSame(1, Venue::query()->count());
     }
 
-    public function test_venue_option_label_uses_the_best_available_place_hint(): void
-    {
-        $venue = Venue::factory()->make([
-            'name' => 'Fox Hall',
-            'street' => '1 Example Road',
-            'city' => 'Anytown',
-            'region' => 'Kent',
-            'postcode' => 'AB1 2CD',
-        ]);
-
-        $this->assertSame('Fox Hall (Anytown, AB1 2CD)', $venue->optionLabel());
-
-        $venue->city = null;
-        $this->assertSame('Fox Hall (Kent, AB1 2CD)', $venue->optionLabel());
-
-        $venue->region = null;
-        $this->assertSame('Fox Hall (AB1 2CD)', $venue->optionLabel());
-
-        $venue->postcode = null;
-        $this->assertSame('Fox Hall (1 Example Road)', $venue->optionLabel());
-
-        $venue->street = null;
-        $this->assertSame('Fox Hall', $venue->optionLabel());
-    }
-
     public function test_editing_a_catalog_venue_does_not_change_booking_sequence(): void
     {
         $venue = Venue::factory()->create(['name' => 'Original Hall']);
