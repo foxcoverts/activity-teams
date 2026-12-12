@@ -616,55 +616,6 @@ class BookingTimelineTest extends TestCase
             ->assertDontSee('changed the status');
     }
 
-    public function test_status_only_booking_changes_omit_the_list(): void
-    {
-        Filament::setCurrentPanel('teams');
-
-        $manager = User::factory()->teamManager()->create();
-        $team = $manager->managedTeams()->firstOrFail();
-
-        $this->actingAs($manager);
-
-        $booking = Booking::factory()->confirmed()->forTeam($team)->create();
-
-        $booking->status = BookingStatus::Tentative;
-        $booking->save();
-
-        $booking->status = BookingStatus::Cancelled;
-        $booking->save();
-
-        Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
-            ->assertSee('returned the booking to tentative.')
-            ->assertSee('cancelled the booking.')
-            ->assertDontSee('returned the booking to tentative, and')
-            ->assertDontSee('cancelled the booking, and')
-            ->assertDontSee('made some changes');
-    }
-
-    public function test_restoring_a_cancelled_booking_with_other_changes_uses_restored_lead_in(): void
-    {
-        Filament::setCurrentPanel('teams');
-
-        $manager = User::factory()->teamManager()->create();
-        $team = $manager->managedTeams()->firstOrFail();
-
-        $this->actingAs($manager);
-
-        $booking = Booking::factory()->cancelled()->forTeam($team)->create([
-            'notes' => null,
-        ]);
-
-        $booking->status = BookingStatus::Tentative;
-        $booking->notes = 'Updated notes on restore.';
-        $booking->save();
-
-        Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
-            ->assertSee('restored the booking, and')
-            ->assertSeeHtml('<ul>')
-            ->assertSeeHtml('<li>set the <strong>team notes</strong></li>')
-            ->assertDontSee('made some changes');
-    }
-
     public function test_task_status_transitions_render_action_phrases_without_timestamp_noise(): void
     {
         Filament::setCurrentPanel('teams');

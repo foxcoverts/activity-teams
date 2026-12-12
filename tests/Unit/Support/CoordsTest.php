@@ -3,7 +3,7 @@
 namespace Tests\Unit\Support;
 
 use App\Support\Coords;
-use Tests\TestCase;
+use PHPUnit\Framework\TestCase;
 
 class CoordsTest extends TestCase
 {
