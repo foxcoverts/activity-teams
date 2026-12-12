@@ -14,7 +14,7 @@ class PwaShellTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_web_manifest_starts_at_the_member_dashboard(): void
+    public function test_web_manifest_starts_at_the_mobile_client(): void
     {
         $manifestPath = public_path('site.webmanifest');
 
@@ -23,11 +23,11 @@ class PwaShellTest extends TestCase
         $manifest = json_decode((string) file_get_contents($manifestPath), true);
 
         $this->assertIsArray($manifest);
-        $this->assertSame('/dashboard', $manifest['start_url']);
-        $this->assertSame('/', $manifest['scope']);
-        $this->assertSame('/', $manifest['id']);
+        $this->assertSame('/m', $manifest['start_url']);
+        $this->assertSame('/m', $manifest['scope']);
+        $this->assertSame('/m', $manifest['id']);
         $this->assertSame('standalone', $manifest['display']);
-        $this->assertSame(Dashboard::getUrl(parameters: [], isAbsolute: false), $manifest['start_url']);
+        $this->assertSame(route('mobile.home', absolute: false), $manifest['start_url']);
     }
 
     public function test_welcome_page_registers_the_service_worker_and_links_the_manifest(): void

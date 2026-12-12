@@ -8,7 +8,7 @@ Priorities and design for a **dedicated mobile PWA** at `/m`, separate from the 
 
 | Piece | Status |
 | --- | --- |
-| **Early installable shell** | Done — `public/site.webmanifest` (`start_url` `/dashboard`, `scope` `/`), minimal [`public/sw.js`](../public/sw.js) + offline fallback (static only). **Transitional:** still Filament-scoped; not the `/m` product. |
+| **Early installable shell** | Done — `public/site.webmanifest` (`start_url` `/m`, `scope` `/m`), minimal [`public/sw.js`](../public/sw.js) + offline fallback (static only). |
 | **Dedicated `/m` client (MVP)** | In progress — Slice 0 shell under `/m`; Bookings tab has a rota-style stacked list (attendance bar; Filament exit per row). Home still shows a temporary “in development” notice until MVP. |
 | **Today offline read (MVP Slice 4)** | Design only. |
 | **Tiered directory / Contact PII cache + write outbox** | Beyond MVP — design kept below. |
@@ -86,7 +86,7 @@ Stay inside Laravel, Vite 8, Tailwind 4, session auth. Do **not** introduce Iner
 
 **Shell shape:** prefer a mobile app shell (Blade layout + client-side screen swaps for hub → booking → person) so offline navigation does not depend on fetching new Livewire HTML. Multi-page Blade is fine for early spikes.
 
-**Manifest (when `/m` ships):** `start_url` → `/m`; prefer `scope: "/m"` so View full site opens Filament in the **browser** (intentional). Only keep `scope: "/"` if Filament inside the installed window is desired — generally worse for panel UI.
+**Manifest:** `start_url` → `/m`; `scope: "/m"` so View full site opens Filament in the **browser** (intentional).
 
 **Why not subdomain for MVP:** shared login and View full site; Sail/dev stays boring. Revisit subdomain only for a hard install boundary or separate deploy.
 
@@ -370,17 +370,17 @@ Shell first, then modules until the MVP test passes. Prefer vertical value over 
 - **Tab roots stay on `/m`** (incomplete landings + optional “Open on full site” OK)
 - More: full Member checklist; Report an incident always; Open app on Filament (in icon)
 - Equivalence map stub + sticky full-site (auto-switch still off)
-- Manifest `start_url` `/m`, scope `/m` when ready for install testers
+- Manifest `start_url` `/m`, scope `/m`
 - Offline page: `online` + `/m/api/ok` probe → auto-return
 - **Done when:** phone lands in `/m`, all four tabs open `/m` roots, can hop to Filament from landings/More and back
 
 ### Slice 1 — Bookings spine
 
-- Agenda (today-anchored, my/rota filter, sticky pref; continuous preferred)
 - **List:** rota-style Bookings tab with attendance bars; soft PTR via `GET /m/data/bookings`. Rows push `/m/bookings/{id}` (not Filament).
 - **Detail:** facts + collapsible guest list (Filament visibility) + respond online (`POST /m/bookings/{id}/respond`, lead step-down confirm) + full-site exit; `GET /m/data/bookings/{id}` for the read payload.
 - **Equivalence map:** `App\Support\Mobile\MobileUrl` maps Teams booking view/list ↔ `/m/bookings/{id}` / `/m/bookings` (edit/create stay Filament). Notes HTML rewrites mapped hrefs. `config/mobile.php` `auto_switch` stays **off**. Visiting `/m` clears sticky full-site.
-- **Done when:** Bookings → booking → respond without Filament (Home → booking deferred to Slice 5)
+- **Deferred:** today-anchored continuous agenda; my/rota vs all sticky filter (rota list is enough for now). Home → booking → Slice 5.
+- **Done when:** Bookings → booking → respond without Filament
 
 ### Slice 2 — Inbox
 
@@ -517,7 +517,7 @@ Use during normal feature work (Filament and `/m`):
 - UI already uses `modal-mobile-full` in several booking panels; responsive affordances are not the same as offline/PWA.
 - No general member API yet (`routes/api.php` is webhooks-only) — `/m` needs stable, authorisation-aware read/write contracts.
 - GDPR / contact windows are calendar-day based in the booking timezone — offline caches must respect expiry.
-- Transitional shell: `public/site.webmanifest` (`start_url` `/dashboard`, `scope` `/`), minimal service worker + offline fallback (static only). Retarget to `/m` when the client ships.
+- Install shell: `public/site.webmanifest` (`start_url` `/m`, `scope` `/m`), minimal service worker + offline fallback (static only).
 
 ## Formal stories
 
