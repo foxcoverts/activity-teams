@@ -80,7 +80,7 @@ Stay inside Laravel, Vite 8, Tailwind 4, session auth. Do **not** introduce Iner
 | **Appearance** | System **`prefers-color-scheme`** (Tailwind `dark:` media) from Slice 0 | Light and dark kept honest as screens land; optional manual override later under **More → Settings** |
 | **Behaviour** | Alpine.js + small `resources/js/mobile/*` modules | Push screens, offline banner, cache reads |
 | **Motion** | Cross-document **View Transitions** (`/m` ↔ `/m`) + page-enter fallback; `prefers-reduced-motion` disables | Tab / push / back directions via `data-mobile-nav`; header + tab bar stay named so content moves |
-| **Data** | Session-authenticated **JSON snapshot** endpoints under `/m/api/…` or `/m/data/…` | Warm IndexedDB; same payloads online/offline |
+| **Data** | Session-authenticated JSON under **`/m/data/…`** (e.g. `/m/data/bookings`) | Warm IndexedDB; same payloads online/offline; soft pull-to-refresh. Tiny probes may stay at `/m/api/ok` |
 | **Offline** | Evolve [`public/sw.js`](../public/sw.js): precache mobile shell; navigate miss → hub/fallback; IndexedDB for booking snapshots | Phase 0 SW already exists |
 | **Not for `/m`** | Filament panels, Livewire as the offline path, a separate Node BFF | Offline Livewire is the trap already rejected |
 
@@ -240,7 +240,8 @@ Target IA once the action map is largely on `/m` — detect nav behaviour now, b
 
 - **Appearance:** follow OS **`prefers-color-scheme`** from Slice 0 (Tailwind `dark:` media + `color-scheme: light dark`). Design and review screens in both light and dark. Optional manual override later under **More → Settings** (in-app only).
 - **Motion:** soft page enter + View Transitions between `/m` screens (push/back/tab). Honour `prefers-reduced-motion`. Filament exits stay hard navigations (no fake slide).
-- **Pull-to-refresh:** shell-wide from Slice 0/1; first cut reloads the current `/m` page. Later: soft re-fetch of list/snapshot data without a full reload when online APIs exist.
+- **Pull-to-refresh:** shell-wide. Default reloads the page; **Bookings** soft-refreshes via `GET /m/data/bookings` and re-renders the list. Extend the same pattern as other `/m/data/*` reads land.
+- **`/m/data/*`:** light read contracts for the phone client (session auth). Start with bookings rota; expand per screen rather than inventing parallel Blade-only shapes.
 - **Settings (`/m/settings`):** More → Settings — phone-client prefs, future appearance toggle, and any app diagnostics/stats discovered along the way. Not a Filament surface; no out icon.
 - **Top bar:** Back (when stack depth > 0), title; quiet **Offline** pill when disconnected / serving cache. Prefer **pull-to-refresh** over a Reload button. Explicit retry only on dead-end offline fallback if pull isn’t available.
 - **Offline fallback:** listen for `online` / `visibilitychange`, and/or periodically probe **`/m/api/ok`** (or `/up`-style); on success, auto-navigate back to `/m` (or last intended URL). Prefer a real request over `navigator.onLine` alone.

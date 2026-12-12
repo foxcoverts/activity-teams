@@ -2,6 +2,7 @@
     'title',
     'tab' => null,
     'backUrl' => null,
+    'ptr' => 'reload',
 ])
 
 <!DOCTYPE html>
@@ -18,7 +19,8 @@
     @vite(['resources/css/mobile.css', 'resources/js/mobile/shell.js'])
 </head>
 
-<body class="font-sans antialiased bg-slate-50 text-slate-900 overscroll-y-contain dark:bg-slate-950 dark:text-slate-100">
+<body class="font-sans antialiased bg-slate-50 text-slate-900 overscroll-y-contain dark:bg-slate-950 dark:text-slate-100"
+    data-mobile-ptr-mode="{{ $ptr }}">
     <div class="mx-auto flex min-h-dvh max-w-lg flex-col">
         <div class="mobile-ptr" data-mobile-ptr hidden data-ready="false" data-refreshing="false" aria-live="polite">
             <div class="mobile-ptr__inner">

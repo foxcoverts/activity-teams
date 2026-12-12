@@ -1,9 +1,11 @@
+import { refreshBookingsList } from './bookings-list.js';
+
 const THRESHOLD_PX = 72;
 const MAX_PULL_PX = 120;
 
 /**
- * First-cut pull-to-refresh for the `/m` shell: reload the current page
- * when the member pulls down from the top. No offline cache awareness yet.
+ * Pull-to-refresh for the `/m` shell.
+ * Default: full page reload. Bookings tab: soft re-fetch via `/m/data/bookings`.
  */
 export function initPullToRefresh(root = document) {
     const indicator = root.querySelector('[data-mobile-ptr]');
@@ -34,15 +36,12 @@ export function initPullToRefresh(root = document) {
     const reset = () => {
         pulling = false;
         startY = 0;
+        refreshing = false;
         setPull(0);
         indicator.dataset.refreshing = 'false';
     };
 
-    const refresh = () => {
-        if (refreshing) {
-            return;
-        }
-
+    const beginRefreshing = () => {
         refreshing = true;
         indicator.hidden = false;
         indicator.dataset.refreshing = 'true';
@@ -52,8 +51,37 @@ export function initPullToRefresh(root = document) {
         if (label instanceof HTMLElement) {
             label.textContent = label.dataset.labelRefreshing ?? '';
         }
+    };
+
+    const softRefresh = async () => {
+        const mode = document.body.dataset.mobilePtrMode ?? 'reload';
+
+        if (mode === 'bookings') {
+            const listRoot = root.querySelector('[data-mobile-bookings]');
+
+            if (listRoot instanceof HTMLElement) {
+                await refreshBookingsList(listRoot);
+
+                return;
+            }
+        }
 
         window.location.reload();
+    };
+
+    const refresh = async () => {
+        if (refreshing) {
+            return;
+        }
+
+        beginRefreshing();
+
+        try {
+            await softRefresh();
+            reset();
+        } catch {
+            window.location.reload();
+        }
     };
 
     const atTop = () => (window.scrollY || document.documentElement.scrollTop || 0) <= 0;
@@ -88,7 +116,6 @@ export function initPullToRefresh(root = document) {
                 return;
             }
 
-            // Resist a little so a normal fling does not feel sticky.
             setPull(delta * 0.45);
 
             if (currentPull > 8) {
@@ -106,7 +133,7 @@ export function initPullToRefresh(root = document) {
             }
 
             if (currentPull >= THRESHOLD_PX) {
-                refresh();
+                void refresh();
 
                 return;
             }

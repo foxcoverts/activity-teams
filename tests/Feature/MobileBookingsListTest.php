@@ -33,7 +33,7 @@ class MobileBookingsListTest extends TestCase
             ->assertSee($booking->activityTitle(), false)
             ->assertSee('booking-row--attendance-accepted', false)
             ->assertSee(BookingResource::viewUrl($booking->fresh(['team'])), false)
-            ->assertDontSee(__('Nothing on your rota right now.'), false);
+            ->assertSee('data-mobile-bookings-url', false);
     }
 
     public function test_declined_and_past_bookings_are_not_listed_on_rota(): void

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Mobile\BookingsController;
+use App\Http\Controllers\Mobile\Data\BookingsController as BookingsDataController;
 use App\Http\Controllers\Mobile\FullSiteController;
 use App\Http\Controllers\Mobile\HomeController;
 use App\Http\Controllers\Mobile\InboxController;
@@ -17,4 +18,8 @@ Route::middleware('auth')->prefix('m')->name('mobile.')->group(function (): void
     Route::get('/settings', SettingsController::class)->name('settings');
     Route::get('/full-site', FullSiteController::class)->name('full-site');
     Route::get('/api/ok', OkController::class)->name('api.ok');
+
+    Route::prefix('data')->name('data.')->group(function (): void {
+        Route::get('/bookings', BookingsDataController::class)->name('bookings');
+    });
 });
