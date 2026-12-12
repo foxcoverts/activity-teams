@@ -7,7 +7,9 @@ use App\Http\Controllers\Mobile\Data\BookingsController as BookingsDataControlle
 use App\Http\Controllers\Mobile\FullSiteController;
 use App\Http\Controllers\Mobile\HomeController;
 use App\Http\Controllers\Mobile\InboxController;
+use App\Http\Controllers\Mobile\MoreAccountController;
 use App\Http\Controllers\Mobile\MoreController;
+use App\Http\Controllers\Mobile\MoreTeamsController;
 use App\Http\Controllers\Mobile\OkController;
 use App\Http\Controllers\Mobile\RespondToBookingController;
 use App\Http\Controllers\Mobile\SettingsController;
@@ -21,6 +23,8 @@ Route::middleware(['auth', ClearStickyFullSite::class])->prefix('m')->name('mobi
     Route::post('/bookings/{booking}/respond', RespondToBookingController::class)->name('booking.respond');
     Route::get('/inbox', InboxController::class)->name('inbox');
     Route::get('/more', MoreController::class)->name('more');
+    Route::get('/more/account', MoreAccountController::class)->name('more.account');
+    Route::get('/more/teams', MoreTeamsController::class)->name('more.teams');
     Route::get('/settings', SettingsController::class)->name('settings');
     Route::get('/full-site', FullSiteController::class)->name('full-site');
     Route::get('/api/ok', OkController::class)->name('api.ok');

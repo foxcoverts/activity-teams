@@ -368,8 +368,8 @@ Shell first, then modules until the MVP test passes. Prefer vertical value over 
 
 - Layout: top bar, pull-to-refresh, tabs Home · Bookings · Inbox · More
 - **Tab roots stay on `/m`** (incomplete landings + optional “Open on full site” OK)
-- More: full Member checklist; Report an incident always; Open app on Filament (in icon)
-- Equivalence map stub + sticky full-site (auto-switch still off)
+- More: Member checklist including Account + Teams push clusters; Report an incident always; Open app on Filament (in icon)
+- Equivalence map + sticky full-site (auto-switch still off)
 - Manifest `start_url` `/m`, scope `/m`
 - Offline page: `online` + `/m/api/ok` probe → auto-return
 - **Done when:** phone lands in `/m`, all four tabs open `/m` roots, can hop to Filament from landings/More and back

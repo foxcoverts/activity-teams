@@ -9,6 +9,9 @@ use App\Filament\Member\Resources\NewsPosts\NewsPostResource;
 use App\Filament\Member\Resources\Qualifications\QualificationResource;
 use App\Filament\Member\Resources\Tasks\TaskResource;
 use App\Http\Controllers\Controller;
+use App\Models\Team;
+use App\Models\User;
+use Filament\Facades\Filament;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
@@ -16,16 +19,36 @@ class MoreController extends Controller
 {
     public function __invoke(Request $request): View
     {
+        $user = $request->user();
+        $rows = [
+            [
+                'label' => __('Report an incident'),
+                'url' => ReportIncident::getUrl(panel: 'member'),
+                'icon' => 'heroicon-o-exclamation-triangle',
+                'external' => true,
+            ],
+            [
+                'label' => __('Account'),
+                'url' => route('mobile.more.account'),
+                'icon' => 'heroicon-o-user-circle',
+                'external' => false,
+            ],
+        ];
+
+        if ($user instanceof User && $this->canAccessTeams($user)) {
+            $rows[] = [
+                'label' => __('Teams'),
+                'url' => route('mobile.more.teams'),
+                'icon' => 'heroicon-o-user-group',
+                'external' => false,
+            ];
+        }
+
         return view('mobile.more', [
             'title' => __('More'),
             'tab' => 'more',
             'rows' => [
-                [
-                    'label' => __('Report an incident'),
-                    'url' => ReportIncident::getUrl(panel: 'member'),
-                    'icon' => 'heroicon-o-exclamation-triangle',
-                    'external' => true,
-                ],
+                ...$rows,
                 [
                     'label' => __('News'),
                     'url' => NewsPostResource::getUrl(panel: 'member'),
@@ -70,5 +93,13 @@ class MoreController extends Controller
                 ],
             ],
         ]);
+    }
+
+    private function canAccessTeams(User $user): bool
+    {
+        $panel = Filament::getPanel('teams');
+
+        return $user->canAccessPanel($panel)
+            && $user->getDefaultTenant($panel) instanceof Team;
     }
 }

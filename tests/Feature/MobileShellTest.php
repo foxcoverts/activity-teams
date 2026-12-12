@@ -51,6 +51,10 @@ class MobileShellTest extends TestCase
         $more = $this->get(route('mobile.more'))
             ->assertOk()
             ->assertSee(__('Report an incident'), false)
+            ->assertSee(__('Account'), false)
+            ->assertSee(route('mobile.more.account'), false)
+            ->assertSee(__('Teams'), false)
+            ->assertSee(route('mobile.more.teams'), false)
             ->assertSee(__('Settings'), false)
             ->assertSee(route('mobile.settings'), false)
             ->assertSee(__('View full site'), false);
@@ -60,6 +64,20 @@ class MobileShellTest extends TestCase
             substr_count($more->getContent(), 'data-slot="icon"'),
             'Each More row should render a leading icon (plus trailing affordances).',
         );
+
+        $this->get(route('mobile.more.account'))
+            ->assertOk()
+            ->assertSee(__('Details'), false)
+            ->assertSee(__('Feeds'), false)
+            ->assertSee(__('Notifications'), false)
+            ->assertSee(__('Security'), false)
+            ->assertSee(__('Your data'), false)
+            ->assertSee('data-mobile-nav="back"', false);
+
+        $this->get(route('mobile.more.teams'))
+            ->assertOk()
+            ->assertSee($member->teams()->firstOrFail()->name, false)
+            ->assertSee('data-mobile-nav="back"', false);
 
         $this->get(route('mobile.settings'))
             ->assertOk()
