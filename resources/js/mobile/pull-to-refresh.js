@@ -1,0 +1,130 @@
+const THRESHOLD_PX = 72;
+const MAX_PULL_PX = 120;
+
+/**
+ * First-cut pull-to-refresh for the `/m` shell: reload the current page
+ * when the member pulls down from the top. No offline cache awareness yet.
+ */
+export function initPullToRefresh(root = document) {
+    const indicator = root.querySelector('[data-mobile-ptr]');
+    const label = root.querySelector('[data-mobile-ptr-label]');
+
+    if (!(indicator instanceof HTMLElement)) {
+        return;
+    }
+
+    let startY = 0;
+    let pulling = false;
+    let currentPull = 0;
+    let refreshing = false;
+
+    const setPull = (distance) => {
+        currentPull = Math.min(MAX_PULL_PX, Math.max(0, distance));
+        const ready = currentPull >= THRESHOLD_PX;
+
+        indicator.style.setProperty('--mobile-ptr-pull', `${currentPull}px`);
+        indicator.dataset.ready = ready ? 'true' : 'false';
+        indicator.hidden = currentPull <= 0 && !refreshing;
+
+        if (label instanceof HTMLElement) {
+            label.textContent = ready ? label.dataset.labelRelease ?? '' : label.dataset.labelPull ?? '';
+        }
+    };
+
+    const reset = () => {
+        pulling = false;
+        startY = 0;
+        setPull(0);
+        indicator.dataset.refreshing = 'false';
+    };
+
+    const refresh = () => {
+        if (refreshing) {
+            return;
+        }
+
+        refreshing = true;
+        indicator.hidden = false;
+        indicator.dataset.refreshing = 'true';
+        indicator.dataset.ready = 'true';
+        indicator.style.setProperty('--mobile-ptr-pull', `${THRESHOLD_PX}px`);
+
+        if (label instanceof HTMLElement) {
+            label.textContent = label.dataset.labelRefreshing ?? '';
+        }
+
+        window.location.reload();
+    };
+
+    const atTop = () => (window.scrollY || document.documentElement.scrollTop || 0) <= 0;
+
+    window.addEventListener(
+        'touchstart',
+        (event) => {
+            if (refreshing || event.touches.length !== 1 || !atTop()) {
+                pulling = false;
+
+                return;
+            }
+
+            startY = event.touches[0].clientY;
+            pulling = true;
+        },
+        { passive: true },
+    );
+
+    window.addEventListener(
+        'touchmove',
+        (event) => {
+            if (!pulling || refreshing || event.touches.length !== 1) {
+                return;
+            }
+
+            const delta = event.touches[0].clientY - startY;
+
+            if (delta <= 0 || !atTop()) {
+                setPull(0);
+
+                return;
+            }
+
+            // Resist a little so a normal fling does not feel sticky.
+            setPull(delta * 0.45);
+
+            if (currentPull > 8) {
+                event.preventDefault();
+            }
+        },
+        { passive: false },
+    );
+
+    window.addEventListener(
+        'touchend',
+        () => {
+            if (!pulling || refreshing) {
+                return;
+            }
+
+            if (currentPull >= THRESHOLD_PX) {
+                refresh();
+
+                return;
+            }
+
+            reset();
+        },
+        { passive: true },
+    );
+
+    window.addEventListener(
+        'touchcancel',
+        () => {
+            if (!refreshing) {
+                reset();
+            }
+        },
+        { passive: true },
+    );
+
+    reset();
+}

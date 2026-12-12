@@ -1,4 +1,8 @@
+import { initPullToRefresh } from './pull-to-refresh.js';
+
 const NAV_KEY = 'mobile.nav';
+
+initPullToRefresh();
 
 /**
  * Record whether the next /m navigation is a tab change, push, or back

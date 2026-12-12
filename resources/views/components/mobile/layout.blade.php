@@ -18,8 +18,19 @@
     @vite(['resources/css/mobile.css', 'resources/js/mobile/shell.js'])
 </head>
 
-<body class="font-sans antialiased bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+<body class="font-sans antialiased bg-slate-50 text-slate-900 overscroll-y-contain dark:bg-slate-950 dark:text-slate-100">
     <div class="mx-auto flex min-h-dvh max-w-lg flex-col">
+        <div class="mobile-ptr" data-mobile-ptr hidden data-ready="false" data-refreshing="false" aria-live="polite">
+            <div class="mobile-ptr__inner">
+                <x-heroicon-o-arrow-path class="mobile-ptr__icon size-5" />
+                <span class="mobile-ptr__label text-xs font-medium"
+                    data-mobile-ptr-label
+                    data-label-pull="{{ __('Pull to refresh') }}"
+                    data-label-release="{{ __('Release to refresh') }}"
+                    data-label-refreshing="{{ __('Refreshing…') }}">{{ __('Pull to refresh') }}</span>
+            </div>
+        </div>
+
         <header
             class="mobile-header sticky top-0 z-20 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur dark:border-slate-800 dark:bg-slate-950/95">
             <div class="flex items-center gap-3">
