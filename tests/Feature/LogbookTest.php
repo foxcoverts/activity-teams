@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\BookingAttendeeStatus;
 use App\Enums\MailChannel;
+use App\Enums\MembershipRole;
 use App\Filament\Bookings\LogbookEntryAction;
 use App\Filament\Member\Pages\Logbook as LogbookPage;
 use App\Filament\Navigation\CrossPanelLinks;
@@ -893,6 +894,25 @@ class LogbookTest extends TestCase
 
         $this->assertSame('1', LogbookPage::getNavigationBadge());
         $this->assertSame(LogbookPage::getNavigationBadge(), CrossPanelLinks::logbook()->getBadge());
+    }
+
+    public function test_outstanding_badge_counts_sessions_from_other_teams_tenants(): void
+    {
+        $member = User::factory()->create();
+        $climbing = Team::factory()->create(['name' => 'Climbing']);
+        $archery = Team::factory()->create(['name' => 'Archery']);
+        $climbing->grant($member, MembershipRole::Member);
+        $archery->grant($member, MembershipRole::Member);
+
+        $booking = $this->pastBooking($climbing);
+        $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
+
+        $this->actingAs($member);
+        Filament::setCurrentPanel('teams');
+        Filament::setTenant($archery);
+
+        $this->assertSame('1', LogbookPage::getNavigationBadge());
+        $this->assertSame('1', CrossPanelLinks::logbook()->getBadge());
     }
 
     private function pastBooking(?Team $team = null): Booking
