@@ -1,5 +1,5 @@
 /* Activity Teams — Phase 0 shell only. Does not cache bookings or personal data. */
-const CACHE_NAME = 'activity-teams-shell-v3';
+const CACHE_NAME = 'activity-teams-shell-v4';
 const OFFLINE_URL = '/offline.html';
 const PRECACHE = [
     OFFLINE_URL,

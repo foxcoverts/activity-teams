@@ -82,7 +82,82 @@
             Activity Teams needs a network connection for this page.
             Bookings and session details are not available offline yet.
         </p>
-        <button type="button" onclick="window.location.reload()">Try again</button>
+        <button type="button" id="offline-retry">Try again</button>
     </main>
+    <script>
+        (() => {
+            const RETURN_URL = '/m';
+            const OK_URL = '/m/api/ok';
+            const UP_URL = '/up';
+            const POLL_MS = 15000;
+            let returning = false;
+
+            async function networkIsBack() {
+                try {
+                    const response = await fetch(OK_URL, {
+                        credentials: 'same-origin',
+                        headers: {
+                            Accept: 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                        cache: 'no-store',
+                    });
+
+                    if (response.ok || response.status === 401 || response.status === 419) {
+                        return true;
+                    }
+                } catch {
+                    // Fall through to /up
+                }
+
+                try {
+                    const up = await fetch(UP_URL, { cache: 'no-store' });
+
+                    return up.ok;
+                } catch {
+                    return false;
+                }
+            }
+
+            async function maybeReturn() {
+                if (returning) {
+                    return;
+                }
+
+                if (! await networkIsBack()) {
+                    return;
+                }
+
+                returning = true;
+                window.location.replace(RETURN_URL);
+            }
+
+            document.getElementById('offline-retry')?.addEventListener('click', () => {
+                void maybeReturn().then((_) => {
+                    if (! returning) {
+                        window.location.reload();
+                    }
+                });
+            });
+
+            window.addEventListener('online', () => {
+                void maybeReturn();
+            });
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') {
+                    void maybeReturn();
+                }
+            });
+
+            window.setInterval(() => {
+                void maybeReturn();
+            }, POLL_MS);
+
+            if (navigator.onLine) {
+                void maybeReturn();
+            }
+        })();
+    </script>
 </body>
 </html>
