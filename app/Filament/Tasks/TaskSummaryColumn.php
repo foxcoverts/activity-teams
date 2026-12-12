@@ -17,6 +17,7 @@ final class TaskSummaryColumn
             ->label(__('Title'))
             ->searchable()
             ->sortable()
+            ->wrap()
             ->icon(fn (Task $record): ?Heroicon => $record->priority?->getIcon())
             ->iconColor(fn (Task $record): array => $record->priority?->getColor() ?? Palette::neutral())
             ->iconPosition(IconPosition::Before)
