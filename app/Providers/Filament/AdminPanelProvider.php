@@ -6,6 +6,7 @@ use App\Filament\Admin\NavigationGroup;
 use App\Filament\Admin\Pages\Dashboard;
 use App\Filament\Member\Clusters\Account;
 use App\Filament\Navigation\CrossPanelLinks;
+use App\Filament\Navigation\OpenAppMenuItem;
 use App\Filament\Support\MultiFactor;
 use App\Http\Middleware\RequireAdminTwoFactor;
 use App\Http\Middleware\RequireProfileConfirmation;
@@ -47,6 +48,7 @@ class AdminPanelProvider extends PanelProvider
                 Dashboard::class,
             ])
             ->userMenuItems([
+                OpenAppMenuItem::make(),
                 Account::userMenuItem(),
             ])
             ->navigationItems(CrossPanelLinks::forAdminPanel())

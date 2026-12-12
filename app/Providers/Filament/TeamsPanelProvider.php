@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Help\HelpResource;
 use App\Filament\Member\Clusters\Account;
 use App\Filament\Navigation\CrossPanelLinks;
+use App\Filament\Navigation\OpenAppMenuItem;
 use App\Filament\Teams\NavigationGroup;
 use App\Filament\Teams\Pages\Dashboard;
 use App\Filament\Tours\ToursPlugin;
@@ -63,6 +64,7 @@ class TeamsPanelProvider extends PanelProvider
                 Dashboard::class,
             ])
             ->userMenuItems([
+                OpenAppMenuItem::make(),
                 Account::userMenuItem(),
                 Action::make('help')
                     ->label(__('Help'))
