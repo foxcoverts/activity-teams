@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Mobile\BookingController;
 use App\Http\Controllers\Mobile\BookingsController;
+use App\Http\Controllers\Mobile\Data\BookingController as BookingDataController;
 use App\Http\Controllers\Mobile\Data\BookingsController as BookingsDataController;
 use App\Http\Controllers\Mobile\FullSiteController;
 use App\Http\Controllers\Mobile\HomeController;
@@ -13,6 +15,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth')->prefix('m')->name('mobile.')->group(function (): void {
     Route::get('/', HomeController::class)->name('home');
     Route::get('/bookings', BookingsController::class)->name('bookings');
+    Route::get('/bookings/{booking}', BookingController::class)->name('booking');
     Route::get('/inbox', InboxController::class)->name('inbox');
     Route::get('/more', MoreController::class)->name('more');
     Route::get('/settings', SettingsController::class)->name('settings');
@@ -21,5 +24,6 @@ Route::middleware('auth')->prefix('m')->name('mobile.')->group(function (): void
 
     Route::prefix('data')->name('data.')->group(function (): void {
         Route::get('/bookings', BookingsDataController::class)->name('bookings');
+        Route::get('/bookings/{booking}', BookingDataController::class)->name('booking');
     });
 });

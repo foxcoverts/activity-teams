@@ -66,7 +66,8 @@ final class BookingAgendaPresenter
             'attendance' => $own instanceof BookingAttendeeStatus ? $own->value : null,
             'attendance_label' => $own instanceof BookingAttendeeStatus ? $own->getLabel() : null,
             'attendance_bar' => $barClasses[0] ?? null,
-            'view_url' => BookingResource::viewUrl($booking),
+            'url' => route('mobile.booking', $booking),
+            'filament_url' => BookingResource::viewUrl($booking),
         ];
     }
 }

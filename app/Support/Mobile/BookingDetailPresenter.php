@@ -1,0 +1,157 @@
+<?php
+
+namespace App\Support\Mobile;
+
+use App\Enums\BookingAttendeeStatus;
+use App\Models\Booking;
+use App\Models\User;
+use App\Support\BookingGuestList;
+use App\Support\BookingWhen;
+use Illuminate\Support\Str;
+
+/**
+ * JSON + view payload for `/m/bookings/{id}` and `/m/data/bookings/{id}`.
+ */
+final class BookingDetailPresenter
+{
+    public function __construct(public User $viewer) {}
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function one(Booking $booking): array
+    {
+        $booking->loadMissing([
+            'activity',
+            'audience',
+            'team',
+            'venue',
+            'attendees',
+            'leadInstructor',
+        ]);
+
+        $base = (new BookingAgendaPresenter($this->viewer))->one($booking);
+        $canSeeGuestList = $this->canSeeGuestList($booking);
+        $canSeeLeadNotes = $this->canSeeLeadNotes($booking);
+
+        $location = $booking->location;
+        $addressLines = $location !== null
+            ? array_values($location->addressArray())
+            : [];
+
+        return [
+            ...$base,
+            'when_label' => BookingWhen::format($booking),
+            'audience_name' => $booking->audience?->name,
+            'group_name' => filled($booking->group_name) ? (string) $booking->group_name : null,
+            'location_name' => $location?->name ?? $booking->venue?->name,
+            'address_lines' => $addressLines,
+            'notes_html' => filled($booking->notes)
+                ? Str::markdown((string) $booking->notes, [
+                    'html_input' => 'strip',
+                    'allow_unsafe_links' => false,
+                ])
+                : null,
+            'lead_instructor_name' => $booking->leadInstructor?->name,
+            'lead_instructor_notes_html' => $canSeeLeadNotes && filled($booking->lead_instructor_notes)
+                ? Str::markdown((string) $booking->lead_instructor_notes, [
+                    'html_input' => 'strip',
+                    'allow_unsafe_links' => false,
+                ])
+                : null,
+            'can_see_guest_list' => $canSeeGuestList,
+            'guest_list' => $canSeeGuestList ? $this->guestList($booking) : null,
+            'is_past' => $booking->isPast(),
+        ];
+    }
+
+    public function canSeeGuestList(Booking $booking): bool
+    {
+        $booking->loadMissing('team');
+
+        if ($booking->team === null) {
+            return false;
+        }
+
+        return $this->viewer->isCurrentMemberOf($booking->team)
+            || $this->viewer->can('update', $booking);
+    }
+
+    public function canSeeLeadNotes(Booking $booking): bool
+    {
+        $booking->loadMissing('team');
+
+        return $booking->requires_lead_instructor
+            && filled($booking->lead_instructor_notes)
+            && $booking->team !== null
+            && ($booking->isLead($this->viewer) || $this->viewer->manages($booking->team));
+    }
+
+    /**
+     * @return array{
+     *     groups: list<array{key: string, label: string, open: bool, people: list<array{id: string, name: string, avatar_url: string, status: string, status_label: string, guest: bool, under_18: bool, is_parent: bool, qualified: bool, key_badge: ?string, key_badge_label: ?string}>}>,
+     *     show_qualified: bool,
+     *     show_keys: bool
+     * }
+     */
+    private function guestList(Booking $booking): array
+    {
+        $booking->loadMissing(['team', 'attendees']);
+
+        $isLead = $booking->isLead($this->viewer);
+        $isManager = $booking->team !== null && $this->viewer->manages($booking->team);
+        $visibleStatuses = $isLead || $isManager
+            ? BookingAttendeeStatus::cases()
+            : [BookingAttendeeStatus::Accepted, BookingAttendeeStatus::Tentative];
+        $attendees = $booking->attendees;
+
+        if (! $isLead && ! $isManager) {
+            $attendees = $attendees->filter(
+                fn (User $attendee): bool => in_array(
+                    $attendee->attendance?->status,
+                    [BookingAttendeeStatus::Accepted, BookingAttendeeStatus::Tentative],
+                    true,
+                ) || $attendee->is($this->viewer),
+            );
+            $visibleStatuses = BookingAttendeeStatus::cases();
+        }
+
+        $roster = BookingGuestList::forBooking(
+            $booking,
+            $attendees,
+            $visibleStatuses,
+            includeSuspended: $isManager,
+            includeAccessDetails: $isLead,
+        );
+
+        $groups = array_map(function (array $group): array {
+            $group['people'] = array_map(function (array $person): array {
+                $status = $person['status'];
+
+                return [
+                    'id' => $person['id'],
+                    'name' => $person['name'],
+                    'avatar_url' => $person['avatar_url'],
+                    'status' => $status->value,
+                    'status_label' => $status->getLabel(),
+                    'guest' => $person['guest'],
+                    'under_18' => $person['under_18'],
+                    'is_parent' => $person['is_parent'],
+                    'qualified' => $person['qualified'],
+                    'key_badge' => $person['key_badge'],
+                    'key_badge_label' => $person['key_badge'] === 'holder'
+                        ? __('Key holder')
+                        : null,
+                ];
+            }, $group['people']);
+
+            return $group;
+        }, $roster['groups']);
+
+        return [
+            'groups' => $groups,
+            'show_qualified' => $isLead && $roster['show_qualified'],
+            'show_keys' => $isLead && $roster['show_keys'],
+        ];
+    }
+}

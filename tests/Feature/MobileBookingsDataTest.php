@@ -40,7 +40,8 @@ class MobileBookingsDataTest extends TestCase
             ->assertJsonPath('bookings.0.title', $booking->activityTitle())
             ->assertJsonPath('bookings.0.attendance', BookingAttendeeStatus::Accepted->value)
             ->assertJsonPath('bookings.0.attendance_bar', 'booking-row--attendance-accepted')
-            ->assertJsonPath('bookings.0.view_url', BookingResource::viewUrl($booking->fresh(['team'])))
+            ->assertJsonPath('bookings.0.url', route('mobile.booking', $booking))
+            ->assertJsonPath('bookings.0.filament_url', BookingResource::viewUrl($booking->fresh(['team'])))
             ->assertJsonPath('bookings.0.day_key', '2026-12-01');
     }
 

@@ -1,7 +1,6 @@
 @php
     use App\Enums\BookingAttendeeStatus;
     use App\Enums\BookingStatus;
-    use App\Filament\Member\Resources\Bookings\BookingResource;
     use App\Support\BookingAttendanceBar;
 
     $viewer = auth()->user();
@@ -10,7 +9,7 @@
     $attendanceClasses = $viewer !== null
         ? BookingAttendanceBar::forViewer($booking, $viewer)
         : [];
-    $viewUrl = BookingResource::viewUrl($booking);
+    $detailUrl = route('mobile.booking', $booking);
 
     $start = localDate($booking->start_at, $booking->timezone);
     $end = localDate($booking->end_at, $booking->timezone);
@@ -29,7 +28,7 @@
 @endphp
 
 <li>
-    <a href="{{ $viewUrl }}"
+    <a href="{{ $detailUrl }}" data-mobile-nav="push"
         @class(array_merge([
             'mobile-booking-row relative block rounded-r-xl border border-slate-200 border-s-0 bg-white px-3 py-3 transition-colors hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800/80',
         ], $attendanceClasses))>
@@ -79,7 +78,7 @@
                     @endif
                 </div>
             </div>
-            <x-heroicon-o-arrow-right-start-on-rectangle class="mt-0.5 size-5 shrink-0 text-slate-400 dark:text-slate-500" />
+            <x-heroicon-o-chevron-right class="mt-0.5 size-5 shrink-0 text-slate-400 dark:text-slate-500" />
         </div>
     </a>
 </li>

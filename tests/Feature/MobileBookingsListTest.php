@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Enums\BookingAttendeeStatus;
-use App\Filament\Member\Resources\Bookings\BookingResource;
 use App\Models\Booking;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -32,7 +31,7 @@ class MobileBookingsListTest extends TestCase
             ->assertOk()
             ->assertSee($booking->activityTitle(), false)
             ->assertSee('booking-row--attendance-accepted', false)
-            ->assertSee(BookingResource::viewUrl($booking->fresh(['team'])), false)
+            ->assertSee(route('mobile.booking', $booking), false)
             ->assertSee('data-mobile-bookings-url', false);
     }
 

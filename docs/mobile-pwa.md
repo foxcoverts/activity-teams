@@ -377,8 +377,8 @@ Shell first, then modules until the MVP test passes. Prefer vertical value over 
 ### Slice 1 — Bookings spine
 
 - Agenda (today-anchored, my/rota filter, sticky pref; continuous preferred)
-- **First cut:** simple rota-style list on the Bookings tab. Reuse Member rota query semantics and **steal** the Filament booking-row language that fits mobile (attendance colour bar, time/venue/team chips as practical). Tap may Filament-exit until native detail lands.
-- Booking detail + respond online
+- **List:** rota-style Bookings tab with attendance bars; soft PTR via `GET /m/data/bookings`. Rows push `/m/bookings/{id}` (not Filament).
+- **Detail (in progress):** facts + guest list (Filament visibility) + full-site exit; `GET /m/data/bookings/{id}` for the same payload. Respond online next.
 - Map Filament booking URLs ↔ `/m/bookings/{id}`
 - **Done when:** Home/Bookings → booking → respond without Filament
 
