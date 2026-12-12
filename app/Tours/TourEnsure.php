@@ -15,9 +15,10 @@ namespace App\Tours;
  *    window, opens via ensure on Previous, advances when the dialog closes (cancel or
  *    confirm). Add the ensure constant here and a matching ensure* handler in tours.js
  *    that opens the dialog (click the trigger only when this step is not the advanceOn
- *    target — softModal runs after advanceOn already opened it). The runner latches
- *    advanceOn→soft-modal clicks so ensure waits for that open instead of a second
- *    .click() that can cancel an in-flight Filament mountAction (see issue #164).
+ *    target — softModal runs after advanceOn already opened it). The runner detects
+ *    advanceOn→soft-modal handoffs, waits for the in-flight open (no second .click()),
+ *    and must not skipIfMissing through to the next step while Filament is still
+ *    mounting the dialog (see issue #164 — Logbook Add arrived under Ignore).
  * 3. Optional following step: ensure(TourEnsure::ModalClosed) so Previous does not leave
  *    a stale dialog open.
  *
