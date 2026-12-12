@@ -3,7 +3,7 @@
 namespace Tests\Unit\Support;
 
 use App\Support\IcsValidator;
-use Tests\TestCase;
+use PHPUnit\Framework\TestCase;
 
 class IcsValidatorTest extends TestCase
 {

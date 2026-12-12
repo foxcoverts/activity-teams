@@ -4,6 +4,7 @@ namespace App\Mail;
 
 use App\Enums\CalendarMethod;
 use App\Enums\MailGroup;
+use App\Filament\Member\Resources\Tasks\TaskResource as MemberTaskResource;
 use App\Mail\Concerns\AttachesTaskCalendar;
 use App\Models\Task;
 use App\Models\TaskAttendance;
@@ -88,9 +89,19 @@ class TaskStatusMail extends Mailable
                 'respondUrl' => $choiceUrls === [] && filled($token)
                     ? TaskAssigneeResponseLinks::url($this->task, $this->assignee, $token)
                     : null,
+                'taskUrl' => $this->taskUrl(),
                 ...MailPreference::footerViewData($this->assignee, MailGroup::Tasks, $this->task),
             ],
         );
+    }
+
+    protected function taskUrl(): ?string
+    {
+        if ($this->task->team === null) {
+            return null;
+        }
+
+        return MemberTaskResource::viewUrl($this->task);
     }
 
     protected function task(): Task

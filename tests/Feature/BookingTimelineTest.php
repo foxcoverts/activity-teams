@@ -2,16 +2,22 @@
 
 namespace Tests\Feature;
 
+use App\Actions\ConfirmAttendanceAction;
 use App\Actions\InviteAttendeesAction;
 use App\Actions\OverrideAttendanceAction;
 use App\Actions\RespondToBookingAction;
+use App\Actions\SaveBookingDetailsAction;
 use App\Enums\BookingAttendeeStatus;
+use App\Enums\BookingStatus;
 use App\Enums\MembershipRole;
 use App\Filament\Teams\Resources\Bookings\Pages\ViewBooking as TeamsViewBooking;
 use App\Filament\Teams\Resources\Members\MemberResource;
+use App\Filament\Teams\Resources\Tasks\Pages\ViewTask as TeamsViewTask;
 use App\Models\ActivityAudience;
 use App\Models\Audience;
 use App\Models\Booking;
+use App\Models\Task;
+use App\Models\Team;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -439,6 +445,45 @@ class BookingTimelineTest extends TestCase
             ->assertDontSee('Casey');
     }
 
+    public function test_confirming_attendance_uses_past_tense_and_is_hidden_from_members(): void
+    {
+        Filament::setCurrentPanel('teams');
+
+        $manager = User::factory()->teamManager()->create(['name' => 'Manager']);
+        $team = $manager->managedTeams()->firstOrFail();
+        $attendee = User::factory()->create(['name' => 'Casey']);
+        $onlooker = User::factory()->create(['name' => 'Onlooker']);
+        $team->grant($attendee, MembershipRole::Member);
+        $team->grant($onlooker, MembershipRole::Member);
+
+        $booking = Booking::factory()->confirmed()->forTeam($team)->create([
+            'start_at' => now()->subHour(),
+            'end_at' => now()->addHour(),
+        ]);
+        $booking->attendees()->attach($attendee->id, [
+            'status' => BookingAttendeeStatus::Tentative->value,
+        ]);
+
+        $this->actingAs($manager);
+        app(ConfirmAttendanceAction::class)($booking, $manager, [
+            (string) $attendee->getKey() => ConfirmAttendanceAction::MARK_CONFIRM,
+        ]);
+
+        Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
+            ->assertSee('confirmed')
+            ->assertSeeHtml('<strong>Helped</strong>')
+            ->assertSee('Casey')
+            ->assertDontSeeHtml('recorded <strong>Can help</strong>')
+            ->call('toggleTimelineAudience')
+            ->assertSet('timelineAsMember', true)
+            ->assertDontSeeHtml('<strong>Helped</strong>');
+
+        $this->actingAs($onlooker);
+
+        Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
+            ->assertDontSeeHtml('<strong>Helped</strong>');
+    }
+
     public function test_managers_can_preview_the_member_timeline(): void
     {
         Filament::setCurrentPanel('teams');
@@ -539,5 +584,97 @@ class BookingTimelineTest extends TestCase
 
         Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
             ->assertSeeHtml('set the <strong>lead instructor notes</strong>');
+    }
+
+    public function test_editing_private_venue_details_does_not_add_a_blank_booking_activity(): void
+    {
+        Filament::setCurrentPanel('teams');
+
+        $manager = User::factory()->teamManager()->create();
+        $team = $manager->managedTeams()->firstOrFail();
+
+        $this->actingAs($manager);
+
+        $booking = Booking::factory()->confirmed()->forTeam($team)->create();
+        app(SaveBookingDetailsAction::class)->update($booking, [
+            'venue_id' => 'other',
+            'private_venue' => [
+                'name' => 'Private meeting room',
+                'street' => '1 Example Road',
+            ],
+        ]);
+        $booking->refresh();
+
+        $before = $booking->activities()->where('event', 'updated')->count();
+
+        app(SaveBookingDetailsAction::class)->update($booking, [
+            'venue_id' => 'other',
+            'private_venue' => [
+                'name' => 'Updated private room',
+                'street' => '2 Example Road',
+            ],
+        ]);
+        $booking->refresh();
+
+        $this->assertSame(
+            $before,
+            $booking->activities()->where('event', 'updated')->count(),
+        );
+        $this->assertDatabaseHas('venues', [
+            'booking_id' => $booking->getKey(),
+            'name' => 'Updated private room',
+        ]);
+
+        Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
+            ->assertSee('Recent activity')
+            ->assertDontSee('made some changes');
+    }
+
+    public function test_confirming_a_booking_with_other_changes_uses_status_lead_in_and_list(): void
+    {
+        Filament::setCurrentPanel('teams');
+
+        $manager = User::factory()->teamManager()->create(['name' => 'Phill Sparks']);
+        $team = $manager->managedTeams()->firstOrFail();
+
+        $this->actingAs($manager);
+
+        $booking = Booking::factory()->forTeam($team)->create([
+            'status' => BookingStatus::Tentative,
+            'lead_instructor_id' => null,
+        ]);
+
+        $booking->status = BookingStatus::Confirmed;
+        $booking->lead_instructor_id = $manager->getKey();
+        $booking->save();
+
+        Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
+            ->assertSee('confirmed the booking, and')
+            ->assertSeeHtml('<ul>')
+            ->assertSeeHtml('<li>set the <strong>lead instructor</strong>')
+            ->assertDontSee('made some changes')
+            ->assertDontSee('changed the status');
+    }
+
+    public function test_task_status_transitions_render_action_phrases_without_timestamp_noise(): void
+    {
+        Filament::setCurrentPanel('teams');
+
+        $team = Team::factory()->withTasks()->create();
+        $manager = User::factory()->teamManager($team)->create();
+
+        $this->actingAs($manager);
+        Filament::setTenant($team);
+
+        $task = Task::factory()->forTeam($team)->create();
+        $task->markStarted();
+        $task->markCompleted();
+
+        Livewire::test(TeamsViewTask::class, ['record' => $task->getRouteKey()])
+            ->assertSee('started the task.')
+            ->assertSee('completed the task.')
+            ->assertDontSee('started the task, and')
+            ->assertDontSee('completed the task, and')
+            ->assertDontSee('made some changes');
     }
 }

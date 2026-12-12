@@ -810,18 +810,6 @@ class ToursTest extends TestCase
             ->assertSet('activeTourKey', null);
     }
 
-    public function test_registry_matches_respond_tour_on_member_and_teams_dashboards(): void
-    {
-        $registry = app(TourRegistry::class);
-
-        $this->assertTrue(
-            $registry->forPage(Dashboard::class)->contains(fn ($tour): bool => $tour->key() === RespondToBookingTour::KEY),
-        );
-        $this->assertTrue(
-            $registry->forPage(TeamsDashboard::class)->contains(fn ($tour): bool => $tour->key() === RespondToBookingTour::KEY),
-        );
-    }
-
     public function test_respond_tour_payload_includes_interaction_targets(): void
     {
         $tour = new RespondToBookingTour;

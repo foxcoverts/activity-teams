@@ -146,8 +146,18 @@ class SendBookingNotification implements ShouldQueue
             }
 
             $isActor = $actorUserId !== null && (string) $attendee->getKey() === $actorUserId;
+            $channelActive = $booking->attendeeHasCalendarChannel($attendee);
 
-            if (! $isActor) {
+            // Actor: no self inbox. Still send ICS when a calendar channel is
+            // open (US-76); otherwise skip update/confirm/cancel mail too.
+            if ($isActor && ! $channelActive) {
+                continue;
+            }
+
+            // Channel force-send: ICS mail without a held inbox row (US-76).
+            $writeHeldInbox = ! $isActor && ! $channelActive;
+
+            if ($writeHeldInbox) {
                 $attendee->notify(new BookingHeldNotification(
                     $booking,
                     __('An update to :activity is in your inbox.', [
@@ -156,15 +166,13 @@ class SendBookingNotification implements ShouldQueue
                 ));
             }
 
-            $channelActive = $booking->attendeeHasCalendarChannel($attendee);
-
             if (! $channelActive && ! MailPreference::allows($attendee, MailChannel::BookingsUpdates, $booking)) {
                 continue;
             }
 
             Mail::to($attendee)->send($message($attendee));
 
-            if (! $isActor) {
+            if ($writeHeldInbox) {
                 $this->markDigestNotified($attendee, BookingHeldNotification::class, $booking);
             }
 
@@ -190,16 +198,22 @@ class SendBookingNotification implements ShouldQueue
                 continue;
             }
 
-            $attendee->notify(new BookingInvitationNotification($booking));
-
             $channelActive = $booking->attendeeHasCalendarChannel($attendee);
+
+            // Channel force-send: ICS invite without an invitation inbox row (US-76).
+            if (! $channelActive) {
+                $attendee->notify(new BookingInvitationNotification($booking));
+            }
 
             if (! $channelActive && ! MailPreference::allows($attendee, MailChannel::BookingsMail, $booking)) {
                 continue;
             }
 
             Mail::to($attendee)->send(new BookingInviteMail($booking, $attendee));
-            $this->markDigestNotified($attendee, BookingInvitationNotification::class, $booking);
+
+            if (! $channelActive) {
+                $this->markDigestNotified($attendee, BookingInvitationNotification::class, $booking);
+            }
         }
     }
 

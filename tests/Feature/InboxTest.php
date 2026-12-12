@@ -6,6 +6,7 @@ use App\Enums\MailGroup;
 use App\Enums\TentativeTriage;
 use App\Filament\Member\Resources\Inbox\InboxResource;
 use App\Filament\Member\Resources\Inbox\Pages\ListNotifications;
+use App\Filament\Navigation\CrossPanelLinks;
 use App\Livewire\NotificationCentre;
 use App\Mail\LeadNeededMail;
 use App\Models\Booking;
@@ -410,5 +411,18 @@ class InboxTest extends TestCase
             ->assertNotFound();
 
         $this->assertNull($row->fresh()->read_at);
+    }
+
+    public function test_cross_panel_inbox_link_reuses_unread_badge(): void
+    {
+        $manager = User::factory()->teamManager()->create();
+        $booking = Booking::factory()->create([
+            'team_id' => $manager->managedTeams()->first()->getKey(),
+        ]);
+        $manager->notify(new LeadNeededNotification($booking, null));
+        $this->actingAs($manager);
+
+        $this->assertSame('1', InboxResource::getNavigationBadge());
+        $this->assertSame(InboxResource::getNavigationBadge(), CrossPanelLinks::inbox()->getBadge());
     }
 }

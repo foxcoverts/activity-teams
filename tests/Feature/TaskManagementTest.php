@@ -145,6 +145,34 @@ class TaskManagementTest extends TestCase
         $this->assertFalse($booking->fresh()->tasks()->whereKey($existing)->exists());
     }
 
+    public function test_booking_tasks_panel_shows_assignee_avatar_with_tooltip(): void
+    {
+        $team = Team::factory()->withTasks()->create();
+        $manager = User::factory()->teamManager($team)->create();
+        $assignee = User::factory()->teamMember($team)->create(['name' => 'Alex Climber']);
+        $booking = Booking::factory()->forTeam($team)->create();
+
+        $assigned = Task::factory()->forTeam($team)->create(['summary' => 'Check ropes']);
+        $assigned->attendance()->create([
+            'user_id' => $assignee->getKey(),
+        ]);
+
+        $unassigned = Task::factory()->forTeam($team)->create(['summary' => 'Pack helmets']);
+
+        $booking->attachTask($assigned);
+        $booking->attachTask($unassigned);
+
+        $this->actingAs($manager);
+
+        Livewire::test(BookingTasks::class, ['record' => $booking])
+            ->assertSee('Check ropes')
+            ->assertSee('Pack helmets')
+            ->assertSeeHtml('alt="Alex Climber"')
+            ->assertSeeHtml('fi-avatar')
+            ->assertSeeHtml('size-5')
+            ->assertSeeHtml('x-tooltip.raw="Assigned to: Alex Climber"');
+    }
+
     public function test_managers_can_create_a_task_at_a_private_other_venue(): void
     {
         $team = Team::factory()->withTasks()->create();
@@ -249,8 +277,8 @@ class TaskManagementTest extends TestCase
             ->assertSee(__('Location'))
             ->assertSee('Pinned Hall')
             ->assertSee('View Map')
-            ->assertInfolistActionVisible('location', 'map')
-            ->mountInfolistAction('location', 'map')
+            ->assertActionVisible(TestAction::make('map')->schemaComponent('location'))
+            ->mountAction(TestAction::make('map')->schemaComponent('location'))
             ->assertMountedActionModalSee('Pinned Hall');
 
         $this->actingAs($member);
@@ -258,8 +286,8 @@ class TaskManagementTest extends TestCase
 
         Livewire::test(ViewTask::class, ['record' => $task->getRouteKey()])
             ->assertSee('View Map')
-            ->assertInfolistActionVisible('location', 'map')
-            ->mountInfolistAction('location', 'map')
+            ->assertActionVisible(TestAction::make('map')->schemaComponent('location'))
+            ->mountAction(TestAction::make('map')->schemaComponent('location'))
             ->assertMountedActionModalSee('Pinned Hall');
     }
 
@@ -288,14 +316,14 @@ class TaskManagementTest extends TestCase
             ->assertSee(__('Location'))
             ->assertSee('Unpinned Hall')
             ->assertDontSee('View Map')
-            ->assertInfolistActionDoesNotExist('location', 'map');
+            ->assertActionDoesNotExist(TestAction::make('map')->schemaComponent('location'));
 
         $this->actingAs($member);
         Filament::setTenant($team);
 
         Livewire::test(ViewTask::class, ['record' => $task->getRouteKey()])
             ->assertDontSee('View Map')
-            ->assertInfolistActionDoesNotExist('location', 'map');
+            ->assertActionDoesNotExist(TestAction::make('map')->schemaComponent('location'));
     }
 
     public function test_clearing_venue_deletes_a_private_task_venue(): void

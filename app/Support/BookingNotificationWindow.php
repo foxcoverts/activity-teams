@@ -114,6 +114,11 @@ class BookingNotificationWindow
                 return;
             }
 
+            // Calendar channel force-sends ICS without a held/invite inbox row (US-76).
+            if ($booking->attendeeHasCalendarChannel($attendee)) {
+                return;
+            }
+
             $attendee->notify(new BookingInvitationNotification($booking));
 
             return;
@@ -141,6 +146,10 @@ class BookingNotificationWindow
 
         foreach ($attendees as $attendee) {
             if ($attendee->isSuspended() || ($actor instanceof User && $attendee->is($actor))) {
+                continue;
+            }
+
+            if ($booking->attendeeHasCalendarChannel($attendee)) {
                 continue;
             }
 

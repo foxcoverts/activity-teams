@@ -9,6 +9,7 @@ use App\Enums\BookingAttendeeStatus;
 use App\Enums\BookingStatus;
 use App\Enums\TeamFeature;
 use App\Filament\Support\Person;
+use App\Support\BookingRevisionSignificance;
 use App\Support\Coords;
 use App\Support\Location;
 use Carbon\Carbon;
@@ -63,6 +64,8 @@ class Booking extends Model implements Commentable
     public ?string $cancellationReason = null;
 
     public ?string $privateVenueIdForDeletion = null;
+
+    public bool $privateVenueDetailsChanged = false;
 
     protected function casts(): array
     {
@@ -213,20 +216,37 @@ class Booking extends Model implements Commentable
     }
 
     /**
-     * iCalendar SEQUENCE revisions (RFC 5545): start, end, and status must
-     * increment it. A location, activity, or audience change counts as one too.
+     * iCalendar SEQUENCE revisions (RFC 5545): schedule, status, venue, timezone,
+     * group, and the effective activity/audience title. Raw activity_id /
+     * audience_id remaps that leave activityTitle() / contextLabel() unchanged
+     * do not bump (see BookingRevisionSignificance).
      */
     protected function sequenced(): array
     {
         return [
-            'activity_id',
-            'audience_id',
             'activity_label',
             'start_at',
             'end_at',
             'venue_id',
             'status',
+            'group_name',
+            'timezone',
         ];
+    }
+
+    public function updateSequence(): static
+    {
+        $sequenceColumn = $this->getSequenceColumn();
+
+        if (! is_null($sequenceColumn) && ! $this->isDirty($sequenceColumn)) {
+            if (! $this->exists) {
+                $this->{$sequenceColumn} = $this->freshSequence();
+            } elseif (BookingRevisionSignificance::forPendingSave($this)->affectsCalendar()) {
+                $this->{$sequenceColumn}++;
+            }
+        }
+
+        return $this;
     }
 
     public function getActivitylogOptions(): LogOptions
@@ -234,6 +254,7 @@ class Booking extends Model implements Commentable
         return LogOptions::defaults()
             ->logFillable()
             ->logOnlyDirty()
+            ->dontLogEmptyChanges()
             ->setDescriptionForEvent(fn (string $eventName): string => $this->activityDescription($eventName));
     }
 

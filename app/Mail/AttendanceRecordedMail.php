@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Enums\MailGroup;
+use App\Filament\Member\Resources\Bookings\BookingResource as MemberBookingResource;
 use App\Models\Booking;
 use App\Models\BookingAttendance;
 use App\Models\User;
@@ -32,7 +33,7 @@ class AttendanceRecordedMail extends Mailable implements ShouldQueue
         public User $attendee,
     ) {
         $this->afterCommit();
-        $this->booking->loadMissing(['activity', 'venue']);
+        $this->booking->loadMissing(['activity', 'audience', 'venue', 'team']);
         $this->attendance = $booking->attendees()->whereKey($attendee->getKey())->first()?->attendance;
     }
 
@@ -67,7 +68,7 @@ class AttendanceRecordedMail extends Mailable implements ShouldQueue
                 'booking' => $this->booking,
                 'attendance' => $this->attendance,
                 'choiceUrls' => AttendanceResponseLinks::choices($this->booking, $this->attendee, $this->attendance),
-                'respondUrl' => $token
+                'respondUrl' => filled($token) && $this->booking->acceptsInvites()
                     ? route('respond', [
                         $this->booking,
                         $this->attendee,
@@ -75,6 +76,9 @@ class AttendanceRecordedMail extends Mailable implements ShouldQueue
                         'sequence' => $this->booking->sequence,
                     ])
                     : null,
+                'bookingUrl' => $this->booking->team === null
+                    ? null
+                    : MemberBookingResource::viewUrl($this->booking),
                 ...MailPreference::footerViewData($this->attendee, MailGroup::Bookings, $this->booking),
             ],
         );

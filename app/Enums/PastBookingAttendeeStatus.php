@@ -80,4 +80,17 @@ enum PastBookingAttendeeStatus: string implements HasColor, HasIcon, HasLabel
             self::NeedsAction => 3,
         };
     }
+
+    public function reconcile(self $other): self
+    {
+        if ($this === $other || $other === self::NeedsAction) {
+            return $this;
+        }
+
+        if ($this === self::NeedsAction) {
+            return $other;
+        }
+
+        return self::NeedsAction;
+    }
 }

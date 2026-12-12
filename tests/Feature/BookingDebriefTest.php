@@ -147,7 +147,7 @@ class BookingDebriefTest extends TestCase
             ->assertActionHidden('completeDebrief');
     }
 
-    public function test_confirm_attendees_is_hidden_while_complete_debrief_is_available(): void
+    public function test_confirm_attendees_stays_available_while_complete_debrief_is_available(): void
     {
         $lead = User::factory()->teamMember()->create();
         $booking = $this->pastBooking(lead: $lead, debrief: true);
@@ -160,10 +160,10 @@ class BookingDebriefTest extends TestCase
         Livewire::test(AttendeesRelationManager::class, [
             'ownerRecord' => $booking,
             'pageClass' => ViewBooking::class,
-        ])->assertTableActionHidden('confirmAttendees');
+        ])->assertTableActionVisible('confirmAttendees');
     }
 
-    public function test_confirm_attendees_returns_after_debrief_is_completed(): void
+    public function test_confirm_attendees_remains_after_debrief_is_completed(): void
     {
         $lead = User::factory()->teamMember()->create();
         $booking = $this->pastBooking(lead: $lead, debrief: true);
@@ -195,7 +195,7 @@ class BookingDebriefTest extends TestCase
         Livewire::test(AttendeesRelationManager::class, [
             'ownerRecord' => $booking,
             'pageClass' => ViewBooking::class,
-        ])->assertTableActionHidden('confirmAttendees');
+        ])->assertTableActionVisible('confirmAttendees');
 
         Livewire::test(ViewBooking::class, ['record' => $booking->getRouteKey()])
             ->assertActionVisible('completeDebrief')
@@ -626,7 +626,7 @@ class BookingDebriefTest extends TestCase
         Livewire::test(AttendeesRelationManager::class, [
             'ownerRecord' => $booking,
             'pageClass' => ViewBooking::class,
-        ])->assertTableActionHidden('confirmAttendees');
+        ])->assertTableActionVisible('confirmAttendees');
 
         $this->assertTrue(
             app(DebriefCatchUp::class)->outstandingLedBy($lead)->isEmpty(),

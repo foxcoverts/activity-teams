@@ -11,6 +11,7 @@ use App\Models\LogbookEntry;
 use App\Models\Team;
 use App\Models\User;
 use App\Models\Venue;
+use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -46,7 +47,17 @@ final class Logbook
      */
     public function outstandingQuery(User $user): Builder
     {
-        return Booking::query()
+        $query = Booking::query();
+
+        // Personal outstanding spans every team; Filament's Teams tenancy scope
+        // would otherwise hide other tenants' sessions from the nav badge.
+        $tenancyScope = Filament::getCurrentPanel()?->getTenancyScopeName();
+
+        if (is_string($tenancyScope)) {
+            $query->withoutGlobalScope($tenancyScope);
+        }
+
+        return $query
             ->with(['activity', 'audience', 'venue', 'team', 'debrief'])
             ->whereHas(
                 'attendees',

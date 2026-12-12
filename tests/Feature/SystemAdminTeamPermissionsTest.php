@@ -200,7 +200,7 @@ class SystemAdminTeamPermissionsTest extends TestCase
         $this->assertFalse($this->manager->isSystemAdmin());
         $this->assertTrue($this->manager->can('update', $booking));
         $this->assertTrue(CompleteDebriefFilamentAction::isAvailable($booking, $this->manager));
-        $this->assertFalse(ConfirmAttendeesAction::isAvailable($booking, $this->manager));
+        $this->assertTrue(ConfirmAttendeesAction::isAvailable($booking, $this->manager));
         $this->assertTrue(ManagerDashboard::canAccess());
         $this->assertTrue(NeedsLeadWidget::canView());
     }

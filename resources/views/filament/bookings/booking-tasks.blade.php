@@ -37,32 +37,44 @@
                         </div>
                     </div>
 
-                    <x-filament::dropdown placement="bottom-end">
-                        <x-slot name="trigger">
-                            <x-filament::icon-button
-                                icon="heroicon-o-ellipsis-vertical"
-                                :label="__('Actions')"
-                                color="gray"
-                                size="sm"
+                    <div class="flex items-center gap-2">
+                        @if ($item['assignee'])
+                            <x-filament::avatar
+                                :src="$item['assignee']->getFilamentAvatarUrl()"
+                                :alt="$item['assignee']->name"
+                                size="size-5"
+                                class="shrink-0"
+                                x-tooltip.raw="{{ __('Assigned to: :assignee', ['assignee' => $item['assignee']->name]) }}"
                             />
-                        </x-slot>
+                        @endif
 
-                        <x-filament::dropdown.list>
-                            @if ($item['url'])
-                                <x-filament::dropdown.list.item :href="$item['url']" tag="a">
-                                    {{ __('Open task') }}
-                                </x-filament::dropdown.list.item>
-                            @endif
-                            @if ($canManage)
-                                <x-filament::dropdown.list.item
-                                    wire:click="remove('{{ $item['id'] }}')"
-                                    color="danger"
-                                >
-                                    {{ __('Remove') }}
-                                </x-filament::dropdown.list.item>
-                            @endif
-                        </x-filament::dropdown.list>
-                    </x-filament::dropdown>
+                        <x-filament::dropdown placement="bottom-end">
+                            <x-slot name="trigger">
+                                <x-filament::icon-button
+                                    icon="heroicon-o-ellipsis-vertical"
+                                    :label="__('Actions')"
+                                    color="gray"
+                                    size="sm"
+                                />
+                            </x-slot>
+
+                            <x-filament::dropdown.list>
+                                @if ($item['url'])
+                                    <x-filament::dropdown.list.item :href="$item['url']" tag="a">
+                                        {{ __('Open task') }}
+                                    </x-filament::dropdown.list.item>
+                                @endif
+                                @if ($canManage)
+                                    <x-filament::dropdown.list.item
+                                        wire:click="remove('{{ $item['id'] }}')"
+                                        color="danger"
+                                    >
+                                        {{ __('Remove') }}
+                                    </x-filament::dropdown.list.item>
+                                @endif
+                            </x-filament::dropdown.list>
+                        </x-filament::dropdown>
+                    </div>
                 </div>
             @empty
                 <p class="invite-empty">{{ __('No tasks on this booking.') }}</p>

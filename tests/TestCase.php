@@ -27,6 +27,14 @@ abstract class TestCase extends BaseTestCase
         Http::preventStrayRequests();
     }
 
+    /**
+     * Authenticate as the given user. When the current Filament panel is `teams`,
+     * this also sets the active tenant to the user's first managed team (falling
+     * back to their first team, or `Team::first()` for system admins).
+     *
+     * Call `Filament::setTenant($team)` after `actingAs()` when the test needs a
+     * different team, or after mutating the team (e.g. `enableFeature()`).
+     */
     public function actingAs(Authenticatable $user, $guard = null): static
     {
         $result = parent::actingAs($user, $guard);

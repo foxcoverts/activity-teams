@@ -2,7 +2,31 @@
 
 namespace Tests\Unit\Tours;
 
+use App\Filament\Member\Pages\Dashboard;
+use App\Filament\Teams\Pages\Dashboard as TeamsDashboard;
+use App\Tours\Assignee\RespondToTaskTour;
+use App\Tours\Attendee\BookingViewTour;
+use App\Tours\Attendee\MaybeBookingTour;
+use App\Tours\Attendee\RespondToBookingTour;
+use App\Tours\LeadInstructor\CompleteDebriefTour;
+use App\Tours\LeadInstructor\LeadInstructorTour;
+use App\Tours\Manager\ActivitiesTour;
+use App\Tours\Manager\CreateBookingTour;
+use App\Tours\Manager\EquipmentSetsTour;
+use App\Tours\Manager\InviteBookingPeopleTour;
+use App\Tours\Manager\InviteTeamMembersTour;
+use App\Tours\Manager\ManageBookingAttendanceTour;
+use App\Tours\Manager\OrganiseEquipmentSetsTour;
+use App\Tours\Manager\VenuesTour;
+use App\Tours\Member\LogbookTour;
+use App\Tours\Member\OpenTeamTour;
+use App\Tours\Member\PassKeyTour;
+use App\Tours\RegisteredTours;
 use App\Tours\TourRegistry;
+use App\Tours\User\AvatarTour;
+use App\Tours\User\CalendarFeedsTour;
+use App\Tours\User\DashboardTour;
+use App\Tours\User\InboxTour;
 use PHPUnit\Framework\TestCase;
 use Tests\Unit\Tours\Fixtures\EarlyTour;
 use Tests\Unit\Tours\Fixtures\LateAlphaTour;
@@ -45,5 +69,46 @@ class TourRegistryTest extends TestCase
 
         $this->assertInstanceOf(LateAlphaTour::class, $registry->find('fake.alpha'));
         $this->assertNull($registry->find('fake.missing'));
+    }
+
+    public function test_registered_tours_match_respond_tour_on_member_and_teams_dashboards(): void
+    {
+        $registry = new TourRegistry(RegisteredTours::all());
+
+        $this->assertTrue(
+            $registry->forPage(Dashboard::class)->contains(fn ($tour): bool => $tour->key() === RespondToBookingTour::KEY),
+        );
+        $this->assertTrue(
+            $registry->forPage(TeamsDashboard::class)->contains(fn ($tour): bool => $tour->key() === RespondToBookingTour::KEY),
+        );
+    }
+
+    public function test_registered_tours_catalogue_is_ordered_by_rank_then_key(): void
+    {
+        $keys = (new TourRegistry(RegisteredTours::all()))->all()->map->key()->all();
+
+        $this->assertSame([
+            DashboardTour::KEY,
+            OpenTeamTour::KEY,
+            RespondToBookingTour::KEY,
+            MaybeBookingTour::KEY,
+            RespondToTaskTour::KEY,
+            CompleteDebriefTour::KEY,
+            LeadInstructorTour::KEY,
+            InboxTour::KEY,
+            BookingViewTour::KEY,
+            CreateBookingTour::KEY,
+            InviteBookingPeopleTour::KEY,
+            ManageBookingAttendanceTour::KEY,
+            PassKeyTour::KEY,
+            InviteTeamMembersTour::KEY,
+            LogbookTour::KEY,
+            ActivitiesTour::KEY,
+            EquipmentSetsTour::KEY,
+            OrganiseEquipmentSetsTour::KEY,
+            VenuesTour::KEY,
+            CalendarFeedsTour::KEY,
+            AvatarTour::KEY,
+        ], $keys);
     }
 }

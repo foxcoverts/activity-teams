@@ -21,6 +21,7 @@ use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use ReflectionClass;
 use ReflectionMethod;
+use Spatie\Activitylog\Models\Activity as ActivityLog;
 use Tests\TestCase;
 
 class ConfirmAttendanceTest extends TestCase
@@ -89,6 +90,8 @@ class ConfirmAttendanceTest extends TestCase
 
         $this->assertStringContainsString(__('You said you helped.'), $html);
         $this->assertStringNotContainsString(__('You said you can help.'), $html);
+        $this->assertStringContainsString('View booking', $html);
+        $this->assertStringNotContainsString('View response', $html);
     }
 
     public function test_confirm_attendees_action_is_hidden_before_session_day(): void
@@ -279,6 +282,50 @@ class ConfirmAttendanceTest extends TestCase
             ]);
 
         $this->assertNotNull($booking->fresh()->attendees()->find($member)->attendance->attendance_confirmed_at);
+    }
+
+    public function test_confirming_accepted_attendance_does_not_write_an_activity_row(): void
+    {
+        $manager = User::factory()->teamManager()->create();
+        $member = User::factory()->teamMember()->create(['name' => 'Casey']);
+        $booking = Booking::factory()->confirmed()->create([
+            'start_at' => now()->subHour(),
+            'end_at' => now()->addHour(),
+        ]);
+        $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
+
+        $this->actingAs($manager);
+
+        app(ConfirmAttendanceAction::class)($booking, $manager, [
+            (string) $member->getKey() => ConfirmAttendanceAction::MARK_CONFIRM,
+        ]);
+
+        $this->assertNotNull($booking->fresh()->attendees()->find($member)->attendance->attendance_confirmed_at);
+        $this->assertNull(ActivityLog::query()->where('event', 'attendance_confirmed')->first());
+    }
+
+    public function test_confirming_a_status_change_writes_past_tense_activity(): void
+    {
+        $manager = User::factory()->teamManager()->create();
+        $member = User::factory()->teamMember()->create(['name' => 'Casey']);
+        $booking = Booking::factory()->confirmed()->create([
+            'start_at' => now()->subHour(),
+            'end_at' => now()->addHour(),
+        ]);
+        $this->attend($booking, $member, BookingAttendeeStatus::Tentative);
+
+        $this->actingAs($manager);
+
+        app(ConfirmAttendanceAction::class)($booking, $manager, [
+            (string) $member->getKey() => ConfirmAttendanceAction::MARK_CONFIRM,
+        ]);
+
+        $activity = ActivityLog::query()->where('event', 'attendance_confirmed')->first();
+        $this->assertNotNull($activity);
+        $this->assertSame('Confirmed Helped for Casey.', $activity->description);
+        $this->assertSame(BookingAttendeeStatus::Accepted->value, $activity->properties['status']);
+        $this->assertSame('rollcall', $activity->properties['via']);
+        $this->assertSame($member->id, $activity->properties['attendee_id']);
     }
 
     private function guests(Booking $booking): Testable

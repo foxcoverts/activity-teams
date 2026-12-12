@@ -4,6 +4,7 @@ namespace App\Mail;
 
 use App\Enums\CalendarMethod;
 use App\Enums\MailGroup;
+use App\Filament\Member\Resources\Bookings\BookingResource as MemberBookingResource;
 use App\Mail\Concerns\AttachesBookingCalendar;
 use App\Models\Booking;
 use App\Models\BookingAttendance;
@@ -32,7 +33,7 @@ class BookingInvitationNudgeMail extends Mailable
         public Booking $booking,
         public User $attendee,
     ) {
-        $this->booking->loadMissing(['activity', 'venue', 'audience']);
+        $this->booking->loadMissing(['activity', 'venue', 'audience', 'team']);
         $this->attendance = $booking->attendees()->whereKey($attendee->getKey())->first()?->attendance;
     }
 
@@ -70,6 +71,9 @@ class BookingInvitationNudgeMail extends Mailable
                 'title' => __('Reminder'),
                 'intro' => __('Please respond to this booking invitation when you can.'),
                 'choiceUrls' => AttendanceResponseLinks::choices($this->booking, $this->attendee, $this->attendance),
+                'bookingUrl' => $this->booking->team === null
+                    ? null
+                    : MemberBookingResource::viewUrl($this->booking),
                 ...MailPreference::footerViewData($this->attendee, MailGroup::Bookings, $this->booking),
             ],
         );

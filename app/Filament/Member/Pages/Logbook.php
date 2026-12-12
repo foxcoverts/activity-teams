@@ -4,6 +4,7 @@ namespace App\Filament\Member\Pages;
 
 use App\Filament\Bookings\LogbookEntryAction;
 use App\Filament\Member\NavigationGroup;
+use App\Filament\Support\RefreshesNavigationChrome;
 use App\Models\Booking;
 use App\Models\LogbookEntry;
 use App\Models\User;
@@ -363,6 +364,8 @@ class Logbook extends Page implements HasTable
                     return;
                 }
 
+                RefreshesNavigationChrome::dispatch($this);
+
                 Notification::make()
                     ->success()
                     ->title(__('Added to logbook'))
@@ -392,6 +395,8 @@ class Logbook extends Page implements HasTable
 
                     return;
                 }
+
+                RefreshesNavigationChrome::dispatch($this);
 
                 Notification::make()
                     ->success()
@@ -430,6 +435,8 @@ class Logbook extends Page implements HasTable
 
                     return;
                 }
+
+                RefreshesNavigationChrome::dispatch($this);
 
                 Notification::make()
                     ->success()

@@ -26,7 +26,7 @@ class LeadNeededMail extends Mailable implements ShouldQueue
         public ?User $previousLead,
     ) {
         $this->afterCommit();
-        $this->booking->loadMissing(['activity', 'venue', 'team']);
+        $this->booking->loadMissing(['activity', 'audience', 'venue', 'team']);
     }
 
     public function envelope(): Envelope

@@ -43,11 +43,6 @@ updates:
       interval: "weekly"
       day: "friday"
     open-pull-requests-limit: 5
-    ignore:
-      # laravel/pao parallel wrapper breaks on Paratest 7.26.1+ until
-      # https://github.com/laravel/pao/pull/65 is released.
-      - dependency-name: "brianium/paratest"
-        versions: [">= 7.26.1"]
     groups:
       composer:
         applies-to: version-updates

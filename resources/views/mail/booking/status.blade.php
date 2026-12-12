@@ -26,7 +26,9 @@
 @endif
 
 **{{ __('Activity') }}:** {{ $booking->activityTitle() }}{{ $changeList->suffix('activity_id') }}<br>
-**{{ __('Audience') }}:** {{ $booking->audience?->name }}{{ $changeList->suffix('audience_id') }}  
+@if (filled($booking->audience?->name) || $changeList->has('audience_id'))
+**{{ __('Audience') }}:** {{ filled($booking->audience?->name) ? $booking->audience->name : '-' }}{{ $changeList->suffix('audience_id') }}  
+@endif
 **{{ __('Venue') }}:** {{ $booking->venue->name }}{{ $changeList->suffix('venue_id') }}@if (filled($booking->group_name) || $changeList->has('group_name'))  
 **{{ __('Group') }}:** {{ filled($booking->group_name) ? $booking->group_name : '-' }}{{ $changeList->suffix('group_name') }}@endif  
 <x-booking.schedule :booking="$booking" variant="mail" :changed="$changeList->scheduleLabels()" />
@@ -53,6 +55,10 @@
 @elseif ($respondUrl)
 <x-mail::button :url="$respondUrl">
 {{ __('View response') }}
+</x-mail::button>
+@elseif ($bookingUrl ?? null)
+<x-mail::button :url="$bookingUrl">
+{{ __('View booking') }}
 </x-mail::button>
 @endif
 

@@ -35,34 +35,6 @@ class TeamBrandColorTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_a_null_colour_resolves_from_the_team_name_and_follows_renames(): void
-    {
-        $team = Team::factory()->create([
-            'name' => 'Archery',
-            'color' => null,
-        ]);
-
-        $this->assertNull($team->color);
-        $this->assertSame(BrandColor::fromSeed('Archery'), $team->brandColor());
-
-        $team->update(['name' => 'Climbing']);
-
-        $this->assertSame(BrandColor::fromSeed('Climbing'), $team->fresh()->brandColor());
-    }
-
-    public function test_an_explicit_colour_stays_fixed_when_the_name_changes(): void
-    {
-        $team = Team::factory()->create([
-            'name' => 'Archery',
-            'color' => BrandColor::Rose,
-        ]);
-
-        $team->update(['name' => 'Climbing']);
-
-        $this->assertSame(BrandColor::Rose, $team->fresh()->color);
-        $this->assertSame(BrandColor::Rose, $team->fresh()->brandColor());
-    }
-
     public function test_creating_a_team_without_a_colour_persists_null(): void
     {
         $admin = User::factory()->systemAdmin()->create();

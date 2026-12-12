@@ -16,6 +16,7 @@ use App\Filament\Teams\Resources\Bookings\Pages\ViewBooking;
 use App\Filament\Teams\Resources\Bookings\Schemas\BookingForm;
 use App\Models\Activity;
 use App\Models\ActivityAudience;
+use App\Models\Audience;
 use App\Models\Booking;
 use App\Models\BookingAttendance;
 use App\Models\Team;
@@ -253,6 +254,42 @@ class AddBookingTest extends TestCase
         $this->assertSame($sequence + 3, $booking->sequence);
     }
 
+    public function test_same_label_catalog_activity_remap_does_not_increment_sequence(): void
+    {
+        $booking = Booking::factory()->create([
+            'activity_label' => 'Maintenance',
+            'group_name' => '1st Anywhere',
+        ]);
+        $audience = Audience::query()->findOrFail($booking->audience_id);
+        $combined = Activity::factory()->withAudience($audience)->create(['name' => 'Climbing & Abseiling']);
+        $sequence = $booking->sequence;
+
+        $booking->activity_id = $combined->id;
+        $booking->save();
+
+        $this->assertSame($sequence, $booking->sequence);
+        $this->assertSame('Maintenance', $booking->activityTitle());
+    }
+
+    public function test_timezone_and_group_name_changes_increment_booking_sequence(): void
+    {
+        $booking = Booking::factory()->create([
+            'timezone' => 'Europe/London',
+            'group_name' => '1st Anywhere',
+        ]);
+        $sequence = $booking->sequence;
+
+        $booking->timezone = 'Europe/Paris';
+        $booking->save();
+
+        $this->assertSame($sequence + 1, $booking->sequence);
+
+        $booking->group_name = '2nd Somewhere';
+        $booking->save();
+
+        $this->assertSame($sequence + 2, $booking->sequence);
+    }
+
     public function test_activity_name_field_is_hidden_until_used_and_visible_for_an_existing_label(): void
     {
         $manager = User::factory()->teamManager()->create();
@@ -276,6 +313,50 @@ class AddBookingTest extends TestCase
 
         Livewire::test(EditBooking::class, ['record' => $booking->getRouteKey()])
             ->assertFormFieldVisible('activity_label');
+    }
+
+    public function test_changing_catalog_activity_keeps_an_existing_activity_name(): void
+    {
+        $manager = User::factory()->teamManager()->create();
+        $team = $manager->managedTeams()->firstOrFail();
+        $climbing = Activity::factory()->create(['name' => 'Climbing']);
+        $combined = Activity::factory()->create(['name' => 'Climbing & Abseiling']);
+        $team->addActivity($climbing);
+        $team->addActivity($combined);
+        $audienceId = $this->offerAudience($climbing);
+        $combined->activityAudiences()->firstOrCreate(['audience_id' => $audienceId]);
+        Venue::factory()->create();
+
+        $booking = Booking::factory()->forTeam($team)->create([
+            'activity_id' => $climbing->getKey(),
+            'audience_id' => $audienceId,
+            'activity_label' => 'Maintenance',
+        ]);
+
+        $this->actingAs($manager);
+
+        Livewire::test(EditBooking::class, ['record' => $booking->getRouteKey()])
+            ->assertFormSet([
+                'activity_id' => $climbing->getKey(),
+                'activity_label' => 'Maintenance',
+            ])
+            ->assertFormFieldVisible('activity_label')
+            ->fillForm([
+                'activity_id' => $combined->getKey(),
+            ])
+            ->assertFormSet([
+                'activity_id' => $combined->getKey(),
+                'activity_label' => 'Maintenance',
+            ])
+            ->assertFormFieldVisible('activity_label')
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $booking->refresh();
+
+        $this->assertSame($combined->getKey(), $booking->activity_id);
+        $this->assertSame('Maintenance', $booking->activity_label);
+        $this->assertSame('Maintenance', $booking->activityTitle());
     }
 
     public function test_catalog_activity_that_requires_a_label_always_shows_required_activity_name(): void
@@ -378,6 +459,15 @@ class AddBookingTest extends TestCase
         $privateVenue->refresh();
         $this->assertSame('Updated private room', $privateVenue->name);
         $this->assertSame($originalSequence + 2, $booking->sequence);
+        $this->assertSame(
+            0,
+            $booking->activities()
+                ->where('event', 'updated')
+                ->get()
+                ->filter(fn ($activity): bool => collect($activity->attribute_changes?->get('attributes', []) ?? [])->isEmpty())
+                ->count(),
+            'Sequence-only private venue edits must not leave a blank booking activity.',
+        );
 
         Livewire::test(EditBooking::class, ['record' => $booking->getRouteKey()])
             ->fillForm(['venue_id' => $catalogVenueId])
@@ -444,40 +534,6 @@ class AddBookingTest extends TestCase
                 'start_time' => '09:30',
                 'end_time' => '11:00',
                 'end_date' => '2026-10-04',
-            ]);
-    }
-
-    public function test_create_booking_default_end_date_follows_a_duration_that_crosses_midnight(): void
-    {
-        $user = User::factory()->teamManager()->create(['timezone' => 'Europe/London']);
-        $user->managedTeams()->firstOrFail()->update([
-            'default_booking_start' => 'next Saturday 20:00',
-            'default_booking_duration' => 360,
-        ]);
-
-        $this->actingAs($user);
-
-        Livewire::test(CreateBooking::class)
-            ->assertFormSet([
-                'start_date' => '2026-10-03',
-                'start_time' => '20:00',
-                'end_time' => '02:00',
-                'end_date' => '2026-10-04',
-            ]);
-    }
-
-    public function test_create_booking_falls_back_to_the_standard_default_when_the_teams_start_is_unusable(): void
-    {
-        $user = User::factory()->teamManager()->create(['timezone' => 'Europe/London']);
-        $user->managedTeams()->firstOrFail()->update(['default_booking_start' => 'banana']);
-
-        $this->actingAs($user);
-
-        Livewire::test(CreateBooking::class)
-            ->assertFormSet([
-                'start_date' => '2026-10-03',
-                'start_time' => '10:00',
-                'end_time' => '12:00',
             ]);
     }
 

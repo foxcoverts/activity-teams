@@ -39,8 +39,11 @@ class BookingChangeSummary
     {
         $labels = [];
 
+        if ($this->has('activity_id') || $this->has('activity_label')) {
+            $labels[] = __('Activity');
+        }
+
         foreach ([
-            'activity_id' => __('Activity'),
             'audience_id' => __('Audience'),
             'venue_id' => __('Venue'),
             'group_name' => __('Group'),
@@ -121,6 +124,12 @@ class BookingChangeSummary
 
     public function suffix(string $attribute): string
     {
+        if ($attribute === 'activity_id') {
+            return ($this->has('activity_id') || $this->has('activity_label'))
+                ? ' '.__('(changed)')
+                : '';
+        }
+
         return $this->has($attribute) ? ' '.__('(changed)') : '';
     }
 

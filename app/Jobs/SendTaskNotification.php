@@ -131,25 +131,37 @@ class SendTaskNotification implements ShouldQueue
             return;
         }
 
-        $channelActive = $hadCalendarChannel
-            || ($task->isAssignedTo($assignee) && $task->assigneeHasCalendarChannel());
-
-        if ($channel === MailChannel::TasksMail) {
-            $assignee->notify(new TaskInvitationNotification($task));
-        } elseif (! $skipAssigneeInbox) {
-            $assignee->notify(new TaskHeldNotification(
-                $task,
-                __('An update to :summary is in your inbox.', ['summary' => $task->summary]),
-            ));
+        // Assignee acting on their own task — inbox already skipped at push time;
+        // do not send a self-update (or cancel) mail either.
+        if ($skipAssigneeInbox) {
+            return;
         }
 
-        if (! $channelActive && ! MailPreference::allows($assignee, $channel, $task)) {
+        $hasCalendarChannel = $task->assigneeHasCalendarChannel();
+        // Cancel passes hadCalendarChannel to force ICS; inbox skip uses the real channel.
+        $forceMail = $hadCalendarChannel || $hasCalendarChannel;
+
+        // Channel force-send: ICS without a held/invite inbox row (US-76 / US-79).
+        $writeInbox = ! $hasCalendarChannel;
+
+        if ($writeInbox) {
+            if ($channel === MailChannel::TasksMail) {
+                $assignee->notify(new TaskInvitationNotification($task));
+            } else {
+                $assignee->notify(new TaskHeldNotification(
+                    $task,
+                    __('An update to :summary is in your inbox.', ['summary' => $task->summary]),
+                ));
+            }
+        }
+
+        if (! $forceMail && ! MailPreference::allows($assignee, $channel, $task)) {
             return;
         }
 
         Mail::to($assignee)->send($message());
 
-        if ($channel === MailChannel::TasksMail || ! $skipAssigneeInbox) {
+        if ($writeInbox) {
             $this->markDigestNotified(
                 $assignee,
                 $channel === MailChannel::TasksMail

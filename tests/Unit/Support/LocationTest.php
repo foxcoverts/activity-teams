@@ -3,7 +3,7 @@
 namespace Tests\Unit\Support;
 
 use App\Support\Location;
-use Tests\TestCase;
+use PHPUnit\Framework\TestCase;
 
 class LocationTest extends TestCase
 {
