@@ -379,8 +379,8 @@ Shell first, then modules until the MVP test passes. Prefer vertical value over 
 - Agenda (today-anchored, my/rota filter, sticky pref; continuous preferred)
 - **List:** rota-style Bookings tab with attendance bars; soft PTR via `GET /m/data/bookings`. Rows push `/m/bookings/{id}` (not Filament).
 - **Detail:** facts + collapsible guest list (Filament visibility) + respond online (`POST /m/bookings/{id}/respond`, lead step-down confirm) + full-site exit; `GET /m/data/bookings/{id}` for the read payload.
-- Map Filament booking URLs ↔ `/m/bookings/{id}`
-- **Done when:** Home/Bookings → booking → respond without Filament
+- **Equivalence map:** `App\Support\Mobile\MobileUrl` maps Teams booking view/list ↔ `/m/bookings/{id}` / `/m/bookings` (edit/create stay Filament). Notes HTML rewrites mapped hrefs. `config/mobile.php` `auto_switch` stays **off**. Visiting `/m` clears sticky full-site.
+- **Done when:** Bookings → booking → respond without Filament (Home → booking deferred to Slice 5)
 
 ### Slice 2 — Inbox
 

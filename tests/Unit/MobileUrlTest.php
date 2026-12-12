@@ -1,0 +1,57 @@
+<?php
+
+namespace Tests\Unit;
+
+use App\Support\Mobile\MobileUrl;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+class MobileUrlTest extends TestCase
+{
+    #[DataProvider('filamentBookingPaths')]
+    public function test_teams_booking_view_maps_to_mobile_booking(string $filament, string $mobile): void
+    {
+        $this->assertSame($mobile, MobileUrl::toMobile($filament));
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public static function filamentBookingPaths(): array
+    {
+        return [
+            'relative view' => ['/teams/foxes/bookings/01bookingulid0000000000000', '/m/bookings/01bookingulid0000000000000'],
+            'trailing slash stripped' => ['/teams/foxes/bookings/01bookingulid0000000000000/', '/m/bookings/01bookingulid0000000000000'],
+            'list' => ['/teams/foxes/bookings', '/m/bookings'],
+            'query ignored for path' => ['/teams/foxes/bookings/01bookingulid0000000000000?tab=comments', '/m/bookings/01bookingulid0000000000000'],
+        ];
+    }
+
+    public function test_booking_edit_and_create_stay_on_filament(): void
+    {
+        $this->assertNull(MobileUrl::toMobile('/teams/foxes/bookings/01bookingulid0000000000000/edit'));
+        $this->assertNull(MobileUrl::toMobile('/teams/foxes/bookings/create'));
+    }
+
+    public function test_unmapped_and_external_urls_return_null(): void
+    {
+        $this->assertNull(MobileUrl::toMobile('/admin/users'));
+        $this->assertNull(MobileUrl::toMobile('/m/bookings/01bookingulid0000000000000'));
+        $this->assertNull(MobileUrl::toMobile('https://example.com/teams/foxes/bookings/01bookingulid0000000000000'));
+        $this->assertNull(MobileUrl::toMobile('mailto:lead@example.test'));
+        $this->assertNull(MobileUrl::toMobile(null));
+    }
+
+    public function test_rewrite_html_rewrites_mapped_booking_hrefs_only(): void
+    {
+        $html = '<p><a href="/teams/foxes/bookings/01bookingulid0000000000000">Booking</a> '
+            .'<a href="/teams/foxes/bookings/create">Create</a> '
+            .'<a href="https://example.com">External</a></p>';
+
+        $rewritten = MobileUrl::rewriteHtml($html);
+
+        $this->assertStringContainsString('href="/m/bookings/01bookingulid0000000000000"', $rewritten);
+        $this->assertStringContainsString('href="/teams/foxes/bookings/create"', $rewritten);
+        $this->assertStringContainsString('href="https://example.com"', $rewritten);
+    }
+}

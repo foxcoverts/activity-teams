@@ -48,17 +48,17 @@ final class BookingDetailPresenter
             'location_name' => $location?->name ?? $booking->venue?->name,
             'address_lines' => $addressLines,
             'notes_html' => filled($booking->notes)
-                ? Str::markdown((string) $booking->notes, [
+                ? MobileUrl::rewriteHtml(Str::markdown((string) $booking->notes, [
                     'html_input' => 'strip',
                     'allow_unsafe_links' => false,
-                ])
+                ]))
                 : null,
             'lead_instructor_name' => $booking->leadInstructor?->name,
             'lead_instructor_notes_html' => $canSeeLeadNotes && filled($booking->lead_instructor_notes)
-                ? Str::markdown((string) $booking->lead_instructor_notes, [
+                ? MobileUrl::rewriteHtml(Str::markdown((string) $booking->lead_instructor_notes, [
                     'html_input' => 'strip',
                     'allow_unsafe_links' => false,
-                ])
+                ]))
                 : null,
             'can_see_guest_list' => $canSeeGuestList,
             'guest_list' => $canSeeGuestList ? $this->guestList($booking) : null,

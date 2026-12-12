@@ -1,0 +1,171 @@
+<?php
+
+namespace App\Support\Mobile;
+
+use App\Filament\Member\Resources\Bookings\BookingResource;
+use App\Models\Booking;
+
+/**
+ * Filament (and other internal) URLs ↔ `/m` routes.
+ * Expand mappings as each native screen ships; do not add one-off redirects.
+ */
+final class MobileUrl
+{
+    /**
+     * @var list<string>
+     */
+    private const BOOKING_FILAMENT_SEGMENTS = [
+        'create',
+    ];
+
+    public static function booking(Booking $booking): string
+    {
+        return route('mobile.booking', $booking);
+    }
+
+    public static function bookings(): string
+    {
+        return route('mobile.bookings');
+    }
+
+    public static function filamentBooking(Booking $booking): string
+    {
+        return BookingResource::viewUrl($booking);
+    }
+
+    /**
+     * Map an internal Filament (or absolute same-origin) URL to `/m`, or null if unmapped.
+     */
+    public static function toMobile(?string $url): ?string
+    {
+        $path = self::internalPath($url);
+
+        if ($path === null || self::isMobilePath($path)) {
+            return null;
+        }
+
+        if (preg_match('#^/teams/[^/]+/bookings/([^/]+)$#', $path, $matches) === 1) {
+            $segment = $matches[1];
+
+            if (in_array($segment, self::BOOKING_FILAMENT_SEGMENTS, true)) {
+                return null;
+            }
+
+            return '/m/bookings/'.$segment;
+        }
+
+        if (preg_match('#^/teams/[^/]+/bookings$#', $path) === 1) {
+            return '/m/bookings';
+        }
+
+        return null;
+    }
+
+    /**
+     * Map a `/m` URL back to Filament when a reverse exists, or null if unmapped.
+     */
+    public static function toFilament(?string $url): ?string
+    {
+        $path = self::internalPath($url);
+
+        if ($path === null || ! self::isMobilePath($path)) {
+            return null;
+        }
+
+        if (preg_match('#^/m/bookings/([^/]+)$#', $path, $matches) === 1) {
+            $booking = Booking::query()->with('team')->find($matches[1]);
+
+            if ($booking === null || $booking->team === null) {
+                return null;
+            }
+
+            return self::filamentBooking($booking);
+        }
+
+        if ($path === '/m/bookings') {
+            return BookingResource::getUrl(panel: 'member');
+        }
+
+        return null;
+    }
+
+    /**
+     * Rewrite mapped internal hrefs in HTML (markdown bodies, etc.) to `/m`.
+     */
+    public static function rewriteHtml(string $html): string
+    {
+        $rewritten = preg_replace_callback(
+            '/\bhref=("|\')([^"\']*)\1/i',
+            function (array $matches): string {
+                $mobile = self::toMobile($matches[2]);
+
+                if ($mobile === null) {
+                    return $matches[0];
+                }
+
+                return 'href='.$matches[1].$mobile.$matches[1];
+            },
+            $html,
+        );
+
+        return is_string($rewritten) ? $rewritten : $html;
+    }
+
+    private static function isMobilePath(string $path): bool
+    {
+        return $path === '/m' || str_starts_with($path, '/m/');
+    }
+
+    private static function internalPath(?string $url): ?string
+    {
+        if ($url === null || $url === '') {
+            return null;
+        }
+
+        if (str_starts_with($url, '#') || str_starts_with($url, 'mailto:') || str_starts_with($url, 'tel:')) {
+            return null;
+        }
+
+        if (str_starts_with($url, '/')) {
+            return self::normalisePath(parse_url($url, PHP_URL_PATH) ?: $url);
+        }
+
+        $parts = parse_url($url);
+
+        if ($parts === false || ! isset($parts['path'])) {
+            return null;
+        }
+
+        $host = $parts['host'] ?? null;
+
+        if (is_string($host) && $host !== '') {
+            $appHost = self::appHost();
+
+            if ($appHost === null || strcasecmp($host, $appHost) !== 0) {
+                return null;
+            }
+        }
+
+        return self::normalisePath($parts['path']);
+    }
+
+    private static function appHost(): ?string
+    {
+        if (! function_exists('config') || ! app()->bound('config')) {
+            return null;
+        }
+
+        $host = parse_url((string) config('app.url'), PHP_URL_HOST);
+
+        return is_string($host) && $host !== '' ? $host : null;
+    }
+
+    private static function normalisePath(string $path): string
+    {
+        if ($path === '/') {
+            return '/';
+        }
+
+        return rtrim($path, '/') ?: '/';
+    }
+}

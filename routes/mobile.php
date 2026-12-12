@@ -11,9 +11,10 @@ use App\Http\Controllers\Mobile\MoreController;
 use App\Http\Controllers\Mobile\OkController;
 use App\Http\Controllers\Mobile\RespondToBookingController;
 use App\Http\Controllers\Mobile\SettingsController;
+use App\Http\Middleware\ClearStickyFullSite;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('auth')->prefix('m')->name('mobile.')->group(function (): void {
+Route::middleware(['auth', ClearStickyFullSite::class])->prefix('m')->name('mobile.')->group(function (): void {
     Route::get('/', HomeController::class)->name('home');
     Route::get('/bookings', BookingsController::class)->name('bookings');
     Route::get('/bookings/{booking}', BookingController::class)->name('booking');

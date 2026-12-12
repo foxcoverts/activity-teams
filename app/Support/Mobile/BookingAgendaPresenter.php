@@ -4,7 +4,6 @@ namespace App\Support\Mobile;
 
 use App\Enums\BookingAttendeeStatus;
 use App\Enums\BookingStatus;
-use App\Filament\Member\Resources\Bookings\BookingResource;
 use App\Models\Booking;
 use App\Models\User;
 use App\Support\BookingAttendanceBar;
@@ -66,8 +65,8 @@ final class BookingAgendaPresenter
             'attendance' => $own instanceof BookingAttendeeStatus ? $own->value : null,
             'attendance_label' => $own instanceof BookingAttendeeStatus ? $own->getLabel() : null,
             'attendance_bar' => $barClasses[0] ?? null,
-            'url' => route('mobile.booking', $booking),
-            'filament_url' => BookingResource::viewUrl($booking),
+            'url' => MobileUrl::booking($booking),
+            'filament_url' => MobileUrl::filamentBooking($booking),
         ];
     }
 }
