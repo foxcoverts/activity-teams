@@ -13,6 +13,16 @@ let suppressRecord = false;
 let leaveBound = false;
 /** @type {MutationObserver|null} */
 let modalAdvanceObserver = null;
+/**
+ * Absolute step index last passed to onHighlightStarted. Used to detect an
+ * advanceOn → soft-modal handoff (as opposed to Previous / resume / Start).
+ */
+let lastHighlightedAbsIndex = null;
+/**
+ * Soft-modal step is waiting for an in-flight advanceOn open — do not skipIfMissing
+ * and do not .click() the trigger again (that can delay or replace Filament's mount).
+ */
+let softModalAwaitingAdvanceOnOpen = false;
 
 const ensureHandlers = {
     'user-menu-open': ensureUserMenuOpen,
@@ -315,6 +325,8 @@ function ensureLogbookModalOpen(triggerSelector) {
         return;
     }
 
+    // Previous / resume only — advanceOn handoffs wait for the in-flight open
+    // instead of calling ensure (a second click can delay Filament's mountAction).
     document.querySelector(triggerSelector)?.click();
 }
 
@@ -859,6 +871,8 @@ function destroyWithoutRecording() {
     }
 
     clearModalAdvanceObserver();
+    lastHighlightedAbsIndex = null;
+    softModalAwaitingAdvanceOnOpen = false;
     suppressRecord = true;
     activeDriver.destroy();
     suppressRecord = false;
@@ -907,7 +921,58 @@ function watchModalClosedThenAdvance(instance) {
     modalAdvanceObserver.observe(document.body, {
         childList: true,
         subtree: true,
+        attributes: true,
+        attributeFilter: ['class'],
     });
+}
+
+/**
+ * advanceOn already clicked the trigger but the Filament dialog is still mounting.
+ * Stay on the soft-modal step and re-drive once `.fi-modal-open` appears — do not
+ * skipIfMissing through to the next trigger (Logbook Add → Ignore, issue #164).
+ */
+function watchModalOpenThenRedrive(instance, localIndex) {
+    clearModalAdvanceObserver();
+
+    if (openModalRoot()) {
+        instance.drive(localIndex);
+
+        return;
+    }
+
+    modalAdvanceObserver = new MutationObserver(() => {
+        if (! openModalRoot()) {
+            return;
+        }
+
+        clearModalAdvanceObserver();
+
+        if (activeDriver !== instance) {
+            return;
+        }
+
+        instance.drive(localIndex);
+    });
+
+    modalAdvanceObserver.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class'],
+    });
+}
+
+/**
+ * True when this soft-modal step was reached by Driver advancing from the prior
+ * step's advanceOn('click'), so the dialog open is already in flight.
+ */
+function softModalArrivedFromAdvanceOn(absIndex) {
+    const prev = absIndex > 0 ? activeSteps[absIndex - 1] : null;
+
+    return Boolean(
+        prev?.advanceOn === 'click'
+        && lastHighlightedAbsIndex === absIndex - 1
+    );
 }
 
 /**
@@ -1020,6 +1085,44 @@ function bindAdvanceOnNavigationHandoff(localIndex) {
             expectedPage: nextPage && nextPage !== activePageClass ? nextPage : activePageClass,
         });
         destroyWithoutRecording();
+    };
+
+    target.addEventListener('click', onClick, { capture: true, once: true });
+}
+
+/**
+ * Triggers that open a soft-modal step must not use Driver advanceOn: moveNext
+ * runs before Filament mounts the dialog, and the missing `.fi-modal-open`
+ * selector gets skipped (Add → Ignore). Wait for the open window, then drive.
+ */
+function bindAdvanceOnSoftModalHandoff(localIndex, instance) {
+    const absIndex = absoluteIndex(localIndex);
+    const step = activeSteps[absIndex];
+    const next = activeSteps[absIndex + 1];
+
+    if (step?.advanceOn !== 'click' || !step.element || ! stepIsSoftModal(next)) {
+        return;
+    }
+
+    const target = document.querySelector(step.element);
+
+    if (!target) {
+        return;
+    }
+
+    const onClick = () => {
+        const driverInstance = instance ?? activeDriver;
+        const nextLocal = localIndex + 1;
+
+        void (async () => {
+            await waitForSelector('.fi-modal.fi-modal-open .fi-modal-window', 15000);
+
+            if (activeDriver !== driverInstance) {
+                return;
+            }
+
+            driverInstance.drive(nextLocal);
+        })();
     };
 
     target.addEventListener('click', onClick, { capture: true, once: true });
@@ -1158,24 +1261,38 @@ async function ensureStepTarget(step) {
         return Boolean(!step?.element || document.querySelector(step.element));
     }
 
-    runEnsure(step.ensure);
+    // Soft modals: after advanceOn the trigger click is already in flight — wait
+    // for that open (do not .click() again). Previous / resume still open via ensure.
+    if (stepIsSoftModal(step)) {
+        const windowSelector = '.fi-modal.fi-modal-open .fi-modal-window';
+        const expectOpen = softModalAwaitingAdvanceOnOpen;
+        softModalAwaitingAdvanceOnOpen = false;
 
-    if (step.ensure === 'modal-closed') {
-        await waitForSelectorGone('.fi-modal.fi-modal-open');
-    } else if (step.ensure === 'respond-menu-closed') {
-        await waitUntil(() => !isVisible(respondMenuPanel()));
-    } else if (step.ensure === 'lead-person-visible') {
-        await waitUntil(() => isVisible(document.querySelector('[data-tour="member.booking.lead-person"]')));
-    } else if (step.ensure === 'booking-attendance-person-visible') {
-        await waitForSelectorGone('.fi-modal.fi-modal-open');
-        await waitUntil(() => isVisible(document.querySelector('[data-tour="teams.booking.attendance-menu"]')));
-    } else if (stepIsSoftModal(step)) {
-        await waitForSelector('.fi-modal.fi-modal-open .fi-modal-window', 3000);
+        if (expectOpen) {
+            // Livewire mountAction (Logbook Add) can exceed the usual 3s ensure budget.
+            await waitForSelector(windowSelector, 15000);
+        } else if (! await waitForSelector(windowSelector, 50)) {
+            runEnsure(step.ensure);
+            await waitForSelector(windowSelector, 3000);
+        }
     } else {
-        const delay = ensureDelay(step.ensure);
+        runEnsure(step.ensure);
 
-        if (delay > 0) {
-            await sleep(delay);
+        if (step.ensure === 'modal-closed') {
+            await waitForSelectorGone('.fi-modal.fi-modal-open');
+        } else if (step.ensure === 'respond-menu-closed') {
+            await waitUntil(() => !isVisible(respondMenuPanel()));
+        } else if (step.ensure === 'lead-person-visible') {
+            await waitUntil(() => isVisible(document.querySelector('[data-tour="member.booking.lead-person"]')));
+        } else if (step.ensure === 'booking-attendance-person-visible') {
+            await waitForSelectorGone('.fi-modal.fi-modal-open');
+            await waitUntil(() => isVisible(document.querySelector('[data-tour="teams.booking.attendance-menu"]')));
+        } else {
+            const delay = ensureDelay(step.ensure);
+
+            if (delay > 0) {
+                await sleep(delay);
+            }
         }
     }
 
@@ -1316,16 +1433,27 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
     activeStepOffset = provisionalStart;
     const visibleSteps = steps.slice(provisionalStart);
 
-    const driverSteps = visibleSteps.map((step) => {
+    const driverSteps = visibleSteps.map((step, localIndex) => {
+        const nextStep = visibleSteps[localIndex + 1];
+        const opensSoftModal = stepIsSoftModal(nextStep);
+        // Driver advanceOn moveNext before Filament mounts skips the soft-modal
+        // step (missing `.fi-modal-open`). Hand off via bindAdvanceOnSoftModalHandoff.
+        const driverAdvanceOn = step.advanceOn && ! opensSoftModal
+            ? step.advanceOn
+            : undefined;
+
         const driveStep = {
             element: step.element || undefined,
             allowPageInteraction: Boolean(step.allowPageInteraction),
-            advanceOn: step.advanceOn || undefined,
+            advanceOn: driverAdvanceOn,
+            waitForElement: step.softModal ? 15000 : 0,
+            skipMissingElement: false,
             data: {
                 ensure: step.ensure || null,
                 page: step.page || null,
                 skipIfMissing: Boolean(step.skipIfMissing),
                 softModal: Boolean(step.softModal),
+                opensSoftModal,
             },
             popover: {
                 title: step.title,
@@ -1474,19 +1602,25 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
             const localIndex = instance?.getActiveIndex?.() ?? 0;
             const absIndex = absoluteIndex(localIndex);
 
-            writeProgress({
-                key: activeKey,
-                stepIndex: absIndex,
-                handoff: false,
-                expectedPage: null,
-            });
-
             const stepMeta = {
                 element: step?.element ?? null,
                 ensure: step?.data?.ensure ?? null,
                 skipIfMissing: Boolean(step?.data?.skipIfMissing),
                 softModal: Boolean(step?.data?.softModal),
             };
+
+            const fromAdvanceOn = stepIsSoftModal(stepMeta)
+                && softModalArrivedFromAdvanceOn(absIndex);
+
+            lastHighlightedAbsIndex = absIndex;
+            softModalAwaitingAdvanceOnOpen = fromAdvanceOn;
+
+            writeProgress({
+                key: activeKey,
+                stepIndex: absIndex,
+                handoff: false,
+                expectedPage: null,
+            });
 
             // advanceOn (e.g. open person) does not go through prepareNextStep —
             // try lazy mounts / ensure before treating an optional target as missing.
@@ -1508,6 +1642,15 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
                 }
 
                 if (!revealed || stepTargetAbsent(stepMeta)) {
+                    // User just clicked the trigger — keep this step and re-drive
+                    // when the dialog mounts. Skipping lands on the next trigger
+                    // while the modal opens underneath (issue #164).
+                    if (fromAdvanceOn) {
+                        watchModalOpenThenRedrive(instance, localIndex);
+
+                        return;
+                    }
+
                     const nextAbs = nextRunnableAbsoluteIndex(absIndex + 1);
 
                     if (nextAbs >= activeSteps.length) {
@@ -1542,6 +1685,10 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
 
                 if (typeof instance?.refresh === 'function') {
                     instance.refresh();
+                }
+
+                if (stepIsSoftModal(stepMeta)) {
+                    watchModalClosedThenAdvance(instance);
                 }
 
                 return;
@@ -1580,9 +1727,12 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
             }
 
             bindAdvanceOnNavigationHandoff(localIndex);
+            bindAdvanceOnSoftModalHandoff(localIndex, instance);
         },
         onDestroyed: (_element, _step, { reason } = {}) => {
             clearModalAdvanceObserver();
+            lastHighlightedAbsIndex = null;
+            softModalAwaitingAdvanceOnOpen = false;
             triggeredLazyWireIds.clear();
             triggeredLazySchemaKeys.clear();
             const keyToRecord = activeKey;
