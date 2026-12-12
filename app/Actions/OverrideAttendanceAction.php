@@ -93,7 +93,12 @@ class OverrideAttendanceAction
                 ]));
         }
 
-        if ($booking->isPast() || $attendee->isSuspended() || ! $attendee->hasVerifiedEmail()) {
+        if (
+            $booking->isPast()
+            || $attendee->is($manager)
+            || $attendee->isSuspended()
+            || ! $attendee->hasVerifiedEmail()
+        ) {
             return;
         }
 

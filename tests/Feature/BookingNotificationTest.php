@@ -213,6 +213,51 @@ class BookingNotificationTest extends TestCase
         Mail::assertNotSent(BookingChangedMail::class);
     }
 
+    public function test_actor_on_the_guest_list_does_not_get_update_mail_without_a_calendar_channel(): void
+    {
+        [$booking, $attendee, $actor] = $this->bookingWithAttendee(BookingAttendeeStatus::Accepted);
+        $booking->attendees()->attach($actor->id, [
+            'status' => BookingAttendeeStatus::Accepted->value,
+            'token' => BookingAttendance::generateToken(),
+        ]);
+
+        Queue::fake();
+        Mail::fake();
+
+        event(new BookingChanged($booking->fresh(['attendees']), $actor, ['notes' => 'Bring helmets']));
+
+        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
+            $job->handle();
+        }
+
+        Mail::assertSent(BookingChangedMail::class, fn (BookingChangedMail $mail): bool => $mail->hasTo($attendee->email));
+        Mail::assertNotSent(BookingChangedMail::class, fn (BookingChangedMail $mail): bool => $mail->hasTo($actor->email));
+        $this->assertSame(0, $actor->fresh()->unreadNotifications()->count());
+    }
+
+    public function test_actor_on_the_guest_list_still_gets_update_mail_when_calendar_channel_is_open(): void
+    {
+        [$booking, $attendee, $actor] = $this->bookingWithAttendee(BookingAttendeeStatus::Accepted);
+        $booking->attendees()->attach($actor->id, [
+            'status' => BookingAttendeeStatus::Accepted->value,
+            'token' => BookingAttendance::generateToken(),
+        ]);
+        $booking->markCalendarChannel($actor);
+
+        Queue::fake();
+        Mail::fake();
+
+        event(new BookingChanged($booking->fresh(['attendees']), $actor, ['notes' => 'Bring helmets']));
+
+        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
+            $job->handle();
+        }
+
+        Mail::assertSent(BookingChangedMail::class, fn (BookingChangedMail $mail): bool => $mail->hasTo($actor->email));
+        Mail::assertSent(BookingChangedMail::class, fn (BookingChangedMail $mail): bool => $mail->hasTo($attendee->email));
+        $this->assertSame(0, $actor->fresh()->unreadNotifications()->count());
+    }
+
     public function test_restoring_a_booking_sends_an_update_to_people_already_on_it(): void
     {
         [$booking, $attendee, $actor] = $this->bookingWithAttendee(BookingAttendeeStatus::NeedsAction, [
