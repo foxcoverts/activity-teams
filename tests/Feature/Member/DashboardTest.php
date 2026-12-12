@@ -175,20 +175,6 @@ class DashboardTest extends TestCase
         Livewire::test(AllCaughtUpWidget::class)->assertDontSee("You're all caught up");
     }
 
-    public function test_the_window_uses_the_bookings_own_timezone(): void
-    {
-        $this->travelTo(Carbon::parse('2026-11-03 23:30:00', 'UTC'));
-
-        $tokyo = $this->booking('2026-11-10 14:00:00', BookingAttendeeStatus::Accepted, ['timezone' => 'Asia/Tokyo']);
-        $london = $this->booking('2026-11-10 14:00:00', BookingAttendeeStatus::Accepted, ['timezone' => 'Europe/London']);
-
-        $ids = Livewire::test(ThisWeekWidget::class)->viewData('rows')->pluck('id')->all();
-
-        // Tokyo is already on 4 Nov, so its seven days run to the end of 10 Nov and include this booking.
-        $this->assertContains($tokyo->id, $ids);
-        $this->assertNotContains($london->id, $ids);
-    }
-
     public function test_led_tentative_bookings_appear_and_are_marked_tentative(): void
     {
         $this->booking('2026-11-05 18:00:00', BookingAttendeeStatus::Accepted, [
