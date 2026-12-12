@@ -1091,6 +1091,44 @@ function bindAdvanceOnNavigationHandoff(localIndex) {
 }
 
 /**
+ * Triggers that open a soft-modal step must not use Driver advanceOn: moveNext
+ * runs before Filament mounts the dialog, and the missing `.fi-modal-open`
+ * selector gets skipped (Add → Ignore). Wait for the open window, then drive.
+ */
+function bindAdvanceOnSoftModalHandoff(localIndex, instance) {
+    const absIndex = absoluteIndex(localIndex);
+    const step = activeSteps[absIndex];
+    const next = activeSteps[absIndex + 1];
+
+    if (step?.advanceOn !== 'click' || !step.element || ! stepIsSoftModal(next)) {
+        return;
+    }
+
+    const target = document.querySelector(step.element);
+
+    if (!target) {
+        return;
+    }
+
+    const onClick = () => {
+        const driverInstance = instance ?? activeDriver;
+        const nextLocal = localIndex + 1;
+
+        void (async () => {
+            await waitForSelector('.fi-modal.fi-modal-open .fi-modal-window', 15000);
+
+            if (activeDriver !== driverInstance) {
+                return;
+            }
+
+            driverInstance.drive(nextLocal);
+        })();
+    };
+
+    target.addEventListener('click', onClick, { capture: true, once: true });
+}
+
+/**
  * Whether skipIfMissing can drop this step before Driver highlights it.
  *
  * Soft modals always carry skipIfMissing + an ensure. The ensure is for
@@ -1395,16 +1433,27 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
     activeStepOffset = provisionalStart;
     const visibleSteps = steps.slice(provisionalStart);
 
-    const driverSteps = visibleSteps.map((step) => {
+    const driverSteps = visibleSteps.map((step, localIndex) => {
+        const nextStep = visibleSteps[localIndex + 1];
+        const opensSoftModal = stepIsSoftModal(nextStep);
+        // Driver advanceOn moveNext before Filament mounts skips the soft-modal
+        // step (missing `.fi-modal-open`). Hand off via bindAdvanceOnSoftModalHandoff.
+        const driverAdvanceOn = step.advanceOn && ! opensSoftModal
+            ? step.advanceOn
+            : undefined;
+
         const driveStep = {
             element: step.element || undefined,
             allowPageInteraction: Boolean(step.allowPageInteraction),
-            advanceOn: step.advanceOn || undefined,
+            advanceOn: driverAdvanceOn,
+            waitForElement: step.softModal ? 15000 : 0,
+            skipMissingElement: false,
             data: {
                 ensure: step.ensure || null,
                 page: step.page || null,
                 skipIfMissing: Boolean(step.skipIfMissing),
                 softModal: Boolean(step.softModal),
+                opensSoftModal,
             },
             popover: {
                 title: step.title,
@@ -1678,6 +1727,7 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
             }
 
             bindAdvanceOnNavigationHandoff(localIndex);
+            bindAdvanceOnSoftModalHandoff(localIndex, instance);
         },
         onDestroyed: (_element, _step, { reason } = {}) => {
             clearModalAdvanceObserver();
