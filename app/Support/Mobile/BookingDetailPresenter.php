@@ -2,6 +2,7 @@
 
 namespace App\Support\Mobile;
 
+use App\Enums\BookingAttendeeResponse;
 use App\Enums\BookingAttendeeStatus;
 use App\Models\Booking;
 use App\Models\User;
@@ -62,7 +63,40 @@ final class BookingDetailPresenter
             'can_see_guest_list' => $canSeeGuestList,
             'guest_list' => $canSeeGuestList ? $this->guestList($booking) : null,
             'is_past' => $booking->isPast(),
+            'can_respond' => $this->canRespond($booking),
+            'responses' => $this->responses($booking),
         ];
+    }
+
+    public function canRespond(Booking $booking): bool
+    {
+        return $booking->acceptsInvites()
+            && $this->viewer->can('respond', [$booking, $this->viewer])
+            && $this->responses($booking) !== [];
+    }
+
+    /**
+     * @return list<array{value: string, label: string}>
+     */
+    public function responses(Booking $booking): array
+    {
+        $own = $booking->attendees
+            ->firstWhere('id', $this->viewer->getKey())
+            ?->attendance
+            ?->status;
+
+        $current = BookingAttendeeResponse::tryFromStatus($own);
+
+        return array_values(array_map(
+            fn (BookingAttendeeResponse $response): array => [
+                'value' => $response->value,
+                'label' => $response->getLabel(),
+            ],
+            array_filter(
+                BookingAttendeeResponse::cases(),
+                fn (BookingAttendeeResponse $response): bool => $response !== $current,
+            ),
+        ));
     }
 
     public function canSeeGuestList(Booking $booking): bool

@@ -121,6 +121,123 @@
             @endif
         </section>
 
+        @if (session('status'))
+            <p class="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-100"
+                role="status">
+                {{ session('status') }}
+            </p>
+        @endif
+
+        @error('response')
+            <p class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-100"
+                role="alert">
+                {{ $message }}
+            </p>
+        @enderror
+
+        @if ($detail['can_respond'])
+            @php
+                $pendingConfirm = session('mobile_respond_confirm');
+                $confirmMessage = session('mobile_respond_confirm_message');
+                $responseButtons = [
+                    'yes' => 'bg-emerald-600 text-white hover:bg-emerald-500',
+                    'maybe' => 'bg-amber-500 text-white hover:bg-amber-400',
+                    'no' => 'bg-rose-600 text-white hover:bg-rose-500',
+                ];
+            @endphp
+
+            @if (filled($pendingConfirm) && filled($confirmMessage))
+                <section class="space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/60 dark:bg-amber-950/30">
+                    <div class="space-y-1">
+                        <h2 class="text-sm font-semibold text-amber-950 dark:text-amber-100">
+                            {{ __('Step down as lead instructor?') }}
+                        </h2>
+                        <p class="text-sm text-amber-900 dark:text-amber-100/90">
+                            {{ $confirmMessage }}
+                        </p>
+                    </div>
+                    <div class="flex flex-col gap-2 sm:flex-row">
+                        <form method="post" action="{{ route('mobile.booking.respond', $booking) }}" class="flex-1">
+                            @csrf
+                            <input type="hidden" name="response" value="{{ $pendingConfirm }}">
+                            <input type="hidden" name="confirmed" value="1">
+                            <button type="submit"
+                                class="flex w-full items-center justify-center rounded-xl bg-amber-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-amber-500">
+                                {{ __('Yes, step down') }}
+                            </button>
+                        </form>
+                        <a href="{{ route('mobile.booking', $booking) }}"
+                            class="flex flex-1 items-center justify-center rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800">
+                            {{ __('Cancel') }}
+                        </a>
+                    </div>
+                </section>
+            @else
+                <section class="space-y-3">
+                    <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                        {{ __('Your response') }}
+                    </h2>
+
+                    @if ($own instanceof BookingAttendeeStatus && $own !== BookingAttendeeStatus::NeedsAction)
+                        <details
+                            @class([
+                                'group/respond overflow-hidden rounded-xl border text-sm',
+                                'border-emerald-200 bg-emerald-50 text-emerald-950 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-100' => $own === BookingAttendeeStatus::Accepted,
+                                'border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-100' => $own === BookingAttendeeStatus::Tentative,
+                                'border-rose-200 bg-rose-50 text-rose-950 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-100' => $own === BookingAttendeeStatus::Declined,
+                            ])>
+                            <summary
+                                class="flex cursor-pointer list-none items-center gap-3 px-3 py-3 marker:content-none [&::-webkit-details-marker]:hidden">
+                                <p class="min-w-0 flex-1 font-medium">{{ $own->responseSentence() }}</p>
+                                <span class="inline-flex shrink-0 items-center gap-1 text-xs font-semibold uppercase tracking-wide opacity-80">
+                                    {{ __('Change') }}
+                                    <x-heroicon-o-chevron-right
+                                        class="size-3.5 transition-transform group-open/respond:rotate-90" />
+                                </span>
+                            </summary>
+                            <div class="grid gap-2 border-t border-black/10 p-3 dark:border-white/10">
+                                @foreach ($detail['responses'] as $response)
+                                    <form method="post" action="{{ route('mobile.booking.respond', $booking) }}">
+                                        @csrf
+                                        <input type="hidden" name="response" value="{{ $response['value'] }}">
+                                        <button type="submit"
+                                            @class([
+                                                'flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors',
+                                                $responseButtons[$response['value']] ?? 'bg-slate-800 text-white',
+                                            ])>
+                                            <x-filament::icon
+                                                :icon="\App\Enums\BookingAttendeeResponse::from($response['value'])->getIcon()"
+                                                class="size-5 shrink-0" />
+                                            {{ $response['label'] }}
+                                        </button>
+                                    </form>
+                                @endforeach
+                            </div>
+                        </details>
+                    @else
+                        <div class="grid gap-2">
+                            @foreach ($detail['responses'] as $response)
+                                <form method="post" action="{{ route('mobile.booking.respond', $booking) }}">
+                                    @csrf
+                                    <input type="hidden" name="response" value="{{ $response['value'] }}">
+                                    <button type="submit"
+                                        @class([
+                                            'flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors',
+                                            $responseButtons[$response['value']] ?? 'bg-slate-800 text-white',
+                                        ])>
+                                        <x-filament::icon
+                                            :icon="\App\Enums\BookingAttendeeResponse::from($response['value'])->getIcon()"
+                                            class="size-5 shrink-0" />
+                                        {{ $response['label'] }}
+                                    </button>
+                                </form>
+                            @endforeach
+                        </div>
+                    @endif
+                </section>
+            @endif
+        @endif
+
         @if ($canSeeGuestList && is_array($detail['guest_list']))
             <section class="space-y-3">
                 <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">

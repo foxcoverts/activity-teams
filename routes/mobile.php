@@ -9,6 +9,7 @@ use App\Http\Controllers\Mobile\HomeController;
 use App\Http\Controllers\Mobile\InboxController;
 use App\Http\Controllers\Mobile\MoreController;
 use App\Http\Controllers\Mobile\OkController;
+use App\Http\Controllers\Mobile\RespondToBookingController;
 use App\Http\Controllers\Mobile\SettingsController;
 use Illuminate\Support\Facades\Route;
 
@@ -16,6 +17,7 @@ Route::middleware('auth')->prefix('m')->name('mobile.')->group(function (): void
     Route::get('/', HomeController::class)->name('home');
     Route::get('/bookings', BookingsController::class)->name('bookings');
     Route::get('/bookings/{booking}', BookingController::class)->name('booking');
+    Route::post('/bookings/{booking}/respond', RespondToBookingController::class)->name('booking.respond');
     Route::get('/inbox', InboxController::class)->name('inbox');
     Route::get('/more', MoreController::class)->name('more');
     Route::get('/settings', SettingsController::class)->name('settings');
