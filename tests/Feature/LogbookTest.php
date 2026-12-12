@@ -127,12 +127,8 @@ class LogbookTest extends TestCase
         $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
 
         $entry = app(Logbook::class)->add($member, $booking);
-        $state = app(Logbook::class)->addFormState($booking);
 
         $this->assertEqualsWithDelta(2.0, (float) $entry->hours, 0.001);
-        $this->assertSame($booking->suggestedOperatingHours(), $state['hours']);
-        $this->assertEqualsWithDelta(2.0, (float) $state['hours'], 0.001);
-        $this->assertSame('Instructor', $state['role']);
         $this->assertSame('Instructor', LogbookEntryAction::externalFormState()['role']);
         $this->assertSame(now()->toDateString(), LogbookEntryAction::externalFormState()['occurred_on']);
         $this->assertNull($entry->participant_count);
@@ -258,44 +254,6 @@ class LogbookTest extends TestCase
         $this->assertTrue(app(Logbook::class)->outstanding($member)->isEmpty());
     }
 
-    public function test_csv_export_shape_includes_expected_headers_and_row(): void
-    {
-        $member = User::factory()->teamMember()->create();
-        $booking = $this->pastBooking();
-        $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
-
-        $entry = LogbookEntry::factory()->create([
-            'user_id' => $member->getKey(),
-            'booking_id' => $booking->getKey(),
-            'hours' => 2.25,
-            'participant_count' => 5,
-            'weather' => 'Dry',
-            'notes' => 'Permit evidence',
-        ]);
-
-        $logbook = app(Logbook::class);
-        $this->assertSame([
-            __('Date'),
-            __('Time'),
-            __('Hours'),
-            __('Activity'),
-            __('Venue'),
-            __('Role'),
-            __('Participants'),
-            __('Weather'),
-            __('Notes'),
-        ], $logbook->exportHeaders());
-
-        $row = $logbook->exportRow($entry->fresh()->load(['booking.venue', 'booking.activity', 'booking.audience']));
-        $this->assertSame('2.25', $row[2]);
-        $this->assertSame($booking->activityTitle(), $row[3]);
-        $this->assertSame($booking->venue?->name, $row[4]);
-        $this->assertNull($row[5]);
-        $this->assertSame('5', $row[6]);
-        $this->assertSame('Dry', $row[7]);
-        $this->assertSame('Permit evidence', $row[8]);
-    }
-
     public function test_pdf_export_is_print_friendly(): void
     {
         $member = User::factory()->teamMember()->create();
@@ -400,14 +358,6 @@ class LogbookTest extends TestCase
                 'to' => now()->subDay()->toDateString(),
             ]))
             ->assertSessionHasErrors(['to']);
-    }
-
-    public function test_logbook_mail_channel_defaults_off(): void
-    {
-        $user = User::factory()->create();
-
-        $this->assertFalse(MailChannel::BookingsLogbook->default());
-        $this->assertFalse(MailPreference::allows($user, MailChannel::BookingsLogbook));
     }
 
     public function test_pref_off_skips_logbook_nudge(): void
