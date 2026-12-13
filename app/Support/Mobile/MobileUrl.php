@@ -34,6 +34,35 @@ final class MobileUrl
     }
 
     /**
+     * Prefer the `/m` equivalent when mapped; otherwise keep the original URL.
+     * Expand mappings as native screens ship — callers should not hard-code destinations.
+     */
+    public static function preferMobile(?string $url): ?string
+    {
+        if ($url === null || $url === '') {
+            return null;
+        }
+
+        return self::toMobile($url) ?? $url;
+    }
+
+    /**
+     * Whether preferMobile() rewrote the URL onto `/m`.
+     */
+    public static function isMobileDestination(?string $url): bool
+    {
+        $preferred = self::preferMobile($url);
+
+        if ($preferred === null) {
+            return false;
+        }
+
+        $path = self::internalPath($preferred);
+
+        return $path !== null && self::isMobilePath($path);
+    }
+
+    /**
      * Map an internal Filament (or absolute same-origin) URL to `/m`, or null if unmapped.
      */
     public static function toMobile(?string $url): ?string

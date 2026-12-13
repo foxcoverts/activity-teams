@@ -1,0 +1,40 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Booking;
+use App\Models\User;
+use App\Notifications\BookingInvitationNotification;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class MobileInboxDataTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_guests_cannot_read_mobile_inbox_data(): void
+    {
+        $this->getJson(route('mobile.data.inbox'))
+            ->assertUnauthorized();
+    }
+
+    public function test_inbox_notices_are_returned_as_json_for_soft_refresh(): void
+    {
+        $member = User::factory()->teamMember()->create();
+        $team = $member->teams()->firstOrFail();
+        $booking = Booking::factory()->forTeam($team)->confirmed()->create();
+        $member->notify(new BookingInvitationNotification($booking));
+
+        $row = $member->notifications()->firstOrFail();
+
+        $this->actingAs($member);
+
+        $this->getJson(route('mobile.data.inbox'))
+            ->assertOk()
+            ->assertJsonPath('notifications.0.id', $row->getKey())
+            ->assertJsonPath('notifications.0.title', $row->data['title'])
+            ->assertJsonPath('notifications.0.open_url', route('mobile.inbox.show', $row))
+            ->assertJsonPath('notifications.0.opens_on_mobile', true)
+            ->assertJsonPath('notifications.0.resolved_url', '/m/bookings/'.$booking->getKey());
+    }
+}

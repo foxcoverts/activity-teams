@@ -3,6 +3,7 @@
     'tab' => null,
     'backUrl' => null,
     'ptr' => 'reload',
+    'headerAction' => null,
 ])
 
 <!DOCTYPE html>
@@ -46,6 +47,18 @@
                 <h1 class="min-w-0 flex-1 truncate text-lg font-semibold tracking-tight">
                     {{ $title }}
                 </h1>
+                @if (is_array($headerAction) && filled($headerAction['url'] ?? null))
+                    <a href="{{ $headerAction['url'] }}"
+                        @if (! ($headerAction['external'] ?? false)) data-mobile-nav="push" @endif
+                        class="inline-flex items-center justify-center rounded-lg p-1.5 text-slate-600 transition-colors hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+                        aria-label="{{ $headerAction['label'] ?? __('Settings') }}">
+                        @if (filled($headerAction['icon'] ?? null))
+                            <x-dynamic-component :component="$headerAction['icon']" class="size-6" />
+                        @else
+                            <x-heroicon-o-cog-6-tooth class="size-6" />
+                        @endif
+                    </a>
+                @endif
             </div>
         </header>
 

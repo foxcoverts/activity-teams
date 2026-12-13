@@ -9,7 +9,7 @@ Priorities and design for a **dedicated mobile PWA** at `/m`, separate from the 
 | Piece | Status |
 | --- | --- |
 | **Early installable shell** | Done — `public/site.webmanifest` (`start_url` `/m`, `scope` `/m`), minimal [`public/sw.js`](../public/sw.js) + offline fallback (static only). |
-| **Dedicated `/m` client (MVP)** | In progress — Slice 0 shell under `/m`; Bookings tab has a rota-style stacked list (attendance bar; Filament exit per row). Home still shows a temporary “in development” notice until MVP. |
+| **Dedicated `/m` client (MVP)** | In progress — Slices 0–2 done (shell, bookings spine, inbox). Home still shows a temporary “in development” notice until Slice 5. |
 | **Today offline read (MVP Slice 4)** | Design only. |
 | **Tiered directory / Contact PII cache + write outbox** | Beyond MVP — design kept below. |
 
@@ -364,7 +364,7 @@ Rule: anything in today’s Member panel nav (or Account user-menu cluster) appe
 
 Shell first, then modules until the MVP test passes. Prefer vertical value over long empty chrome.
 
-### Slice 0 — `/m` shell
+### Slice 0 — `/m` shell ✅
 
 - Layout: top bar, pull-to-refresh, tabs Home · Bookings · Inbox · More
 - **Tab roots stay on `/m`** (incomplete landings + optional “Open on full site” OK)
@@ -374,7 +374,7 @@ Shell first, then modules until the MVP test passes. Prefer vertical value over 
 - Offline page: `online` + `/m/api/ok` probe → reload the intended URL (fall back to `/m` only if the document is `/offline.html`)
 - **Done when:** phone lands in `/m`, all four tabs open `/m` roots, can hop to Filament from landings/More and back
 
-### Slice 1 — Bookings spine
+### Slice 1 — Bookings spine ✅
 
 - **List:** rota-style Bookings tab with attendance bars; soft PTR via `GET /m/data/bookings`. Rows push `/m/bookings/{id}` (not Filament).
 - **Detail:** facts + collapsible guest list (Filament visibility) + respond online (`POST /m/bookings/{id}/respond`, lead step-down confirm) + full-site exit; `GET /m/data/bookings/{id}` for the read payload.
@@ -382,10 +382,11 @@ Shell first, then modules until the MVP test passes. Prefer vertical value over 
 - **Deferred:** today-anchored continuous agenda; my/rota vs all sticky filter (rota list is enough for now). Home → booking → Slice 5.
 - **Done when:** Bookings → booking → respond without Filament
 
-### Slice 2 — Inbox
+### Slice 2 — Inbox ✅
 
-- List/open; deep links via map
-- Cog → notification settings (Filament OK)
+- **List:** `/m/inbox` with unread affordance; soft PTR via `GET /m/data/inbox`. Rows open `/m/inbox/{id}` (mark-read + redirect).
+- **Open:** `MobileUrl::preferMobile()` on `destinationUrl()` — booking invites land on `/m/bookings/{id}`; unmapped destinations exit to Filament with sticky full-site + exit icon.
+- **Cog:** Notification settings (Filament Account) from the header.
 - **Done when:** notification → `/m` booking (or explicit full site if unmapped)
 
 ### Slice 3 — Person / contact / roster

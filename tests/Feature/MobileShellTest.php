@@ -46,7 +46,8 @@ class MobileShellTest extends TestCase
 
         $this->get(route('mobile.inbox'))
             ->assertOk()
-            ->assertSee(__('Your inbox will appear here.'), false);
+            ->assertSee(__('Nothing in your inbox right now.'), false)
+            ->assertSee(__('Open on full site'), false);
 
         $more = $this->get(route('mobile.more'))
             ->assertOk()

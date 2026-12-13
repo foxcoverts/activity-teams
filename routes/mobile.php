@@ -4,9 +4,11 @@ use App\Http\Controllers\Mobile\BookingController;
 use App\Http\Controllers\Mobile\BookingsController;
 use App\Http\Controllers\Mobile\Data\BookingController as BookingDataController;
 use App\Http\Controllers\Mobile\Data\BookingsController as BookingsDataController;
+use App\Http\Controllers\Mobile\Data\InboxController as InboxDataController;
 use App\Http\Controllers\Mobile\FullSiteController;
 use App\Http\Controllers\Mobile\HomeController;
 use App\Http\Controllers\Mobile\InboxController;
+use App\Http\Controllers\Mobile\InboxNotificationController;
 use App\Http\Controllers\Mobile\MoreAccountController;
 use App\Http\Controllers\Mobile\MoreController;
 use App\Http\Controllers\Mobile\MoreTeamsController;
@@ -22,6 +24,7 @@ Route::middleware(['auth', ClearStickyFullSite::class])->prefix('m')->name('mobi
     Route::get('/bookings/{booking}', BookingController::class)->name('booking');
     Route::post('/bookings/{booking}/respond', RespondToBookingController::class)->name('booking.respond');
     Route::get('/inbox', InboxController::class)->name('inbox');
+    Route::get('/inbox/{notification}', InboxNotificationController::class)->name('inbox.show');
     Route::get('/more', MoreController::class)->name('more');
     Route::get('/more/account', MoreAccountController::class)->name('more.account');
     Route::get('/more/teams', MoreTeamsController::class)->name('more.teams');
@@ -32,5 +35,6 @@ Route::middleware(['auth', ClearStickyFullSite::class])->prefix('m')->name('mobi
     Route::prefix('data')->name('data.')->group(function (): void {
         Route::get('/bookings', BookingsDataController::class)->name('bookings');
         Route::get('/bookings/{booking}', BookingDataController::class)->name('booking');
+        Route::get('/inbox', InboxDataController::class)->name('inbox');
     });
 });

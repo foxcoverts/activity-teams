@@ -1,11 +1,12 @@
 import { refreshBookingsList } from './bookings-list.js';
+import { refreshInboxList } from './inbox-list.js';
 
 const THRESHOLD_PX = 72;
 const MAX_PULL_PX = 120;
 
 /**
  * Pull-to-refresh for the `/m` shell.
- * Default: full page reload. Bookings tab: soft re-fetch via `/m/data/bookings`.
+ * Default: full page reload. Bookings/Inbox: soft re-fetch via `/m/data/*`.
  */
 export function initPullToRefresh(root = document) {
     const indicator = root.querySelector('[data-mobile-ptr]');
@@ -61,6 +62,16 @@ export function initPullToRefresh(root = document) {
 
             if (listRoot instanceof HTMLElement) {
                 await refreshBookingsList(listRoot);
+
+                return;
+            }
+        }
+
+        if (mode === 'inbox') {
+            const listRoot = root.querySelector('[data-mobile-inbox]');
+
+            if (listRoot instanceof HTMLElement) {
+                await refreshInboxList(listRoot);
 
                 return;
             }

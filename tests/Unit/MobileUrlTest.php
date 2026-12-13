@@ -42,6 +42,19 @@ class MobileUrlTest extends TestCase
         $this->assertNull(MobileUrl::toMobile(null));
     }
 
+    public function test_prefer_mobile_keeps_unmapped_urls_and_rewrites_bookings(): void
+    {
+        $this->assertSame(
+            '/m/bookings/01bookingulid0000000000000',
+            MobileUrl::preferMobile('/teams/foxes/bookings/01bookingulid0000000000000'),
+        );
+        $this->assertSame('/account/notifications', MobileUrl::preferMobile('/account/notifications'));
+        $this->assertNull(MobileUrl::preferMobile(null));
+        $this->assertTrue(MobileUrl::isMobileDestination('/teams/foxes/bookings/01bookingulid0000000000000'));
+        $this->assertFalse(MobileUrl::isMobileDestination('/account/notifications'));
+        $this->assertFalse(MobileUrl::isMobileDestination(null));
+    }
+
     public function test_rewrite_html_rewrites_mapped_booking_hrefs_only(): void
     {
         $html = '<p><a href="/teams/foxes/bookings/01bookingulid0000000000000">Booking</a> '
