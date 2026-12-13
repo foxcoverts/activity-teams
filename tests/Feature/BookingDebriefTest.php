@@ -7,6 +7,7 @@ use App\Actions\ConfirmAttendanceAction;
 use App\Enums\BookingAttendeeStatus;
 use App\Enums\BookingStatus;
 use App\Enums\TeamFeature;
+use App\Enums\WeatherCondition;
 use App\Filament\Teams\Resources\Bookings\Pages\ViewBooking;
 use App\Filament\Teams\Resources\Bookings\RelationManagers\AttendeesRelationManager;
 use App\Jobs\SendDebriefCatchUp;
@@ -51,7 +52,7 @@ class BookingDebriefTest extends TestCase
         $debrief = app(CompleteDebriefAction::class)($booking, $lead, [
             'hours' => 2.5,
             'participant_count' => 8,
-            'weather' => 'Dry',
+            'weather' => WeatherCondition::ClearSky,
             'notes' => 'Good session',
             'equipment_set_ids' => [(string) $set->getKey()],
             'marks' => [
@@ -62,7 +63,7 @@ class BookingDebriefTest extends TestCase
         $this->assertInstanceOf(BookingDebrief::class, $debrief);
         $this->assertSame('2.50', (string) $debrief->hours);
         $this->assertSame(8, $debrief->participant_count);
-        $this->assertSame('Dry', $debrief->weather);
+        $this->assertSame(WeatherCondition::ClearSky, $debrief->weather);
         $this->assertSame('Good session', $debrief->notes);
         $this->assertTrue($debrief->equipmentSets->contains($set));
         $this->assertTrue($booking->fresh()->attendees()->find($member)->attendance->isAttendanceConfirmed());
@@ -80,7 +81,7 @@ class BookingDebriefTest extends TestCase
         app(CompleteDebriefAction::class)($booking, $lead, [
             'hours' => 2,
             'participant_count' => 0,
-            'weather' => 'Clear',
+            'weather' => WeatherCondition::ClearSky,
             'marks' => [
                 (string) $member->getKey() => ConfirmAttendanceAction::MARK_CONFIRM,
                 (string) $lead->getKey() => ConfirmAttendanceAction::MARK_CONFIRM,
@@ -113,13 +114,28 @@ class BookingDebriefTest extends TestCase
         $debrief = app(CompleteDebriefAction::class)($booking, $lead, [
             'hours' => 1.5,
             'participant_count' => 0,
-            'weather' => 'Dry',
+            'weather' => WeatherCondition::ClearSky,
             'marks' => [],
         ]);
 
         $this->assertSame(0, $debrief->participant_count);
         $this->assertSame('1.50', (string) $debrief->hours);
-        $this->assertSame('Dry', $debrief->weather);
+        $this->assertSame(WeatherCondition::ClearSky, $debrief->weather);
+    }
+
+    public function test_complete_debrief_allows_null_weather(): void
+    {
+        $lead = User::factory()->teamMember()->create();
+        $booking = $this->pastBooking(lead: $lead, debrief: true);
+
+        $debrief = app(CompleteDebriefAction::class)($booking, $lead, [
+            'hours' => 2,
+            'participant_count' => 4,
+            'weather' => null,
+            'marks' => [],
+        ]);
+
+        $this->assertNull($debrief->weather);
     }
 
     public function test_confirm_attendees_also_confirms_tentative_when_debrief_enabled(): void
@@ -202,7 +218,7 @@ class BookingDebriefTest extends TestCase
             ->callAction('completeDebrief', data: [
                 'hours' => 3,
                 'participant_count' => 4,
-                'weather' => 'Clear',
+                'weather' => WeatherCondition::ClearSky,
                 'notes' => null,
                 'equipment_set_ids' => [],
                 'needs_confirming' => [[
@@ -238,7 +254,7 @@ class BookingDebriefTest extends TestCase
         $leadDebrief = app(CompleteDebriefAction::class)($asLead, $lead, [
             'hours' => 2,
             'participant_count' => 0,
-            'weather' => 'Dry',
+            'weather' => WeatherCondition::ClearSky,
             'notes' => null,
             'equipment_set_ids' => [],
             'marks' => [],
@@ -254,7 +270,7 @@ class BookingDebriefTest extends TestCase
         $managerDebrief = app(CompleteDebriefAction::class)($asManager, $manager, [
             'hours' => 2,
             'participant_count' => 0,
-            'weather' => 'Dry',
+            'weather' => WeatherCondition::ClearSky,
             'notes' => null,
             'equipment_set_ids' => [],
             'marks' => [],
@@ -273,7 +289,7 @@ class BookingDebriefTest extends TestCase
             'completed_at' => now(),
             'hours' => 2,
             'participant_count' => 0,
-            'weather' => 'Dry',
+            'weather' => WeatherCondition::ClearSky,
         ]);
         $this->assertSame('Member', $memberDebrief->completedByRoleLabel());
 
@@ -295,7 +311,7 @@ class BookingDebriefTest extends TestCase
         $debrief = app(CompleteDebriefAction::class)($booking, $lead, [
             'hours' => 2,
             'participant_count' => 0,
-            'weather' => 'Clear',
+            'weather' => WeatherCondition::ClearSky,
             'marks' => [
                 (string) $member->getKey() => ConfirmAttendanceAction::MARK_SKIP,
             ],
@@ -351,7 +367,7 @@ class BookingDebriefTest extends TestCase
             ->callAction('completeDebrief', data: [
                 'hours' => 2,
                 'participant_count' => 1,
-                'weather' => 'Clear',
+                'weather' => WeatherCondition::ClearSky,
                 'notes' => null,
                 'equipment_set_ids' => [],
                 'needs_confirming' => [[
@@ -411,7 +427,7 @@ class BookingDebriefTest extends TestCase
             ->callAction('completeDebrief', data: [
                 'hours' => 2,
                 'participant_count' => 0,
-                'weather' => 'Clear',
+                'weather' => WeatherCondition::ClearSky,
                 'notes' => null,
                 'equipment_set_ids' => [],
                 'needs_confirming' => [[
@@ -579,7 +595,7 @@ class BookingDebriefTest extends TestCase
         app(CompleteDebriefAction::class)($booking, $lead, [
             'hours' => 2,
             'participant_count' => 1,
-            'weather' => 'Clear',
+            'weather' => WeatherCondition::ClearSky,
             'marks' => [
                 (string) $member->getKey() => ConfirmAttendanceAction::MARK_CONFIRM,
             ],
@@ -590,7 +606,7 @@ class BookingDebriefTest extends TestCase
         app(CompleteDebriefAction::class)($booking->fresh(), $lead, [
             'hours' => 2,
             'participant_count' => 1,
-            'weather' => 'Clear',
+            'weather' => WeatherCondition::ClearSky,
             'marks' => [
                 (string) $member->getKey() => ConfirmAttendanceAction::MARK_CONFIRM,
             ],

@@ -40,27 +40,18 @@ final readonly class DailyForecast
         $windowStart = $localNow->copy()->startOfHour();
         $windowEnd = $localNow->copy()->startOfDay()->addDays(self::MAX_FORECAST_DAYS_AHEAD)->endOfDay();
 
-        $localStart = $startAt->copy()->setTimezone($timezone)->startOfHour();
-        $localEnd = $effectiveEnd->copy()->setTimezone($timezone);
-
-        if ($localEnd->minute === 0 && $localEnd->second === 0 && $localEnd->isAfter($localStart)) {
-            $localEnd = $localEnd->copy()->subHour();
-        } else {
-            $localEnd = $localEnd->copy()->startOfHour();
-        }
-
-        if ($localStart->isAfter($windowEnd) || $localEnd->isBefore($windowStart)) {
-            return [];
-        }
-
-        $cursor = $localStart->isBefore($windowStart) ? $windowStart->copy() : $localStart->copy();
-        $last = $localEnd->isAfter($windowEnd) ? $windowEnd->copy()->startOfHour() : $localEnd->copy();
-
         $hoursByDate = [];
 
-        while ($cursor->lessThanOrEqualTo($last)) {
-            $hoursByDate[$cursor->format('Y-m-d')][] = $cursor->format('Y-m-d\TH:00');
-            $cursor->addHour();
+        foreach (SessionHours::hoursByDate($startAt, $endAt, $timezone) as $date => $hours) {
+            foreach ($hours as $hourKey) {
+                $hour = Carbon::createFromFormat('Y-m-d\TH:00', $hourKey, $timezone);
+
+                if ($hour === null || $hour->isBefore($windowStart) || $hour->isAfter($windowEnd)) {
+                    continue;
+                }
+
+                $hoursByDate[$date][] = $hourKey;
+            }
         }
 
         return $hoursByDate;

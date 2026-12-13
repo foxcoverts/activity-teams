@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\WeatherCondition;
 use App\Filament\Teams\Resources\BookingDebriefs\BookingDebriefResource;
 use App\Filament\Teams\Resources\BookingDebriefs\Pages\ListBookingDebriefs;
 use App\Filament\Teams\Resources\BookingDebriefs\Pages\ViewBookingDebrief;
@@ -52,7 +53,7 @@ class BookingDebriefResourceTest extends TestCase
             'booking_id' => $booking->getKey(),
             'hours' => 2,
             'participant_count' => 6,
-            'weather' => 'Clear',
+            'weather' => WeatherCondition::ClearSky,
             'notes' => 'Steady session',
             'completed_by_id' => $lead->getKey(),
         ]);

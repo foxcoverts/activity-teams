@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\BookingAttendeeStatus;
 use App\Enums\MailChannel;
 use App\Enums\MembershipRole;
+use App\Enums\WeatherCondition;
 use App\Filament\Bookings\LogbookEntryAction;
 use App\Filament\Member\Pages\Logbook as LogbookPage;
 use App\Filament\Navigation\CrossPanelLinks;
@@ -107,7 +108,7 @@ class LogbookTest extends TestCase
             'booking_id' => $booking->getKey(),
             'hours' => 3.5,
             'participant_count' => 12,
-            'weather' => 'Windy',
+            'weather' => WeatherCondition::Cloudy,
             'notes' => 'Lead debrief notes',
             'completed_by_id' => $member->getKey(),
         ]);
@@ -116,7 +117,7 @@ class LogbookTest extends TestCase
 
         $this->assertSame('3.50', (string) $entry->hours);
         $this->assertSame(12, $entry->participant_count);
-        $this->assertSame('Windy', $entry->weather);
+        $this->assertSame('Cloudy', $entry->weather);
         $this->assertNull($entry->notes);
     }
 
@@ -146,7 +147,7 @@ class LogbookTest extends TestCase
             'booking_id' => $booking->getKey(),
             'hours' => 4,
             'participant_count' => 6,
-            'weather' => 'Clear',
+            'weather' => WeatherCondition::ClearSky,
             'notes' => 'Debrief only',
             'completed_by_id' => $member->getKey(),
         ]);
@@ -165,7 +166,7 @@ class LogbookTest extends TestCase
         $entry->refresh();
         $this->assertSame('4.00', (string) $entry->hours);
         $this->assertSame(6, $entry->participant_count);
-        $this->assertSame('Clear', $entry->weather);
+        $this->assertSame('Clear sky', $entry->weather);
         $this->assertSame('My personal notes', $entry->notes);
     }
 
@@ -573,7 +574,7 @@ class LogbookTest extends TestCase
             'booking_id' => $booking->getKey(),
             'hours' => 4,
             'participant_count' => 6,
-            'weather' => 'Clear',
+            'weather' => WeatherCondition::ClearSky,
             'notes' => 'Debrief only',
             'completed_by_id' => $member->getKey(),
         ]);
@@ -604,7 +605,7 @@ class LogbookTest extends TestCase
             ->assertSchemaStateSet([
                 'hours' => 4.0,
                 'participant_count' => 6,
-                'weather' => 'Clear',
+                'weather' => 'Clear sky',
                 'notes' => 'My personal notes',
             ])
             ->assertNotified(__('Copied hours, participants, and weather from the debrief.'));

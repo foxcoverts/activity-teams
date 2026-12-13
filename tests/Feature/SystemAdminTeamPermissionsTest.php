@@ -7,6 +7,7 @@ use App\Actions\ConfirmAttendanceAction;
 use App\Enums\BookingAttendeeStatus;
 use App\Enums\MembershipRole;
 use App\Enums\TeamFeature;
+use App\Enums\WeatherCondition;
 use App\Filament\Bookings\CompleteDebriefAction as CompleteDebriefFilamentAction;
 use App\Filament\Bookings\ConfirmAttendeesAction;
 use App\Filament\Member\Pages\Calendar as MemberCalendar;
@@ -106,7 +107,7 @@ class SystemAdminTeamPermissionsTest extends TestCase
             app(CompleteDebriefAction::class)($booking, $this->admin, [
                 'hours' => 2,
                 'participant_count' => 4,
-                'weather' => 'Dry',
+                'weather' => WeatherCondition::ClearSky,
                 'notes' => null,
                 'equipment_set_ids' => [],
                 'marks' => [

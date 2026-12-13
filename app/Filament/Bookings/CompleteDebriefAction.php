@@ -6,6 +6,7 @@ use App\Actions\CompleteDebriefAction as CompleteDebrief;
 use App\Actions\ConfirmAttendanceAction;
 use App\Enums\TeamFeature;
 use App\Filament\Support\Forms\PersonSelect;
+use App\Filament\Support\Forms\WeatherConditionSelect;
 use App\Filament\Support\Person;
 use App\Filament\Support\RefreshesNavigationChrome;
 use App\Models\Booking;
@@ -19,10 +20,10 @@ use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Hidden;
-use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\ToggleButtons;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Fieldset;
@@ -45,7 +46,10 @@ class CompleteDebriefAction
             ->color(Palette::positive())
             ->modalHeading(__('Session debrief'))
             ->modalWidth(Width::TwoExtraLarge)
-            ->extraModalWindowAttributes(['class' => 'confirm-attendees-panel modal-mobile-full'])
+            ->extraModalWindowAttributes([
+                'class' => 'confirm-attendees-panel modal-mobile-full',
+                'x-init' => '$nextTick(() => $wire.suggestCompleteDebriefWeather())',
+            ])
             ->modalSubmitActionLabel(__('Save debrief'))
             ->extraAttributes(TourTarget::attributes('member.booking.complete-debrief'))
             ->visible(fn (Booking $record): bool => self::isAvailable($record, auth()->user()))
@@ -71,10 +75,28 @@ class CompleteDebriefAction
                             ->minValue(0)
                             ->maxValue(9999)
                             ->required(),
-                        TextInput::make('weather')
+                        Hidden::make('weather_loading')
+                            ->default(true)
+                            ->dehydrated(false),
+                        Hidden::make('weather_touched')
+                            ->default(false)
+                            ->dehydrated(false),
+                        WeatherConditionSelect::make('weather')
                             ->label(__('Weather'))
-                            ->maxLength(255)
-                            ->required(),
+                            ->nullable()
+                            ->placeholder(fn (Get $get): string => (bool) $get('weather_loading')
+                                ? __('Looking up weather…')
+                                : __('No weather'))
+                            ->hint(fn (Get $get): ?string => (bool) $get('weather_loading')
+                                ? __('Looking up weather…')
+                                : null)
+                            ->hintIcon(fn (Get $get): ?Heroicon => (bool) $get('weather_loading')
+                                ? Heroicon::ArrowPath
+                                : null)
+                            ->live()
+                            ->afterStateUpdated(function (Set $set): void {
+                                $set('weather_touched', true);
+                            }),
                         TextInput::make('notes')
                             ->label(__('Notes'))
                             ->maxLength(255),
@@ -229,6 +251,8 @@ class CompleteDebriefAction
      *     hours: ?float,
      *     participant_count: null,
      *     weather: null,
+     *     weather_loading: true,
+     *     weather_touched: false,
      *     notes: null,
      *     equipment_set_ids_by_group: array<string, list<string>>,
      *     show_add_person: false,
@@ -266,6 +290,8 @@ class CompleteDebriefAction
             'hours' => $booking->suggestedOperatingHours(),
             'participant_count' => null,
             'weather' => null,
+            'weather_loading' => true,
+            'weather_touched' => false,
             'notes' => null,
             'equipment_set_ids_by_group' => self::emptyEquipmentSetIdsByGroup($booking),
             'show_add_person' => false,
@@ -326,9 +352,9 @@ class CompleteDebriefAction
                     ->grouped()
                     ->default($defaultMark)
                     ->extraFieldWrapperAttributes(['class' => 'confirm-attendees-mark']),
-                Placeholder::make('person')
+                TextEntry::make('person')
                     ->hiddenLabel()
-                    ->content(fn (Get $get): HtmlString => new HtmlString(
+                    ->state(fn (Get $get): HtmlString => new HtmlString(
                         '<span class="invite-person">'
                         .view('filament.bookings.person-identity', [
                             'person' => [

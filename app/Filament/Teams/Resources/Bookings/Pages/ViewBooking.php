@@ -17,6 +17,7 @@ use App\Livewire\Comments;
 use App\Livewire\RelatedBookings;
 use App\Models\Booking;
 use App\Models\User;
+use App\Services\OpenMeteoWeatherService;
 use App\Support\MarkSubjectInboxRead;
 use App\Tours\TourTarget;
 use Filament\Resources\Pages\ViewRecord;
@@ -166,5 +167,35 @@ class ViewBooking extends ViewRecord
         }
 
         return $actions;
+    }
+
+    public function suggestCompleteDebriefWeather(): void
+    {
+        $index = array_key_last($this->mountedActions);
+
+        if ($index === null || ($this->mountedActions[$index]['name'] ?? null) !== 'completeDebrief') {
+            return;
+        }
+
+        $data = $this->mountedActions[$index]['data'] ?? [];
+
+        if (! (bool) ($data['weather_loading'] ?? false)) {
+            return;
+        }
+
+        if (! (bool) ($data['weather_touched'] ?? false) && blank($data['weather'] ?? null)) {
+            $booking = $this->getRecord();
+
+            if ($booking instanceof Booking) {
+                $condition = app(OpenMeteoWeatherService::class)->conditionForBooking($booking);
+
+                if ($condition !== null) {
+                    $data['weather'] = $condition->value;
+                }
+            }
+        }
+
+        $data['weather_loading'] = false;
+        $this->mountedActions[$index]['data'] = $data;
     }
 }
