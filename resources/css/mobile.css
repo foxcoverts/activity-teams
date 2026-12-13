@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @source '../views/mobile/**/*.blade.php';
 @source '../views/components/mobile/**/*.blade.php';
 @source '../js/mobile/**/*.js';
@@ -9,8 +11,12 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
-.color-scheme-light-dark {
-    color-scheme: light dark;
+html {
+    color-scheme: light;
+}
+
+html.dark {
+    color-scheme: dark;
 }
 
 /* Same-origin navigations within /m (Chromium / Safari when supported). */

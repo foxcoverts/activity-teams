@@ -7,15 +7,32 @@
 ])
 
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="color-scheme-light-dark">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f8fafc">
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f172a">
+    <meta name="theme-color" content="#f8fafc">
     <title>{{ $title . ' — ' . config('app.name') }}</title>
+    <script>
+        (() => {
+            try {
+                const stored = localStorage.getItem('mobile.appearance');
+                const appearance = stored === 'light' || stored === 'dark' || stored === 'system' ? stored : 'system';
+                const dark = appearance === 'dark' ||
+                    (appearance === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.classList.toggle('dark', dark);
+                document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+                const theme = document.querySelector('meta[name="theme-color"]');
+                if (theme) {
+                    theme.setAttribute('content', dark ? '#0f172a' : '#f8fafc');
+                }
+            } catch (_) {
+                // Private mode / blocked storage — stay on light until shell.js runs.
+            }
+        })();
+    </script>
     @include('partials.browser-icons')
     @vite(['resources/css/mobile.css', 'resources/js/mobile/shell.js'])
 </head>

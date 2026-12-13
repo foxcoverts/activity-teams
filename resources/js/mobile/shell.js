@@ -1,7 +1,9 @@
+import { initAppearance } from './appearance.js';
 import { initPullToRefresh } from './pull-to-refresh.js';
 
 const NAV_KEY = 'mobile.nav';
 
+initAppearance();
 initPullToRefresh();
 
 /**

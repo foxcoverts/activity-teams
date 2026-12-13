@@ -77,7 +77,7 @@ Stay inside Laravel, Vite 8, Tailwind 4, session auth. Do **not** introduce Iner
 | **URL** | `/m/*` same origin (`auth` middleware) | Short; same session as Filament; not a subdomain for MVP |
 | **Auth** | Existing session cookie | No Sanctum/token app for MVP |
 | **UI** | Blade layouts + Vite Tailwind | Same visual system; no second CSS stack |
-| **Appearance** | System **`prefers-color-scheme`** (Tailwind `dark:` media) from Slice 0 | Light and dark kept honest as screens land; optional manual override later under **More → Settings** |
+| **Appearance** | More → Settings: **System / Light / Dark** (`localStorage` `mobile.appearance`; Tailwind `dark:` via `.dark` class) | Default System still follows the device; override is in-app only |
 | **Behaviour** | Alpine.js + small `resources/js/mobile/*` modules | Push screens, offline banner, cache reads |
 | **Motion** | Cross-document **View Transitions** (`/m` ↔ `/m`) + page-enter fallback; `prefers-reduced-motion` disables | Tab / push / back directions via `data-mobile-nav`; header + tab bar stay named so content moves |
 | **Data** | Session-authenticated JSON under **`/m/data/…`** (e.g. `/m/data/bookings`) | Warm IndexedDB; same payloads online/offline; soft pull-to-refresh. Tiny probes may stay at `/m/api/ok` |
@@ -238,7 +238,7 @@ Target IA once the action map is largely on `/m` — detect nav behaviour now, b
 
 ### Chrome
 
-- **Appearance:** follow OS **`prefers-color-scheme`** from Slice 0 (Tailwind `dark:` media + `color-scheme: light dark`). Design and review screens in both light and dark. Optional manual override later under **More → Settings** (in-app only).
+- **Appearance:** More → Settings **System / Light / Dark** (default System). Stored in `localStorage` as `mobile.appearance`; Tailwind `dark:` follows the `.dark` class on `<html>`. Design and review screens in both light and dark.
 - **Motion:** soft page enter + View Transitions between `/m` screens (push/back/tab). Honour `prefers-reduced-motion`. Filament exits stay hard navigations (no fake slide).
 - **Pull-to-refresh:** shell-wide. Default reloads the page; **Bookings** soft-refreshes via `GET /m/data/bookings` and re-renders the list. Extend the same pattern as other `/m/data/*` reads land.
 - **`/m/data/*`:** light read contracts for the phone client (session auth). Start with bookings rota; expand per screen rather than inventing parallel Blade-only shapes.

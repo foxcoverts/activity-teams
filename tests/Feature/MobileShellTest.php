@@ -30,7 +30,7 @@ class MobileShellTest extends TestCase
             ->assertSee(__('Open full site'), false)
             ->assertSee(route('mobile.full-site'), false)
             ->assertSee('color-scheme', false)
-            ->assertSee('prefers-color-scheme', false)
+            ->assertSee('mobile.appearance', false)
             ->assertSee('dark:bg-slate-950', false)
             ->assertSee('mobile-main', false)
             ->assertSee('mobile-header', false)
@@ -83,6 +83,11 @@ class MobileShellTest extends TestCase
         $this->get(route('mobile.settings'))
             ->assertOk()
             ->assertSee(__('Appearance'), false)
+            ->assertSee(__('System'), false)
+            ->assertSee(__('Light'), false)
+            ->assertSee(__('Dark'), false)
+            ->assertSee('data-mobile-appearance', false)
+            ->assertSee('data-appearance="system"', false)
             ->assertSee(route('mobile.more'), false);
     }
 
