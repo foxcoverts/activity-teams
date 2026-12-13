@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\BookingAttendeeStatus;
+use App\Enums\BookingStatus;
 use App\Enums\MailChannel;
 use App\Enums\MembershipRole;
 use App\Enums\WeatherCondition;
@@ -51,12 +52,14 @@ class LogbookTest extends TestCase
         $ignored = $this->pastBooking();
         $withEntry = $this->pastBooking();
         $future = $this->futureBooking();
+        $cancelled = $this->cancelledBooking();
 
         $this->attend($accepted, $member, BookingAttendeeStatus::Accepted);
         $this->attend($tentative, $member, BookingAttendeeStatus::Tentative);
         $this->attend($ignored, $member, BookingAttendeeStatus::Accepted);
         $this->attend($withEntry, $member, BookingAttendeeStatus::Accepted);
         $this->attend($future, $member, BookingAttendeeStatus::Accepted);
+        $this->attend($cancelled, $member, BookingAttendeeStatus::Accepted);
 
         $ignored->attendees()->syncWithoutDetaching([
             $member->getKey() => ['logbook_ignored_at' => now()],
@@ -74,6 +77,7 @@ class LogbookTest extends TestCase
         $this->assertFalse($outstanding->contains(fn (Booking $booking): bool => $booking->is($ignored)));
         $this->assertFalse($outstanding->contains(fn (Booking $booking): bool => $booking->is($withEntry)));
         $this->assertFalse($outstanding->contains(fn (Booking $booking): bool => $booking->is($future)));
+        $this->assertFalse($outstanding->contains(fn (Booking $booking): bool => $booking->is($cancelled)));
     }
 
     public function test_backfill_creates_empty_entries_that_are_not_outstanding(): void
@@ -502,6 +506,21 @@ class LogbookTest extends TestCase
             ]);
     }
 
+    public function test_booking_view_does_not_offer_logbook_for_cancelled_booking(): void
+    {
+        $member = User::factory()->teamMember()->create();
+        $team = $member->teams()->firstOrFail();
+        $booking = $this->cancelledBooking($team);
+        $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
+
+        $this->actingAs($member);
+        Filament::setCurrentPanel('teams');
+        Filament::setTenant($team);
+
+        Livewire::test(ViewBooking::class, ['record' => $booking->getRouteKey()])
+            ->assertActionHidden('logbook');
+    }
+
     public function test_booking_view_offers_add_or_edit_logbook_for_accepted_member(): void
     {
         $member = User::factory()->teamMember()->create();
@@ -878,6 +897,22 @@ class LogbookTest extends TestCase
             'team_id' => $team->getKey(),
             'start_at' => now()->subHours(4),
             'end_at' => now()->subHours(2),
+        ]);
+    }
+
+    private function cancelledBooking(?Team $team = null): Booking
+    {
+        if ($team === null) {
+            $manager = User::factory()->teamManager()->create();
+            $team = $manager->teams()->first();
+            assert($team !== null);
+        }
+
+        return Booking::factory()->confirmed()->create([
+            'team_id' => $team->getKey(),
+            'start_at' => now()->subHours(4),
+            'end_at' => now()->subHours(2),
+            'status' => BookingStatus::Cancelled,
         ]);
     }
 
