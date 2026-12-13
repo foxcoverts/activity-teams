@@ -6,6 +6,7 @@ use App\Actions\CompleteDebriefAction;
 use App\Actions\ConfirmAttendanceAction;
 use App\Enums\BookingAttendeeStatus;
 use App\Enums\TeamFeature;
+use App\Enums\WeatherCondition;
 use App\Filament\Teams\Resources\EquipmentSets\Pages\ManageEquipmentSets;
 use App\Models\Activity;
 use App\Models\Booking;
@@ -191,7 +192,7 @@ class EquipmentSetGroupTest extends TestCase
         $debrief = app(CompleteDebriefAction::class)($booking, $lead, [
             'hours' => 2,
             'participant_count' => 4,
-            'weather' => 'Dry',
+            'weather' => WeatherCondition::ClearSky,
             'equipment_set_ids' => [
                 (string) $helmet->getKey(),
                 (string) $dynamic->getKey(),

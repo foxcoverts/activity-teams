@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\WeatherCondition;
 use Database\Factories\BookingDebriefFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -29,6 +30,7 @@ class BookingDebrief extends Model
         return [
             'hours' => 'decimal:2',
             'participant_count' => 'integer',
+            'weather' => WeatherCondition::class,
             'completed_at' => 'datetime',
         ];
     }

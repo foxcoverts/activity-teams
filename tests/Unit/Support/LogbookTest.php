@@ -3,6 +3,7 @@
 namespace Tests\Unit\Support;
 
 use App\Enums\MailChannel;
+use App\Enums\WeatherCondition;
 use App\Models\Booking;
 use App\Models\BookingDebrief;
 use App\Models\LogbookEntry;
@@ -106,7 +107,7 @@ class LogbookTest extends TestCase
         $withDebrief->setRelation('debrief', new BookingDebrief([
             'hours' => 3.5,
             'participant_count' => 12,
-            'weather' => 'Windy',
+            'weather' => WeatherCondition::Cloudy,
             'notes' => 'Lead debrief notes',
         ]));
 
@@ -114,7 +115,7 @@ class LogbookTest extends TestCase
 
         $this->assertEqualsWithDelta(3.5, (float) $state['hours'], 0.001);
         $this->assertSame(12, $state['participant_count']);
-        $this->assertSame('Windy', $state['weather']);
+        $this->assertSame('Cloudy', $state['weather']);
         $this->assertNull($state['notes']);
         $this->assertSame('Instructor', $state['role']);
         $this->assertSame('Lead debrief notes', $state['debrief_notes']);

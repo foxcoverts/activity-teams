@@ -368,7 +368,7 @@ class LogbookEntryAction
                 $schema->fillPartially([
                     'hours' => $debrief->hours,
                     'participant_count' => $debrief->participant_count,
-                    'weather' => $debrief->weather,
+                    'weather' => $debrief->weather?->label(),
                     'debrief_notes' => $debrief->notes,
                 ], [
                     'hours',

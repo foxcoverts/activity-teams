@@ -75,7 +75,7 @@ class LogbookEntry extends Model
     {
         $this->hours = $debrief->hours;
         $this->participant_count = $debrief->participant_count;
-        $this->weather = $debrief->weather;
+        $this->weather = $debrief->weather?->label();
     }
 
     public function activityTitle(): string

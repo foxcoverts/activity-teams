@@ -4,6 +4,7 @@ namespace App\Filament\Teams\Resources\Bookings\Schemas;
 
 use App\Enums\BookingStatus;
 use App\Enums\TeamFeature;
+use App\Enums\WeatherCondition;
 use App\Filament\Support\Infolists\LocationEntry;
 use App\Filament\Support\Infolists\PersonEntry;
 use App\Filament\Support\Infolists\WeatherEntry;
@@ -111,7 +112,10 @@ class BookingInfolist
                         ->placeholder('-'),
                     TextEntry::make('debrief.weather')
                         ->label(__('Weather'))
-                        ->placeholder('-'),
+                        ->formatStateUsing(fn (?WeatherCondition $state): ?string => $state?->getLabel())
+                        ->icon(fn (?WeatherCondition $state): ?string => $state?->getIcon())
+                        ->iconColor(fn (?WeatherCondition $state): ?array => $state?->getColor())
+                        ->visible(fn (Booking $record): bool => $record->debrief?->weather !== null),
                     TextEntry::make('debrief.notes')
                         ->label(__('Notes'))
                         ->visible(fn (Booking $record): bool => filled($record->debrief?->notes)),

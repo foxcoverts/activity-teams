@@ -6,6 +6,7 @@ use App\Enums\WeatherCondition;
 use App\Models\Booking;
 use App\Support\Coords;
 use App\Support\Weather\DailyForecast;
+use App\Support\Weather\SessionHours;
 use DateTimeZone;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
@@ -14,6 +15,8 @@ use Throwable;
 class OpenMeteoWeatherService
 {
     private const string FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
+
+    private const string ARCHIVE_URL = 'https://archive-api.open-meteo.com/v1/archive';
 
     private const int FORECAST_DAYS = 11;
 
@@ -43,6 +46,57 @@ class OpenMeteoWeatherService
     }
 
     /**
+     * Worst session condition for debrief prefill (forecast hours, then archive gaps). Soft-fails to null.
+     */
+    public function conditionForBooking(Booking $booking): ?WeatherCondition
+    {
+        $coords = $booking->coords;
+
+        if (! $coords instanceof Coords || $booking->start_at === null) {
+            return null;
+        }
+
+        $timezone = $this->resolveTimezone($booking->timezone);
+        $hoursByDate = SessionHours::hoursByDate($booking->start_at, $booking->end_at, $timezone);
+
+        if ($hoursByDate === []) {
+            return null;
+        }
+
+        $roundedLat = round($coords->latitude, 2);
+        $roundedLng = round($coords->longitude, 2);
+
+        $hourly = $this->cachedForecastHourlyMap($roundedLat, $roundedLng, $timezone) ?? [];
+        $missingDates = [];
+
+        foreach ($hoursByDate as $date => $hours) {
+            foreach ($hours as $hourKey) {
+                if (! isset($hourly[$hourKey])) {
+                    $missingDates[$date] = true;
+                }
+            }
+        }
+
+        if ($missingDates !== []) {
+            $archive = $this->cachedArchiveHourlyMap(
+                $roundedLat,
+                $roundedLng,
+                $timezone,
+                min(array_keys($missingDates)),
+                max(array_keys($missingDates)),
+            );
+
+            if (is_array($archive)) {
+                foreach ($archive as $hourKey => $slot) {
+                    $hourly[$hourKey] ??= $slot;
+                }
+            }
+        }
+
+        return $this->worstConditionForHours($hourly, $hoursByDate);
+    }
+
+    /**
      * @param  array<string, list<string>>  $hoursByDate
      * @return list<DailyForecast>
      */
@@ -54,19 +108,11 @@ class OpenMeteoWeatherService
 
         $roundedLat = round($coords->latitude, 2);
         $roundedLng = round($coords->longitude, 2);
-        $cacheKey = sprintf('weather:hourly:%.2f:%.2f:%s', $roundedLat, $roundedLng, $timezone);
 
-        /** @var array<string, array{weather_code: int, temp_c: float, rain_chance: ?int}>|null $cached */
-        $cached = Cache::get($cacheKey);
+        $cached = $this->cachedForecastHourlyMap($roundedLat, $roundedLng, $timezone);
 
-        if (! is_array($cached)) {
-            $cached = $this->fetchHourlyMap($roundedLat, $roundedLng, $timezone);
-
-            if ($cached === null) {
-                return [];
-            }
-
-            Cache::put($cacheKey, $cached, now()->addMinutes(self::CACHE_TTL_MINUTES));
+        if ($cached === null) {
+            return [];
         }
 
         $forecasts = [];
@@ -114,7 +160,69 @@ class OpenMeteoWeatherService
     /**
      * @return array<string, array{weather_code: int, temp_c: float, rain_chance: ?int}>|null
      */
-    private function fetchHourlyMap(float $latitude, float $longitude, string $timezone): ?array
+    private function cachedForecastHourlyMap(float $latitude, float $longitude, string $timezone): ?array
+    {
+        $cacheKey = sprintf('weather:hourly:%.2f:%.2f:%s', $latitude, $longitude, $timezone);
+
+        /** @var array<string, array{weather_code: int, temp_c: float, rain_chance: ?int}>|null $cached */
+        $cached = Cache::get($cacheKey);
+
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        $fetched = $this->fetchForecastHourlyMap($latitude, $longitude, $timezone);
+
+        if ($fetched === null) {
+            return null;
+        }
+
+        Cache::put($cacheKey, $fetched, now()->addMinutes(self::CACHE_TTL_MINUTES));
+
+        return $fetched;
+    }
+
+    /**
+     * @return array<string, array{weather_code: int, temp_c: float, rain_chance: ?int}>|null
+     */
+    private function cachedArchiveHourlyMap(
+        float $latitude,
+        float $longitude,
+        string $timezone,
+        string $startDate,
+        string $endDate,
+    ): ?array {
+        $cacheKey = sprintf(
+            'weather:archive:%.2f:%.2f:%s:%s:%s',
+            $latitude,
+            $longitude,
+            $timezone,
+            $startDate,
+            $endDate,
+        );
+
+        /** @var array<string, array{weather_code: int, temp_c: float, rain_chance: ?int}>|null $cached */
+        $cached = Cache::get($cacheKey);
+
+        if (is_array($cached)) {
+            return $cached;
+        }
+
+        $fetched = $this->fetchArchiveHourlyMap($latitude, $longitude, $timezone, $startDate, $endDate);
+
+        if ($fetched === null) {
+            return null;
+        }
+
+        Cache::put($cacheKey, $fetched, now()->addMinutes(self::CACHE_TTL_MINUTES));
+
+        return $fetched;
+    }
+
+    /**
+     * @return array<string, array{weather_code: int, temp_c: float, rain_chance: ?int}>|null
+     */
+    private function fetchForecastHourlyMap(float $latitude, float $longitude, string $timezone): ?array
     {
         try {
             $response = Http::timeout(self::REQUEST_TIMEOUT_SECONDS)->get(self::FORECAST_URL, [
@@ -133,8 +241,44 @@ class OpenMeteoWeatherService
             return null;
         }
 
-        $hourly = $response->json('hourly');
+        return $this->parseHourlyMap($response->json('hourly'), withRainChance: true);
+    }
 
+    /**
+     * @return array<string, array{weather_code: int, temp_c: float, rain_chance: ?int}>|null
+     */
+    private function fetchArchiveHourlyMap(
+        float $latitude,
+        float $longitude,
+        string $timezone,
+        string $startDate,
+        string $endDate,
+    ): ?array {
+        try {
+            $response = Http::timeout(self::REQUEST_TIMEOUT_SECONDS)->get(self::ARCHIVE_URL, [
+                'latitude' => $latitude,
+                'longitude' => $longitude,
+                'start_date' => $startDate,
+                'end_date' => $endDate,
+                'hourly' => 'weather_code,temperature_2m',
+                'timezone' => $timezone,
+            ]);
+        } catch (Throwable) {
+            return null;
+        }
+
+        if (! $response->successful()) {
+            return null;
+        }
+
+        return $this->parseHourlyMap($response->json('hourly'), withRainChance: false);
+    }
+
+    /**
+     * @return array<string, array{weather_code: int, temp_c: float, rain_chance: ?int}>|null
+     */
+    private function parseHourlyMap(mixed $hourly, bool $withRainChance): ?array
+    {
         if (! is_array($hourly) || empty($hourly['time']) || ! is_array($hourly['time'])) {
             return null;
         }
@@ -149,7 +293,7 @@ class OpenMeteoWeatherService
                 continue;
             }
 
-            $rainChance = $hourly['precipitation_probability'][$index] ?? null;
+            $rainChance = $withRainChance ? ($hourly['precipitation_probability'][$index] ?? null) : null;
 
             $byHour[$hour] = [
                 'weather_code' => (int) $hourly['weather_code'][$index],
@@ -159,6 +303,31 @@ class OpenMeteoWeatherService
         }
 
         return $byHour === [] ? null : $byHour;
+    }
+
+    /**
+     * @param  array<string, array{weather_code: int, temp_c: float, rain_chance: ?int}>  $hourly
+     * @param  array<string, list<string>>  $hoursByDate
+     */
+    private function worstConditionForHours(array $hourly, array $hoursByDate): ?WeatherCondition
+    {
+        $worstCondition = null;
+
+        foreach ($hoursByDate as $hours) {
+            foreach ($hours as $hourKey) {
+                if (! isset($hourly[$hourKey])) {
+                    continue;
+                }
+
+                $condition = WeatherCondition::fromWmoCode($hourly[$hourKey]['weather_code']);
+
+                if ($worstCondition === null || $condition->severity() > $worstCondition->severity()) {
+                    $worstCondition = $condition;
+                }
+            }
+        }
+
+        return $worstCondition;
     }
 
     private function resolveTimezone(DateTimeZone|string|null $timezone): string
