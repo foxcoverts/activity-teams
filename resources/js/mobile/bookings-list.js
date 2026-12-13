@@ -1,5 +1,7 @@
 const CHIP =
-    'inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-700 dark:bg-white/10 dark:text-slate-300';
+    'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs';
+const CHIP_NEUTRAL = `${CHIP} bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-300`;
+const CHIP_TONE = `${CHIP} mobile-chip mobile-chip--tone`;
 
 function escapeHtml(value) {
     return String(value ?? '')
@@ -10,8 +12,30 @@ function escapeHtml(value) {
         .replaceAll("'", '&#039;');
 }
 
-function chip(iconSvg, text) {
-    return `<span class="${CHIP}">${iconSvg}<span>${escapeHtml(text)}</span></span>`;
+/**
+ * @param {Record<string, string>|null|undefined} tone
+ */
+function chipStyle(tone) {
+    if (!tone?.bg || !tone?.fg || !tone?.fg_dark || !tone?.accent) {
+        return '';
+    }
+
+    return ` style="--mobile-chip-bg:${escapeHtml(tone.bg)};--mobile-chip-fg:${escapeHtml(tone.fg)};--mobile-chip-fg-dark:${escapeHtml(tone.fg_dark)};--mobile-chip-accent:${escapeHtml(tone.accent)}"`;
+}
+
+/**
+ * @param {string} iconSvg
+ * @param {unknown} text
+ * @param {Record<string, string>|null|undefined} tone
+ */
+function chip(iconSvg, text, tone = null) {
+    const styled = chipStyle(tone);
+
+    if (styled === '') {
+        return `<span class="${CHIP_NEUTRAL}">${iconSvg}<span>${escapeHtml(text)}</span></span>`;
+    }
+
+    return `<span class="${CHIP_TONE}"${styled}>${iconSvg}<span>${escapeHtml(text)}</span></span>`;
 }
 
 const ICONS = {
@@ -48,10 +72,12 @@ function renderRow(booking) {
     const chips = [
         chip(ICONS.clock, booking.time_label),
         booking.venue_name ? chip(ICONS.map, booking.venue_name) : '',
-        booking.team_name ? chip(ICONS.team, booking.team_name) : '',
-        booking.is_tentative ? chip(ICONS.question, booking.status_label) : '',
-        booking.is_lead ? chip(ICONS.star, booking.is_lead_label ?? '') : '',
-        booking.attendance_label ? chip(attendanceIcon(booking.attendance), booking.attendance_label) : '',
+        booking.team_name ? chip(ICONS.team, booking.team_name, booking.team_chip) : '',
+        booking.is_tentative ? chip(ICONS.question, booking.status_label, booking.status_chip) : '',
+        booking.is_lead ? chip(ICONS.star, booking.is_lead_label ?? '', booking.lead_chip) : '',
+        booking.attendance_label
+            ? chip(attendanceIcon(booking.attendance), booking.attendance_label, booking.attendance_chip)
+            : '',
     ]
         .filter(Boolean)
         .join('');

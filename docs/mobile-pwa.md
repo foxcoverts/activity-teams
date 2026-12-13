@@ -152,6 +152,54 @@ Admin density, kit ops, documents setup — **View full site**.
 
 Before inventing `/m` patterns, **reuse Member (and other) Filament UI that already works in a narrow viewport**: attendance colour bars, booking-row chips (time, venue, team brand, response, lead), status colours from `Palette` / enums, icons, British copy, and similar list density. Prefer shared Support helpers, Blade partials, or CSS classes over a parallel visual language. Skip dense desktop-only chrome (multi-column forms, tenant switcher). **Tables are unlikely to be the right `/m` view** — prefer stacked rows, push screens, and chips (dashboard widget rows are the better inheritance than Filament resource tables). When something is almost right, adapt it rather than redesigning from scratch.
 
+### UI patterns (shipped — reuse, don’t rediscover)
+
+Agent-facing notes for `/m` Blade + `resources/js/mobile/*`. Prefer these over rescanning sibling views. Update this list when a pattern is deliberately changed.
+
+**Surfaces / backgrounds**
+
+- **Page** (`x-mobile.layout`): `bg-slate-50` / `dark:bg-slate-950`.
+- **Raised panels** (booking facts, person header, guest groups, More menu, key rings, qual cards): `bg-white` / `dark:bg-slate-900` + `border border-slate-200` / `dark:border-slate-800`, usually `rounded-xl` (More list uses `rounded-2xl`).
+- **Do not** paint nested blocks `bg-slate-50` on the page — they disappear. Softened / “already seen” surfaces use **`bg-slate-100`** (inbox read rows). Likewise avoid `open:bg-slate-50` on `<details>` that sit on the page.
+- **Row hover** (lists, More, guest rows): `hover:bg-slate-50 dark:hover:bg-slate-800/80` on white cards.
+
+**Chips**
+
+- Always `<x-mobile.chip>` (Blade) or the helpers in `bookings-list.js` (agenda soft-refresh). Do **not** hand-roll `rounded-full bg-slate-100 …` chip classes.
+- **Toned:** pass `:color="$enum->getColor()"` / `Palette::…()` / team `brandColor()->getColor()` — booking status, attendance, lead (`Palette::manager()`), team brand. Soft fill via `App\Support\Mobile\ChipTone` + `.mobile-chip--tone` in `mobile.css` (light shade 50/700; dark uses accent mix + fg-dark).
+- **Neutral** (no `:color`): time, venue, Ended, Guest, Parent, Under 18, and other labels without a `Palette` / `HasColor` meaning.
+- **`ChipTone::style()`** must return a **full CSS declaration string** (e.g. `--mobile-chip-bg: #…; …`). Laravel `Arr::toCssStyles` / `->style([...])` keeps array **keys** and drops values — `['--x' => '#fff']` renders colourless. Agenda JSON uses `ChipTone::vars()` and builds the `style=""` string in JS.
+
+**Type / chrome**
+
+- Titles: `text-base` or `text-sm font-semibold text-slate-900 dark:text-slate-100`.
+- Section headings: `text-sm font-semibold` (same slate).
+- Field / day labels: `text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400`.
+- Body / secondary: `text-sm text-slate-600|700 dark:text-slate-300|400`.
+- In-app text links: `text-sky-700 hover:text-sky-600 dark:text-sky-400 dark:hover:text-sky-300`. Primary buttons: `bg-sky-600` (respond / ack).
+- Push affordance: `heroicon-o-chevron-right` (`size-5`, slate-400/500). Disclosure summaries: same chevron with `group-open/…:rotate-90`.
+
+**Lists & disclosure**
+
+- Stacked rows / sections: outer `space-y-6`; section blocks `space-y-3`; chip rows `flex flex-wrap gap-2`.
+- Grouped lists inside a panel: `divide-y divide-slate-200 dark:divide-slate-800`.
+- Contact / quals `<details>`: start **closed**; no open background that matches the page. Contact PII stays behind US-58 gates (copy + checkbox already on person).
+
+**Booking rows**
+
+- Class `mobile-booking-row` + attendance bar modifiers from `BookingAttendanceBar` / `mobile.css` (`booking-row--attendance-*`). Left colour bar, white card, chips as above. Keep Blade `booking-row` and `bookings-list.js` markup in sync.
+
+**Dark mode**
+
+- Pair every light surface/text with `dark:`. Appearance is `.dark` on `<html>` from Settings / system (`mobile.appearance`); review both modes when changing UI.
+
+**Components / CSS entry points**
+
+- Layout: `resources/views/components/mobile/layout.blade.php`
+- Chip: `resources/views/components/mobile/chip.blade.php` + `App\Support\Mobile\ChipTone`
+- Shell CSS: `resources/css/mobile.css` (chips, PTR, view transitions, attendance bars)
+- Soft-refresh list HTML: `resources/js/mobile/bookings-list.js`, `inbox-list.js`
+
 ### Booking screen parity (data)
 
 High data parity for key reads; not a Filament widget clone. Push screens OK.

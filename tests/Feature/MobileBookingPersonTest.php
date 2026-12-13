@@ -91,6 +91,22 @@ class MobileBookingPersonTest extends TestCase
             ->assertDontSee(__('Qualifications'), false);
     }
 
+    public function test_person_chips_use_soft_semantic_tones(): void
+    {
+        $this->travelTo(Carbon::parse('2026-11-10 12:00:00', 'Europe/London'));
+
+        [, $lead, $attendee, $booking] = $this->sessionParty();
+
+        $this->actingAs($attendee);
+
+        $this->get(route('mobile.booking.person', [$booking, $lead]))
+            ->assertOk()
+            ->assertSee('mobile-chip--tone', false)
+            ->assertSee('--mobile-chip-bg:', false)
+            ->assertSee(__('Lead instructor'), false)
+            ->assertSee(BookingAttendeeStatus::Accepted->getLabel(), false);
+    }
+
     /**
      * @return array{0: Team, 1: User, 2: User, 3: Booking}
      */

@@ -1,8 +1,8 @@
 @php
     use App\Enums\BookingAttendeeStatus;
     use App\Support\BookingWhen;
+    use App\Support\Palette;
 
-    $chip = 'inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-700 dark:bg-white/10 dark:text-slate-300';
     $markdown = 'space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300 [&_p]:my-0 [&_ul]:my-0 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5 [&_ol]:my-0 [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-5 [&_li]:my-0';
     $own = $booking->attendees->firstWhere('id', auth()->id())?->attendance?->status;
     $filamentUrl = $detail['filament_url'];
@@ -24,36 +24,30 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <span class="{{ $chip }}">
+                <x-mobile.chip :color="$booking->status->getColor()">
                     <x-filament::icon :icon="$booking->status->getIcon()" class="size-3.5 shrink-0" />
                     {{ $booking->status->getLabel() }}
-                </span>
+                </x-mobile.chip>
                 @if ($booking->team)
-                    <span class="{{ $chip }}">
+                    <x-mobile.chip :color="$booking->team->brandColor()->getColor()">
                         <x-heroicon-o-user-group class="size-3.5 shrink-0" />
                         {{ $booking->team->name }}
-                    </span>
+                    </x-mobile.chip>
                 @endif
                 @if ($detail['is_lead'])
-                    <span class="{{ $chip }}">
+                    <x-mobile.chip :color="Palette::manager()">
                         <x-heroicon-o-star class="size-3.5 shrink-0" />
                         {{ __('Lead instructor') }}
-                    </span>
+                    </x-mobile.chip>
                 @endif
                 @if ($own instanceof BookingAttendeeStatus)
-                    <span class="{{ $chip }}">
-                        @if ($own === BookingAttendeeStatus::Declined)
-                            <x-heroicon-o-x-circle class="size-3.5 shrink-0" />
-                        @elseif ($own === BookingAttendeeStatus::NeedsAction)
-                            <x-heroicon-o-question-mark-circle class="size-3.5 shrink-0" />
-                        @else
-                            <x-heroicon-o-check-circle class="size-3.5 shrink-0" />
-                        @endif
+                    <x-mobile.chip :color="$own->getColor()">
+                        <x-filament::icon :icon="$own->getIcon()" class="size-3.5 shrink-0" />
                         {{ $own->getLabel() }}
-                    </span>
+                    </x-mobile.chip>
                 @endif
                 @if ($detail['is_past'])
-                    <span class="{{ $chip }}">{{ __('Ended') }}</span>
+                    <x-mobile.chip>{{ __('Ended') }}</x-mobile.chip>
                 @endif
             </div>
 

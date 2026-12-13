@@ -1,6 +1,9 @@
 @php
-    $chip = 'inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-700 dark:bg-white/10 dark:text-slate-300';
+    use App\Enums\BookingAttendeeStatus;
+    use App\Support\Palette;
+
     $contact = $detail['contact'];
+    $status = BookingAttendeeStatus::tryFrom((string) ($detail['status'] ?? ''));
     $tel = static fn (?string $number): string => 'tel:'.preg_replace('/[^\d+]/', '', (string) $number);
 @endphp
 
@@ -13,23 +16,26 @@
                 <div class="min-w-0 flex-1 space-y-2">
                     <p class="text-base font-semibold text-slate-900 dark:text-slate-100">{{ $detail['name'] }}</p>
                     <div class="flex flex-wrap items-center gap-2">
-                        @if (filled($detail['status_label']))
-                            <span class="{{ $chip }}">{{ $detail['status_label'] }}</span>
+                        @if ($status instanceof BookingAttendeeStatus)
+                            <x-mobile.chip :color="$status->getColor()">
+                                <x-filament::icon :icon="$status->getIcon()" class="size-3.5 shrink-0" />
+                                {{ $status->getLabel() }}
+                            </x-mobile.chip>
                         @endif
                         @if ($detail['is_lead'])
-                            <span class="{{ $chip }}">
+                            <x-mobile.chip :color="Palette::manager()">
                                 <x-heroicon-o-star class="size-3.5 shrink-0" />
                                 {{ __('Lead instructor') }}
-                            </span>
+                            </x-mobile.chip>
                         @endif
                         @if ($detail['guest'])
-                            <span class="{{ $chip }}">{{ __('Guest') }}</span>
+                            <x-mobile.chip>{{ __('Guest') }}</x-mobile.chip>
                         @endif
                         @if ($detail['is_parent'])
-                            <span class="{{ $chip }}">{{ __('Parent') }}</span>
+                            <x-mobile.chip>{{ __('Parent') }}</x-mobile.chip>
                         @endif
                         @if ($detail['under_18'])
-                            <span class="{{ $chip }}">{{ __('Under 18') }}</span>
+                            <x-mobile.chip>{{ __('Under 18') }}</x-mobile.chip>
                         @endif
                     </div>
                 </div>

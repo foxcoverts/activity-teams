@@ -7,6 +7,7 @@ use App\Enums\BookingStatus;
 use App\Models\Booking;
 use App\Models\User;
 use App\Support\BookingAttendanceBar;
+use App\Support\Palette;
 use Illuminate\Support\Collection;
 
 /**
@@ -58,12 +59,24 @@ final class BookingAgendaPresenter
             'time_label' => $timeLabel,
             'venue_name' => $booking->venue?->name,
             'team_name' => $booking->team?->name,
+            'team_chip' => $booking->team !== null
+                ? ChipTone::vars($booking->team->brandColor()->getColor())
+                : null,
             'status' => $booking->status->value,
             'status_label' => $booking->status->getLabel(),
+            'status_chip' => $booking->status === BookingStatus::Tentative
+                ? ChipTone::vars($booking->status->getColor())
+                : null,
             'is_tentative' => $booking->status === BookingStatus::Tentative,
             'is_lead' => $booking->isLead($this->viewer),
+            'lead_chip' => $booking->isLead($this->viewer)
+                ? ChipTone::vars(Palette::manager())
+                : null,
             'attendance' => $own instanceof BookingAttendeeStatus ? $own->value : null,
             'attendance_label' => $own instanceof BookingAttendeeStatus ? $own->getLabel() : null,
+            'attendance_chip' => $own instanceof BookingAttendeeStatus
+                ? ChipTone::vars($own->getColor())
+                : null,
             'attendance_bar' => $barClasses[0] ?? null,
             'url' => MobileUrl::booking($booking),
             'filament_url' => MobileUrl::filamentBooking($booking),

@@ -19,6 +19,17 @@ html.dark {
     color-scheme: dark;
 }
 
+/* Soft semantic chips (status, team brand, lead, attendance). */
+.mobile-chip--tone {
+    background-color: var(--mobile-chip-bg);
+    color: var(--mobile-chip-fg);
+}
+
+html.dark .mobile-chip--tone {
+    background-color: color-mix(in oklab, var(--mobile-chip-accent) 16%, transparent);
+    color: var(--mobile-chip-fg-dark);
+}
+
 /* Same-origin navigations within /m (Chromium / Safari when supported). */
 @view-transition {
     navigation: auto;

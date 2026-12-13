@@ -2,6 +2,7 @@
     use App\Enums\BookingAttendeeStatus;
     use App\Enums\BookingStatus;
     use App\Support\BookingAttendanceBar;
+    use App\Support\Palette;
 
     $viewer = auth()->user();
     $own = $booking->attendees->firstWhere('id', $viewer?->getKey())?->attendance?->status;
@@ -16,15 +17,6 @@
     $time = $start->isSameDay($end)
         ? $start->isoFormat('HH:mm') . ' – ' . $end->isoFormat('HH:mm')
         : $start->isoFormat('HH:mm') . ' – ' . $end->isoFormat('ddd D MMM HH:mm');
-
-    $chip = 'inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-700 dark:bg-white/10 dark:text-slate-300';
-
-    $responseIcon = match (true) {
-        $own === BookingAttendeeStatus::Accepted, $own === BookingAttendeeStatus::Tentative => 'heroicon-o-check-circle',
-        $own === BookingAttendeeStatus::Declined => 'heroicon-o-x-circle',
-        $own === BookingAttendeeStatus::NeedsAction => 'heroicon-o-question-mark-circle',
-        default => null,
-    };
 @endphp
 
 <li>
@@ -42,39 +34,39 @@
                 </p>
 
                 <div class="flex flex-wrap items-center gap-2">
-                    <span class="{{ $chip }}">
+                    <x-mobile.chip>
                         <x-heroicon-o-clock class="size-3.5 shrink-0" />
                         {{ $time }}
-                    </span>
+                    </x-mobile.chip>
                     @if ($booking->venue)
-                        <span class="{{ $chip }}">
+                        <x-mobile.chip>
                             <x-heroicon-o-map-pin class="size-3.5 shrink-0" />
                             {{ $booking->venue->name }}
-                        </span>
+                        </x-mobile.chip>
                     @endif
                     @if ($booking->team)
-                        <span class="{{ $chip }}">
+                        <x-mobile.chip :color="$booking->team->brandColor()->getColor()">
                             <x-heroicon-o-user-group class="size-3.5 shrink-0" />
                             {{ $booking->team->name }}
-                        </span>
+                        </x-mobile.chip>
                     @endif
                     @if ($booking->status === BookingStatus::Tentative)
-                        <span class="{{ $chip }}">
-                            <x-heroicon-o-question-mark-circle class="size-3.5 shrink-0" />
+                        <x-mobile.chip :color="$booking->status->getColor()">
+                            <x-filament::icon :icon="$booking->status->getIcon()" class="size-3.5 shrink-0" />
                             {{ $booking->status->getLabel() }}
-                        </span>
+                        </x-mobile.chip>
                     @endif
                     @if ($isLead)
-                        <span class="{{ $chip }}">
+                        <x-mobile.chip :color="Palette::manager()">
                             <x-heroicon-o-star class="size-3.5 shrink-0" />
                             {{ __('Lead instructor') }}
-                        </span>
+                        </x-mobile.chip>
                     @endif
-                    @if ($own instanceof BookingAttendeeStatus && $responseIcon !== null)
-                        <span class="{{ $chip }}">
-                            <x-dynamic-component :component="$responseIcon" class="size-3.5 shrink-0" />
+                    @if ($own instanceof BookingAttendeeStatus)
+                        <x-mobile.chip :color="$own->getColor()">
+                            <x-filament::icon :icon="$own->getIcon()" class="size-3.5 shrink-0" />
                             {{ $own->getLabel() }}
-                        </span>
+                        </x-mobile.chip>
                     @endif
                 </div>
             </div>
