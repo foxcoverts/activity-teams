@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Qualifications\CatalogueCompiler;
 use App\Qualifications\QualificationCatalogue;
 use Tests\TestCase;
 
@@ -13,7 +14,7 @@ class QualificationCatalogueTest extends TestCase
     {
         parent::setUp();
 
-        $this->catalogue = app(QualificationCatalogue::class);
+        $this->catalogue = new QualificationCatalogue(new CatalogueCompiler);
     }
 
     public function test_a_higher_climbing_category_covers_the_lower_ones_in_the_same_group(): void
