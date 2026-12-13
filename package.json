@@ -6,14 +6,18 @@
     "scripts": {
         "build": "vite build",
         "dev": "vite",
-        "format:blade": "npx --yes blade-formatter@1.44.6 --write \"resources/views/**/*.blade.php\""
+        "format:blade": "npx --yes blade-formatter@1.44.6 --write \"resources/views/**/*.blade.php\"",
+        "test": "vitest run",
+        "test:watch": "vitest"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.3.5",
         "concurrently": "^10.1.0",
+        "happy-dom": "^21.0.4",
         "laravel-vite-plugin": "^3.2.1",
         "tailwindcss": "^4.3.5",
-        "vite": "^8.4.2"
+        "vite": "^8.4.2",
+        "vitest": "^5.1.2"
     },
     "optionalDependencies": {
         "@laravel/multiplex": "^0.4.5"
