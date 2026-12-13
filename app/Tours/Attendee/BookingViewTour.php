@@ -219,7 +219,7 @@ class BookingViewTour implements Tour
     private function userHasEligibleBooking(User $user): bool
     {
         return Booking::query()
-            ->future()
+            ->todayOrFuture()
             ->where('status', '!=', BookingStatus::Cancelled)
             ->where(function ($query) use ($user): void {
                 $query->whereHas(

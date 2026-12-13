@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Enums\BookingAttendeeStatus;
+use App\Enums\BookingStatus;
 use App\Enums\MailChannel;
 use App\Models\Booking;
 use App\Models\RotaSnapshot;
@@ -88,7 +89,8 @@ final class RotaDigest
             ->merge(
                 DB::table('booking_user')
                     ->join('bookings', 'bookings.id', '=', 'booking_user.booking_id')
-                    ->where('bookings.end_at', '>', now())
+                    ->whereFuture('bookings.end_at')
+                    ->whereNot('bookings.status', BookingStatus::Cancelled->value)
                     ->where('booking_user.status', BookingAttendeeStatus::Accepted->value)
                     ->pluck('booking_user.user_id'),
             )
@@ -101,8 +103,11 @@ final class RotaDigest
      */
     private function current(User $user): array
     {
+        // End-time future (not calendar-day todayOrFuture): rollcall/debrief Accepted on a
+        // session that has already ended must not appear as a rota addition.
         return Booking::query()
-            ->where('end_at', '>', now())
+            ->whereFuture('end_at')
+            ->notCancelled()
             ->whereHas('attendees', function ($query) use ($user): void {
                 $query->whereKey($user->getKey())
                     ->where('booking_user.status', BookingAttendeeStatus::Accepted->value);
@@ -202,13 +207,7 @@ final class RotaDigest
             }
         }
 
-        $removals = [];
-
-        foreach ($previousEntries as $id => $entry) {
-            if (! array_key_exists($id, $current)) {
-                $removals[] = $entry['label'];
-            }
-        }
+        $removals = $this->removalLabels($previousEntries, $current);
 
         return [
             'changed' => $additions !== [] || $removals !== [],
@@ -240,17 +239,12 @@ final class RotaDigest
             }
         }
 
-        $removals = [];
+        $teamPrevious = array_filter(
+            $previousEntries,
+            fn (array $entry): bool => ($entry['team_id'] ?? null) === $teamId,
+        );
 
-        foreach ($previousEntries as $id => $entry) {
-            if (($entry['team_id'] ?? null) !== $teamId) {
-                continue;
-            }
-
-            if (! array_key_exists($id, $current) || ($current[$id]['team_id'] ?? null) !== $teamId) {
-                $removals[] = $entry['label'];
-            }
-        }
+        $removals = $this->removalLabels($teamPrevious, $current, $teamId);
 
         return [
             'changed' => $additions !== [] || $removals !== [],
@@ -258,6 +252,52 @@ final class RotaDigest
             'removals' => $removals,
             'remaining' => $remaining,
         ];
+    }
+
+    /**
+     * Removals are still-upcoming bookings that left the rota (decline, cancel, team move).
+     * A reschedule alone keeps the same booking id on the rota with an updated label.
+     * Bookings that simply became past drop off the snapshot without a removal line.
+     *
+     * @param  array<string, array{label: string, team_id: string|null}>  $previousEntries
+     * @param  array<string, array{label: string, team_id: string|null}>  $current
+     * @return list<string>
+     */
+    private function removalLabels(array $previousEntries, array $current, ?string $teamId = null): array
+    {
+        $candidateIds = [];
+
+        foreach ($previousEntries as $id => $entry) {
+            if (array_key_exists($id, $current) && ($teamId === null || ($current[$id]['team_id'] ?? null) === $teamId)) {
+                continue;
+            }
+
+            $candidateIds[] = $id;
+        }
+
+        if ($candidateIds === []) {
+            return [];
+        }
+
+        $reportable = Booking::query()
+            ->whereFuture('end_at')
+            ->whereKey($candidateIds)
+            ->pluck('id')
+            ->map(fn (mixed $id): string => (string) $id)
+            ->all();
+
+        $reportable = array_flip($reportable);
+        $removals = [];
+
+        foreach ($previousEntries as $id => $entry) {
+            if (! array_key_exists($id, $reportable)) {
+                continue;
+            }
+
+            $removals[] = $entry['label'];
+        }
+
+        return $removals;
     }
 
     /**

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Actions\DeleteUserAction;
 use App\Actions\ResendBookingIcsAction;
 use App\Enums\BookingAttendeeStatus;
+use App\Enums\BookingStatus;
 use App\Enums\InboundMailOutcome;
 use App\Enums\MailChannel;
 use App\Enums\MailGroup;
@@ -23,6 +24,7 @@ use App\Models\Booking;
 use App\Models\BookingAttendance;
 use App\Models\InboundMail;
 use App\Models\Key;
+use App\Models\RotaSnapshot;
 use App\Models\Team;
 use App\Models\TeamInvitation;
 use App\Models\User;
@@ -188,6 +190,89 @@ class InboxDigestTest extends TestCase
 
         Mail::fake();
         app(CombinedDigest::class)->send($member->fresh());
+
+        Mail::assertNothingOutgoing();
+    }
+
+    public function test_a_cancelled_booking_is_listed_under_rota_removals(): void
+    {
+        Mail::fake();
+
+        $member = User::factory()->teamMember()->create();
+        $booking = Booking::factory()->create();
+        $this->accept($booking, $member);
+
+        app(CombinedDigest::class)->send($member);
+        Mail::assertNothingOutgoing();
+
+        $booking->forceFill(['status' => BookingStatus::Cancelled])->save();
+
+        Mail::fake();
+        app(CombinedDigest::class)->send($member);
+
+        Mail::assertQueued(CombinedDigestMail::class, function (CombinedDigestMail $mail) use ($booking): bool {
+            return is_array($mail->rota)
+                && in_array($booking->scheduleLabel(), $mail->rota['removals'], true)
+                && ! in_array($booking->scheduleLabel(), $mail->rota['remaining'], true)
+                && str_contains($mail->render(), 'Removed')
+                && str_contains($mail->render(), $booking->scheduleLabel());
+        });
+    }
+
+    public function test_a_past_booking_dropping_off_the_rota_does_not_send_a_removal(): void
+    {
+        Mail::fake();
+
+        $member = User::factory()->teamMember()->create();
+        $start = now()->subDay()->setTime(9, 0);
+        $booking = Booking::factory()->create([
+            'start_at' => $start,
+            'end_at' => $start->copy()->addHours(2),
+        ]);
+        $this->accept($booking, $member);
+
+        // Seed a snapshot as if the booking was still upcoming at the last digest.
+        app(CombinedDigest::class)->send($member);
+        Mail::assertNothingOutgoing();
+
+        // Force the prior snapshot to still include this now-past booking.
+        RotaSnapshot::query()->updateOrCreate(
+            ['user_id' => $member->getKey()],
+            ['entries' => [
+                (string) $booking->getKey() => [
+                    'label' => $booking->scheduleLabel(),
+                    'team_id' => (string) $booking->team_id,
+                ],
+            ]],
+        );
+
+        Mail::fake();
+        app(CombinedDigest::class)->send($member);
+
+        Mail::assertNothingOutgoing();
+    }
+
+    public function test_accepting_a_past_booking_via_rollcall_does_not_add_it_to_the_rota_digest(): void
+    {
+        Mail::fake();
+
+        $member = User::factory()->teamMember()->create();
+        $other = Booking::factory()->create();
+        $this->accept($other, $member);
+
+        app(CombinedDigest::class)->send($member);
+        Mail::assertNothingOutgoing();
+
+        $start = now()->subHours(3);
+        $past = Booking::factory()->create([
+            'team_id' => $other->team_id,
+            'start_at' => $start,
+            'end_at' => $start->copy()->addHour(),
+        ]);
+        $this->accept($past, $member);
+
+        Mail::fake();
+        app(CombinedDigest::class)->send($member);
 
         Mail::assertNothingOutgoing();
     }

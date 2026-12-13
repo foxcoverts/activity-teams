@@ -700,12 +700,12 @@ class Booking extends Model implements Commentable
         $bookings->whereNot('bookings.status', BookingStatus::Cancelled);
     }
 
-    public function scopeFuture(Builder $bookings): void
+    public function scopeTodayOrFuture(Builder $bookings): void
     {
         $bookings->whereDate('end_at', '>=', Carbon::now());
     }
 
-    public function scopePast(Builder $bookings): void
+    public function scopeBeforeToday(Builder $bookings): void
     {
         $bookings->whereDate('end_at', '<', Carbon::now());
     }
