@@ -58,6 +58,7 @@ final class Logbook
         }
 
         return $query
+            ->notCancelled()
             ->with(['activity', 'audience', 'venue', 'team', 'debrief'])
             ->whereHas(
                 'attendees',
@@ -367,6 +368,10 @@ final class Logbook
     public function canAdd(User $user, Booking $booking): bool
     {
         $attendance = $booking->attendees()->find($user->getKey())?->attendance;
+
+        if ($booking->isCancelled()) {
+            return false;
+        }
 
         if (! $attendance instanceof BookingAttendance || ! $attendance->isAccepted()) {
             return false;
