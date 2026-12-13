@@ -5,8 +5,8 @@ namespace App\Filament\Bookings;
 use App\Actions\CompleteDebriefAction as CompleteDebrief;
 use App\Actions\ConfirmAttendanceAction;
 use App\Enums\TeamFeature;
-use App\Enums\WeatherCondition;
 use App\Filament\Support\Forms\PersonSelect;
+use App\Filament\Support\Forms\WeatherConditionSelect;
 use App\Filament\Support\Person;
 use App\Filament\Support\RefreshesNavigationChrome;
 use App\Models\Booking;
@@ -20,11 +20,10 @@ use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Hidden;
-use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Repeater;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\ToggleButtons;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Fieldset;
@@ -82,10 +81,8 @@ class CompleteDebriefAction
                         Hidden::make('weather_touched')
                             ->default(false)
                             ->dehydrated(false),
-                        Select::make('weather')
+                        WeatherConditionSelect::make('weather')
                             ->label(__('Weather'))
-                            ->options(WeatherCondition::class)
-                            ->native(false)
                             ->nullable()
                             ->placeholder(fn (Get $get): string => (bool) $get('weather_loading')
                                 ? __('Looking up weather…')
@@ -355,9 +352,9 @@ class CompleteDebriefAction
                     ->grouped()
                     ->default($defaultMark)
                     ->extraFieldWrapperAttributes(['class' => 'confirm-attendees-mark']),
-                Placeholder::make('person')
+                TextEntry::make('person')
                     ->hiddenLabel()
-                    ->content(fn (Get $get): HtmlString => new HtmlString(
+                    ->state(fn (Get $get): HtmlString => new HtmlString(
                         '<span class="invite-person">'
                         .view('filament.bookings.person-identity', [
                             'person' => [
