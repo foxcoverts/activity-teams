@@ -30,7 +30,7 @@ class RelatedBookingTest extends TestCase
     {
         parent::setUp();
 
-        // weekend() fixtures are 12–13 Dec; related picker candidates use future().
+        // weekend() fixtures are 12–13 Dec; related picker candidates use todayOrFuture().
         $this->travelTo(Carbon::parse('2026-11-15 12:00:00', 'Europe/London'));
     }
 

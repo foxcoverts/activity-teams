@@ -31,7 +31,7 @@ class BookingResourceTest extends TestCase
 
     public function test_the_booking_list_is_sorted_by_start_time(): void
     {
-        // Upcoming tab uses future() (end date >= today); keep both fixtures upcoming.
+        // Upcoming tab uses todayOrFuture() (end date >= today); keep both fixtures upcoming.
         $this->travelTo(Carbon::parse('2026-11-15 12:00:00', 'Europe/London'));
 
         $manager = User::factory()->teamManager()->create();

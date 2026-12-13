@@ -31,7 +31,7 @@ class SetSuspensionAction
 
     private function unassignUpcomingLeads(User $actor, User $member): void
     {
-        $member->ledBookings()->notCancelled()->future()->get()->each(
+        $member->ledBookings()->notCancelled()->todayOrFuture()->get()->each(
             fn (Booking $booking): bool => (new ClearLeadInstructorAction)($booking, $actor),
         );
     }

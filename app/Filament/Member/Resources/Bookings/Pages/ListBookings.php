@@ -23,12 +23,12 @@ class ListBookings extends ListRecords
 
         return [
             'rota' => Tab::make(__('Rota'))
-                ->modifyQueryUsing(fn (Builder $query) => $query->future()->notCancelled()->attendeeStatus($user, [
+                ->modifyQueryUsing(fn (Builder $query) => $query->todayOrFuture()->notCancelled()->attendeeStatus($user, [
                     BookingAttendeeStatus::Accepted,
                     BookingAttendeeStatus::Tentative,
                 ])),
             'invites' => Tab::make(__('Invites'))
-                ->modifyQueryUsing(fn (Builder $query) => $query->future()->notCancelled()->attendeeStatus($user, BookingAttendeeStatus::outstanding())),
+                ->modifyQueryUsing(fn (Builder $query) => $query->todayOrFuture()->notCancelled()->attendeeStatus($user, BookingAttendeeStatus::outstanding())),
         ];
     }
 }

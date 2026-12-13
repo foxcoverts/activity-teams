@@ -61,7 +61,7 @@ class SuspensionActions
     protected static function suspendWarning(User $member): string
     {
         $warning = __('They will lose access in every team and be sent nothing about bookings or other activity. Their memberships, profile and attendance are kept.');
-        $led = $member->ledBookings()->notCancelled()->future()->count();
+        $led = $member->ledBookings()->notCancelled()->todayOrFuture()->count();
 
         if ($led > 0) {
             $warning .= ' '.trans_choice(

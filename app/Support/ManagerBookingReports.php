@@ -223,7 +223,7 @@ class ManagerBookingReports
             ->where('team_id', $team->getKey())
             ->whereBetween('start_at', [$start, $end])
             ->where('status', '!=', BookingStatus::Cancelled->value)
-            ->past()
+            ->beforeToday()
             ->whereHas('attendees', fn (Builder $query) => $query->whereNotNull('booking_user.attendance_confirmed_at'))
             ->pluck('id');
 
@@ -488,7 +488,7 @@ class ManagerBookingReports
         return Booking::query()
             ->where('team_id', $team->getKey())
             ->where('status', BookingStatus::Tentative)
-            ->past();
+            ->beforeToday();
     }
 
     private function constrainToYear(Builder $query, int $year): void

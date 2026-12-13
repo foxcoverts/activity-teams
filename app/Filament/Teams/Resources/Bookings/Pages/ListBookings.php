@@ -26,16 +26,16 @@ class ListBookings extends ListRecords
 
         return [
             'upcoming' => Tab::make(__('Upcoming'))
-                ->modifyQueryUsing(fn (Builder $query) => $query->future()),
+                ->modifyQueryUsing(fn (Builder $query) => $query->todayOrFuture()),
             'invites' => Tab::make(__('Invites'))
-                ->modifyQueryUsing(fn (Builder $query) => $query->future()->notCancelled()->attendeeStatus($user, BookingAttendeeStatus::outstanding())),
+                ->modifyQueryUsing(fn (Builder $query) => $query->todayOrFuture()->notCancelled()->attendeeStatus($user, BookingAttendeeStatus::outstanding())),
             'rota' => Tab::make(__('My rota'))
-                ->modifyQueryUsing(fn (Builder $query) => $query->future()->attendeeStatus($user, [
+                ->modifyQueryUsing(fn (Builder $query) => $query->todayOrFuture()->attendeeStatus($user, [
                     BookingAttendeeStatus::Accepted,
                     BookingAttendeeStatus::Tentative,
                 ])),
             'history' => Tab::make(__('History'))
-                ->modifyQueryUsing(fn (Builder $query) => $query->past()),
+                ->modifyQueryUsing(fn (Builder $query) => $query->beforeToday()),
         ];
     }
 

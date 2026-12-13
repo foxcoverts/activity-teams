@@ -103,7 +103,7 @@ final class RotaDigest
      */
     private function current(User $user): array
     {
-        // End-time future (not calendar-day scopeFuture): rollcall/debrief Accepted on a
+        // End-time future (not calendar-day todayOrFuture): rollcall/debrief Accepted on a
         // session that has already ended must not appear as a rota addition.
         return Booking::query()
             ->whereFuture('end_at')
