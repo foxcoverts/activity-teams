@@ -52,7 +52,7 @@
                             <span>{{ $qualification['type'] }} — {{ $qualification['summary'] }}</span>
                             @if ($qualification['expires'])
                                 <span
-                                    class="text-xs font-normal {{ $qualification['expires_class'] }}">{{ __('Expires') }}
+                                    class="text-xs font-normal {{ $qualification['expires_class'] }}">{{ $qualification['expires_label'] ?? __('Expires') }}
                                     {{ $qualification['expires'] }}</span>
                             @endif
                         </span>
@@ -78,7 +78,7 @@
                                     <span>{{ $qualification['type'] }} — {{ $qualification['summary'] }}</span>
                                     @if ($qualification['expires'])
                                         <span
-                                            class="text-xs font-normal {{ $qualification['expires_class'] }}">{{ __('Expires') }}
+                                            class="text-xs font-normal {{ $qualification['expires_class'] }}">{{ $qualification['expires_label'] ?? __('Expires') }}
                                             {{ $qualification['expires'] }}</span>
                                     @endif
                                 </span>
@@ -101,7 +101,7 @@
                             <dd class="text-gray-950 dark:text-white">{{ $field['value'] }}</dd>
                         @endforeach
                         @if ($qualification['expires'])
-                            <dt class="text-gray-500 dark:text-gray-400">{{ __('Expires') }}</dt>
+                            <dt class="text-gray-500 dark:text-gray-400">{{ $qualification['expires_label'] ?? __('Expires') }}</dt>
                             <dd class="{{ $qualification['expires_class'] }}">{{ $qualification['expires'] }}</dd>
                         @endif
                     </dl>
@@ -118,7 +118,7 @@
                         <dd class="text-gray-950 dark:text-white">{{ $field['value'] }}</dd>
                     @endforeach
                     @if ($access['detail']['expires'])
-                        <dt class="text-gray-500 dark:text-gray-400">{{ __('Expires') }}</dt>
+                        <dt class="text-gray-500 dark:text-gray-400">{{ $access['detail']['expires_label'] ?? __('Expires') }}</dt>
                         <dd class="{{ $access['detail']['expires_class'] }}">{{ $access['detail']['expires'] }}</dd>
                     @endif
                 </dl>
@@ -137,7 +137,7 @@
                             <span>{{ $qualification['type'] }} — {{ $qualification['summary'] }}</span>
                             @if ($qualification['expires'])
                                 <span
-                                    class="text-xs font-normal {{ $qualification['expires_class'] }}">{{ __('Expires') }}
+                                    class="text-xs font-normal {{ $qualification['expires_class'] }}">{{ $qualification['expires_label'] ?? __('Expires') }}
                                     {{ $qualification['expires'] }}</span>
                             @endif
                         </span>
@@ -164,7 +164,7 @@
                                 <span>{{ $qualification['type'] }} — {{ $qualification['summary'] }}</span>
                                 @if ($qualification['expires'])
                                     <span
-                                        class="text-xs font-normal {{ $qualification['expires_class'] }}">{{ __('Expires') }}
+                                        class="text-xs font-normal {{ $qualification['expires_class'] }}">{{ $qualification['expires_label'] ?? __('Expires') }}
                                         {{ $qualification['expires'] }}</span>
                                 @endif
                             </span>
