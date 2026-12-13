@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Filament\Member\Pages\Dashboard;
 use App\Models\User;
+use App\Support\Avatars;
 use App\Support\Mobile\StickyFullSite;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -75,9 +76,13 @@ class MobileShellTest extends TestCase
             ->assertSee(__('Your data'), false)
             ->assertSee('data-mobile-nav="back"', false);
 
+        $team = $member->teams()->firstOrFail();
+
         $this->get(route('mobile.more.teams'))
             ->assertOk()
-            ->assertSee($member->teams()->firstOrFail()->name, false)
+            ->assertSee($team->name, false)
+            ->assertSeeHtml('src="'.e(Avatars::teamUrl($team, 40)).'"')
+            ->assertDontSee('heroicon-o-user-group', false)
             ->assertSee('data-mobile-nav="back"', false);
 
         $this->get(route('mobile.settings'))

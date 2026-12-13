@@ -6,6 +6,7 @@ use App\Filament\Teams\Pages\Dashboard as TeamsDashboard;
 use App\Http\Controllers\Controller;
 use App\Models\Team;
 use App\Models\User;
+use App\Support\Avatars;
 use Filament\Facades\Filament;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -30,7 +31,7 @@ class MoreTeamsController extends Controller
                 ->map(fn (Team $team): array => [
                     'label' => $team->name,
                     'url' => TeamsDashboard::getUrl(panel: 'teams', tenant: $team),
-                    'icon' => 'heroicon-o-user-group',
+                    'avatar_url' => Avatars::teamUrl($team, 40),
                     'external' => true,
                 ])
                 ->all(),

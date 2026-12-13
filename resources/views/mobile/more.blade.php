@@ -9,10 +9,14 @@
                     <a href="{{ $row['url'] }}"
                         @if (! ($row['external'] ?? false)) data-mobile-nav="push" @endif
                         class="flex items-center gap-3 px-4 py-3.5 text-sm font-medium text-slate-900 transition-colors hover:bg-slate-50 dark:text-slate-100 dark:hover:bg-slate-800/80">
-                        @if (str_contains((string) $row['icon'], '-'))
+                        @if (filled($row['avatar_url'] ?? null))
+                            <img src="{{ $row['avatar_url'] }}" alt=""
+                                class="size-8 shrink-0 rounded-lg bg-slate-100 dark:bg-slate-800" width="32"
+                                height="32">
+                        @elseif (filled($row['icon'] ?? null) && str_contains((string) $row['icon'], '-'))
                             <x-dynamic-component :component="$row['icon']"
                                 class="size-5 shrink-0 text-slate-500 dark:text-slate-400" />
-                        @else
+                        @elseif (filled($row['icon'] ?? null))
                             <x-filament::icon :icon="$row['icon']"
                                 class="size-5 shrink-0 text-slate-500 dark:text-slate-400" />
                         @endif
