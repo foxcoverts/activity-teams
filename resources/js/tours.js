@@ -1,7 +1,17 @@
 import { driver } from 'driver.js';
 import 'driver.js/dist/driver.css';
-
-const PROGRESS_KEY = 'app-tour-progress';
+import {
+    clearProgress as clearProgressLogic,
+    ensureDelay as ensureDelayLogic,
+    nextHandoffAbsoluteIndex as nextHandoffAbsoluteIndexLogic,
+    nextRunnableAbsoluteIndex as nextRunnableAbsoluteIndexLogic,
+    previousRunnableAbsoluteIndex as previousRunnableAbsoluteIndexLogic,
+    readProgress as readProgressLogic,
+    runnableProgress as runnableProgressLogic,
+    shouldPreSkipStep as shouldPreSkipStepLogic,
+    stepIsSoftModal,
+    writeProgress as writeProgressLogic,
+} from './tours/logic.js';
 
 let activeDriver = null;
 let activeKey = null;
@@ -53,14 +63,6 @@ const ensureHandlers = {
     'logbook-ignore-modal-open': ensureLogbookIgnoreModalOpen,
     'logbook-add-session-modal-open': ensureLogbookAddSessionModalOpen,
 };
-
-/**
- * Soft confirmation modals (TourStep::softModal / step.softModal): wait for the
- * open window, redrive off Driver's dummy, advance when the dialog closes.
- */
-function stepIsSoftModal(stepMeta) {
-    return Boolean(stepMeta?.softModal);
-}
 
 function isVisible(element) {
     if (!element || !element.isConnected) {
@@ -472,39 +474,7 @@ function runEnsure(name) {
 }
 
 function ensureDelay(name) {
-    if (name === 'help-modal-open' || name === 'notification-centre-open') {
-        return 400;
-    }
-
-    if (
-        name === 'user-menu-open'
-        || name === 'respond-menu-open'
-        || name === 'pass-modal-open'
-        || name === 'give-activity-modal-open'
-        || name === 'give-venue-modal-open'
-        || name === 'booking-activity-label-open'
-        || name === 'complete-debrief-modal-open'
-        || name === 'lead-person-visible'
-        || name === 'lead-person-modal-open'
-        || name === 'lead-person-qualifications-tab'
-        || name === 'lead-person-keys-tab'
-        || name === 'task-respond-menu-open'
-        || name === 'booking-people-menu-open'
-        || name === 'booking-invite-modal-open'
-        || name === 'booking-add-modal-open'
-        || name === 'booking-attendance-person-visible'
-        || name === 'booking-attendance-menu-open'
-        || name === 'booking-edit-attendance-modal-open'
-        || name === 'invite-member-modal-open'
-        || name === 'equipment-add-set-modal-open'
-        || name === 'logbook-add-modal-open'
-        || name === 'logbook-ignore-modal-open'
-        || name === 'logbook-add-session-modal-open'
-    ) {
-        return 100;
-    }
-
-    return 0;
+    return ensureDelayLogic(name);
 }
 
 /**
@@ -795,44 +765,15 @@ async function prepareNextStep(instance, nextStep) {
 }
 
 function readProgress() {
-    try {
-        const raw = window.sessionStorage.getItem(PROGRESS_KEY);
-
-        if (!raw) {
-            return null;
-        }
-
-        const parsed = JSON.parse(raw);
-
-        if (!parsed || typeof parsed.key !== 'string' || typeof parsed.stepIndex !== 'number') {
-            window.sessionStorage.removeItem(PROGRESS_KEY);
-
-            return null;
-        }
-
-        return parsed;
-    } catch {
-        return null;
-    }
+    return readProgressLogic();
 }
 
 function writeProgress(progress) {
-    try {
-        window.sessionStorage.setItem(PROGRESS_KEY, JSON.stringify({
-            ...progress,
-            updatedAt: Date.now(),
-        }));
-    } catch {
-        // Private mode / quota — ignore.
-    }
+    writeProgressLogic(progress);
 }
 
 function clearProgress() {
-    try {
-        window.sessionStorage.removeItem(PROGRESS_KEY);
-    } catch {
-        //
-    }
+    clearProgressLogic();
 }
 
 function firstStepIndexForPage(steps, pageClass) {
@@ -980,22 +921,11 @@ function softModalArrivedFromAdvanceOn(absIndex) {
  * (e.g. Teams list when departing Member list for a booking view).
  */
 function nextHandoffAbsoluteIndex(fromAbsolute) {
-    for (let index = fromAbsolute + 1; index < activeSteps.length; index += 1) {
-        const step = activeSteps[index];
-        const page = step?.page ?? null;
-
-        if (!page || page === activePageClass) {
-            continue;
-        }
-
-        if (activeEntryPages.includes(page)) {
-            continue;
-        }
-
-        return index;
-    }
-
-    return fromAbsolute + 1;
+    return nextHandoffAbsoluteIndexLogic(fromAbsolute, {
+        steps: activeSteps,
+        pageClass: activePageClass,
+        entryPages: activeEntryPages,
+    });
 }
 
 function persistLeavingTour() {
@@ -1144,49 +1074,15 @@ function bindAdvanceOnSoftModalHandoff(localIndex, instance) {
  * Other ensures may reveal the target — leave those for onHighlightStarted.
  */
 function shouldPreSkipStep(step) {
-    if (!step?.skipIfMissing || !step.element) {
-        return false;
-    }
-
-    if (stepIsSoftModal(step)) {
-        return stepTargetAbsent(step);
-    }
-
-    if (
-        step.ensure === 'modal-closed'
-        || step.ensure === 'respond-menu-closed'
-    ) {
-        return stepTargetAbsent(step);
-    }
-
-    if (step.ensure) {
-        return false;
-    }
-
-    return stepTargetAbsent(step);
+    return shouldPreSkipStepLogic(step, stepTargetAbsent);
 }
 
 function nextRunnableAbsoluteIndex(fromAbsolute) {
-    let index = fromAbsolute;
-
-    while (index < activeSteps.length) {
-        const step = activeSteps[index];
-
-        // Another page's targets cannot be checked from here; that page decides on arrival.
-        if (step?.page && step.page !== activePageClass) {
-            break;
-        }
-
-        if (shouldPreSkipStep(step)) {
-            index += 1;
-
-            continue;
-        }
-
-        break;
-    }
-
-    return index;
+    return nextRunnableAbsoluteIndexLogic(fromAbsolute, {
+        steps: activeSteps,
+        pageClass: activePageClass,
+        isTargetAbsent: stepTargetAbsent,
+    });
 }
 
 /**
@@ -1196,30 +1092,13 @@ function nextRunnableAbsoluteIndex(fromAbsolute) {
  * sibling entry pages are skipped by Next, so they do not count.
  */
 function runnableProgress(localIndex) {
-    const activeAbsolute = absoluteIndex(localIndex);
-    let current = 0;
-    let total = 0;
-
-    for (let index = activeStepOffset; index < activeSteps.length; index += 1) {
-        const step = activeSteps[index];
-        const onThisPage = !step?.page || step.page === activePageClass;
-
-        if (!onThisPage && activeEntryPages.includes(step.page)) {
-            continue;
-        }
-
-        if (index !== activeAbsolute && onThisPage && shouldPreSkipStep(step)) {
-            continue;
-        }
-
-        total += 1;
-
-        if (index <= activeAbsolute) {
-            current += 1;
-        }
-    }
-
-    return { current, total };
+    return runnableProgressLogic(localIndex, {
+        steps: activeSteps,
+        pageClass: activePageClass,
+        entryPages: activeEntryPages,
+        stepOffset: activeStepOffset,
+        isTargetAbsent: stepTargetAbsent,
+    });
 }
 
 /**
@@ -1227,25 +1106,12 @@ function runnableProgress(localIndex) {
  * on the current page. Returns -1 when none remain before leaving the page.
  */
 function previousRunnableAbsoluteIndex(fromAbsolute) {
-    let index = fromAbsolute;
-
-    while (index >= activeStepOffset) {
-        const step = activeSteps[index];
-
-        if (step?.page && step.page !== activePageClass) {
-            return -1;
-        }
-
-        if (shouldPreSkipStep(step)) {
-            index -= 1;
-
-            continue;
-        }
-
-        return index;
-    }
-
-    return -1;
+    return previousRunnableAbsoluteIndexLogic(fromAbsolute, {
+        steps: activeSteps,
+        pageClass: activePageClass,
+        stepOffset: activeStepOffset,
+        isTargetAbsent: stepTargetAbsent,
+    });
 }
 
 /**
