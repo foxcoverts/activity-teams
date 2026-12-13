@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Mobile\AcknowledgeBookingPersonContactController;
 use App\Http\Controllers\Mobile\BookingController;
+use App\Http\Controllers\Mobile\BookingPersonController;
 use App\Http\Controllers\Mobile\BookingsController;
 use App\Http\Controllers\Mobile\Data\BookingController as BookingDataController;
 use App\Http\Controllers\Mobile\Data\BookingsController as BookingsDataController;
@@ -23,6 +25,9 @@ Route::middleware(['auth', ClearStickyFullSite::class])->prefix('m')->name('mobi
     Route::get('/bookings', BookingsController::class)->name('bookings');
     Route::get('/bookings/{booking}', BookingController::class)->name('booking');
     Route::post('/bookings/{booking}/respond', RespondToBookingController::class)->name('booking.respond');
+    Route::get('/bookings/{booking}/people/{user}', BookingPersonController::class)->name('booking.person');
+    Route::post('/bookings/{booking}/people/{user}/acknowledge', AcknowledgeBookingPersonContactController::class)
+        ->name('booking.person.acknowledge');
     Route::get('/inbox', InboxController::class)->name('inbox');
     Route::get('/inbox/{notification}', InboxNotificationController::class)->name('inbox.show');
     Route::get('/more', MoreController::class)->name('more');

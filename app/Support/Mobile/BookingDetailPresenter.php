@@ -158,9 +158,20 @@ final class BookingDetailPresenter
             includeAccessDetails: $isLead,
         );
 
-        $groups = array_map(function (array $group): array {
-            $group['people'] = array_map(function (array $person): array {
+        $groups = array_map(function (array $group) use ($booking): array {
+            $group['people'] = array_map(function (array $person) use ($booking): array {
                 $status = $person['status'];
+                $subject = $booking->attendees->find($person['id']);
+                $url = null;
+                $canOpen = false;
+
+                if ($subject instanceof User) {
+                    $access = new BookingPersonAccess($this->viewer, $booking, $subject);
+                    $canOpen = $access->mayOpen();
+                    $url = $canOpen
+                        ? route('mobile.booking.person', [$booking, $subject])
+                        : null;
+                }
 
                 return [
                     'id' => $person['id'],
@@ -176,6 +187,8 @@ final class BookingDetailPresenter
                     'key_badge_label' => $person['key_badge'] === 'holder'
                         ? __('Key holder')
                         : null,
+                    'can_open' => $canOpen,
+                    'url' => $url,
                 ];
             }, $group['people']);
 

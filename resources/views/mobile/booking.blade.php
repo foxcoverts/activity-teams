@@ -259,31 +259,57 @@
                         </summary>
                         <ul class="divide-y divide-slate-200 border-t border-slate-200 dark:divide-slate-800 dark:border-slate-800">
                             @foreach ($group['people'] as $person)
-                                <li class="flex items-center gap-3 px-3 py-2.5">
-                                    <img src="{{ $person['avatar_url'] }}" alt=""
-                                        class="size-8 shrink-0 rounded-full bg-slate-100 dark:bg-slate-800" width="32"
-                                        height="32">
-                                    <div class="min-w-0 flex-1">
-                                        <p class="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
-                                            {{ $person['name'] }}
-                                        </p>
-                                        @php
-                                            $meta = collect([
-                                                $person['guest'] ? __('Guest') : null,
-                                                ($detail['guest_list']['show_qualified'] && $person['qualified'])
-                                                    ? __('Qualified')
-                                                    : null,
-                                                ($detail['guest_list']['show_keys'] && ($person['key_badge'] ?? null) === 'holder')
-                                                    ? __('Key holder')
-                                                    : null,
-                                            ])->filter()->values();
-                                        @endphp
-                                        @if ($meta->isNotEmpty())
-                                            <p class="truncate text-xs text-slate-500 dark:text-slate-400">
-                                                {{ $meta->implode(' · ') }}
-                                            </p>
-                                        @endif
-                                    </div>
+                                @php
+                                    $meta = collect([
+                                        $person['guest'] ? __('Guest') : null,
+                                        ($detail['guest_list']['show_qualified'] && $person['qualified'])
+                                            ? __('Qualified')
+                                            : null,
+                                        ($detail['guest_list']['show_keys'] && ($person['key_badge'] ?? null) === 'holder')
+                                            ? __('Key holder')
+                                            : null,
+                                    ])->filter()->values();
+                                    $rowClass = 'flex items-center gap-3 px-3 py-2.5';
+                                @endphp
+                                <li>
+                                    @if ($person['can_open'] && filled($person['url']))
+                                        <a href="{{ $person['url'] }}" data-mobile-nav="push"
+                                            class="{{ $rowClass }} transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/80">
+                                            <img src="{{ $person['avatar_url'] }}" alt=""
+                                                class="size-8 shrink-0 rounded-full bg-slate-100 dark:bg-slate-800"
+                                                width="32" height="32">
+                                            <div class="min-w-0 flex-1">
+                                                <p
+                                                    class="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
+                                                    {{ $person['name'] }}
+                                                </p>
+                                                @if ($meta->isNotEmpty())
+                                                    <p class="truncate text-xs text-slate-500 dark:text-slate-400">
+                                                        {{ $meta->implode(' · ') }}
+                                                    </p>
+                                                @endif
+                                            </div>
+                                            <x-heroicon-o-chevron-right
+                                                class="size-5 shrink-0 text-slate-400 dark:text-slate-500" />
+                                        </a>
+                                    @else
+                                        <div class="{{ $rowClass }}">
+                                            <img src="{{ $person['avatar_url'] }}" alt=""
+                                                class="size-8 shrink-0 rounded-full bg-slate-100 dark:bg-slate-800"
+                                                width="32" height="32">
+                                            <div class="min-w-0 flex-1">
+                                                <p
+                                                    class="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
+                                                    {{ $person['name'] }}
+                                                </p>
+                                                @if ($meta->isNotEmpty())
+                                                    <p class="truncate text-xs text-slate-500 dark:text-slate-400">
+                                                        {{ $meta->implode(' · ') }}
+                                                    </p>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    @endif
                                 </li>
                             @endforeach
                         </ul>

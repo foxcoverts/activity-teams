@@ -9,7 +9,7 @@ Priorities and design for a **dedicated mobile PWA** at `/m`, separate from the 
 | Piece | Status |
 | --- | --- |
 | **Early installable shell** | Done — `public/site.webmanifest` (`start_url` `/m`, `scope` `/m`), minimal [`public/sw.js`](../public/sw.js) + offline fallback (static only). |
-| **Dedicated `/m` client (MVP)** | In progress — Slices 0–2 done (shell, bookings spine, inbox). Home still shows a temporary “in development” notice until Slice 5. |
+| **Dedicated `/m` client (MVP)** | In progress — Slices 0–3 done (shell, bookings, inbox, person/contact/roster). Home still shows a temporary “in development” notice until Slice 5. |
 | **Today offline read (MVP Slice 4)** | Design only. |
 | **Tiered directory / Contact PII cache + write outbox** | Beyond MVP — design kept below. |
 
@@ -389,9 +389,11 @@ Shell first, then modules until the MVP test passes. Prefer vertical value over 
 - **Cog:** Notification settings (Filament Account) from the header.
 - **Done when:** notification → `/m` booking (or explicit full site if unmapped)
 
-### Slice 3 — Person / contact / roster
+### Slice 3 — Person / contact / roster ✅
 
-- Person push; US-18/19 + local US-58; lead quals/keys read
+- **Person push:** guest list rows that Filament would open → `/m/bookings/{booking}/people/{user}`
+- **Contact:** US-18/19 via `BookingAttendancePolicy`; US-58 ack through `AcknowledgePersonalDataAction` (server 30‑minute rows; not local-only yet)
+- **Roster:** lead/manager quals + held keys via `BookingPeople::panel()` when those tabs would show on Filament
 - **Done when:** on-the-day contact/roster works online in `/m`
 
 ### Slice 4 — Today offline read
