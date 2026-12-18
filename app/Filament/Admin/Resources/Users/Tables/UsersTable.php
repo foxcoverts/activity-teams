@@ -32,7 +32,7 @@ class UsersTable
             ->defaultSort('name')
             ->recordTitleAttribute('name')
             ->modifyQueryUsing(function (Builder $query, HasTable $livewire): Builder {
-                $teamId = static::filteredTeamId($livewire);
+                $teamId = self::filteredTeamId($livewire);
 
                 if ($teamId === null) {
                     return $query->with('teams');
@@ -68,9 +68,9 @@ class UsersTable
                 TextColumn::make('team_role')
                     ->label(__('Team role'))
                     ->badge()
-                    ->hidden(fn (HasTable $livewire): bool => static::filteredTeamId($livewire) === null)
+                    ->hidden(fn (HasTable $livewire): bool => self::filteredTeamId($livewire) === null)
                     ->state(function (User $record, HasTable $livewire): ?MembershipRole {
-                        $teamId = static::filteredTeamId($livewire);
+                        $teamId = self::filteredTeamId($livewire);
 
                         return $teamId === null ? null : $record->roleOn($teamId);
                     }),
@@ -91,7 +91,7 @@ class UsersTable
                             AccountRole::SystemAdmin->value => AccountRole::SystemAdmin->getLabel(),
                         ],
                     ])
-                    ->query(fn (Builder $query, array $data): Builder => static::applyRolesFilter($query, $data)),
+                    ->query(fn (Builder $query, array $data): Builder => self::applyRolesFilter($query, $data)),
                 SelectFilter::make('team')
                     ->relationship('teams', 'name', hasEmptyOption: true),
                 Filter::make('not_accepted')

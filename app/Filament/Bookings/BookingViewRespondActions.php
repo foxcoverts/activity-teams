@@ -13,9 +13,9 @@ class BookingViewRespondActions
     public static function make(): ActionGroup
     {
         return ActionGroup::make(BookingResponseChoices::actions())
-            ->label(fn (mixed $livewire): string => static::status($livewire)->getLabel())
-            ->icon(fn (mixed $livewire): Heroicon => static::status($livewire)->getIcon())
-            ->color(fn (mixed $livewire): array => static::status($livewire)->getColor())
+            ->label(fn (mixed $livewire): string => self::status($livewire)->getLabel())
+            ->icon(fn (mixed $livewire): Heroicon => self::status($livewire)->getIcon())
+            ->color(fn (mixed $livewire): array => self::status($livewire)->getColor())
             ->button()
             ->extraAttributes(TourTarget::attributes('member.booking.respond'))
             ->extraDropdownAttributes(TourTarget::attributes('member.booking.respond-choice'));

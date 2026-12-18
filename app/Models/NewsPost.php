@@ -88,7 +88,7 @@ class NewsPost extends Model
     {
         static::saving(function (NewsPost $newsPost): void {
             if (blank($newsPost->slug) && filled($newsPost->title)) {
-                $newsPost->slug = static::uniqueSlugFor($newsPost, Slug::make($newsPost->title));
+                $newsPost->slug = self::uniqueSlugFor($newsPost, Slug::make($newsPost->title));
             }
         });
     }

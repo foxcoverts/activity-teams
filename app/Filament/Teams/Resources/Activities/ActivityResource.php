@@ -113,7 +113,7 @@ class ActivityResource extends Resource
                 TextColumn::make('default_audience')
                     ->label(__('Default audience'))
                     ->state(function (Activity $record): string {
-                        $default = static::defaultAudience($record);
+                        $default = self::defaultAudience($record);
 
                         if ($default !== null) {
                             return $default->name;
@@ -133,7 +133,7 @@ class ActivityResource extends Resource
                             ->authorize(fn (): bool => static::canViewAny())
                             ->visible(fn (Activity $record): bool => $record->activityAudiences->isNotEmpty())
                             ->fillForm(fn (Activity $record): array => [
-                                'default_audience_id' => static::defaultAudience($record)?->getKey(),
+                                'default_audience_id' => self::defaultAudience($record)?->getKey(),
                             ])
                             ->schema([
                                 Select::make('default_audience_id')

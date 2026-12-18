@@ -364,7 +364,7 @@ class MemberResource extends Resource
                     ->required(),
             ])
             ->action(function (User $record, array $data, Schema $schema): void {
-                static::authorizeRoleChange();
+                self::authorizeRoleChange();
 
                 $role = $data['role'] instanceof MembershipRole
                     ? $data['role']
@@ -397,7 +397,7 @@ class MemberResource extends Resource
             ->tooltip(fn (User $record): ?string => static::stepDownHint($record))
             ->requiresConfirmation()
             ->action(function (User $record, LivewireComponent $livewire): void {
-                static::authorizeManagement();
+                self::authorizeManagement();
 
                 try {
                     static::currentTeam()?->recordLeft($record);
