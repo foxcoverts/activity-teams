@@ -507,7 +507,7 @@ class Booking extends Model implements Commentable
     }
 
     /**
-     * @return BelongsToMany<User, $this, Pivot>
+     * @return BelongsToMany<User, $this, Pivot, 'attendance'>
      */
     public function attendees(): BelongsToMany
     {
