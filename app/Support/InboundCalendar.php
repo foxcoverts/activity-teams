@@ -9,7 +9,7 @@ use Sabre\VObject\Reader;
 
 class InboundCalendar
 {
-    public function __construct(protected Document $vcalendar) {}
+    final public function __construct(protected Document $vcalendar) {}
 
     public static function loadData(string $raw, string $charset = 'UTF-8'): static
     {

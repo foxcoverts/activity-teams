@@ -95,6 +95,8 @@ use Spatie\Activitylog\Support\LogOptions;
  * @method static Builder<static>|Booking todayOrFuture()
  *
  * @mixin \Eloquent
+ *
+ * @phpstan-consistent-constructor
  */
 class Booking extends Model implements Commentable
 {

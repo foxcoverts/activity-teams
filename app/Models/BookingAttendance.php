@@ -38,6 +38,8 @@ use Illuminate\Support\Str;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|BookingAttendance query()
  *
  * @mixin \Eloquent
+ *
+ * @phpstan-consistent-constructor
  */
 class BookingAttendance extends Pivot
 {

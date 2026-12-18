@@ -3,8 +3,12 @@
 namespace App\Models\Concerns;
 
 use App\Support\InboundMailAddress;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
+/**
+ * @mixin Model
+ */
 trait HasUid
 {
     public function getUidAttribute(): string

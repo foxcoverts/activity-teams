@@ -116,6 +116,8 @@ use Spatie\Activitylog\Support\LogOptions;
  * @method static Builder<static>|User withoutTrashed()
  *
  * @mixin \Eloquent
+ *
+ * @phpstan-consistent-constructor
  */
 class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery, HasAvatar, HasDefaultTenant, HasEmailAuthentication, HasTenants, MustVerifyEmail
 {
