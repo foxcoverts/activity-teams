@@ -4,7 +4,13 @@ includes:
 parameters:
     paths:
         - app/
+        - bootstrap/app.php
+        - bootstrap/providers.php
+        - config/
+        - database/
+        - lang/
         - routes/
+        - tests/
 
     # Start at 0 and work your way up (0-9)
     level: 0
