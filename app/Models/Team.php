@@ -14,6 +14,7 @@ use Database\Factories\TeamFactory;
 use Filament\Models\Contracts\HasAvatar;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -26,8 +27,61 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * @property string|null $default_booking_start Relative expression such as "next Saturday 10:00".
- * @property int|null $default_booking_duration Whole minutes.
+ * @property string $id
+ * @property string $name
+ * @property string $slug
+ * @property BrandColor|null $color
+ * @property array<array-key, mixed>|null $features
+ * @property string|null $mail_from_name
+ * @property string|null $mail_from_local
+ * @property string $default_booking_start
+ * @property int $default_booking_duration Whole minutes
+ * @property string|null $treasurer_email
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property string|null $default_activity_id
+ * @property string|null $default_venue_id
+ * @property-read TeamMembership|null $pivot
+ * @property-read Collection<int, User> $activeManagers
+ * @property-read int|null $active_managers_count
+ * @property-read Collection<int, Activity> $activities
+ * @property-read int|null $activities_count
+ * @property-read Collection<int, Booking> $bookings
+ * @property-read int|null $bookings_count
+ * @property-read Collection<int, TeamMembership> $currentMemberships
+ * @property-read int|null $current_memberships_count
+ * @property-read Activity|null $defaultActivity
+ * @property-read Venue|null $defaultVenue
+ * @property-read Collection<int, Document> $documents
+ * @property-read int|null $documents_count
+ * @property-read Collection<int, EquipmentSetGroup> $equipmentSetGroups
+ * @property-read int|null $equipment_set_groups_count
+ * @property-read Collection<int, EquipmentSet> $equipmentSets
+ * @property-read int|null $equipment_sets_count
+ * @property-read Collection<int, IssuedMerchandise> $issuedMerchandise
+ * @property-read int|null $issued_merchandise_count
+ * @property-read Collection<int, User> $managers
+ * @property-read int|null $managers_count
+ * @property-read Collection<int, User> $members
+ * @property-read int|null $members_count
+ * @property-read Collection<int, TeamMembership> $memberships
+ * @property-read int|null $memberships_count
+ * @property-read Collection<int, MerchandiseItem> $merchandiseItems
+ * @property-read int|null $merchandise_items_count
+ * @property-read Collection<int, NewsPost> $newsPosts
+ * @property-read int|null $news_posts_count
+ * @property-read Collection<int, Task> $tasks
+ * @property-read int|null $tasks_count
+ * @property-read Collection<int, Venue> $venues
+ * @property-read int|null $venues_count
+ *
+ * @method static \Database\Factories\TeamFactory factory($count = null, $state = [])
+ * @method static Builder<static>|Team newModelQuery()
+ * @method static Builder<static>|Team newQuery()
+ * @method static Builder<static>|Team query()
+ * @method static Builder<static>|Team whereFeatureIsEnabled(\App\Enums\TeamFeature $feature)
+ *
+ * @mixin \Eloquent
  */
 class Team extends Model implements HasAvatar
 {

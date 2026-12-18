@@ -30,6 +30,7 @@
         "ysfkaya/filament-phone-input": "^4.2"
     },
     "require-dev": {
+        "barryvdh/laravel-ide-helper": "^3.8",
         "brianium/paratest": "^7.31",
         "fakerphp/faker": "^1.23",
         "laravel/boost": "^2.10",

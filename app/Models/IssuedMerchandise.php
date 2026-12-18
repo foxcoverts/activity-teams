@@ -11,6 +11,21 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 
+/**
+ * @property IssuedMerchandiseSource $source
+ * @property-read MerchandiseItem|null $item
+ * @property-read Team|null $team
+ * @property-read User|null $user
+ * @property-read MerchandiseItemVariant|null $variant
+ *
+ * @method static \Database\Factories\IssuedMerchandiseFactory factory($count = null, $state = [])
+ * @method static Builder<static>|IssuedMerchandise forTeam(\App\Models\Team $team)
+ * @method static Builder<static>|IssuedMerchandise newModelQuery()
+ * @method static Builder<static>|IssuedMerchandise newQuery()
+ * @method static Builder<static>|IssuedMerchandise query()
+ *
+ * @mixin \Eloquent
+ */
 class IssuedMerchandise extends Model
 {
     /** @use HasFactory<IssuedMerchandiseFactory> */

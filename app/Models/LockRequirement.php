@@ -2,12 +2,33 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
+/**
+ * @property string $id
+ * @property string $lock_id
+ * @property string $activity_id
+ * @property string $venue_id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Collection<int, \Spatie\Activitylog\Models\Activity> $activitiesAsSubject
+ * @property-read int|null $activities_as_subject_count
+ * @property-read Activity $activity
+ * @property-read Lock $lock
+ * @property-read Venue $venue
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|LockRequirement newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|LockRequirement newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|LockRequirement query()
+ *
+ * @mixin \Eloquent
+ */
 class LockRequirement extends Model
 {
     use HasUlids, LogsActivity;

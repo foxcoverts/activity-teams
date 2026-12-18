@@ -11,10 +11,32 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
+use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
+/**
+ * @property string $id
+ * @property string $name
+ * @property string|null $holder_id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read EloquentCollection<int, Activity> $activitiesAsSubject
+ * @property-read int|null $activities_as_subject_count
+ * @property-read User|null $holder
+ * @property-read EloquentCollection<int, Lock> $locks
+ * @property-read int|null $locks_count
+ *
+ * @method static \Database\Factories\KeyFactory factory($count = null, $state = [])
+ * @method static Builder<static>|Key newModelQuery()
+ * @method static Builder<static>|Key newQuery()
+ * @method static Builder<static>|Key query()
+ * @method static Builder<static>|Key relevantTo(\App\Models\Team $team)
+ *
+ * @mixin \Eloquent
+ */
 class Key extends Model
 {
     /** @use HasFactory<KeyFactory> */

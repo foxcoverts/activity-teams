@@ -14,17 +14,58 @@ use Database\Factories\TaskFactory;
 use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
+/**
+ * @property string $id
+ * @property string $team_id
+ * @property string|null $venue_id
+ * @property string $summary
+ * @property string|null $description
+ * @property TaskPriority $priority
+ * @property TaskStatus $status
+ * @property Carbon|null $due_at
+ * @property Carbon|null $started_at
+ * @property Carbon|null $completed_at
+ * @property int $sequence
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Collection<int, Activity> $activitiesAsSubject
+ * @property-read int|null $activities_as_subject_count
+ * @property-read TaskAttendance|null $attendance
+ * @property-read Collection<int, Booking> $bookings
+ * @property-read int|null $bookings_count
+ * @property-read Collection<int, Comment> $comments
+ * @property-read int|null $comments_count
+ * @property-read Coords|null $coords
+ * @property-read string $uid
+ * @property-read Location|null $location
+ * @property-read Team $team
+ * @property-read Venue|null $venue
+ *
+ * @method static \Database\Factories\TaskFactory factory($count = null, $state = [])
+ * @method static Builder<static>|Task forTeam(\App\Models\Team $team)
+ * @method static Builder<static>|Task newModelQuery()
+ * @method static Builder<static>|Task newQuery()
+ * @method static Builder<static>|Task open()
+ * @method static Builder<static>|Task orderedForList()
+ * @method static Builder<static>|Task query()
+ * @method static Builder<static>|Task visibleTo(\App\Models\User $user)
+ *
+ * @mixin \Eloquent
+ */
 class Task extends Model implements Commentable
 {
     /** @use HasFactory<TaskFactory> */

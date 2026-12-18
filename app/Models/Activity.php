@@ -4,15 +4,45 @@ namespace App\Models;
 
 use Database\Factories\ActivityFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Support\Carbon;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
+/**
+ * @property string $id
+ * @property string $name
+ * @property string|null $description
+ * @property bool $requires_activity_label
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Collection<int, \Spatie\Activitylog\Models\Activity> $activitiesAsSubject
+ * @property-read int|null $activities_as_subject_count
+ * @property-read Collection<int, ActivityAudience> $activityAudiences
+ * @property-read int|null $activity_audiences_count
+ * @property-read Collection<int, Audience> $audiences
+ * @property-read int|null $audiences_count
+ * @property-read Collection<int, Booking> $bookings
+ * @property-read int|null $bookings_count
+ * @property-read Collection<int, EquipmentSet> $equipmentSets
+ * @property-read int|null $equipment_sets_count
+ * @property-read Collection<int, Team> $teams
+ * @property-read int|null $teams_count
+ *
+ * @method static \Database\Factories\ActivityFactory factory($count = null, $state = [])
+ * @method static Builder<static>|Activity newModelQuery()
+ * @method static Builder<static>|Activity newQuery()
+ * @method static Builder<static>|Activity query()
+ * @method static Builder<static>|Activity withAudiences()
+ *
+ * @mixin \Eloquent
+ */
 class Activity extends Model
 {
     /** @use HasFactory<ActivityFactory> */
