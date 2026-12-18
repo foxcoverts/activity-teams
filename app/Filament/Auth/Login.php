@@ -4,8 +4,8 @@ namespace App\Filament\Auth;
 
 use Filament\Auth\Pages\Login as BaseLogin;
 use Filament\Facades\Filament;
+use Filament\Support\Components\Attributes\Unexposed;
 use Illuminate\Contracts\Support\Htmlable;
-use Livewire\Attributes\Unexposed;
 
 class Login extends BaseLogin
 {
