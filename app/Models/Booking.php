@@ -28,7 +28,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
-use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 use Spatie\Activitylog\Models\Activity as ActivityLog;
@@ -507,7 +506,7 @@ class Booking extends Model implements Commentable
     }
 
     /**
-     * @return BelongsToMany<User, $this, Pivot, 'attendance'>
+     * @return BelongsToMany<User, $this, BookingAttendance, 'attendance'>
      */
     public function attendees(): BelongsToMany
     {

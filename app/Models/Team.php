@@ -273,7 +273,7 @@ class Team extends Model implements HasAvatar
     }
 
     /**
-     * @return BelongsToMany<User, $this, Pivot>
+     * @return BelongsToMany<User, $this, TeamMembership>
      */
     public function members(): BelongsToMany
     {

@@ -34,7 +34,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
-use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\DatabaseNotificationCollection;
@@ -419,7 +418,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     }
 
     /**
-     * @return BelongsToMany<Booking, $this, Pivot>
+     * @return BelongsToMany<Booking, $this, BookingAttendance>
      */
     public function bookings(): BelongsToMany
     {
@@ -705,7 +704,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     }
 
     /**
-     * @return BelongsToMany<Team, $this, Pivot>
+     * @return BelongsToMany<Team, $this, TeamMembership>
      */
     public function teams(): BelongsToMany
     {
@@ -716,6 +715,9 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
             ->using(TeamMembership::class);
     }
 
+    /**
+     * @return BelongsToMany<Team, $this, TeamMembership>
+     */
     public function managedTeams(): BelongsToMany
     {
         return $this->teams()->wherePivot('role', MembershipRole::Manager->value);

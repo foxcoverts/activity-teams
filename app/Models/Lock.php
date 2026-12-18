@@ -65,7 +65,7 @@ class Lock extends Model
     }
 
     /**
-     * @return BelongsToMany<Lock, $this, Pivot>
+     * @return BelongsToMany<Lock, $this, LockCover>
      */
     public function covers(): BelongsToMany
     {
@@ -75,7 +75,7 @@ class Lock extends Model
     }
 
     /**
-     * @return BelongsToMany<Lock, $this, Pivot>
+     * @return BelongsToMany<Lock, $this, LockCover>
      */
     public function coveredBy(): BelongsToMany
     {
