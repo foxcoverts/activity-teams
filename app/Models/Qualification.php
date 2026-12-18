@@ -10,14 +10,40 @@ use Database\Factories\QualificationFactory;
 use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
+use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
+/**
+ * @property string $id
+ * @property string $user_id
+ * @property string $kind
+ * @property array<array-key, mixed> $payload
+ * @property Carbon|null $expires_on
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Collection<int, Activity> $activitiesAsSubject
+ * @property-read int|null $activities_as_subject_count
+ * @property-read string|null $restriction_note
+ * @property-read string $summary
+ * @property-read string $type_label
+ * @property-read User|null $user
+ *
+ * @method static \Database\Factories\QualificationFactory factory($count = null, $state = [])
+ * @method static Builder<static>|Qualification inDate(?\Carbon\CarbonInterface $asOf = null)
+ * @method static Builder<static>|Qualification newModelQuery()
+ * @method static Builder<static>|Qualification newQuery()
+ * @method static Builder<static>|Qualification query()
+ *
+ * @mixin \Eloquent
+ */
 class Qualification extends Model
 {
     /** @use HasFactory<QualificationFactory> */

@@ -22,14 +22,21 @@ use Filament\Auth\Notifications\VerifyEmail as FilamentVerifyEmail;
 use Filament\Support\Facades\FilamentView;
 use Filament\Tables\View\TablesRenderHook;
 use Filament\View\PanelsRenderHook;
+use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Application;
 use Illuminate\Notifications\ChannelManager;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Livewire;
 
+/**
+ * @property Application $app
+ */
 class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
@@ -128,5 +135,13 @@ class AppServiceProvider extends ServiceProvider
                 ]);
             },
         );
+
+        if ($this->app->isLocal()) {
+            Event::listen(CommandFinished::class, function (CommandFinished $event): void {
+                if ($event->command === 'ide-helper:models' && $event->exitCode === 0) {
+                    Process::run([base_path('vendor/bin/pint'), base_path('app/Models')]);
+                }
+            });
+        }
     }
 }

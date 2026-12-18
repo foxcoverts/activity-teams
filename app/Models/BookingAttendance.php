@@ -5,14 +5,40 @@ namespace App\Models;
 use App\Casts\AsBookingAttendeeStatus;
 use App\Casts\AsDeclinedSessions;
 use App\Enums\BookingAttendeeStatus;
+use App\Enums\PastBookingAttendeeStatus;
 use App\Enums\ScheduleNudgeTier;
 use App\Support\DeclinedSessions;
 use App\Support\ManagerAttention;
 use App\Support\ResolveBookingInvitationInbox;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\Pivot;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
+/**
+ * @property string $booking_id
+ * @property string $user_id
+ * @property BookingAttendeeStatus|PastBookingAttendeeStatus $status
+ * @property string|null $comment
+ * @property string|null $token
+ * @property Carbon|null $calendar_imip_at
+ * @property ScheduleNudgeTier|null $invitation_nudge_tier
+ * @property Carbon|null $session_reminded_at
+ * @property Carbon|null $attendance_confirmed_at
+ * @property Carbon|null $logbook_ignored_at
+ * @property Carbon|null $logbook_nudged_at
+ * @property DeclinedSessions|null $declined_sessions
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Booking $booking
+ * @property-read User|null $user
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|BookingAttendance newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|BookingAttendance newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|BookingAttendance query()
+ *
+ * @mixin \Eloquent
+ */
 class BookingAttendance extends Pivot
 {
     protected $table = 'booking_user';

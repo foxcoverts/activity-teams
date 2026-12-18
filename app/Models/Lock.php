@@ -4,14 +4,43 @@ namespace App\Models;
 
 use Database\Factories\LockFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
+/**
+ * @property string $id
+ * @property string $name
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Collection<int, Activity> $activitiesAsSubject
+ * @property-read int|null $activities_as_subject_count
+ * @property-read LockCover|null $pivot
+ * @property-read Collection<int, Lock> $coveredBy
+ * @property-read int|null $covered_by_count
+ * @property-read Collection<int, Lock> $covers
+ * @property-read int|null $covers_count
+ * @property-read Collection<int, Key> $keys
+ * @property-read int|null $keys_count
+ * @property-read Collection<int, LockRequirement> $requirements
+ * @property-read int|null $requirements_count
+ *
+ * @method static \Database\Factories\LockFactory factory($count = null, $state = [])
+ * @method static Builder<static>|Lock newModelQuery()
+ * @method static Builder<static>|Lock newQuery()
+ * @method static Builder<static>|Lock openedBy(\App\Models\User $user)
+ * @method static Builder<static>|Lock query()
+ * @method static Builder<static>|Lock relevantTo(\App\Models\Team $team)
+ *
+ * @mixin \Eloquent
+ */
 class Lock extends Model
 {
     /** @use HasFactory<LockFactory> */

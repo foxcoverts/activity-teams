@@ -11,12 +11,36 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
+/**
+ * @property string $id
+ * @property string $activity_id
+ * @property string $audience_id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read EloquentCollection<int, \Spatie\Activitylog\Models\Activity> $activitiesAsSubject
+ * @property-read int|null $activities_as_subject_count
+ * @property-read Activity $activity
+ * @property-read Audience $audience
+ * @property-read ActivityAudienceCentreRequirement|null $centreRequirement
+ * @property-read EloquentCollection<int, ActivityAudienceCentreRequirement> $centreRequirements
+ * @property-read int|null $centre_requirements_count
+ * @property-read EloquentCollection<int, ActivityQualificationRequirement> $qualificationRequirements
+ * @property-read int|null $qualification_requirements_count
+ *
+ * @method static \Database\Factories\ActivityAudienceFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ActivityAudience newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ActivityAudience newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ActivityAudience query()
+ *
+ * @mixin \Eloquent
+ */
 class ActivityAudience extends Model
 {
     /** @use HasFactory<ActivityAudienceFactory> */

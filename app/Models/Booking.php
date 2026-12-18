@@ -14,6 +14,7 @@ use App\Support\Coords;
 use App\Support\Location;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
+use Carbon\CarbonTimeZone;
 use Database\Factories\BookingFactory;
 use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Builder;
@@ -33,6 +34,68 @@ use Spatie\Activitylog\Models\Activity as ActivityLog;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
+/**
+ * @property string $id
+ * @property string|null $team_id
+ * @property string|null $activity_id
+ * @property string|null $audience_id
+ * @property string|null $activity_label
+ * @property string $venue_id
+ * @property \Illuminate\Support\Carbon $start_at
+ * @property \Illuminate\Support\Carbon $end_at
+ * @property CarbonTimeZone $timezone
+ * @property BookingStatus $status
+ * @property string|null $group_name
+ * @property string|null $notes
+ * @property string|null $lead_instructor_id
+ * @property string|null $lead_instructor_notes
+ * @property \Illuminate\Support\Carbon|null $lead_needed_at
+ * @property bool $requires_lead_instructor
+ * @property int $sequence
+ * @property \Illuminate\Support\Carbon|null $debrief_nudged_at
+ * @property \Illuminate\Support\Carbon|null $debrief_week_nudged_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read EloquentCollection<int, ActivityLog> $activities
+ * @property-read int|null $activities_count
+ * @property-read EloquentCollection<int, ActivityLog> $activitiesAsSubject
+ * @property-read int|null $activities_as_subject_count
+ * @property-read Activity|null $activity
+ * @property-read BookingAttendance|null $attendance
+ * @property-read EloquentCollection<int, User> $attendees
+ * @property-read int|null $attendees_count
+ * @property-read Audience|null $audience
+ * @property-read EloquentCollection<int, Comment> $comments
+ * @property-read int|null $comments_count
+ * @property-read Coords|null $coords
+ * @property-read BookingDebrief|null $debrief
+ * @property-read string $display_name
+ * @property-read string $uid
+ * @property-read User|null $leadInstructor
+ * @property-read Location|null $location
+ * @property-read EloquentCollection<int, LogbookEntry> $logbookEntries
+ * @property-read int|null $logbook_entries_count
+ * @property-read EloquentCollection<int, Booking> $related
+ * @property-read int|null $related_count
+ * @property-read EloquentCollection<int, Task> $tasks
+ * @property-read int|null $tasks_count
+ * @property-read Team|null $team
+ * @property-read Venue $venue
+ *
+ * @method static Builder<static>|Booking attendeeStatus(\App\Models\User $attendee, array $status = [])
+ * @method static Builder<static>|Booking beforeToday()
+ * @method static \Database\Factories\BookingFactory factory($count = null, $state = [])
+ * @method static Builder<static>|Booking forUser(\App\Models\User $user)
+ * @method static Builder<static>|Booking newModelQuery()
+ * @method static Builder<static>|Booking newQuery()
+ * @method static Builder<static>|Booking notCancelled()
+ * @method static Builder<static>|Booking ordered()
+ * @method static Builder<static>|Booking overlapping(\Carbon\CarbonInterface $from, \Carbon\CarbonInterface $to)
+ * @method static Builder<static>|Booking query()
+ * @method static Builder<static>|Booking todayOrFuture()
+ *
+ * @mixin \Eloquent
+ */
 class Booking extends Model implements Commentable
 {
     /** @use HasFactory<BookingFactory> */

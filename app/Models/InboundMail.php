@@ -8,17 +8,44 @@ use App\Support\InboundCalendar;
 use Database\Factories\InboundMailFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 /**
+ * @property string $id
+ * @property string $body
+ * @property string|null $from_address
+ * @property string|null $to_address
+ * @property string|null $subject
+ * @property CalendarMethod|null $calendar_method
+ * @property InboundMailOutcome|null $outcome
+ * @property string|null $outcome_detail
+ * @property string|null $resource_type
+ * @property string|null $resource_id
+ * @property Carbon|null $handled_at
+ * @property Carbon|null $reviewed_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Collection<int, Comment> $comments
+ * @property-read int|null $comments_count
  * @property-read object $payload
- * @property-read ?string $rawCalendar
+ * @property-read string|null $raw_calendar
+ * @property-read Model|\Eloquent|null $resource
+ *
+ * @method static \Database\Factories\InboundMailFactory factory($count = null, $state = [])
+ * @method static Builder<static>|InboundMail needsReview()
+ * @method static Builder<static>|InboundMail newModelQuery()
+ * @method static Builder<static>|InboundMail newQuery()
+ * @method static Builder<static>|InboundMail query()
+ *
+ * @mixin \Eloquent
  */
 class InboundMail extends Model
 {

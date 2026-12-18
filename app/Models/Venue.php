@@ -7,17 +7,57 @@ use App\Support\Location;
 use Database\Factories\VenueFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Override;
+use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
+/**
+ * @property string $id
+ * @property string $name
+ * @property string|null $notes
+ * @property bool $requires_centre_qualifications
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property string|null $street
+ * @property string|null $street2
+ * @property string|null $city
+ * @property string|null $region
+ * @property string|null $postcode
+ * @property string|null $country
+ * @property numeric|null $latitude
+ * @property numeric|null $longitude
+ * @property string|null $booking_id
+ * @property string|null $task_id
+ * @property-read Collection<int, Activity> $activitiesAsSubject
+ * @property-read int|null $activities_as_subject_count
+ * @property-read Collection<int, Booking> $bookings
+ * @property-read int|null $bookings_count
+ * @property mixed|null $coords
+ * @property-read mixed $location
+ * @property-read Collection<int, Task> $tasks
+ * @property-read int|null $tasks_count
+ * @property-read Collection<int, Team> $teams
+ * @property-read int|null $teams_count
+ *
+ * @method static \Database\Factories\VenueFactory factory($count = null, $state = [])
+ * @method static Builder<static>|Venue newModelQuery()
+ * @method static Builder<static>|Venue newQuery()
+ * @method static Builder<static>|Venue onlyPrivate()
+ * @method static Builder<static>|Venue query()
+ * @method static Builder<static>|Venue withPrivate()
+ *
+ * @mixin \Eloquent
+ */
 class Venue extends Model
 {
     /** @use HasFactory<VenueFactory> */

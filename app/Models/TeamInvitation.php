@@ -8,7 +8,30 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property string $id
+ * @property string|null $team_id
+ * @property string $user_id
+ * @property string $email
+ * @property string $token
+ * @property Carbon $sent_at
+ * @property Carbon $expires_at
+ * @property Carbon|null $declined_at
+ * @property Carbon|null $revoked_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Team|null $team
+ * @property-read User|null $user
+ *
+ * @method static \Database\Factories\TeamInvitationFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TeamInvitation newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TeamInvitation newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TeamInvitation query()
+ *
+ * @mixin \Eloquent
+ */
 #[UseFactory(TeamInvitationFactory::class)]
 class TeamInvitation extends Model
 {
