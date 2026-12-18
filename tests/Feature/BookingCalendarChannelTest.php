@@ -197,7 +197,7 @@ class BookingCalendarChannelTest extends TestCase
         $this->assertTrue($booking->fresh()->attendeeHasCalendarChannel($attendee));
         $this->assertSame(
             BookingAttendeeStatus::Declined,
-            $booking->fresh()->attendees()->find($attendee->id)?->attendance?->status,
+            $booking->fresh()->attendees()->findOrFail($attendee->id)->attendance?->status,
         );
     }
 
@@ -263,7 +263,7 @@ class BookingCalendarChannelTest extends TestCase
         $this->assertFalse($booking->fresh()->attendeeHasCalendarChannel($member));
         $this->assertSame(
             BookingAttendeeStatus::NeedsAction,
-            $booking->fresh()->attendees()->find($member->id)?->attendance?->status,
+            $booking->fresh()->attendees()->findOrFail($member->id)->attendance?->status,
         );
     }
 

@@ -52,7 +52,7 @@ class InboundReplyCommentTest extends TestCase
         $this->assertSame(InboundMailOutcome::Applied, InboundMail::query()->first()?->outcome);
         $this->assertSame(
             BookingAttendeeStatus::Accepted,
-            $booking->fresh()->attendees()->find($member->id)?->attendance?->status,
+            $booking->fresh()->attendees()->findOrFail($member->id)->attendance?->status,
         );
 
         Notification::assertSentTo($manager, CommentNotification::class);
@@ -87,7 +87,7 @@ class InboundReplyCommentTest extends TestCase
         $this->assertSame(InboundMailOutcome::Applied, InboundMail::query()->first()?->outcome);
         $this->assertSame(
             BookingAttendeeStatus::Accepted,
-            $booking->fresh()->attendees()->find($member->id)?->attendance?->status,
+            $booking->fresh()->attendees()->findOrFail($member->id)->attendance?->status,
         );
         Notification::assertNothingSent();
     }

@@ -217,7 +217,7 @@ class NotificationSettingsTest extends TestCase
 
         $this->assertSame(
             BookingAttendeeStatus::Accepted,
-            $booking->attendees()->find($attendee)->attendance->status,
+            $booking->attendees()->findOrFail($attendee->id)->attendance->status,
         );
         Mail::assertNotQueued(AttendanceRecordedMail::class);
     }

@@ -66,7 +66,7 @@ class BookingDebriefTest extends TestCase
         $this->assertSame(WeatherCondition::ClearSky, $debrief->weather);
         $this->assertSame('Good session', $debrief->notes);
         $this->assertTrue($debrief->equipmentSets->contains($set));
-        $this->assertTrue($booking->fresh()->attendees()->find($member)->attendance->isAttendanceConfirmed());
+        $this->assertTrue($booking->fresh()->attendees()->findOrFail($member->id)->attendance->isAttendanceConfirmed());
         $this->assertFalse($booking->fresh()->needsDebrief());
     }
 
@@ -318,7 +318,7 @@ class BookingDebriefTest extends TestCase
         ]);
 
         $this->assertInstanceOf(BookingDebrief::class, $debrief);
-        $attendance = $booking->fresh()->attendees()->find($member)->attendance;
+        $attendance = $booking->fresh()->attendees()->findOrFail($member->id)->attendance;
         $this->assertTrue($attendance->isTentative());
         $this->assertNull($attendance->attendance_confirmed_at);
     }
@@ -378,7 +378,7 @@ class BookingDebriefTest extends TestCase
                 'confirmed' => [],
             ]);
 
-        $attendance = $booking->fresh()->attendees()->find($walkIn)->attendance;
+        $attendance = $booking->fresh()->attendees()->findOrFail($walkIn->id)->attendance;
         $this->assertTrue($attendance->isAccepted());
         $this->assertNotNull($attendance->attendance_confirmed_at);
         $this->assertNotNull($booking->fresh()->debrief);
@@ -439,7 +439,7 @@ class BookingDebriefTest extends TestCase
             ]);
 
         $this->assertNotNull($booking->fresh()->debrief);
-        $attendance = $booking->fresh()->attendees()->find($member)->attendance;
+        $attendance = $booking->fresh()->attendees()->findOrFail($member->id)->attendance;
         $this->assertTrue($attendance->isTentative());
         $this->assertNull($attendance->attendance_confirmed_at);
     }

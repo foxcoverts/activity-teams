@@ -261,7 +261,7 @@ class DashboardTest extends TestCase
 
         $this->assertSame(
             BookingAttendeeStatus::Declined,
-            $booking->fresh()->attendees()->find($this->member->id)->attendance->status,
+            $booking->fresh()->attendees()->findOrFail($this->member->id)->attendance->status,
         );
         Livewire::test(AllCaughtUpWidget::class)->assertSee("You're all caught up");
     }

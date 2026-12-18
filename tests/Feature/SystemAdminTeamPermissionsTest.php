@@ -78,7 +78,7 @@ class SystemAdminTeamPermissionsTest extends TestCase
         $booking->attendees()->attach($member->id, [
             'status' => BookingAttendeeStatus::Accepted->value,
         ]);
-        $attendance = $booking->attendees()->find($member)->attendance;
+        $attendance = $booking->attendees()->findOrFail($member->id)->attendance;
         assert($attendance instanceof BookingAttendance);
 
         $this->actingAs($this->admin);

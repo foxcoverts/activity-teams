@@ -98,7 +98,7 @@ class InboxInvitationCentreTest extends TestCase
 
         $this->assertSame(
             BookingAttendeeStatus::Declined,
-            $booking->fresh()->attendees()->find($attendee)->attendance->status,
+            $booking->fresh()->attendees()->findOrFail($attendee->id)->attendance->status,
         );
     }
 
@@ -125,7 +125,7 @@ class InboxInvitationCentreTest extends TestCase
 
         $this->assertSame(
             BookingAttendeeStatus::Accepted,
-            $booking->fresh()->attendees()->find($attendee)->attendance->status,
+            $booking->fresh()->attendees()->findOrFail($attendee->id)->attendance->status,
         );
         $this->assertNotNull($row->fresh()->read_at);
 
@@ -139,7 +139,7 @@ class InboxInvitationCentreTest extends TestCase
 
         $this->assertSame(
             BookingAttendeeStatus::Tentative,
-            $booking->fresh()->attendees()->find($attendee)->attendance->status,
+            $booking->fresh()->attendees()->findOrFail($attendee->id)->attendance->status,
         );
     }
 
@@ -162,7 +162,7 @@ class InboxInvitationCentreTest extends TestCase
         $row->refresh();
         $this->assertNotNull($row->read_at);
         $this->assertNotNull($row->digest_notified_at);
-        $this->assertNull($booking->fresh()->attendees()->find($attendee));
+        $this->assertNull($booking->fresh()->attendees()->find($attendee->id));
 
         Filament::setCurrentPanel('member');
         $this->actingAs($attendee);

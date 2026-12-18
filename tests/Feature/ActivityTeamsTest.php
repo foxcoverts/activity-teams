@@ -201,7 +201,7 @@ class ActivityTeamsTest extends TestCase
         (new InviteAttendeesAction)($booking, [$outsider->id, $member->id], $manager);
 
         $this->assertTrue($booking->attendees()->whereKey($member->id)->exists());
-        $this->assertSame('already-on-roster', $booking->attendees()->find($outsider)->attendance->token);
+        $this->assertSame('already-on-roster', $booking->attendees()->findOrFail($outsider->id)->attendance->token);
 
         $this->expectException(ValidationException::class);
         (new AddAttendeeAction)($booking, $outsider, $manager, BookingAttendeeStatus::Accepted);
@@ -226,7 +226,7 @@ class ActivityTeamsTest extends TestCase
 
         $this->assertSame(
             'accepted',
-            $booking->attendees()->find($member)->attendance->status->value,
+            $booking->attendees()->findOrFail($member->id)->attendance->status->value,
         );
     }
 

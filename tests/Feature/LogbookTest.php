@@ -182,7 +182,7 @@ class LogbookTest extends TestCase
 
         app(Logbook::class)->ignore($member, $booking);
 
-        $attendance = $booking->fresh()->attendees()->find($member)->attendance;
+        $attendance = $booking->fresh()->attendees()->findOrFail($member->id)->attendance;
         $this->assertTrue($attendance->isAccepted());
         $this->assertNotNull($attendance->logbook_ignored_at);
         $this->assertTrue(app(Logbook::class)->outstanding($member)->isEmpty());
@@ -232,7 +232,7 @@ class LogbookTest extends TestCase
 
         $this->assertDatabaseMissing('logbook_entries', ['id' => $entry->id]);
 
-        $attendance = $booking->fresh()->attendees()->find($member)->attendance;
+        $attendance = $booking->fresh()->attendees()->findOrFail($member->id)->attendance;
         $this->assertTrue($attendance->isAccepted());
         $this->assertNotNull($attendance->logbook_ignored_at);
         $this->assertTrue(app(Logbook::class)->outstanding($member)->isEmpty());
@@ -254,7 +254,7 @@ class LogbookTest extends TestCase
         app(Logbook::class)->decline($member, $booking->fresh());
 
         $this->assertTrue(
-            $booking->fresh()->attendees()->find($member)->attendance->isDeclined(),
+            $booking->fresh()->attendees()->findOrFail($member->id)->attendance->isDeclined(),
         );
         $this->assertTrue(app(Logbook::class)->outstanding($member)->isEmpty());
     }
@@ -379,7 +379,7 @@ class LogbookTest extends TestCase
 
         Mail::assertNothingQueued();
         $this->assertNull(
-            $booking->fresh()->attendees()->find($member)->attendance->logbook_nudged_at,
+            $booking->fresh()->attendees()->findOrFail($member->id)->attendance->logbook_nudged_at,
         );
     }
 
@@ -401,7 +401,7 @@ class LogbookTest extends TestCase
             return $mail->booking->is($booking) && $mail->member->is($member);
         });
         $this->assertNotNull(
-            $booking->fresh()->attendees()->find($member)->attendance->logbook_nudged_at,
+            $booking->fresh()->attendees()->findOrFail($member->id)->attendance->logbook_nudged_at,
         );
     }
 

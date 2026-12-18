@@ -193,7 +193,7 @@ class InvitePickerTest extends TestCase
 
         $this->assertSame(
             BookingAttendeeStatus::NeedsAction,
-            $booking->attendees()->find($qualified)?->attendance->status,
+            $booking->attendees()->findOrFail($qualified->id)->attendance->status,
         );
         $this->assertNull($booking->attendees()->find($other->id));
 

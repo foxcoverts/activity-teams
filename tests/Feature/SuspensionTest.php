@@ -72,7 +72,7 @@ class SuspensionTest extends TestCase
         $this->assertTrue($this->member->isSuspended());
         $this->assertSame(
             'accepted',
-            $booking->attendees()->find($this->member)->attendance->status->value,
+            $booking->attendees()->findOrFail($this->member->id)->attendance->status->value,
         );
         Mail::assertNothingSent();
         Mail::assertNothingQueued();

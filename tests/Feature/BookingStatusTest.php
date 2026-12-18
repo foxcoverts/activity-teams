@@ -495,9 +495,9 @@ class BookingStatusTest extends TestCase
         $booking->refresh();
         $this->assertSame(BookingStatus::Tentative, $booking->status);
         $this->assertSame($lead->id, $booking->lead_instructor_id);
-        $this->assertSame(BookingAttendeeStatus::NeedsAction, $booking->attendees()->find($accepted)->attendance->status);
-        $this->assertSame(BookingAttendeeStatus::NeedsAction, $booking->attendees()->find($maybe)->attendance->status);
-        $this->assertSame(BookingAttendeeStatus::Declined, $booking->attendees()->find($declined)->attendance->status);
+        $this->assertSame(BookingAttendeeStatus::NeedsAction, $booking->attendees()->findOrFail($accepted->id)->attendance->status);
+        $this->assertSame(BookingAttendeeStatus::NeedsAction, $booking->attendees()->findOrFail($maybe->id)->attendance->status);
+        $this->assertSame(BookingAttendeeStatus::Declined, $booking->attendees()->findOrFail($declined->id)->attendance->status);
 
         foreach (Queue::pushed(SendBookingNotification::class) as $job) {
             $job->handle();
@@ -541,7 +541,7 @@ class BookingStatusTest extends TestCase
         $booking->refresh();
         $this->assertSame(BookingStatus::Tentative, $booking->status);
         $this->assertNull($booking->lead_instructor_id);
-        $this->assertSame(BookingAttendeeStatus::Declined, $booking->attendees()->find($lead)->attendance->status);
+        $this->assertSame(BookingAttendeeStatus::Declined, $booking->attendees()->findOrFail($lead->id)->attendance->status);
 
         $booking = Booking::factory()->confirmed()->create();
         $lead = User::factory()->create();

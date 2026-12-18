@@ -731,7 +731,7 @@ class KeyAccessTest extends TestCase
 
         $this->assertSame(
             BookingAttendeeStatus::Accepted,
-            $booking->fresh()->attendees()->find($uninvited)->attendance->status,
+            $booking->fresh()->attendees()->findOrFail($uninvited->id)->attendance->status,
         );
 
         Livewire::test(BookingKeysPanel::class, ['booking' => $booking->fresh()])
