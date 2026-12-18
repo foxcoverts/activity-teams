@@ -237,9 +237,9 @@ class InboxDigestTest extends TestCase
 
         // Force the prior snapshot to still include this now-past booking.
         RotaSnapshot::query()->updateOrCreate(
-            ['user_id' => $member->getKey()],
+            ['user_id' => $member->id],
             ['entries' => [
-                (string) $booking->getKey() => [
+                (string) $booking->id => [
                     'label' => $booking->scheduleLabel(),
                     'team_id' => (string) $booking->team_id,
                 ],
@@ -390,7 +390,7 @@ class InboxDigestTest extends TestCase
     public function test_booking_updates_collapse_to_one_unread_inbox_row(): void
     {
         [$booking, $attendee] = $this->invitedBooking();
-        $booking->attendees()->updateExistingPivot($attendee->getKey(), [
+        $booking->attendees()->updateExistingPivot($attendee->id, [
             'status' => BookingAttendeeStatus::Accepted->value,
             'session_reminded_at' => now(),
         ]);
@@ -488,12 +488,12 @@ class InboxDigestTest extends TestCase
 
         $this->assertContains(KeyResource::getUrl('index', [
             'filters' => [
-                'holder_id' => ['value' => $holder->getKey()],
+                'holder_id' => ['value' => $holder->id],
             ],
         ], panel: 'teams', tenant: $first), $urls);
         $this->assertContains(KeyResource::getUrl('index', [
             'filters' => [
-                'holder_id' => ['value' => $holder->getKey()],
+                'holder_id' => ['value' => $holder->id],
             ],
         ], panel: 'teams', tenant: $second), $urls);
         $this->assertStringContainsString('Store keys', $rows->first()->data['body']);
@@ -576,7 +576,7 @@ class InboxDigestTest extends TestCase
 
     private function accept(Booking $booking, User $user): void
     {
-        $booking->attendees()->attach($user->getKey(), [
+        $booking->attendees()->attach($user->id, [
             'status' => BookingAttendeeStatus::Accepted->value,
             'token' => BookingAttendance::generateToken(),
             // Avoid US-16 session reminders interfering with rota-only digest assertions.
@@ -591,7 +591,7 @@ class InboxDigestTest extends TestCase
     {
         $attendee = User::factory()->teamMember()->create();
         $booking = Booking::factory()->create();
-        $booking->attendees()->attach($attendee->getKey(), [
+        $booking->attendees()->attach($attendee->id, [
             'status' => BookingAttendeeStatus::NeedsAction->value,
             'token' => BookingAttendance::generateToken(),
         ]);

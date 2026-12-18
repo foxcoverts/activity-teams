@@ -37,12 +37,12 @@ class BookingResourceTest extends TestCase
             'start_at' => '2026-12-02 09:30:00',
             'end_at' => '2026-12-02 11:30:00',
         ]);
-        $later->attendees()->attach($member->getKey(), ['status' => BookingAttendeeStatus::Accepted]);
+        $later->attendees()->attach($member->id, ['status' => BookingAttendeeStatus::Accepted]);
         $sooner = Booking::factory()->forTeam($team)->confirmed()->create([
             'start_at' => '2026-12-01 09:30:00',
             'end_at' => '2026-12-01 11:30:00',
         ]);
-        $sooner->attendees()->attach($member->getKey(), ['status' => BookingAttendeeStatus::Accepted]);
+        $sooner->attendees()->attach($member->id, ['status' => BookingAttendeeStatus::Accepted]);
 
         $this->actingAs($member);
 
@@ -58,7 +58,7 @@ class BookingResourceTest extends TestCase
         $member = User::factory()->teamMember($team)->create();
         $otherTeam = Team::factory()->create();
         $mine = Booking::factory()->forTeam($team)->confirmed()->create();
-        $mine->attendees()->attach($member->getKey(), ['status' => BookingAttendeeStatus::Accepted]);
+        $mine->attendees()->attach($member->id, ['status' => BookingAttendeeStatus::Accepted]);
 
         $this->actingAs($member);
 
@@ -67,13 +67,13 @@ class BookingResourceTest extends TestCase
         $teamBadgePattern = '/badgeable-column-badge[^>]*>[\s\S]*?'.preg_quote(e($team->name), '/').'/';
 
         Livewire::test(ListBookings::class)
-            ->assertTableFilterExists('team_id', fn ($filter): bool => array_keys($filter->getOptions()) === [$team->getKey()])
+            ->assertTableFilterExists('team_id', fn ($filter): bool => array_keys($filter->getOptions()) === [$team->id])
             ->tap(fn ($component): mixed => $this->assertMatchesRegularExpression($teamBadgePattern, $component->html()))
-            ->filterTable('team_id', $team->getKey())
+            ->filterTable('team_id', $team->id)
             ->tap(fn ($component): mixed => $this->assertDoesNotMatchRegularExpression($teamBadgePattern, $component->html()))
             ->assertCanSeeTableRecords([$mine]);
 
-        $this->assertNotContains($otherTeam->getKey(), array_keys($member->teams()->pluck('teams.name', 'teams.id')->all()));
+        $this->assertNotContains($otherTeam->id, array_keys($member->teams()->pluck('teams.name', 'teams.id')->all()));
     }
 
     public function test_lead_instructor_notes_are_only_shown_to_the_lead_and_team_managers(): void
@@ -85,16 +85,16 @@ class BookingResourceTest extends TestCase
 
         Filament::setCurrentPanel('teams');
         $this->actingAs($member);
-        Livewire::test(ViewBooking::class, ['record' => $booking->getKey()])
+        Livewire::test(ViewBooking::class, ['record' => $booking->id])
             ->assertDontSee('Lead instructor notes');
 
-        $booking->update(['lead_instructor_id' => $member->getKey()]);
-        Livewire::test(ViewBooking::class, ['record' => $booking->getKey()])
+        $booking->update(['lead_instructor_id' => $member->id]);
+        Livewire::test(ViewBooking::class, ['record' => $booking->id])
             ->assertSee('Bring the red rope');
 
         $booking->update(['lead_instructor_id' => null]);
         $this->actingAs($manager);
-        Livewire::test(ViewBooking::class, ['record' => $booking->getKey()])
+        Livewire::test(ViewBooking::class, ['record' => $booking->id])
             ->assertSee('Lead instructor notes');
     }
 
@@ -114,7 +114,7 @@ class BookingResourceTest extends TestCase
         Filament::setCurrentPanel('teams');
         $this->actingAs($manager);
 
-        Livewire::test(ViewBooking::class, ['record' => $booking->getKey()])
+        Livewire::test(ViewBooking::class, ['record' => $booking->id])
             ->assertDontSeeHtml('>Audience</')
             ->assertDontSeeHtml('>Group</')
             ->assertDontSee('Lead instructor notes')
@@ -128,13 +128,13 @@ class BookingResourceTest extends TestCase
         $booking = Booking::factory()->forTeam($team)->confirmed()->create([
             'notes' => "Meet at the **wall**.\n\n- Bring shoes",
             'lead_instructor_notes' => 'Gate code **1234**',
-            'lead_instructor_id' => $manager->getKey(),
+            'lead_instructor_id' => $manager->id,
         ]);
 
         Filament::setCurrentPanel('teams');
         $this->actingAs($manager);
 
-        Livewire::test(ViewBooking::class, ['record' => $booking->getKey()])
+        Livewire::test(ViewBooking::class, ['record' => $booking->id])
             ->assertSuccessful()
             ->assertSeeHtml('<strong>wall</strong>')
             ->assertSeeHtml('<li>Bring shoes</li>')
@@ -145,14 +145,14 @@ class BookingResourceTest extends TestCase
     {
         $member = User::factory()->teamMember()->create();
         $booking = Booking::factory()->forTeam($member->teams()->firstOrFail())->confirmed()->create();
-        $booking->attendees()->attach($member->getKey(), ['status' => BookingAttendeeStatus::NeedsAction->value]);
+        $booking->attendees()->attach($member->id, ['status' => BookingAttendeeStatus::NeedsAction->value]);
 
         Filament::setCurrentPanel('teams');
         $this->actingAs($member);
 
         $component = Livewire::test(AttendeesRelationManager::class, ['ownerRecord' => $booking, 'pageClass' => ViewBooking::class]);
 
-        $booking->attendees()->updateExistingPivot($member->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
+        $booking->attendees()->updateExistingPivot($member->id, ['status' => BookingAttendeeStatus::Accepted->value]);
 
         $component->dispatch('booking-attendance-updated')->assertSee('Can help');
     }
@@ -165,16 +165,16 @@ class BookingResourceTest extends TestCase
         $noResponseBooking = Booking::factory()->forTeam($team)->confirmed()->create();
 
         $acceptedBooking = Booking::factory()->forTeam($team)->confirmed()->create();
-        $acceptedBooking->attendees()->attach($member->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
+        $acceptedBooking->attendees()->attach($member->id, ['status' => BookingAttendeeStatus::Accepted->value]);
 
         $maybeBooking = Booking::factory()->forTeam($team)->confirmed()->create();
-        $maybeBooking->attendees()->attach($member->getKey(), ['status' => BookingAttendeeStatus::Tentative->value]);
+        $maybeBooking->attendees()->attach($member->id, ['status' => BookingAttendeeStatus::Tentative->value]);
 
         $invitedBooking = Booking::factory()->forTeam($team)->confirmed()->create();
-        $invitedBooking->attendees()->attach($member->getKey(), ['status' => BookingAttendeeStatus::NeedsAction->value]);
+        $invitedBooking->attendees()->attach($member->id, ['status' => BookingAttendeeStatus::NeedsAction->value]);
 
         $declinedBooking = Booking::factory()->forTeam($team)->confirmed()->create();
-        $declinedBooking->attendees()->attach($member->getKey(), ['status' => BookingAttendeeStatus::Declined->value]);
+        $declinedBooking->attendees()->attach($member->id, ['status' => BookingAttendeeStatus::Declined->value]);
 
         $this->actingAs($member);
         Livewire::test(ListBookings::class)

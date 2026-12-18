@@ -172,7 +172,7 @@ class TeamResourceTest extends TestCase
         Livewire::test(CreateTeam::class)
             ->fillForm([
                 'name' => 'Testing',
-                'manager_id' => $manager->getKey(),
+                'manager_id' => $manager->id,
             ])
             ->assertSee('Mail is sent as Testing <team+testing@')
             ->call('create')
@@ -184,7 +184,7 @@ class TeamResourceTest extends TestCase
             ->fillForm([
                 'name' => 'Testing',
                 'mail_from_name' => 'Fox Coverts Testing',
-                'manager_id' => $manager->getKey(),
+                'manager_id' => $manager->id,
             ])
             ->call('create')
             ->assertHasNoFormErrors();

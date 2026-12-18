@@ -45,17 +45,17 @@ class EquipmentSetTest extends TestCase
         Livewire::test(ManageEquipmentSets::class)
             ->callAction('addSet', data: [
                 'name' => 'Belay kit',
-                'equipment_set_group_id' => $defaultGroup->getKey(),
-                'activities' => [$activity->getKey()],
+                'equipment_set_group_id' => $defaultGroup->id,
+                'activities' => [$activity->id],
             ], arguments: [
-                'group' => $defaultGroup->getKey(),
+                'group' => $defaultGroup->id,
             ])
             ->assertHasNoActionErrors();
 
-        $set = EquipmentSet::query()->where('team_id', $team->getKey())->where('name', 'Belay kit')->first();
+        $set = EquipmentSet::query()->where('team_id', $team->id)->where('name', 'Belay kit')->first();
         $this->assertNotNull($set);
         $this->assertTrue($set->activities->contains($activity));
-        $this->assertSame((string) $defaultGroup->getKey(), (string) $set->equipment_set_group_id);
+        $this->assertSame((string) $defaultGroup->id, (string) $set->equipment_set_group_id);
     }
 
     public function test_equipment_sets_nav_hidden_without_debrief_feature(): void
@@ -106,26 +106,26 @@ class EquipmentSetTest extends TestCase
         ]);
         $set = EquipmentSet::factory()->forTeam($team)->create([
             'name' => 'Dynamic',
-            'equipment_set_group_id' => $default->getKey(),
+            'equipment_set_group_id' => $default->id,
         ]);
 
         $this->actingAs($manager);
         Filament::setTenant($team);
 
         Livewire::test(ManageEquipmentSets::class)
-            ->call('moveSetToGroup', $set->getKey(), $ropes->getKey())
+            ->call('moveSetToGroup', $set->id, $ropes->id)
             ->assertSuccessful();
 
-        $this->assertSame((string) $ropes->getKey(), (string) $set->fresh()->equipment_set_group_id);
+        $this->assertSame((string) $ropes->id, (string) $set->fresh()->equipment_set_group_id);
 
         Livewire::test(ManageEquipmentSets::class)
             ->callAction('moveSet', data: [
-                'equipment_set_group_id' => $default->getKey(),
+                'equipment_set_group_id' => $default->id,
             ], arguments: [
-                'set' => $set->getKey(),
+                'set' => $set->id,
             ])
             ->assertHasNoActionErrors();
 
-        $this->assertSame((string) $default->getKey(), (string) $set->fresh()->equipment_set_group_id);
+        $this->assertSame((string) $default->id, (string) $set->fresh()->equipment_set_group_id);
     }
 }

@@ -120,7 +120,7 @@ class BookingPreviewAndIcsTest extends TestCase
         $member = User::factory()->teamMember($booking->team)->create([
             'feed_token' => User::generateToken(),
         ]);
-        $booking->attendees()->attach($member->getKey(), [
+        $booking->attendees()->attach($member->id, [
             'status' => BookingAttendeeStatus::Accepted->value,
         ]);
 

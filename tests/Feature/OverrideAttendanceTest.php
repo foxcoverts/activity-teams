@@ -65,7 +65,7 @@ class OverrideAttendanceTest extends TestCase
             ->assertTableActionHasLabel('editAttendance', 'Edit', $member)
             ->mountTableAction('editAttendance', $member)
             ->assertSchemaComponentExists('user_id', checkComponentUsing: function (Select $select) use ($member): bool {
-                $label = $select->getOptions()[(string) $member->getKey()] ?? null;
+                $label = $select->getOptions()[(string) $member->id] ?? null;
 
                 return $select->isDisabled()
                     && is_string($label)
@@ -315,15 +315,15 @@ class OverrideAttendanceTest extends TestCase
             ->mountTableAction('add')
             ->assertSchemaComponentExists('user_id', checkComponentUsing: function (Select $select) use ($already, $member): bool {
                 $options = $select->getOptions();
-                $label = $options[(string) $member->getKey()] ?? null;
+                $label = $options[(string) $member->id] ?? null;
 
                 return is_string($label)
                     && str_contains($label, 'Casey')
                     && str_contains($label, e(Avatars::userUrl($member, 64)))
-                    && ! array_key_exists((string) $already->getKey(), $options);
+                    && ! array_key_exists((string) $already->id, $options);
             })
             ->setTableActionData([
-                'user_id' => $member->getKey(),
+                'user_id' => $member->id,
                 'response' => BookingAttendeeResponse::Yes,
                 'comment' => 'Said yes in person',
             ])
@@ -364,7 +364,7 @@ class OverrideAttendanceTest extends TestCase
             ->assertTableActionVisible('confirmAttendees')
             ->callTableAction('confirmAttendees', data: [
                 'needs_confirming' => [[
-                    'user_id' => (string) $member->getKey(),
+                    'user_id' => (string) $member->id,
                     'name' => $member->name,
                     'mark' => ConfirmAttendanceAction::MARK_DECLINE,
                 ]],

@@ -45,7 +45,7 @@ class AudienceResourceTest extends TestCase
 
         $this->actingAs($admin);
 
-        Livewire::test(EditAudience::class, ['record' => $audience->getKey()])
+        Livewire::test(EditAudience::class, ['record' => $audience->id])
             ->fillForm([
                 'name' => 'Explorer Scouts',
             ])

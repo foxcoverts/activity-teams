@@ -92,7 +92,7 @@ class InboundMailWebhookTest extends TestCase
         Filament::setCurrentPanel('admin');
 
         Livewire::actingAs($admin)
-            ->test(ViewInboundMail::class, ['record' => $mail->getKey()])
+            ->test(ViewInboundMail::class, ['record' => $mail->id])
             ->callAction('markReviewed');
 
         $this->assertNotNull($mail->fresh()->reviewed_at);

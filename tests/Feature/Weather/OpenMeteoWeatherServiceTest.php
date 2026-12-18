@@ -64,13 +64,13 @@ class OpenMeteoWeatherServiceTest extends TestCase
         ]);
 
         $singleDay = Booking::factory()->create([
-            'venue_id' => $venueA->getKey(),
+            'venue_id' => $venueA->id,
             'start_at' => Carbon::parse('2026-06-11 10:00:00', 'Europe/London')->utc(),
             'end_at' => Carbon::parse('2026-06-11 13:00:00', 'Europe/London')->utc(),
             'timezone' => 'Europe/London',
         ]);
         $multiDay = Booking::factory()->create([
-            'venue_id' => $venueB->getKey(),
+            'venue_id' => $venueB->id,
             'start_at' => Carbon::parse('2026-06-11 22:00:00', 'Europe/London')->utc(),
             'end_at' => Carbon::parse('2026-06-12 02:00:00', 'Europe/London')->utc(),
             'timezone' => 'Europe/London',
@@ -120,12 +120,12 @@ class OpenMeteoWeatherServiceTest extends TestCase
         ]);
 
         $noCoordsBooking = Booking::factory()->create([
-            'venue_id' => $noCoordsVenue->getKey(),
+            'venue_id' => $noCoordsVenue->id,
             'start_at' => Carbon::parse('2026-06-11 10:00:00', 'Europe/London'),
             'end_at' => Carbon::parse('2026-06-11 12:00:00', 'Europe/London'),
         ]);
         $farFutureBooking = Booking::factory()->create([
-            'venue_id' => $coordsVenue->getKey(),
+            'venue_id' => $coordsVenue->id,
             'start_at' => Carbon::parse('2026-06-25 10:00:00', 'Europe/London'),
             'end_at' => Carbon::parse('2026-06-25 12:00:00', 'Europe/London'),
         ]);
@@ -157,7 +157,7 @@ class OpenMeteoWeatherServiceTest extends TestCase
             'longitude' => -1.13,
         ]);
         $booking = Booking::factory()->create([
-            'venue_id' => $venue->getKey(),
+            'venue_id' => $venue->id,
             'start_at' => Carbon::parse('2026-06-11 10:00:00', 'Europe/London'),
             'end_at' => Carbon::parse('2026-06-11 12:00:00', 'Europe/London'),
             'timezone' => 'Europe/London',

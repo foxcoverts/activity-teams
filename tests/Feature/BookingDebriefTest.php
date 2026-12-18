@@ -54,9 +54,9 @@ class BookingDebriefTest extends TestCase
             'participant_count' => 8,
             'weather' => WeatherCondition::ClearSky,
             'notes' => 'Good session',
-            'equipment_set_ids' => [(string) $set->getKey()],
+            'equipment_set_ids' => [(string) $set->id],
             'marks' => [
-                (string) $member->getKey() => ConfirmAttendanceAction::MARK_CONFIRM,
+                (string) $member->id => ConfirmAttendanceAction::MARK_CONFIRM,
             ],
         ]);
 
@@ -83,8 +83,8 @@ class BookingDebriefTest extends TestCase
             'participant_count' => 0,
             'weather' => WeatherCondition::ClearSky,
             'marks' => [
-                (string) $member->getKey() => ConfirmAttendanceAction::MARK_CONFIRM,
-                (string) $lead->getKey() => ConfirmAttendanceAction::MARK_CONFIRM,
+                (string) $member->id => ConfirmAttendanceAction::MARK_CONFIRM,
+                (string) $lead->id => ConfirmAttendanceAction::MARK_CONFIRM,
             ],
         ]);
 
@@ -146,7 +146,7 @@ class BookingDebriefTest extends TestCase
         $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
 
         app(ConfirmAttendanceAction::class)($booking, $lead, [
-            (string) $member->getKey() => ConfirmAttendanceAction::MARK_CONFIRM,
+            (string) $member->id => ConfirmAttendanceAction::MARK_CONFIRM,
         ]);
 
         $this->assertTrue($booking->fresh()->isConfirmed());
@@ -184,8 +184,8 @@ class BookingDebriefTest extends TestCase
         $lead = User::factory()->teamMember()->create();
         $booking = $this->pastBooking(lead: $lead, debrief: true);
         BookingDebrief::factory()->create([
-            'booking_id' => $booking->getKey(),
-            'completed_by_id' => $lead->getKey(),
+            'booking_id' => $booking->id,
+            'completed_by_id' => $lead->id,
         ]);
 
         $this->actingAs($lead);
@@ -222,7 +222,7 @@ class BookingDebriefTest extends TestCase
                 'notes' => null,
                 'equipment_set_ids' => [],
                 'needs_confirming' => [[
-                    'user_id' => (string) $member->getKey(),
+                    'user_id' => (string) $member->id,
                     'name' => $member->name,
                     'mark' => ConfirmAttendanceAction::MARK_CONFIRM,
                 ]],
@@ -246,10 +246,10 @@ class BookingDebriefTest extends TestCase
         $member = User::factory()->teamMember($team)->create(['name' => 'Morgan Member']);
 
         $asLead = Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
+            'team_id' => $team->id,
             'start_at' => now()->subHours(4),
             'end_at' => now()->subHours(2),
-            'lead_instructor_id' => $lead->getKey(),
+            'lead_instructor_id' => $lead->id,
         ]);
         $leadDebrief = app(CompleteDebriefAction::class)($asLead, $lead, [
             'hours' => 2,
@@ -262,10 +262,10 @@ class BookingDebriefTest extends TestCase
         $this->assertSame('Lead instructor', $leadDebrief->completedByRoleLabel());
 
         $asManager = Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
+            'team_id' => $team->id,
             'start_at' => now()->subHours(4),
             'end_at' => now()->subHours(2),
-            'lead_instructor_id' => $lead->getKey(),
+            'lead_instructor_id' => $lead->id,
         ]);
         $managerDebrief = app(CompleteDebriefAction::class)($asManager, $manager, [
             'hours' => 2,
@@ -278,14 +278,14 @@ class BookingDebriefTest extends TestCase
         $this->assertSame('Manager', $managerDebrief->completedByRoleLabel());
 
         $asMember = Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
+            'team_id' => $team->id,
             'start_at' => now()->subHours(4),
             'end_at' => now()->subHours(2),
-            'lead_instructor_id' => $lead->getKey(),
+            'lead_instructor_id' => $lead->id,
         ]);
         $memberDebrief = BookingDebrief::factory()->create([
-            'booking_id' => $asMember->getKey(),
-            'completed_by_id' => $member->getKey(),
+            'booking_id' => $asMember->id,
+            'completed_by_id' => $member->id,
             'completed_at' => now(),
             'hours' => 2,
             'participant_count' => 0,
@@ -313,7 +313,7 @@ class BookingDebriefTest extends TestCase
             'participant_count' => 0,
             'weather' => WeatherCondition::ClearSky,
             'marks' => [
-                (string) $member->getKey() => ConfirmAttendanceAction::MARK_SKIP,
+                (string) $member->id => ConfirmAttendanceAction::MARK_SKIP,
             ],
         ]);
 
@@ -371,7 +371,7 @@ class BookingDebriefTest extends TestCase
                 'notes' => null,
                 'equipment_set_ids' => [],
                 'needs_confirming' => [[
-                    'user_id' => (string) $walkIn->getKey(),
+                    'user_id' => (string) $walkIn->id,
                     'name' => $walkIn->name,
                     'mark' => ConfirmAttendanceAction::MARK_CONFIRM,
                 ]],
@@ -396,10 +396,10 @@ class BookingDebriefTest extends TestCase
         $form = Livewire::test(ViewBooking::class, ['record' => $booking->getRouteKey()])
             ->mountAction('completeDebrief')
             ->set('mountedActions.0.data.show_add_person', true)
-            ->set('mountedActions.0.data.add_user_id', (string) $walkIn->getKey());
+            ->set('mountedActions.0.data.add_user_id', (string) $walkIn->id);
 
         $needs = collect($form->get('mountedActions.0.data.needs_confirming') ?? [])->values();
-        $added = $needs->firstWhere('user_id', (string) $walkIn->getKey());
+        $added = $needs->firstWhere('user_id', (string) $walkIn->id);
 
         $this->assertNotNull($added);
         $this->assertSame(ConfirmAttendanceAction::MARK_CONFIRM, $added['mark'] ?? null);
@@ -420,7 +420,7 @@ class BookingDebriefTest extends TestCase
 
         $needs = collect($form->get('mountedActions.0.data.needs_confirming') ?? [])->values();
         $this->assertCount(1, $needs);
-        $this->assertSame((string) $member->getKey(), $needs[0]['user_id']);
+        $this->assertSame((string) $member->id, $needs[0]['user_id']);
         $this->assertNull($needs[0]['mark'] ?? null);
 
         Livewire::test(ViewBooking::class, ['record' => $booking->getRouteKey()])
@@ -431,7 +431,7 @@ class BookingDebriefTest extends TestCase
                 'notes' => null,
                 'equipment_set_ids' => [],
                 'needs_confirming' => [[
-                    'user_id' => (string) $member->getKey(),
+                    'user_id' => (string) $member->id,
                     'name' => $member->name,
                     'mark' => null,
                 ]],
@@ -597,7 +597,7 @@ class BookingDebriefTest extends TestCase
             'participant_count' => 1,
             'weather' => WeatherCondition::ClearSky,
             'marks' => [
-                (string) $member->getKey() => ConfirmAttendanceAction::MARK_CONFIRM,
+                (string) $member->id => ConfirmAttendanceAction::MARK_CONFIRM,
             ],
         ]);
 
@@ -608,7 +608,7 @@ class BookingDebriefTest extends TestCase
             'participant_count' => 1,
             'weather' => WeatherCondition::ClearSky,
             'marks' => [
-                (string) $member->getKey() => ConfirmAttendanceAction::MARK_CONFIRM,
+                (string) $member->id => ConfirmAttendanceAction::MARK_CONFIRM,
             ],
         ]);
     }
@@ -622,10 +622,10 @@ class BookingDebriefTest extends TestCase
         assert($team !== null);
 
         $booking = Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
+            'team_id' => $team->id,
             'start_at' => now()->subDays(10)->setTime(9, 0),
             'end_at' => now()->subDays(10)->setTime(11, 0),
-            'lead_instructor_id' => $lead->getKey(),
+            'lead_instructor_id' => $lead->id,
         ]);
         $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
 
@@ -697,17 +697,17 @@ class BookingDebriefTest extends TestCase
             : Booking::factory()->state(['status' => BookingStatus::Tentative]);
 
         return $factory->create([
-            'team_id' => $team->getKey(),
+            'team_id' => $team->id,
             'start_at' => now()->subHours($endedHoursAgo + 2),
             'end_at' => now()->subHours($endedHoursAgo),
-            'lead_instructor_id' => $lead?->getKey(),
+            'lead_instructor_id' => $lead?->id,
         ]);
     }
 
     private function attend(Booking $booking, User $user, BookingAttendeeStatus $status): void
     {
         $booking->attendees()->syncWithoutDetaching([
-            $user->getKey() => [
+            $user->id => [
                 'status' => $status->value,
                 'token' => BookingAttendance::generateToken(),
             ],

@@ -111,7 +111,7 @@ class ManagerAttentionDashboardTest extends TestCase
         $attention = ManagerAttention::for($this->team, $admin);
         $this->assertFalse($attention->includesBookingTriage());
         $this->assertTrue($attention->needsLead()->isEmpty());
-        $this->assertSame([$bounced->getKey()], $attention->bouncedMembers()->pluck('id')->all());
+        $this->assertSame([$bounced->id], $attention->bouncedMembers()->pluck('id')->all());
         $this->assertSame(1, $attention->summary()['total']);
         $this->assertSame(AttentionSeverity::Destructive, $attention->summary()['severity']);
 
@@ -130,12 +130,12 @@ class ManagerAttentionDashboardTest extends TestCase
         $lead = User::factory()->create();
         $this->team->grant($lead, MembershipRole::Member);
         $booking = Booking::factory()->forTeam($this->team)->confirmed()->create([
-            'lead_instructor_id' => $lead->getKey(),
+            'lead_instructor_id' => $lead->id,
             'start_at' => now()->addDays(5),
             'end_at' => now()->addDays(5)->addHours(2),
             'activity_label' => 'Needs lead session',
         ]);
-        $booking->attendees()->attach($lead->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
+        $booking->attendees()->attach($lead->id, ['status' => BookingAttendeeStatus::Accepted->value]);
 
         $this->manager->notify(new LeadNeededNotification($booking, $lead));
         $otherManager = User::factory()->create();
@@ -152,7 +152,7 @@ class ManagerAttentionDashboardTest extends TestCase
         $this->assertNull($this->manager->notifications()->first()->read_at);
         $this->assertNull($otherManager->notifications()->first()->read_at);
 
-        app(UpdateBookingStatusAction::class)->changeLead($booking->fresh(), $this->manager, $lead->getKey());
+        app(UpdateBookingStatusAction::class)->changeLead($booking->fresh(), $this->manager, $lead->id);
 
         $booking->refresh();
         $this->assertNull($booking->lead_needed_at);
@@ -168,17 +168,17 @@ class ManagerAttentionDashboardTest extends TestCase
         $booking = Booking::factory()->forTeam($this->team)->create([
             'status' => BookingStatus::Tentative,
             'lead_needed_at' => now(),
-            'lead_instructor_id' => $lead->getKey(),
+            'lead_instructor_id' => $lead->id,
             'requires_lead_instructor' => true,
             'start_at' => now()->addDays(3),
             'end_at' => now()->addDays(3)->addHours(2),
         ]);
-        $booking->attendees()->attach($lead->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
+        $booking->attendees()->attach($lead->id, ['status' => BookingAttendeeStatus::Accepted->value]);
 
         app(UpdateBookingStatusAction::class)->confirm(
             $booking->fresh(),
             $this->manager,
-            $lead->getKey(),
+            $lead->id,
             ['requires_lead_instructor' => true],
         );
 
@@ -194,7 +194,7 @@ class ManagerAttentionDashboardTest extends TestCase
             'start_at' => now()->addDays(20),
             'end_at' => now()->addDays(20)->addHours(2),
         ]);
-        $ready->attendees()->attach($this->member->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
+        $ready->attendees()->attach($this->member->id, ['status' => BookingAttendeeStatus::Accepted->value]);
 
         $unstaffed = Booking::factory()->forTeam($this->team)->create([
             'activity_label' => 'Unstaffed far out',
@@ -217,16 +217,16 @@ class ManagerAttentionDashboardTest extends TestCase
             'start_at' => now()->addDays(4),
             'end_at' => now()->addDays(4)->addHours(2),
         ]);
-        $needsLead->attendees()->attach($this->member->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
+        $needsLead->attendees()->attach($this->member->id, ['status' => BookingAttendeeStatus::Accepted->value]);
 
         $attention = ManagerAttention::for($this->team);
 
-        $this->assertSame([$ready->getKey()], $attention->readyToConfirm()->pluck('id')->all());
-        $this->assertSame([$unstaffed->getKey()], $attention->unstaffed()->pluck('id')->all());
-        $this->assertSame([$atRisk->getKey()], $attention->atRisk()->pluck('id')->all());
-        $this->assertSame([$needsLead->getKey()], $attention->needsLead()->pluck('id')->all());
-        $this->assertContains($atRisk->getKey(), $attention->needsStaffing()->pluck('id')->all());
-        $this->assertContains($unstaffed->getKey(), $attention->needsStaffing()->pluck('id')->all());
+        $this->assertSame([$ready->id], $attention->readyToConfirm()->pluck('id')->all());
+        $this->assertSame([$unstaffed->id], $attention->unstaffed()->pluck('id')->all());
+        $this->assertSame([$atRisk->id], $attention->atRisk()->pluck('id')->all());
+        $this->assertSame([$needsLead->id], $attention->needsLead()->pluck('id')->all());
+        $this->assertContains($atRisk->id, $attention->needsStaffing()->pluck('id')->all());
+        $this->assertContains($unstaffed->id, $attention->needsStaffing()->pluck('id')->all());
         $this->assertSame(TentativeTriage::ReadyToConfirm, $attention->classify($ready->fresh()));
         $this->assertSame(TentativeTriage::Unstaffed, $attention->classify($unstaffed->fresh()));
         $this->assertSame(TentativeTriage::AtRisk, $attention->classify($atRisk->fresh()));
@@ -252,7 +252,7 @@ class ManagerAttentionDashboardTest extends TestCase
         $otherTeam->grant($outsider, MembershipRole::Member);
 
         $attention = ManagerAttention::for($this->team);
-        $this->assertSame([$bounced->getKey()], $attention->bouncedMembers()->pluck('id')->all());
+        $this->assertSame([$bounced->id], $attention->bouncedMembers()->pluck('id')->all());
 
         Livewire::test(EmailBouncesWidget::class)
             ->assertSee('Bounced Member')
@@ -265,13 +265,13 @@ class ManagerAttentionDashboardTest extends TestCase
             'requires_lead_instructor' => false,
             'start_at' => now()->addDays(20),
             'end_at' => now()->addDays(20)->addHours(2),
-        ])->attendees()->attach($this->member->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
+        ])->attendees()->attach($this->member->id, ['status' => BookingAttendeeStatus::Accepted->value]);
 
         $readyOnly = ManagerAttention::for($this->team)->summary();
         $this->assertSame(1, $readyOnly['total']);
         $this->assertSame(AttentionSeverity::Positive, $readyOnly['severity']);
         $this->assertSame('success', $readyOnly['severity']->filamentColor());
-        ManagerAttention::flush($this->team->getKey());
+        ManagerAttention::flush($this->team->id);
 
         Booking::factory()->forTeam($this->team)->create([
             'requires_lead_instructor' => false,
@@ -291,15 +291,15 @@ class ManagerAttentionDashboardTest extends TestCase
 
         $bounced = User::factory()->create(['email_bounced_at' => now()]);
         $this->team->grant($bounced, MembershipRole::Member);
-        ManagerAttention::flush($this->team->getKey());
+        ManagerAttention::flush($this->team->id);
 
         $summary = ManagerAttention::for($this->team)->summary();
         $this->assertSame(4, $summary['total']);
         $this->assertSame(AttentionSeverity::Destructive, $summary['severity']);
 
-        Cache::put(ManagerAttention::cacheKey($this->team->getKey()), ['total' => 99, 'severity' => AttentionSeverity::Uncertain], 60);
+        Cache::put(ManagerAttention::cacheKey($this->team->id), ['total' => 99, 'severity' => AttentionSeverity::Uncertain], 60);
         $this->assertSame(99, ManagerAttention::for($this->team)->summary()['total']);
-        ManagerAttention::flush($this->team->getKey());
+        ManagerAttention::flush($this->team->id);
         $this->assertSame(4, ManagerAttention::for($this->team)->summary()['total']);
     }
 
@@ -339,7 +339,7 @@ class ManagerAttentionDashboardTest extends TestCase
             'start_at' => now()->addDays(max(1, $dangerDays - 2)),
             'end_at' => now()->addDays(max(1, $dangerDays - 2))->addHours(2),
         ]);
-        $nearNeedsLead->attendees()->attach($this->member->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
+        $nearNeedsLead->attendees()->attach($this->member->id, ['status' => BookingAttendeeStatus::Accepted->value]);
 
         $farNeedsLead = Booking::factory()->forTeam($this->team)->create([
             'requires_lead_instructor' => true,
@@ -379,7 +379,7 @@ class ManagerAttentionDashboardTest extends TestCase
             'start_at' => now()->addDays(12),
             'end_at' => now()->addDays(12)->addHours(2),
         ]);
-        $ready->attendees()->attach($this->member->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
+        $ready->attendees()->attach($this->member->id, ['status' => BookingAttendeeStatus::Accepted->value]);
 
         $unstaffed = Booking::factory()->forTeam($this->team)->create([
             'activity_label' => 'Unstaffed climb',
@@ -415,7 +415,7 @@ class ManagerAttentionDashboardTest extends TestCase
             'start_at' => now()->addDays($farDays),
             'end_at' => now()->addDays($farDays)->addHours(2),
         ]);
-        $ready->attendees()->attach($this->member->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
+        $ready->attendees()->attach($this->member->id, ['status' => BookingAttendeeStatus::Accepted->value]);
 
         Livewire::test(ReadyToConfirmWidget::class)
             ->assertSee('Far ready climb')
@@ -428,15 +428,15 @@ class ManagerAttentionDashboardTest extends TestCase
         $activity = Activity::factory()->withAudience($audience)->create(['name' => 'Climbing']);
 
         $ready = Booking::factory()->forTeam($this->team)->create([
-            'activity_id' => $activity->getKey(),
+            'activity_id' => $activity->id,
             'activity_label' => null,
-            'audience_id' => $audience->getKey(),
+            'audience_id' => $audience->id,
             'group_name' => '1st Anytown Scouts',
             'requires_lead_instructor' => false,
             'start_at' => now()->addDays(10),
             'end_at' => now()->addDays(10)->addHours(2),
         ]);
-        $ready->attendees()->attach($this->member->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
+        $ready->attendees()->attach($this->member->id, ['status' => BookingAttendeeStatus::Accepted->value]);
 
         Livewire::test(ReadyToConfirmWidget::class)
             ->assertSee('Climbing')

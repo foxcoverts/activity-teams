@@ -197,7 +197,7 @@ class BookingCalendarChannelTest extends TestCase
         $this->assertTrue($booking->fresh()->attendeeHasCalendarChannel($attendee));
         $this->assertSame(
             BookingAttendeeStatus::Declined,
-            $booking->fresh()->attendees()->find($attendee->getKey())?->attendance?->status,
+            $booking->fresh()->attendees()->find($attendee->id)?->attendance?->status,
         );
     }
 
@@ -238,10 +238,10 @@ class BookingCalendarChannelTest extends TestCase
         $member = User::factory()->create();
         $team->grant($member, MembershipRole::Member);
         $booking = Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
-            'lead_instructor_id' => $manager->getKey(),
+            'team_id' => $team->id,
+            'lead_instructor_id' => $manager->id,
         ]);
-        $booking->attendees()->attach($member->getKey(), [
+        $booking->attendees()->attach($member->id, [
             'status' => BookingAttendeeStatus::NeedsAction->value,
             'token' => BookingAttendance::generateToken(),
         ]);
@@ -263,7 +263,7 @@ class BookingCalendarChannelTest extends TestCase
         $this->assertFalse($booking->fresh()->attendeeHasCalendarChannel($member));
         $this->assertSame(
             BookingAttendeeStatus::NeedsAction,
-            $booking->fresh()->attendees()->find($member->getKey())?->attendance?->status,
+            $booking->fresh()->attendees()->find($member->id)?->attendance?->status,
         );
     }
 
@@ -276,10 +276,10 @@ class BookingCalendarChannelTest extends TestCase
         $member = User::factory()->create();
         $team->grant($member, MembershipRole::Member);
         $booking = Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
-            'lead_instructor_id' => $manager->getKey(),
+            'team_id' => $team->id,
+            'lead_instructor_id' => $manager->id,
         ]);
-        $booking->attendees()->attach($member->getKey(), [
+        $booking->attendees()->attach($member->id, [
             'status' => BookingAttendeeStatus::Accepted->value,
             'token' => BookingAttendance::generateToken(),
         ]);
@@ -306,10 +306,10 @@ class BookingCalendarChannelTest extends TestCase
         $member = User::factory()->create();
         $team->grant($member, MembershipRole::Member);
         $booking = Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
-            'lead_instructor_id' => $manager->getKey(),
+            'team_id' => $team->id,
+            'lead_instructor_id' => $manager->id,
         ]);
-        $booking->attendees()->attach($member->getKey(), [
+        $booking->attendees()->attach($member->id, [
             'status' => BookingAttendeeStatus::Declined->value,
             'token' => BookingAttendance::generateToken(),
         ]);
@@ -331,10 +331,10 @@ class BookingCalendarChannelTest extends TestCase
         $manager = User::factory()->teamManager()->create();
         $team = $manager->managedTeams()->firstOrFail();
         $booking = Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
-            'lead_instructor_id' => $manager->getKey(),
+            'team_id' => $team->id,
+            'lead_instructor_id' => $manager->id,
         ]);
-        $booking->attendees()->attach($manager->getKey(), [
+        $booking->attendees()->attach($manager->id, [
             'status' => BookingAttendeeStatus::Accepted->value,
             'token' => BookingAttendance::generateToken(),
         ]);
@@ -358,13 +358,13 @@ class BookingCalendarChannelTest extends TestCase
         $actor = User::factory()->teamManager()->create();
         $team = $actor->managedTeams()->firstOrFail();
         $booking = Booking::factory()->create([
-            'team_id' => $team->getKey(),
-            'lead_instructor_id' => $actor->getKey(),
+            'team_id' => $team->id,
+            'lead_instructor_id' => $actor->id,
         ]);
         $attendee = User::factory()->teamMember($team)->create([
             'email' => 'member@example.com',
         ]);
-        $booking->attendees()->attach($attendee->getKey(), [
+        $booking->attendees()->attach($attendee->id, [
             'status' => $status->value,
             'token' => BookingAttendance::generateToken(),
         ]);

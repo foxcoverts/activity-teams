@@ -77,7 +77,7 @@ class NotificationSettingsTest extends TestCase
             MailChannel::BookingsMail->value => '0',
         ], $booking);
 
-        $setting = NotificationSetting::query()->where('user_id', $user->getKey())->first();
+        $setting = NotificationSetting::query()->where('user_id', $user->id)->first();
 
         $this->assertNotNull($setting);
         $this->assertTrue($setting->preference(MailChannel::BookingsUpdates));
@@ -102,7 +102,7 @@ class NotificationSettingsTest extends TestCase
             ->assertSet('preferences.'.MailChannel::BookingsComments->formKey(), '0')
             ->call('save');
 
-        $setting = NotificationSetting::query()->where('user_id', $attendee->getKey())->first();
+        $setting = NotificationSetting::query()->where('user_id', $attendee->id)->first();
 
         $this->assertNotNull($setting);
         $this->assertFalse($setting->preference(MailChannel::BookingsMail));
@@ -304,7 +304,7 @@ class NotificationSettingsTest extends TestCase
         $this->get(route('mail-preferences.booking', ['user' => $other, 'booking' => $booking]))
             ->assertForbidden();
 
-        $this->get('/mail-preferences/not-a-real-token/booking/'.$booking->getKey())
+        $this->get('/mail-preferences/not-a-real-token/booking/'.$booking->id)
             ->assertForbidden();
     }
 
@@ -330,8 +330,8 @@ class NotificationSettingsTest extends TestCase
             ->assertSet('saved', true);
 
         $this->assertDatabaseHas('notification_settings', [
-            'user_id' => $attendee->getKey(),
-            'subject_id' => $booking->getKey(),
+            'user_id' => $attendee->id,
+            'subject_id' => $booking->id,
         ]);
         $this->assertNull($attendee->fresh()->mail_preferences);
     }
@@ -395,7 +395,7 @@ class NotificationSettingsTest extends TestCase
         Filament::setCurrentPanel('member');
         $this->actingAs($attendee);
 
-        $setting = NotificationSetting::query()->where('user_id', $attendee->getKey())->first();
+        $setting = NotificationSetting::query()->where('user_id', $attendee->id)->first();
 
         Livewire::test(NotificationSettings::class)
             ->assertSee('Overrides')
@@ -466,7 +466,7 @@ class NotificationSettingsTest extends TestCase
             MailChannel::KeysMail->value => '0',
         ]);
 
-        (new PassKeyAction)($actor, $ring, $receiver->getKey());
+        (new PassKeyAction)($actor, $ring, $receiver->id);
 
         Notification::assertSentTo($receiver, KeyPassedToNotification::class);
         Notification::assertSentTo($holder, KeyPassedFromNotification::class);
@@ -523,8 +523,8 @@ class NotificationSettingsTest extends TestCase
         $team = Team::factory()->create();
         $activity = Activity::factory()->create(['name' => 'Scout climbing']);
         $venue = Venue::factory()->create(['name' => 'Campsite']);
-        $team->activities()->sync([$activity->getKey()]);
-        $team->venues()->sync([$venue->getKey()]);
+        $team->activities()->sync([$activity->id]);
+        $team->venues()->sync([$venue->id]);
 
         $key = Lock::factory()
             ->requiredFor($activity, $venue)

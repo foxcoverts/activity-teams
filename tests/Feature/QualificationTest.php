@@ -155,7 +155,7 @@ class QualificationTest extends TestCase
 
         $qualification->delete();
 
-        $this->assertDatabaseMissing('qualifications', ['id' => $qualification->getKey()]);
+        $this->assertDatabaseMissing('qualifications', ['id' => $qualification->id]);
     }
 
     public function test_soft_deleting_a_person_keeps_their_qualifications(): void
@@ -166,7 +166,7 @@ class QualificationTest extends TestCase
         $member->delete();
 
         $this->assertTrue($member->trashed());
-        $this->assertDatabaseHas('qualifications', ['id' => $qualification->getKey()]);
+        $this->assertDatabaseHas('qualifications', ['id' => $qualification->id]);
     }
 
     public function test_force_deleting_a_person_deletes_their_qualifications(): void
@@ -176,7 +176,7 @@ class QualificationTest extends TestCase
 
         $member->forceDelete();
 
-        $this->assertDatabaseMissing('qualifications', ['id' => $qualification->getKey()]);
+        $this->assertDatabaseMissing('qualifications', ['id' => $qualification->id]);
     }
 
     public function test_a_manager_can_record_edit_and_remove_a_current_members_qualification(): void
@@ -214,8 +214,8 @@ class QualificationTest extends TestCase
         $this->assertFalse($qualification->isExpired());
         $this->assertTrue(ActivityLog::query()
             ->where('subject_type', $qualification->getMorphClass())
-            ->where('subject_id', $qualification->getKey())
-            ->where('causer_id', $manager->getKey())
+            ->where('subject_id', $qualification->id)
+            ->where('causer_id', $manager->id)
             ->exists());
 
         Livewire::test(QualificationsRelationManager::class, [
@@ -270,7 +270,7 @@ class QualificationTest extends TestCase
             'pageClass' => ViewMember::class,
         ])->callTableAction('delete', $qualification);
 
-        $this->assertDatabaseMissing('qualifications', ['id' => $qualification->getKey()]);
+        $this->assertDatabaseMissing('qualifications', ['id' => $qualification->id]);
     }
 
     public function test_a_girlguiding_award_needs_a_scheme_before_a_level(): void

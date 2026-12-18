@@ -59,18 +59,18 @@ class UserUnder18Test extends TestCase
         Filament::setCurrentPanel('teams');
         $this->actingAs($manager);
 
-        Livewire::test(ViewMember::class, ['record' => $youngPerson->getKey()])
+        Livewire::test(ViewMember::class, ['record' => $youngPerson->id])
             ->assertSee('Under 18');
-        Livewire::test(ViewMember::class, ['record' => $adult->getKey()])
+        Livewire::test(ViewMember::class, ['record' => $adult->id])
             ->assertDontSee('Under 18');
 
         $admin = User::factory()->systemAdmin()->create();
         Filament::setCurrentPanel('admin');
         $this->actingAs($admin);
 
-        Livewire::test(ViewUser::class, ['record' => $youngPerson->getKey()])
+        Livewire::test(ViewUser::class, ['record' => $youngPerson->id])
             ->assertSee('Under 18');
-        Livewire::test(ViewUser::class, ['record' => $adult->getKey()])
+        Livewire::test(ViewUser::class, ['record' => $adult->id])
             ->assertDontSee('Under 18');
     }
 }

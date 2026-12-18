@@ -71,23 +71,23 @@ class KeyAccessTest extends TestCase
             ->create(['name' => 'Warden key']);
 
         $team = Team::factory()->create();
-        $team->activities()->sync([$climbing->getKey(), $shooting->getKey()]);
-        $team->venues()->sync([$campsite->getKey(), $britannia->getKey()]);
+        $team->activities()->sync([$climbing->id, $shooting->id]);
+        $team->venues()->sync([$campsite->id, $britannia->id]);
 
         $atCamp = Booking::factory()->create([
-            'team_id' => $team->getKey(),
-            'activity_id' => $climbing->getKey(),
-            'venue_id' => $campsite->getKey(),
+            'team_id' => $team->id,
+            'activity_id' => $climbing->id,
+            'venue_id' => $campsite->id,
         ]);
         $shootingAtCamp = Booking::factory()->create([
-            'team_id' => $team->getKey(),
-            'activity_id' => $shooting->getKey(),
-            'venue_id' => $campsite->getKey(),
+            'team_id' => $team->id,
+            'activity_id' => $shooting->id,
+            'venue_id' => $campsite->id,
         ]);
         $shootingAtHq = Booking::factory()->create([
-            'team_id' => $team->getKey(),
-            'activity_id' => $shooting->getKey(),
-            'venue_id' => $britannia->getKey(),
+            'team_id' => $team->id,
+            'activity_id' => $shooting->id,
+            'venue_id' => $britannia->id,
         ]);
 
         $this->assertSame(['Climbing store'], $atCamp->requiredLocks()->pluck('name')->all());
@@ -142,11 +142,11 @@ class KeyAccessTest extends TestCase
                 'name' => 'Climbing store',
                 'requirements' => [
                     [
-                        'activity_id' => $activity->getKey(),
-                        'venue_id' => $venue->getKey(),
+                        'activity_id' => $activity->id,
+                        'venue_id' => $venue->id,
                     ],
                 ],
-                'covers' => [$archery->getKey()],
+                'covers' => [$archery->id],
             ])
             ->call('create')
             ->assertHasNoFormErrors();
@@ -154,28 +154,28 @@ class KeyAccessTest extends TestCase
         $store = Lock::query()->where('name', 'Climbing store')->first();
         $this->assertNotNull($store);
         $this->assertSame('Scout climbing at Campsite', $store->requirements()->first()?->summary());
-        $this->assertTrue($store->covers()->whereKey($archery->getKey())->exists());
+        $this->assertTrue($store->covers()->whereKey($archery->id)->exists());
 
         $holder = User::factory()->create(['name' => 'Pat Smith']);
 
         Livewire::test(CreateKey::class)
             ->fillForm([
                 'name' => 'Shared climbing',
-                'holder_id' => $holder->getKey(),
-                'locks' => [$store->getKey()],
+                'holder_id' => $holder->id,
+                'locks' => [$store->id],
             ])
             ->call('create')
             ->assertHasNoFormErrors();
 
         $ring = Key::query()->where('name', 'Shared climbing')->first();
         $this->assertNotNull($ring);
-        $this->assertSame($holder->getKey(), $ring->holder_id);
-        $this->assertTrue($ring->locks()->whereKey($store->getKey())->exists());
+        $this->assertSame($holder->id, $ring->holder_id);
+        $this->assertTrue($ring->locks()->whereKey($store->id)->exists());
 
         $this->get(LockResource::getUrl('view', ['record' => $store]))->assertOk();
         $this->get(AdminKeyResource::getUrl('view', ['record' => $ring]))->assertOk();
 
-        Livewire::test(ViewLock::class, ['record' => $store->getKey()])
+        Livewire::test(ViewLock::class, ['record' => $store->id])
             ->assertOk()
             ->assertSee('Scout climbing')
             ->assertSee('Campsite')
@@ -194,7 +194,7 @@ class KeyAccessTest extends TestCase
             ->assertCanSeeTableRecords([$ring])
             ->assertSee('Pat Smith');
 
-        Livewire::test(ViewKey::class, ['record' => $ring->getKey()])
+        Livewire::test(ViewKey::class, ['record' => $ring->id])
             ->assertOk()
             ->assertSee('Shared climbing')
             ->assertSee('Pat Smith');
@@ -219,8 +219,8 @@ class KeyAccessTest extends TestCase
         $shooting = Activity::factory()->create(['name' => 'Shooting']);
         $campsite = Venue::factory()->create(['name' => 'Campsite']);
         $britannia = Venue::factory()->create(['name' => 'Britannia']);
-        $team->activities()->sync([$climbing->getKey()]);
-        $team->venues()->sync([$campsite->getKey()]);
+        $team->activities()->sync([$climbing->id]);
+        $team->venues()->sync([$campsite->id]);
 
         $store = Lock::factory()
             ->requiredFor($climbing, $campsite)
@@ -385,8 +385,8 @@ class KeyAccessTest extends TestCase
             'expires_on' => now()->addYear()->toDateString(),
         ]);
         $booking = Booking::factory()->confirmed()->create([
-            'activity_id' => $activity->getKey(),
-            'lead_instructor_id' => $lead->getKey(),
+            'activity_id' => $activity->id,
+            'lead_instructor_id' => $lead->id,
         ]);
         $permit = Qualification::factory()->forMember($holder)->scoutPermit([
             'restrictions' => 'No night climbing',
@@ -494,8 +494,8 @@ class KeyAccessTest extends TestCase
         $shooting = Activity::factory()->create(['name' => 'Shooting']);
         $campsite = Venue::factory()->create(['name' => 'Campsite']);
         $britannia = Venue::factory()->create(['name' => 'Britannia']);
-        $team->activities()->sync([$climbing->getKey()]);
-        $team->venues()->sync([$campsite->getKey()]);
+        $team->activities()->sync([$climbing->id]);
+        $team->venues()->sync([$campsite->id]);
 
         $store = Lock::factory()
             ->requiredFor($climbing, $campsite)
@@ -537,7 +537,7 @@ class KeyAccessTest extends TestCase
 
         Livewire::test(ListMembers::class)
             ->assertActionHidden(TestAction::make('heldKeys')->table($shooter))
-            ->filterTable('key', $store->getKey())
+            ->filterTable('key', $store->id)
             ->assertCanSeeTableRecords([$climber, $warden])
             ->assertCanNotSeeTableRecords([$shooter]);
 
@@ -686,7 +686,7 @@ class KeyAccessTest extends TestCase
         $booking = Booking::factory()->confirmed()->forTeam($team)->create([
             'start_at' => now()->addDay(),
             'end_at' => now()->addDay()->addHours(2),
-            'lead_instructor_id' => $manager->getKey(),
+            'lead_instructor_id' => $manager->id,
         ]);
 
         $store = Lock::factory()
@@ -712,17 +712,17 @@ class KeyAccessTest extends TestCase
             ->assertSee('Ada Accepted')
             ->assertSee('Uma Uninvited')
             ->assertSee('Not invited')
-            ->assertActionVisible(TestAction::make('inviteHolder')->arguments(['person' => $uninvited->getKey()]))
-            ->callAction(TestAction::make('inviteHolder')->arguments(['person' => $uninvited->getKey()]))
+            ->assertActionVisible(TestAction::make('inviteHolder')->arguments(['person' => $uninvited->id]))
+            ->callAction(TestAction::make('inviteHolder')->arguments(['person' => $uninvited->id]))
             ->assertDispatched('booking-attendance-updated')
             ->assertSeeInOrder(['Attending', 'Ada Accepted', 'Invited', 'Uma Uninvited'])
             ->assertDontSee('Not invited');
 
-        $this->assertTrue($booking->fresh()->attendees()->whereKey($uninvited->getKey())->exists());
+        $this->assertTrue($booking->fresh()->attendees()->whereKey($uninvited->id)->exists());
 
         Livewire::test(BookingKeysPanel::class, ['booking' => $booking->fresh()])
             ->callAction(
-                TestAction::make('editAttendance')->arguments(['person' => $uninvited->getKey()]),
+                TestAction::make('editAttendance')->arguments(['person' => $uninvited->id]),
                 ['response' => BookingAttendeeResponse::Yes->value],
             )
             ->assertDispatched('booking-attendance-updated')
@@ -735,7 +735,7 @@ class KeyAccessTest extends TestCase
         );
 
         Livewire::test(BookingKeysPanel::class, ['booking' => $booking->fresh()])
-            ->mountAction(TestAction::make('contact')->arguments(['person' => $accepted->getKey()]))
+            ->mountAction(TestAction::make('contact')->arguments(['person' => $accepted->id]))
             ->assertActionMounted('contact')
             ->assertSee('Ada Accepted');
     }
@@ -753,7 +753,7 @@ class KeyAccessTest extends TestCase
         $booking = Booking::factory()->confirmed()->forTeam($team)->create([
             'start_at' => now()->addDay(),
             'end_at' => now()->addDay()->addHours(2),
-            'lead_instructor_id' => $lead->getKey(),
+            'lead_instructor_id' => $lead->id,
         ]);
 
         $store = Lock::factory()
@@ -776,10 +776,10 @@ class KeyAccessTest extends TestCase
         Livewire::test(BookingKeysPanel::class, ['booking' => $booking])
             ->assertSee('Ada Accepted')
             ->assertSee('Uma Uninvited')
-            ->assertActionHidden(TestAction::make('inviteHolder')->arguments(['person' => $uninvited->getKey()]))
-            ->assertActionHidden(TestAction::make('editAttendance')->arguments(['person' => $accepted->getKey()]))
+            ->assertActionHidden(TestAction::make('inviteHolder')->arguments(['person' => $uninvited->id]))
+            ->assertActionHidden(TestAction::make('editAttendance')->arguments(['person' => $accepted->id]))
             ->assertDontSee('View member')
-            ->mountAction(TestAction::make('contact')->arguments(['person' => $accepted->getKey()]))
+            ->mountAction(TestAction::make('contact')->arguments(['person' => $accepted->id]))
             ->assertActionMounted('contact');
     }
 

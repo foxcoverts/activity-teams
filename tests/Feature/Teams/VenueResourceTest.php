@@ -93,7 +93,7 @@ class VenueResourceTest extends TestCase
 
         $venue = Venue::query()->where('name', 'New Team Hall')->firstOrFail();
 
-        $this->assertTrue($team->venues()->whereKey($venue->getKey())->exists());
+        $this->assertTrue($team->venues()->whereKey($venue->id)->exists());
         $this->assertNull($venue->booking_id);
     }
 
@@ -118,11 +118,11 @@ class VenueResourceTest extends TestCase
             ->assertSchemaComponentExists(
                 'similar_venue_id',
                 checkComponentUsing: fn (Radio $radio): bool => ! $radio->isInline()
-                    && isset($radio->getOptions()[$venue->getKey()]),
+                    && isset($radio->getOptions()[$venue->id]),
             )
             ->assertSeeText('Similar Hall')
             ->fillForm([
-                'similar_venue_id' => $venue->getKey(),
+                'similar_venue_id' => $venue->id,
             ])
             ->goToNextWizardStep()
             ->assertSeeText('1 Example Road')
@@ -151,8 +151,8 @@ class VenueResourceTest extends TestCase
                 'postcode' => 'AB1 2CD',
             ])
             ->goToNextWizardStep()
-            ->set('data.similar_venue_id', $venue->getKey())
-            ->assertFormSet(['similar_venue_id' => $venue->getKey()])
+            ->set('data.similar_venue_id', $venue->id)
+            ->assertFormSet(['similar_venue_id' => $venue->id])
             ->set('data.use_new_venue', '1')
             ->assertFormSet(['similar_venue_id' => null])
             ->goToNextWizardStep()
@@ -197,11 +197,11 @@ class VenueResourceTest extends TestCase
             ->assertSchemaComponentExists('venue_id', checkComponentUsing: fn (Select $select): bool => $select->isSearchable());
 
         Livewire::test(ListVenues::class)
-            ->callAction('give', data: ['venue_id' => $venue->getKey()])
+            ->callAction('give', data: ['venue_id' => $venue->id])
             ->assertDispatched('refresh-sidebar')
             ->assertDispatched('refresh-topbar');
 
-        $this->assertTrue($team->venues()->whereKey($venue->getKey())->exists());
+        $this->assertTrue($team->venues()->whereKey($venue->id)->exists());
     }
 
     public function test_removing_a_venue_refreshes_navigation_chrome(): void
@@ -218,7 +218,7 @@ class VenueResourceTest extends TestCase
             ->assertDispatched('refresh-sidebar')
             ->assertDispatched('refresh-topbar');
 
-        $this->assertFalse($team->fresh()->venues()->whereKey($venue->getKey())->exists());
+        $this->assertFalse($team->fresh()->venues()->whereKey($venue->id)->exists());
     }
 
     public function test_a_manager_can_edit_a_catalog_venue_used_only_by_their_team(): void
@@ -230,13 +230,13 @@ class VenueResourceTest extends TestCase
 
         $this->actingAs($manager);
 
-        Livewire::test(EditVenue::class, ['record' => $venue->getKey()])
+        Livewire::test(EditVenue::class, ['record' => $venue->id])
             ->fillForm(['name' => 'Updated Team Hall'])
             ->call('save')
             ->assertHasNoFormErrors();
 
         $this->assertDatabaseHas('venues', [
-            'id' => $venue->getKey(),
+            'id' => $venue->id,
             'name' => 'Updated Team Hall',
         ]);
     }
@@ -274,7 +274,7 @@ class VenueResourceTest extends TestCase
         Livewire::test(ListVenues::class)
             ->callTableAction('remove', $venue);
 
-        $this->assertFalse($team->venues()->whereKey($venue->getKey())->exists());
+        $this->assertFalse($team->venues()->whereKey($venue->id)->exists());
         $this->assertModelExists($venue);
     }
 }

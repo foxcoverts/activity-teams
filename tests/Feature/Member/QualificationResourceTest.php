@@ -51,7 +51,7 @@ class QualificationResourceTest extends TestCase
 
         $this->actingAs($member);
 
-        Livewire::test(ViewQualification::class, ['record' => $permit->getKey()])
+        Livewire::test(ViewQualification::class, ['record' => $permit->id])
             ->assertSee('Qualification')
             ->assertSee('Type')
             ->assertSee('Expires')

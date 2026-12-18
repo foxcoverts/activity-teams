@@ -31,7 +31,7 @@ class InboxInvitationCentreTest extends TestCase
     {
         $attendee = User::factory()->teamMember()->create();
         $booking = Booking::factory()->create();
-        $booking->attendees()->attach($attendee->getKey(), [
+        $booking->attendees()->attach($attendee->id, [
             'status' => BookingAttendeeStatus::NeedsAction->value,
             'token' => BookingAttendance::generateToken(),
         ]);
@@ -91,9 +91,9 @@ class InboxInvitationCentreTest extends TestCase
             ->call('setTab', 'all')
             ->assertSee($row->title())
             ->assertSee('Can help')
-            ->assertDontSeeHtml("bookingRespondMount('{$row->getKey()}', 'yes')")
+            ->assertDontSeeHtml("bookingRespondMount('{$row->id}', 'yes')")
             ->callAction(TestAction::make('inboxChangeRespondNo')->arguments([
-                'notification' => $row->getKey(),
+                'notification' => $row->id,
             ]));
 
         $this->assertSame(
@@ -106,7 +106,7 @@ class InboxInvitationCentreTest extends TestCase
     {
         $attendee = User::factory()->teamMember()->create();
         $booking = Booking::factory()->create();
-        $booking->attendees()->attach($attendee->getKey(), [
+        $booking->attendees()->attach($attendee->id, [
             'status' => BookingAttendeeStatus::NeedsAction->value,
             'token' => BookingAttendance::generateToken(),
         ]);
@@ -134,7 +134,7 @@ class InboxInvitationCentreTest extends TestCase
             ->assertSee('Can help')
             ->assertDontSeeHtml('mountTableAction(\'inboxRespondYes\'')
             ->callAction(TestAction::make('inboxChangeRespondMaybe')->arguments([
-                'notification' => $row->getKey(),
+                'notification' => $row->id,
             ]));
 
         $this->assertSame(
@@ -147,7 +147,7 @@ class InboxInvitationCentreTest extends TestCase
     {
         $attendee = User::factory()->teamMember()->create();
         $booking = Booking::factory()->create();
-        $booking->attendees()->attach($attendee->getKey(), [
+        $booking->attendees()->attach($attendee->id, [
             'status' => BookingAttendeeStatus::NeedsAction->value,
             'token' => BookingAttendance::generateToken(),
         ]);
@@ -157,7 +157,7 @@ class InboxInvitationCentreTest extends TestCase
 
         $this->assertNull($row->read_at);
 
-        $booking->attendees()->detach($attendee->getKey());
+        $booking->attendees()->detach($attendee->id);
 
         $row->refresh();
         $this->assertNotNull($row->read_at);
@@ -189,8 +189,8 @@ class InboxInvitationCentreTest extends TestCase
             'due_at' => now()->addDays(3)->seconds(0),
         ]);
         TaskAttendance::query()->create([
-            'task_id' => $task->getKey(),
-            'user_id' => $assignee->getKey(),
+            'task_id' => $task->id,
+            'user_id' => $assignee->id,
             'status' => TaskAttendeeStatus::NeedsAction,
         ]);
 
@@ -224,15 +224,15 @@ class InboxInvitationCentreTest extends TestCase
             ->assertSee('Accepted')
             ->assertDontSeeHtml('mountTableAction(\'inboxRespondTaskAccepted\'')
             ->assertSeeHtml('mountAction(\'inboxChangeRespondTaskDeclined\'')
-            ->assertSeeHtml('\u0022notification\u0022:\u0022'.$row->getKey().'\u0022')
+            ->assertSeeHtml('\u0022notification\u0022:\u0022'.$row->id.'\u0022')
             ->assertActionVisible(TestAction::make('inboxChangeRespondTaskDeclined')->arguments([
-                'notification' => $row->getKey(),
+                'notification' => $row->id,
             ]))
             ->assertActionHidden(TestAction::make('inboxChangeRespondTaskAccepted')->arguments([
-                'notification' => $row->getKey(),
+                'notification' => $row->id,
             ]))
             ->callAction(TestAction::make('inboxChangeRespondTaskDeclined')->arguments([
-                'notification' => $row->getKey(),
+                'notification' => $row->id,
             ]));
 
         $this->assertSame(
@@ -245,15 +245,15 @@ class InboxInvitationCentreTest extends TestCase
             ->call('setTab', 'all')
             ->assertSee($row->title())
             ->assertSee('Declined')
-            ->assertDontSeeHtml("taskRespondMount('{$row->getKey()}', 'accepted')")
+            ->assertDontSeeHtml("taskRespondMount('{$row->id}', 'accepted')")
             ->assertActionVisible(TestAction::make('inboxChangeRespondTaskAccepted')->arguments([
-                'notification' => $row->getKey(),
+                'notification' => $row->id,
             ]))
             ->assertActionHidden(TestAction::make('inboxChangeRespondTaskDeclined')->arguments([
-                'notification' => $row->getKey(),
+                'notification' => $row->id,
             ]))
             ->callAction(TestAction::make('inboxChangeRespondTaskAccepted')->arguments([
-                'notification' => $row->getKey(),
+                'notification' => $row->id,
             ]));
 
         $this->assertSame(

@@ -38,7 +38,7 @@ class GlobalSearchDetailsTest extends TestCase
         $venue = Venue::factory()->create(['name' => 'Fox Coverts Campsite']);
         Task::factory()->forTeam($team)->create([
             'summary' => 'Relay slabs',
-            'venue_id' => $venue->getKey(),
+            'venue_id' => $venue->id,
             'due_at' => '2026-10-24 10:00:00',
         ]);
 
@@ -93,8 +93,8 @@ class GlobalSearchDetailsTest extends TestCase
             'venue_id' => null,
         ]);
         TaskAttendance::query()->create([
-            'task_id' => $task->getKey(),
-            'user_id' => $member->getKey(),
+            'task_id' => $task->id,
+            'user_id' => $member->id,
             'status' => TaskAttendeeStatus::Accepted,
         ]);
 
@@ -138,8 +138,8 @@ class GlobalSearchDetailsTest extends TestCase
         $other = User::factory()->teamMember($team)->create(['name' => 'Other Holder']);
         $activity = Activity::factory()->create();
         $venue = Venue::factory()->create();
-        $team->activities()->sync([$activity->getKey()]);
-        $team->venues()->sync([$venue->getKey()]);
+        $team->activities()->sync([$activity->id]);
+        $team->venues()->sync([$venue->id]);
         $lock = Lock::factory()->requiredFor($activity, $venue)->create();
 
         Key::factory()->unlocks($lock)->create(['name' => 'Cupboard key', 'holder_id' => null]);

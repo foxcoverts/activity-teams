@@ -49,13 +49,13 @@ class KeyPassTest extends TestCase
 
         Livewire::test(MemberListKeys::class)
             ->callAction(TestAction::make('pass')->table($ring), [
-                'holder_id' => $receiver->getKey(),
+                'holder_id' => $receiver->id,
             ]);
 
         $ring->refresh();
 
-        $this->assertSame($receiver->getKey(), $ring->holder_id);
-        $this->assertTrue($ring->locks()->whereKey($key->getKey())->exists());
+        $this->assertSame($receiver->id, $ring->holder_id);
+        $this->assertTrue($ring->locks()->whereKey($key->id)->exists());
         Notification::assertSentTo($receiver, KeyPassedToNotification::class);
         Notification::assertNotSentTo($holder, KeyPassedToNotification::class);
         Notification::assertNotSentTo($holder, KeyPassedFromNotification::class);
@@ -81,9 +81,9 @@ class KeyPassTest extends TestCase
         $receiver = User::factory()->teamMember($team)->create(['name' => 'Alex Receiver']);
         $ring = $this->heldRing($holder, $key);
 
-        (new PassKeyAction)($manager, $ring, $receiver->getKey());
+        (new PassKeyAction)($manager, $ring, $receiver->id);
 
-        $this->assertSame($receiver->getKey(), $ring->fresh()->holder_id);
+        $this->assertSame($receiver->id, $ring->fresh()->holder_id);
         Notification::assertSentTo($receiver, KeyPassedToNotification::class);
         Notification::assertSentTo($holder, KeyPassedFromNotification::class);
         Notification::assertNotSentTo($manager, KeyPassedToNotification::class);
@@ -139,7 +139,7 @@ class KeyPassTest extends TestCase
         $ring = $this->heldRing($holder, $key);
 
         try {
-            (new PassKeyAction)($holder, $ring, $outsider->getKey());
+            (new PassKeyAction)($holder, $ring, $outsider->id);
             $this->fail('Passed the ring to a member of an unrelated team.');
         } catch (ValidationException $exception) {
             $this->assertSame(
@@ -148,7 +148,7 @@ class KeyPassTest extends TestCase
             );
         }
 
-        $this->assertSame($holder->getKey(), $ring->fresh()->holder_id);
+        $this->assertSame($holder->id, $ring->fresh()->holder_id);
     }
 
     public function test_a_member_cannot_pass_someone_elses_ring(): void
@@ -161,7 +161,7 @@ class KeyPassTest extends TestCase
 
         $this->expectException(AuthorizationException::class);
 
-        (new PassKeyAction)($member, $ring, $receiver->getKey());
+        (new PassKeyAction)($member, $ring, $receiver->id);
     }
 
     public function test_a_manager_can_pass_a_cupboard_ring_and_an_outsider_held_ring(): void
@@ -175,11 +175,11 @@ class KeyPassTest extends TestCase
         $cupboard = $this->heldRing(null, $key, 'Spare climbing');
         $held = $this->heldRing($outsider, $key, 'Shared climbing');
 
-        (new PassKeyAction)($manager, $cupboard, $receiver->getKey());
-        (new PassKeyAction)($manager, $held, $receiver->getKey());
+        (new PassKeyAction)($manager, $cupboard, $receiver->id);
+        (new PassKeyAction)($manager, $held, $receiver->id);
 
-        $this->assertSame($receiver->getKey(), $cupboard->fresh()->holder_id);
-        $this->assertSame($receiver->getKey(), $held->fresh()->holder_id);
+        $this->assertSame($receiver->id, $cupboard->fresh()->holder_id);
+        $this->assertSame($receiver->id, $held->fresh()->holder_id);
         Notification::assertSentTo($receiver, KeyPassedToNotification::class);
         Notification::assertSentTo($outsider, KeyPassedFromNotification::class);
         Notification::assertNotSentTo($manager, KeyPassedToNotification::class);
@@ -196,7 +196,7 @@ class KeyPassTest extends TestCase
 
         $this->expectException(AuthorizationException::class);
 
-        (new PassKeyAction)($manager, $ring, $receiver->getKey());
+        (new PassKeyAction)($manager, $ring, $receiver->id);
     }
 
     public function test_a_suspended_person_is_not_a_valid_recipient(): void
@@ -208,7 +208,7 @@ class KeyPassTest extends TestCase
         $ring = $this->heldRing($holder, $key);
 
         try {
-            (new PassKeyAction)($holder, $ring, $suspended->getKey());
+            (new PassKeyAction)($holder, $ring, $suspended->id);
             $this->fail('Passed the ring to a suspended member.');
         } catch (ValidationException $exception) {
             $this->assertSame(
@@ -228,22 +228,22 @@ class KeyPassTest extends TestCase
         $placeholder = User::factory()->placeholder()->create(['name' => 'Sam Placeholder']);
         $team->grant($placeholder, MembershipRole::Member);
         TeamInvitation::factory()->declined()->create([
-            'team_id' => $team->getKey(),
-            'user_id' => $placeholder->getKey(),
+            'team_id' => $team->id,
+            'user_id' => $placeholder->id,
         ]);
         $ring = $this->heldRing($receiver, $key);
 
-        (new PassKeyAction)($manager, $ring, $placeholder->getKey());
+        (new PassKeyAction)($manager, $ring, $placeholder->id);
 
-        $this->assertSame($placeholder->getKey(), $ring->fresh()->holder_id);
+        $this->assertSame($placeholder->id, $ring->fresh()->holder_id);
         Notification::assertNotSentTo($placeholder, KeyPassedToNotification::class);
         Notification::assertSentTo($receiver, KeyPassedFromNotification::class);
 
         Notification::fake();
 
-        (new PassKeyAction)($manager, $ring->fresh(), $receiver->getKey());
+        (new PassKeyAction)($manager, $ring->fresh(), $receiver->id);
 
-        $this->assertSame($receiver->getKey(), $ring->fresh()->holder_id);
+        $this->assertSame($receiver->id, $ring->fresh()->holder_id);
         Notification::assertSentTo($receiver, KeyPassedToNotification::class);
         Notification::assertNotSentTo($placeholder, KeyPassedFromNotification::class);
     }
@@ -256,15 +256,15 @@ class KeyPassTest extends TestCase
         $placeholder = User::factory()->placeholder()->create(['name' => 'Sam Placeholder']);
         $team->grant($placeholder, MembershipRole::Member);
         $invitation = TeamInvitation::factory()->create([
-            'team_id' => $team->getKey(),
-            'user_id' => $placeholder->getKey(),
+            'team_id' => $team->id,
+            'user_id' => $placeholder->id,
         ]);
         $ring = $this->heldRing($placeholder, $key);
         $account = User::factory()->create();
 
         app(AcceptTeamInvitationAction::class)->claimWith($invitation, $account);
 
-        $this->assertSame($account->getKey(), $ring->fresh()->holder_id);
+        $this->assertSame($account->id, $ring->fresh()->holder_id);
         Notification::assertNothingSent();
     }
 
@@ -279,7 +279,7 @@ class KeyPassTest extends TestCase
         $team->grant($holder, MembershipRole::Member);
         $ring = $this->heldRing($holder, $key);
 
-        (new PassKeyAction)($manager, $ring, $receiver->getKey());
+        (new PassKeyAction)($manager, $ring, $receiver->id);
 
         Notification::assertSentTo($receiver, KeyPassedToNotification::class);
         Notification::assertNotSentTo($holder, KeyPassedFromNotification::class);
@@ -296,10 +296,10 @@ class KeyPassTest extends TestCase
         $held = $this->heldRing($holder, $key, 'Held ring');
         $cupboard = $this->heldRing(null, $key, 'Cupboard ring');
 
-        (new PassKeyAction)($holder, $held, $holder->getKey());
+        (new PassKeyAction)($holder, $held, $holder->id);
         (new PassKeyAction)($manager, $cupboard, null);
 
-        $this->assertSame($holder->getKey(), $held->fresh()->holder_id);
+        $this->assertSame($holder->id, $held->fresh()->holder_id);
         $this->assertNull($cupboard->fresh()->holder_id);
         Notification::assertNothingSent();
     }
@@ -324,12 +324,12 @@ class KeyPassTest extends TestCase
                 $options = $select->getOptions();
                 $members = $options[__('Members')] ?? [];
                 $cupboard = $options[__('Cupboard')] ?? [];
-                $label = $members[(string) $receiver->getKey()] ?? null;
+                $label = $members[(string) $receiver->id] ?? null;
 
                 return ($cupboard[Key::CUPBOARD] ?? null) === __('In the cupboard')
                     && $label === Person::optionLabel($receiver)
                     && ! str_contains((string) $label, 'alex-receiver@example.com')
-                    && ! isset($members[(string) $holder->getKey()]);
+                    && ! isset($members[(string) $holder->id]);
             });
     }
 
@@ -339,7 +339,7 @@ class KeyPassTest extends TestCase
         $holder = User::factory()->teamMember($team)->create();
         $receiver = User::factory()->teamMember($team)->create();
         $ring = $this->heldRing($holder, $key);
-        $address = 'key+'.$ring->getKey().'@'.InboundMailAddress::domain();
+        $address = 'key+'.$ring->id.'@'.InboundMailAddress::domain();
 
         $to = (new KeyPassedToNotification($ring, $holder))->toMail($receiver);
         $from = (new KeyPassedFromNotification($ring, $receiver))->toMail($holder);
@@ -396,8 +396,8 @@ class KeyPassTest extends TestCase
         $team = Team::factory()->create();
         $activity = Activity::factory()->create(['name' => 'Scout climbing']);
         $venue = Venue::factory()->create(['name' => 'Campsite']);
-        $team->activities()->sync([$activity->getKey()]);
-        $team->venues()->sync([$venue->getKey()]);
+        $team->activities()->sync([$activity->id]);
+        $team->venues()->sync([$venue->id]);
 
         $key = Lock::factory()
             ->requiredFor($activity, $venue)

@@ -142,8 +142,8 @@ class BookingNotificationTest extends TestCase
         [$booking, $attendee] = $this->bookingWithAttendee(BookingAttendeeStatus::Accepted);
 
         DB::table('booking_user')
-            ->where('booking_id', $booking->getKey())
-            ->where('user_id', $attendee->getKey())
+            ->where('booking_id', $booking->id)
+            ->where('user_id', $attendee->id)
             ->update(['token' => null]);
 
         $html = (new BookingChangedMail($booking->fresh(), $attendee))->render();
@@ -579,7 +579,7 @@ class BookingNotificationTest extends TestCase
         $otherAudience = Audience::factory()->create(['name' => 'Adults']);
         $booking->loadMissing('activity');
         $booking->activity->activityAudiences()->firstOrCreate([
-            'audience_id' => $otherAudience->getKey(),
+            'audience_id' => $otherAudience->id,
         ]);
         $sequence = $booking->sequence;
 

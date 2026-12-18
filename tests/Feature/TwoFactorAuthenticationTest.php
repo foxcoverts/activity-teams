@@ -26,7 +26,7 @@ class TwoFactorAuthenticationTest extends TestCase
         $user->saveAppAuthenticationSecret('SECRETVALUE');
         $user->saveAppAuthenticationRecoveryCodes(['code-one', 'code-two']);
 
-        $stored = $user->getConnection()->table('users')->where('id', $user->getKey())->first();
+        $stored = $user->getConnection()->table('users')->where('id', $user->id)->first();
 
         $this->assertNotSame('SECRETVALUE', $stored->app_authentication_secret);
         $this->assertSame('SECRETVALUE', $user->fresh()->getAppAuthenticationSecret());

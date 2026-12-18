@@ -60,7 +60,7 @@ class TaskAssigneeTest extends TestCase
 
         $withVenue = Task::factory()->forTeam($team)->create([
             'summary' => 'Task 4',
-            'venue_id' => $venue->getKey(),
+            'venue_id' => $venue->id,
             'due_at' => null,
         ]);
         $this->assertSame(
@@ -139,7 +139,7 @@ class TaskAssigneeTest extends TestCase
         $task->refresh();
 
         // Force an invite-style send against an already-accepted row (e.g. refresh).
-        TaskNotificationWindow::push($task, TaskNotificationWindow::INVITE, assigneeUserId: (string) $member->getKey());
+        TaskNotificationWindow::push($task, TaskNotificationWindow::INVITE, assigneeUserId: (string) $member->id);
 
         foreach (Queue::pushed(SendTaskNotification::class) as $job) {
             $job->handle();
@@ -317,7 +317,7 @@ class TaskAssigneeTest extends TestCase
         [$team, $manager] = $this->taskContext();
         $manager->forceFill(['is_system_admin' => true])->save();
         $former = User::factory()->teamMember($team)->create();
-        $team->members()->detach($former->getKey());
+        $team->members()->detach($former->id);
 
         $this->actingAs($manager);
         Filament::setCurrentPanel('teams');
@@ -394,7 +394,7 @@ class TaskAssigneeTest extends TestCase
         app(AssignTaskAction::class)($needsAction, $member, $manager);
 
         $booking = Booking::factory()->forTeam($team)->create();
-        $booking->attendees()->attach($member->getKey(), [
+        $booking->attendees()->attach($member->id, [
             'status' => BookingAttendeeStatus::Accepted->value,
         ]);
 
@@ -529,7 +529,7 @@ class TaskAssigneeTest extends TestCase
         Livewire::test(EditTask::class, ['record' => $task->getRouteKey()])
             ->assertFormFieldIsHidden('invite', 'form')
             ->fillForm([
-                'assignee_id' => $replacement->getKey(),
+                'assignee_id' => $replacement->id,
             ])
             ->assertFormFieldIsVisible('invite', 'form');
 
@@ -542,7 +542,7 @@ class TaskAssigneeTest extends TestCase
         $panel
             ->assertFormFieldIsHidden('invite', $schema)
             ->fillForm([
-                'assignee_id' => $replacement->getKey(),
+                'assignee_id' => $replacement->id,
             ], $schema)
             ->assertFormFieldIsVisible('invite', $schema);
     }
@@ -560,8 +560,8 @@ class TaskAssigneeTest extends TestCase
 
         $assertPersonOption = function (mixed $select) use ($member, $avatarUrl): bool {
             $options = $select->getOptions();
-            $label = $options[(string) $member->getKey()]
-                ?? $options[$member->getKey()]
+            $label = $options[(string) $member->id]
+                ?? $options[$member->id]
                 ?? null;
 
             return is_string($label)
@@ -589,7 +589,7 @@ class TaskAssigneeTest extends TestCase
         Livewire::test(TaskAssigneePanel::class, ['record' => $task])
             ->assertActionHasLabel('assign', 'Assign')
             ->callAction('assign', data: [
-                'assignee_id' => $member->getKey(),
+                'assignee_id' => $member->id,
                 'invite' => 0,
             ])
             ->assertNotified();
@@ -609,7 +609,7 @@ class TaskAssigneeTest extends TestCase
 
         Livewire::test(TaskAssigneePanel::class, ['record' => $task->fresh()])
             ->callAction('assign', data: [
-                'assignee_id' => $replacement->getKey(),
+                'assignee_id' => $replacement->id,
                 'invite' => 0,
             ])
             ->assertNotified();

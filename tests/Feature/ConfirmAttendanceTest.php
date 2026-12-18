@@ -126,7 +126,7 @@ class ConfirmAttendanceTest extends TestCase
             ->assertTableActionVisible('confirmAttendees')
             ->callTableAction('confirmAttendees', data: [
                 'needs_confirming' => [[
-                    'user_id' => (string) $member->getKey(),
+                    'user_id' => (string) $member->id,
                     'name' => $member->name,
                     'mark' => null,
                 ]],
@@ -175,10 +175,10 @@ class ConfirmAttendanceTest extends TestCase
         $form = $this->guests($booking)
             ->mountTableAction('confirmAttendees')
             ->set('mountedActions.0.data.show_add_person', true)
-            ->set('mountedActions.0.data.add_user_id', (string) $walkIn->getKey());
+            ->set('mountedActions.0.data.add_user_id', (string) $walkIn->id);
 
         $needs = collect($form->get('mountedActions.0.data.needs_confirming') ?? [])->values();
-        $added = $needs->firstWhere('user_id', (string) $walkIn->getKey());
+        $added = $needs->firstWhere('user_id', (string) $walkIn->id);
 
         $this->assertNotNull($added);
         $this->assertSame(ConfirmAttendanceAction::MARK_CONFIRM, $added['mark'] ?? null);
@@ -204,7 +204,7 @@ class ConfirmAttendanceTest extends TestCase
         $this->guests($booking)
             ->callTableAction('confirmAttendees', data: [
                 'needs_confirming' => [[
-                    'user_id' => (string) $member->getKey(),
+                    'user_id' => (string) $member->id,
                     'name' => $member->name,
                     'mark' => ConfirmAttendanceAction::MARK_CONFIRM,
                 ]],
@@ -220,7 +220,7 @@ class ConfirmAttendanceTest extends TestCase
 
         $this->assertSame([], $form->get('mountedActions.0.data.needs_confirming') ?? []);
         $this->assertCount(1, $confirmedRows);
-        $this->assertSame((string) $member->getKey(), $confirmedRows[0]['user_id']);
+        $this->assertSame((string) $member->id, $confirmedRows[0]['user_id']);
         $this->assertSame(ConfirmAttendanceAction::MARK_CONFIRM, $confirmedRows[0]['mark']);
 
         Notification::assertNotSentTo($member, AttendanceRecordedNotification::class);
@@ -242,7 +242,7 @@ class ConfirmAttendanceTest extends TestCase
         $this->actingAs($manager);
 
         app(ConfirmAttendanceAction::class)($booking, $manager, [
-            (string) $accepted->getKey() => ConfirmAttendanceAction::MARK_DECLINE,
+            (string) $accepted->id => ConfirmAttendanceAction::MARK_DECLINE,
         ]);
 
         $attendance = $booking->fresh()->attendees()->find($accepted)->attendance;
@@ -263,7 +263,7 @@ class ConfirmAttendanceTest extends TestCase
         $booking = Booking::factory()->confirmed()->create([
             'start_at' => now()->subHour(),
             'end_at' => now()->addHour(),
-            'lead_instructor_id' => $lead->getKey(),
+            'lead_instructor_id' => $lead->id,
         ]);
         $this->attend($booking, $lead, BookingAttendeeStatus::Accepted);
         $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
@@ -274,7 +274,7 @@ class ConfirmAttendanceTest extends TestCase
             ->assertTableActionVisible('confirmAttendees')
             ->callTableAction('confirmAttendees', data: [
                 'needs_confirming' => [[
-                    'user_id' => (string) $member->getKey(),
+                    'user_id' => (string) $member->id,
                     'name' => $member->name,
                     'mark' => ConfirmAttendanceAction::MARK_CONFIRM,
                 ]],
@@ -297,7 +297,7 @@ class ConfirmAttendanceTest extends TestCase
         $this->actingAs($manager);
 
         app(ConfirmAttendanceAction::class)($booking, $manager, [
-            (string) $member->getKey() => ConfirmAttendanceAction::MARK_CONFIRM,
+            (string) $member->id => ConfirmAttendanceAction::MARK_CONFIRM,
         ]);
 
         $this->assertNotNull($booking->fresh()->attendees()->find($member)->attendance->attendance_confirmed_at);
@@ -317,7 +317,7 @@ class ConfirmAttendanceTest extends TestCase
         $this->actingAs($manager);
 
         app(ConfirmAttendanceAction::class)($booking, $manager, [
-            (string) $member->getKey() => ConfirmAttendanceAction::MARK_CONFIRM,
+            (string) $member->id => ConfirmAttendanceAction::MARK_CONFIRM,
         ]);
 
         $activity = ActivityLog::query()->where('event', 'attendance_confirmed')->first();

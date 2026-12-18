@@ -59,7 +59,7 @@ class LockResourceTest extends TestCase
 
         $this->actingAs($admin);
 
-        Livewire::test(ViewLock::class, ['record' => $lock->getKey()])
+        Livewire::test(ViewLock::class, ['record' => $lock->id])
             ->assertSet('activeRelationManager', $this->relationManagerKey(KeysRelationManager::class));
     }
 
@@ -74,7 +74,7 @@ class LockResourceTest extends TestCase
 
         $this->actingAs($admin);
 
-        Livewire::test(ViewLock::class, ['record' => $lock->getKey()])
+        Livewire::test(ViewLock::class, ['record' => $lock->id])
             ->assertSet('activeRelationManager', $this->relationManagerKey(CoversRelationManager::class));
     }
 

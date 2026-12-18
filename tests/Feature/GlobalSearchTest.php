@@ -63,14 +63,14 @@ class GlobalSearchTest extends TestCase
         $audience = Audience::factory()->create(['name' => 'Scouts']);
         $activity = Activity::factory()->withAudience($audience)->create();
         $venue = Venue::factory()->create(['name' => "{$marker} Venue"]);
-        $team->activities()->sync([$activity->getKey()]);
-        $team->venues()->sync([$venue->getKey()]);
+        $team->activities()->sync([$activity->id]);
+        $team->venues()->sync([$venue->id]);
         $lock = Lock::factory()->requiredFor($activity, $venue)->create();
 
         Booking::factory()->forTeam($team)->confirmed()->create([
-            'activity_id' => $activity->getKey(),
+            'activity_id' => $activity->id,
             'activity_label' => "{$marker} Booking",
-            'audience_id' => $audience->getKey(),
+            'audience_id' => $audience->id,
             'group_name' => null,
         ]);
         Task::factory()->forTeam($team)->create(['summary' => "{$marker} Task"]);
@@ -104,14 +104,14 @@ class GlobalSearchTest extends TestCase
         $audience = Audience::factory()->create(['name' => 'Scouts']);
         $activity = Activity::factory()->withAudience($audience)->create();
         $venue = Venue::factory()->create();
-        $team->activities()->sync([$activity->getKey()]);
-        $team->venues()->sync([$venue->getKey()]);
+        $team->activities()->sync([$activity->id]);
+        $team->venues()->sync([$venue->id]);
         $lock = Lock::factory()->requiredFor($activity, $venue)->create();
 
         Booking::factory()->forTeam($team)->confirmed()->create([
-            'activity_id' => $activity->getKey(),
+            'activity_id' => $activity->id,
             'activity_label' => "{$marker} Booking",
-            'audience_id' => $audience->getKey(),
+            'audience_id' => $audience->id,
             'group_name' => null,
         ]);
         Task::factory()->forTeam($team)->create(['summary' => "{$marker} Task"]);
@@ -145,15 +145,15 @@ class GlobalSearchTest extends TestCase
         $activity = Activity::factory()->withAudience($audience)->create();
 
         Booking::factory()->forTeam($home)->confirmed()->create([
-            'activity_id' => $activity->getKey(),
+            'activity_id' => $activity->id,
             'activity_label' => "{$marker} Home",
-            'audience_id' => $audience->getKey(),
+            'audience_id' => $audience->id,
             'group_name' => null,
         ]);
         Booking::factory()->forTeam($away)->confirmed()->create([
-            'activity_id' => $activity->getKey(),
+            'activity_id' => $activity->id,
             'activity_label' => "{$marker} Away",
-            'audience_id' => $audience->getKey(),
+            'audience_id' => $audience->id,
             'group_name' => null,
         ]);
 
@@ -181,16 +181,16 @@ class GlobalSearchTest extends TestCase
         $audience = Audience::factory()->create(['name' => 'Scouts']);
         $activity = Activity::factory()->withAudience($audience)->create();
         Booking::factory()->forTeam($team)->confirmed()->create([
-            'activity_id' => $activity->getKey(),
+            'activity_id' => $activity->id,
             'activity_label' => "{$marker} Booking",
-            'audience_id' => $audience->getKey(),
+            'audience_id' => $audience->id,
             'group_name' => null,
         ]);
 
         $mine = Task::factory()->forTeam($team)->create(['summary' => "{$marker} Task"]);
         TaskAttendance::query()->create([
-            'task_id' => $mine->getKey(),
-            'user_id' => $member->getKey(),
+            'task_id' => $mine->id,
+            'user_id' => $member->id,
             'status' => TaskAttendeeStatus::Accepted,
         ]);
         Task::factory()->forTeam($team)->create(['summary' => "{$marker} OtherTask"]);

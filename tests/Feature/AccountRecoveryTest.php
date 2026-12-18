@@ -33,14 +33,14 @@ class AccountRecoveryTest extends TestCase
         Filament::setCurrentPanel('admin');
         $this->actingAs($admin);
 
-        Livewire::test(ViewUser::class, ['record' => $member->getKey()])
+        Livewire::test(ViewUser::class, ['record' => $member->id])
             ->callAction(TestAction::make('resetTwoFactor'))
             ->assertHasNoActionErrors();
 
         $member->refresh();
         $this->assertFalse($member->hasTwoFactor());
         $this->assertNull($member->getAppAuthenticationRecoveryCodes());
-        $this->assertTrue(Activity::query()->where('event', 'two_factor_reset')->where('causer_id', $admin->getKey())->exists());
+        $this->assertTrue(Activity::query()->where('event', 'two_factor_reset')->where('causer_id', $admin->id)->exists());
         Notification::assertSentTo($member, AccountSecurityChangedNotification::class, fn (AccountSecurityChangedNotification $notification): bool => ! $notification->twoFactorIsOn);
     }
 
@@ -52,7 +52,7 @@ class AccountRecoveryTest extends TestCase
         Filament::setCurrentPanel('admin');
         $this->actingAs($admin);
 
-        Livewire::test(ViewUser::class, ['record' => $member->getKey()])
+        Livewire::test(ViewUser::class, ['record' => $member->id])
             ->assertActionHidden(TestAction::make('resetTwoFactor'));
     }
 
@@ -65,7 +65,7 @@ class AccountRecoveryTest extends TestCase
         Filament::setCurrentPanel('admin');
         $this->actingAs($admin);
 
-        Livewire::test(ViewUser::class, ['record' => $member->getKey()])
+        Livewire::test(ViewUser::class, ['record' => $member->id])
             ->callAction(TestAction::make('sendPasswordReset'))
             ->assertHasNoActionErrors();
 
@@ -117,7 +117,7 @@ class AccountRecoveryTest extends TestCase
         Filament::setCurrentPanel('admin');
         $this->actingAs($oversight);
 
-        Livewire::test(ViewUser::class, ['record' => $member->getKey()])
+        Livewire::test(ViewUser::class, ['record' => $member->id])
             ->assertActionHidden(TestAction::make('resetTwoFactor'))
             ->assertActionHidden(TestAction::make('sendPasswordReset'));
     }

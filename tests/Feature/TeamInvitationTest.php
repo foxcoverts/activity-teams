@@ -129,7 +129,7 @@ class TeamInvitationTest extends TestCase
         $this->assertTrue($placeholder->isUnder18());
         $this->assertSame(
             MembershipRole::Parent,
-            $this->team->memberships()->where('user_id', $placeholder->getKey())->firstOrFail()->role,
+            $this->team->memberships()->where('user_id', $placeholder->id)->firstOrFail()->role,
         );
     }
 
@@ -343,7 +343,7 @@ class TeamInvitationTest extends TestCase
 
         $this->assertSame(
             MembershipRole::Member,
-            $this->team->memberships()->where('user_id', $account->getKey())->firstOrFail()->role,
+            $this->team->memberships()->where('user_id', $account->id)->firstOrFail()->role,
         );
     }
 
@@ -356,7 +356,7 @@ class TeamInvitationTest extends TestCase
 
         $this->assertSame(
             MembershipRole::Parent,
-            $this->team->memberships()->where('user_id', $account->getKey())->firstOrFail()->role,
+            $this->team->memberships()->where('user_id', $account->id)->firstOrFail()->role,
         );
     }
 
@@ -587,7 +587,7 @@ class TeamInvitationTest extends TestCase
 
         $this->assertSame(
             MembershipRole::Manager,
-            $this->team->memberships()->where('user_id', $member->getKey())->firstOrFail()->role,
+            $this->team->memberships()->where('user_id', $member->id)->firstOrFail()->role,
         );
     }
 
@@ -604,7 +604,7 @@ class TeamInvitationTest extends TestCase
 
         $this->assertSame(
             MembershipRole::Manager,
-            $this->team->memberships()->where('user_id', $member->getKey())->firstOrFail()->role,
+            $this->team->memberships()->where('user_id', $member->id)->firstOrFail()->role,
         );
     }
 
@@ -618,7 +618,7 @@ class TeamInvitationTest extends TestCase
             ->callAction('leave')
             ->assertRedirect(MemberResource::getUrl('index'));
 
-        $this->assertNotNull($this->team->memberships()->where('user_id', $member->getKey())->firstOrFail()->left_at);
+        $this->assertNotNull($this->team->memberships()->where('user_id', $member->id)->firstOrFail()->left_at);
     }
 
     public function test_placeholder_rows_offer_invitation_actions_and_active_members_do_not(): void

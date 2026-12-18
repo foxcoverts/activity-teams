@@ -61,9 +61,9 @@ class VenueCentreQualificationsTest extends TestCase
 
         $venue = Venue::factory()->create(['requires_centre_qualifications' => true]);
         $booking = Booking::factory()->create([
-            'activity_id' => $activity->getKey(),
-            'audience_id' => $audience->getKey(),
-            'venue_id' => $venue->getKey(),
+            'activity_id' => $activity->id,
+            'audience_id' => $audience->id,
+            'venue_id' => $venue->id,
         ]);
 
         $instructor = User::factory()->teamMember()->create();
@@ -76,14 +76,14 @@ class VenueCentreQualificationsTest extends TestCase
     public function test_private_venues_do_not_require_centre_qualifications(): void
     {
         $venue = Venue::factory()->create(['requires_centre_qualifications' => true]);
-        $booking = Booking::factory()->create(['venue_id' => $venue->getKey()]);
+        $booking = Booking::factory()->create(['venue_id' => $venue->id]);
 
         $private = new Venue([
             'name' => 'Home wall',
             'country' => 'GB',
             'requires_centre_qualifications' => true,
         ]);
-        $private->booking_id = $booking->getKey();
+        $private->booking_id = $booking->id;
         $private->save();
 
         $this->assertFalse($private->fresh()->requires_centre_qualifications);
@@ -98,7 +98,7 @@ class VenueCentreQualificationsTest extends TestCase
 
         $this->actingAs($admin);
 
-        Livewire::test(EditVenue::class, ['record' => $venue->getKey()])
+        Livewire::test(EditVenue::class, ['record' => $venue->id])
             ->assertFormFieldExists('requires_centre_qualifications')
             ->fillForm([
                 'requires_centre_qualifications' => true,
@@ -135,7 +135,7 @@ class VenueCentreQualificationsTest extends TestCase
             'pageClass' => EditActivity::class,
         ])
             ->callTableAction('edit', $pairing, data: [
-                'audience_id' => $audience->getKey(),
+                'audience_id' => $audience->id,
                 'qualificationRequirements' => [
                     [
                         'kind' => 'scout_permit',
@@ -168,7 +168,7 @@ class VenueCentreQualificationsTest extends TestCase
             'pageClass' => EditActivity::class,
         ])
             ->callTableAction('edit', $pairing, data: [
-                'audience_id' => $audience->getKey(),
+                'audience_id' => $audience->id,
                 'qualificationRequirements' => [
                     [
                         'kind' => 'scout_permit',
@@ -199,7 +199,7 @@ class VenueCentreQualificationsTest extends TestCase
             'pageClass' => EditActivity::class,
         ])
             ->callTableAction('edit', $pairing, data: [
-                'audience_id' => $audience->getKey(),
+                'audience_id' => $audience->id,
                 'qualificationRequirements' => [],
                 'centreRequirements' => [
                     [
@@ -240,9 +240,9 @@ class VenueCentreQualificationsTest extends TestCase
             'requires_centre_qualifications' => $requiresCentre,
         ]);
         $booking = Booking::factory()->create([
-            'activity_id' => $activity->getKey(),
-            'audience_id' => $audience->getKey(),
-            'venue_id' => $venue->getKey(),
+            'activity_id' => $activity->id,
+            'audience_id' => $audience->id,
+            'venue_id' => $venue->id,
         ]);
 
         $permitHolder = User::factory()->teamMember()->create();

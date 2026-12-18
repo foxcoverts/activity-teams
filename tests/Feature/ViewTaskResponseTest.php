@@ -110,8 +110,8 @@ class ViewTaskResponseTest extends TestCase
         ]);
 
         TaskAttendance::query()->create([
-            'task_id' => $task->getKey(),
-            'user_id' => $member->getKey(),
+            'task_id' => $task->id,
+            'user_id' => $member->id,
             'status' => $status,
         ]);
 

@@ -33,7 +33,7 @@ class BookingIcsLocationTest extends TestCase
             'longitude' => -1.1332,
         ]);
         $booking = Booking::factory()->confirmed()->create([
-            'venue_id' => $venue->getKey(),
+            'venue_id' => $venue->id,
         ]);
 
         $ics = str_replace("\r\n ", '', app(BookingIcsFactory::class)->make([$booking], 'Test'));
@@ -62,7 +62,7 @@ class BookingIcsLocationTest extends TestCase
     {
         $booking = Booking::factory()->confirmed()->create();
         $attendee = User::factory()->teamMember($booking->team)->create();
-        $booking->attendees()->attach($attendee->getKey(), [
+        $booking->attendees()->attach($attendee->id, [
             'status' => 'accepted',
             'token' => 'token',
         ]);
@@ -151,11 +151,11 @@ class BookingIcsLocationTest extends TestCase
     {
         $lead = User::factory()->teamMember()->create();
         $booking = Booking::factory()->confirmed()->create([
-            'team_id' => $lead->teams()->first()->getKey(),
-            'lead_instructor_id' => $lead->getKey(),
+            'team_id' => $lead->teams()->first()->id,
+            'lead_instructor_id' => $lead->id,
             'lead_instructor_notes' => 'Meet at the gate.',
         ]);
-        $booking->attendees()->attach($lead->getKey(), [
+        $booking->attendees()->attach($lead->id, [
             'status' => BookingAttendeeStatus::NeedsAction->value,
             'token' => 'token',
         ]);
@@ -179,10 +179,10 @@ class BookingIcsLocationTest extends TestCase
     {
         $lead = User::factory()->teamMember()->create();
         $booking = Booking::factory()->confirmed()->create([
-            'team_id' => $lead->teams()->first()->getKey(),
-            'lead_instructor_id' => $lead->getKey(),
+            'team_id' => $lead->teams()->first()->id,
+            'lead_instructor_id' => $lead->id,
         ]);
-        $booking->attendees()->attach($lead->getKey(), [
+        $booking->attendees()->attach($lead->id, [
             'status' => 'accepted',
             'token' => 'token',
         ]);
@@ -227,7 +227,7 @@ class BookingIcsLocationTest extends TestCase
             'latitude' => null,
             'longitude' => null,
         ]);
-        $booking = Booking::factory()->create(['venue_id' => $venue->getKey()]);
+        $booking = Booking::factory()->create(['venue_id' => $venue->id]);
 
         $ics = app(BookingIcsFactory::class)->make([$booking], 'Test');
 
