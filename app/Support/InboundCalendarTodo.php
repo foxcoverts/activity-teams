@@ -5,11 +5,11 @@ namespace App\Support;
 use App\Models\Task;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Sabre\VObject\Component\VToDo;
+use Sabre\VObject\Component\VTodo;
 
 class InboundCalendarTodo
 {
-    public function __construct(protected VToDo $vtodo) {}
+    public function __construct(protected VTodo $vtodo) {}
 
     public function uid(): string
     {
