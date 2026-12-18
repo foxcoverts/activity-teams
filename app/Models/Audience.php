@@ -64,11 +64,17 @@ class Audience extends Model
         return LogOptions::defaults()->logFillable()->logOnlyDirty();
     }
 
+    /**
+     * @return HasMany<ActivityAudience, $this>
+     */
     public function activityAudiences(): HasMany
     {
         return $this->hasMany(ActivityAudience::class);
     }
 
+    /**
+     * @return HasMany<Booking, $this>
+     */
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);

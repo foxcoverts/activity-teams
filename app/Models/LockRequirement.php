@@ -47,16 +47,25 @@ class LockRequirement extends Model
         return LogOptions::defaults()->logFillable()->logOnlyDirty();
     }
 
+    /**
+     * @return BelongsTo<Lock, $this>
+     */
     public function lock(): BelongsTo
     {
         return $this->belongsTo(Lock::class);
     }
 
+    /**
+     * @return BelongsTo<Activity, $this>
+     */
     public function activity(): BelongsTo
     {
         return $this->belongsTo(Activity::class);
     }
 
+    /**
+     * @return BelongsTo<Venue, $this>
+     */
     public function venue(): BelongsTo
     {
         return $this->belongsTo(Venue::class);

@@ -34,6 +34,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\DatabaseNotificationCollection;
@@ -231,6 +232,9 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return $this->email_bounced_at !== null;
     }
 
+    /**
+     * @return MorphMany<InboxNotification, $this>
+     */
     public function notifications(): MorphMany
     {
         return $this->morphMany(InboxNotification::class, 'notifiable')->latest();
@@ -414,6 +418,9 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return $tenants->first();
     }
 
+    /**
+     * @return BelongsToMany<Booking, $this, Pivot>
+     */
     public function bookings(): BelongsToMany
     {
         return $this->belongsToMany(Booking::class)
@@ -466,6 +473,9 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return $this->hasMany(Booking::class, 'lead_instructor_id');
     }
 
+    /**
+     * @return HasMany<Key, $this>
+     */
     public function keys(): HasMany
     {
         return $this->hasMany(Key::class, 'holder_id')->orderBy('name');
@@ -561,11 +571,17 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return false;
     }
 
+    /**
+     * @return HasMany<Qualification, $this>
+     */
     public function qualifications(): HasMany
     {
         return $this->hasMany(Qualification::class);
     }
 
+    /**
+     * @return HasOne<TeamInvitation, $this>
+     */
     public function invitation(): HasOne
     {
         return $this->hasOne(TeamInvitation::class);
@@ -680,11 +696,17 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return $roles;
     }
 
+    /**
+     * @return HasMany<TeamMembership, $this>
+     */
     public function memberships(): HasMany
     {
         return $this->hasMany(TeamMembership::class);
     }
 
+    /**
+     * @return BelongsToMany<Team, $this, Pivot>
+     */
     public function teams(): BelongsToMany
     {
         return $this->belongsToMany(Team::class, 'team_user')

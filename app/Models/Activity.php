@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Carbon;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
@@ -80,6 +81,9 @@ class Activity extends Model
         return LogOptions::defaults()->logFillable()->logOnlyDirty();
     }
 
+    /**
+     * @return BelongsToMany<Team, $this, Pivot>
+     */
     public function teams(): BelongsToMany
     {
         return $this->belongsToMany(Team::class)
@@ -87,21 +91,33 @@ class Activity extends Model
             ->withTimestamps();
     }
 
+    /**
+     * @return HasMany<Booking, $this>
+     */
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);
     }
 
+    /**
+     * @return BelongsToMany<EquipmentSet, $this, Pivot>
+     */
     public function equipmentSets(): BelongsToMany
     {
         return $this->belongsToMany(EquipmentSet::class);
     }
 
+    /**
+     * @return HasMany<ActivityAudience, $this>
+     */
     public function activityAudiences(): HasMany
     {
         return $this->hasMany(ActivityAudience::class);
     }
 
+    /**
+     * @return HasManyThrough<Audience, ActivityAudience, $this>
+     */
     public function audiences(): HasManyThrough
     {
         return $this->hasManyThrough(

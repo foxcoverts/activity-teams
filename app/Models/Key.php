@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 use Spatie\Activitylog\Models\Activity;
@@ -69,11 +70,17 @@ class Key extends Model
         });
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function holder(): BelongsTo
     {
         return $this->belongsTo(User::class, 'holder_id')->withTrashed();
     }
 
+    /**
+     * @return BelongsToMany<Lock, $this, Pivot>
+     */
     public function locks(): BelongsToMany
     {
         return $this->belongsToMany(Lock::class, 'key_lock')->orderBy('locks.name');

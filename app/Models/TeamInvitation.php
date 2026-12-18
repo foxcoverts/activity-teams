@@ -64,6 +64,9 @@ class TeamInvitation extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<Team, $this>
+     */
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
@@ -71,6 +74,8 @@ class TeamInvitation extends Model
 
     /**
      * The placeholder person this invitation will be claimed for.
+     *
+     * @return BelongsTo<User, $this>
      */
     public function user(): BelongsTo
     {

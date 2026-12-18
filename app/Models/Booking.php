@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 use Spatie\Activitylog\Models\Activity as ActivityLog;
@@ -448,6 +449,9 @@ class Booking extends Model implements Commentable
         return $this->end_at->copy()->timezone($this->timezone)->startOfDay();
     }
 
+    /**
+     * @return BelongsTo<Activity, $this>
+     */
     public function activity(): BelongsTo
     {
         return $this->belongsTo(Activity::class);
@@ -464,11 +468,17 @@ class Booking extends Model implements Commentable
         return (string) ($this->activity?->name ?? '');
     }
 
+    /**
+     * @return BelongsTo<Audience, $this>
+     */
     public function audience(): BelongsTo
     {
         return $this->belongsTo(Audience::class);
     }
 
+    /**
+     * @return BelongsTo<Venue, $this>
+     */
     public function venue(): BelongsTo
     {
         return $this->belongsTo(Venue::class)->withoutGlobalScope('catalog');
@@ -496,6 +506,9 @@ class Booking extends Model implements Commentable
             ->get();
     }
 
+    /**
+     * @return BelongsToMany<User, $this, Pivot>
+     */
     public function attendees(): BelongsToMany
     {
         return $this->belongsToMany(User::class)
@@ -513,6 +526,9 @@ class Booking extends Model implements Commentable
             ->using(BookingAttendance::class);
     }
 
+    /**
+     * @return HasOne<BookingDebrief, $this>
+     */
     public function debrief(): HasOne
     {
         return $this->hasOne(BookingDebrief::class);
@@ -710,6 +726,9 @@ class Booking extends Model implements Commentable
         return $this->audience?->name;
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function leadInstructor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'lead_instructor_id');
@@ -800,6 +819,9 @@ class Booking extends Model implements Commentable
         });
     }
 
+    /**
+     * @return BelongsTo<Team, $this>
+     */
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);

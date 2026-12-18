@@ -54,11 +54,17 @@ class EquipmentSetGroup extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<Team, $this>
+     */
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
     }
 
+    /**
+     * @return HasMany<EquipmentSet, $this>
+     */
     public function equipmentSets(): HasMany
     {
         return $this->hasMany(EquipmentSet::class);

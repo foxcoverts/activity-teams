@@ -43,11 +43,17 @@ class MerchandiseItemVariant extends Model
         'sort',
     ];
 
+    /**
+     * @return BelongsTo<MerchandiseItem, $this>
+     */
     public function item(): BelongsTo
     {
         return $this->belongsTo(MerchandiseItem::class, 'merchandise_item_id');
     }
 
+    /**
+     * @return HasMany<IssuedMerchandise, $this>
+     */
     public function issuedMerchandise(): HasMany
     {
         return $this->hasMany(IssuedMerchandise::class);

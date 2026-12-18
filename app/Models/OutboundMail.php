@@ -52,11 +52,17 @@ class OutboundMail extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return HasMany<MailBounce, $this>
+     */
     public function bounces(): HasMany
     {
         return $this->hasMany(MailBounce::class);

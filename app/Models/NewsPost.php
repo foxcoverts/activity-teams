@@ -106,16 +106,25 @@ class NewsPost extends Model
         return 'slug';
     }
 
+    /**
+     * @return BelongsTo<Team, $this>
+     */
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'author_id');
     }
 
+    /**
+     * @return HasManyThrough<User, TeamMembership, $this>
+     */
     public function members(): HasManyThrough
     {
         return $this->hasManyThrough(

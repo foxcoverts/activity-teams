@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -188,21 +189,33 @@ class Task extends Model implements Commentable
         ];
     }
 
+    /**
+     * @return BelongsTo<Team, $this>
+     */
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
     }
 
+    /**
+     * @return BelongsTo<Venue, $this>
+     */
     public function venue(): BelongsTo
     {
         return $this->belongsTo(Venue::class)->withoutGlobalScope('catalog');
     }
 
+    /**
+     * @return BelongsToMany<Booking, $this, Pivot>
+     */
     public function bookings(): BelongsToMany
     {
         return $this->belongsToMany(Booking::class, 'booking_task');
     }
 
+    /**
+     * @return HasOne<TaskAttendance, $this>
+     */
     public function attendance(): HasOne
     {
         return $this->hasOne(TaskAttendance::class);
