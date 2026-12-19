@@ -5,10 +5,12 @@ namespace App\Providers\Filament;
 use App\Filament\Help\HelpResource;
 use App\Filament\Member\Clusters\Account;
 use App\Filament\Navigation\CrossPanelLinks;
+use App\Filament\Navigation\OpenAppMenuItem;
 use App\Filament\Teams\NavigationGroup;
 use App\Filament\Teams\Pages\Dashboard;
 use App\Filament\Teams\Resources\Bookings\Pages\ViewBooking;
 use App\Filament\Tours\ToursPlugin;
+use App\Http\Middleware\RedirectPhonesToMobile;
 use App\Http\Middleware\RememberTenantTeam;
 use App\Http\Middleware\RequireProfileConfirmation;
 use App\Http\Middleware\ShowPublicBookingSummary;
@@ -71,6 +73,7 @@ class TeamsPanelProvider extends PanelProvider
                 Dashboard::class,
             ])
             ->userMenuItems([
+                OpenAppMenuItem::make(),
                 Account::userMenuItem(),
                 Action::make('help')
                     ->label(__('Help'))
@@ -100,6 +103,7 @@ class TeamsPanelProvider extends PanelProvider
                 ShowPublicBookingSummary::class,
                 Authenticate::class,
                 RequireProfileConfirmation::class,
+                RedirectPhonesToMobile::class,
             ]);
     }
 }

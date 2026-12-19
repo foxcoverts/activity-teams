@@ -11,8 +11,10 @@ use App\Filament\Member\Clusters\Account;
 use App\Filament\Member\NavigationGroup;
 use App\Filament\Member\Pages\Dashboard;
 use App\Filament\Navigation\CrossPanelLinks;
+use App\Filament\Navigation\OpenAppMenuItem;
 use App\Filament\Support\MultiFactor;
 use App\Filament\Tours\ToursPlugin;
+use App\Http\Middleware\RedirectPhonesToMobile;
 use App\Http\Middleware\RequireProfileConfirmation;
 use App\Http\Middleware\ShowPublicBookingSummary;
 use App\Tours\RegisteredTours;
@@ -70,6 +72,7 @@ class MemberPanelProvider extends PanelProvider
                 EditProfile::class,
             ])
             ->userMenuItems([
+                OpenAppMenuItem::make(),
                 Account::userMenuItem(),
                 Action::make('help')
                     ->label(__('Help'))
@@ -99,6 +102,7 @@ class MemberPanelProvider extends PanelProvider
                 ShowPublicBookingSummary::class,
                 Authenticate::class,
                 RequireProfileConfirmation::class,
+                RedirectPhonesToMobile::class,
             ]);
     }
 }

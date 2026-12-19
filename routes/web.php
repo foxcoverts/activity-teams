@@ -63,4 +63,5 @@ Route::middleware('auth')->get('bookings/{booking}.ics', [BookingIcsController::
 Route::middleware('auth')->get('tasks/{task}.ics', [TaskIcsController::class, 'show'])->name('task.show.ics');
 Route::middleware('auth')->get('logbook/export', [LogbookExportController::class, 'pdf'])->name('member.logbook.export');
 
+require __DIR__.'/mobile.php';
 require __DIR__.'/legacy.php';

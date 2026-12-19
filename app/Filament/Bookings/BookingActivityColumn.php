@@ -5,6 +5,7 @@ namespace App\Filament\Bookings;
 use App\Enums\BookingAttendeeStatus;
 use App\Enums\PastBookingAttendeeStatus;
 use App\Models\Booking;
+use App\Support\BookingAttendanceBar;
 use App\Support\Palette;
 use Awcodes\BadgeableColumn\Components\Badge;
 use Awcodes\BadgeableColumn\Components\BadgeableColumn;
@@ -96,18 +97,7 @@ final class BookingActivityColumn
      */
     public static function attendanceRecordClasses(Booking $record): array
     {
-        $status = self::attendance($record);
-
-        if ($status === null) {
-            return [];
-        }
-
-        return match (BookingAttendeeStatus::from($status->value)) {
-            BookingAttendeeStatus::Accepted => ['booking-row--attendance-accepted'],
-            BookingAttendeeStatus::Tentative => ['booking-row--attendance-tentative'],
-            BookingAttendeeStatus::NeedsAction => ['booking-row--attendance-needs-action'],
-            BookingAttendeeStatus::Declined => ['booking-row--attendance-declined'],
-        };
+        return BookingAttendanceBar::recordClasses(self::attendance($record));
     }
 
     private static function attendance(Booking $record): BookingAttendeeStatus|PastBookingAttendeeStatus|null

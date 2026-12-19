@@ -1,0 +1,259 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { GRANT_MS } from '../cache/rules.js';
+import { createMemoryStore } from '../cache/memory-store.js';
+import { claimOwner, personKey } from '../cache/repository.js';
+import { BOOKING, LEAD, VIEWER, agendaRow, at, bookingDetail, guestRow, personSnapshot } from '../cache/test-fixtures.js';
+import { createOfflineApp, parseRoute } from './app.js';
+import { formatInstant } from './render.js';
+
+const COPY = new Proxy({
+    available_from: 'Available from :date.',
+    app_name: 'Activity Teams',
+}, { get: (target, key) => target[key] ?? `[${String(key)}]` });
+
+const EVENING_BEFORE = at('2026-11-09T20:00:00Z');
+const ON_THE_DAY = at('2026-11-10T08:00:00Z');
+
+let root;
+
+async function seed(store, { people = [personSnapshot()], guests = [guestRow(LEAD)] } = {}) {
+    await claimOwner(store, VIEWER);
+    await store.batch([
+        { type: 'put', store: 'agenda', value: agendaRow() },
+        { type: 'put', store: 'bookings', value: bookingDetail(BOOKING, guests) },
+        ...people.map((person) => ({ type: 'put', store: 'people', value: { ...person, key: personKey(BOOKING, person.id) } })),
+    ]);
+}
+
+function app(store, route, clock, overrides = {}) {
+    return createOfflineApp({
+        root,
+        store,
+        copy: COPY,
+        route,
+        bookingsUrl: '/m/bookings',
+        viewer: () => VIEWER,
+        now: () => clock.now,
+        ...overrides,
+    });
+}
+
+const personRoute = { name: 'person', bookingId: BOOKING, personId: LEAD };
+
+async function submitAck(section) {
+    const form = root.querySelector(`form[data-mobile-offline-ack="${section}"]`);
+    form.querySelector('input[name="confirm"]').checked = true;
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+beforeEach(() => {
+    document.body.innerHTML = '<a data-mobile-back hidden></a><h1 data-mobile-title></h1><div id="root"></div>';
+    root = document.getElementById('root');
+});
+
+describe('parseRoute', () => {
+    it.each([
+        ['/m', { name: 'list' }],
+        ['/m/offline', { name: 'list' }],
+        ['/m/bookings/', { name: 'list' }],
+        [`/m/bookings/${BOOKING}`, { name: 'booking', bookingId: BOOKING }],
+        [`/m/bookings/${BOOKING}/people/${LEAD}`, personRoute],
+    ])('%s', (path, expected) => {
+        expect(parseRoute(path)).toEqual(expected);
+    });
+});
+
+describe('offline list and booking', () => {
+    it('shows saved bookings and the partial warning', async () => {
+        const store = createMemoryStore();
+        await seed(store);
+        await store.batch([{ type: 'put', store: 'meta', value: { key: 'warm', value: { status: 'partial', at: EVENING_BEFORE } } }]);
+
+        await app(store, { name: 'list' }, { now: EVENING_BEFORE }).render();
+
+        expect(root.textContent).toContain('Climbing');
+        expect(root.textContent).toContain('[partial]');
+    });
+
+    it('shows nothing once the booking has left the horizon', async () => {
+        const store = createMemoryStore();
+        await seed(store);
+
+        await app(store, { name: 'booking', bookingId: BOOKING }, { now: at('2026-11-11T00:00:00Z') }).render();
+
+        expect(root.textContent).toContain('[missing_booking]');
+        expect(store.dump('people')).toEqual([]);
+    });
+
+    it('links a guest only once they have something to show', async () => {
+        const store = createMemoryStore();
+        await seed(store);
+        const clock = { now: EVENING_BEFORE };
+        const booking = app(store, { name: 'booking', bookingId: BOOKING }, clock);
+
+        await booking.render();
+        expect(root.querySelector(`a[href="/m/bookings/${BOOKING}/people/${LEAD}"]`)).not.toBeNull();
+
+        await seed(store, { people: [personSnapshot(LEAD, { contact: { ...personSnapshot().contact, phone: null } })] });
+        await booking.render();
+        expect(root.querySelector(`a[href="/m/bookings/${BOOKING}/people/${LEAD}"]`)).toBeNull();
+
+        clock.now = ON_THE_DAY;
+        await booking.render();
+        expect(root.querySelector(`a[href="/m/bookings/${BOOKING}/people/${LEAD}"]`)).not.toBeNull();
+    });
+
+    it('does not offer responses offline', async () => {
+        const store = createMemoryStore();
+        await seed(store);
+        await store.batch([{ type: 'put', store: 'bookings', value: bookingDetail(BOOKING, [], { can_respond: true, responses: [{ value: 'yes', label: 'Yes' }] }) }]);
+
+        await app(store, { name: 'booking', bookingId: BOOKING }, { now: ON_THE_DAY }).render();
+
+        expect(root.querySelector('form')).toBeNull();
+        expect(root.textContent).toContain('[respond_offline]');
+    });
+
+    it('shows an existing response without offering to change it offline', async () => {
+        const store = createMemoryStore();
+        await seed(store);
+        await store.batch([{ type: 'put', store: 'bookings', value: bookingDetail(BOOKING, [], {
+            can_respond: true,
+            responses: [{ value: 'no', label: 'No' }],
+            own_response: { status: 'accepted', sentence: 'You said you can help.' },
+        }) }]);
+
+        await app(store, { name: 'booking', bookingId: BOOKING }, { now: ON_THE_DAY }).render();
+
+        expect(root.querySelector('[data-mobile-offline-own-response]').textContent).toBe('You said you can help.');
+        expect(root.textContent).not.toContain('[respond_offline]');
+        expect(root.querySelector('form')).toBeNull();
+    });
+
+    it('refuses to show data owned by a different viewer', async () => {
+        const store = createMemoryStore();
+        await seed(store);
+
+        await app(store, { name: 'list' }, { now: EVENING_BEFORE }, { viewer: () => 'viewer-2' }).render();
+
+        expect(root.textContent).toContain('[signed_out]');
+        expect(root.textContent).not.toContain('Climbing');
+    });
+});
+
+describe('offline person', () => {
+    it('withholds tomorrow\'s emergency contact tonight: no checkbox and no tel link', async () => {
+        const store = createMemoryStore();
+        await seed(store);
+
+        await app(store, personRoute, { now: EVENING_BEFORE }).render();
+
+        const emergency = root.querySelector('#emergency');
+        expect(emergency.textContent).toContain(`Available from ${formatInstant(at('2026-11-10T00:00:00Z'), 'Europe/London')}.`);
+        expect(emergency.querySelector('input[type="checkbox"]')).toBeNull();
+        expect(root.innerHTML).not.toContain('tel:07111111222');
+        expect(root.innerHTML).not.toContain('Lee Contact');
+    });
+
+    it('stays locked tonight even with a grant from another booking', async () => {
+        const store = createMemoryStore();
+        await seed(store);
+        await store.batch([{ type: 'put', store: 'grants', value: { key: `${VIEWER}:${LEAD}:emergency_contact`, granted_at: EVENING_BEFORE, expires_at: EVENING_BEFORE + GRANT_MS } }]);
+
+        await app(store, personRoute, { now: EVENING_BEFORE }).render();
+
+        expect(root.querySelector('#emergency input[type="checkbox"]')).toBeNull();
+        expect(root.innerHTML).not.toContain('tel:07111111222');
+    });
+
+    it('gates each section separately and reveals for exactly 30 minutes after acknowledging', async () => {
+        const store = createMemoryStore();
+        await seed(store);
+        const clock = { now: ON_THE_DAY };
+        const person = app(store, personRoute, clock);
+        await person.render();
+
+        expect(root.querySelectorAll('form[data-mobile-offline-ack]')).toHaveLength(2);
+
+        await submitAck('emergency_contact');
+
+        expect(root.innerHTML).toContain('tel:07111111222');
+        expect(root.querySelector('#emergency').open).toBe(true);
+        expect(root.querySelector('form[data-mobile-offline-ack="contact_details"]')).not.toBeNull();
+        expect(root.innerHTML).not.toContain('tel:07000111222');
+        expect(store.dump('audit')).toHaveLength(1);
+
+        clock.now = ON_THE_DAY + GRANT_MS - 1;
+        await person.render();
+        expect(root.innerHTML).toContain('tel:07111111222');
+
+        clock.now = ON_THE_DAY + GRANT_MS;
+        await person.render();
+        expect(root.innerHTML).not.toContain('tel:07111111222');
+        expect(root.querySelector('form[data-mobile-offline-ack="emergency_contact"]')).not.toBeNull();
+    });
+
+    it('keeps details hidden when the acknowledgement cannot be saved', async () => {
+        const store = createMemoryStore();
+        await seed(store);
+        await app(store, personRoute, { now: ON_THE_DAY }).render();
+        store.failBatches = true;
+
+        await submitAck('emergency_contact');
+
+        expect(root.textContent).toContain('[ack_failed]');
+        expect(root.innerHTML).not.toContain('tel:07111111222');
+    });
+
+    it('ignores an unticked confirmation', async () => {
+        const store = createMemoryStore();
+        await seed(store);
+        await app(store, personRoute, { now: ON_THE_DAY }).render();
+
+        const form = root.querySelector('form[data-mobile-offline-ack="emergency_contact"]');
+        form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        expect(store.dump('grants')).toEqual([]);
+    });
+
+    it('drops contact values at the end of the last day, even under a grant', async () => {
+        const store = createMemoryStore();
+        await seed(store, { people: [personSnapshot(LEAD, { retain_until: '2026-11-12T00:00:00+00:00', qualifications: { relevant: [], other: [] } })] });
+        await store.batch([{ type: 'put', store: 'grants', value: { key: `${VIEWER}:${LEAD}:emergency_contact`, granted_at: at('2026-11-10T23:50:00Z'), expires_at: at('2026-11-11T00:20:00Z') } }]);
+
+        const clock = { now: at('2026-11-10T23:59:00Z') };
+        const person = app(store, personRoute, clock);
+        await person.render();
+        expect(root.innerHTML).toContain('tel:07111111222');
+
+        clock.now = at('2026-11-11T00:00:00Z');
+        await person.render();
+        expect(root.innerHTML).not.toContain('tel:07111111222');
+        expect(JSON.stringify(store.dump('people'))).not.toContain('07111111222');
+    });
+
+    it('shows the manager message for a missing emergency contact without a gate', async () => {
+        const store = createMemoryStore();
+        const base = personSnapshot();
+        await seed(store, {
+            people: [personSnapshot(LEAD, {
+                contact: { ...base.contact, phone: null, is_manager: true, emergency: { ...base.contact.emergency, visible_from: null, on_file: false, name: null, phone: null } },
+            })],
+        });
+
+        await app(store, personRoute, { now: EVENING_BEFORE }).render();
+
+        expect(root.textContent).toContain('[no_emergency]');
+        expect(root.querySelector('form')).toBeNull();
+    });
+});
+
+describe('formatInstant', () => {
+    it('formats in the booking timezone, not the device timezone', () => {
+        expect(formatInstant(at('2026-07-01T23:30:00Z'), 'Europe/London')).toContain('00:30');
+        expect(formatInstant(at('2026-07-01T23:30:00Z'), 'America/Los_Angeles')).toContain('16:30');
+    });
+});

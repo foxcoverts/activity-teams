@@ -1,0 +1,225 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@source '../views/mobile/**/*.blade.php';
+@source '../views/components/mobile/**/*.blade.php';
+@source '../js/mobile/**/*.js';
+
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+html {
+    color-scheme: light;
+}
+
+html.dark {
+    color-scheme: dark;
+}
+
+/* Soft semantic chips (status, team brand, lead, attendance). */
+.mobile-chip--tone {
+    background-color: var(--mobile-chip-bg);
+    color: var(--mobile-chip-fg);
+}
+
+html.dark .mobile-chip--tone {
+    background-color: color-mix(in oklab, var(--mobile-chip-accent) 16%, transparent);
+    color: var(--mobile-chip-fg-dark);
+}
+
+/* Same-origin navigations within /m (Chromium / Safari when supported). */
+@view-transition {
+    navigation: auto;
+}
+
+.mobile-header {
+    view-transition-name: mobile-header;
+}
+
+.mobile-tab-bar {
+    view-transition-name: mobile-tab-bar;
+}
+
+.mobile-main {
+    view-transition-name: mobile-main;
+}
+
+@keyframes mobile-page-enter {
+    from {
+        opacity: 0;
+        transform: translateY(0.4rem);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes mobile-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes mobile-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes mobile-slide-out-left {
+    to {
+        opacity: 0;
+        transform: translateX(-1rem);
+    }
+}
+
+@keyframes mobile-slide-in-right {
+    from {
+        opacity: 0;
+        transform: translateX(1rem);
+    }
+}
+
+@keyframes mobile-slide-out-right {
+    to {
+        opacity: 0;
+        transform: translateX(1rem);
+    }
+}
+
+@keyframes mobile-slide-in-left {
+    from {
+        opacity: 0;
+        transform: translateX(-1rem);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .mobile-main {
+        animation: mobile-page-enter 220ms ease-out both;
+    }
+
+    ::view-transition-old(mobile-main) {
+        animation: 160ms ease-out both mobile-fade-out;
+    }
+
+    ::view-transition-new(mobile-main) {
+        animation: 220ms ease-out both mobile-fade-in;
+    }
+
+    html:active-view-transition-type(push)::view-transition-old(mobile-main) {
+        animation-name: mobile-slide-out-left;
+    }
+
+    html:active-view-transition-type(push)::view-transition-new(mobile-main) {
+        animation-name: mobile-slide-in-right;
+    }
+
+    html:active-view-transition-type(back)::view-transition-old(mobile-main) {
+        animation-name: mobile-slide-out-right;
+    }
+
+    html:active-view-transition-type(back)::view-transition-new(mobile-main) {
+        animation-name: mobile-slide-in-left;
+    }
+
+    html:active-view-transition-type(tab)::view-transition-old(mobile-main),
+    html:active-view-transition-type(tab)::view-transition-new(mobile-main) {
+        animation-duration: 140ms;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+
+    .mobile-main {
+        animation: none;
+    }
+
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+}
+
+/*
+ * Attendance colour bar — same RGB cues as Filament calendar/table rows
+ * (BookingAttendanceBar / booking-row--attendance-*).
+ */
+.mobile-booking-row.booking-row--attendance-accepted {
+    border-inline-start: 0.2rem solid rgb(22 163 74);
+}
+
+.mobile-booking-row.booking-row--attendance-tentative {
+    border-inline-start: 0.2rem solid rgb(217 119 6);
+}
+
+.mobile-booking-row.booking-row--attendance-needs-action {
+    border-inline-start: 0.2rem solid rgb(107 114 128);
+}
+
+.mobile-booking-row.booking-row--attendance-declined {
+    border-inline-start: 0.2rem solid rgb(220 38 38);
+}
+
+/* Pull-to-refresh (first cut: full page reload). */
+.mobile-ptr {
+    --mobile-ptr-pull: 0px;
+    display: flex;
+    height: var(--mobile-ptr-pull);
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+    color: rgb(100 116 139);
+}
+
+.dark .mobile-ptr {
+    color: rgb(148 163 184);
+}
+
+.mobile-ptr[hidden] {
+    display: none;
+}
+
+.mobile-ptr__inner {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.5rem;
+}
+
+.mobile-ptr__icon {
+    transition: transform 160ms ease-out;
+}
+
+.mobile-ptr[data-ready='true'] .mobile-ptr__icon {
+    transform: rotate(180deg);
+}
+
+.mobile-ptr[data-refreshing='true'] .mobile-ptr__icon {
+    animation: mobile-ptr-spin 0.8s linear infinite;
+}
+
+@keyframes mobile-ptr-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mobile-ptr__icon {
+        transition: none;
+    }
+
+    .mobile-ptr[data-refreshing='true'] .mobile-ptr__icon {
+        animation: none;
+    }
+}

@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Models\Booking;
 use App\Models\BookingAttendance;
 use App\Models\User;
+use App\Support\BookingDayWindow;
 use Carbon\CarbonImmutable;
 
 class BookingAttendancePolicy
@@ -117,6 +118,49 @@ class BookingAttendancePolicy
         }
 
         return $booking->isLead($viewer) || $booking->isLead($subject);
+    }
+
+    /**
+     * Offline storage of a phone number on the viewer's device: the same people as viewPhone,
+     * only while the booking is in the today-and-tomorrow horizon. Display stays bounded by
+     * the viewPhone window on the device.
+     */
+    public function warmPhone(User $viewer, BookingAttendance $attendance): bool
+    {
+        [$booking] = $this->contactParties($attendance);
+
+        return $this->inWarmHorizon($booking) && $this->viewPhone($viewer, $attendance);
+    }
+
+    /**
+     * Offline storage of an emergency contact: the lead and an attendee in either direction,
+     * or a team manager, from the day before the booking starts. This relaxes when the data
+     * may be downloaded, not when it may be shown: the device still withholds it until the
+     * viewEmergencyContact window opens. It never covers an attending non-lead manager.
+     */
+    public function warmEmergencyContact(User $viewer, BookingAttendance $attendance): bool
+    {
+        [$booking, $subject] = $this->contactParties($attendance);
+
+        if (! $this->inWarmHorizon($booking)) {
+            return false;
+        }
+
+        if ($this->managesBooking($viewer, $booking)) {
+            return $this->managerMayViewContact($viewer, $subject, $booking);
+        }
+
+        if (! $this->canContact($viewer, $subject, $booking)) {
+            return false;
+        }
+
+        return $booking->isLead($viewer) || $booking->isLead($subject);
+    }
+
+    private function inWarmHorizon(Booking $booking): bool
+    {
+        return ! $booking->isCancelled()
+            && BookingDayWindow::forBooking($booking)?->inWarmHorizon(now()) === true;
     }
 
     private function managerMayViewContact(User $viewer, ?User $subject, Booking $booking): bool

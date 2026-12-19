@@ -21,3 +21,5 @@ As a team member attending an event, I want the lead instructor's phone number s
 ## Progress
 
 Dates are those of the booking's own timezone, not the viewer's. A system admin does not bypass these GDPR controls. Contact is offered from the guest list as a single action with separate US-58 acknowledgements for phone and emergency (see [US-18](US-18-lead-instructor-contact-access.md)).
+
+Offline on the phone client (`/m`, see [mobile-pwa](../mobile-pwa.md) Slice 4): from the day before the booking starts, an attendee's device may **store** the lead's phone and emergency contact, and an attending non-lead manager's phone (never their emergency details). Early storage is not early display. Offline, the emergency contact stays hidden until 00:00 on the start date, everything is removed at the end of the last booking day in the booking's timezone, and each section still needs its US-58 acknowledgement. The online windows above are unchanged.

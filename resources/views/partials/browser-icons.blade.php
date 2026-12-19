@@ -4,13 +4,48 @@
 <link rel="manifest" href="{{ asset('site.webmanifest') }}">
 <link rel="mask-icon" href="{{ asset('safari-pinned-tab.svg') }}" color="#7815d2">
 <meta name="theme-color" content="#ffffff">
+@php
+    $serviceWorkerBuild = \Illuminate\Support\Facades\Vite::manifestHash();
+    $serviceWorkerUrl = asset('sw.js') . (filled($serviceWorkerBuild) ? '?v=' . $serviceWorkerBuild : '');
+@endphp
 <script>
     (() => {
+        @if ($mobileViewerGuard ?? true)
+            // Offline /m data belongs to one signed-in person. A different (or no) viewer
+            // clears private snapshots and grants; unsent acknowledgement audits stay.
+            const viewer = @js((string) (auth()->id() ?? ''));
+            try {
+                if (localStorage.getItem('mobile.viewer') !== viewer) {
+                    localStorage.setItem('mobile.viewer', viewer);
+                    if ('indexedDB' in window) {
+                        const request = indexedDB.open('activity-teams-mobile');
+                        request.onupgradeneeded = () => request.transaction?.abort();
+                        request.onsuccess = () => {
+                            const db = request.result;
+                            const stores = [...db.objectStoreNames].filter((name) => name !== 'audit');
+                            if (stores.length === 0) {
+                                db.close();
+                                return;
+                            }
+                            const tx = db.transaction(stores, 'readwrite');
+                            stores.forEach((name) => tx.objectStore(name).clear());
+                            tx.oncomplete = () => db.close();
+                        };
+                    }
+                    if ('BroadcastChannel' in window) {
+                        const channel = new BroadcastChannel('mobile-viewer');
+                        channel.postMessage({ viewer });
+                        channel.close();
+                    }
+                }
+            } catch (_) {
+                // Storage blocked: nothing can have been saved offline either.
+            }
+        @endif
+
         if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register(@js(asset('sw.js'))).catch(() => {
-                    // Service worker optional; ignore registration failures.
-                });
+            navigator.serviceWorker.register(@js($serviceWorkerUrl)).catch(() => {
+                // Service worker optional; ignore registration failures.
             });
         }
 

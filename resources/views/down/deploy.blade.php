@@ -7,7 +7,7 @@
 
     <title>{{ config('app.name', 'Activity Teams') }}</title>
 
-    @include('partials.browser-icons')
+    @include('partials.browser-icons', ['mobileViewerGuard' => false])
 
     @vite(['resources/css/app.css'])
 </head>

@@ -14,7 +14,7 @@ class PwaShellTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_web_manifest_starts_at_the_member_dashboard(): void
+    public function test_web_manifest_starts_at_the_mobile_client(): void
     {
         $manifestPath = public_path('site.webmanifest');
 
@@ -23,11 +23,11 @@ class PwaShellTest extends TestCase
         $manifest = json_decode((string) file_get_contents($manifestPath), true);
 
         $this->assertIsArray($manifest);
-        $this->assertSame('/dashboard', $manifest['start_url']);
-        $this->assertSame('/', $manifest['scope']);
-        $this->assertSame('/', $manifest['id']);
+        $this->assertSame('/m', $manifest['start_url']);
+        $this->assertSame('/m', $manifest['scope']);
+        $this->assertSame('/m', $manifest['id']);
         $this->assertSame('standalone', $manifest['display']);
-        $this->assertSame(Dashboard::getUrl(parameters: [], isAbsolute: false), $manifest['start_url']);
+        $this->assertSame(route('mobile.home', absolute: false), $manifest['start_url']);
     }
 
     public function test_welcome_page_registers_the_service_worker_and_links_the_manifest(): void
@@ -48,8 +48,43 @@ class PwaShellTest extends TestCase
         $html = (string) file_get_contents($path);
 
         $this->assertStringContainsString('You are offline', $html);
-        $this->assertStringContainsString('not available offline yet', $html);
+        $this->assertStringContainsString('saved on this phone', $html);
+        $this->assertStringContainsString('href="/m/bookings"', $html);
+        $this->assertStringContainsString('/m/api/ok', $html);
+        $this->assertStringContainsString("addEventListener('online'", $html);
+        $this->assertStringContainsString('offline.html', $html);
+        $this->assertStringContainsString('window.location.href', $html);
         $this->assertFileExists(public_path('sw.js'));
+    }
+
+    public function test_offline_shell_is_not_personalised(): void
+    {
+        $member = User::factory()->teamMember()->create(['name' => 'Priya Private']);
+        $this->actingAs($member);
+
+        $response = $this->get(route('mobile.offline'))
+            ->assertOk()
+            ->assertSee('data-mobile-offline-shell', false)
+            ->assertSee('data-mobile-offline-root', false)
+            ->assertSee('data-mobile-offline-copy', false)
+            ->assertDontSee('data-mobile-sync', false)
+            ->assertSee(__('I have a legitimate reason to view these details'), false)
+            ->assertDontSee('Priya Private', false)
+            ->assertDontSee('data-mobile-viewer', false)
+            ->assertDontSee('_token', false)
+            ->assertDontSee('csrf', false)
+            ->assertDontSee("localStorage.getItem('mobile.viewer')", false);
+
+        $this->assertSame([], $response->headers->getCookies());
+    }
+
+    public function test_service_worker_falls_back_to_the_shell_only_for_supported_routes(): void
+    {
+        $worker = (string) file_get_contents(public_path('sw.js'));
+
+        $this->assertStringContainsString("const SHELL_URL = '/m/offline'", $worker);
+        $this->assertStringContainsString('build/manifest.json', $worker);
+        $this->assertStringContainsString('/^\/m\/bookings\/[^/]+\/people\/[^/]+\/?$/', $worker);
     }
 
     public function test_member_login_redirects_to_the_dashboard_not_the_public_landing(): void
