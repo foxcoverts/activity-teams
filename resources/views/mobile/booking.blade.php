@@ -1,11 +1,12 @@
 @php
     use App\Enums\BookingAttendeeStatus;
     use App\Support\BookingWhen;
+    use App\Support\Mobile\MobileUrl;
     use App\Support\Palette;
 
     $markdown = 'space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300 [&_p]:my-0 [&_ul]:my-0 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5 [&_ol]:my-0 [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-5 [&_li]:my-0';
     $own = $booking->attendees->firstWhere('id', auth()->id())?->attendance?->status;
-    $filamentUrl = $detail['filament_url'];
+    $filamentUrl = MobileUrl::fullSite($detail['filament_url']);
 @endphp
 
 <x-mobile.layout :title="$title" :tab="$tab" :backUrl="$backUrl">

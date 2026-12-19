@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Mobile;
 use App\Filament\Member\Resources\Bookings\BookingResource;
 use App\Http\Controllers\Controller;
 use App\Support\Mobile\MemberBookingAgenda;
+use App\Support\Mobile\MobileUrl;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
@@ -19,7 +20,7 @@ class BookingsController extends Controller
             'title' => __('Bookings'),
             'tab' => 'bookings',
             'bookings' => $bookings,
-            'filamentUrl' => BookingResource::getUrl(panel: 'member'),
+            'filamentUrl' => MobileUrl::fullSite(BookingResource::getUrl(panel: 'member')),
         ]);
     }
 }

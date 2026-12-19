@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\InboxNotification;
 use App\Models\User;
 use App\Support\Mobile\InboxPresenter;
+use App\Support\Mobile\MobileUrl;
 use App\Support\PruneUnreachableInbox;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -33,7 +34,7 @@ class InboxController extends Controller
             'tab' => 'inbox',
             'notifications' => $notifications,
             'rows' => (new InboxPresenter($user))->collection($notifications),
-            'filamentUrl' => InboxResource::getUrl(panel: 'member'),
+            'filamentUrl' => MobileUrl::fullSite(InboxResource::getUrl(panel: 'member')),
             'headerAction' => [
                 'url' => NotificationSettings::getUrl(panel: 'member'),
                 'label' => __('Notification settings'),
