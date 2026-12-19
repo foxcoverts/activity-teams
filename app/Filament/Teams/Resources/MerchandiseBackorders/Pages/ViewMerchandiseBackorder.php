@@ -34,12 +34,12 @@ class ViewMerchandiseBackorder extends ViewRecord
         }
 
         try {
-            app(ToggleMerchandiseOrderLineArrivedAction::class)($line, $this->actor());
-        } catch (ValidationException $exception) {
+            resolve(ToggleMerchandiseOrderLineArrivedAction::class)($line, $this->actor());
+        } catch (ValidationException $validationException) {
             Notification::make()
                 ->danger()
                 ->title(__('Could not update goods in'))
-                ->body(collect($exception->errors())->flatten()->first())
+                ->body(collect($validationException->errors())->flatten()->first())
                 ->send();
 
             return;
@@ -62,17 +62,17 @@ class ViewMerchandiseBackorder extends ViewRecord
             fn (MerchandiseOrderLine $line): bool => $line->isArrived(),
         );
         $user = $this->actor();
-        $toggle = app(ToggleMerchandiseOrderLineArrivedAction::class);
+        $toggle = resolve(ToggleMerchandiseOrderLineArrivedAction::class);
 
         try {
             foreach ($lines as $line) {
                 $toggle($line, $user, ! $allArrived);
             }
-        } catch (ValidationException $exception) {
+        } catch (ValidationException $validationException) {
             Notification::make()
                 ->danger()
                 ->title(__('Could not update goods in'))
-                ->body(collect($exception->errors())->flatten()->first())
+                ->body(collect($validationException->errors())->flatten()->first())
                 ->send();
 
             return;
@@ -81,17 +81,18 @@ class ViewMerchandiseBackorder extends ViewRecord
         $this->refreshRecordLines();
     }
 
+    /**
+     * @return Action[]
+     */
     protected function getHeaderActions(): array
     {
         return [
             Action::make('downloadCsv')
                 ->label(__('Download CSV'))
                 ->icon(Heroicon::OutlinedArrowDownTray)
-                ->visible(fn (): bool => $this->getRecord()->lines()->exists())
-                ->action(function (): StreamedResponse {
-                    /** @var MerchandiseBackorder $record */
-                    $record = $this->getRecord();
-                    $exporter = app(MerchandiseBackorderExporter::class);
+                ->visible(fn (MerchandiseBackorder $record): bool => $record->lines()->exists())
+                ->action(function (MerchandiseBackorder $record): StreamedResponse {
+                    $exporter = resolve(MerchandiseBackorderExporter::class);
                     $csv = $exporter->toCsv($record);
 
                     return response()->streamDownload(
@@ -105,8 +106,8 @@ class ViewMerchandiseBackorder extends ViewRecord
             Action::make('backToBoard')
                 ->label(__('Back to board'))
                 ->icon(Heroicon::OutlinedArrowLeft)
-                ->url(fn (): string => MerchandiseBackorderResource::getUrl('index', [
-                    'supplierId' => $this->getRecord()->merchandise_supplier_id,
+                ->url(fn (MerchandiseBackorder $record): string => MerchandiseBackorderResource::getUrl('index', [
+                    'supplierId' => $record->merchandise_supplier_id,
                     'orderKey' => 'draft',
                 ])),
         ];
