@@ -126,7 +126,7 @@ return new class extends Migration
     {
         $type = $notification->type;
 
-        if (! is_string($type) || ! class_exists($type) || ! method_exists($type, 'fromInbox')) {
+        if (! class_exists($type) || ! method_exists($type, 'fromInbox')) {
             return null;
         }
 

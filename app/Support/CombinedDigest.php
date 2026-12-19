@@ -298,11 +298,7 @@ final class CombinedDigest
         }
 
         if ($globalInboxCount === 1 && ! $sentTeamDigest && $teamIdsWithContent->isEmpty()) {
-            $row = $globalInbox->first();
-
-            if ($row instanceof InboxNotification) {
-                $this->sendExisting($user, $row);
-            }
+            $this->sendExisting($user, $globalInbox->first());
 
             return;
         }
@@ -515,7 +511,7 @@ final class CombinedDigest
     {
         $type = $row->type;
 
-        if (! is_string($type) || ! class_exists($type) || ! method_exists($type, 'fromInbox')) {
+        if (! class_exists($type) || ! method_exists($type, 'fromInbox')) {
             return;
         }
 
