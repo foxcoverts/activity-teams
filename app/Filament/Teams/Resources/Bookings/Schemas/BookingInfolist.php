@@ -68,7 +68,7 @@ class BookingInfolist
                         ->iconPosition('after')
                         ->tooltip(fn (Booking $record): ?string => filled($record->activity_label)
                             && $record->activity !== null
-                            ? __('Original activity: :name', ['name' => $record->activity?->name])
+                            ? __('Original activity: :name', ['name' => $record->activity->name])
                             : null),
                     TextEntry::make('audience.name')
                         ->label(__('Audience'))
