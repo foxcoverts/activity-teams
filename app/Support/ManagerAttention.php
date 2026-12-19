@@ -108,6 +108,15 @@ final class ManagerAttention
 
         $contributors[] = ['count' => $this->bouncedMembers()->count(), 'severity' => AttentionSeverity::Destructive];
 
+        if ($this->team->featureEnabled(TeamFeature::Shop)
+            && $this->viewer instanceof User
+            && $this->viewer->manages($this->team)) {
+            $contributors[] = [
+                'count' => MerchandiseAttention::for($this->team, $this->viewer)->actionableTotal(),
+                'severity' => AttentionSeverity::Uncertain,
+            ];
+        }
+
         $total = 0;
         $severity = null;
 

@@ -59,14 +59,14 @@ use Illuminate\Validation\ValidationException;
  * @property-read int|null $equipment_set_groups_count
  * @property-read Collection<int, EquipmentSet> $equipmentSets
  * @property-read int|null $equipment_sets_count
- * @property-read Collection<int, IssuedMerchandise> $issuedMerchandise
- * @property-read int|null $issued_merchandise_count
  * @property-read Collection<int, User> $managers
  * @property-read int|null $managers_count
  * @property-read Collection<int, User> $members
  * @property-read int|null $members_count
  * @property-read Collection<int, TeamMembership> $memberships
  * @property-read int|null $memberships_count
+ * @property-read Collection<int, MerchandiseHistory> $merchandiseHistories
+ * @property-read int|null $merchandise_histories_count
  * @property-read Collection<int, MerchandiseItem> $merchandiseItems
  * @property-read int|null $merchandise_items_count
  * @property-read Collection<int, NewsPost> $newsPosts
@@ -105,6 +105,7 @@ class Team extends Model implements HasAvatar
         'mail_from_local',
         'default_booking_start',
         'default_booking_duration',
+        'treasurer_email',
     ];
 
     protected function casts(): array
@@ -481,11 +482,27 @@ class Team extends Model implements HasAvatar
     }
 
     /**
-     * @return HasMany<IssuedMerchandise, $this>
+     * @return HasMany<MerchandiseSupplier, $this>
      */
-    public function issuedMerchandise(): HasMany
+    public function merchandiseSuppliers(): HasMany
     {
-        return $this->hasMany(IssuedMerchandise::class);
+        return $this->hasMany(MerchandiseSupplier::class);
+    }
+
+    /**
+     * @return HasMany<MerchandiseBackorder, $this>
+     */
+    public function merchandiseBackorders(): HasMany
+    {
+        return $this->hasMany(MerchandiseBackorder::class);
+    }
+
+    /**
+     * @return HasMany<MerchandiseHistory, $this>
+     */
+    public function merchandiseHistories(): HasMany
+    {
+        return $this->hasMany(MerchandiseHistory::class);
     }
 
     public function hasMerchandiseVariants(): bool

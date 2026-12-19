@@ -12,6 +12,7 @@ enum MailGroup: string implements HasIcon, HasLabel
     case Bookings = 'bookings';
     case Keys = 'keys';
     case News = 'news';
+    case Shop = 'shop';
     case Manager = 'manager';
     case Account = 'account';
     case Tasks = 'tasks';
@@ -23,6 +24,7 @@ enum MailGroup: string implements HasIcon, HasLabel
             self::Tasks => __('Tasks'),
             self::Keys => __('Keys'),
             self::News => __('News'),
+            self::Shop => __('Shop'),
             self::Manager => __('Manager'),
             self::Account => __('Account'),
         };
@@ -35,6 +37,7 @@ enum MailGroup: string implements HasIcon, HasLabel
             self::Tasks => Heroicon::OutlinedClipboardDocumentCheck,
             self::Keys => Heroicon::OutlinedKey,
             self::News => Heroicon::OutlinedNewspaper,
+            self::Shop => Heroicon::OutlinedShoppingBag,
             self::Manager => Heroicon::OutlinedShieldCheck,
             self::Account => Heroicon::OutlinedUserCircle,
         };
@@ -66,7 +69,7 @@ enum MailGroup: string implements HasIcon, HasLabel
     public function isReleased(): bool
     {
         return match ($this) {
-            self::Bookings, self::Tasks, self::Keys, self::News, self::Manager => true,
+            self::Bookings, self::Tasks, self::Keys, self::News, self::Shop, self::Manager => true,
             self::Account => false,
         };
     }
@@ -100,6 +103,7 @@ enum MailGroup: string implements HasIcon, HasLabel
             self::Tasks => MailChannel::TasksMail,
             self::Keys => MailChannel::KeysMail,
             self::News => MailChannel::NewsMail,
+            self::Shop => MailChannel::ShopMail,
             default => null,
         };
     }
