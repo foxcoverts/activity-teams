@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\WeatherCondition;
 use App\Models\Booking;
 use App\Models\BookingDebrief;
 use App\Models\User;
@@ -20,7 +21,7 @@ class BookingDebriefFactory extends Factory
             'booking_id' => Booking::factory(),
             'hours' => fake()->randomFloat(2, 1, 8),
             'participant_count' => fake()->numberBetween(1, 20),
-            'weather' => fake()->randomElement(['Dry', 'Wet', 'Windy', 'Clear', 'Overcast']),
+            'weather' => fake()->optional()->randomElement(WeatherCondition::cases()),
             'notes' => fake()->optional()->sentence(),
             'completed_at' => now(),
             'completed_by_id' => User::factory(),

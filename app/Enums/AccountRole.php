@@ -21,7 +21,7 @@ enum AccountRole: string implements HasColor, HasIcon, HasLabel
         };
     }
 
-    public function getIcon(): Heroicon|string
+    public function getIcon(): Heroicon
     {
         return match ($this) {
             self::Oversight => Heroicon::Eye,

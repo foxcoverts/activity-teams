@@ -75,7 +75,7 @@ class PersonalDataAcknowledgementTest extends TestCase
         Filament::setCurrentPanel('teams');
         $this->actingAs($this->manager);
 
-        Livewire::test(ViewMember::class, ['record' => $this->member->getKey()])
+        Livewire::test(ViewMember::class, ['record' => $this->member->id])
             ->call('acknowledgePersonalData', PersonalDataSection::ContactDetails->value)
             ->assertSee('alex@example.test')
             ->assertSee('+44 70 0011 1222')
@@ -86,9 +86,9 @@ class PersonalDataAcknowledgementTest extends TestCase
             ->assertSee('+44 70 0033 3444');
 
         $this->assertDatabaseHas('personal_data_acknowledgements', [
-            'viewer_id' => $this->manager->getKey(),
+            'viewer_id' => $this->manager->id,
             'viewer_name' => $this->manager->name,
-            'subject_id' => $this->member->getKey(),
+            'subject_id' => $this->member->id,
             'subject_name' => 'Alex Member',
             'section' => PersonalDataSection::ContactDetails->value,
         ]);
@@ -102,10 +102,10 @@ class PersonalDataAcknowledgementTest extends TestCase
         Filament::setCurrentPanel('admin');
         $this->actingAs(User::factory()->oversight()->create());
 
-        Livewire::test(ViewUser::class, ['record' => $this->member->getKey()])
+        Livewire::test(ViewUser::class, ['record' => $this->member->id])
             ->call('acknowledgePersonalData', PersonalDataSection::ContactDetails->value);
 
-        Livewire::test(ViewUser::class, ['record' => $other->getKey()])
+        Livewire::test(ViewUser::class, ['record' => $other->id])
             ->assertDontSee('other@example.test');
     }
 
@@ -114,17 +114,17 @@ class PersonalDataAcknowledgementTest extends TestCase
         Filament::setCurrentPanel('teams');
         $this->actingAs($this->manager);
 
-        Livewire::test(ViewMember::class, ['record' => $this->member->getKey()])
+        Livewire::test(ViewMember::class, ['record' => $this->member->id])
             ->call('acknowledgePersonalData', PersonalDataSection::ContactDetails->value);
 
         $this->travel(29)->minutes();
 
-        Livewire::test(ViewMember::class, ['record' => $this->member->getKey()])
+        Livewire::test(ViewMember::class, ['record' => $this->member->id])
             ->assertSee('alex@example.test');
 
         $this->travel(2)->minutes();
 
-        Livewire::test(ViewMember::class, ['record' => $this->member->getKey()])
+        Livewire::test(ViewMember::class, ['record' => $this->member->id])
             ->assertDontSee('alex@example.test');
     }
 
@@ -135,11 +135,11 @@ class PersonalDataAcknowledgementTest extends TestCase
 
         Filament::setCurrentPanel('teams');
         $this->actingAs($deputy);
-        Livewire::test(ViewMember::class, ['record' => $this->member->getKey()])
+        Livewire::test(ViewMember::class, ['record' => $this->member->id])
             ->call('acknowledgePersonalData', PersonalDataSection::ContactDetails->value);
 
         $this->actingAs($this->manager);
-        Livewire::test(ViewMember::class, ['record' => $this->member->getKey()])
+        Livewire::test(ViewMember::class, ['record' => $this->member->id])
             ->assertDontSee('alex@example.test');
     }
 
@@ -150,7 +150,7 @@ class PersonalDataAcknowledgementTest extends TestCase
         Filament::setCurrentPanel('teams');
         $this->actingAs($this->manager);
 
-        Livewire::test(ViewMember::class, ['record' => $this->manager->getKey()])
+        Livewire::test(ViewMember::class, ['record' => $this->manager->id])
             ->assertSee('leader@example.test')
             ->assertSee('Lee Emergency')
             ->assertDontSee('I have a legitimate reason to view these details');
@@ -186,12 +186,12 @@ class PersonalDataAcknowledgementTest extends TestCase
             ->assertSee('Alex Member')
             ->assertDontSee('alex@example.test');
 
-        Livewire::test(ViewUser::class, ['record' => $this->member->getKey()])
+        Livewire::test(ViewUser::class, ['record' => $this->member->id])
             ->assertDontSee('alex@example.test')
             ->call('acknowledgePersonalData', PersonalDataSection::ContactDetails->value)
             ->assertSee('alex@example.test');
 
-        Livewire::test(EditUser::class, ['record' => $this->member->getKey()])
+        Livewire::test(EditUser::class, ['record' => $this->member->id])
             ->fillForm(['oversight' => true])
             ->call('save')
             ->assertHasNoFormErrors();
@@ -204,7 +204,7 @@ class PersonalDataAcknowledgementTest extends TestCase
         Filament::setCurrentPanel('teams');
         $this->actingAs($this->manager);
 
-        Livewire::test(EditMember::class, ['record' => $this->member->getKey()])
+        Livewire::test(EditMember::class, ['record' => $this->member->id])
             ->assertSee('I have a legitimate reason to view these details')
             ->assertSet('data.email', null)
             ->assertSet('data.phone', null)
@@ -221,7 +221,7 @@ class PersonalDataAcknowledgementTest extends TestCase
         $this->assertSame('alex@example.test', $this->member->email);
         $this->assertSame('Sam Emergency', $this->member->emergency_name);
 
-        Livewire::test(EditMember::class, ['record' => $this->member->getKey()])
+        Livewire::test(EditMember::class, ['record' => $this->member->id])
             ->assertSee('Email verified')
             ->assertSet('data.email', 'alex@example.test')
             ->fillForm(['phone' => '07999888777'])
@@ -237,7 +237,7 @@ class PersonalDataAcknowledgementTest extends TestCase
         Filament::setCurrentPanel('admin');
         $this->actingAs(User::factory()->oversight()->create());
 
-        Livewire::test(EditUser::class, ['record' => $this->member->getKey()])
+        Livewire::test(EditUser::class, ['record' => $this->member->id])
             ->assertFormFieldHidden('oversight')
             ->assertFormFieldHidden('is_system_admin')
             ->fillForm(['name' => 'Alex Renamed'])
@@ -251,7 +251,7 @@ class PersonalDataAcknowledgementTest extends TestCase
 
         $this->actingAs(User::factory()->systemAdmin()->create());
 
-        Livewire::test(EditUser::class, ['record' => $this->member->getKey()])
+        Livewire::test(EditUser::class, ['record' => $this->member->id])
             ->assertFormFieldVisible('oversight')
             ->assertFormFieldVisible('is_system_admin')
             ->fillForm(['oversight' => true, 'is_system_admin' => true])
@@ -269,7 +269,7 @@ class PersonalDataAcknowledgementTest extends TestCase
 
         $logged = Activity::query()
             ->where('subject_type', $this->member->getMorphClass())
-            ->where('subject_id', $this->member->getKey())
+            ->where('subject_id', $this->member->id)
             ->get()
             ->toJson();
 
@@ -291,7 +291,7 @@ class PersonalDataAcknowledgementTest extends TestCase
         Filament::setCurrentPanel('admin');
         $this->actingAs(User::factory()->oversight()->create());
 
-        Livewire::test(ViewUser::class, ['record' => $this->member->getKey()])
+        Livewire::test(ViewUser::class, ['record' => $this->member->id])
             ->assertSee('Email verified')
             ->assertSchemaStateSet([
                 'status_badges' => [
@@ -305,7 +305,7 @@ class PersonalDataAcknowledgementTest extends TestCase
 
         $this->member->forceFill(['suspended' => false])->save();
 
-        Livewire::test(ViewUser::class, ['record' => $this->member->getKey()])
+        Livewire::test(ViewUser::class, ['record' => $this->member->id])
             ->assertSchemaStateSet([
                 'status_badges' => [
                     AccountStatus::Active,
@@ -321,7 +321,7 @@ class PersonalDataAcknowledgementTest extends TestCase
             'email_verified_at' => null,
         ])->save();
 
-        Livewire::test(ViewUser::class, ['record' => $this->member->getKey()])
+        Livewire::test(ViewUser::class, ['record' => $this->member->id])
             ->assertSee('Email not verified')
             ->assertSchemaStateSet([
                 'status_badges' => [
@@ -336,13 +336,13 @@ class PersonalDataAcknowledgementTest extends TestCase
         Filament::setCurrentPanel('teams');
         $this->actingAs($this->manager);
 
-        Livewire::test(ViewMember::class, ['record' => $this->member->getKey()])
+        Livewire::test(ViewMember::class, ['record' => $this->member->id])
             ->assertSee('Email verified')
             ->assertDontSee('Email not verified');
 
         $this->member->forceFill(['email_verified_at' => null])->save();
 
-        Livewire::test(ViewMember::class, ['record' => $this->member->getKey()])
+        Livewire::test(ViewMember::class, ['record' => $this->member->id])
             ->assertSee('Email not verified')
             ->assertDontSee('alex@example.test');
     }
@@ -355,7 +355,7 @@ class PersonalDataAcknowledgementTest extends TestCase
         $this->actingAs($this->manager);
         Filament::setTenant($team);
 
-        Livewire::test(ViewMember::class, ['record' => $placeholder->getKey()])
+        Livewire::test(ViewMember::class, ['record' => $placeholder->id])
             ->assertSee('Invited')
             ->assertDontSee('Email not verified')
             ->assertDontSee('invitee@example.test')
@@ -373,7 +373,7 @@ class PersonalDataAcknowledgementTest extends TestCase
         $this->actingAs($this->manager);
         Filament::setTenant($team);
 
-        Livewire::test(EditMember::class, ['record' => $placeholder->getKey()])
+        Livewire::test(EditMember::class, ['record' => $placeholder->id])
             ->assertSee('Invited')
             ->assertDontSee('invitee@example.test')
             ->call('acknowledgePersonalData', PersonalDataSection::ContactDetails->value)
@@ -391,7 +391,7 @@ class PersonalDataAcknowledgementTest extends TestCase
         $this->actingAs($this->manager);
         Filament::setTenant($this->manager->managedTeams()->first());
 
-        Livewire::test(ViewMember::class, ['record' => $placeholder->getKey()])
+        Livewire::test(ViewMember::class, ['record' => $placeholder->id])
             ->assertSee('No invitation')
             ->assertDontSee('Email not verified')
             ->call('acknowledgePersonalData', PersonalDataSection::ContactDetails->value)
@@ -421,7 +421,7 @@ class PersonalDataAcknowledgementTest extends TestCase
         Filament::setCurrentPanel('teams');
         $this->actingAs($this->manager);
 
-        Livewire::test(ViewMember::class, ['record' => $this->member->getKey()])
+        Livewire::test(ViewMember::class, ['record' => $this->member->id])
             ->call('acknowledgePersonalData', 'everything');
 
         $this->assertDatabaseCount('personal_data_acknowledgements', 0);

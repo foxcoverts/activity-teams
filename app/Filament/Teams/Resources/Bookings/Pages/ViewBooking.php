@@ -9,14 +9,17 @@ use App\Filament\Bookings\CompleteDebriefAction;
 use App\Filament\Bookings\LogbookEntryAction;
 use App\Filament\Bookings\RefreshesWhenAttendanceChanges;
 use App\Filament\Concerns\TogglesTimelineAudience;
+use App\Filament\Support\Infolists\WeatherEntry;
 use App\Filament\Teams\Resources\Bookings\BookingResource;
 use App\Filament\Teams\Resources\Bookings\BookingStatusActions;
 use App\Filament\Teams\Resources\Bookings\BookingTimeline;
+use App\Filament\Teams\Resources\Bookings\Schemas\BookingInfolist;
 use App\Livewire\BookingTasks;
 use App\Livewire\Comments;
 use App\Livewire\RelatedBookings;
 use App\Models\Booking;
 use App\Models\User;
+use App\Services\OpenMeteoWeatherService;
 use App\Support\MarkSubjectInboxRead;
 use App\Tours\TourTarget;
 use Filament\Resources\Pages\ViewRecord;
@@ -26,6 +29,7 @@ use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Livewire;
 use Filament\Schemas\Schema;
 use Illuminate\Contracts\Support\Htmlable;
+use Livewire\Attributes\Async;
 
 class ViewBooking extends ViewRecord
 {
@@ -166,5 +170,46 @@ class ViewBooking extends ViewRecord
         }
 
         return $actions;
+    }
+
+    #[Async]
+    public function refreshBookingWeather(): void
+    {
+        $booking = $this->getRecord();
+
+        if ($booking instanceof Booking) {
+            WeatherEntry::refresh($booking);
+            $this->partiallyRenderSchemaComponent('infolist.'.BookingInfolist::DETAILS_KEY);
+        }
+    }
+
+    public function suggestCompleteDebriefWeather(): void
+    {
+        $index = array_key_last($this->mountedActions);
+
+        if ($index === null || ($this->mountedActions[$index]['name'] ?? null) !== 'completeDebrief') {
+            return;
+        }
+
+        $data = $this->mountedActions[$index]['data'] ?? [];
+
+        if (! (bool) ($data['weather_loading'] ?? false)) {
+            return;
+        }
+
+        if (! (bool) ($data['weather_touched'] ?? false) && blank($data['weather'] ?? null)) {
+            $booking = $this->getRecord();
+
+            if ($booking instanceof Booking) {
+                $condition = app(OpenMeteoWeatherService::class)->conditionForBooking($booking);
+
+                if ($condition !== null) {
+                    $data['weather'] = $condition->value;
+                }
+            }
+        }
+
+        $data['weather_loading'] = false;
+        $this->mountedActions[$index]['data'] = $data;
     }
 }

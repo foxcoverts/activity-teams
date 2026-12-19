@@ -24,7 +24,7 @@ class TaskMailThread
             'summary' => $task->summary,
         ]);
 
-        $venue = $task->location?->name ?? $task->venue?->name;
+        $venue = $task->location->name ?? $task->venue?->name;
 
         if (filled($venue)) {
             $subject .= __(' at :venue', ['venue' => $venue]);

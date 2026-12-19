@@ -26,7 +26,7 @@ class GuestListTest extends TestCase
     private function attendAll(Booking $booking, array $attendees): void
     {
         foreach ($attendees as [$attendee, $status]) {
-            $booking->attendees()->attach($attendee->getKey(), [
+            $booking->attendees()->attach($attendee->id, [
                 'status' => $status->value,
                 'token' => BookingAttendance::generateToken(),
             ]);
@@ -57,8 +57,8 @@ class GuestListTest extends TestCase
         $team->grant($suspended, MembershipRole::Member);
         $formerMember = User::factory()->guest()->create(['name' => 'Former member']);
         $booking = Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
-            'lead_instructor_id' => $manager->getKey(),
+            'team_id' => $team->id,
+            'lead_instructor_id' => $manager->id,
         ]);
         $this->attendAll($booking, [
             [$manager, BookingAttendeeStatus::Accepted],
@@ -106,8 +106,8 @@ class GuestListTest extends TestCase
         $declined = User::factory()->create(['name' => 'Declined attendee']);
         $awaiting = User::factory()->create(['name' => 'Awaiting attendee']);
         $booking = Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
-            'lead_instructor_id' => $lead->getKey(),
+            'team_id' => $team->id,
+            'lead_instructor_id' => $lead->id,
         ]);
         $this->attendAll($booking, [
             [$lead, BookingAttendeeStatus::Accepted],
@@ -135,8 +135,8 @@ class GuestListTest extends TestCase
         $awaiting = User::factory()->create(['name' => 'Awaiting attendee']);
         $team->grant($awaiting, MembershipRole::Member);
         $booking = Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
-            'lead_instructor_id' => $manager->getKey(),
+            'team_id' => $team->id,
+            'lead_instructor_id' => $manager->id,
         ]);
         $this->attendAll($booking, [
             [$manager, BookingAttendeeStatus::Accepted],
@@ -165,14 +165,14 @@ class GuestListTest extends TestCase
         $declined = User::factory()->create(['name' => 'Declined attendee']);
         $team->grant($declined, MembershipRole::Member);
         $booking = Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
-            'lead_instructor_id' => $manager->getKey(),
+            'team_id' => $team->id,
+            'lead_instructor_id' => $manager->id,
         ]);
-        $booking->attendees()->attach($member->getKey(), [
+        $booking->attendees()->attach($member->id, [
             'status' => BookingAttendeeStatus::Accepted->value,
             'token' => BookingAttendance::generateToken(),
         ]);
-        $booking->attendees()->attach($declined->getKey(), [
+        $booking->attendees()->attach($declined->id, [
             'status' => BookingAttendeeStatus::Declined->value,
             'token' => BookingAttendance::generateToken(),
         ]);
@@ -225,36 +225,36 @@ class GuestListTest extends TestCase
         $team->grant($declined, MembershipRole::Member);
         $formerMember = User::factory()->guest()->create(['name' => 'Former member']);
         $booking = Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
-            'lead_instructor_id' => $manager->getKey(),
+            'team_id' => $team->id,
+            'lead_instructor_id' => $manager->id,
         ]);
-        $booking->attendees()->attach($manager->getKey(), [
+        $booking->attendees()->attach($manager->id, [
             'status' => BookingAttendeeStatus::Accepted->value,
             'token' => BookingAttendance::generateToken(),
         ]);
-        $booking->attendees()->attach($member->getKey(), [
+        $booking->attendees()->attach($member->id, [
             'status' => BookingAttendeeStatus::Tentative->value,
             'token' => BookingAttendance::generateToken(),
         ]);
-        $booking->attendees()->attach($accepted->getKey(), [
+        $booking->attendees()->attach($accepted->id, [
             'status' => BookingAttendeeStatus::Accepted->value,
             'token' => BookingAttendance::generateToken(),
         ]);
-        $booking->attendees()->attach($parent->getKey(), [
+        $booking->attendees()->attach($parent->id, [
             'status' => BookingAttendeeStatus::Accepted->value,
             'token' => BookingAttendance::generateToken(),
         ]);
-        $booking->attendees()->attach($declined->getKey(), [
+        $booking->attendees()->attach($declined->id, [
             'status' => BookingAttendeeStatus::Declined->value,
             'token' => BookingAttendance::generateToken(),
         ]);
-        $booking->attendees()->attach($formerMember->getKey(), [
+        $booking->attendees()->attach($formerMember->id, [
             'status' => BookingAttendeeStatus::NeedsAction->value,
             'token' => BookingAttendance::generateToken(),
         ]);
 
         $this->actingAs($manager);
-        $attendee = $booking->attendees()->whereKey($member->getKey())->firstOrFail();
+        $attendee = $booking->attendees()->whereKey($member->id)->firstOrFail();
         $this->assertTrue($manager->can('override', $attendee->attendance));
         $this->assertTrue($manager->can('delete', $attendee->attendance));
 
@@ -278,7 +278,7 @@ class GuestListTest extends TestCase
             ->assertSee('Add')
             ->assertSee('Invite')
             ->assertDontSeeHtml('<h3 class="invite-heading">Guest list</h3>')
-            ->assertSeeHtml("wire:click=\"mountTableAction('editAttendance', '{$member->getKey()}')\"");
+            ->assertSeeHtml("wire:click=\"mountTableAction('editAttendance', '{$member->id}')\"");
 
         $this->assertSame(0, substr_count($relationManager->html(), '<h3 class="invite-heading">'));
     }

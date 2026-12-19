@@ -30,7 +30,7 @@ class RelatedBookingTest extends TestCase
     {
         parent::setUp();
 
-        // weekend() fixtures are 12–13 Dec; related picker candidates use future().
+        // weekend() fixtures are 12–13 Dec; related picker candidates use todayOrFuture().
         $this->travelTo(Carbon::parse('2026-11-15 12:00:00', 'Europe/London'));
     }
 
@@ -45,7 +45,7 @@ class RelatedBookingTest extends TestCase
             'record' => $saturday,
         ])
             ->callAction('add', data: [
-                'related_id' => $sunday->getKey(),
+                'related_id' => $sunday->id,
             ])
             ->assertSee($sunday->relatedLabel());
 
@@ -64,7 +64,7 @@ class RelatedBookingTest extends TestCase
         Livewire::test(RelatedBookings::class, [
             'record' => $saturday,
         ])
-            ->call('remove', $sunday->getKey())
+            ->call('remove', $sunday->id)
             ->assertSee('No related bookings.');
 
         $this->assertTrue($saturday->fresh()->related->isEmpty());
@@ -76,13 +76,13 @@ class RelatedBookingTest extends TestCase
         [$manager, $saturday, $sunday] = $this->weekend();
         $team = $manager->managedTeams()->firstOrFail();
         $cancelled = Booking::factory()->cancelled()->create([
-            'team_id' => $team->getKey(),
+            'team_id' => $team->id,
             'start_at' => '2026-12-14 09:00:00',
             'end_at' => '2026-12-14 11:00:00',
             'timezone' => 'Europe/London',
         ]);
         $past = Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
+            'team_id' => $team->id,
             'start_at' => '2026-10-01 09:00:00',
             'end_at' => '2026-10-01 11:00:00',
             'timezone' => 'Europe/London',
@@ -98,10 +98,10 @@ class RelatedBookingTest extends TestCase
             ->assertSchemaComponentExists('related_id', checkComponentUsing: function (Select $select) use ($saturday, $sunday, $cancelled, $past): bool {
                 $options = $select->getOptions();
 
-                return isset($options[$sunday->getKey()])
-                    && ! isset($options[$saturday->getKey()])
-                    && ! isset($options[$cancelled->getKey()])
-                    && ! isset($options[$past->getKey()]);
+                return isset($options[$sunday->id])
+                    && ! isset($options[$saturday->id])
+                    && ! isset($options[$cancelled->id])
+                    && ! isset($options[$past->id]);
             });
     }
 
@@ -111,7 +111,7 @@ class RelatedBookingTest extends TestCase
         $otherTeam = Team::factory()->create();
         $otherManager = User::factory()->teamManager($otherTeam)->create();
         $foreign = Booking::factory()->confirmed()->create([
-            'team_id' => $otherTeam->getKey(),
+            'team_id' => $otherTeam->id,
             'start_at' => '2026-12-13 09:00:00',
             'end_at' => '2026-12-13 11:00:00',
             'timezone' => 'Europe/London',
@@ -128,13 +128,13 @@ class RelatedBookingTest extends TestCase
         ])
             ->mountAction('add')
             ->assertSchemaComponentExists('related_id', checkComponentUsing: function (Select $select) use ($foreign): bool {
-                return ! isset($select->getOptions()[$foreign->getKey()]);
+                return ! isset($select->getOptions()[$foreign->id]);
             });
 
         Livewire::test(RelatedBookings::class, [
             'record' => $saturday,
         ])
-            ->call('add', $foreign->getKey())
+            ->call('add', $foreign->id)
             ->assertNotFound();
 
         $this->assertTrue($saturday->fresh()->related->isEmpty());
@@ -164,7 +164,7 @@ class RelatedBookingTest extends TestCase
         Livewire::test(RelatedBookings::class, [
             'record' => $saturday,
         ])
-            ->call('add', $sunday->getKey())
+            ->call('add', $sunday->id)
             ->assertForbidden();
     }
 
@@ -175,7 +175,7 @@ class RelatedBookingTest extends TestCase
         $member = User::factory()->create();
         $team->grant($member, MembershipRole::Member);
         $hidden = Booking::factory()->create([
-            'team_id' => $team->getKey(),
+            'team_id' => $team->id,
             'activity_id' => $saturday->activity_id,
             'start_at' => '2026-12-13 09:00:00',
             'end_at' => '2026-12-13 11:00:00',
@@ -261,10 +261,11 @@ class RelatedBookingTest extends TestCase
         Filament::setCurrentPanel('teams');
         $this->actingAs($manager);
 
-        Livewire::test(TeamsViewBooking::class, ['record' => $saturday->getRouteKey()])
+        $page = Livewire::test(TeamsViewBooking::class, ['record' => $saturday->getRouteKey()])
             ->assertSee('Related bookings')
-            ->assertSeeLivewire(RelatedBookings::class)
             ->assertSee(__('Add'));
+
+        $this->assertSeeLivewireIn($page, RelatedBookings::class);
     }
 
     public function test_a_manager_does_not_see_related_bookings_on_a_past_booking_with_nothing_to_add(): void
@@ -279,9 +280,10 @@ class RelatedBookingTest extends TestCase
         Filament::setCurrentPanel('teams');
         $this->actingAs($manager);
 
-        Livewire::test(TeamsViewBooking::class, ['record' => $past->getRouteKey()])
-            ->assertDontSee('Related bookings')
-            ->assertDontSeeLivewire(RelatedBookings::class);
+        $page = Livewire::test(TeamsViewBooking::class, ['record' => $past->getRouteKey()])
+            ->assertDontSee('Related bookings');
+
+        $this->assertDontSeeLivewireIn($page, RelatedBookings::class);
     }
 
     public function test_a_past_booking_still_shows_related_bookings_when_linked(): void
@@ -312,7 +314,7 @@ class RelatedBookingTest extends TestCase
     {
         [$manager, $saturday, $sunday] = $this->weekend();
         $attendee = User::factory()->create();
-        $saturday->attendees()->attach($attendee->getKey(), [
+        $saturday->attendees()->attach($attendee->id, [
             'status' => 'accepted',
             'token' => BookingAttendance::generateToken(),
         ]);
@@ -327,8 +329,8 @@ class RelatedBookingTest extends TestCase
         $this->assertNotSame($saturday->uid, $sunday->uid);
         $this->assertSame($reference, $invite->headers()->referencesString());
         $this->assertSame($reference, $updated->headers()->referencesString());
-        $this->assertStringNotContainsString($sunday->getKey(), $invite->headers()->referencesString());
-        $this->assertStringStartsWith('booking+'.$saturday->getKey().'@', $saturday->uid);
+        $this->assertStringNotContainsString($sunday->id, $invite->headers()->referencesString());
+        $this->assertStringStartsWith('booking+'.$saturday->id.'@', $saturday->uid);
     }
 
     /**
@@ -342,16 +344,16 @@ class RelatedBookingTest extends TestCase
         $team->addActivity($activity);
 
         $saturday = Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
-            'activity_id' => $activity->getKey(),
+            'team_id' => $team->id,
+            'activity_id' => $activity->id,
             'start_at' => '2026-12-12 09:00:00',
             'end_at' => '2026-12-12 11:00:00',
             'timezone' => 'Europe/London',
             'group_name' => 'Foxes',
         ]);
         $sunday = Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
-            'activity_id' => $activity->getKey(),
+            'team_id' => $team->id,
+            'activity_id' => $activity->id,
             'start_at' => '2026-12-13 09:00:00',
             'end_at' => '2026-12-13 11:00:00',
             'timezone' => 'Europe/London',

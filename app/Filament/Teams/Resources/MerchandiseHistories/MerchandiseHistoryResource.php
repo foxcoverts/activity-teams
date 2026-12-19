@@ -55,8 +55,12 @@ class MerchandiseHistoryResource extends Resource
         return MerchandiseHistoriesTable::configure($table);
     }
 
+    /**
+     * @return Builder<MerchandiseHistory>
+     */
     public static function getEloquentQuery(): Builder
     {
+        /** @var Builder<MerchandiseHistory> $query */
         $query = parent::getEloquentQuery()
             ->with(['user', 'variant.item']);
 

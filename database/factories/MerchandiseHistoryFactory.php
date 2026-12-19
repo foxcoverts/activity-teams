@@ -51,7 +51,7 @@ class MerchandiseHistoryFactory extends Factory
 
             return [
                 'merchandise_item_variant_id' => $variant->getKey(),
-                'team_id' => $variant->item?->team_id,
+                'team_id' => $variant->item->team_id,
             ];
         });
     }

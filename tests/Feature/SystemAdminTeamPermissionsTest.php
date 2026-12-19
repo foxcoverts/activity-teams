@@ -7,6 +7,7 @@ use App\Actions\ConfirmAttendanceAction;
 use App\Enums\BookingAttendeeStatus;
 use App\Enums\MembershipRole;
 use App\Enums\TeamFeature;
+use App\Enums\WeatherCondition;
 use App\Filament\Bookings\CompleteDebriefAction as CompleteDebriefFilamentAction;
 use App\Filament\Bookings\ConfirmAttendeesAction;
 use App\Filament\Member\Pages\Calendar as MemberCalendar;
@@ -74,11 +75,11 @@ class SystemAdminTeamPermissionsTest extends TestCase
             'end_at' => now()->addHour(),
         ]);
         $member = User::factory()->teamMember($this->team)->create();
-        $booking->attendees()->attach($member->getKey(), [
+        $booking->attendees()->attach($member->id, [
             'status' => BookingAttendeeStatus::Accepted->value,
         ]);
-        $attendance = $booking->attendees()->find($member)->attendance;
-        assert($attendance instanceof BookingAttendance);
+        $attendance = $booking->attendees()->findOrFail($member->id)->attendance;
+        $this->assertSame(BookingAttendance::class, $attendance::class);
 
         $this->actingAs($this->admin);
         Filament::setTenant($this->team);
@@ -95,7 +96,7 @@ class SystemAdminTeamPermissionsTest extends TestCase
 
         try {
             app(ConfirmAttendanceAction::class)($booking, $this->admin, [
-                (string) $member->getKey() => ConfirmAttendanceAction::MARK_CONFIRM,
+                (string) $member->id => ConfirmAttendanceAction::MARK_CONFIRM,
             ]);
             $this->fail('System admin confirmed attendance without managing the team.');
         } catch (ValidationException $exception) {
@@ -106,11 +107,11 @@ class SystemAdminTeamPermissionsTest extends TestCase
             app(CompleteDebriefAction::class)($booking, $this->admin, [
                 'hours' => 2,
                 'participant_count' => 4,
-                'weather' => 'Dry',
+                'weather' => WeatherCondition::ClearSky,
                 'notes' => null,
                 'equipment_set_ids' => [],
                 'marks' => [
-                    (string) $member->getKey() => ConfirmAttendanceAction::MARK_CONFIRM,
+                    (string) $member->id => ConfirmAttendanceAction::MARK_CONFIRM,
                 ],
             ]);
             $this->fail('System admin completed a debrief without managing the team.');
@@ -189,7 +190,7 @@ class SystemAdminTeamPermissionsTest extends TestCase
             'end_at' => now()->addHour(),
         ]);
         $member = User::factory()->teamMember($this->team)->create();
-        $booking->attendees()->attach($member->getKey(), [
+        $booking->attendees()->attach($member->id, [
             'status' => BookingAttendeeStatus::Accepted->value,
         ]);
 

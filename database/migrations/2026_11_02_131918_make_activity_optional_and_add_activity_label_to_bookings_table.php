@@ -12,7 +12,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('bookings', function (Blueprint $table) {
+        Schema::table('bookings', function (Blueprint $table): void {
             $table->foreignUlid('activity_id')->nullable()->change();
             $table->foreignUlid('audience_id')->nullable()->change();
             $table->string('activity_label')->nullable()->after('audience_id');
@@ -34,7 +34,7 @@ return new class extends Migration
             throw new RuntimeException('Custom booking activities and labels must be migrated safely before this migration can be rolled back.');
         }
 
-        Schema::table('bookings', function (Blueprint $table) {
+        Schema::table('bookings', function (Blueprint $table): void {
             $table->dropColumn('activity_label');
             $table->foreignUlid('activity_id')->nullable(false)->change();
             $table->foreignUlid('audience_id')->nullable(false)->change();

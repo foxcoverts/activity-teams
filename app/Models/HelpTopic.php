@@ -9,6 +9,12 @@ use Illuminate\Database\Eloquent\Model;
  * Virtual Filament record for a Help tour. Never persisted — constructed from
  * TourRegistry. ViewHelp keeps the tour key as a string in Livewire state so
  * ModelSynth does not try to SELECT from a help_topics table.
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|HelpTopic newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|HelpTopic newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|HelpTopic query()
+ *
+ * @mixin \Eloquent
  */
 class HelpTopic extends Model
 {

@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         // No foreign keys: the record must survive deletion of either account.
-        Schema::create('personal_data_acknowledgements', function (Blueprint $table) {
+        Schema::create('personal_data_acknowledgements', function (Blueprint $table): void {
             $table->id();
             $table->ulid('viewer_id');
             $table->string('viewer_name');

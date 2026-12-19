@@ -60,7 +60,7 @@ class InboundMailResourceTest extends TestCase
 
         $url = AdminKeyResource::getUrl('view', ['record' => $key], panel: 'admin');
 
-        Livewire::test(ViewInboundMail::class, ['record' => $mail->getKey()])
+        Livewire::test(ViewInboundMail::class, ['record' => $mail->id])
             ->assertSuccessful()
             ->assertSeeText('Key · Cupboard key')
             ->assertSeeHtml('href="'.$url.'"');
@@ -78,7 +78,7 @@ class InboundMailResourceTest extends TestCase
 
         $url = AdminTeamResource::getUrl('edit', ['record' => $team], panel: 'admin');
 
-        Livewire::test(ViewInboundMail::class, ['record' => $mail->getKey()])
+        Livewire::test(ViewInboundMail::class, ['record' => $mail->id])
             ->assertSuccessful()
             ->assertSeeText('Team · Climbing')
             ->assertSeeHtml('href="'.$url.'"');
@@ -100,7 +100,7 @@ class InboundMailResourceTest extends TestCase
             'record' => $booking,
         ], panel: 'teams', tenant: $booking->team);
 
-        Livewire::test(ViewInboundMail::class, ['record' => $mail->getKey()])
+        Livewire::test(ViewInboundMail::class, ['record' => $mail->id])
             ->assertSuccessful()
             ->assertSeeText('Booking · Evening climb')
             ->assertDontSeeHtml('href="'.$url.'"');
@@ -124,7 +124,7 @@ class InboundMailResourceTest extends TestCase
             'record' => $booking,
         ], panel: 'teams', tenant: $booking->team);
 
-        Livewire::test(ViewInboundMail::class, ['record' => $mail->getKey()])
+        Livewire::test(ViewInboundMail::class, ['record' => $mail->id])
             ->assertSuccessful()
             ->assertSeeText('Booking · Evening climb')
             ->assertSeeHtml('href="'.$url.'"');
@@ -149,7 +149,7 @@ class InboundMailResourceTest extends TestCase
             'record' => $task,
         ], panel: 'teams', tenant: $team);
 
-        Livewire::test(ViewInboundMail::class, ['record' => $mail->getKey()])
+        Livewire::test(ViewInboundMail::class, ['record' => $mail->id])
             ->assertSuccessful()
             ->assertSeeText('Task · Restock chalk')
             ->assertSeeHtml('href="'.$url.'"');
@@ -169,7 +169,7 @@ class InboundMailResourceTest extends TestCase
 
         $this->actingAs($admin);
 
-        Livewire::test(ViewInboundMail::class, ['record' => $mail->getKey()])
+        Livewire::test(ViewInboundMail::class, ['record' => $mail->id])
             ->assertSuccessful()
             ->assertSeeText('Sorry I can\'t attend, I will be in Verona.')
             ->assertSeeText('Parsed')

@@ -75,7 +75,7 @@ class UserDirectoryDisplayTest extends TestCase
         Filament::setCurrentPanel('admin');
         $this->actingAs($admin);
 
-        Livewire::test(ViewUser::class, ['record' => $admin->getKey()])
+        Livewire::test(ViewUser::class, ['record' => $admin->id])
             ->assertSchemaStateSet([
                 'status_badges' => [
                     AccountStatus::Active,
@@ -94,7 +94,7 @@ class UserDirectoryDisplayTest extends TestCase
         Filament::setCurrentPanel('admin');
         $this->actingAs($admin);
 
-        Livewire::test(ViewUser::class, ['record' => $member->getKey()])
+        Livewire::test(ViewUser::class, ['record' => $member->id])
             ->assertSchemaStateSet([
                 'status_badges' => [
                     AccountStatus::Active,
@@ -110,7 +110,7 @@ class UserDirectoryDisplayTest extends TestCase
         Filament::setCurrentPanel('admin');
         $this->actingAs($admin);
 
-        Livewire::test(ViewUser::class, ['record' => $admin->getKey()])
+        Livewire::test(ViewUser::class, ['record' => $admin->id])
             ->assertSchemaStateSet([
                 'status_badges' => [
                     AccountStatus::Active,
@@ -127,7 +127,7 @@ class UserDirectoryDisplayTest extends TestCase
         Filament::setCurrentPanel('admin');
         $this->actingAs($admin);
 
-        Livewire::test(ViewUser::class, ['record' => $suspended->getKey()])
+        Livewire::test(ViewUser::class, ['record' => $suspended->id])
             ->assertSchemaStateSet([
                 'status_badges' => [
                     AccountStatus::Suspended,

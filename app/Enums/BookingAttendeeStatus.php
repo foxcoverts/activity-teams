@@ -15,6 +15,11 @@ enum BookingAttendeeStatus: string implements HasColor, HasIcon, HasLabel
     case Declined = 'declined';
     case NeedsAction = 'needs-action';
 
+    public static function tryFromPartstat(string $partstat): ?self
+    {
+        return self::tryFrom(strtolower($partstat));
+    }
+
     public function getLabel(): string
     {
         return match ($this) {

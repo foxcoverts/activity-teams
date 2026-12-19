@@ -25,11 +25,11 @@ class BookingGlobalSearchTest extends TestCase
         $activity = Activity::factory()->withAudience($audience)->create(['name' => 'Wall']);
         $venue = Venue::factory()->create(['name' => 'Fox Coverts Campsite']);
         $booking = Booking::factory()->forTeam($team)->confirmed()->create([
-            'activity_id' => $activity->getKey(),
+            'activity_id' => $activity->id,
             'activity_label' => 'Climbing',
-            'audience_id' => $audience->getKey(),
+            'audience_id' => $audience->id,
             'group_name' => '1st Anytown Scouts',
-            'venue_id' => $venue->getKey(),
+            'venue_id' => $venue->id,
             'start_at' => '2026-10-24 10:30:00',
             'end_at' => '2026-10-24 12:30:00',
             'timezone' => 'Europe/London',
@@ -63,9 +63,9 @@ class BookingGlobalSearchTest extends TestCase
         $audience = Audience::factory()->create(['name' => 'Scouts']);
         $activity = Activity::factory()->withAudience($audience)->create();
         Booking::factory()->forTeam($team)->confirmed()->create([
-            'activity_id' => $activity->getKey(),
+            'activity_id' => $activity->id,
             'activity_label' => 'Climbing',
-            'audience_id' => $audience->getKey(),
+            'audience_id' => $audience->id,
             'group_name' => '1st Anytown Scouts',
         ]);
 
@@ -87,9 +87,9 @@ class BookingGlobalSearchTest extends TestCase
         $audience = Audience::factory()->create(['name' => 'Explorers']);
         $activity = Activity::factory()->withAudience($audience)->create();
         Booking::factory()->forTeam($team)->confirmed()->create([
-            'activity_id' => $activity->getKey(),
+            'activity_id' => $activity->id,
             'activity_label' => 'Climbing',
-            'audience_id' => $audience->getKey(),
+            'audience_id' => $audience->id,
             'group_name' => null,
         ]);
 
@@ -114,36 +114,36 @@ class BookingGlobalSearchTest extends TestCase
         $this->travelTo('2026-12-07 12:00:00');
 
         Booking::factory()->forTeam($team)->confirmed()->create([
-            'activity_id' => $activity->getKey(),
+            'activity_id' => $activity->id,
             'activity_label' => 'Maintenance',
-            'audience_id' => $audience->getKey(),
+            'audience_id' => $audience->id,
             'group_name' => 'Past far',
             'start_at' => '2024-04-02 08:00:00',
             'end_at' => '2024-04-02 14:00:00',
             'timezone' => 'UTC',
         ]);
         Booking::factory()->forTeam($team)->confirmed()->create([
-            'activity_id' => $activity->getKey(),
+            'activity_id' => $activity->id,
             'activity_label' => 'Maintenance',
-            'audience_id' => $audience->getKey(),
+            'audience_id' => $audience->id,
             'group_name' => 'Past recent',
             'start_at' => '2026-12-01 09:00:00',
             'end_at' => '2026-12-01 15:00:00',
             'timezone' => 'UTC',
         ]);
         Booking::factory()->forTeam($team)->confirmed()->create([
-            'activity_id' => $activity->getKey(),
+            'activity_id' => $activity->id,
             'activity_label' => 'Maintenance',
-            'audience_id' => $audience->getKey(),
+            'audience_id' => $audience->id,
             'group_name' => 'Later upcoming',
             'start_at' => '2026-12-20 09:00:00',
             'end_at' => '2026-12-20 15:00:00',
             'timezone' => 'UTC',
         ]);
         Booking::factory()->forTeam($team)->confirmed()->create([
-            'activity_id' => $activity->getKey(),
+            'activity_id' => $activity->id,
             'activity_label' => 'Maintenance',
-            'audience_id' => $audience->getKey(),
+            'audience_id' => $audience->id,
             'group_name' => 'This weekend',
             'start_at' => '2026-12-13 09:00:00',
             'end_at' => '2026-12-13 15:00:00',

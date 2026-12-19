@@ -95,9 +95,9 @@ class AddBookingTest extends TestCase
 
         Livewire::test(CreateBooking::class)
             ->assertFormSet([
-                'activity_id' => $activity->getKey(),
+                'activity_id' => $activity->id,
                 'audience_id' => $audienceId,
-                'venue_id' => $venue->getKey(),
+                'venue_id' => $venue->id,
             ])
             ->assertFormFieldExists('activity_id', fn (Select $field): bool => ! $field->canSelectPlaceholder())
             ->assertFormFieldExists('venue_id', fn (Select $field): bool => ! $field->canSelectPlaceholder())
@@ -140,15 +140,15 @@ class AddBookingTest extends TestCase
 
         $booking = Booking::query()->firstOrFail();
         $privateVenue = Venue::onlyPrivate()
-            ->where('booking_id', $booking->getKey())
+            ->where('booking_id', $booking->id)
             ->firstOrFail();
 
         $this->assertNull($booking->activity_id);
         $this->assertNull($booking->audience_id);
         $this->assertSame('Planning meeting', $booking->activityTitle());
-        $this->assertSame($privateVenue->getKey(), $booking->venue_id);
+        $this->assertSame($privateVenue->id, $booking->venue_id);
         $this->assertSame('A home address', $privateVenue->name);
-        $this->assertFalse($team->venues()->whereKey($privateVenue->getKey())->exists());
+        $this->assertFalse($team->venues()->whereKey($privateVenue->id)->exists());
         $this->assertSame(0, Venue::query()->count());
 
         $this->get(BookingResource::getUrl('view', ['record' => $booking], panel: 'teams'))
@@ -168,19 +168,19 @@ class AddBookingTest extends TestCase
         $this->actingAs($manager);
 
         $lead = User::factory()->create();
-        $booking->attendees()->attach($lead->getKey(), [
+        $booking->attendees()->attach($lead->id, [
             'status' => BookingAttendeeStatus::Accepted->value,
             'token' => BookingAttendance::generateToken(),
         ]);
 
         Livewire::test(EditBooking::class, ['record' => $booking->getRouteKey()])
-            ->callAction('confirmBooking', data: ['lead_instructor_id' => $lead->getKey()])
+            ->callAction('confirmBooking', data: ['lead_instructor_id' => $lead->id])
             ->assertHasNoFormErrors();
 
         $booking->refresh();
         $this->assertSame(BookingStatus::Confirmed, $booking->status);
-        $this->assertSame($lead->getKey(), $booking->lead_instructor_id);
-        $this->assertSame($privateVenue->getKey(), $booking->venue_id);
+        $this->assertSame($lead->id, $booking->lead_instructor_id);
+        $this->assertSame($privateVenue->id, $booking->venue_id);
 
         Livewire::test(EditBooking::class, ['record' => $booking->getRouteKey()])
             ->callAction('cancelBooking', data: ['reason' => 'Weather'])
@@ -192,10 +192,10 @@ class AddBookingTest extends TestCase
 
         $booking->refresh();
         $this->assertSame(BookingStatus::Tentative, $booking->status);
-        $this->assertSame($privateVenue->getKey(), $booking->venue_id);
+        $this->assertSame($privateVenue->id, $booking->venue_id);
 
         $booking->delete();
-        $this->assertDatabaseMissing('venues', ['id' => $privateVenue->getKey()]);
+        $this->assertDatabaseMissing('venues', ['id' => $privateVenue->id]);
     }
 
     public function test_private_venue_names_can_repeat_across_bookings(): void
@@ -328,7 +328,7 @@ class AddBookingTest extends TestCase
         Venue::factory()->create();
 
         $booking = Booking::factory()->forTeam($team)->create([
-            'activity_id' => $climbing->getKey(),
+            'activity_id' => $climbing->id,
             'audience_id' => $audienceId,
             'activity_label' => 'Maintenance',
         ]);
@@ -337,15 +337,15 @@ class AddBookingTest extends TestCase
 
         Livewire::test(EditBooking::class, ['record' => $booking->getRouteKey()])
             ->assertFormSet([
-                'activity_id' => $climbing->getKey(),
+                'activity_id' => $climbing->id,
                 'activity_label' => 'Maintenance',
             ])
             ->assertFormFieldVisible('activity_label')
             ->fillForm([
-                'activity_id' => $combined->getKey(),
+                'activity_id' => $combined->id,
             ])
             ->assertFormSet([
-                'activity_id' => $combined->getKey(),
+                'activity_id' => $combined->id,
                 'activity_label' => 'Maintenance',
             ])
             ->assertFormFieldVisible('activity_label')
@@ -354,7 +354,7 @@ class AddBookingTest extends TestCase
 
         $booking->refresh();
 
-        $this->assertSame($combined->getKey(), $booking->activity_id);
+        $this->assertSame($combined->id, $booking->activity_id);
         $this->assertSame('Maintenance', $booking->activity_label);
         $this->assertSame('Maintenance', $booking->activityTitle());
     }
@@ -370,14 +370,14 @@ class AddBookingTest extends TestCase
 
         Livewire::test(CreateBooking::class)
             ->fillForm([
-                'activity_id' => $activity->getKey(),
+                'activity_id' => $activity->id,
             ])
             ->assertFormFieldVisible('activity_label')
             ->assertFormComponentActionHidden('activity_id', 'showAs')
             ->fillForm([
-                'activity_id' => $activity->getKey(),
+                'activity_id' => $activity->id,
                 'audience_id' => $audienceId,
-                'venue_id' => $venue->getKey(),
+                'venue_id' => $venue->id,
                 'start_date' => '2026-10-24',
                 'start_time' => '09:30',
                 'end_time' => '11:30',
@@ -388,10 +388,10 @@ class AddBookingTest extends TestCase
 
         Livewire::test(CreateBooking::class)
             ->fillForm([
-                'activity_id' => $activity->getKey(),
+                'activity_id' => $activity->id,
                 'audience_id' => $audienceId,
                 'activity_label' => 'Tower Inspection',
-                'venue_id' => $venue->getKey(),
+                'venue_id' => $venue->id,
                 'start_date' => '2026-10-24',
                 'start_time' => '09:30',
                 'end_time' => '11:30',
@@ -411,7 +411,7 @@ class AddBookingTest extends TestCase
     {
         $activity = Activity::factory()->requiresActivityLabel()->create(['name' => 'Climbing Access']);
         $booking = Booking::factory()->create([
-            'activity_id' => $activity->getKey(),
+            'activity_id' => $activity->id,
             'activity_label' => 'Kit Checks',
         ]);
 
@@ -443,7 +443,7 @@ class AddBookingTest extends TestCase
 
         $booking->refresh();
         $privateVenue = Venue::onlyPrivate()
-            ->where('booking_id', $booking->getKey())
+            ->where('booking_id', $booking->id)
             ->firstOrFail();
 
         $this->assertSame('Private meeting room', $privateVenue->name);
@@ -477,7 +477,7 @@ class AddBookingTest extends TestCase
         $booking->refresh();
         $this->assertSame($catalogVenueId, $booking->venue_id);
         $this->assertSame($originalSequence + 3, $booking->sequence);
-        $this->assertDatabaseMissing('venues', ['id' => $privateVenue->getKey()]);
+        $this->assertDatabaseMissing('venues', ['id' => $privateVenue->id]);
         Event::assertDispatchedTimes(BookingChanged::class, 3);
     }
 
@@ -493,7 +493,7 @@ class AddBookingTest extends TestCase
 
         Livewire::test(CreateBooking::class)
             ->assertFormSet([
-                'activity_id' => $activity->getKey(),
+                'activity_id' => $activity->id,
                 'venue_id' => $team->default_venue_id,
             ]);
     }
@@ -513,8 +513,8 @@ class AddBookingTest extends TestCase
 
         Livewire::test(CreateBooking::class)
             ->assertFormSet([
-                'activity_id' => $defaultActivity->getKey(),
-                'venue_id' => $defaultVenue->getKey(),
+                'activity_id' => $defaultActivity->id,
+                'venue_id' => $defaultVenue->id,
             ]);
     }
 
@@ -552,8 +552,8 @@ class AddBookingTest extends TestCase
 
         Livewire::test(CreateBooking::class)
             ->assertFormSet([
-                'activity_id' => $otherActivity->getKey(),
-                'venue_id' => $otherVenue->getKey(),
+                'activity_id' => $otherActivity->id,
+                'venue_id' => $otherVenue->id,
             ]);
     }
 
@@ -623,12 +623,12 @@ class AddBookingTest extends TestCase
         Livewire::test(CreateBooking::class)
             ->callFormComponentAction('venue_id', 'createOption', [
                 'name' => 'Fox Coverts Hall',
-                'similar_venue_id' => $venue->getKey(),
+                'similar_venue_id' => $venue->id,
             ])
             ->assertHasNoFormErrors()
-            ->assertFormSet(['venue_id' => $venue->getKey()]);
+            ->assertFormSet(['venue_id' => $venue->id]);
 
-        $this->assertTrue($team->venues()->whereKey($venue->getKey())->exists());
+        $this->assertTrue($team->venues()->whereKey($venue->id)->exists());
         $this->assertSame(1, Venue::query()->where('name', 'Fox Coverts Hall')->count());
     }
 
@@ -651,7 +651,7 @@ class AddBookingTest extends TestCase
         $venue = Venue::query()->where('name', 'New Local Hall')->firstOrFail();
 
         $this->assertSame('5 Local Road', $venue->street);
-        $this->assertTrue($team->venues()->whereKey($venue->getKey())->exists());
+        $this->assertTrue($team->venues()->whereKey($venue->id)->exists());
     }
 
     public function test_booking_can_use_a_catalog_venue_from_another_team(): void
@@ -668,9 +668,9 @@ class AddBookingTest extends TestCase
 
         Livewire::test(CreateBooking::class)
             ->fillForm([
-                'activity_id' => $activity->getKey(),
+                'activity_id' => $activity->id,
                 'audience_id' => $audienceId,
-                'venue_id' => $venue->getKey(),
+                'venue_id' => $venue->id,
                 'start_date' => '2026-10-24',
                 'start_time' => '09:30',
                 'end_time' => '11:30',
@@ -681,8 +681,8 @@ class AddBookingTest extends TestCase
 
         $booking = Booking::query()->firstOrFail();
 
-        $this->assertSame($venue->getKey(), $booking->venue_id);
-        $this->assertTrue($team->venues()->whereKey($venue->getKey())->exists());
+        $this->assertSame($venue->id, $booking->venue_id);
+        $this->assertTrue($team->venues()->whereKey($venue->id)->exists());
     }
 
     public function test_booking_form_places_a_searchable_timezone_select_with_grouped_utc_offsets(): void
@@ -693,8 +693,11 @@ class AddBookingTest extends TestCase
 
         $this->actingAs($user);
 
-        Livewire::test(CreateBooking::class)
-            ->assertSeeInOrder(['Start', 'End'])
+        $component = Livewire::test(CreateBooking::class);
+
+        $component->assertSeeInOrder(['Start', 'End']);
+
+        $component
             ->assertFormComponentExists('schedule_groups', fn (Grid $component): bool => $component->getColumns('default') === 1
                 && $component->getColumns('sm') === 6)
             ->assertFormComponentExists('schedule_groups.start_schedule', fn (FusedGroup $component): bool => $component->getLabel() === 'Start'
@@ -702,11 +705,11 @@ class AddBookingTest extends TestCase
                 && $component->getColumnSpan('sm') === 3
                 && isset(
                     $component->getChildSchema()?->getFlatFields(withHidden: true)['start_date'],
-                    $component->getChildSchema()?->getFlatFields(withHidden: true)['start_time'],
+                    $component->getChildSchema()->getFlatFields(withHidden: true)['start_time'],
                 ))
             ->assertFormComponentExists('schedule_groups.end_schedule', fn (FusedGroup $component): bool => isset(
                 $component->getChildSchema()?->getFlatFields(withHidden: true)['end_time'],
-                $component->getChildSchema()?->getFlatFields(withHidden: true)['end_date'],
+                $component->getChildSchema()->getFlatFields(withHidden: true)['end_date'],
             ) && $component->getLabel() === 'End'
                 && ! $component->isLabelHidden()
                 && ! $this->isEndDateVisible($component)
@@ -971,15 +974,15 @@ class AddBookingTest extends TestCase
         $team = $manager->managedTeams()->firstOrFail();
         $ok = Activity::factory()->create(['name' => 'Climbing']);
         $broken = Activity::factory()->withoutAudiences()->create(['name' => 'Broken']);
-        $team->activities()->syncWithoutDetaching([$broken->getKey()]);
+        $team->activities()->syncWithoutDetaching([$broken->id]);
 
         $this->actingAs($manager);
         Filament::setTenant($team);
 
         $options = BookingForm::activityOptions();
 
-        $this->assertArrayHasKey($ok->getKey(), $options);
-        $this->assertArrayNotHasKey($broken->getKey(), $options);
+        $this->assertArrayHasKey($ok->id, $options);
+        $this->assertArrayNotHasKey($broken->id, $options);
         $this->assertSame(__('Other'), $options[BookingForm::OTHER_ACTIVITY]);
     }
 
@@ -989,10 +992,10 @@ class AddBookingTest extends TestCase
         $team = $manager->managedTeams()->firstOrFail();
         $elsewhere = Team::factory()->create();
         $teamVenue = Venue::factory()->create(['name' => 'Team Hall']);
-        $team->venues()->sync([$teamVenue->getKey()]);
+        $team->venues()->sync([$teamVenue->id]);
         $otherVenue = Venue::factory()->create(['name' => 'Shared Hall']);
-        $elsewhere->venues()->sync([$otherVenue->getKey()]);
-        $team->venues()->detach($otherVenue->getKey());
+        $elsewhere->venues()->sync([$otherVenue->id]);
+        $team->venues()->detach($otherVenue->id);
 
         $this->actingAs($manager);
         Filament::setTenant($team);
@@ -1004,8 +1007,8 @@ class AddBookingTest extends TestCase
         $this->assertSame(__('Private address'), $options[BookingForm::OTHER_VENUE]);
         $this->assertArrayHasKey(__('This team'), $options);
         $this->assertArrayHasKey(__('Other teams'), $options);
-        $this->assertSame($teamVenue->optionLabel(), $options[__('This team')][(string) $teamVenue->getKey()]);
-        $this->assertArrayHasKey((string) $otherVenue->getKey(), $options[__('Other teams')]);
+        $this->assertSame($teamVenue->optionLabel(), $options[__('This team')][(string) $teamVenue->id]);
+        $this->assertArrayHasKey((string) $otherVenue->id, $options[__('Other teams')]);
     }
 
     public function test_editing_keeps_an_activity_that_lost_its_audiences(): void
@@ -1014,17 +1017,17 @@ class AddBookingTest extends TestCase
         $team = $manager->managedTeams()->firstOrFail();
         $activity = Activity::factory()->create(['name' => 'Climbing']);
         $activity->activityAudiences()->get()->each(function (ActivityAudience $pairing): void {
-            DB::table('activity_audiences')->where('id', $pairing->getKey())->delete();
+            DB::table('activity_audiences')->where('id', $pairing->id)->delete();
         });
 
         $this->actingAs($manager);
         Filament::setTenant($team);
 
-        $options = BookingForm::activityOptions((string) $activity->getKey());
+        $options = BookingForm::activityOptions((string) $activity->id);
 
         $this->assertSame(
             __('Climbing (no audiences)'),
-            $options[$activity->getKey()] ?? null,
+            $options[$activity->id] ?? null,
         );
         $this->assertSame(__('Other'), $options[BookingForm::OTHER_ACTIVITY]);
     }
@@ -1038,16 +1041,16 @@ class AddBookingTest extends TestCase
         $this->offerAudience($kept);
         $audienceId = $this->offerAudience($activity);
         $venue = Venue::factory()->create();
-        $team->venues()->syncWithoutDetaching([$venue->getKey()]);
+        $team->venues()->syncWithoutDetaching([$venue->id]);
 
         $booking = Booking::factory()->forTeam($team)->create([
-            'activity_id' => $activity->getKey(),
+            'activity_id' => $activity->id,
             'audience_id' => $audienceId,
-            'venue_id' => $venue->getKey(),
+            'venue_id' => $venue->id,
             'group_name' => 'Keep me',
         ]);
 
-        $team->activities()->detach($activity->getKey());
+        $team->activities()->detach($activity->id);
 
         $this->actingAs($manager);
 
@@ -1072,17 +1075,17 @@ class AddBookingTest extends TestCase
         $detached = Activity::factory()->create(['name' => 'Detached']);
         $keptAudience = $this->offerAudience($kept);
         $detachedAudience = $this->offerAudience($detached);
-        $team->activities()->detach($detached->getKey());
+        $team->activities()->detach($detached->id);
         $venue = Venue::factory()->create();
-        $team->venues()->syncWithoutDetaching([$venue->getKey()]);
+        $team->venues()->syncWithoutDetaching([$venue->id]);
 
         $this->actingAs($manager);
 
         Livewire::test(CreateBooking::class)
             ->fillForm([
-                'activity_id' => $detached->getKey(),
+                'activity_id' => $detached->id,
                 'audience_id' => $detachedAudience,
-                'venue_id' => $venue->getKey(),
+                'venue_id' => $venue->id,
                 'start_date' => '2026-10-24',
                 'start_time' => '09:30',
                 'end_time' => '11:30',
@@ -1093,9 +1096,9 @@ class AddBookingTest extends TestCase
 
         Livewire::test(CreateBooking::class)
             ->fillForm([
-                'activity_id' => $kept->getKey(),
+                'activity_id' => $kept->id,
                 'audience_id' => $keptAudience,
-                'venue_id' => $venue->getKey(),
+                'venue_id' => $venue->id,
                 'start_date' => '2026-10-24',
                 'start_time' => '09:30',
                 'end_time' => '11:30',

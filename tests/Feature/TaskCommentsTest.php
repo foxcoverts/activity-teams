@@ -41,8 +41,8 @@ class TaskCommentsTest extends TestCase
 
         $this->assertDatabaseHas('comments', [
             'commentable_type' => Task::class,
-            'commentable_id' => $task->getKey(),
-            'author_id' => $assignee->getKey(),
+            'commentable_id' => $task->id,
+            'author_id' => $assignee->id,
             'body' => 'Pads are in.',
         ]);
 
@@ -69,7 +69,7 @@ class TaskCommentsTest extends TestCase
             ->assertHasNoErrors();
 
         $this->assertDatabaseHas('comments', [
-            'commentable_id' => $task->getKey(),
+            'commentable_id' => $task->id,
             'body' => 'I can take this.',
         ]);
     }
@@ -86,7 +86,7 @@ class TaskCommentsTest extends TestCase
         ]);
 
         Comment::factory()->forTask($completed)->create([
-            'author_id' => $assignee->getKey(),
+            'author_id' => $assignee->id,
             'body' => 'History',
         ]);
 
@@ -104,7 +104,7 @@ class TaskCommentsTest extends TestCase
         [, $manager, $assignee, $task] = $this->party(assigned: true);
 
         Comment::factory()->forTask($task)->create([
-            'author_id' => $assignee->getKey(),
+            'author_id' => $assignee->id,
             'body' => 'History',
         ]);
 
@@ -119,19 +119,19 @@ class TaskCommentsTest extends TestCase
         $task->markCompleted();
 
         $comments
-            ->dispatch('task-status-changed', taskId: (string) $task->getKey())
+            ->dispatch('task-status-changed', taskId: (string) $task->id)
             ->assertSee('History')
             ->assertDontSee(__('Add a comment...'));
 
         $task->reopen();
 
         $comments
-            ->dispatch('task-status-changed', taskId: (string) $task->getKey())
+            ->dispatch('task-status-changed', taskId: (string) $task->id)
             ->assertSee('History')
             ->assertSee(__('Add a comment...'));
 
         Livewire::test(TeamsViewTask::class, ['record' => $task->getRouteKey()])
-            ->call('toggleTaskComplete', $task->getKey())
+            ->call('toggleTaskComplete', $task->id)
             ->assertDispatched('task-status-changed');
     }
 
@@ -148,7 +148,7 @@ class TaskCommentsTest extends TestCase
         [, $manager, $assignee, $task] = $this->party(assigned: true);
 
         Comment::factory()->forTask($task)->create([
-            'author_id' => $assignee->getKey(),
+            'author_id' => $assignee->id,
             'body' => 'Done the bolts.',
         ]);
 
@@ -175,12 +175,12 @@ class TaskCommentsTest extends TestCase
 
         foreach ([$manager, $otherManager, $assignee] as $recipient) {
             $row = $recipient->notifications()->get()->first(
-                fn ($notification): bool => ($notification->data['rebuild']['comment_id'] ?? null) === $comment->getKey(),
+                fn ($notification): bool => ($notification->data['rebuild']['comment_id'] ?? null) === $comment->id,
             );
             $this->assertNotNull($row);
             $this->assertSame(CommentNotification::class, $row->type);
             $this->assertSame(MailChannel::TasksComments->value, $row->data['mail_channel']);
-            $this->assertStringContainsString('comment='.$comment->getKey(), $row->data['url']);
+            $this->assertStringContainsString('comment='.$comment->id, $row->data['url']);
             $this->assertNull($row->read_at);
             $this->assertNotNull($row->digest_notified_at);
         }
@@ -193,12 +193,12 @@ class TaskCommentsTest extends TestCase
 
         $this->assertNull(
             $assignee->fresh()->notifications()->get()->first(
-                fn ($notification): bool => ($notification->data['rebuild']['comment_id'] ?? null) === $second->getKey(),
+                fn ($notification): bool => ($notification->data['rebuild']['comment_id'] ?? null) === $second->id,
             ),
         );
         $this->assertNotNull(
             $manager->fresh()->notifications()->get()->first(
-                fn ($notification): bool => ($notification->data['rebuild']['comment_id'] ?? null) === $second->getKey(),
+                fn ($notification): bool => ($notification->data['rebuild']['comment_id'] ?? null) === $second->id,
             ),
         );
     }
@@ -249,7 +249,7 @@ class TaskCommentsTest extends TestCase
 
         Mail::assertNothingOutgoing();
         $row = $manager->notifications()->get()->first(
-            fn ($notification): bool => ($notification->data['rebuild']['comment_id'] ?? null) === $quiet->getKey(),
+            fn ($notification): bool => ($notification->data['rebuild']['comment_id'] ?? null) === $quiet->id,
         );
         $this->assertNotNull($row);
         $this->assertNull($row->read_at);
@@ -262,12 +262,12 @@ class TaskCommentsTest extends TestCase
     {
         [, $manager, $assignee, $task] = $this->party(assigned: true);
         $older = Comment::factory()->forTask($task)->create([
-            'author_id' => $manager->getKey(),
+            'author_id' => $manager->id,
             'body' => 'Older note',
             'created_at' => now()->subHour(),
         ]);
         $newer = Comment::factory()->forTask($task)->create([
-            'author_id' => $assignee->getKey(),
+            'author_id' => $assignee->id,
             'body' => 'Newer note',
             'created_at' => now(),
         ]);
@@ -278,7 +278,7 @@ class TaskCommentsTest extends TestCase
 
         Livewire::test(Comments::class, [
             'record' => $task,
-            'highlightId' => $newer->getKey(),
+            'highlightId' => $newer->id,
         ])
             ->assertSee('Newer note')
             ->assertDontSee('Older note')

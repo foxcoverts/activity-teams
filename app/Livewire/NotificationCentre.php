@@ -239,6 +239,9 @@ class NotificationCentre extends Component implements HasActions, HasSchemas
         return $user instanceof User ? $user : null;
     }
 
+    /**
+     * @return Builder<InboxNotification>
+     */
     private function query(User $user): Builder
     {
         $query = $user->notifications()->getQuery();

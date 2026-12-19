@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Enums\TeamFeature;
+use App\Enums\WeatherCondition;
 use App\Models\Booking;
 use App\Models\BookingDebrief;
 use App\Models\User;
@@ -14,12 +15,12 @@ class CompleteDebriefAction
 {
     /**
      * @param  array{
-     *     hours: float|string|int,
-     *     participant_count: int|string,
-     *     weather: string,
+     *     hours?: float|string|int|null,
+     *     participant_count?: int|string|null,
+     *     weather?: WeatherCondition|string|null,
      *     notes?: string|null,
-     *     equipment_set_ids?: list<string>,
-     *     marks: array<string, string>
+     *     equipment_set_ids?: list<string|null>,
+     *     marks?: array<string, string>
      * }  $data
      */
     public function __invoke(Booking $booking, User $actor, array $data): BookingDebrief
@@ -62,7 +63,7 @@ class CompleteDebriefAction
             'participant_count',
             __('Participant numbers are required.'),
         );
-        $weather = $this->requiredString($data['weather'] ?? null, 'weather', __('Weather is required.'));
+        $weather = $this->optionalWeather($data['weather'] ?? null);
 
         $marks = $data['marks'] ?? [];
 
@@ -138,22 +139,26 @@ class CompleteDebriefAction
         return (int) $value;
     }
 
-    private function requiredString(mixed $value, string $field, string $message): string
+    private function optionalWeather(mixed $value): ?WeatherCondition
     {
-        if (! is_string($value) && ! is_numeric($value)) {
-            throw ValidationException::withMessages([
-                $field => $message,
-            ]);
+        if ($value === null || $value === '') {
+            return null;
         }
 
-        $trimmed = trim((string) $value);
-
-        if ($trimmed === '') {
-            throw ValidationException::withMessages([
-                $field => $message,
-            ]);
+        if ($value instanceof WeatherCondition) {
+            return $value;
         }
 
-        return $trimmed;
+        if (is_string($value)) {
+            $condition = WeatherCondition::tryFrom(trim($value));
+
+            if ($condition instanceof WeatherCondition) {
+                return $condition;
+            }
+        }
+
+        throw ValidationException::withMessages([
+            'weather' => __('Choose a weather condition, or leave it blank.'),
+        ]);
     }
 }

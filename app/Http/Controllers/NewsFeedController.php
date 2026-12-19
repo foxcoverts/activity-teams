@@ -37,7 +37,7 @@ class NewsFeedController extends Controller
             'posts' => $posts,
             'selfUrl' => $request->url(),
             'title' => __(':Name News', ['name' => config('app.name')]),
-            'updated' => $posts->first()?->published_at ?? now(),
+            'updated' => $posts->first()->published_at ?? now(),
         ])->render();
 
         return response($body, 200, [

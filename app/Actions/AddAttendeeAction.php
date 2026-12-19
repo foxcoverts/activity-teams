@@ -42,7 +42,7 @@ class AddAttendeeAction
         $existing = $booking->attendees()->whereKey($attendee->getKey())->first();
 
         if ($existing !== null) {
-            if (! $existing->attendance?->isEligibleForReinvite($booking)) {
+            if (! $existing->attendance->isEligibleForReinvite($booking)) {
                 throw ValidationException::withMessages([
                     'user_id' => __('This person is already on the booking.'),
                 ]);

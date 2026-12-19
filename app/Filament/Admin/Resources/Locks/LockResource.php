@@ -53,9 +53,15 @@ class LockResource extends Resource
         return $user instanceof User && $user->isSystemAdmin();
     }
 
+    /**
+     * @return Builder<Lock>
+     */
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->with([
+        /** @var Builder<Lock> $query */
+        $query = parent::getEloquentQuery();
+
+        return $query->with([
             'requirements.activity',
             'requirements.venue',
         ]);

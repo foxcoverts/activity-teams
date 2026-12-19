@@ -117,7 +117,7 @@ final class DeclinedSessions
      */
     public function toArray(): array
     {
-        return array_values($this->sessions);
+        return $this->sessions;
     }
 
     /**

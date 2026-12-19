@@ -621,7 +621,10 @@ class AttendeesRelationManager extends RelationManager
 
     private function attendee(User $person): ?User
     {
-        return $this->getOwnerRecord()->attendees()->whereKey($person->getKey())->first();
+        /** @var Booking $ownerRecord */
+        $ownerRecord = $this->getOwnerRecord();
+
+        return $ownerRecord->attendees()->whereKey($person->getKey())->first();
     }
 
     private function canOpenContact(?User $person): bool
@@ -695,7 +698,7 @@ class AttendeesRelationManager extends RelationManager
         $booking = $this->booking();
         $actor = auth()->user();
 
-        if (! $booking instanceof Booking || ! $actor instanceof User || ! $booking->isLead($actor)) {
+        if (! $actor instanceof User || ! $booking->isLead($actor)) {
             return false;
         }
 

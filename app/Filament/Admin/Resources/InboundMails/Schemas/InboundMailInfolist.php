@@ -58,8 +58,8 @@ class InboundMailInfolist
                         TextEntry::make('resource')
                             ->label(__('Resource'))
                             ->state(fn (InboundMail $record): ?string => InboundMailResourceLink::label($record->resource))
-                            ->url(fn (InboundMail $record): ?string => static::resourceUrl($record))
-                            ->color(fn (InboundMail $record): ?string => static::resourceUrl($record) === null ? null : 'primary')
+                            ->url(fn (InboundMail $record): ?string => self::resourceUrl($record))
+                            ->color(fn (InboundMail $record): ?string => self::resourceUrl($record) === null ? null : 'primary')
                             ->placeholder('-'),
                         TextEntry::make('linked_comment')
                             ->label(__('Linked comment'))

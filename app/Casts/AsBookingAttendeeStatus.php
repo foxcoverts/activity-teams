@@ -36,20 +36,21 @@ class AsBookingAttendeeStatus implements CastsAttributes
      */
     public function set(Model $model, string $key, mixed $value, array $attributes): array
     {
+        return [$key => $this->statusValue($value)];
+    }
+
+    private function statusValue(mixed $value): ?string
+    {
         if ($value === null || $value === '') {
-            return [$key => null];
+            return null;
         }
 
         if (is_string($value)) {
-            return [$key => BookingAttendeeStatus::from($value)->value];
-        }
-
-        if ($value instanceof BookingAttendeeStatus || $value instanceof PastBookingAttendeeStatus) {
-            return [$key => $value->value];
+            return BookingAttendeeStatus::from($value)->value;
         }
 
         if ($value instanceof BackedEnum) {
-            return [$key => (string) $value->value];
+            return (string) $value->value;
         }
 
         throw new InvalidArgumentException('The status attribute must be a booking attendee status enum or string.');

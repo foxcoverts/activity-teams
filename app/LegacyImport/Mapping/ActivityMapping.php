@@ -26,7 +26,8 @@ final class ActivityMapping
      *     activity_label?: string|null,
      *     requires_lead_instructor?: bool,
      *     venue?: string,
-     *     private_venue?: bool
+     *     private_venue?: bool,
+     *     private_venue_name?: string|null
      * }|null
      */
     public static function for(string $legacyActivity, ?string $groupName = null, ?string $location = null): ?array
@@ -116,7 +117,7 @@ final class ActivityMapping
     }
 
     /**
-     * @return array{venue: string|null, private_venue: bool}
+     * @return array{venue: string|null, private_venue: bool, private_venue_name?: string|null}
      */
     private static function venueFor(?string $location): array
     {

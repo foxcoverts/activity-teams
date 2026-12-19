@@ -119,7 +119,7 @@ class NavigationIaTest extends TestCase
         );
 
         $this->actingAs($manager)
-            ->get('/teams/'.$first->slug.'/bookings/'.$booking->getKey())
+            ->get('/teams/'.$first->slug.'/bookings/'.$booking->id)
             ->assertOk()
             ->assertSee('href="'.$secondBookingsUrl.'"', false)
             ->assertDontSee('href="'.$secondBookingViewUrl.'"', false);
@@ -207,7 +207,7 @@ class NavigationIaTest extends TestCase
 
         Filament::setCurrentPanel('member');
         $this->actingAs($admin);
-        session(['tenant_team_id' => $other->getKey()]);
+        session(['tenant_team_id' => $other->id]);
 
         $dashboardUrl = Filament::getPanel('teams')->getUrl($other);
         $calendarUrl = TeamsCalendar::getUrl(panel: 'teams', tenant: $other);

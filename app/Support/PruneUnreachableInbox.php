@@ -11,7 +11,6 @@ use App\Notifications\KeyPassedFromNotification;
 use App\Notifications\KeyPassedToNotification;
 use App\Notifications\KeyReturnedToCupboardNotification;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Collection;
 
 final class PruneUnreachableInbox
@@ -123,14 +122,9 @@ final class PruneUnreachableInbox
 
         foreach ($grouped as $class => $ids) {
             $keyName = (new $class)->getKeyName();
-            $query = $class::query();
-
-            if (in_array(SoftDeletes::class, class_uses_recursive($class), true)) {
-                $query->withoutTrashed();
-            }
 
             $existing = array_fill_keys(
-                $query->whereKey(array_keys($ids))->pluck($keyName)->map(fn (mixed $id): string => (string) $id)->all(),
+                $class::query()->whereKey(array_keys($ids))->pluck($keyName)->map(fn (mixed $id): string => (string) $id)->all(),
                 true,
             );
 

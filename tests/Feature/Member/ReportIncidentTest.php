@@ -13,13 +13,16 @@ use App\Models\User;
 use App\Models\Venue;
 use App\Notifications\IncidentReportFailureNotification;
 use App\Support\Incident\IncidentReportData;
+use Carbon\CarbonImmutable;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
+use InvalidArgumentException;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -50,7 +53,7 @@ class ReportIncidentTest extends TestCase
         $this->actingAs($reporter);
 
         Livewire::test(ReportIncident::class)
-            ->assertSet('data.team_id', $team->getKey())
+            ->assertSet('data.team_id', $team->id)
             ->assertSet('data.reporter_name', $reporter->name)
             ->assertSet('data.reporter_email', $reporter->email)
             ->assertSet('data.reporter_phone', '+447000111222')
@@ -83,7 +86,7 @@ class ReportIncidentTest extends TestCase
             'postcode' => 'PE28 2LS',
             'country' => 'GB',
         ]);
-        $team->venues()->sync([$venue->getKey()]);
+        $team->venues()->sync([$venue->id]);
         $reporter = User::factory()->teamMember($team)->create();
 
         $this->actingAs($reporter);
@@ -91,7 +94,7 @@ class ReportIncidentTest extends TestCase
         Livewire::test(ReportIncident::class)
             ->assertSet('data.date', '2026-11-03')
             ->assertSet('data.time', '07:16')
-            ->assertSet('data.venue_id', (string) $venue->getKey())
+            ->assertSet('data.venue_id', (string) $venue->id)
             ->assertSet('data.location_name', 'Fox Coverts Hall, Main Road, Rear entrance, Huntingdon, Cambridgeshire, PE28 2LS, United Kingdom')
             ->assertSet('data.location_description', null)
             ->assertSee(__('Say where on site the incident happened.'));
@@ -102,11 +105,11 @@ class ReportIncidentTest extends TestCase
         $firstTeam = Team::factory()->create();
         $firstVenue = Venue::factory()->create(['name' => 'First Hall', 'street' => 'First Street']);
         $secondVenue = Venue::factory()->create(['name' => 'Second Hall', 'street' => 'Second Street']);
-        $firstTeam->venues()->sync([$firstVenue->getKey(), $secondVenue->getKey()]);
+        $firstTeam->venues()->sync([$firstVenue->id, $secondVenue->id]);
 
         $secondTeam = Team::factory()->create();
         $teamVenue = Venue::factory()->create(['name' => 'Team Hall', 'street' => 'Team Street']);
-        $secondTeam->venues()->sync([$teamVenue->getKey()]);
+        $secondTeam->venues()->sync([$teamVenue->id]);
 
         $reporter = User::factory()->teamMember($firstTeam)->create();
         $secondTeam->grant($reporter, MembershipRole::Member);
@@ -114,7 +117,7 @@ class ReportIncidentTest extends TestCase
         $this->actingAs($reporter);
 
         Livewire::test(ReportIncident::class)
-            ->set('data.team_id', (string) $firstTeam->getKey())
+            ->set('data.team_id', (string) $firstTeam->id)
             ->assertSet('data.venue_id', null)
             ->assertSet('data.location_name', null)
             ->assertFormComponentActionExists('location_name', 'searchVenue')
@@ -123,29 +126,29 @@ class ReportIncidentTest extends TestCase
             ->assertSchemaComponentExists('venue_id', checkComponentUsing: function (Select $select) use ($firstVenue, $secondVenue, $teamVenue): bool {
                 $options = $select->getOptions();
 
-                return isset($options[(string) $firstVenue->getKey()], $options[(string) $secondVenue->getKey()])
-                    && ! isset($options[(string) $teamVenue->getKey()])
-                    && str_contains((string) $options[(string) $firstVenue->getKey()], 'First Hall')
-                    && str_contains((string) $options[(string) $secondVenue->getKey()], 'Second Hall');
+                return isset($options[(string) $firstVenue->id], $options[(string) $secondVenue->id])
+                    && ! isset($options[(string) $teamVenue->id])
+                    && str_contains((string) $options[(string) $firstVenue->id], 'First Hall')
+                    && str_contains((string) $options[(string) $secondVenue->id], 'Second Hall');
             })
             ->unmountFormComponentAction()
             ->callFormComponentAction('location_name', 'searchVenue', [
-                'venue_id' => (string) $firstVenue->getKey(),
+                'venue_id' => (string) $firstVenue->id,
             ])
-            ->assertSet('data.venue_id', (string) $firstVenue->getKey())
+            ->assertSet('data.venue_id', (string) $firstVenue->id)
             ->assertSet('data.location_name', 'First Hall, First Street, United Kingdom')
             ->assertSet('data.location_description', null)
-            ->set('data.team_id', (string) $secondTeam->getKey())
-            ->assertSet('data.venue_id', (string) $firstVenue->getKey())
+            ->set('data.team_id', (string) $secondTeam->id)
+            ->assertSet('data.venue_id', (string) $firstVenue->id)
             ->assertSet('data.location_name', 'First Hall, First Street, United Kingdom')
             ->assertSet('data.location_description', null)
             ->mountFormComponentAction('location_name', 'searchVenue')
             ->assertSchemaComponentExists('venue_id', checkComponentUsing: function (Select $select) use ($firstVenue, $teamVenue): bool {
                 $options = $select->getOptions();
 
-                return isset($options[(string) $teamVenue->getKey()])
-                    && ! isset($options[(string) $firstVenue->getKey()])
-                    && str_contains((string) $options[(string) $teamVenue->getKey()], 'Team Hall');
+                return isset($options[(string) $teamVenue->id])
+                    && ! isset($options[(string) $firstVenue->id])
+                    && str_contains((string) $options[(string) $teamVenue->id], 'Team Hall');
             });
     }
 
@@ -153,11 +156,11 @@ class ReportIncidentTest extends TestCase
     {
         $firstTeam = Team::factory()->create();
         $firstVenue = Venue::factory()->create(['name' => 'First Hall', 'street' => 'First Street']);
-        $firstTeam->venues()->sync([$firstVenue->getKey()]);
+        $firstTeam->venues()->sync([$firstVenue->id]);
 
         $secondTeam = Team::factory()->create();
         $secondVenue = Venue::factory()->create(['name' => 'Second Hall', 'street' => 'Second Street']);
-        $secondTeam->venues()->sync([$secondVenue->getKey()]);
+        $secondTeam->venues()->sync([$secondVenue->id]);
 
         $reporter = User::factory()->teamMember($firstTeam)->create();
         $secondTeam->grant($reporter, MembershipRole::Member);
@@ -165,12 +168,12 @@ class ReportIncidentTest extends TestCase
         $this->actingAs($reporter);
 
         Livewire::test(ReportIncident::class)
-            ->set('data.team_id', (string) $firstTeam->getKey())
-            ->assertSet('data.venue_id', (string) $firstVenue->getKey())
+            ->set('data.team_id', (string) $firstTeam->id)
+            ->assertSet('data.venue_id', (string) $firstVenue->id)
             ->assertSet('data.location_name', 'First Hall, First Street, United Kingdom')
             ->assertSet('data.location_description', null)
-            ->set('data.team_id', (string) $secondTeam->getKey())
-            ->assertSet('data.venue_id', (string) $secondVenue->getKey())
+            ->set('data.team_id', (string) $secondTeam->id)
+            ->assertSet('data.venue_id', (string) $secondVenue->id)
             ->assertSet('data.location_name', 'Second Hall, Second Street, United Kingdom')
             ->assertSet('data.location_description', null);
     }
@@ -179,11 +182,11 @@ class ReportIncidentTest extends TestCase
     {
         $firstTeam = Team::factory()->create();
         $firstVenue = Venue::factory()->create(['name' => 'First Hall', 'street' => 'First Street']);
-        $firstTeam->venues()->sync([$firstVenue->getKey()]);
+        $firstTeam->venues()->sync([$firstVenue->id]);
 
         $secondTeam = Team::factory()->create();
         $secondVenue = Venue::factory()->create(['name' => 'Second Hall', 'street' => 'Second Street']);
-        $secondTeam->venues()->sync([$secondVenue->getKey()]);
+        $secondTeam->venues()->sync([$secondVenue->id]);
 
         $reporter = User::factory()->teamMember($firstTeam)->create();
         $secondTeam->grant($reporter, MembershipRole::Member);
@@ -191,11 +194,11 @@ class ReportIncidentTest extends TestCase
         $this->actingAs($reporter);
 
         Livewire::test(ReportIncident::class)
-            ->set('data.team_id', (string) $firstTeam->getKey())
+            ->set('data.team_id', (string) $firstTeam->id)
             ->assertSet('data.location_name', 'First Hall, First Street, United Kingdom')
             ->set('data.location_description', 'Custom entrance beside the car park.')
-            ->set('data.team_id', (string) $secondTeam->getKey())
-            ->assertSet('data.venue_id', (string) $firstVenue->getKey())
+            ->set('data.team_id', (string) $secondTeam->id)
+            ->assertSet('data.venue_id', (string) $firstVenue->id)
             ->assertSet('data.location_name', 'First Hall, First Street, United Kingdom')
             ->assertSet('data.location_description', 'Custom entrance beside the car park.');
     }
@@ -234,7 +237,7 @@ class ReportIncidentTest extends TestCase
             ->assertSet('data.team_id', null)
             ->fillForm([
                 ...$this->validReportData(),
-                'team_id' => $secondTeam->getKey(),
+                'team_id' => $secondTeam->id,
             ])
             ->call('submit')
             ->assertHasNoFormErrors();
@@ -253,7 +256,7 @@ class ReportIncidentTest extends TestCase
         User::factory()->teamManager($foreignTeam)->create();
         $foreignTeam->grant($reporter, MembershipRole::Member);
         $reporter->memberships()
-            ->where('team_id', $foreignTeam->getKey())
+            ->where('team_id', $foreignTeam->id)
             ->update(['left_at' => now()]);
         Mail::fake();
 
@@ -262,7 +265,7 @@ class ReportIncidentTest extends TestCase
         Livewire::test(ReportIncident::class)
             ->fillForm([
                 ...$this->validReportData(),
-                'team_id' => $foreignTeam->getKey(),
+                'team_id' => $foreignTeam->id,
             ])
             ->call('submit')
             ->assertHasFormErrors(['team_id']);
@@ -412,14 +415,14 @@ class ReportIncidentTest extends TestCase
         $inactiveAdmin = User::factory()->systemAdmin()->inactive()->create();
         $suspendedAdmin = User::factory()->systemAdmin()->create(['suspended' => true]);
         Notification::fake();
-        Log::spy();
+        $log = Log::spy();
 
         (new IncidentReport(IncidentReportData::from(
             $this->validReportData(),
             $team->name,
         )))->failed(new RuntimeException('SMTP unavailable'));
 
-        Log::shouldHaveReceived('critical')
+        $log->shouldHaveReceived('critical')
             ->withArgs(fn (string $message): bool => str_contains($message, 'Incident report delivery failed after all retry attempts.'))
             ->once();
         Notification::assertSentTo($admin, IncidentReportFailureNotification::class);
@@ -501,6 +504,32 @@ class ReportIncidentTest extends TestCase
         $this->assertFalse($minorInjury->isRIDDOR());
         $this->assertTrue($hospitalized->isRIDDOR());
         $this->assertTrue($nonMinorInjury->isRIDDOR());
+    }
+
+    /** @return array<string, array{string, string}> */
+    public static function malformedDates(): array
+    {
+        return [
+            'incident' => ['date', 'The incident date and time could not be parsed.'],
+            'birth' => ['injured_dob', 'The injured person date of birth could not be parsed.'],
+        ];
+    }
+
+    #[DataProvider('malformedDates')]
+    public function test_unparseable_dates_are_rejected_even_when_carbon_is_not_strict(string $field, string $message): void
+    {
+        $data = [...$this->validReportData(), 'injured' => 'yes', $field => 'not a date'];
+        $strict = CarbonImmutable::isStrictModeEnabled();
+        CarbonImmutable::useStrictMode(false);
+
+        try {
+            $this->expectException(InvalidArgumentException::class);
+            $this->expectExceptionMessage($message);
+
+            IncidentReportData::from($data, 'Fox Coverts');
+        } finally {
+            CarbonImmutable::useStrictMode($strict);
+        }
     }
 
     /**

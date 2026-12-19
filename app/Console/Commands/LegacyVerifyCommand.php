@@ -57,7 +57,7 @@ class LegacyVerifyCommand extends Command
         $importableBookings = $legacy->table('bookings')->get()->filter(function ($booking): bool {
             $mapping = ActivityMapping::for($booking->activity, $booking->group_name, $booking->location);
 
-            return $mapping !== null && ($mapping['mode'] ?? null) !== ActivityMapping::DROP;
+            return $mapping !== null && $mapping['mode'] !== ActivityMapping::DROP;
         })->count();
 
         $rows = [

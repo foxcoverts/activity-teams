@@ -194,13 +194,13 @@ class BookingCatchUpDigestTest extends TestCase
         $team->grant($bounced, MembershipRole::Member);
         $member->notify(new EmailBouncedNotification($bounced));
 
-        $nudgeBooking = $this->futureBooking(20, $team->getKey());
+        $nudgeBooking = $this->futureBooking(20, $team->id);
         $this->invite($nudgeBooking, $member, ageDays: 15);
 
         // Stamp the team's tentative attention so this case is inbox + nudge only.
         ManagerAttentionNotification::query()->create([
-            'user_id' => $member->getKey(),
-            'booking_id' => $nudgeBooking->getKey(),
+            'user_id' => $member->id,
+            'booking_id' => $nudgeBooking->id,
             'triage' => TentativeTriage::Unstaffed,
             'notified_at' => now()->subDay(),
         ]);
@@ -263,8 +263,8 @@ class BookingCatchUpDigestTest extends TestCase
         $this->invite($booking, $member, ageDays: 20);
 
         BookingAttendance::query()
-            ->where('booking_id', $booking->getKey())
-            ->where('user_id', $member->getKey())
+            ->where('booking_id', $booking->id)
+            ->where('user_id', $member->id)
             ->update([
                 'status' => BookingAttendeeStatus::Tentative->value,
                 'updated_at' => now(),
@@ -293,7 +293,7 @@ class BookingCatchUpDigestTest extends TestCase
         int $ageDays = 0,
         ?ScheduleNudgeTier $tier = null,
     ): void {
-        $booking->attendees()->attach($user->getKey(), [
+        $booking->attendees()->attach($user->id, [
             'status' => BookingAttendeeStatus::NeedsAction->value,
             'token' => BookingAttendance::generateToken(),
             'invitation_nudge_tier' => $tier?->value,
@@ -304,7 +304,7 @@ class BookingCatchUpDigestTest extends TestCase
 
     private function accept(Booking $booking, User $user): void
     {
-        $booking->attendees()->attach($user->getKey(), [
+        $booking->attendees()->attach($user->id, [
             'status' => BookingAttendeeStatus::Accepted->value,
             'token' => BookingAttendance::generateToken(),
         ]);
@@ -315,8 +315,8 @@ class BookingCatchUpDigestTest extends TestCase
     private function ageAttendance(Booking $booking, User $user, int $ageDays): void
     {
         BookingAttendance::query()
-            ->where('booking_id', $booking->getKey())
-            ->where('user_id', $user->getKey())
+            ->where('booking_id', $booking->id)
+            ->where('user_id', $user->id)
             ->update([
                 'created_at' => now()->subDays($ageDays),
                 'updated_at' => now()->subDays($ageDays),
@@ -326,8 +326,8 @@ class BookingCatchUpDigestTest extends TestCase
     private function attendance(Booking $booking, User $user): BookingAttendance
     {
         return BookingAttendance::query()
-            ->where('booking_id', $booking->getKey())
-            ->where('user_id', $user->getKey())
+            ->where('booking_id', $booking->id)
+            ->where('user_id', $user->id)
             ->firstOrFail();
     }
 }

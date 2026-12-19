@@ -156,6 +156,19 @@ return [
     ],
 
     /*
+    | legacy:load-dump imports as the legacy user, falling back to the app
+    | account. Sail sets MYSQL_ROOT_PASSWORD from DB_PASSWORD. The host and
+    | port below are only needed when the legacy connection omits them.
+    */
+    'legacy_dump' => [
+        'host' => env('LEGACY_DB_HOST', env('DB_HOST', '127.0.0.1')),
+        'port' => env('LEGACY_DB_PORT', env('DB_PORT', '3306')),
+        'username' => env('LEGACY_DB_USERNAME', env('DB_USERNAME', 'sail')),
+        'password' => env('LEGACY_DB_PASSWORD', env('DB_PASSWORD', '')),
+        'root_password' => env('DB_PASSWORD', env('LEGACY_DB_PASSWORD', '')),
+    ],
+
+    /*
     |--------------------------------------------------------------------------
     | Migration Repository Table
     |--------------------------------------------------------------------------

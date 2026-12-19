@@ -191,7 +191,7 @@ class RelatedBookings extends Component implements HasActions, HasSchemas
             ->where('team_id', $booking->team_id)
             ->whereKeyNot($booking->getKey())
             ->whereKeyNot($booking->related()->allRelatedIds())
-            ->future()
+            ->todayOrFuture()
             ->notCancelled();
     }
 

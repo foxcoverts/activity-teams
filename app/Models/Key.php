@@ -11,10 +11,33 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\Pivot;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
+use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
+/**
+ * @property string $id
+ * @property string $name
+ * @property string|null $holder_id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read EloquentCollection<int, Activity> $activitiesAsSubject
+ * @property-read int|null $activities_as_subject_count
+ * @property-read User|null $holder
+ * @property-read EloquentCollection<int, Lock> $locks
+ * @property-read int|null $locks_count
+ *
+ * @method static \Database\Factories\KeyFactory factory($count = null, $state = [])
+ * @method static Builder<static>|Key newModelQuery()
+ * @method static Builder<static>|Key newQuery()
+ * @method static Builder<static>|Key query()
+ * @method static Builder<static>|Key relevantTo(\App\Models\Team $team)
+ *
+ * @mixin \Eloquent
+ */
 class Key extends Model
 {
     /** @use HasFactory<KeyFactory> */
@@ -47,11 +70,17 @@ class Key extends Model
         });
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function holder(): BelongsTo
     {
         return $this->belongsTo(User::class, 'holder_id')->withTrashed();
     }
 
+    /**
+     * @return BelongsToMany<Lock, $this, Pivot>
+     */
     public function locks(): BelongsToMany
     {
         return $this->belongsToMany(Lock::class, 'key_lock')->orderBy('locks.name');
@@ -61,7 +90,7 @@ class Key extends Model
     {
         $this->loadMissing('holder');
 
-        return $this->holder?->name ?? __('In the cupboard');
+        return $this->holder->name ?? __('In the cupboard');
     }
 
     /**
@@ -120,6 +149,9 @@ class Key extends Model
             ->all();
     }
 
+    /**
+     * @param  Builder<static>  $keys
+     */
     public function scopeRelevantTo(Builder $keys, Team $team): void
     {
         $keys->where(function (Builder $keys) use ($team): void {

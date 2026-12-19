@@ -9,11 +9,13 @@ use Sabre\VObject\Component\VEvent;
 
 class InboundCalendarEvent
 {
+    use Concerns\ReadsVObjectProperties;
+
     public function __construct(protected VEvent $vevent) {}
 
     public function uid(): string
     {
-        return (string) $this->vevent->UID;
+        return $this->stringProperty($this->vevent, 'UID') ?? '';
     }
 
     public function booking(): ?Booking
@@ -23,20 +25,16 @@ class InboundCalendarEvent
 
     public function sequence(): ?int
     {
-        if (! isset($this->vevent->SEQUENCE)) {
-            return null;
-        }
+        $sequence = $this->stringProperty($this->vevent, 'SEQUENCE');
 
-        return (int) (string) $this->vevent->SEQUENCE;
+        return $sequence !== null ? (int) $sequence : null;
     }
 
     public function sentAt(): ?Carbon
     {
-        if (! isset($this->vevent->DTSTAMP)) {
-            return null;
-        }
+        $dtstamp = $this->stringProperty($this->vevent, 'DTSTAMP');
 
-        return Carbon::parse((string) $this->vevent->DTSTAMP);
+        return $dtstamp !== null ? Carbon::parse($dtstamp) : null;
     }
 
     /**
@@ -46,7 +44,7 @@ class InboundCalendarEvent
     {
         $attendees = [];
 
-        foreach ($this->vevent->ATTENDEE ?? [] as $vattendee) {
+        foreach ($this->vevent->select('ATTENDEE') as $vattendee) {
             $attendees[] = new InboundCalendarAttendee($vattendee);
         }
 
@@ -55,12 +53,6 @@ class InboundCalendarEvent
 
     public function comment(): ?string
     {
-        if (! isset($this->vevent->COMMENT)) {
-            return null;
-        }
-
-        $value = trim((string) $this->vevent->COMMENT);
-
-        return $value === '' ? null : $value;
+        return $this->trimmedProperty($this->vevent, 'COMMENT');
     }
 }

@@ -8,11 +8,11 @@ use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
+Artisan::command('inspire', function (): void {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Artisan::command('news:notify-due', function () {
+Artisan::command('news:notify-due', function (): void {
     NotifyDueNewsPosts::dispatchSync();
 })->purpose('Notify members of due news posts');
 

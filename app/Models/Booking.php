@@ -14,6 +14,7 @@ use App\Support\Coords;
 use App\Support\Location;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
+use Carbon\CarbonTimeZone;
 use Database\Factories\BookingFactory;
 use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Builder;
@@ -33,6 +34,74 @@ use Spatie\Activitylog\Models\Activity as ActivityLog;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
+/**
+ * @property string $id
+ * @property string|null $team_id
+ * @property string|null $activity_id
+ * @property string|null $audience_id
+ * @property string|null $activity_label
+ * @property string $venue_id
+ * @property-read \Illuminate\Support\Carbon|null $start_at
+ * @property-write \DateTimeInterface|string $start_at
+ * @property-read \Illuminate\Support\Carbon|null $end_at
+ * @property-write \DateTimeInterface|string $end_at
+ * @property-read CarbonTimeZone|null $timezone
+ * @property-write \DateTimeZone|string $timezone
+ * @property BookingStatus $status
+ * @property string|null $group_name
+ * @property string|null $notes
+ * @property string|null $lead_instructor_id
+ * @property string|null $lead_instructor_notes
+ * @property \Illuminate\Support\Carbon|null $lead_needed_at
+ * @property bool $requires_lead_instructor
+ * @property int $sequence
+ * @property \Illuminate\Support\Carbon|null $debrief_nudged_at
+ * @property \Illuminate\Support\Carbon|null $debrief_week_nudged_at
+ * @property \Illuminate\Support\Carbon|null $created_at
+ * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property-read EloquentCollection<int, ActivityLog> $activities
+ * @property-read int|null $activities_count
+ * @property-read EloquentCollection<int, ActivityLog> $activitiesAsSubject
+ * @property-read int|null $activities_as_subject_count
+ * @property-read Activity|null $activity
+ * @property-read BookingAttendance|null $attendance
+ * @property-read EloquentCollection<int, User> $attendees
+ * @property-read int|null $attendees_count
+ * @property-read Audience|null $audience
+ * @property-read EloquentCollection<int, Comment> $comments
+ * @property-read int|null $comments_count
+ * @property-read Coords|null $coords
+ * @property-read BookingDebrief|null $debrief
+ * @property-read string $display_name
+ * @property-read string $uid
+ * @property-read User|null $leadInstructor
+ * @property-read Location|null $location
+ * @property-read EloquentCollection<int, LogbookEntry> $logbookEntries
+ * @property-read int|null $logbook_entries_count
+ * @property-read EloquentCollection<int, Booking> $related
+ * @property-read int|null $related_count
+ * @property-read EloquentCollection<int, Task> $tasks
+ * @property-read int|null $tasks_count
+ * @property-read Team|null $team
+ * @property-read Venue|null $venue
+ *
+ * @method static Builder<static>|Booking attendeeStatus(\App\Models\User $attendee, array $status = [])
+ * @method static Builder<static>|Booking beforeToday()
+ * @method static \Database\Factories\BookingFactory factory($count = null, $state = [])
+ * @method static Builder<static>|Booking forUser(\App\Models\User $user)
+ * @method static Builder<static>|Booking newModelQuery()
+ * @method static Builder<static>|Booking newQuery()
+ * @method static Builder<static>|Booking notCancelled()
+ * @method static Builder<static>|Booking ordered()
+ * @method static Builder<static>|Booking overlapping(\Carbon\CarbonInterface $from, \Carbon\CarbonInterface $to)
+ * @method static Builder<static>|Booking todayOrFuture()
+ *
+ * @implements Commentable<$this>
+ *
+ * @mixin \Eloquent
+ *
+ * @phpstan-consistent-constructor
+ */
 class Booking extends Model implements Commentable
 {
     /** @use HasFactory<BookingFactory> */
@@ -383,6 +452,9 @@ class Booking extends Model implements Commentable
         return $this->end_at->copy()->timezone($this->timezone)->startOfDay();
     }
 
+    /**
+     * @return BelongsTo<Activity, $this>
+     */
     public function activity(): BelongsTo
     {
         return $this->belongsTo(Activity::class);
@@ -396,14 +468,20 @@ class Booking extends Model implements Commentable
 
         $this->loadMissing('activity');
 
-        return (string) ($this->activity?->name ?? '');
+        return (string) ($this->activity->name ?? '');
     }
 
+    /**
+     * @return BelongsTo<Audience, $this>
+     */
     public function audience(): BelongsTo
     {
         return $this->belongsTo(Audience::class);
     }
 
+    /**
+     * @return BelongsTo<Venue, $this>
+     */
     public function venue(): BelongsTo
     {
         return $this->belongsTo(Venue::class)->withoutGlobalScope('catalog');
@@ -431,6 +509,9 @@ class Booking extends Model implements Commentable
             ->get();
     }
 
+    /**
+     * @return BelongsToMany<User, $this, BookingAttendance, 'attendance'>
+     */
     public function attendees(): BelongsToMany
     {
         return $this->belongsToMany(User::class)
@@ -448,6 +529,9 @@ class Booking extends Model implements Commentable
             ->using(BookingAttendance::class);
     }
 
+    /**
+     * @return HasOne<BookingDebrief, $this>
+     */
     public function debrief(): HasOne
     {
         return $this->hasOne(BookingDebrief::class);
@@ -645,6 +729,9 @@ class Booking extends Model implements Commentable
         return $this->audience?->name;
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function leadInstructor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'lead_instructor_id');
@@ -656,7 +743,7 @@ class Booking extends Model implements Commentable
             return null;
         }
 
-        $hours = $this->start_at->floatDiffInHours($this->end_at);
+        $hours = $this->start_at->diffInHours($this->end_at);
 
         if ($hours <= 0) {
             return null;
@@ -690,28 +777,42 @@ class Booking extends Model implements Commentable
         return $this->status === BookingStatus::Tentative;
     }
 
+    /**
+     * @param  Builder<static>  $bookings
+     */
     public function scopeOrdered(Builder $bookings): void
     {
         $bookings->orderBy('start_at')->orderBy('end_at');
     }
 
+    /**
+     * @param  Builder<static>  $bookings
+     */
     public function scopeNotCancelled(Builder $bookings): void
     {
         $bookings->whereNot('bookings.status', BookingStatus::Cancelled);
     }
 
-    public function scopeFuture(Builder $bookings): void
+    /**
+     * @param  Builder<static>  $bookings
+     */
+    public function scopeTodayOrFuture(Builder $bookings): void
     {
         $bookings->whereDate('end_at', '>=', Carbon::now());
     }
 
-    public function scopePast(Builder $bookings): void
+    /**
+     * @param  Builder<static>  $bookings
+     */
+    public function scopeBeforeToday(Builder $bookings): void
     {
         $bookings->whereDate('end_at', '<', Carbon::now());
     }
 
     /**
      * Bookings whose timeframe intersects [$from, $to] (inclusive).
+     *
+     * @param  Builder<static>  $bookings
      */
     public function scopeOverlapping(Builder $bookings, CarbonInterface $from, CarbonInterface $to): void
     {
@@ -721,11 +822,12 @@ class Booking extends Model implements Commentable
     }
 
     /**
+     * @param  Builder<static>  $bookings
      * @param  BookingAttendeeStatus[]  $status
      */
     public function scopeAttendeeStatus(Builder $bookings, User $attendee, array $status = []): void
     {
-        $bookings->whereHas('attendees', function (Builder $query) use ($attendee, $status) {
+        $bookings->whereHas('attendees', function (Builder $query) use ($attendee, $status): void {
             $query->where('user_id', $attendee->id);
             if ($status === []) {
                 $query->whereNot('status', BookingAttendeeStatus::Declined);
@@ -735,6 +837,9 @@ class Booking extends Model implements Commentable
         });
     }
 
+    /**
+     * @return BelongsTo<Team, $this>
+     */
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
@@ -764,6 +869,9 @@ class Booking extends Model implements Commentable
         );
     }
 
+    /**
+     * @param  Builder<static>  $bookings
+     */
     public function scopeForUser(Builder $bookings, User $user): void
     {
         if ($user->isSuspended()) {
@@ -772,15 +880,15 @@ class Booking extends Model implements Commentable
             return;
         }
 
-        $bookings->where(function (Builder $query) use ($user) {
+        $bookings->where(function (Builder $query) use ($user): void {
             $query->attendeeStatus($user)
-                ->orWhere(function (Builder $confirmed) use ($user) {
+                ->orWhere(function (Builder $confirmed) use ($user): void {
                     $confirmed->where('status', BookingStatus::Confirmed)
-                        ->whereHas('team', function (Builder $teams) use ($user) {
+                        ->whereHas('team', function (Builder $teams) use ($user): void {
                             $teams->whereHas('members', fn (Builder $members) => $members->whereKey($user->getKey()));
                         });
                 })
-                ->orWhereHas('team', function (Builder $teams) use ($user) {
+                ->orWhereHas('team', function (Builder $teams) use ($user): void {
                     $teams->whereHas('managers', fn (Builder $managers) => $managers->whereKey($user->getKey()));
                 });
         });

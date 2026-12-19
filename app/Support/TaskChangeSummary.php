@@ -2,15 +2,12 @@
 
 namespace App\Support;
 
-use App\Models\Task;
-
 class TaskChangeSummary
 {
     /**
      * @param  list<string>  $changes
      */
     public function __construct(
-        private Task $task,
         private array $changes,
     ) {}
 

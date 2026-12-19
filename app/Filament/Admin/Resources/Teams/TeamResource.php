@@ -33,9 +33,15 @@ class TeamResource extends Resource
         return TeamForm::configure($schema);
     }
 
+    /**
+     * @return Builder<Team>
+     */
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->with('managers');
+        /** @var Builder<Team> $query */
+        $query = parent::getEloquentQuery();
+
+        return $query->with('managers');
     }
 
     public static function table(Table $table): Table

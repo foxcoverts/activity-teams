@@ -33,7 +33,7 @@ class MembersTable
                     ->badge()
                     ->state(fn (User $record): ?MembershipRole => MemberResource::roleOnCurrentTeam($record)),
                 TextColumn::make('status')
-                    ->state(fn (User $record): AccountStatus|string => $record->status())
+                    ->state(fn (User $record): AccountStatus => $record->status())
                     ->badge(),
                 TextColumn::make('keys')
                     ->label(__('Keys'))
@@ -58,6 +58,7 @@ class MembersTable
                     ->label(__('Locks'))
                     ->options(fn (): array => MemberResource::teamLocks()->pluck('name', 'id')->all())
                     ->query(function (Builder $query, array $data): Builder {
+                        /** @var Builder<User> $query */
                         $keyId = $data['value'] ?? null;
 
                         if (blank($keyId)) {

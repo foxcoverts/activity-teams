@@ -138,7 +138,7 @@ final class MailPreference
 
             $raw = $form[$channel->formKey()] ?? $form[$channel->value] ?? '';
 
-            if ($raw === '' || $raw === null) {
+            if ($raw === '') {
                 continue;
             }
 
@@ -147,7 +147,7 @@ final class MailPreference
 
         if ($subject instanceof Model) {
             if ($masterOff) {
-                $existing = self::settingFor($user, $subject)?->preferences ?? [];
+                $existing = self::settingFor($user, $subject)->preferences ?? [];
 
                 foreach ($group->shownChannels() as $channel) {
                     if ($channel->parent() instanceof MailChannel && array_key_exists($channel->value, $existing)) {
@@ -218,6 +218,12 @@ final class MailPreference
         ];
     }
 
+    /**
+     * @template TMessage of MailMessage
+     *
+     * @param  TMessage  $message
+     * @return TMessage
+     */
     public static function withFooter(MailMessage $message, User $recipient, MailGroup $group, ?Model $subject = null): MailMessage
     {
         $message->viewData = array_merge($message->viewData, self::footerViewData($recipient, $group, $subject));

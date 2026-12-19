@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('inbound_mails', function (Blueprint $table) {
+        Schema::create('inbound_mails', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->mediumText('body');
             $table->string('from_address')->nullable()->index();

@@ -68,8 +68,12 @@ class DocumentResource extends Resource
         return DocumentInfolist::configure($schema);
     }
 
+    /**
+     * @return Builder<Document>
+     */
     public static function getEloquentQuery(): Builder
     {
+        /** @var Builder<Document> $query */
         $query = parent::getEloquentQuery()
             ->with(['team', 'uploader']);
 

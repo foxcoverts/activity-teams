@@ -10,13 +10,13 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('teams', function (Blueprint $table) {
+        Schema::create('teams', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->string('name');
             $table->timestamps();
         });
 
-        Schema::create('team_user', function (Blueprint $table) {
+        Schema::create('team_user', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->foreignUlid('team_id')->constrained()->cascadeOnDelete();
             $table->foreignUlid('user_id')->constrained()->cascadeOnDelete();
@@ -27,7 +27,7 @@ return new class extends Migration
             $table->unique(['team_id', 'user_id']);
         });
 
-        Schema::create('activity_team', function (Blueprint $table) {
+        Schema::create('activity_team', function (Blueprint $table): void {
             $table->foreignUlid('activity_id')->constrained()->cascadeOnDelete();
             $table->foreignUlid('team_id')->constrained()->cascadeOnDelete();
             $table->timestamps();
@@ -35,7 +35,7 @@ return new class extends Migration
             $table->primary(['activity_id', 'team_id']);
         });
 
-        Schema::create('team_venue', function (Blueprint $table) {
+        Schema::create('team_venue', function (Blueprint $table): void {
             $table->foreignUlid('team_id')->constrained()->cascadeOnDelete();
             $table->foreignUlid('venue_id')->constrained()->cascadeOnDelete();
             $table->timestamps();
@@ -43,35 +43,35 @@ return new class extends Migration
             $table->primary(['team_id', 'venue_id']);
         });
 
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->boolean('suspended')->default(false)->after('section');
             $table->boolean('oversight')->default(false)->after('suspended');
             $table->boolean('is_system_admin')->default(false)->after('oversight');
         });
 
-        Schema::table('bookings', function (Blueprint $table) {
+        Schema::table('bookings', function (Blueprint $table): void {
             $table->foreignUlid('team_id')->nullable()->after('id')->constrained()->restrictOnDelete();
         });
 
         $this->moveExistingPeopleOntoOneTeam();
 
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->dropColumn(['role', 'accreditations']);
         });
     }
 
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->string('role')->default('guest');
             $table->string('accreditations')->default('');
         });
 
-        Schema::table('bookings', function (Blueprint $table) {
+        Schema::table('bookings', function (Blueprint $table): void {
             $table->dropConstrainedForeignId('team_id');
         });
 
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->dropColumn(['suspended', 'oversight', 'is_system_admin']);
         });
 

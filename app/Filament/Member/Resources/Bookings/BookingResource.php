@@ -47,9 +47,15 @@ class BookingResource extends Resource
         return false;
     }
 
+    /**
+     * @return Builder<Booking>
+     */
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()
+        /** @var Builder<Booking> $query */
+        $query = parent::getEloquentQuery();
+
+        return $query
             ->with(['activity', 'audience', 'team', 'venue', 'attendees'])
             ->forUser(auth()->user());
     }

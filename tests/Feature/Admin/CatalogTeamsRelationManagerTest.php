@@ -45,8 +45,8 @@ class CatalogTeamsRelationManagerTest extends TestCase
             'pageClass' => ViewActivity::class,
         ])
             ->callAction(TestAction::make('give')->table(), [
-                'team_id' => $team->getKey(),
-                'default_audience_id' => $audience->getKey(),
+                'team_id' => $team->id,
+                'default_audience_id' => $audience->id,
                 'set_as_default' => true,
             ])
             ->assertDispatched('refresh-sidebar')
@@ -67,7 +67,7 @@ class CatalogTeamsRelationManagerTest extends TestCase
             ->assertDispatched('refresh-sidebar')
             ->assertDispatched('refresh-topbar');
 
-        $this->assertFalse($team->fresh()->activities()->whereKey($activity->getKey())->exists());
+        $this->assertFalse($team->fresh()->activities()->whereKey($activity->id)->exists());
         $this->assertNull($team->fresh()->default_activity_id);
     }
 
@@ -86,12 +86,12 @@ class CatalogTeamsRelationManagerTest extends TestCase
             'pageClass' => ViewActivity::class,
         ])
             ->callAction(TestAction::make('give')->table(), [
-                'team_id' => $team->getKey(),
+                'team_id' => $team->id,
                 'set_as_default' => true,
             ]);
 
         $this->assertTrue($team->fresh()->defaultActivity->is($activity));
-        $this->assertTrue($team->activities()->whereKey($existing->getKey())->exists());
+        $this->assertTrue($team->activities()->whereKey($existing->id)->exists());
     }
 
     public function test_admin_give_is_hidden_when_the_activity_has_no_audiences(): void
@@ -107,7 +107,7 @@ class CatalogTeamsRelationManagerTest extends TestCase
             'pageClass' => ViewActivity::class,
         ])->assertActionHidden(TestAction::make('give')->table());
 
-        $this->assertFalse($team->activities()->whereKey($activity->getKey())->exists());
+        $this->assertFalse($team->activities()->whereKey($activity->id)->exists());
     }
 
     public function test_admin_activity_list_can_filter_without_audiences(): void
@@ -138,7 +138,7 @@ class CatalogTeamsRelationManagerTest extends TestCase
             'pageClass' => ViewVenue::class,
         ])
             ->callAction(TestAction::make('give')->table(), [
-                'team_id' => $team->getKey(),
+                'team_id' => $team->id,
                 'set_as_default' => true,
             ])
             ->assertDispatched('refresh-sidebar')
@@ -157,7 +157,7 @@ class CatalogTeamsRelationManagerTest extends TestCase
             ->assertDispatched('refresh-sidebar')
             ->assertDispatched('refresh-topbar');
 
-        $this->assertFalse($team->fresh()->venues()->whereKey($venue->getKey())->exists());
+        $this->assertFalse($team->fresh()->venues()->whereKey($venue->id)->exists());
         $this->assertNull($team->fresh()->default_venue_id);
     }
 

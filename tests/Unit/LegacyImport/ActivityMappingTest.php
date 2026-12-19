@@ -8,7 +8,7 @@ use App\LegacyImport\Mapping\NewsBodyMapping;
 use App\LegacyImport\Mapping\QualificationMapping;
 use App\LegacyImport\Mapping\UserMapping;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\TestCase;
+use PHPUnit\Framework\TestCase;
 
 class ActivityMappingTest extends TestCase
 {

@@ -116,23 +116,23 @@ class TaskRelatedBookings extends Component implements HasActions, HasSchemas
             ->filter(fn (Booking $booking): bool => $viewer->can('view', $booking))
             ->sortBy(fn (Booking $booking): array => [
                 $booking->start_at?->isPast() ? 1 : 0,
-                $booking->start_at?->timestamp ?? PHP_INT_MAX,
+                $booking->start_at->timestamp ?? PHP_INT_MAX,
             ])
             ->values();
 
         $visible = $this->showPast
             ? $attached
-            : $attached->filter(fn (Booking $booking): bool => $this->isFutureNotCancelled($booking))->values();
+            : $attached->filter(fn (Booking $booking): bool => $this->isTodayOrFutureNotCancelled($booking))->values();
 
         $hiddenPastCount = $attached
-            ->reject(fn (Booking $booking): bool => $this->isFutureNotCancelled($booking))
+            ->reject(fn (Booking $booking): bool => $this->isTodayOrFutureNotCancelled($booking))
             ->count();
 
         $items = $visible->map(fn (Booking $booking): array => [
             'id' => $booking->getKey(),
             'label' => $booking->relatedLabel(),
             'url' => $this->urlFor($booking, $task),
-            'past' => ! $this->isFutureNotCancelled($booking),
+            'past' => ! $this->isTodayOrFutureNotCancelled($booking),
         ]);
 
         return view('filament.tasks.related-bookings', [
@@ -209,13 +209,13 @@ class TaskRelatedBookings extends Component implements HasActions, HasSchemas
             ->whereKeyNot($task->bookings()->allRelatedIds());
 
         if (! $includePast) {
-            $query->future()->notCancelled();
+            $query->todayOrFuture()->notCancelled();
         }
 
         return $query;
     }
 
-    private function isFutureNotCancelled(Booking $booking): bool
+    private function isTodayOrFutureNotCancelled(Booking $booking): bool
     {
         if ($booking->status === BookingStatus::Cancelled) {
             return false;

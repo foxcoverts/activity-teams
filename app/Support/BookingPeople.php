@@ -12,6 +12,7 @@ use App\Models\Key;
 use App\Models\Lock;
 use App\Models\Qualification;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 
 class BookingPeople
@@ -22,7 +23,7 @@ class BookingPeople
      */
     public static function keyBadges(Booking $booking, iterable $users): array
     {
-        $people = collect($users)->filter(fn (mixed $user): bool => $user instanceof User)->values();
+        $people = collect($users)->values();
         $requiredIds = $booking->requiredLocks()->modelKeys();
 
         if ($requiredIds === [] || $people->isEmpty()) {
@@ -274,7 +275,7 @@ class BookingPeople
         $person->loadMissing('qualifications');
 
         foreach ($person->qualifications as $qualification) {
-            $line = self::qualificationLine($qualification);
+            $line = self::qualificationLine($qualification, $asOf);
             $matches = $requirements->contains(
                 fn (ActivityQualificationRequirement $requirement): bool => $requirement->matches($qualification, $asOf),
             );
@@ -309,17 +310,21 @@ class BookingPeople
     }
 
     /**
-     * @return array{id: string, type: string, summary: string, expires: ?string, expires_class: string, fields: list<array{label: string, value: string}>}
+     * @return array{id: string, type: string, summary: string, expires: ?string, expires_label: ?string, expires_class: string, fields: list<array{label: string, value: string}>}
      */
-    private static function qualificationLine(Qualification $qualification): array
+    private static function qualificationLine(Qualification $qualification, ?CarbonInterface $asOf = null): array
     {
         $expires = $qualification->expires_on?->toFormattedDateString();
+        $expired = $qualification->isExpired($asOf);
 
         return [
             'id' => $qualification->getKey(),
             'type' => $qualification->type_label,
             'summary' => $qualification->summary,
             'expires' => $expires,
+            'expires_label' => $expires === null
+                ? null
+                : ($expired ? __('Expired') : __('Expires')),
             'expires_class' => match ($qualification->expiryColor()) {
                 Palette::positive() => 'text-success-600 dark:text-success-400',
                 Palette::uncertain() => 'text-warning-600 dark:text-warning-400',

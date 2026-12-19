@@ -18,12 +18,12 @@ class TaskInfolist
         return $schema
             ->components([
                 Section::make(fn (?Task $record): string => __(':Status task', [
-                    'status' => ($record?->status ?? TaskStatus::NeedsAction)->getHeadingLabel(),
+                    'status' => ($record->status ?? TaskStatus::NeedsAction)->getHeadingLabel(),
                 ]))
-                    ->icon(fn (?Task $record): Heroicon => ($record?->status ?? TaskStatus::NeedsAction)->getIcon())
+                    ->icon(fn (?Task $record): Heroicon => ($record->status ?? TaskStatus::NeedsAction)->getIcon())
                     ->iconColor(fn (?Task $record): array => $record?->isOverdue()
                         ? Palette::destructive()
-                        : ($record?->status ?? TaskStatus::NeedsAction)->getColor())
+                        : ($record->status ?? TaskStatus::NeedsAction)->getColor())
                     ->columns(1)
                     ->columnSpanFull()
                     ->schema([

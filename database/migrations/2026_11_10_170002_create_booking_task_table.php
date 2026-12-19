@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('booking_task', function (Blueprint $table) {
+        Schema::create('booking_task', function (Blueprint $table): void {
             $table->foreignUlid('booking_id')->constrained('bookings')->cascadeOnDelete();
             $table->foreignUlid('task_id')->constrained('tasks')->cascadeOnDelete();
 

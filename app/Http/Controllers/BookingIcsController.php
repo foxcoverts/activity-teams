@@ -62,7 +62,7 @@ class BookingIcsController extends Controller
             $bookings,
             $tasks,
             __(':Name Rota', ['name' => config('app.name')]),
-            DateInterval::createFromDateString('7 days') ?: null,
+            DateInterval::createFromDateString('7 days'),
             forTaskAssignee: $viewer,
         );
 
@@ -88,7 +88,7 @@ class BookingIcsController extends Controller
         $body = app(BookingIcsFactory::class)->make(
             $bookings,
             $title,
-            publishedTtl: DateInterval::createFromDateString('7 days') ?: null,
+            publishedTtl: DateInterval::createFromDateString('7 days'),
         );
 
         return response($body, 200, [

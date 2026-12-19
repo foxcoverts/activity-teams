@@ -71,17 +71,9 @@ enum TaskAttendeeStatus: string implements HasColor, HasIcon, HasLabel
         return strtoupper($this->value);
     }
 
-    public static function tryFromPartstat(?string $partstat): ?self
+    public static function tryFromPartstat(string $partstat): ?self
     {
-        return match (strtoupper((string) $partstat)) {
-            'NEEDS-ACTION' => self::NeedsAction,
-            'ACCEPTED' => self::Accepted,
-            'TENTATIVE' => self::Tentative,
-            'DECLINED' => self::Declined,
-            'IN-PROCESS' => self::InProcess,
-            'COMPLETED' => self::Completed,
-            default => null,
-        };
+        return self::tryFrom(strtolower((string) $partstat));
     }
 
     /**

@@ -12,6 +12,7 @@ use App\Support\Avatars;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
+use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -66,8 +67,7 @@ class TeamResourceTest extends TestCase
             ->assertSchemaComponentExists('manager_id', checkComponentUsing: function (Select $select) use ($manager, $avatarUrl): bool {
                 $label = $select->getOptionLabelFromRecord($manager);
 
-                return is_string($label)
-                    && str_contains($label, 'Casey Manager')
+                return str_contains($label, 'Casey Manager')
                     && str_contains($label, e($avatarUrl));
             });
     }
@@ -131,10 +131,13 @@ class TeamResourceTest extends TestCase
 
         $this->actingAs($admin);
 
-        $names = Livewire::test(ListTeams::class)
+        /** @var SelectFilter $filter */
+        $filter = Livewire::test(ListTeams::class)
             ->instance()
             ->getTable()
-            ->getFilter('managers.id')
+            ->getFilter('managers.id');
+
+        $names = $filter
             ->getRelationshipQuery()
             ->pluck('name');
 
@@ -172,7 +175,7 @@ class TeamResourceTest extends TestCase
         Livewire::test(CreateTeam::class)
             ->fillForm([
                 'name' => 'Testing',
-                'manager_id' => $manager->getKey(),
+                'manager_id' => $manager->id,
             ])
             ->assertSee('Mail is sent as Testing <team+testing@')
             ->call('create')
@@ -184,7 +187,7 @@ class TeamResourceTest extends TestCase
             ->fillForm([
                 'name' => 'Testing',
                 'mail_from_name' => 'Fox Coverts Testing',
-                'manager_id' => $manager->getKey(),
+                'manager_id' => $manager->id,
             ])
             ->call('create')
             ->assertHasNoFormErrors();

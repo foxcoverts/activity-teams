@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Casts\AsTimezone;
+use Carbon\CarbonTimeZone;
 use Database\Factories\LogbookEntryFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -10,6 +11,33 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
+/**
+ * @property string $id
+ * @property string $user_id
+ * @property string|null $booking_id
+ * @property-read Carbon|null $occurred_on
+ * @property-write \DateTimeInterface|string|null $occurred_on
+ * @property string|null $start_time
+ * @property CarbonTimeZone|null $timezone
+ * @property string|null $activity_label
+ * @property string|null $venue_name
+ * @property string|null $role
+ * @property numeric|null $hours
+ * @property int|null $participant_count
+ * @property string|null $weather
+ * @property string|null $notes
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Booking|null $booking
+ * @property-read User|null $user
+ *
+ * @method static \Database\Factories\LogbookEntryFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|LogbookEntry newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|LogbookEntry newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|LogbookEntry query()
+ *
+ * @mixin \Eloquent
+ */
 class LogbookEntry extends Model
 {
     /** @use HasFactory<LogbookEntryFactory> */
@@ -40,11 +68,17 @@ class LogbookEntry extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return BelongsTo<Booking, $this>
+     */
     public function booking(): BelongsTo
     {
         return $this->belongsTo(Booking::class);
@@ -75,7 +109,7 @@ class LogbookEntry extends Model
     {
         $this->hours = $debrief->hours;
         $this->participant_count = $debrief->participant_count;
-        $this->weather = $debrief->weather;
+        $this->weather = $debrief->weather?->label();
     }
 
     public function activityTitle(): string

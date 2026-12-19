@@ -4,6 +4,7 @@ namespace App\Filament\Member\Resources\Bookings\Pages;
 
 use App\Enums\BookingAttendeeStatus;
 use App\Filament\Member\Resources\Bookings\BookingResource;
+use App\Models\Booking;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,16 +20,26 @@ class ListBookings extends ListRecords
 
     public function getTabs(): array
     {
-        $user = auth()->user();
-
         return [
             'rota' => Tab::make(__('Rota'))
-                ->modifyQueryUsing(fn (Builder $query) => $query->future()->notCancelled()->attendeeStatus($user, [
-                    BookingAttendeeStatus::Accepted,
-                    BookingAttendeeStatus::Tentative,
-                ])),
+                ->modifyQueryUsing(function (Builder $query): Builder {
+                    /** @var Builder<Booking> $query */
+                    return $query
+                        ->todayOrFuture()
+                        ->notCancelled()
+                        ->attendeeStatus(auth()->user(), [
+                            BookingAttendeeStatus::Accepted,
+                            BookingAttendeeStatus::Tentative,
+                        ]);
+                }),
             'invites' => Tab::make(__('Invites'))
-                ->modifyQueryUsing(fn (Builder $query) => $query->future()->notCancelled()->attendeeStatus($user, BookingAttendeeStatus::outstanding())),
+                ->modifyQueryUsing(function (Builder $query): Builder {
+                    /** @var Builder<Booking> $query */
+                    return $query
+                        ->todayOrFuture()
+                        ->notCancelled()
+                        ->attendeeStatus(auth()->user(), BookingAttendeeStatus::outstanding());
+                }),
         ];
     }
 }

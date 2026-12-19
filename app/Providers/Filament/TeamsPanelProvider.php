@@ -7,6 +7,7 @@ use App\Filament\Member\Clusters\Account;
 use App\Filament\Navigation\CrossPanelLinks;
 use App\Filament\Teams\NavigationGroup;
 use App\Filament\Teams\Pages\Dashboard;
+use App\Filament\Teams\Resources\Bookings\Pages\ViewBooking;
 use App\Filament\Teams\Resources\MerchandiseBasketLines\Pages\ListMerchandiseBasketLines;
 use App\Filament\Tours\ToursPlugin;
 use App\Http\Middleware\RememberTenantTeam;
@@ -30,6 +31,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Foundation\Vite;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
@@ -49,6 +51,11 @@ class TeamsPanelProvider extends PanelProvider
             ])
             ->favicon(asset('icon.svg'))
             ->viteTheme('resources/css/filament/theme.css')
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                fn (): string => (string) app(Vite::class)('resources/js/booking-weather.js'),
+                scopes: ViewBooking::class,
+            )
             ->plugin(FilamentActivitylog::make())
             ->plugin(FilamentFullCalendarPlugin::make())
             ->plugin(ToursPlugin::make()->tours(RegisteredTours::all()))

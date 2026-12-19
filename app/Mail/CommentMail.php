@@ -87,7 +87,7 @@ class CommentMail extends Mailable implements ShouldQueue
         $commentable = $this->commentable();
         $group = $commentable instanceof Booking ? MailGroup::Bookings : MailGroup::Tasks;
         $parentLabel = $commentable instanceof Booking
-            ? ($commentable->activityTitle() ?? __('a booking'))
+            ? $commentable->activityTitle()
             : $commentable->summary;
 
         return new Content(

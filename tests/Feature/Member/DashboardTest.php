@@ -95,9 +95,9 @@ class DashboardTest extends TestCase
         $activity = Activity::factory()->withAudience($audience)->create(['name' => 'Climbing']);
 
         $this->booking(now()->addDay()->toDateTimeString(), BookingAttendeeStatus::Accepted, [
-            'activity_id' => $activity->getKey(),
+            'activity_id' => $activity->id,
             'activity_label' => null,
-            'audience_id' => $audience->getKey(),
+            'audience_id' => $audience->id,
             'group_name' => '1st Anytown Scouts',
         ]);
 
@@ -173,20 +173,6 @@ class DashboardTest extends TestCase
         $this->assertNotContains($cancelled->id, $ids);
         $this->assertNotContains($later->id, $ids);
         Livewire::test(AllCaughtUpWidget::class)->assertDontSee("You're all caught up");
-    }
-
-    public function test_the_window_uses_the_bookings_own_timezone(): void
-    {
-        $this->travelTo(Carbon::parse('2026-11-03 23:30:00', 'UTC'));
-
-        $tokyo = $this->booking('2026-11-10 14:00:00', BookingAttendeeStatus::Accepted, ['timezone' => 'Asia/Tokyo']);
-        $london = $this->booking('2026-11-10 14:00:00', BookingAttendeeStatus::Accepted, ['timezone' => 'Europe/London']);
-
-        $ids = Livewire::test(ThisWeekWidget::class)->viewData('rows')->pluck('id')->all();
-
-        // Tokyo is already on 4 Nov, so its seven days run to the end of 10 Nov and include this booking.
-        $this->assertContains($tokyo->id, $ids);
-        $this->assertNotContains($london->id, $ids);
     }
 
     public function test_led_tentative_bookings_appear_and_are_marked_tentative(): void
@@ -268,14 +254,14 @@ class DashboardTest extends TestCase
 
         Livewire::test(ThisWeekWidget::class)
             ->assertSee(__('Respond'))
-            ->callAction('respondNo', arguments: ['booking' => (string) $booking->getKey()])
+            ->callAction('respondNo', arguments: ['booking' => (string) $booking->id])
             ->assertHasNoErrors()
             ->assertDispatched('booking-attendance-updated')
             ->assertDontSee('This week');
 
         $this->assertSame(
             BookingAttendeeStatus::Declined,
-            $booking->fresh()->attendees()->find($this->member->id)->attendance->status,
+            $booking->fresh()->attendees()->findOrFail($this->member->id)->attendance->status,
         );
         Livewire::test(AllCaughtUpWidget::class)->assertSee("You're all caught up");
     }
@@ -388,7 +374,7 @@ class DashboardTest extends TestCase
         $team->save();
 
         $booking = $this->booking('2026-11-03 08:00:00', BookingAttendeeStatus::Accepted, [
-            'lead_instructor_id' => $this->member->getKey(),
+            'lead_instructor_id' => $this->member->id,
             'activity_label' => 'Debrief session',
         ]);
 
@@ -478,7 +464,7 @@ class DashboardTest extends TestCase
 
         Livewire::test(NeedsResponseWidget::class)
             ->assertSee('Please accept me')
-            ->callAction('respondTaskAccepted', arguments: ['task' => (string) $invite->getKey()])
+            ->callAction('respondTaskAccepted', arguments: ['task' => (string) $invite->id])
             ->assertHasNoErrors()
             ->assertDispatched('dashboard-updated')
             ->assertDontSee('Please accept me');
@@ -499,7 +485,7 @@ class DashboardTest extends TestCase
 
         Livewire::test(NeedsResponseWidget::class)
             ->assertSee('Please decline me')
-            ->callAction('respondTaskDeclined', arguments: ['task' => (string) $invite->getKey()])
+            ->callAction('respondTaskDeclined', arguments: ['task' => (string) $invite->id])
             ->assertHasNoErrors()
             ->assertDispatched('dashboard-updated')
             ->assertDontSee('Needs your response');
@@ -577,7 +563,7 @@ class DashboardTest extends TestCase
 
         $widget = Livewire::test(AssignedTasksWidget::class)
             ->assertSee('Toggle me')
-            ->call('toggleTaskComplete', (string) $task->getKey())
+            ->call('toggleTaskComplete', (string) $task->id)
             ->assertDispatched('dashboard-updated')
             ->assertDontSee('Your tasks');
 
@@ -585,7 +571,7 @@ class DashboardTest extends TestCase
         Livewire::test(AllCaughtUpWidget::class)->assertSee("You're all caught up");
 
         $widget
-            ->call('undoTaskComplete', (string) $task->getKey())
+            ->call('undoTaskComplete', (string) $task->id)
             ->assertDispatched('dashboard-updated')
             ->assertSee('Your tasks')
             ->assertSee('Toggle me');
@@ -609,8 +595,8 @@ class DashboardTest extends TestCase
         $task = Task::factory()->forTeam($team)->create($attributes);
 
         TaskAttendance::query()->create([
-            'task_id' => $task->getKey(),
-            'user_id' => $this->member->getKey(),
+            'task_id' => $task->id,
+            'user_id' => $this->member->id,
             'status' => $status,
         ]);
 

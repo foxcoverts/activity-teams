@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('merchandise_item_variants', function (Blueprint $table) {
+        Schema::create('merchandise_item_variants', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->foreignUlid('merchandise_item_id')->constrained()->cascadeOnDelete();
             $table->string('label');

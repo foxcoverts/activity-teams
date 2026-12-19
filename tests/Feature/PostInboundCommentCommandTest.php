@@ -31,14 +31,14 @@ class PostInboundCommentCommandTest extends TestCase
 
         User::factory()->teamManager($booking->team)->create();
 
-        $this->artisan('comments:post-from-inbound', ['mail' => $mail->getKey()])
+        $this->artisan('comments:post-from-inbound', ['mail' => $mail->id])
             ->assertSuccessful();
 
         $comment = Comment::query()->first();
 
         $this->assertNotNull($comment);
-        $this->assertSame($mail->getKey(), $comment->inbound_mail_id);
-        $this->assertSame($member->getKey(), $comment->author_id);
+        $this->assertSame($mail->id, $comment->inbound_mail_id);
+        $this->assertSame($member->id, $comment->author_id);
         $this->assertSame(CommentVia::Email, $comment->via);
         $this->assertSame(EmailReplyParser::VERSION, $comment->parser_version);
         $this->assertSame("Thanks — I'll bring the kit.", $comment->body);
@@ -68,7 +68,7 @@ class PostInboundCommentCommandTest extends TestCase
         );
 
         $this->artisan('comments:post-from-inbound', [
-            'mail' => $mail->getKey(),
+            'mail' => $mail->id,
             '--dry-run' => true,
         ])->assertSuccessful();
 
@@ -85,14 +85,14 @@ class PostInboundCommentCommandTest extends TestCase
         );
 
         $booking->comments()->create([
-            'author_id' => $member->getKey(),
+            'author_id' => $member->id,
             'body' => 'Existing',
             'via' => CommentVia::Email,
-            'inbound_mail_id' => $mail->getKey(),
+            'inbound_mail_id' => $mail->id,
             'parser_version' => EmailReplyParser::VERSION,
         ]);
 
-        $this->artisan('comments:post-from-inbound', ['mail' => $mail->getKey()])
+        $this->artisan('comments:post-from-inbound', ['mail' => $mail->id])
             ->assertFailed();
 
         $this->assertSame(1, Comment::query()->count());
@@ -107,7 +107,7 @@ class PostInboundCommentCommandTest extends TestCase
         $member = User::factory()->teamMember($booking->team)->create([
             'email' => 'member@example.com',
         ]);
-        $booking->attendees()->attach($member->getKey(), [
+        $booking->attendees()->attach($member->id, [
             'status' => 'accepted',
             'token' => 'token',
         ]);
@@ -134,7 +134,7 @@ class PostInboundCommentCommandTest extends TestCase
             'outcome' => InboundMailOutcome::Applied,
             'outcome_detail' => __('Recorded the response from an iMIP reply.'),
             'resource_type' => $booking->getMorphClass(),
-            'resource_id' => $booking->getKey(),
+            'resource_id' => $booking->id,
             'created_at' => $createdAt,
             'updated_at' => $createdAt,
         ]);

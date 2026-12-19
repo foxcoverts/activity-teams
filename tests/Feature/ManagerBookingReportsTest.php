@@ -44,26 +44,26 @@ class ManagerBookingReportsTest extends TestCase
         $this->team->addVenue($venue);
 
         Booking::factory()->forTeam($this->team)->confirmed()->create([
-            'activity_id' => $activity->getKey(),
-            'venue_id' => $venue->getKey(),
+            'activity_id' => $activity->id,
+            'venue_id' => $venue->id,
             'start_at' => '2025-03-10 09:00:00',
             'end_at' => '2025-03-10 11:00:00',
         ]);
         Booking::factory()->forTeam($this->team)->confirmed()->create([
-            'activity_id' => $activity->getKey(),
-            'venue_id' => $venue->getKey(),
+            'activity_id' => $activity->id,
+            'venue_id' => $venue->id,
             'start_at' => '2025-06-10 09:00:00',
             'end_at' => '2025-06-10 12:00:00',
         ]);
         Booking::factory()->forTeam($this->team)->cancelled()->create([
-            'activity_id' => $activity->getKey(),
-            'venue_id' => $venue->getKey(),
+            'activity_id' => $activity->id,
+            'venue_id' => $venue->id,
             'start_at' => '2025-04-10 09:00:00',
             'end_at' => '2025-04-10 11:00:00',
         ]);
         Booking::factory()->forTeam($this->team)->confirmed()->create([
-            'activity_id' => $activity->getKey(),
-            'venue_id' => $venue->getKey(),
+            'activity_id' => $activity->id,
+            'venue_id' => $venue->id,
             'start_at' => '2024-05-10 09:00:00',
             'end_at' => '2024-05-10 11:00:00',
         ]);
@@ -96,44 +96,44 @@ class ManagerBookingReportsTest extends TestCase
         $this->team->addActivity($activity);
 
         $withDebrief = Booking::factory()->forTeam($this->team)->confirmed()->create([
-            'activity_id' => $activity->getKey(),
-            'audience_id' => $audience->getKey(),
+            'activity_id' => $activity->id,
+            'audience_id' => $audience->id,
             'start_at' => '2025-03-10 09:00:00',
             'end_at' => '2025-03-10 12:00:00',
         ]);
         BookingDebrief::factory()->create([
-            'booking_id' => $withDebrief->getKey(),
+            'booking_id' => $withDebrief->id,
             'hours' => 2.5,
             'participant_count' => 8,
         ]);
 
         Booking::factory()->forTeam($this->team)->confirmed()->create([
-            'activity_id' => $activity->getKey(),
-            'audience_id' => $audience->getKey(),
+            'activity_id' => $activity->id,
+            'audience_id' => $audience->id,
             'start_at' => '2025-06-10 09:00:00',
             'end_at' => '2025-06-10 11:00:00',
         ]);
 
         $zeroParticipants = Booking::factory()->forTeam($this->team)->confirmed()->create([
-            'activity_id' => $activity->getKey(),
-            'audience_id' => $audience->getKey(),
+            'activity_id' => $activity->id,
+            'audience_id' => $audience->id,
             'start_at' => '2025-07-10 09:00:00',
             'end_at' => '2025-07-10 10:00:00',
         ]);
         BookingDebrief::factory()->create([
-            'booking_id' => $zeroParticipants->getKey(),
+            'booking_id' => $zeroParticipants->id,
             'hours' => 1.0,
             'participant_count' => 0,
         ]);
 
         $previous = Booking::factory()->forTeam($this->team)->confirmed()->create([
-            'activity_id' => $activity->getKey(),
-            'audience_id' => $audience->getKey(),
+            'activity_id' => $activity->id,
+            'audience_id' => $audience->id,
             'start_at' => '2024-05-10 09:00:00',
             'end_at' => '2024-05-10 11:00:00',
         ]);
         BookingDebrief::factory()->create([
-            'booking_id' => $previous->getKey(),
+            'booking_id' => $previous->id,
             'hours' => 1.5,
             'participant_count' => 4,
         ]);
@@ -168,17 +168,17 @@ class ManagerBookingReportsTest extends TestCase
         $this->team->addVenue($venue);
 
         Booking::factory()->forTeam($this->team)->create([
-            'activity_id' => $activity->getKey(),
-            'audience_id' => $audience->getKey(),
-            'venue_id' => $venue->getKey(),
+            'activity_id' => $activity->id,
+            'audience_id' => $audience->id,
+            'venue_id' => $venue->id,
             'status' => BookingStatus::Tentative,
             'start_at' => now()->subDays(10)->setTime(9, 0),
             'end_at' => now()->subDays(10)->setTime(11, 0),
         ]);
         Booking::factory()->forTeam($this->team)->confirmed()->create([
-            'activity_id' => $activity->getKey(),
-            'audience_id' => $audience->getKey(),
-            'venue_id' => $venue->getKey(),
+            'activity_id' => $activity->id,
+            'audience_id' => $audience->id,
+            'venue_id' => $venue->id,
             'start_at' => now()->setTime(9, 0),
             'end_at' => now()->setTime(11, 0),
         ]);
@@ -215,17 +215,17 @@ class ManagerBookingReportsTest extends TestCase
         $first = Booking::factory()->forTeam($this->team)->confirmed()->create([
             'start_at' => '2025-02-01 09:00:00',
             'end_at' => '2025-02-01 11:00:00',
-            'lead_instructor_id' => $helper->getKey(),
+            'lead_instructor_id' => $helper->id,
         ]);
         $second = Booking::factory()->forTeam($this->team)->confirmed()->create([
             'start_at' => '2025-03-01 09:00:00',
             'end_at' => '2025-03-01 11:00:00',
         ]);
 
-        $first->attendees()->attach($silent->getKey(), ['status' => BookingAttendeeStatus::NeedsAction->value]);
-        $second->attendees()->attach($silent->getKey(), ['status' => BookingAttendeeStatus::NeedsAction->value]);
-        $first->attendees()->attach($helper->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
-        $second->attendees()->attach($helper->getKey(), ['status' => BookingAttendeeStatus::Declined->value]);
+        $first->attendees()->attach($silent->id, ['status' => BookingAttendeeStatus::NeedsAction->value]);
+        $second->attendees()->attach($silent->id, ['status' => BookingAttendeeStatus::NeedsAction->value]);
+        $first->attendees()->attach($helper->id, ['status' => BookingAttendeeStatus::Accepted->value]);
+        $second->attendees()->attach($helper->id, ['status' => BookingAttendeeStatus::Declined->value]);
 
         $rows = $this->reports->memberEngagement($this->team, $year);
         $silentRow = $rows->first(fn (array $row): bool => $row['user']->is($silent));
@@ -256,18 +256,18 @@ class ManagerBookingReportsTest extends TestCase
         $topHelper = User::factory()->create(['name' => 'Arran Helper']);
         $this->team->grant($decliner, MembershipRole::Member);
         $this->team->grant($topHelper, MembershipRole::Member);
-        $first->attendees()->attach($decliner->getKey(), ['status' => BookingAttendeeStatus::Declined->value]);
-        $second->attendees()->attach($decliner->getKey(), ['status' => BookingAttendeeStatus::Declined->value]);
-        $first->attendees()->attach($topHelper->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
-        $second->attendees()->attach($topHelper->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
+        $first->attendees()->attach($decliner->id, ['status' => BookingAttendeeStatus::Declined->value]);
+        $second->attendees()->attach($decliner->id, ['status' => BookingAttendeeStatus::Declined->value]);
+        $first->attendees()->attach($topHelper->id, ['status' => BookingAttendeeStatus::Accepted->value]);
+        $second->attendees()->attach($topHelper->id, ['status' => BookingAttendeeStatus::Accepted->value]);
 
         $quietMany = User::factory()->create(['name' => 'Quiet Many']);
         $quietFew = User::factory()->create(['name' => 'Quiet Few']);
         $this->team->grant($quietMany, MembershipRole::Member);
         $this->team->grant($quietFew, MembershipRole::Member);
-        $first->attendees()->attach($quietMany->getKey(), ['status' => BookingAttendeeStatus::NeedsAction->value]);
-        $second->attendees()->attach($quietMany->getKey(), ['status' => BookingAttendeeStatus::NeedsAction->value]);
-        $first->attendees()->attach($quietFew->getKey(), ['status' => BookingAttendeeStatus::NeedsAction->value]);
+        $first->attendees()->attach($quietMany->id, ['status' => BookingAttendeeStatus::NeedsAction->value]);
+        $second->attendees()->attach($quietMany->id, ['status' => BookingAttendeeStatus::NeedsAction->value]);
+        $first->attendees()->attach($quietFew->id, ['status' => BookingAttendeeStatus::NeedsAction->value]);
 
         $rows = $this->reports->memberEngagement($this->team, $year);
 
@@ -361,7 +361,7 @@ class ManagerBookingReportsTest extends TestCase
             ->assertDontSee(__('Participants'));
 
         BookingDebrief::factory()->create([
-            'booking_id' => $booking->getKey(),
+            'booking_id' => $booking->id,
             'hours' => 2.0,
             'participant_count' => 6,
         ]);

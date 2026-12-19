@@ -67,8 +67,12 @@ class MerchandiseItemResource extends Resource
         return MerchandiseItemsTable::configure($table);
     }
 
+    /**
+     * @return Builder<MerchandiseItem>
+     */
     public static function getEloquentQuery(): Builder
     {
+        /** @var Builder<MerchandiseItem> $query */
         $query = parent::getEloquentQuery()
             ->with(['variants.optionValues', 'optionAxes.values', 'images', 'supplier']);
 

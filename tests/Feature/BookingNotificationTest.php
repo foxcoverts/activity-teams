@@ -52,47 +52,23 @@ class BookingNotificationTest extends TestCase
         $cancelled = new BookingCancelledMail($booking, $attendee, 'Weather');
         $invite = new BookingInviteMail($booking, $attendee);
 
+        // Subject/reference shape lives in BookingMailThreadTest; here we only
+        // prove each mailable wires that helper onto the envelope and headers.
         $updated->assertHasSubject(BookingMailThread::subject($booking, 'Updated'));
         $confirmed->assertHasSubject(BookingMailThread::subject($booking, 'Confirmed'));
         $cancelled->assertHasSubject(BookingMailThread::subject($booking, 'Cancelled'));
         $invite->assertHasSubject(BookingMailThread::subject($booking, 'Invitation'));
 
-        $this->assertStringContainsString($booking->activity->name, $updated->envelope()->subject);
-        $this->assertStringContainsString($booking->venue->name, $updated->envelope()->subject);
-        $this->assertStringContainsString('Tue 1 Dec 2026 09:00', $updated->envelope()->subject);
-        $this->assertStringNotContainsString('11:00', $updated->envelope()->subject);
-        $this->assertNotSame($updated->envelope()->subject, $confirmed->envelope()->subject);
-
-        $other = Booking::factory()->create([
-            'start_at' => '2026-12-02 10:00:00',
-            'end_at' => '2026-12-02 12:00:00',
-            'timezone' => 'Europe/London',
-        ]);
-
-        $this->assertNotSame(
-            $updated->envelope()->subject,
-            (new BookingChangedMail($other, $attendee))->envelope()->subject,
-        );
-
         $reference = '<'.BookingMailThread::reference($booking).'>';
-
         $this->assertSame($reference, $updated->headers()->referencesString());
         $this->assertSame($reference, $invite->headers()->referencesString());
 
         $leadNeeded = new LeadNeededMail($booking, $attendee);
         $leadNeeded->assertHasSubject(BookingMailThread::subject($booking, 'Lead needed'));
         $this->assertSame($reference, $leadNeeded->headers()->referencesString());
-        $this->assertNotSame($updated->envelope()->subject, $leadNeeded->envelope()->subject);
-        $this->assertNull($updated->headers()->messageId);
-        $this->assertArrayNotHasKey('In-Reply-To', $updated->headers()->text);
-        $this->assertNotSame($booking->uid, BookingMailThread::reference($booking));
-
-        $booking->sequence++;
-
-        $this->assertNotSame($reference, '<'.BookingMailThread::reference($booking).'>');
 
         $html = $updated->render();
-        $respondUrl = route('respond', [$booking, $attendee, 'invite' => $booking->attendees()->find($attendee)->attendance->token]);
+        $respondUrl = route('respond', [$booking, $attendee, 'invite' => $booking->attendees()->findOrFail($attendee->id)->attendance->token]);
 
         $this->assertStringContainsString('Booking updated', $html);
         $this->assertStringContainsString('You said you can help.', $html);
@@ -109,7 +85,7 @@ class BookingNotificationTest extends TestCase
     public function test_unanswered_update_offers_yes_maybe_and_no(): void
     {
         [$booking, $attendee] = $this->bookingWithAttendee();
-        $token = $booking->attendees()->find($attendee)->attendance->token;
+        $token = $booking->attendees()->findOrFail($attendee->id)->attendance->token;
 
         $html = (new BookingChangedMail($booking, $attendee))->render();
 
@@ -166,8 +142,8 @@ class BookingNotificationTest extends TestCase
         [$booking, $attendee] = $this->bookingWithAttendee(BookingAttendeeStatus::Accepted);
 
         DB::table('booking_user')
-            ->where('booking_id', $booking->getKey())
-            ->where('user_id', $attendee->getKey())
+            ->where('booking_id', $booking->id)
+            ->where('user_id', $attendee->id)
             ->update(['token' => null]);
 
         $html = (new BookingChangedMail($booking->fresh(), $attendee))->render();
@@ -378,15 +354,13 @@ class BookingNotificationTest extends TestCase
         }
 
         Mail::assertSent(BookingChangedMail::class, function (BookingChangedMail $mail) use ($attendee): bool {
+            // Label/suffix matrix is in BookingChangeSummaryTest; this proves the
+            // action path still renders the summary into the update mail body.
             $html = $mail->render();
 
             return $mail->hasTo($attendee->email)
                 && str_contains($html, 'This booking has been updated')
-                && str_contains($html, 'Venue and Time')
-                && str_contains($this->mailLine($html, 'Venue'), '(changed)')
-                && str_contains($this->mailLine($html, 'Time'), '(changed)')
-                && ! str_contains($this->mailLine($html, 'Date'), '(changed)')
-                && ! str_contains($this->mailLine($html, 'Activity'), '(changed)');
+                && str_contains($html, 'Venue and Time');
         });
     }
 
@@ -605,7 +579,7 @@ class BookingNotificationTest extends TestCase
         $otherAudience = Audience::factory()->create(['name' => 'Adults']);
         $booking->loadMissing('activity');
         $booking->activity->activityAudiences()->firstOrCreate([
-            'audience_id' => $otherAudience->getKey(),
+            'audience_id' => $otherAudience->id,
         ]);
         $sequence = $booking->sequence;
 
@@ -696,12 +670,7 @@ class BookingNotificationTest extends TestCase
         }
 
         Mail::assertSent(BookingChangedMail::class, 1);
-        Mail::assertSent(BookingChangedMail::class, function (BookingChangedMail $mail) use ($attendee): bool {
-            $html = $mail->render();
-
-            return $mail->hasTo($attendee->email)
-                && str_contains($html, 'Activity and Venue');
-        });
+        Mail::assertSent(BookingChangedMail::class, fn (BookingChangedMail $mail): bool => $mail->hasTo($attendee->email));
     }
 
     public function test_an_invite_on_its_own_is_still_an_invite(): void

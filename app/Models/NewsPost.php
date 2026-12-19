@@ -9,6 +9,7 @@ use App\Notifications\NewsPublishedNotification;
 use App\Support\Slug;
 use Database\Factories\NewsPostFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -19,9 +20,43 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Override;
+use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
+/**
+ * @property string $id
+ * @property string $team_id
+ * @property string $author_id
+ * @property string $title
+ * @property string $slug
+ * @property string $body
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property Carbon|null $published_at
+ * @property Carbon|null $notified_at
+ * @property Carbon|null $deleted_at
+ * @property-read Collection<int, Activity> $activitiesAsSubject
+ * @property-read int|null $activities_as_subject_count
+ * @property-read User|null $author
+ * @property-read Collection<int, User> $members
+ * @property-read int|null $members_count
+ * @property-read Team|null $team
+ *
+ * @method static Builder<static>|NewsPost dueForNotification()
+ * @method static \Database\Factories\NewsPostFactory factory($count = null, $state = [])
+ * @method static Builder<static>|NewsPost forTeam(\App\Models\Team $team)
+ * @method static Builder<static>|NewsPost forUser(\App\Models\User $user)
+ * @method static Builder<static>|NewsPost live()
+ * @method static Builder<static>|NewsPost newModelQuery()
+ * @method static Builder<static>|NewsPost newQuery()
+ * @method static Builder<static>|NewsPost onlyTrashed()
+ * @method static Builder<static>|NewsPost query()
+ * @method static Builder<static>|NewsPost withTrashed(bool $withTrashed = true)
+ * @method static Builder<static>|NewsPost withoutTrashed()
+ *
+ * @mixin \Eloquent
+ */
 class NewsPost extends Model
 {
     /** @use HasFactory<NewsPostFactory> */
@@ -53,7 +88,7 @@ class NewsPost extends Model
     {
         static::saving(function (NewsPost $newsPost): void {
             if (blank($newsPost->slug) && filled($newsPost->title)) {
-                $newsPost->slug = static::uniqueSlugFor($newsPost, Slug::make($newsPost->title));
+                $newsPost->slug = self::uniqueSlugFor($newsPost, Slug::make($newsPost->title));
             }
         });
     }
@@ -71,16 +106,25 @@ class NewsPost extends Model
         return 'slug';
     }
 
+    /**
+     * @return BelongsTo<Team, $this>
+     */
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'author_id');
     }
 
+    /**
+     * @return HasManyThrough<User, TeamMembership, $this>
+     */
     public function members(): HasManyThrough
     {
         return $this->hasManyThrough(
@@ -93,16 +137,25 @@ class NewsPost extends Model
         )->whereNull('left_at');
     }
 
+    /**
+     * @param  Builder<static>  $query
+     */
     public function scopeForTeam(Builder $query, Team $team): void
     {
         $query->whereBelongsTo($team);
     }
 
+    /**
+     * @param  Builder<static>  $query
+     */
     public function scopeLive(Builder $query): void
     {
         $query->whereNowOrPast('published_at');
     }
 
+    /**
+     * @param  Builder<static>  $query
+     */
     public function scopeForUser(Builder $query, User $user): void
     {
         $query->whereHas('members', function (Builder $query) use ($user): void {
@@ -110,6 +163,9 @@ class NewsPost extends Model
         });
     }
 
+    /**
+     * @param  Builder<static>  $query
+     */
     public function scopeDueForNotification(Builder $query): void
     {
         $query->whereNotNull('published_at')

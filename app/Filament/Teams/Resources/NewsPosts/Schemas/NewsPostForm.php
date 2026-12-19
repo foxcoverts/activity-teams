@@ -40,7 +40,7 @@ class NewsPostForm
 
                         TextInput::make('slug')
                             ->label(__('Slug'))
-                            ->prefix(fn (NewsPost $record): string => '/news/'.($record->team?->slug ?? '{team}').'/')
+                            ->prefix(fn (NewsPost $record): string => '/news/'.($record->team->slug ?? '{team}').'/')
                             ->helperText(__('From the title.'))
                             ->alphaDash()
                             ->unique(

@@ -29,21 +29,21 @@ class FilamentDisplayPreferencesTest extends TestCase
         $user = User::factory()->teamManager()->create(['timezone' => 'Europe/London']);
         $team = $user->managedTeams()->firstOrFail();
         $booking = Booking::factory()->create([
-            'team_id' => $team->getKey(),
+            'team_id' => $team->id,
             'start_at' => '2026-10-24 10:30:00',
             'end_at' => '2026-10-24 12:30:00',
             'timezone' => 'UTC',
             'status' => BookingStatus::Confirmed,
         ]);
         $tentativeBooking = Booking::factory()->create([
-            'team_id' => $team->getKey(),
+            'team_id' => $team->id,
             'status' => BookingStatus::Tentative,
         ]);
         $cancelledBooking = Booking::factory()->cancelled()->create([
-            'team_id' => $team->getKey(),
+            'team_id' => $team->id,
         ]);
 
-        $booking->attendees()->attach($user->getKey(), ['status' => BookingAttendeeStatus::Accepted]);
+        $booking->attendees()->attach($user->id, ['status' => BookingAttendeeStatus::Accepted]);
 
         Filament::setCurrentPanel('teams');
         $this->travelTo('2026-10-20 12:00:00');
@@ -53,16 +53,16 @@ class FilamentDisplayPreferencesTest extends TestCase
             ->assertSee('Oct 24, 2026')
             ->assertSee('10:30')
             ->assertDontSee('10:30:00');
-        Livewire::test(TeamsViewBooking::class, ['record' => $booking->getKey()])
+        Livewire::test(TeamsViewBooking::class, ['record' => $booking->id])
             ->assertSee('Confirmed booking')
             ->assertSee('When')
             ->assertSee('Sat 24 Oct 2026, 11:30 to 13:30 (2 hours)')
             ->assertDontSee('Timezone')
             ->assertDontSee('Created at')
             ->assertDontSee('Updated at');
-        Livewire::test(TeamsViewBooking::class, ['record' => $tentativeBooking->getKey()])
+        Livewire::test(TeamsViewBooking::class, ['record' => $tentativeBooking->id])
             ->assertSee('Tentative booking');
-        Livewire::test(TeamsViewBooking::class, ['record' => $cancelledBooking->getKey()])
+        Livewire::test(TeamsViewBooking::class, ['record' => $cancelledBooking->id])
             ->assertSee('Cancelled booking');
 
         Filament::setCurrentPanel('member');
@@ -74,7 +74,7 @@ class FilamentDisplayPreferencesTest extends TestCase
 
         Filament::setCurrentPanel('teams');
         Filament::setTenant($booking->team);
-        Livewire::test(TeamsViewBooking::class, ['record' => $booking->getKey()])
+        Livewire::test(TeamsViewBooking::class, ['record' => $booking->id])
             ->assertSee('Confirmed booking')
             ->assertSee('When')
             ->assertSee('Sat 24 Oct 2026, 11:30 to 13:30 (2 hours)')
@@ -84,12 +84,12 @@ class FilamentDisplayPreferencesTest extends TestCase
 
         Filament::setCurrentPanel('teams');
         Filament::setTenant($tentativeBooking->team);
-        Livewire::test(TeamsViewBooking::class, ['record' => $tentativeBooking->getKey()])
+        Livewire::test(TeamsViewBooking::class, ['record' => $tentativeBooking->id])
             ->assertSee('Tentative booking');
 
         Filament::setCurrentPanel('teams');
         Filament::setTenant($cancelledBooking->team);
-        Livewire::test(TeamsViewBooking::class, ['record' => $cancelledBooking->getKey()])
+        Livewire::test(TeamsViewBooking::class, ['record' => $cancelledBooking->id])
             ->assertSee('Cancelled booking');
     }
 
@@ -98,7 +98,7 @@ class FilamentDisplayPreferencesTest extends TestCase
         $user = User::factory()->teamManager()->create(['timezone' => 'Europe/London']);
         $team = $user->managedTeams()->firstOrFail();
         $booking = Booking::factory()->create([
-            'team_id' => $team->getKey(),
+            'team_id' => $team->id,
             'start_at' => '2026-10-20 10:30:00',
             'end_at' => '2026-10-21 10:30:00',
             'timezone' => 'UTC',
@@ -108,11 +108,11 @@ class FilamentDisplayPreferencesTest extends TestCase
         Filament::setCurrentPanel('teams');
         $this->actingAs($user);
 
-        Livewire::test(TeamsViewBooking::class, ['record' => $booking->getKey()])
+        Livewire::test(TeamsViewBooking::class, ['record' => $booking->id])
             ->assertSee('Tue 20 Oct 2026 11:30 to Wed 21 Oct 2026 11:30 (1 day)');
 
         Filament::setCurrentPanel('teams');
-        Livewire::test(TeamsViewBooking::class, ['record' => $booking->getKey()])
+        Livewire::test(TeamsViewBooking::class, ['record' => $booking->id])
             ->assertSee('Tue 20 Oct 2026 11:30 to Wed 21 Oct 2026 11:30 (1 day)');
     }
 
@@ -125,25 +125,25 @@ class FilamentDisplayPreferencesTest extends TestCase
         $team->grant($lead, MembershipRole::Member);
         $team->grant($member, MembershipRole::Member);
         $booking = Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
-            'lead_instructor_id' => $lead->getKey(),
+            'team_id' => $team->id,
+            'lead_instructor_id' => $lead->id,
             'lead_instructor_notes' => 'Private lead arrangements',
         ]);
 
         Filament::setCurrentPanel('teams');
         $this->actingAs($manager);
 
-        Livewire::test(TeamsViewBooking::class, ['record' => $booking->getKey()])
+        Livewire::test(TeamsViewBooking::class, ['record' => $booking->id])
             ->assertSee('Private lead arrangements');
 
         Filament::setCurrentPanel('teams');
         $this->actingAs($lead);
 
-        Livewire::test(TeamsViewBooking::class, ['record' => $booking->getKey()])
+        Livewire::test(TeamsViewBooking::class, ['record' => $booking->id])
             ->assertSee('Private lead arrangements');
 
         $this->actingAs($member);
-        Livewire::test(TeamsViewBooking::class, ['record' => $booking->getKey()])
+        Livewire::test(TeamsViewBooking::class, ['record' => $booking->id])
             ->assertDontSee('Private lead arrangements');
     }
 
@@ -162,7 +162,7 @@ class FilamentDisplayPreferencesTest extends TestCase
             ->assertTableColumnDoesNotExist('id')
             ->assertTableColumnDoesNotExist('slug');
 
-        Livewire::test(ViewUser::class, ['record' => $admin->getKey()])
+        Livewire::test(ViewUser::class, ['record' => $admin->id])
             ->assertSchemaComponentDoesNotExist('id', 'infolist');
     }
 
@@ -194,7 +194,7 @@ class FilamentDisplayPreferencesTest extends TestCase
             ->assertHasFormErrors(['slug' => 'alpha_dash']);
 
         $this->assertDatabaseHas(Team::class, [
-            'id' => $team->getKey(),
+            'id' => $team->id,
             'slug' => 'kept-team',
         ]);
     }

@@ -178,14 +178,14 @@ class VenueLocationSchema
                         ->schema([
                             Radio::make('similar_venue_id')
                                 ->label(__('Similar venues'))
-                                ->options(fn (Get $get): array => static::similarOptions($get))
+                                ->options(fn (Get $get): array => self::similarOptions($get))
                                 ->live()
                                 ->afterStateUpdated(fn (Set $set) => $set('use_new_venue', null))
-                                ->visible(fn (Get $get): bool => static::similarOptions($get) !== []),
+                                ->visible(fn (Get $get): bool => self::similarOptions($get) !== []),
                             Placeholder::make('similar_venues_empty')
                                 ->hiddenLabel()
                                 ->content(__('No similar venues were found. Continue to review the new venue details.'))
-                                ->visible(fn (Get $get): bool => static::similarOptions($get) === []),
+                                ->visible(fn (Get $get): bool => self::similarOptions($get) === []),
                         ]),
                     Section::make(__('New venue'))
                         ->icon(Heroicon::Plus)
@@ -202,7 +202,7 @@ class VenueLocationSchema
                                 ->live()
                                 ->afterStateUpdated(fn (Set $set) => $set('similar_venue_id', null)),
                         ])
-                        ->visible(fn (Get $get): bool => static::similarOptions($get) !== []),
+                        ->visible(fn (Get $get): bool => self::similarOptions($get) !== []),
                 ])
                 ->afterValidation(function (Get $get, Step $component): void {
                     // Adopting a catalogue row is always fine; creating new must be
@@ -232,21 +232,21 @@ class VenueLocationSchema
                         ->schema([
                             TextEntry::make('similar_venue_name')
                                 ->label(__('Name'))
-                                ->state(fn (Get $get): ?string => static::selectedSimilarVenue($get)?->name)
+                                ->state(fn (Get $get): ?string => self::selectedSimilarVenue($get)?->name)
                                 ->placeholder('-'),
                             TextEntry::make('similar_venue_address')
                                 ->label(__('Address'))
-                                ->state(fn (Get $get): ?string => static::selectedSimilarVenueAddress($get))
+                                ->state(fn (Get $get): ?string => self::selectedSimilarVenueAddress($get))
                                 ->placeholder('-'),
                             TextEntry::make('similar_venue_notes')
                                 ->label(__('Notes'))
-                                ->state(fn (Get $get): ?string => static::selectedSimilarVenue($get)?->notes)
+                                ->state(fn (Get $get): ?string => self::selectedSimilarVenue($get)?->notes)
                                 ->placeholder('-'),
                             TextEntry::make('similar_venue_map_location')
                                 ->label(__('Map location'))
-                                ->state(fn (Get $get): ?string => static::selectedSimilarVenueMapLocation($get))
+                                ->state(fn (Get $get): ?string => self::selectedSimilarVenueMapLocation($get))
                                 ->placeholder('-')
-                                ->visible(fn (Get $get): bool => static::selectedSimilarVenue($get)?->coords !== null),
+                                ->visible(fn (Get $get): bool => self::selectedSimilarVenue($get)?->coords !== null),
                         ])
                         ->visible(fn (Get $get): bool => filled($get('similar_venue_id'))),
                     Section::make(__('New venue to create'))
@@ -259,18 +259,18 @@ class VenueLocationSchema
                                 ->content(fn (Get $get): string => (string) ($get('name') ?? '-')),
                             Placeholder::make('new_venue_address')
                                 ->label(__('Address'))
-                                ->content(fn (Get $get): string => static::newVenueAddress($get)),
+                                ->content(fn (Get $get): string => self::newVenueAddress($get)),
                             Placeholder::make('new_venue_notes')
                                 ->label(__('Notes'))
                                 ->content(fn (Get $get): string => (string) ($get('notes') ?: '-'))
                                 ->visible($includeNotes),
                             Placeholder::make('new_venue_pin')
                                 ->label(__('Map location'))
-                                ->content(fn (Get $get): string => static::newVenuePin($get))
+                                ->content(fn (Get $get): string => self::newVenuePin($get))
                                 ->visible(fn (Get $get): bool => is_numeric($get('latitude'))
                                     && is_numeric($get('longitude'))),
                         ])
-                        ->visible(fn (Get $get): bool => ! (static::selectedSimilarVenue($get) instanceof Venue)),
+                        ->visible(fn (Get $get): bool => ! (self::selectedSimilarVenue($get) instanceof Venue)),
                 ]),
         ];
     }
@@ -435,7 +435,7 @@ class VenueLocationSchema
 
     private static function selectedSimilarVenueAddress(Get $get): ?string
     {
-        $venue = static::selectedSimilarVenue($get);
+        $venue = self::selectedSimilarVenue($get);
 
         return $venue instanceof Venue
             ? (implode(', ', $venue->location->addressArray()) ?: null)
@@ -444,7 +444,7 @@ class VenueLocationSchema
 
     private static function selectedSimilarVenueMapLocation(Get $get): ?string
     {
-        $coords = static::selectedSimilarVenue($get)?->coords;
+        $coords = self::selectedSimilarVenue($get)?->coords;
 
         return $coords === null
             ? null

@@ -5,6 +5,16 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * @property string $lock_id
+ * @property string $covered_lock_id
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|LockCover newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|LockCover newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|LockCover query()
+ *
+ * @mixin \Eloquent
+ */
 class LockCover extends Pivot
 {
     public $incrementing = false;

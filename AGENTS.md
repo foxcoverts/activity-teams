@@ -1,6 +1,10 @@
 # AI and Credit Efficiency
 
 - Keep AI work proportionate: use the smallest relevant context, the fewest useful tool calls, and focused tests. Avoid broad repository scans, repeated reads, speculative subagents, and external research when the answer is already clear locally.
+- Before repeating a PHP edit across files, check whether Rector can do it (`vendor/bin/sail bin rector list-rules`, or `vendor/bin/rector list-rules` inside Sail). Use Pint for formatting.
+- Preview one configured rule on the relevant paths with `rector process <paths> --dry-run --only='<fully qualified rule class>'` using the same command prefix. Review the diff, then omit `--dry-run` to apply the matching edits. Handle exceptions and behaviour changes individually. Scoped runs do not replace the full sign-off checks below.
+- For large diagnostic sets, start with a compact machine-readable summary. Group PHPStan findings by identifier and fix shared causes at source before working file by file.
+- Propose a custom Rector rule only when recurring project-specific edits justify its maintenance. Keep rule expansion separate from the refactor.
 - Proceed without asking when the task is bounded, the desired behavior is clear, and implementation is likely more efficient than handing it back.
 - Before substantial open-ended research or multi-step work, assess whether it is best done by Copilot/Cursor, Gemini, or the product owner. If the task depends on live legacy behavior, operational access, product judgment, or real-world acceptance, ask the product owner to investigate or decide rather than guessing from source code.
 - If broad independent reasoning or alternative prioritization is needed, suggest Gemini and offer a concise, sanitized prompt the product owner can use. Never send repository code, private data, credentials, or other sensitive material to Gemini or another external service.
@@ -50,6 +54,19 @@ Feature tests cover wiring: authorisation, persistence, that a form or action ca
 When already changing a feature test that only exercises pure logic through the UI, move that case to a unit test. Do not open unrelated tests only for this.
 
 In feature tests on the `teams` panel, `TestCase::actingAs()` automatically sets the Filament tenant to the user's first managed team (falling back to their first team, or `Team::first()` for system admins). Set up the team (e.g. `Team::factory()->withTasks()`) before `actingAs()`, or call `Filament::setTenant($team)` *after* `actingAs()` when targeting a different team or after mutating team features.
+
+## Static analysis and Rector
+
+After modifying PHP files, run both CI checks before sign-off alongside Pint and the full test suite:
+
+- PHPStan: `vendor/bin/sail bin phpstan analyse --no-progress --memory-limit=1G` (inside Sail: `vendor/bin/phpstan analyse --no-progress --memory-limit=1G`).
+- Rector: `vendor/bin/sail bin rector process --dry-run --no-progress-bar --memory-limit=1G` (inside Sail: `vendor/bin/rector process --dry-run --no-progress-bar --memory-limit=1G`).
+
+Review Rector's proposed changes before applying them. Limit writes to the affected files, then rerun the full dry run. It must report no errors or proposed changes. Do not disable rules or exclude files without approval.
+
+- Keep PHPStan clean at the level configured in `phpstan.neon`. Do not lower the level or add suppressions, exclusions, or baselines without approval.
+- Fix the underlying issue. Prefer accurate native types, relationship generics, and PHPDoc. Do not weaken assertions or misrepresent types to satisfy PHPStan.
+- If a fix would change application behaviour, establish the intended behaviour and add regression coverage where appropriate.
 
 <laravel-boost-guidelines>
 === foundation rules ===
@@ -285,6 +302,7 @@ Prefer icons in this order:
 
 - **Navigation within a group:** keep items alphabetical by navigation label. When adding or renaming an item, renumber that group's `navigationSort` values densely from 1 so the order stays alphabetical (e.g. Teams **Setup**: Activities, Equipment sets, Venues). Nested items under a parent (e.g. Debriefs under Bookings) stay with their parent and do not reshuffle siblings in the parent group. Ungrouped items such as dashboards keep their existing negative sorts outside this rule. Ungrouped Teams top nav: **Overview** (team dashboard), then **Manager** (managers only), then cross-panel **Home**. Teams **Manage** is alphabetical (Keys, Members, Reports). Teams group order is feature-gated **Merchandise** (Shop flag; hubs **Items**→**Suppliers**, **Orders**→**Backorders**/**Goods-in**/**History**/**Picking**, **Shop**→**Basket**), then **Manage**, then **Setup**, then **Admin**.
 - When an enum is shown in Filament, implement `HasLabel`; add `HasColor` and `HasIcon` when they help distinguish values. Return translated labels, semantic colors from `App\Support\Palette`, and icons following the Filament icons hierarchy. Apply this when the enum is in scope rather than restyling unrelated enums. `BookingStatus` is the pattern: confirmed is green with a check circle, tentative is yellow with a question-mark circle, and cancelled is red with an x circle. Accreditation, membership role, attendee status, and the permit, qualification, and task enums from [climbing-team pull 303](https://github.com/foxcoverts/climbing-team/pull/303) are the reference.
+- **Form select options:** when options have distinct, meaningful icons, show them beside the translated text in both the dropdown and the selected value. Reuse the option's semantic colour on the icon when available; never rely on colour or icons alone. For backed enums, use `HasLabel`, `HasIcon` and optional `HasColor` rather than a second mapping. `Select::options(MyEnum::class)` supplies labels only. Follow `App\Filament\Support\Forms\WeatherConditionSelect` (non-native select, trusted icon markup, escaped labels). When another enum needs this, extract a shared enum select rather than copying the renderer; keep plain selects where icons add nothing.
 - Use **Remove**, **Remove selected**, and **Removed** in user-facing actions that take related records off a parent. Keep Filament's detach/dissociate action types and existing localized wording overrides; do not restore relationship jargon in labels, modal copy, or notifications.
 - Do not display seconds in booking dates or times.
 - Do not display record IDs in user-facing screens.

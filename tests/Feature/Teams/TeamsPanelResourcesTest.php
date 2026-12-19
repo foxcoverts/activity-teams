@@ -134,8 +134,8 @@ class TeamsPanelResourcesTest extends TestCase
     {
         $later = Booking::factory()->forTeam($this->climbing)->confirmed()->create(['start_at' => now()->addDays(5), 'end_at' => now()->addDays(5)->addHours(2)]);
         $sooner = Booking::factory()->forTeam($this->climbing)->confirmed()->create(['start_at' => now()->addDays(2), 'end_at' => now()->addDays(2)->addHours(2)]);
-        $sooner->attendees()->attach($this->member->getKey(), ['status' => BookingAttendeeStatus::NeedsAction]);
-        $later->attendees()->attach($this->member->getKey(), ['status' => BookingAttendeeStatus::Accepted]);
+        $sooner->attendees()->attach($this->member->id, ['status' => BookingAttendeeStatus::NeedsAction]);
+        $later->attendees()->attach($this->member->id, ['status' => BookingAttendeeStatus::Accepted]);
 
         Livewire::test(ListBookings::class)
             ->assertCanSeeTableRecords([$sooner, $later], inOrder: true)
@@ -221,7 +221,7 @@ class TeamsPanelResourcesTest extends TestCase
         $this->climbing->grant($leader, MembershipRole::Manager);
 
         Livewire::test(Leaders::class)
-            ->mountAction('contact', ['leader' => $leader->getKey()])
+            ->mountAction('contact', ['leader' => $leader->id])
             ->assertActionMounted('contact')
             ->assertSee('Abe Leader')
             ->assertDontSee('abe@example.test');

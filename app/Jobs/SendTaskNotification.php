@@ -13,6 +13,7 @@ use App\Notifications\TaskHeldNotification;
 use App\Notifications\TaskInvitationNotification;
 use App\Support\MailPreference;
 use App\Support\TaskNotificationWindow;
+use Illuminate\Contracts\Mail\Mailable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\SerializesModels;
@@ -53,7 +54,7 @@ class SendTaskNotification implements ShouldQueue
             return;
         }
 
-        $kinds = $pending['kinds'] ?? [];
+        $kinds = $pending['kinds'];
 
         $skipAssigneeInbox = (bool) ($pending['skip_assignee_inbox'] ?? false);
 
@@ -80,10 +81,7 @@ class SendTaskNotification implements ShouldQueue
                 return;
             }
 
-            $changes = array_values(array_filter(
-                $pending['changes'] ?? [],
-                fn (mixed $change): bool => is_string($change),
-            ));
+            $changes = array_values($pending['changes']);
 
             $this->send(
                 $task,
@@ -96,7 +94,7 @@ class SendTaskNotification implements ShouldQueue
             return;
         }
 
-        if (! $task->isAssignedTo($assignee) || $task->isCancelled()) {
+        if (! $task->isAssignedTo($assignee)) {
             return;
         }
 
@@ -109,7 +107,7 @@ class SendTaskNotification implements ShouldQueue
     }
 
     /**
-     * @param  callable(): TaskInviteMail|TaskChangedMail|TaskCancelledMail  $message
+     * @param  callable(): Mailable  $message
      */
     private function send(
         Task $task,

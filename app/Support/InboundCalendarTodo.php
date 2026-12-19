@@ -5,15 +5,17 @@ namespace App\Support;
 use App\Models\Task;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Sabre\VObject\Component\VToDo;
+use Sabre\VObject\Component\VTodo;
 
 class InboundCalendarTodo
 {
-    public function __construct(protected VToDo $vtodo) {}
+    use Concerns\ReadsVObjectProperties;
+
+    public function __construct(protected VTodo $vtodo) {}
 
     public function uid(): string
     {
-        return (string) $this->vtodo->UID;
+        return $this->stringProperty($this->vtodo, 'UID') ?? '';
     }
 
     public function task(): ?Task
@@ -23,20 +25,16 @@ class InboundCalendarTodo
 
     public function sequence(): ?int
     {
-        if (! isset($this->vtodo->SEQUENCE)) {
-            return null;
-        }
+        $sequence = $this->stringProperty($this->vtodo, 'SEQUENCE');
 
-        return (int) (string) $this->vtodo->SEQUENCE;
+        return $sequence !== null ? (int) $sequence : null;
     }
 
     public function sentAt(): ?Carbon
     {
-        if (! isset($this->vtodo->DTSTAMP)) {
-            return null;
-        }
+        $dtstamp = $this->stringProperty($this->vtodo, 'DTSTAMP');
 
-        return Carbon::parse((string) $this->vtodo->DTSTAMP);
+        return $dtstamp !== null ? Carbon::parse($dtstamp) : null;
     }
 
     /**
@@ -46,7 +44,7 @@ class InboundCalendarTodo
     {
         $attendees = [];
 
-        foreach ($this->vtodo->ATTENDEE ?? [] as $vattendee) {
+        foreach ($this->vtodo->select('ATTENDEE') as $vattendee) {
             $attendees[] = new InboundCalendarAttendee($vattendee);
         }
 
@@ -55,12 +53,6 @@ class InboundCalendarTodo
 
     public function comment(): ?string
     {
-        if (! isset($this->vtodo->COMMENT)) {
-            return null;
-        }
-
-        $value = trim((string) $this->vtodo->COMMENT);
-
-        return $value === '' ? null : $value;
+        return $this->trimmedProperty($this->vtodo, 'COMMENT');
     }
 }

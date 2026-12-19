@@ -4,6 +4,7 @@ namespace App\Filament\Teams\Resources\Bookings\Schemas;
 
 use App\Enums\BookingStatus;
 use App\Enums\TeamFeature;
+use App\Enums\WeatherCondition;
 use App\Filament\Support\Infolists\LocationEntry;
 use App\Filament\Support\Infolists\PersonEntry;
 use App\Filament\Support\Infolists\WeatherEntry;
@@ -21,6 +22,8 @@ use Filament\Support\Icons\Heroicon;
 
 class BookingInfolist
 {
+    public const string DETAILS_KEY = 'booking-details';
+
     public static function configure(Schema $schema): Schema
     {
         return $schema->components(static::components());
@@ -32,10 +35,11 @@ class BookingInfolist
             Section::make(fn (?Booking $record): string => __(':Status booking', [
                 'status' => $record?->status->getLabel() ?? __('Booking'),
             ]))
-                ->icon(fn (?Booking $record): Heroicon => ($record?->status ?? BookingStatus::Tentative)->getIcon())
+                ->key(self::DETAILS_KEY, isInheritable: false)
+                ->icon(fn (?Booking $record): Heroicon => ($record->status ?? BookingStatus::Tentative)->getIcon())
                 ->iconColor(fn (?Booking $record): array => $record?->isPast()
                     ? Palette::neutral()
-                    : ($record?->status ?? BookingStatus::Tentative)->getColor())
+                    : ($record->status ?? BookingStatus::Tentative)->getColor())
                 ->afterHeader([
                     static::endedBadge(),
                 ])
@@ -44,7 +48,10 @@ class BookingInfolist
                 ])
                 ->columns(1)
                 ->columnSpanFull()
-                ->extraAttributes(TourTarget::attributes('member.booking.details'))
+                ->extraAttributes(fn (Booking $record): array => [
+                    ...TourTarget::attributes('member.booking.details'),
+                    ...WeatherEntry::sectionAttributes($record),
+                ])
                 ->schema([
                     TextEntry::make('when')
                         ->label(__('When'))
@@ -61,7 +68,7 @@ class BookingInfolist
                         ->iconPosition('after')
                         ->tooltip(fn (Booking $record): ?string => filled($record->activity_label)
                             && $record->activity !== null
-                            ? __('Original activity: :name', ['name' => $record->activity?->name])
+                            ? __('Original activity: :name', ['name' => $record->activity->name])
                             : null),
                     TextEntry::make('audience.name')
                         ->label(__('Audience'))
@@ -111,7 +118,10 @@ class BookingInfolist
                         ->placeholder('-'),
                     TextEntry::make('debrief.weather')
                         ->label(__('Weather'))
-                        ->placeholder('-'),
+                        ->formatStateUsing(fn (?WeatherCondition $state): ?string => $state?->getLabel())
+                        ->icon(fn (?WeatherCondition $state): ?string => $state?->getIcon())
+                        ->iconColor(fn (?WeatherCondition $state): ?array => $state?->getColor())
+                        ->visible(fn (Booking $record): bool => $record->debrief?->weather !== null),
                     TextEntry::make('debrief.notes')
                         ->label(__('Notes'))
                         ->visible(fn (Booking $record): bool => filled($record->debrief?->notes)),

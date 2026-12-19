@@ -135,9 +135,7 @@ class ScheduleCalendarEvents
     private function taskEvent(Task $task): EventData
     {
         $attendance = $task->attendance?->user_id === $this->viewer->getKey()
-            ? ($task->attendance->status instanceof TaskAttendeeStatus
-                ? $task->attendance->status
-                : null)
+            ? $task->attendance->status
             : null;
         $classNames = self::taskClassNames($task);
         $due = $task->due_at->copy()->startOfDay();
@@ -316,7 +314,7 @@ class ScheduleCalendarEvents
     public static function bookingTooltipRows(Booking $booking, ?BookingAttendeeStatus $attendance = null): array
     {
         $title = $booking->activityTitle();
-        $team = $booking->team?->name ?? '';
+        $team = $booking->team->name ?? '';
         $rows = [
             ['icon' => Heroicon::OutlinedCalendarDays, 'text' => $title],
         ];
@@ -344,7 +342,7 @@ class ScheduleCalendarEvents
     public static function taskTooltipRows(Task $task, ?TaskAttendeeStatus $attendance = null): array
     {
         $summary = $task->summary;
-        $team = $task->team?->name ?? '';
+        $team = $task->team->name ?? '';
         $rows = [
             ['icon' => Heroicon::OutlinedClipboardDocumentList, 'text' => $summary],
         ];

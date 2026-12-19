@@ -18,33 +18,33 @@ enum AccountStatus: string implements HasColor, HasIcon, HasLabel
     case Declined = 'declined';
     case NotInvited = 'not_invited';
 
-    public function getLabel(): ?string
+    public function getLabel(): string
     {
         return match ($this) {
             self::Deleted => __('Deleted'),
             self::Suspended => __('Suspended'),
-            default => InvitationStatus::tryFrom($this->value)?->getLabel(),
+            default => InvitationStatus::from($this->value)->getLabel(),
         };
     }
 
     /**
      * @return array<int, string>
      */
-    public function getColor(): ?array
+    public function getColor(): array
     {
         return match ($this) {
             self::Deleted => Palette::neutral(),
             self::Suspended => Palette::destructive(),
-            default => InvitationStatus::tryFrom($this->value)?->getColor(),
+            default => InvitationStatus::from($this->value)->getColor(),
         };
     }
 
-    public function getIcon(): Heroicon|string|null
+    public function getIcon(): Heroicon|string
     {
         return match ($this) {
             self::Deleted => 'lucide-ghost',
             self::Suspended => Heroicon::NoSymbol,
-            default => InvitationStatus::tryFrom($this->value)?->getIcon(),
+            default => InvitationStatus::from($this->value)->getIcon(),
         };
     }
 }

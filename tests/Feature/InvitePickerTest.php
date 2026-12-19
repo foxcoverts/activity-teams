@@ -53,7 +53,7 @@ class InvitePickerTest extends TestCase
         $this->actingAs($manager);
 
         Livewire::test(InviteAttendees::class, ['booking' => $booking])
-            ->assertSet('queued', [$qualified->getKey()])
+            ->assertSet('queued', [$qualified->id])
             ->assertSee('To be invited')
             ->assertSee('Sam Holder')
             ->assertSee('Qualified')
@@ -63,18 +63,18 @@ class InvitePickerTest extends TestCase
             ->assertSee('Pat Former')
             ->assertSee('Cannot make it')
             ->assertDontSee('Outsider Person')
-            ->call('add', $accepted->getKey())
-            ->assertSet('queued', [$qualified->getKey()])
-            ->call('add', $other->getKey())
-            ->assertSet('queued', [$qualified->getKey(), $other->getKey()])
-            ->call('remove', $other->getKey())
-            ->call('remove', $qualified->getKey())
+            ->call('add', $accepted->id)
+            ->assertSet('queued', [$qualified->id])
+            ->call('add', $other->id)
+            ->assertSet('queued', [$qualified->id, $other->id])
+            ->call('remove', $other->id)
+            ->call('remove', $qualified->id)
             ->assertSet('queued', [])
             ->call('toggleQualified')
             ->assertDontSee('Alex Guest')
             ->assertSee('Sam Holder')
             ->call('addShown')
-            ->assertSet('queued', [$qualified->getKey()]);
+            ->assertSet('queued', [$qualified->id]);
     }
 
     public function test_remove_all_clears_the_to_be_invited_queue(): void
@@ -85,7 +85,7 @@ class InvitePickerTest extends TestCase
         $this->actingAs($manager);
 
         Livewire::test(InviteAttendees::class, ['booking' => $booking])
-            ->assertSet('queued', [$other->getKey(), $qualified->getKey()])
+            ->assertSet('queued', [$other->id, $qualified->id])
             ->assertSee('Remove all')
             ->call('clearQueued')
             ->assertSet('queued', [])
@@ -135,14 +135,14 @@ class InvitePickerTest extends TestCase
         $this->actingAs($manager);
 
         Livewire::test(InviteAttendees::class, ['booking' => $booking])
-            ->assertSet('queued', [$qualified->getKey()])
+            ->assertSet('queued', [$qualified->id])
             ->assertSee('Taylor Youth')
             ->assertSee('Under 18')
             ->assertSee('Qualified')
             ->assertDontSee('Parent')
             ->call('toggleMembersOnly')
             ->assertDontSee('Taylor Youth')
-            ->assertSet('queued', [$qualified->getKey()]);
+            ->assertSet('queued', [$qualified->id]);
     }
 
     public function test_a_name_filter_narrows_the_picker_and_add_everyone_shown_skips_people_already_on_the_booking(): void
@@ -156,7 +156,7 @@ class InvitePickerTest extends TestCase
                 'criteria' => ['award' => 'Climbing Wall Instructor'],
             ],
         ])->create();
-        $booking = Booking::factory()->create(['activity_id' => $activity->getKey()]);
+        $booking = Booking::factory()->create(['activity_id' => $activity->id]);
         $booking->attendees()->attach($member->id, [
             'status' => BookingAttendeeStatus::NeedsAction->value,
             'token' => BookingAttendance::generateToken(),
@@ -177,7 +177,7 @@ class InvitePickerTest extends TestCase
             ->assertSee('Alex Leader')
             ->assertDontSee('Casey Member')
             ->call('addShown')
-            ->assertSet('queued', [$manager->getKey()]);
+            ->assertSet('queued', [$manager->id]);
     }
 
     public function test_sending_invites_closes_the_modal_and_the_next_open_starts_again(): void
@@ -188,17 +188,17 @@ class InvitePickerTest extends TestCase
         $this->actingAs($manager);
 
         Livewire::test(InviteAttendees::class, ['booking' => $booking])
-            ->call('remove', $other->getKey())
+            ->call('remove', $other->id)
             ->call('send');
 
         $this->assertSame(
             BookingAttendeeStatus::NeedsAction,
-            $booking->attendees()->find($qualified)?->attendance->status,
+            $booking->attendees()->findOrFail($qualified->id)->attendance->status,
         );
-        $this->assertNull($booking->attendees()->find($other->getKey()));
+        $this->assertNull($booking->attendees()->find($other->id));
 
         Livewire::test(InviteAttendees::class, ['booking' => $booking->fresh()])
-            ->assertSet('queued', [$other->getKey()])
+            ->assertSet('queued', [$other->id])
             ->assertSee('Awaiting response');
 
         Livewire::test(AttendeesRelationManager::class, [
@@ -228,7 +228,7 @@ class InvitePickerTest extends TestCase
         $this->actingAs($manager);
 
         Livewire::test(InviteAttendees::class, ['booking' => $booking])
-            ->assertSet('queued', [$qualified->getKey()])
+            ->assertSet('queued', [$qualified->id])
             ->assertSee('Key holders only')
             ->assertSee('Robin Outsider')
             ->assertSee('Alex Guest')
@@ -237,10 +237,10 @@ class InvitePickerTest extends TestCase
             ->call('toggleKeyHolders')
             ->assertSee('Robin Outsider')
             ->assertDontSee('Alex Guest')
-            ->assertSet('queued', [$qualified->getKey()])
+            ->assertSet('queued', [$qualified->id])
             ->call('addShown')
-            ->assertSet('queued', [$qualified->getKey(), $holder->getKey()])
-            ->call('openKeys', $holder->getKey())
+            ->assertSet('queued', [$qualified->id, $holder->id])
+            ->call('openKeys', $holder->id)
             ->assertSee('Shared climbing')
             ->assertSee('Climbing store')
             ->assertDontSee('To be invited')
@@ -248,7 +248,7 @@ class InvitePickerTest extends TestCase
             ->call('closeAccess')
             ->assertSee('To be invited')
             ->assertSee('Send invites')
-            ->call('openQualifications', $qualified->getKey())
+            ->call('openQualifications', $qualified->id)
             ->assertSee('Climbing Wall Instructor')
             ->assertDontSee('Show other qualifications');
     }
@@ -286,7 +286,7 @@ class InvitePickerTest extends TestCase
                 'criteria' => ['award' => 'Climbing Wall Instructor'],
             ],
         ])->create();
-        $booking = Booking::factory()->create(['activity_id' => $activity->getKey()]);
+        $booking = Booking::factory()->create(['activity_id' => $activity->id]);
         Qualification::factory()->forMember($qualified)->mountainTraining()->create();
 
         return [$manager, $booking, $qualified, $other];

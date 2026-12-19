@@ -8,7 +8,7 @@ class Coords
 
     public const DEFAULT_MAP_LONGITUDE = -1.1331969;
 
-    public function __construct(
+    final public function __construct(
         public readonly float $latitude,
         public readonly float $longitude
     ) {}

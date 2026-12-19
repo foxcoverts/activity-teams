@@ -36,7 +36,7 @@ Route::permanentRedirect('notification-settings', 'account/notifications')->name
 Route::permanentRedirect('feeds', 'account/feeds')->name('legacy.feeds');
 Route::middleware('auth')->get('profile/confirm', ConfirmProfile::class)->name('profile.confirm');
 
-Route::middleware(AuthenticateFromParam::class.':user')->group(function () {
+Route::middleware(AuthenticateFromParam::class.':user')->group(function (): void {
     $missingToken = fn () => abort(401);
 
     Route::get('ical/{user:feed_token}/bookings.ics', [BookingIcsController::class, 'index'])

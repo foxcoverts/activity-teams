@@ -219,7 +219,7 @@ class BookingViewTour implements Tour
     private function userHasEligibleBooking(User $user): bool
     {
         return Booking::query()
-            ->future()
+            ->todayOrFuture()
             ->where('status', '!=', BookingStatus::Cancelled)
             ->where(function ($query) use ($user): void {
                 $query->whereHas(
@@ -238,7 +238,7 @@ class BookingViewTour implements Tour
             return $record;
         }
 
-        if (is_string($record) || is_int($record)) {
+        if (is_string($record)) {
             return Booking::query()->find($record);
         }
 
@@ -266,7 +266,7 @@ class BookingViewTour implements Tour
             return $fromReferer;
         }
 
-        if (is_string($fromReferer) || is_int($fromReferer)) {
+        if (is_string($fromReferer)) {
             return Booking::query()->find($fromReferer);
         }
 

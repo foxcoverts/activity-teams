@@ -55,11 +55,11 @@ class RespondToBookingAction
 
             $pivot = [
                 'status' => $status->value,
-                'comment' => $comment ?? $attendance?->comment,
+                'comment' => $comment ?? $attendance->comment,
             ];
 
             if ($status === BookingAttendeeStatus::Declined) {
-                $pivot['declined_sessions'] = DeclinedSessions::from($attendance?->declined_sessions)
+                $pivot['declined_sessions'] = DeclinedSessions::from($attendance->declined_sessions)
                     ->withBooking($this->booking)
                     ->toArray();
             }

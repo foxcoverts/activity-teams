@@ -2,6 +2,7 @@
 
 namespace App\Filament\Teams\Resources\BookingDebriefs\Schemas;
 
+use App\Enums\WeatherCondition;
 use App\Filament\Support\Infolists\PersonEntry;
 use App\Filament\Teams\Resources\Bookings\BookingResource;
 use App\Models\Booking;
@@ -25,7 +26,7 @@ class BookingDebriefInfolist
                     TextEntry::make('booking.activity_title')
                         ->label(__('Activity'))
                         ->state(fn (BookingDebrief $record): string => $record->booking?->activityTitle() ?? '-')
-                        ->url(fn (BookingDebrief $record): ?string => static::bookingUrl($record->booking))
+                        ->url(fn (BookingDebrief $record): ?string => self::bookingUrl($record->booking))
                         ->color('primary'),
                     TextEntry::make('booking.audience.name')
                         ->label(__('Audience'))
@@ -53,7 +54,10 @@ class BookingDebriefInfolist
                         ->placeholder('-'),
                     TextEntry::make('weather')
                         ->label(__('Weather'))
-                        ->placeholder('-'),
+                        ->formatStateUsing(fn (?WeatherCondition $state): ?string => $state?->getLabel())
+                        ->icon(fn (?WeatherCondition $state): ?string => $state?->getIcon())
+                        ->iconColor(fn (?WeatherCondition $state): ?array => $state?->getColor())
+                        ->visible(fn (BookingDebrief $record): bool => $record->weather !== null),
                     TextEntry::make('notes')
                         ->label(__('Notes'))
                         ->visible(fn (BookingDebrief $record): bool => filled($record->notes)),
