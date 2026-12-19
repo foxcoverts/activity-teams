@@ -1,6 +1,10 @@
 # AI and Credit Efficiency
 
 - Keep AI work proportionate: use the smallest relevant context, the fewest useful tool calls, and focused tests. Avoid broad repository scans, repeated reads, speculative subagents, and external research when the answer is already clear locally.
+- Before repeating a PHP edit across files, check whether Rector can do it (`vendor/bin/sail bin rector list-rules`, or `vendor/bin/rector list-rules` inside Sail). Use Pint for formatting.
+- Preview one configured rule on the relevant paths with `rector process <paths> --dry-run --only='<fully qualified rule class>'` using the same command prefix. Review the diff, then omit `--dry-run` to apply the matching edits. Handle exceptions and behaviour changes individually. Scoped runs do not replace the full sign-off checks below.
+- For large diagnostic sets, start with a compact machine-readable summary. Group PHPStan findings by identifier and fix shared causes at source before working file by file.
+- Propose a custom Rector rule only when recurring project-specific edits justify its maintenance. Keep rule expansion separate from the refactor.
 - Proceed without asking when the task is bounded, the desired behavior is clear, and implementation is likely more efficient than handing it back.
 - Before substantial open-ended research or multi-step work, assess whether it is best done by Copilot/Cursor, Gemini, or the product owner. If the task depends on live legacy behavior, operational access, product judgment, or real-world acceptance, ask the product owner to investigate or decide rather than guessing from source code.
 - If broad independent reasoning or alternative prioritization is needed, suggest Gemini and offer a concise, sanitized prompt the product owner can use. Never send repository code, private data, credentials, or other sensitive material to Gemini or another external service.
