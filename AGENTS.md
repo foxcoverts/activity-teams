@@ -51,9 +51,15 @@ When already changing a feature test that only exercises pure logic through the 
 
 In feature tests on the `teams` panel, `TestCase::actingAs()` automatically sets the Filament tenant to the user's first managed team (falling back to their first team, or `Team::first()` for system admins). Set up the team (e.g. `Team::factory()->withTasks()`) before `actingAs()`, or call `Filament::setTenant($team)` *after* `actingAs()` when targeting a different team or after mutating team features.
 
-## Static analysis
+## Static analysis and Rector
 
-- After modifying PHP files, run PHPStan before sign-off alongside Pint and the full test suite. Outside Sail, use `vendor/bin/sail bin phpstan analyse --no-progress --memory-limit=1G`. Inside the app container, use `vendor/bin/phpstan analyse --no-progress --memory-limit=1G`.
+After modifying PHP files, run both CI checks before sign-off alongside Pint and the full test suite:
+
+- PHPStan: `vendor/bin/sail bin phpstan analyse --no-progress --memory-limit=1G` (inside Sail: `vendor/bin/phpstan analyse --no-progress --memory-limit=1G`).
+- Rector: `vendor/bin/sail bin rector process --dry-run --no-progress-bar --memory-limit=1G` (inside Sail: `vendor/bin/rector process --dry-run --no-progress-bar --memory-limit=1G`).
+
+Review Rector's proposed changes before applying them. Limit writes to the affected files, then rerun the full dry run. It must report no errors or proposed changes. Do not disable rules or exclude files without approval.
+
 - Keep PHPStan clean at the level configured in `phpstan.neon`. Do not lower the level or add suppressions, exclusions, or baselines without approval.
 - Fix the underlying issue. Prefer accurate native types, relationship generics, and PHPDoc. Do not weaken assertions or misrepresent types to satisfy PHPStan.
 - If a fix would change application behaviour, establish the intended behaviour and add regression coverage where appropriate.
