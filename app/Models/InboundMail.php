@@ -38,6 +38,7 @@ use InvalidArgumentException;
  * @property-read object $payload
  * @property-read string|null $raw_calendar
  * @property-read Model|\Eloquent|null $resource
+ * @property-read string|null $rawCalendar
  *
  * @method static \Database\Factories\InboundMailFactory factory($count = null, $state = [])
  * @method static Builder<static>|InboundMail needsReview()
