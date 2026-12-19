@@ -18,7 +18,7 @@ use Illuminate\Support\Str;
 /**
  * @property string $booking_id
  * @property string $user_id
- * @property BookingAttendeeStatus|PastBookingAttendeeStatus $status
+ * @property BookingAttendeeStatus|PastBookingAttendeeStatus|null $status
  * @property string|null $comment
  * @property string|null $token
  * @property Carbon|null $calendar_imip_at
@@ -30,7 +30,7 @@ use Illuminate\Support\Str;
  * @property DeclinedSessions|null $declined_sessions
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Booking $booking
+ * @property-read Booking|null $booking
  * @property-read User|null $user
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|BookingAttendance newModelQuery()
