@@ -56,6 +56,7 @@ class BookingsTable
                             ->label(__('To')),
                     ])
                     ->query(function (Builder $query, array $data): Builder {
+                        /** @var Builder<Booking> $query */
                         $tz = (string) config('app.timezone');
                         $from = filled($data['from'] ?? null)
                             ? CarbonImmutable::parse($data['from'], $tz)->startOfDay()

@@ -491,6 +491,9 @@ class ManagerBookingReports
             ->beforeToday();
     }
 
+    /**
+     * @param  Builder<Booking>  $query
+     */
     private function constrainToYear(Builder $query, int $year): void
     {
         [$start, $end] = $this->yearBounds($year);

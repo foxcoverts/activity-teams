@@ -39,6 +39,7 @@ class QualificationsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->defaultSort('expires_on')
             ->filters([
                 TernaryFilter::make('expired')
                     ->label(__('Expired'))
@@ -46,9 +47,15 @@ class QualificationsRelationManager extends RelationManager
                     ->trueLabel(__('Show expired'))
                     ->falseLabel(__('Expired only'))
                     ->queries(
-                        true: fn (Builder $query): Builder => $query,
-                        false: fn (Builder $query): Builder => $query->whereDate('expires_on', '<', now()->toDateString()),
-                        blank: fn (Builder $query): Builder => $query->inDate(),
+                        true: fn (): null => null,
+                        false: function (Builder $query): Builder {
+                            /** @var Builder<Qualification> $query */
+                            return $query->wherePast('expires_on');
+                        },
+                        blank: function (Builder $query): Builder {
+                            /** @var Builder<Qualification> $query */
+                            return $query->inDate();
+                        },
                     ),
                 SelectFilter::make('kind')
                     ->label(__('Type'))
