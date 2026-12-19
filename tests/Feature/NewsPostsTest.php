@@ -9,6 +9,7 @@ use App\Filament\Member\Clusters\Account;
 use App\Filament\Member\Pages\Feeds;
 use App\Filament\Member\Resources\NewsPosts\NewsPostResource as MemberNewsPostResource;
 use App\Filament\Member\Resources\NewsPosts\Pages\ListNewsPosts as MemberListNewsPosts;
+use App\Filament\Support\Tables\EnumSelectFilter;
 use App\Filament\Teams\Resources\NewsPosts\NewsPostResource;
 use App\Filament\Teams\Resources\NewsPosts\Pages\EditNewsPost;
 use App\Filament\Teams\Resources\NewsPosts\Pages\ListNewsPosts;
@@ -544,6 +545,7 @@ class NewsPostsTest extends TestCase
         Livewire::test(ListNewsPosts::class)
             ->assertSuccessful()
             ->assertTableFilterVisible('status')
+            ->assertTableFilterExists('status', fn (EnumSelectFilter $filter): bool => array_keys($filter->getFormField()->getOptions()) === ['draft', 'scheduled', 'published'])
             ->assertTableFilterVisible('trashed');
     }
 
