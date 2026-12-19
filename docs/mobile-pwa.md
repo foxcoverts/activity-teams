@@ -584,4 +584,4 @@ Use during normal feature work (Filament and `/m`):
 
 ## Formal stories
 
-No dedicated PWA user story yet. Add a `US-xx` when the `/m` MVP build is scheduled and needs backlog status and acceptance criteria. Until then this note is enough.
+The MVP is [US-98 Mobile Phone App (PWA)](stories/US-98-mobile-phone-app.md). Add new stories for After MVP work as it is scheduled.
