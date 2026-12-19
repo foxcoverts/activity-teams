@@ -217,14 +217,10 @@ final class MerchandiseLineEditSchema
             );
 
             if ($current instanceof MerchandiseItemVariant) {
-                $availability = $current->availability instanceof MerchandiseAvailability
-                    ? $current->availability->getLabel()
-                    : __('Unavailable');
-
                 $options = [
                     $currentVariantId => __(':label / :availability', [
                         'label' => $current->label,
-                        'availability' => $availability,
+                        'availability' => $current->availability->getLabel(),
                     ]),
                     ...$options,
                 ];

@@ -249,7 +249,6 @@ class ViewMerchandiseShop extends ViewRecord
         $item = $this->getRecord();
         $variant = $this->selectedVariant;
         $treatment = $item instanceof MerchandiseItem
-            && $item->vat_treatment instanceof MerchandiseVatTreatment
             ? $item->vat_treatment
             : MerchandiseVatTreatment::NoVat;
 
