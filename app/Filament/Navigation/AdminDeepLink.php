@@ -120,7 +120,7 @@ class AdminDeepLink
         }
 
         if ($component instanceof FilamentPage) {
-            return self::DESTINATIONS[$component::class] ?? null;
+            return null;
         }
 
         $routeName = original_request()->route()?->getName()
