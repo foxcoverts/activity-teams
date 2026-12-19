@@ -304,7 +304,7 @@ class Team extends Model implements HasAvatar
     }
 
     /**
-     * @return BelongsToMany<Activity, $this, Pivot>
+     * @return BelongsToMany<Activity, $this, Pivot&object{default_audience_id: string|null}>
      */
     public function activities(): BelongsToMany
     {
