@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('activity_qualification_requirements', function (Blueprint $table) {
+        Schema::table('activity_qualification_requirements', function (Blueprint $table): void {
             $table->ulid('activity_audience_centre_requirement_id')
                 ->nullable()
                 ->after('activity_audience_id');
@@ -22,7 +22,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('activity_qualification_requirements', function (Blueprint $table) {
+        Schema::table('activity_qualification_requirements', function (Blueprint $table): void {
             $table->dropForeign('aqr_centre_req_fk');
             $table->dropColumn('activity_audience_centre_requirement_id');
         });

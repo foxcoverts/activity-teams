@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('scout_permits', function (Blueprint $table) {
+        Schema::create('scout_permits', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->string('activity');
             $table->string('category')->nullable();
@@ -17,20 +17,20 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('mountain_training_qualifications', function (Blueprint $table) {
+        Schema::create('mountain_training_qualifications', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->string('award');
             $table->timestamps();
         });
 
-        Schema::create('girlguiding_qualifications', function (Blueprint $table) {
+        Schema::create('girlguiding_qualifications', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->string('scheme');
             $table->string('level');
             $table->timestamps();
         });
 
-        Schema::create('qualifications', function (Blueprint $table) {
+        Schema::create('qualifications', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->foreignUlid('user_id')->constrained()->cascadeOnDelete();
             $table->ulidMorphs('detail');

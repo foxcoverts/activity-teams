@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('bookings', function (Blueprint $table) {
+        Schema::create('bookings', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->foreignUlid('activity_id')->constrained()->restrictOnDelete();
             $table->foreignUlid('venue_id')->constrained()->restrictOnDelete();
@@ -27,7 +27,7 @@ return new class extends Migration
             $table->index('start_at');
         });
 
-        Schema::create('booking_user', function (Blueprint $table) {
+        Schema::create('booking_user', function (Blueprint $table): void {
             $table->foreignUlid('booking_id')->constrained()->cascadeOnDelete();
             $table->foreignUlid('user_id')->constrained()->cascadeOnDelete();
             $table->string('status')->default('needs-action');

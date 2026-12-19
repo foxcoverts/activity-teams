@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->timestamp('privacy_notice_accepted_at')->nullable()->after('email_verified_at');
             $table->timestamp('profile_confirmed_at')->nullable()->after('privacy_notice_accepted_at');
             $table->softDeletes();
@@ -17,7 +17,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->dropColumn(['privacy_notice_accepted_at', 'profile_confirmed_at']);
             $table->dropSoftDeletes();
         });

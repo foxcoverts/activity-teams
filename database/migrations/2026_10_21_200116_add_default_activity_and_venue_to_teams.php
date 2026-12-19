@@ -12,7 +12,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('teams', function (Blueprint $table) {
+        Schema::table('teams', function (Blueprint $table): void {
             $table->foreignUlid('default_activity_id')
                 ->nullable()
                 ->constrained('activities')
@@ -54,7 +54,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('teams', function (Blueprint $table) {
+        Schema::table('teams', function (Blueprint $table): void {
             $table->dropConstrainedForeignId('default_activity_id');
             $table->dropConstrainedForeignId('default_venue_id');
         });

@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('activity_audience_centre_requirements', function (Blueprint $table) {
+        Schema::create('activity_audience_centre_requirements', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->ulid('activity_audience_id');
             $table->timestamps();

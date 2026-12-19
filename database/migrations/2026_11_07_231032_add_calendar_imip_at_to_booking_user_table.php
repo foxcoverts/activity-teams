@@ -8,14 +8,14 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('booking_user', function (Blueprint $table) {
+        Schema::table('booking_user', function (Blueprint $table): void {
             $table->timestamp('calendar_imip_at')->nullable()->after('token');
         });
     }
 
     public function down(): void
     {
-        Schema::table('booking_user', function (Blueprint $table) {
+        Schema::table('booking_user', function (Blueprint $table): void {
             $table->dropColumn('calendar_imip_at');
         });
     }

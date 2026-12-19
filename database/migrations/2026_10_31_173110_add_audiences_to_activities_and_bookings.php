@@ -10,14 +10,14 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('audiences', function (Blueprint $table) {
+        Schema::create('audiences', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->string('name');
             $table->text('description')->nullable();
             $table->timestamps();
         });
 
-        Schema::create('activity_audiences', function (Blueprint $table) {
+        Schema::create('activity_audiences', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->foreignUlid('activity_id')->constrained()->cascadeOnDelete();
             $table->foreignUlid('audience_id')->constrained()->restrictOnDelete();
@@ -26,25 +26,25 @@ return new class extends Migration
             $table->unique(['activity_id', 'audience_id']);
         });
 
-        Schema::table('activity_qualification_requirements', function (Blueprint $table) {
+        Schema::table('activity_qualification_requirements', function (Blueprint $table): void {
             $table->foreignUlid('activity_audience_id')->nullable()->after('id')->constrained()->cascadeOnDelete();
         });
 
-        Schema::table('bookings', function (Blueprint $table) {
+        Schema::table('bookings', function (Blueprint $table): void {
             $table->foreignUlid('audience_id')->nullable()->after('activity_id')->constrained()->restrictOnDelete();
         });
 
-        Schema::table('activity_team', function (Blueprint $table) {
+        Schema::table('activity_team', function (Blueprint $table): void {
             $table->foreignUlid('default_audience_id')->nullable()->after('team_id')->constrained('audiences')->nullOnDelete();
         });
 
-        Schema::table('bookings', function (Blueprint $table) {
+        Schema::table('bookings', function (Blueprint $table): void {
             $table->string('group_name')->nullable()->change();
         });
 
         $this->backfill();
 
-        Schema::table('activity_qualification_requirements', function (Blueprint $table) {
+        Schema::table('activity_qualification_requirements', function (Blueprint $table): void {
             $table->dropConstrainedForeignId('activity_id');
         });
 
@@ -53,7 +53,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('activity_qualification_requirements', function (Blueprint $table) {
+        Schema::table('activity_qualification_requirements', function (Blueprint $table): void {
             $table->foreignUlid('activity_id')->nullable()->after('id')->constrained()->cascadeOnDelete();
         });
 
@@ -65,23 +65,23 @@ return new class extends Migration
                 ->update(['activity_id' => $activityId]);
         }
 
-        Schema::table('activity_qualification_requirements', function (Blueprint $table) {
+        Schema::table('activity_qualification_requirements', function (Blueprint $table): void {
             $table->dropConstrainedForeignId('activity_audience_id');
         });
 
         $this->requireColumn('activity_qualification_requirements', 'activity_id');
 
-        Schema::table('bookings', function (Blueprint $table) {
+        Schema::table('bookings', function (Blueprint $table): void {
             $table->dropConstrainedForeignId('audience_id');
         });
 
         DB::table('bookings')->whereNull('group_name')->update(['group_name' => '']);
 
-        Schema::table('bookings', function (Blueprint $table) {
+        Schema::table('bookings', function (Blueprint $table): void {
             $table->string('group_name')->nullable(false)->change();
         });
 
-        Schema::table('activity_team', function (Blueprint $table) {
+        Schema::table('activity_team', function (Blueprint $table): void {
             $table->dropConstrainedForeignId('default_audience_id');
         });
 
@@ -134,20 +134,20 @@ return new class extends Migration
 
     private function requireAudienceColumns(): void
     {
-        Schema::table('activity_qualification_requirements', function (Blueprint $table) {
+        Schema::table('activity_qualification_requirements', function (Blueprint $table): void {
             $table->dropForeign(['activity_audience_id']);
         });
 
-        Schema::table('activity_qualification_requirements', function (Blueprint $table) {
+        Schema::table('activity_qualification_requirements', function (Blueprint $table): void {
             $table->ulid('activity_audience_id')->nullable(false)->change();
             $table->foreign('activity_audience_id')->references('id')->on('activity_audiences')->cascadeOnDelete();
         });
 
-        Schema::table('bookings', function (Blueprint $table) {
+        Schema::table('bookings', function (Blueprint $table): void {
             $table->dropForeign(['audience_id']);
         });
 
-        Schema::table('bookings', function (Blueprint $table) {
+        Schema::table('bookings', function (Blueprint $table): void {
             $table->ulid('audience_id')->nullable(false)->change();
             $table->foreign('audience_id')->references('id')->on('audiences')->restrictOnDelete();
         });
@@ -155,11 +155,11 @@ return new class extends Migration
 
     private function requireColumn(string $table, string $column): void
     {
-        Schema::table($table, function (Blueprint $blueprint) use ($column) {
+        Schema::table($table, function (Blueprint $blueprint) use ($column): void {
             $blueprint->dropForeign([$column]);
         });
 
-        Schema::table($table, function (Blueprint $blueprint) use ($column) {
+        Schema::table($table, function (Blueprint $blueprint) use ($column): void {
             $blueprint->ulid($column)->nullable(false)->change();
             $blueprint->foreign($column)->references('id')->on('activities')->cascadeOnDelete();
         });
