@@ -473,14 +473,17 @@ class ManagerBookingReports
             ->groupBy("bookings.{$foreignKey}")
             ->selectRaw($select, $bindings)
             ->get()
-            ->mapWithKeys(fn ($row): array => [
-                (string) ($row->dimension_key ?? '') => [
-                    'label' => (string) $row->label,
-                    'confirmed' => (int) $row->confirmed,
-                    'cancelled' => (int) $row->cancelled,
-                    'participants' => (int) ($row->participants ?? 0),
-                ],
-            ]);
+            ->mapWithKeys(function ($row): array {
+                /** @var Booking&object{dimension_key: string,label: string, confirmed: int, cancelled: int, participants: int} $row */
+                return [
+                    (string) ($row->dimension_key ?? '') => [
+                        'label' => (string) $row->label,
+                        'confirmed' => (int) $row->confirmed,
+                        'cancelled' => (int) $row->cancelled,
+                        'participants' => (int) ($row->participants ?? 0),
+                    ],
+                ];
+            });
     }
 
     private function pastTentativeQuery(Team $team): Builder
