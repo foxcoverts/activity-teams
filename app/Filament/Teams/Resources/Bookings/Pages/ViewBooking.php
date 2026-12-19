@@ -9,9 +9,11 @@ use App\Filament\Bookings\CompleteDebriefAction;
 use App\Filament\Bookings\LogbookEntryAction;
 use App\Filament\Bookings\RefreshesWhenAttendanceChanges;
 use App\Filament\Concerns\TogglesTimelineAudience;
+use App\Filament\Support\Infolists\WeatherEntry;
 use App\Filament\Teams\Resources\Bookings\BookingResource;
 use App\Filament\Teams\Resources\Bookings\BookingStatusActions;
 use App\Filament\Teams\Resources\Bookings\BookingTimeline;
+use App\Filament\Teams\Resources\Bookings\Schemas\BookingInfolist;
 use App\Livewire\BookingTasks;
 use App\Livewire\Comments;
 use App\Livewire\RelatedBookings;
@@ -27,6 +29,7 @@ use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Livewire;
 use Filament\Schemas\Schema;
 use Illuminate\Contracts\Support\Htmlable;
+use Livewire\Attributes\Async;
 
 class ViewBooking extends ViewRecord
 {
@@ -167,6 +170,17 @@ class ViewBooking extends ViewRecord
         }
 
         return $actions;
+    }
+
+    #[Async]
+    public function refreshBookingWeather(): void
+    {
+        $booking = $this->getRecord();
+
+        if ($booking instanceof Booking) {
+            WeatherEntry::refresh($booking);
+            $this->partiallyRenderSchemaComponent('infolist.'.BookingInfolist::DETAILS_KEY);
+        }
     }
 
     public function suggestCompleteDebriefWeather(): void
