@@ -473,8 +473,8 @@ class ManagerBookingReports
             ->groupBy("bookings.{$foreignKey}")
             ->selectRaw($select, $bindings)
             ->get()
-            ->mapWithKeys(function ($row): array {
-                /** @var Booking&object{dimension_key: string,label: string, confirmed: int, cancelled: int, participants: int} $row */
+            ->mapWithKeys(function (Booking $row): array {
+                /** @var Booking&object{dimension_key: string|null, label: string, confirmed: int|numeric-string, cancelled: int|numeric-string, participants?: int|numeric-string|null} $row */
                 return [
                     (string) ($row->dimension_key ?? '') => [
                         'label' => (string) $row->label,
