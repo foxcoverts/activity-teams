@@ -1,10 +1,18 @@
 import { initAppearance } from './appearance.js';
+import { initConnectivity } from './connectivity.js';
+import { bootOffline } from './offline/app.js';
 import { initPullToRefresh } from './pull-to-refresh.js';
 
 const NAV_KEY = 'mobile.nav';
 
 initAppearance();
 initPullToRefresh();
+
+if (document.body.hasAttribute('data-mobile-offline-shell')) {
+    void bootOffline();
+} else {
+    void initConnectivity();
+}
 
 /**
  * Record whether the next /m navigation is a tab change, push, or back

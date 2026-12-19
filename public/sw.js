@@ -1,29 +1,219 @@
-/* Activity Teams — Phase 0 shell only. Does not cache bookings or personal data. */
-const CACHE_NAME = 'activity-teams-shell-v5';
+/*
+ * Activity Teams service worker.
+ *
+ * Precaches the non-personalised `/m/offline` shell and the production asset graph it
+ * needs, versioned by the Vite manifest hash in the registration URL (`sw.js?v=…`).
+ * Never caches `/m/data/*`, `/m/api/*`, authenticated documents or avatars: private
+ * offline data lives in IndexedDB, owned by the signed-in viewer.
+ */
+const VERSION = new URL(self.location.href).searchParams.get('v') ?? '';
+const PREFIX = 'activity-teams-';
+const STATIC_CACHE = `${PREFIX}static-v6`;
+const SHELL_CACHE = `${PREFIX}shell-${VERSION}`;
+const ASSET_CACHE = `${PREFIX}assets`;
 const OFFLINE_URL = '/offline.html';
-const PRECACHE = [
+const SHELL_URL = '/m/offline';
+const MANIFEST_URL = '/build/manifest.json';
+const SHELL_ENTRIES = ['resources/css/mobile.css', 'resources/js/mobile/shell.js'];
+const STATIC = [
     OFFLINE_URL,
     '/site.webmanifest',
     '/favicon.ico',
     '/icon.svg',
+    '/icon-dark.svg',
     '/apple-touch-icon.png',
     '/android-chrome-192x192.png',
     '/android-chrome-512x512.png',
 ];
+const SHELL_ROUTES = [
+    /^\/m\/?$/,
+    /^\/m\/offline\/?$/,
+    /^\/m\/bookings\/?$/,
+    /^\/m\/bookings\/[^/]+\/?$/,
+    /^\/m\/bookings\/[^/]+\/people\/[^/]+\/?$/,
+];
+
+function buildPath(file) {
+    return `/build/${file}`;
+}
+
+function collectEntry(manifest, key, files, seen) {
+    if (seen.has(key)) {
+        return;
+    }
+
+    seen.add(key);
+    const chunk = manifest[key];
+
+    if (!chunk?.file) {
+        throw new Error(`Missing build entry ${key}`);
+    }
+
+    files.add(buildPath(chunk.file));
+    (chunk.css ?? []).forEach((file) => files.add(buildPath(file)));
+    (chunk.assets ?? []).forEach((file) => files.add(buildPath(file)));
+    (chunk.imports ?? []).forEach((import_) => collectEntry(manifest, import_, files, seen));
+}
+
+function shellAssetsFromManifest(manifest) {
+    const files = new Set();
+    const seen = new Set();
+
+    SHELL_ENTRIES.forEach((entry) => collectEntry(manifest, entry, files, seen));
+
+    return files;
+}
+
+function buildUrlsInHtml(html) {
+    const files = new Set();
+
+    for (const match of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+        try {
+            const url = new URL(match[1].replaceAll('&amp;', '&'), self.location.origin);
+
+            if (url.origin === self.location.origin && url.pathname.startsWith('/build/')) {
+                files.add(url.pathname);
+            }
+        } catch {
+            // Not a URL.
+        }
+    }
+
+    return files;
+}
+
+async function fetchManifest() {
+    const response = await fetch(MANIFEST_URL, { cache: 'no-store' });
+
+    if (!response.ok) {
+        throw new Error('Build manifest unavailable');
+    }
+
+    return response.json();
+}
+
+async function precacheShell() {
+    const manifest = await fetchManifest();
+    const files = shellAssetsFromManifest(manifest);
+    const shell = await fetch(SHELL_URL, { cache: 'no-store', credentials: 'omit' });
+
+    if (!shell.ok || shell.redirected) {
+        throw new Error('Offline shell unavailable');
+    }
+
+    buildUrlsInHtml(await shell.clone().text()).forEach((file) => files.add(file));
+
+    const cache = await caches.open(SHELL_CACHE);
+    await cache.addAll([...files]);
+    await cache.put(SHELL_URL, shell);
+}
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
-        caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting()),
+        (async () => {
+            const statics = await caches.open(STATIC_CACHE);
+            await statics.addAll(STATIC);
+
+            // A failed shell install rejects, so the previous worker and its shell stay in charge.
+            if (VERSION !== '') {
+                await precacheShell();
+            }
+
+            await self.skipWaiting();
+        })(),
     );
 });
 
+async function pruneAssetCache() {
+    if (VERSION === '') {
+        return;
+    }
+
+    try {
+        const manifest = await fetchManifest();
+        const current = new Set(Object.values(manifest).flatMap((chunk) => [
+            chunk.file,
+            ...(chunk.css ?? []),
+            ...(chunk.assets ?? []),
+        ].filter(Boolean).map(buildPath)));
+        const cache = await caches.open(ASSET_CACHE);
+
+        for (const request of await cache.keys()) {
+            if (!current.has(new URL(request.url).pathname)) {
+                await cache.delete(request);
+            }
+        }
+    } catch {
+        // Offline while activating: prune next time.
+    }
+}
+
 self.addEventListener('activate', (event) => {
     event.waitUntil(
-        caches.keys().then((keys) => Promise.all(
-            keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)),
-        )).then(() => self.clients.claim()),
+        (async () => {
+            const keep = new Set([STATIC_CACHE, SHELL_CACHE, ASSET_CACHE]);
+            const keys = await caches.keys();
+
+            await Promise.all(
+                keys
+                    .filter((key) => key.startsWith(PREFIX) && !keep.has(key))
+                    .map((key) => caches.delete(key)),
+            );
+            await pruneAssetCache();
+            await self.clients.claim();
+        })(),
     );
 });
+
+async function navigate(request, url) {
+    try {
+        // HTTP responses (sign-in redirects, 403, 404, 5xx) stay authoritative.
+        return await fetch(request);
+    } catch {
+        if (SHELL_ROUTES.some((route) => route.test(url.pathname))) {
+            const shell = await caches.match(SHELL_URL);
+
+            if (shell) {
+                return shell;
+            }
+        }
+
+        return (await caches.match(OFFLINE_URL)) ?? Response.error();
+    }
+}
+
+async function buildAsset(request) {
+    const cached = await caches.match(request);
+
+    if (cached) {
+        return cached;
+    }
+
+    const response = await fetch(request);
+
+    if (response.ok) {
+        const copy = response.clone();
+        caches.open(ASSET_CACHE).then((cache) => cache.put(request, copy));
+    }
+
+    return response;
+}
+
+async function staticAsset(request) {
+    const cached = await caches.match(request);
+    const network = fetch(request)
+        .then((response) => {
+            if (response.ok) {
+                const copy = response.clone();
+                caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy));
+            }
+
+            return response;
+        })
+        .catch(() => cached ?? Response.error());
+
+    return cached ?? network;
+}
 
 self.addEventListener('fetch', (event) => {
     const { request } = event;
@@ -39,31 +229,18 @@ self.addEventListener('fetch', (event) => {
     }
 
     if (request.mode === 'navigate') {
-        event.respondWith(
-            fetch(request).catch(() => caches.match(OFFLINE_URL).then((response) => response || Response.error())),
-        );
+        event.respondWith(navigate(request, url));
 
         return;
     }
 
-    const isPrecached = PRECACHE.includes(url.pathname);
+    if (url.pathname.startsWith('/build/') && url.pathname !== MANIFEST_URL) {
+        event.respondWith(buildAsset(request));
 
-    if (! isPrecached) {
         return;
     }
 
-    event.respondWith(
-        caches.match(request).then((cached) => {
-            const network = fetch(request).then((response) => {
-                if (response.ok) {
-                    const copy = response.clone();
-                    caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-                }
-
-                return response;
-            }).catch(() => cached);
-
-            return cached || network;
-        }),
-    );
+    if (STATIC.includes(url.pathname)) {
+        event.respondWith(staticAsset(request));
+    }
 });

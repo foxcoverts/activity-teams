@@ -16,6 +16,8 @@ class BookingsController extends Controller
         $bookings = (new MemberBookingAgenda($user))->rota();
 
         return response()->json([
+            'viewer' => ['id' => (string) $user->getKey()],
+            'generated_at' => now()->toIso8601String(),
             'bookings' => (new BookingAgendaPresenter($user))->collection($bookings),
         ]);
     }

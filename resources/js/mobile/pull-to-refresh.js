@@ -57,6 +57,12 @@ export function initPullToRefresh(root = document) {
     const softRefresh = async () => {
         const mode = document.body.dataset.mobilePtrMode ?? 'reload';
 
+        if (mode === 'offline') {
+            document.dispatchEvent(new CustomEvent('mobile:offline-refresh'));
+
+            return;
+        }
+
         if (mode === 'bookings') {
             const listRoot = root.querySelector('[data-mobile-bookings]');
 
@@ -90,7 +96,14 @@ export function initPullToRefresh(root = document) {
         try {
             await softRefresh();
             reset();
-        } catch {
+        } catch (error) {
+            // Offline: reloading would only land on the fallback page; keep what is shown.
+            if (navigator.onLine === false || error instanceof TypeError) {
+                reset();
+
+                return;
+            }
+
             window.location.reload();
         }
     };

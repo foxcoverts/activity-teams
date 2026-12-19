@@ -29,6 +29,19 @@
                     @endforeach
                 </div>
             </li>
+            <li class="space-y-1 px-4 py-3.5">
+                <p class="text-sm font-medium text-slate-900 dark:text-slate-100">{{ __('Offline') }}</p>
+                <p class="text-sm text-slate-600 dark:text-slate-400">
+                    {{ __('Bookings for today and tomorrow are saved on this phone so you can open them without a connection.') }}
+                </p>
+                <p class="text-sm text-slate-600 dark:text-slate-400" role="status" data-mobile-offline-status
+                    data-label-complete="{{ __('Last saved :time.') }}"
+                    data-label-partial="{{ __('Partly saved :time. Some details could not be saved.') }}"
+                    data-label-none="{{ __('Not saved yet. Open Bookings while online to save them.') }}"
+                    data-label-unavailable="{{ __('Offline storage isn’t available in this browser.') }}">
+                    {{ __('Not saved yet. Open Bookings while online to save them.') }}
+                </p>
+            </li>
         </ul>
     </section>
 </x-mobile.layout>

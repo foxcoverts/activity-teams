@@ -3,7 +3,7 @@ const CHIP =
 const CHIP_NEUTRAL = `${CHIP} bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-300`;
 const CHIP_TONE = `${CHIP} mobile-chip mobile-chip--tone`;
 
-function escapeHtml(value) {
+export function escapeHtml(value) {
     return String(value ?? '')
         .replaceAll('&', '&amp;')
         .replaceAll('<', '&lt;')
@@ -28,7 +28,7 @@ function chipStyle(tone) {
  * @param {unknown} text
  * @param {Record<string, string>|null|undefined} tone
  */
-function chip(iconSvg, text, tone = null) {
+export function chip(iconSvg, text, tone = null) {
     const styled = chipStyle(tone);
 
     if (styled === '') {
@@ -38,7 +38,7 @@ function chip(iconSvg, text, tone = null) {
     return `<span class="${CHIP_TONE}"${styled}>${iconSvg}<span>${escapeHtml(text)}</span></span>`;
 }
 
-const ICONS = {
+export const ICONS = {
     clock: '<svg class="size-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>',
     map: '<svg class="size-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"/></svg>',
     team: '<svg class="size-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.547 3.199a3.001 3.001 0 0 1-.547-1.999m0 0a3 3 0 1 0-5.196-2.24M12 15.75a3 3 0 1 1-5.196-2.24m5.196 2.24a3.001 3.001 0 0 1-.547 1.999m0 0a9.094 9.094 0 0 1-3.742.479 3 3 0 0 1-4.682-2.72m10.97-3.718a3 3 0 1 0-5.196-2.24"/></svg>',
@@ -48,10 +48,10 @@ const ICONS = {
     chevron: '<svg class="mt-0.5 size-5 shrink-0 text-slate-400 dark:text-slate-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>',
 };
 
-const DECLINED_ICON =
+export const DECLINED_ICON =
     '<svg class="size-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>';
 
-function attendanceIcon(attendance) {
+export function attendanceIcon(attendance) {
     if (attendance === 'accepted' || attendance === 'tentative') {
         return ICONS.check;
     }
@@ -168,4 +168,6 @@ export async function refreshBookingsList(root) {
     if (emptyNode instanceof HTMLTemplateElement) {
         root.prepend(emptyNode);
     }
+
+    document.dispatchEvent(new CustomEvent('mobile:warm'));
 }

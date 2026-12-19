@@ -33,7 +33,16 @@ class AcknowledgeBookingPersonContactController extends Controller
         abort_unless($this->sectionAllowed($access, $section), 403);
         abort_unless($this->sectionHasDetails($user, $section), 403);
 
-        app(AcknowledgePersonalDataAction::class)($viewer, $user, $section);
+        $acknowledgement = app(AcknowledgePersonalDataAction::class)($viewer, $user, $section);
+
+        if ($acknowledgement !== null) {
+            $request->session()->flash('mobile_acknowledged', [
+                'subject' => (string) $user->getKey(),
+                'section' => $section->value,
+                'acknowledged_at' => $acknowledgement->acknowledged_at->toIso8601String(),
+                'expires_at' => $acknowledgement->expiresAt()->toIso8601String(),
+            ]);
+        }
 
         return redirect()
             ->route('mobile.booking.person', [$booking, $user])

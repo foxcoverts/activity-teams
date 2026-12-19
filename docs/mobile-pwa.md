@@ -8,10 +8,10 @@ Priorities and design for a **dedicated mobile PWA** at `/m`, separate from the 
 
 | Piece | Status |
 | --- | --- |
-| **Early installable shell** | Done — `public/site.webmanifest` (`start_url` `/m`, `scope` `/m`), minimal [`public/sw.js`](../public/sw.js) + offline fallback (static only). |
-| **Dedicated `/m` client (MVP)** | In progress — Slices 0–3 done (shell, bookings, inbox, person/contact/roster). Home still shows a temporary “in development” notice until Slice 5. |
-| **Today offline read (MVP Slice 4)** | Design only. |
-| **Tiered directory / Contact PII cache + write outbox** | Beyond MVP — design kept below. |
+| **Early installable shell** | Done — `public/site.webmanifest` (`start_url` `/m`, `scope` `/m`), [`public/sw.js`](../public/sw.js) + offline fallback. |
+| **Dedicated `/m` client (MVP)** | In progress — Slices 0–4 built (shell, bookings, inbox, person/contact/roster, offline read). Home still shows a temporary “in development” notice until Slice 5. |
+| **Offline read — today and tomorrow (MVP Slice 4)** | Built — awaiting product-owner HTTPS verification. Rota, booking details and permitted guest-list people (contacts, quals, keys) warm into IndexedDB; local US-58 with audit sync. |
+| **Whole-team directory / rollcall + write outbox** | Beyond MVP — design kept below. |
 
 Phase 0 must not be described as “offline ready” or as the finished mobile product. Auto-switch Filament → `/m` stays **off** until MVP slices pass.
 
@@ -81,7 +81,7 @@ Stay inside Laravel, Vite 8, Tailwind 4, session auth. Do **not** introduce Iner
 | **Behaviour** | Alpine.js + small `resources/js/mobile/*` modules | Push screens, offline banner, cache reads |
 | **Motion** | Cross-document **View Transitions** (`/m` ↔ `/m`) + page-enter fallback; `prefers-reduced-motion` disables | Tab / push / back directions via `data-mobile-nav`; header + tab bar stay named so content moves |
 | **Data** | Session-authenticated JSON under **`/m/data/…`** (e.g. `/m/data/bookings`) | Warm IndexedDB; same payloads online/offline; soft pull-to-refresh. Tiny probes may stay at `/m/api/ok` |
-| **Offline** | Evolve [`public/sw.js`](../public/sw.js): precache mobile shell; navigate miss → hub/fallback; IndexedDB for booking snapshots | Phase 0 SW already exists |
+| **Offline** | [`public/sw.js`](../public/sw.js) precaches the `/m/offline` shell and its build assets; navigate miss → shell or fallback; IndexedDB (`resources/js/mobile/cache/*`) for booking and person snapshots | See Slice 4 |
 | **Not for `/m`** | Filament panels, Livewire as the offline path, a separate Node BFF | Offline Livewire is the trap already rejected |
 
 **Shell shape:** prefer a mobile app shell (Blade layout + client-side screen swaps for hub → booking → person) so offline navigation does not depend on fetching new Livewire HTML. Multi-page Blade is fine for early spikes.
@@ -130,14 +130,14 @@ Also on More stubs / unmapped “open on full site”. Pure `/m` destinations us
 
 Earlier “on-the-day read only” assumed layering PWA onto Filament. With `/m` as primary phone UX, that bar is too low.
 
-**MVP test:** a member can land on `/m`, see what’s relevant, open a booking, respond to an invite, dig into on-the-day people/contacts when online (and still read today’s bookings when offline) — without needing Filament for that loop. Everything else → **View full site**.
+**MVP test:** a member can land on `/m`, see what’s relevant, open a booking, respond to an invite, dig into on-the-day people/contacts when online — and, after one online visit to Bookings, still read today’s and tomorrow’s bookings, guest lists and permitted people (contacts behind local US-58, quals, keys) when offline — without needing Filament for that loop. Everything else → **View full site**.
 
 ### In MVP
 
 1. **Shell:** `/m` chrome, `start_url` `/m`, scope `/m`, View full site → browser Filament.
 2. **Equivalence map** stub + first mappings; outbound/`/m` link discipline; markdown rewrite helper. Auto-switch still off until slices pass.
 3. **Home** + **Bookings** agenda (today-anchored; my/rota default filter, sticky app pref) + **Inbox** + **booking** detail + **respond** + **person/contact/roster read**.
-4. **Today offline read** of warmed bookings/people.
+4. **Offline read (today and tomorrow)** of warmed bookings and permitted guest-list people, including contacts and roster enrichment where warmed and authorised.
 5. Visual continuity; install optional.
 
 ### After MVP
@@ -199,12 +199,13 @@ Agent-facing notes for `/m` Blade + `resources/js/mobile/*`. Prefer these over r
 - Chip: `resources/views/components/mobile/chip.blade.php` + `App\Support\Mobile\ChipTone`
 - Shell CSS: `resources/css/mobile.css` (chips, PTR, view transitions, attendance bars)
 - Soft-refresh list HTML: `resources/js/mobile/bookings-list.js`, `inbox-list.js`
+- Offline data: `resources/js/mobile/cache/` (`rules.js` pure window and grant decisions, `store.js` / `memory-store.js` guarded batches, `repository.js` owner and prune, `warm.js`, `acknowledgements.js`). Online pages wire it through `connectivity.js`; the `/m/offline` shell renders through `offline/app.js` + `offline/render.js`. Keep `offline/render.js` markup in step with the booking and person Blade views.
 
 ### Booking screen parity (data)
 
 High data parity for key reads; not a Filament widget clone. Push screens OK.
 
-**Include in MVP:** booking facts; guest list; Contact PII (gated); lead quals/keys; respond online; today offline read of the same snapshot where warmed; comments/related/tasks read as practical.
+**Include in MVP:** booking facts; guest list; Contact PII (gated); lead quals/keys; respond online; offline read (today and tomorrow) of the same snapshot where warmed, including permitted people; comments/related/tasks read as practical.
 
 **Defer:** whole-team directory; live weather/maps; activity timeline; offline writes; desktop-only density.
 
@@ -225,7 +226,7 @@ Timing: **MVP** · **Soon** · **Later** · **Filament-only**. Roles follow [sto
 | Booking list / detail | Facts, guest list as policy allows | **MVP** |
 | Respond (accept / maybe / decline) | Incl. lead step-down confirm | **MVP** |
 | Person / contact (US-19) | Lead (+ attending manager phone); local US-58 | **MVP** |
-| Today offline read | Same booking/person UI from cache | **MVP** |
+| Offline read (today and tomorrow) | Same booking/person UI from cache; writes disabled | **MVP** |
 | View full site | Escape to Filament in browser | **MVP** |
 | Inbox (list / open) | Deep links into `/m` bookings when migrated | **MVP** |
 | Comments read | On booking | **MVP** |
@@ -248,8 +249,8 @@ Timing: **MVP** · **Soon** · **Later** · **Filament-only**. Roles follow [sto
 | Action | Notes | When |
 | --- | --- | --- |
 | Next led / debriefs due | Home affordances | **MVP** / **Soon** |
-| Roster + quals/keys ([US-52](stories/US-52-lead-instructor-session-roster.md)) | Guest list enrichment | **MVP** read · offline **Soon** |
-| Participant contact ([US-18](stories/US-18-lead-instructor-contact-access.md)) | Phone/emergency + [US-58](stories/US-58-personal-data-viewing-acknowledgement.md) | **MVP** online · offline **Soon** |
+| Roster + quals/keys ([US-52](stories/US-52-lead-instructor-session-roster.md)) | Guest list enrichment | **MVP** read · offline **MVP** where warmed |
+| Participant contact ([US-18](stories/US-18-lead-instructor-contact-access.md)) | Phone/emergency + [US-58](stories/US-58-personal-data-viewing-acknowledgement.md) | **MVP** online · offline **MVP** where warmed and authorised |
 | Booking keys summary | Who holds what for venue | **Soon** |
 | Lead notes read | | **MVP** / **Soon** |
 | Confirm attendees (rollcall) | Online first | **Soon** · offline outbox **Soon** |
@@ -292,7 +293,7 @@ Target IA once the action map is largely on `/m` — detect nav behaviour now, b
 - **`/m/data/*`:** light read contracts for the phone client (session auth). Start with bookings rota; expand per screen rather than inventing parallel Blade-only shapes.
 - **Settings (`/m/settings`):** More → Settings — phone-client prefs, future appearance toggle, and any app diagnostics/stats discovered along the way. Not a Filament surface; no out icon.
 - **Top bar:** Back (when stack depth > 0), title; quiet **Offline** pill when disconnected / serving cache. Prefer **pull-to-refresh** over a Reload button. Explicit retry only on dead-end offline fallback if pull isn’t available.
-- **Offline fallback:** listen for `online` / `visibilitychange`, and/or periodically probe **`/m/api/ok`** (or `/up`-style); on success, auto-navigate back to `/m` (or last intended URL). Prefer a real request over `navigator.onLine` alone.
+- **Offline fallback:** listen for `online` / `visibilitychange`, and/or periodically probe **`/m/api/ok`** (or `/up`-style); on success, auto-navigate back to `/m` (or last intended URL). Prefer a real request over `navigator.onLine` alone. `/m/api/ok` returns the signed-in viewer id (and a CSRF token for audit sync) so a reconnect can confirm it is still the same person.
 - **Bottom tabs (≤4):** Home · **Bookings** · Inbox · More.
   - **Home** — attention + today (needs response, this week/today, debriefs due, next led, assigned tasks teaser).
   - **Bookings** — **agenda** anchored around today. Prefer continuous agenda scroll; day-by-day scrub OK earlier if continuous is costly. Not labelled “Rota”; rota-relevant default. Month grid later as a segment. Tab name **Bookings** (not “Calendar”).
@@ -444,11 +445,17 @@ Shell first, then modules until the MVP test passes. Prefer vertical value over 
 - **Roster:** lead/manager quals + held keys via `BookingPeople::panel()` when those tabs would show on Filament
 - **Done when:** on-the-day contact/roster works online in `/m`
 
-### Slice 4 — Today offline read
+### Slice 4 — Offline read (today and tomorrow)
 
-- Snapshot warm + IndexedDB; same UI from cache; writes disabled offline
-- Enhance SW for shell assets / hub
-- **Done when:** airplane mode still shows today’s warmed bookings
+- **Shell:** `GET /m/offline` is a non-personalised document (chrome, empty mount, copy, production Vite entries; no session, CSRF or user data). The service worker is registered as `sw.js?v={manifest hash}`, precaches that document plus the `mobile.css` / `shell.js` asset graph from `build/manifest.json`, and keeps a runtime cache of `/build/*` files. Same-origin navigations go to the network first; only a **transport failure** on `/m`, `/m/bookings`, a booking or a booking person serves the shell (`/m` opens the cached agenda). Everything else falls back to `offline.html`. HTTP responses (login, 401/403/404/5xx) are never replaced. `/m/data/*`, `/m/api/ok`, authenticated HTML and avatars are never cached.
+- **Horizon:** a booking is warmed while its local start date ≤ tomorrow and its local end date ≥ today, in the booking’s timezone. The agenda row carries server-computed `warm_from` (local midnight the day before it starts) and `retain_until` (local midnight after the last day); the client compares instants only and rechecks on every read.
+- **Warm:** on Bookings load, pull-to-refresh, booking/person visits and reconnect: agenda → booking detail → each guest row with `can_warm` → `GET /m/data/bookings/{booking}/people/{user}`. Bounded concurrency; an authoritative refresh replaces (never merges) snapshots and drops missing bookings, people and revoked sections. 403/404 evicts that branch; a transport failure is not an empty agenda. Status is `complete` or `partial` (shown in More → Settings).
+- **Warm now, display later:** the server decides who may be downloaded (`BookingAttendancePolicy::warmPhone` / `warmEmergencyContact`, `BookingPersonAccess::mayWarm`). A lead and an eligible attendee may warm each other’s emergency contact the evening before; an attendee may warm an attending non-lead manager’s phone, not their emergency details. Each contact section carries `visible_from` / `visible_until`, and the offline UI withholds values (no checkbox, no `tel:` link) outside them — emergency opens at local midnight on the start date without reconnecting. Online display windows and team-manager rules are unchanged; managers have no start gate but still expire at the end of the last day.
+- **Local US-58:** per viewer, person and section, 30 minutes from the device acknowledgement. Confirming offline stores the grant and a minimal audit event (no contact values) in one transaction before revealing. Events sync to `POST /m/data/acknowledgements` with their own id, device time and device `now`; the server stores them idempotently at the adjusted original time, so a late sync never becomes a fresh grant. Online form acknowledgements are mirrored locally with their real expiry; server grants are never prefetched.
+- **Viewer isolation:** every page stamps the signed-in viewer into `localStorage` (`mobile.viewer`, blank when signed out) via `partials.browser-icons`. A change — including signing out on the full site or losing the session — clears private snapshots and grants and tells other tabs. Unsent audit events survive and flush only when the same person signs in again on this device.
+- **Writes:** none offline. Respond and acknowledgement forms are disabled when an online screen loses its connection; on reconnect a real `/m/api/ok` probe for the same viewer reconciles data and reloads the screen before actions return.
+- **Limits:** a safeguard against accidental early or late viewing, not a GDPR guarantee. Anyone with access to browser storage can read warmed values, and an offline device clock is not authoritative. Remote revocation is only seen on reconnect.
+- **Done when:** after one online warm from Bookings, close the app, disconnect and reopen `/m`: Bookings → booking → permitted person → Back works without having opened those pages online, with a quiet Offline pill and no writes. A booking warmed tonight is still readable tomorrow.
 
 ### Slice 5 — Home attention
 
@@ -485,8 +492,8 @@ Shell first, then modules until the MVP test passes. Prefer vertical value over 
 | Home | Medium |
 | Booking + person screens (online) | Medium–large |
 | Respond online (Action JSON) | Small–medium |
-| Snapshot APIs + today offline cache | Medium–large |
-| Contact PII + local US-58 in PWA | Medium+ |
+| Snapshot APIs + offline cache (today and tomorrow) | Built (Slice 4) |
+| Contact PII + local US-58 in PWA | Built (Slice 4) |
 | Account / logbook / … migration | Large — after MVP |
 | Offline outbox | Later |
 | Offline Filament | Skip |
@@ -521,11 +528,11 @@ Rollcall can pull in **any non-suspended team member**, not only the guest list.
 
 **Non-team-member invitees:** no separate offline path. Same attendee read + Contact PII rules. [US-50](stories/US-50-invite-non-members.md) remains deferred for inviting.
 
-**US-58 offline:** do **not** prefetch acknowledgement rows. Record acknowledgements **locally** (per-person / per-section / 30 minutes), gate Contact PII on that local record, and **sync acknowledgements out** when signal returns. If offline with no local ack (or expired), acknowledge again.
+**US-58 offline:** built in Slice 4 for guest-list people — see Slice 4 above. Do **not** prefetch acknowledgement rows. Record acknowledgements **locally** (per-person / per-section / 30 minutes), gate Contact PII on that local record, and **sync acknowledgements out** when signal returns. If offline with no local ack (or expired), acknowledge again.
 
 ### Snapshot retention
 
-- Prefetch only when the actor has at least one relevant booking **spanning today** (booking timezone).
+- Slice 4 warms guest-list people for bookings in the **today and tomorrow** horizon (booking timezone), and holds values back until each section’s display window opens. The whole-team directory below still waits for a booking **spanning today**.
 - Pending outbox ≠ directory: keep queued write payloads; directory and Contact PII can be wiped.
 - No overnight offline debrief for now — completing debrief after the day is an **online** action.
 - Later (parked): light next-day warm (ulid + name + attendance awaiting debrief) without Contact PII.
@@ -568,7 +575,7 @@ Use during normal feature work (Filament and `/m`):
 - UI already uses `modal-mobile-full` in several booking panels; responsive affordances are not the same as offline/PWA.
 - No general member API yet (`routes/api.php` is webhooks-only) — `/m` needs stable, authorisation-aware read/write contracts.
 - GDPR / contact windows are calendar-day based in the booking timezone — offline caches must respect expiry.
-- Install shell: `public/site.webmanifest` (`start_url` `/m`, `scope` `/m`), minimal service worker + offline fallback (static only).
+- Install shell: `public/site.webmanifest` (`start_url` `/m`, `scope` `/m`), service worker with the `/m/offline` shell, offline fallback, and IndexedDB snapshots for the today-and-tomorrow horizon.
 
 ## Formal stories
 

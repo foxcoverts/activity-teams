@@ -1,0 +1,351 @@
+import { DECLINED_ICON, ICONS, attendanceIcon, chip, escapeHtml, renderBookingsList } from '../bookings-list.js';
+import { SECTIONS, contactState, instant, personOpenable } from '../cache/rules.js';
+
+const PHONE_ICON = '<svg class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z"/></svg>';
+const DISCLOSURE = '<svg class="size-4 shrink-0 text-slate-400 transition-transform group-open:rotate-90 dark:text-slate-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>';
+
+const CARD = 'rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900';
+const HEADING = 'text-sm font-semibold text-slate-900 dark:text-slate-100';
+const LABEL = 'text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400';
+const LINK = 'inline-flex items-center gap-2 font-medium text-sky-700 hover:text-sky-600 dark:text-sky-400 dark:hover:text-sky-300';
+const MUTED = 'text-sm text-slate-600 dark:text-slate-400';
+const MARKDOWN = 'space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300 [&_p]:my-0 [&_ul]:my-0 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5 [&_ol]:my-0 [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-5 [&_li]:my-0';
+
+const tel = (number) => `tel:${String(number ?? '').replace(/[^\d+]/g, '')}`;
+
+const initials = (name) => String(name ?? '')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('');
+
+/**
+ * Avatar with an initials fallback; offline the remote image usually fails, and the app
+ * removes failed `img[data-mobile-avatar]` so the initials show.
+ */
+function avatar(person, size) {
+    const box = size === 12 ? 'size-12 text-base' : 'size-8 text-xs';
+
+    return `<span class="relative inline-flex ${box} shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-100 font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300" aria-hidden="true">
+        <span>${escapeHtml(initials(person.name))}</span>
+        <img data-mobile-avatar src="${escapeHtml(person.avatar_url)}" alt="" class="absolute inset-0 size-full object-cover" loading="lazy">
+    </span>`;
+}
+
+function notice(text) {
+    return `<p class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300" role="status">${escapeHtml(text)}</p>`;
+}
+
+function bookingStatusIcon(status) {
+    if (status === 'tentative') {
+        return ICONS.question;
+    }
+
+    return status === 'cancelled' ? DECLINED_ICON : ICONS.check;
+}
+
+/**
+ * @param {string | undefined} timezone
+ */
+export function formatInstant(ms, timezone) {
+    const options = { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' };
+
+    try {
+        return new Intl.DateTimeFormat('en-GB', { ...options, timeZone: timezone || undefined }).format(ms);
+    } catch {
+        return new Intl.DateTimeFormat('en-GB', options).format(ms);
+    }
+}
+
+/**
+ * @param {{ agenda: Array<Record<string, any>>, warm: { status?: string } | null, copy: Record<string, string> }} data
+ */
+export function renderListHtml({ agenda, warm, copy }) {
+    const holder = document.createElement('div');
+
+    renderBookingsList(holder, { bookings: agenda }, {
+        emptyHtml: `<p class="${MUTED}">${escapeHtml(copy.empty)}</p>`,
+        leadLabel: copy.lead,
+    });
+
+    return `<div class="space-y-4">
+        ${notice(copy.offline_note)}
+        ${warm?.status === 'partial' ? notice(copy.partial) : ''}
+        ${holder.innerHTML}
+    </div>`;
+}
+
+function guestRowHtml(person, guestList, stored, now, copy) {
+    const meta = [
+        person.guest ? copy.guest : null,
+        guestList.show_qualified && person.qualified ? copy.qualified : null,
+        guestList.show_keys && person.key_badge === 'holder' ? copy.key_holder : null,
+    ].filter(Boolean).join(' · ');
+
+    const body = `${avatar(person, 8)}
+        <div class="min-w-0 flex-1">
+            <p class="truncate text-sm font-medium text-slate-900 dark:text-slate-100">${escapeHtml(person.name)}</p>
+            ${meta ? `<p class="truncate text-xs text-slate-500 dark:text-slate-400">${escapeHtml(meta)}</p>` : ''}
+        </div>`;
+    const row = 'flex items-center gap-3 px-3 py-2.5';
+
+    if (person.url && personOpenable(stored, now)) {
+        return `<li><a href="${escapeHtml(person.url)}" data-mobile-nav="push" class="${row} transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/80">${body}${ICONS.chevron}</a></li>`;
+    }
+
+    return `<li><div class="${row}">${body}</div></li>`;
+}
+
+/**
+ * @param {{
+ *   booking: Record<string, any>,
+ *   people: Map<string, Record<string, any>>,
+ *   now: number,
+ *   copy: Record<string, string>,
+ * }} data
+ */
+export function renderBookingHtml({ booking, people, now, copy }) {
+    const ended = instant(booking.end_at) <= now;
+    const chips = [
+        chip(bookingStatusIcon(booking.status), booking.status_label, booking.status_tone),
+        booking.team_name ? chip(ICONS.team, booking.team_name, booking.team_chip) : '',
+        booking.is_lead ? chip(ICONS.star, copy.lead, booking.lead_chip) : '',
+        booking.attendance_label ? chip(attendanceIcon(booking.attendance), booking.attendance_label, booking.attendance_chip) : '',
+        ended ? chip('', copy.ended) : '',
+    ].join('');
+
+    const field = (label, value) => (value
+        ? `<div class="text-sm text-slate-700 dark:text-slate-300"><p class="${LABEL}">${escapeHtml(label)}</p><p>${escapeHtml(value)}</p></div>`
+        : '');
+    const markdown = (label, html) => (html
+        ? `<div class="space-y-2"><p class="${LABEL}">${escapeHtml(label)}</p><div class="${MARKDOWN}">${html}</div></div>`
+        : '');
+    const addressLines = Array.isArray(booking.address_lines) ? booking.address_lines : [];
+    const where = booking.location_name || addressLines.length > 0
+        ? `<div class="space-y-1 text-sm text-slate-700 dark:text-slate-300">
+            <p class="${LABEL}">${escapeHtml(copy.where)}</p>
+            ${booking.location_name ? `<p class="font-medium">${escapeHtml(booking.location_name)}</p>` : ''}
+            ${addressLines.map((line) => `<p>${escapeHtml(line)}</p>`).join('')}
+        </div>`
+        : '';
+
+    const context = booking.context
+        ? ` <span class="font-normal text-slate-500 dark:text-slate-400">· ${escapeHtml(booking.context)}</span>`
+        : '';
+
+    let guests = '';
+
+    if (booking.can_see_guest_list && booking.guest_list) {
+        const groups = booking.guest_list.groups ?? [];
+        const body = groups.length === 0
+            ? `<p class="${MUTED}">${escapeHtml(copy.no_guests)}</p>`
+            : groups.map((group) => `<details class="group overflow-hidden ${CARD} open:shadow-sm"${group.open ? ' open' : ''}>
+                <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 text-sm font-medium text-slate-900 marker:content-none dark:text-slate-100 [&::-webkit-details-marker]:hidden">
+                    ${DISCLOSURE}
+                    <span class="min-w-0 flex-1 truncate">${escapeHtml(group.label)}</span>
+                    <span class="text-xs font-normal text-slate-500 dark:text-slate-400">${(group.people ?? []).length}</span>
+                </summary>
+                <ul class="divide-y divide-slate-200 border-t border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+                    ${(group.people ?? []).map((person) => guestRowHtml(person, booking.guest_list, people.get(String(person.id)), now, copy)).join('')}
+                </ul>
+            </details>`).join('');
+
+        guests = `<section class="space-y-3"><h2 class="${HEADING}">${escapeHtml(copy.guest_list)}</h2>${body}</section>`;
+    }
+
+    return `<div class="space-y-6" data-mobile-offline-booking="${escapeHtml(booking.id)}">
+        ${notice(copy.offline_note)}
+        <section class="space-y-3 ${CARD} p-4">
+            <div class="space-y-1">
+                <p class="text-base font-semibold text-slate-900 dark:text-slate-100">${escapeHtml(booking.title)}${context}</p>
+                <p class="${MUTED}">${escapeHtml(booking.when_label)}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">${chips}</div>
+            ${where}
+            ${field(copy.audience, booking.audience_name)}
+            ${field(copy.group, booking.group_name)}
+            ${field(copy.lead, booking.lead_instructor_name)}
+            ${markdown(copy.notes, booking.notes_html)}
+            ${markdown(copy.lead_notes, booking.lead_instructor_notes_html)}
+        </section>
+        ${booking.can_respond && !ended ? notice(copy.respond_offline) : ''}
+        ${guests}
+    </div>`;
+}
+
+function gateHtml(section, copy) {
+    return `<p><strong class="text-slate-900 dark:text-slate-100">${escapeHtml(copy.notice_label)}</strong> ${escapeHtml(copy.notice)}</p>
+        <form class="space-y-3" data-mobile-offline-ack="${escapeHtml(section)}">
+            <label class="flex items-start gap-2">
+                <input type="checkbox" name="confirm" value="1" required class="mt-0.5 size-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500 dark:border-slate-600 dark:bg-slate-900">
+                <span>${escapeHtml(copy.confirm)}</span>
+            </label>
+            <button type="submit" class="inline-flex items-center justify-center rounded-lg bg-sky-600 px-3 py-2 text-sm font-medium text-white hover:bg-sky-500">${escapeHtml(copy.continue)}</button>
+        </form>`;
+}
+
+function phoneLink(number) {
+    return `<a href="${escapeHtml(tel(number))}" class="${LINK}">${PHONE_ICON}${escapeHtml(number)}</a>`;
+}
+
+function contactPanel(id, label, body, open) {
+    return `<details id="${id}" class="group border-b border-slate-200 last:border-b-0 dark:border-slate-800"${open ? ' open' : ''}>
+        <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-3 text-sm font-medium text-slate-900 marker:content-none dark:text-slate-100 [&::-webkit-details-marker]:hidden">
+            ${DISCLOSURE}${escapeHtml(label)}
+        </summary>
+        <div class="space-y-3 px-3 pb-3 text-sm text-slate-700 dark:text-slate-300">${body}</div>
+    </details>`;
+}
+
+/**
+ * @param {Record<string, any>} section
+ * @param {Record<string, any> | null} grant
+ */
+function phoneBody(section, grant, now, timezone, copy) {
+    const state = contactState(section, grant, now);
+
+    if (state.state === 'locked') {
+        return `<p>${escapeHtml(copy.available_from.replace(':date', formatInstant(state.opensAt, timezone)))}</p>`;
+    }
+
+    if (state.state === 'gate') {
+        return gateHtml(SECTIONS.phone, copy);
+    }
+
+    return state.state === 'reveal' ? phoneLink(section.value) : null;
+}
+
+function emergencyBody(section, grant, contact, now, timezone, copy) {
+    const state = contactState(section, grant, now);
+
+    if (state.state === 'unavailable') {
+        return null;
+    }
+
+    if (state.state === 'locked') {
+        return `<p>${escapeHtml(copy.available_from.replace(':date', formatInstant(state.opensAt, timezone)))}</p>`;
+    }
+
+    if (!section.on_file) {
+        return contact.is_manager
+            ? `<p>${escapeHtml(copy.no_emergency)}</p>`
+            : `<p>${escapeHtml(copy.no_emergency_ask)}</p>`;
+    }
+
+    if (state.state === 'gate') {
+        return gateHtml(SECTIONS.emergency, copy);
+    }
+
+    return `<dl class="space-y-2">
+        ${section.name ? `<div><dt class="${LABEL}">${escapeHtml(copy.name)}</dt><dd>${escapeHtml(section.name)}</dd></div>` : ''}
+        <div><dt class="${LABEL}">${escapeHtml(copy.phone)}</dt><dd>${phoneLink(section.phone)}</dd></div>
+    </dl>`;
+}
+
+function qualificationCard(qualification, copy) {
+    const expires = qualification.expires
+        ? `<span class="block text-xs ${escapeHtml(qualification.expires_class ?? '')}">${escapeHtml(qualification.expires_label ?? copy.expires)} ${escapeHtml(qualification.expires)}</span>`
+        : '';
+
+    return `<details class="group overflow-hidden ${CARD}">
+        <summary class="flex cursor-pointer list-none items-start gap-2 px-3 py-3 text-sm marker:content-none [&::-webkit-details-marker]:hidden">
+            <span class="min-w-0 flex-1 space-y-0.5">
+                <span class="block font-medium text-slate-900 dark:text-slate-100">${escapeHtml(qualification.type)} — ${escapeHtml(qualification.summary)}</span>
+                ${expires}
+            </span>
+            ${ICONS.chevron}
+        </summary>
+        <dl class="space-y-2 border-t border-slate-200 px-3 py-3 text-sm dark:border-slate-800">
+            ${(qualification.fields ?? []).map((item) => `<div><dt class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(item.label)}</dt><dd class="text-slate-900 dark:text-slate-100">${escapeHtml(item.value)}</dd></div>`).join('')}
+        </dl>
+    </details>`;
+}
+
+/**
+ * Render a stored person. Each contact section is decided on its own: booking window
+ * first, then this viewer's local acknowledgement for that subject and section.
+ *
+ * @param {{
+ *   person: Record<string, any>,
+ *   grants: { phone: Record<string, any> | null, emergency: Record<string, any> | null },
+ *   timezone?: string,
+ *   now: number,
+ *   copy: Record<string, string>,
+ *   error?: string | null,
+ *   openSection?: string | null,
+ * }} data
+ */
+export function renderPersonHtml({ person, grants, timezone, now, copy, error = null, openSection = null }) {
+    const contact = person.contact ?? {};
+    const chips = [
+        person.status_label ? chip(attendanceIcon(person.status), person.status_label, person.status_tone) : '',
+        person.is_lead ? chip(ICONS.star, copy.lead, person.lead_tone) : '',
+        person.guest ? chip('', copy.guest) : '',
+        person.is_parent ? chip('', copy.parent) : '',
+        person.under_18 ? chip('', copy.under_18) : '',
+    ].join('');
+
+    const phone = contact.phone ? phoneBody(contact.phone, grants.phone, now, timezone, copy) : null;
+    const emergency = contact.emergency ? emergencyBody(contact.emergency, grants.emergency, contact, now, timezone, copy) : null;
+    const panels = [
+        phone === null ? '' : contactPanel('phone', copy.phone, phone, openSection === 'phone'),
+        emergency === null ? '' : contactPanel('emergency', copy.emergency, emergency, openSection === 'emergency'),
+    ].join('');
+
+    const contactHtml = panels
+        ? `<section class="space-y-3"><h2 class="${HEADING}">${escapeHtml(copy.contact)}</h2>
+            ${error ? `<p class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-100" role="alert">${escapeHtml(error)}</p>` : ''}
+            <div class="overflow-hidden ${CARD}">${panels}</div>
+        </section>`
+        : '';
+
+    const quals = person.qualifications;
+    const qualsHtml = quals
+        ? `<section class="space-y-3"><h2 class="${HEADING}">${escapeHtml(copy.qualifications)}</h2>
+            <div class="space-y-2">${(quals.relevant ?? []).length > 0
+                ? quals.relevant.map((item) => qualificationCard(item, copy)).join('')
+                : `<p class="${MUTED}">${escapeHtml(copy.no_qualifications)}</p>`}</div>
+            ${(quals.other ?? []).length > 0
+                ? `<details class="group/other"><summary class="cursor-pointer list-none text-sm font-medium text-sky-700 marker:content-none dark:text-sky-400 [&::-webkit-details-marker]:hidden"><span class="group-open/other:hidden">${escapeHtml(copy.show_other)}</span><span class="hidden group-open/other:inline">${escapeHtml(copy.hide_other)}</span></summary>
+                    <div class="mt-2 space-y-2">${quals.other.map((item) => qualificationCard(item, copy)).join('')}</div></details>`
+                : ''}
+        </section>`
+        : '';
+
+    const keys = person.keys;
+    const keysHtml = keys
+        ? `<section class="space-y-3"><h2 class="${HEADING}">${escapeHtml(copy.keys)}</h2>
+            <div class="space-y-2">${(keys.rings ?? []).length > 0
+                ? keys.rings.map((ring) => `<section class="space-y-1 ${CARD} px-3 py-3"><h3 class="${HEADING}">${escapeHtml(ring.name)}</h3><ul class="list-disc space-y-1 ps-5 text-sm text-slate-700 dark:text-slate-300">${(ring.keys ?? []).map((key) => `<li>${escapeHtml(key)}</li>`).join('')}</ul></section>`).join('')
+                : `<p class="${MUTED}">${escapeHtml(copy.no_keys)}</p>`}</div>
+        </section>`
+        : '';
+
+    return `<div class="space-y-6" data-mobile-offline-person="${escapeHtml(person.id)}">
+        ${notice(copy.offline_note)}
+        <section class="space-y-3 ${CARD} p-4">
+            <div class="flex items-start gap-3">
+                ${avatar(person, 12)}
+                <div class="min-w-0 flex-1 space-y-2">
+                    <p class="text-base font-semibold text-slate-900 dark:text-slate-100">${escapeHtml(person.name)}</p>
+                    <div class="flex flex-wrap items-center gap-2">${chips}</div>
+                </div>
+            </div>
+        </section>
+        ${contactHtml}
+        ${qualsHtml}
+        ${keysHtml}
+    </div>`;
+}
+
+/**
+ * @param {string} message
+ * @param {{ href: string, label: string } | null} action
+ */
+export function renderMessageHtml(message, action = null) {
+    return `<div class="space-y-4">
+        <p class="${MUTED}">${escapeHtml(message)}</p>
+        ${action ? `<a href="${escapeHtml(action.href)}" class="${LINK} text-sm">${escapeHtml(action.label)}</a>` : ''}
+    </div>`;
+}

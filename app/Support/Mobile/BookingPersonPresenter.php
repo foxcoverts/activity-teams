@@ -8,7 +8,9 @@ use App\Filament\Teams\Pages\Leaders;
 use App\Models\Booking;
 use App\Models\User;
 use App\Support\Avatars;
+use App\Support\BookingDayWindow;
 use App\Support\BookingPeople;
+use App\Support\Palette;
 
 /**
  * JSON + view payload for `/m/bookings/{booking}/people/{user}`.
@@ -37,22 +39,8 @@ final class BookingPersonPresenter
 
         $isManager = $booking->team !== null && $this->viewer->manages($booking->team);
 
-        $qualifications = null;
-        if ($access->canSeeQualifications()) {
-            $panel = BookingPeople::panel($booking, $person, 'qualifications');
-            $qualifications = [
-                'relevant' => array_map($this->qualificationLine(...), $panel['relevant']),
-                'other' => array_map($this->qualificationLine(...), $panel['other']),
-            ];
-        }
-
-        $keys = null;
-        if ($access->canSeeKeys()) {
-            $panel = BookingPeople::panel($booking, $person, 'keys');
-            $keys = [
-                'rings' => $panel['rings'],
-            ];
-        }
+        $qualifications = $this->qualifications($access);
+        $keys = $this->keys($access);
 
         return [
             'id' => (string) $person->getKey(),
@@ -90,6 +78,121 @@ final class BookingPersonPresenter
             ],
             'qualifications' => $qualifications,
             'keys' => $keys,
+        ];
+    }
+
+    /**
+     * Warm-only projection for `/m/data/bookings/{booking}/people/{user}`: the permitted, on-file
+     * contact values with server-computed display bounds per section. The device withholds each
+     * section outside its bounds and still asks for US-58. Never used for the online page, and
+     * carries no acknowledgement state.
+     *
+     * @return array{
+     *     booking_id: string,
+     *     id: string,
+     *     name: string,
+     *     avatar_url: string,
+     *     status: ?string,
+     *     status_label: ?string,
+     *     status_tone: ?array<string, string>,
+     *     lead_tone: array<string, string>,
+     *     guest: bool,
+     *     under_18: bool,
+     *     is_parent: bool,
+     *     is_lead: bool,
+     *     retain_until: string,
+     *     qualifications: ?array{relevant: list<array<string, mixed>>, other: list<array<string, mixed>>},
+     *     keys: ?array{rings: mixed},
+     *     contact: array{
+     *         phone: ?array{visible_from: null, visible_until: string, value: string},
+     *         emergency: ?array{visible_from: ?string, visible_until: string, on_file: bool, name: ?string, phone: ?string},
+     *         is_manager: bool,
+     *         leaders_url: ?string
+     *     }
+     * }
+     */
+    public function snapshot(Booking $booking, User $person): array
+    {
+        $booking->loadMissing('team');
+        $access = new BookingPersonAccess($this->viewer, $booking, $person);
+        $status = $access->attendance()?->status;
+        $role = $booking->team === null ? null : $person->roleOn($booking->team);
+        $isManager = $access->viewerManagesTeam();
+        $window = BookingDayWindow::forBooking($booking);
+        $until = $window?->lastDayEnd->toIso8601String() ?? '';
+        $emergencyOnFile = filled($person->emergency_phone);
+
+        return [
+            'booking_id' => (string) $booking->getKey(),
+            'id' => (string) $person->getKey(),
+            'name' => $person->name,
+            'avatar_url' => Avatars::userUrl($person, 64),
+            'status' => $status?->value,
+            'status_label' => $status?->getLabel(),
+            'status_tone' => $status === null ? null : ChipTone::vars($status->getColor()),
+            'lead_tone' => ChipTone::vars(Palette::manager()),
+            'guest' => $role === null,
+            'under_18' => $person->isUnder18(),
+            'is_parent' => $role === MembershipRole::Parent,
+            'is_lead' => $booking->isLead($person),
+            'retain_until' => $until,
+            'qualifications' => $this->qualifications($access),
+            'keys' => $this->keys($access),
+            'contact' => [
+                'phone' => $access->canWarmPhone()
+                    ? [
+                        'visible_from' => null,
+                        'visible_until' => $until,
+                        'value' => (string) $person->phone,
+                    ]
+                    : null,
+                'emergency' => $access->canWarmEmergency()
+                    ? [
+                        'visible_from' => $isManager ? null : $window?->firstDayStart->toIso8601String(),
+                        'visible_until' => $until,
+                        'on_file' => $emergencyOnFile,
+                        'name' => $emergencyOnFile ? $person->emergency_name : null,
+                        'phone' => $emergencyOnFile ? $person->emergency_phone : null,
+                    ]
+                    : null,
+                'is_manager' => $isManager,
+                'leaders_url' => $isManager || $booking->team === null
+                    ? null
+                    : Leaders::getUrl(panel: 'teams', tenant: $booking->team),
+            ],
+        ];
+    }
+
+    /**
+     * @return ?array{relevant: list<array<string, mixed>>, other: list<array<string, mixed>>}
+     */
+    private function qualifications(BookingPersonAccess $access): ?array
+    {
+        if (! $access->canSeeQualifications()) {
+            return null;
+        }
+
+        $panel = BookingPeople::panel($access->booking, $access->person, 'qualifications');
+
+        return [
+            'relevant' => array_map($this->qualificationLine(...), $panel['relevant']),
+            'other' => array_map($this->qualificationLine(...), $panel['other']),
+        ];
+    }
+
+    /**
+     * @return ?array{rings: mixed}
+     */
+    private function keys(BookingPersonAccess $access): ?array
+    {
+        if (! $access->canSeeKeys()) {
+            return null;
+        }
+
+        $panel = BookingPeople::panel($access->booking, $access->person, 'keys');
+
+        return [
+            'rings' => $panel['rings'],
         ];
     }
 

@@ -7,6 +7,7 @@ use App\Enums\PersonalDataSection;
 use App\Models\Booking;
 use App\Models\BookingAttendance;
 use App\Models\User;
+use App\Support\BookingDayWindow;
 use App\Support\BookingGuestList;
 use App\Support\BookingPeople;
 use Illuminate\Support\Facades\Gate;
@@ -43,6 +44,49 @@ final class BookingPersonAccess
     public function canOpenContact(): bool
     {
         return $this->canViewPhone() || $this->canViewEmergency();
+    }
+
+    /**
+     * Whether the viewer's device may store an offline snapshot of this person. Distinct from
+     * mayOpen(): someone whose only section is tomorrow's emergency contact is warmable tonight
+     * but not openable until the display window starts.
+     */
+    public function mayWarm(): bool
+    {
+        return $this->bookingIsWarmable()
+            && ($this->canSeeQualifications()
+                || $this->canSeeKeys()
+                || $this->canWarmPhone()
+                || $this->canWarmEmergency());
+    }
+
+    /**
+     * The booking is on the viewer's offline rota: not cancelled, the viewer has accepted or
+     * said maybe, and it falls in the today-and-tomorrow horizon of its own timezone.
+     */
+    public function bookingIsWarmable(): bool
+    {
+        if ($this->booking->isCancelled()) {
+            return false;
+        }
+
+        $own = $this->booking->attendees->find($this->viewer->getKey())?->attendance;
+
+        if (! $own instanceof BookingAttendance || ! ($own->isAccepted() || $own->isTentative())) {
+            return false;
+        }
+
+        return BookingDayWindow::forBooking($this->booking)?->inWarmHorizon(now()) === true;
+    }
+
+    public function canWarmPhone(): bool
+    {
+        return $this->allows('warmPhone') && filled($this->person->phone);
+    }
+
+    public function canWarmEmergency(): bool
+    {
+        return $this->allows('warmEmergencyContact');
     }
 
     public function canViewPhone(): bool
@@ -94,7 +138,7 @@ final class BookingPersonAccess
         return Gate::forUser($this->viewer)->allows($ability, $attendance);
     }
 
-    private function viewerManagesTeam(): bool
+    public function viewerManagesTeam(): bool
     {
         return $this->booking->team !== null && $this->viewer->manages($this->booking->team);
     }

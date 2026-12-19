@@ -134,6 +134,9 @@ class MobileShellTest extends TestCase
 
         $this->getJson(route('mobile.api.ok'))
             ->assertOk()
-            ->assertExactJson(['ok' => true]);
+            ->assertJsonPath('ok', true)
+            ->assertJsonPath('viewer.id', (string) $member->getKey())
+            ->assertJsonStructure(['csrf_token'])
+            ->assertHeader('Cache-Control', 'no-store, private');
     }
 }

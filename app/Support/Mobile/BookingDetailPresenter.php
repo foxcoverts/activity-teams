@@ -60,6 +60,7 @@ final class BookingDetailPresenter
                     'allow_unsafe_links' => false,
                 ]))
                 : null,
+            'status_tone' => ChipTone::vars($booking->status->getColor()),
             'can_see_guest_list' => $canSeeGuestList,
             'guest_list' => $canSeeGuestList ? $this->guestList($booking) : null,
             'is_past' => $booking->isPast(),
@@ -109,6 +110,41 @@ final class BookingDetailPresenter
 
         return $this->viewer->isCurrentMemberOf($booking->team)
             || $this->viewer->can('update', $booking);
+    }
+
+    /**
+     * Whether the person appears on the guest list this viewer sees (same filter as guestList()).
+     */
+    public function guestListIncludes(Booking $booking, User $person): bool
+    {
+        if (! $this->canSeeGuestList($booking)) {
+            return false;
+        }
+
+        $booking->loadMissing(['team', 'attendees']);
+        $attendee = $booking->attendees->find($person->getKey());
+
+        if (! $attendee instanceof User) {
+            return false;
+        }
+
+        $isManager = $booking->team !== null && $this->viewer->manages($booking->team);
+
+        if ($isManager) {
+            return true;
+        }
+
+        if ($attendee->isSuspended()) {
+            return false;
+        }
+
+        return $booking->isLead($this->viewer)
+            || $attendee->is($this->viewer)
+            || in_array(
+                $attendee->attendance?->status,
+                [BookingAttendeeStatus::Accepted, BookingAttendeeStatus::Tentative],
+                true,
+            );
     }
 
     public function canSeeLeadNotes(Booking $booking): bool
@@ -164,11 +200,13 @@ final class BookingDetailPresenter
                 $subject = $booking->attendees->find($person['id']);
                 $url = null;
                 $canOpen = false;
+                $canWarm = false;
 
                 if ($subject instanceof User) {
                     $access = new BookingPersonAccess($this->viewer, $booking, $subject);
                     $canOpen = $access->mayOpen();
-                    $url = $canOpen
+                    $canWarm = $access->mayWarm();
+                    $url = $canOpen || $canWarm
                         ? route('mobile.booking.person', [$booking, $subject])
                         : null;
                 }
@@ -189,6 +227,10 @@ final class BookingDetailPresenter
                         : null,
                     'can_open' => $canOpen,
                     'url' => $url,
+                    'can_warm' => $canWarm,
+                    'snapshot_url' => $canWarm
+                        ? route('mobile.data.booking.person', [$booking, $subject])
+                        : null,
                 ];
             }, $group['people']);
 

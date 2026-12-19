@@ -24,8 +24,12 @@ class BookingController extends Controller
             'leadInstructor',
         ]);
 
+        $viewer = $request->user();
+
         return response()->json([
-            'booking' => (new BookingDetailPresenter($request->user()))->one($booking),
+            'viewer' => ['id' => (string) $viewer->getKey()],
+            'generated_at' => now()->toIso8601String(),
+            'booking' => (new BookingDetailPresenter($viewer))->one($booking),
         ]);
     }
 }

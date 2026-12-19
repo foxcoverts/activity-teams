@@ -1,0 +1,290 @@
+import { acknowledgeOffline, activeGrant } from '../cache/acknowledgements.js';
+import { TransportError, createHttp } from '../cache/http.js';
+import { metaValue, owner, prune, savedAgenda, savedBooking, savedPeople, savedPerson } from '../cache/repository.js';
+import { SECTIONS, contactState, nextBoundary, personBoundaries, personOpenable } from '../cache/rules.js';
+import { openStore } from '../cache/store.js';
+import { renderBookingHtml, renderListHtml, renderMessageHtml, renderPersonHtml } from './render.js';
+
+export const VIEWER_KEY = 'mobile.viewer';
+const MAX_TIMER_MS = 2 ** 31 - 1;
+
+/**
+ * @param {string} pathname
+ * @returns {{ name: 'list' } | { name: 'booking', bookingId: string } | { name: 'person', bookingId: string, personId: string }}
+ */
+export function parseRoute(pathname) {
+    const path = pathname.replace(/\/+$/, '');
+    const person = path.match(/^\/m\/bookings\/([^/]+)\/people\/([^/]+)$/);
+
+    if (person) {
+        return { name: 'person', bookingId: decodeURIComponent(person[1]), personId: decodeURIComponent(person[2]) };
+    }
+
+    const booking = path.match(/^\/m\/bookings\/([^/]+)$/);
+
+    return booking ? { name: 'booking', bookingId: decodeURIComponent(booking[1]) } : { name: 'list' };
+}
+
+export function storedViewer(storage = globalThis.localStorage) {
+    try {
+        return storage?.getItem(VIEWER_KEY) || null;
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * Offline renderer for the precached `/m/offline` shell. Reads only from IndexedDB, and
+ * only when the stored owner matches the viewer this browser last saw signed in.
+ *
+ * @param {{
+ *   root: HTMLElement,
+ *   store: import('../cache/schema.js').Store,
+ *   copy: Record<string, string>,
+ *   route: ReturnType<typeof parseRoute>,
+ *   bookingsUrl: string,
+ *   viewer: () => string | null,
+ *   now?: () => number,
+ *   doc?: Document,
+ *   openSection?: string | null,
+ * }} options
+ */
+export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer, now = Date.now, doc = document, openSection = null }) {
+    let timer = null;
+    let error = null;
+    let open = openSection;
+
+    const chrome = (title, backUrl) => {
+        const heading = doc.querySelector('[data-mobile-title]');
+        const back = doc.querySelector('[data-mobile-back]');
+
+        if (heading) {
+            heading.textContent = title;
+        }
+
+        doc.title = `${title} · ${copy.app_name}`;
+
+        if (back instanceof HTMLAnchorElement) {
+            back.hidden = !backUrl;
+
+            if (backUrl) {
+                back.href = backUrl;
+            }
+        }
+    };
+
+    const schedule = (instants, at) => {
+        clearTimeout(timer);
+        const next = nextBoundary(instants, at);
+
+        if (next !== null) {
+            timer = setTimeout(() => void render(), Math.min(next - at + 50, MAX_TIMER_MS));
+        }
+    };
+
+    const hideBrokenAvatars = () => {
+        root.querySelectorAll('img[data-mobile-avatar]').forEach((img) => {
+            if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) {
+                img.remove();
+
+                return;
+            }
+
+            img.addEventListener('error', () => img.remove(), { once: true });
+        });
+    };
+
+    const message = (text, action = null) => {
+        root.innerHTML = renderMessageHtml(text, action);
+    };
+
+    async function grantsFor(currentViewer, personId, at) {
+        return {
+            phone: await activeGrant(store, currentViewer, personId, SECTIONS.phone, at),
+            emergency: await activeGrant(store, currentViewer, personId, SECTIONS.emergency, at),
+        };
+    }
+
+    async function render() {
+        const at = now();
+        const currentViewer = viewer();
+
+        clearTimeout(timer);
+
+        if (!currentViewer || (await owner(store)) !== currentViewer) {
+            chrome(copy.bookings, null);
+            message(copy.signed_out);
+
+            return;
+        }
+
+        await prune(store, at);
+
+        if (route.name === 'list') {
+            const agenda = await savedAgenda(store, at);
+
+            chrome(copy.bookings, null);
+            root.innerHTML = renderListHtml({ agenda, warm: await metaValue(store, 'warm'), copy });
+            schedule(agenda.map((row) => row.retain_until), at);
+
+            return;
+        }
+
+        const booking = await savedBooking(store, route.bookingId, at);
+
+        if (route.name === 'booking') {
+            if (!booking) {
+                chrome(copy.bookings, bookingsUrl);
+                message(copy.missing_booking, { href: bookingsUrl, label: copy.back_to_bookings });
+
+                return;
+            }
+
+            const people = await savedPeople(store, route.bookingId, at);
+
+            chrome(booking.title, bookingsUrl);
+            root.innerHTML = renderBookingHtml({ booking, people, now: at, copy });
+            hideBrokenAvatars();
+            schedule([booking.retain_until, ...[...people.values()].flatMap((person) => personBoundaries(person, []))], at);
+
+            return;
+        }
+
+        const person = booking ? await savedPerson(store, route.bookingId, route.personId, at) : null;
+
+        if (!booking || !person || !personOpenable(person, at)) {
+            const backUrl = booking?.url ?? bookingsUrl;
+
+            chrome(booking?.title ?? copy.bookings, backUrl);
+            message(copy.missing_person, { href: backUrl, label: booking ? booking.title : copy.back_to_bookings });
+
+            if (booking && person) {
+                schedule(personBoundaries(person, []), at);
+            }
+
+            return;
+        }
+
+        const grants = await grantsFor(currentViewer, String(person.id), at);
+
+        chrome(person.name, booking.url);
+        root.innerHTML = renderPersonHtml({ person, grants, timezone: booking.timezone, now: at, copy, error, openSection: open });
+        hideBrokenAvatars();
+        schedule(personBoundaries(person, [grants.phone, grants.emergency]), at);
+    }
+
+    async function acknowledge(form) {
+        const section = form.dataset.mobileOfflineAck;
+        const checkbox = form.querySelector('input[name="confirm"]');
+
+        if (route.name !== 'person' || !(checkbox instanceof HTMLInputElement) || !checkbox.checked) {
+            return;
+        }
+
+        const at = now();
+        const currentViewer = viewer();
+        const person = await savedPerson(store, route.bookingId, route.personId, at);
+        const key = section === SECTIONS.phone ? 'phone' : 'emergency';
+        const contact = person?.contact?.[key];
+
+        open = key;
+        error = null;
+
+        // The window may have closed while the form was showing; never grant outside it.
+        if (currentViewer && contact && contactState(contact, null, at).state === 'gate') {
+            const grant = await acknowledgeOffline({
+                store,
+                viewer: currentViewer,
+                bookingId: route.bookingId,
+                subjectId: route.personId,
+                section,
+                now: at,
+            });
+
+            error = grant ? null : copy.ack_failed;
+        }
+
+        await render();
+    }
+
+    root.addEventListener('submit', (event) => {
+        const form = event.target;
+
+        if (form instanceof HTMLFormElement && form.dataset.mobileOfflineAck) {
+            event.preventDefault();
+            void acknowledge(form);
+        }
+    });
+
+    return {
+        render,
+        stop: () => clearTimeout(timer),
+    };
+}
+
+/**
+ * Start the offline shell. When the connection returns, reload so the network-first
+ * worker serves the real page (or sign-in).
+ */
+export async function bootOffline(doc = document) {
+    const root = doc.querySelector('[data-mobile-offline-root]');
+    const copyNode = doc.querySelector('[data-mobile-offline-copy]');
+
+    if (!(root instanceof HTMLElement) || !copyNode) {
+        return;
+    }
+
+    const copy = JSON.parse(copyNode.textContent ?? '{}');
+    const bookingsUrl = root.dataset.mobileBookingsUrl ?? '/m/bookings';
+    let store;
+
+    try {
+        store = await openStore();
+    } catch {
+        root.innerHTML = renderMessageHtml(copy.storage_unavailable);
+
+        return;
+    }
+
+    const hash = window.location.hash.slice(1);
+    const app = createOfflineApp({
+        root,
+        store,
+        copy,
+        route: parseRoute(window.location.pathname),
+        bookingsUrl,
+        viewer: () => storedViewer(),
+        openSection: hash === 'phone' || hash === 'emergency' ? hash : null,
+    });
+
+    await app.render();
+
+    const http = createHttp();
+    const reconnect = async () => {
+        try {
+            await http.getJson('/m/api/ok');
+        } catch (error) {
+            if (error instanceof TransportError) {
+                return;
+            }
+        }
+
+        window.location.reload();
+    };
+
+    window.addEventListener('online', () => void reconnect());
+    doc.addEventListener('mobile:offline-refresh', () => void app.render().then(reconnect));
+    doc.addEventListener('visibilitychange', () => {
+        if (doc.visibilityState === 'visible') {
+            void app.render();
+        }
+    });
+    window.addEventListener('pageshow', () => void app.render());
+
+    try {
+        const channel = new BroadcastChannel('mobile-viewer');
+        channel.onmessage = () => void app.render();
+    } catch {
+        // BroadcastChannel unsupported: the owner check on each render still applies.
+    }
+}

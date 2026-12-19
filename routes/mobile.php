@@ -5,8 +5,10 @@ use App\Http\Controllers\Mobile\BookingController;
 use App\Http\Controllers\Mobile\BookingPersonController;
 use App\Http\Controllers\Mobile\BookingsController;
 use App\Http\Controllers\Mobile\Data\BookingController as BookingDataController;
+use App\Http\Controllers\Mobile\Data\BookingPersonController as BookingPersonDataController;
 use App\Http\Controllers\Mobile\Data\BookingsController as BookingsDataController;
 use App\Http\Controllers\Mobile\Data\InboxController as InboxDataController;
+use App\Http\Controllers\Mobile\Data\SyncPersonalDataAcknowledgementsController;
 use App\Http\Controllers\Mobile\FullSiteController;
 use App\Http\Controllers\Mobile\HomeController;
 use App\Http\Controllers\Mobile\InboxController;
@@ -14,11 +16,27 @@ use App\Http\Controllers\Mobile\InboxNotificationController;
 use App\Http\Controllers\Mobile\MoreAccountController;
 use App\Http\Controllers\Mobile\MoreController;
 use App\Http\Controllers\Mobile\MoreTeamsController;
+use App\Http\Controllers\Mobile\OfflineShellController;
 use App\Http\Controllers\Mobile\OkController;
 use App\Http\Controllers\Mobile\RespondToBookingController;
 use App\Http\Controllers\Mobile\SettingsController;
 use App\Http\Middleware\ClearStickyFullSite;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
+
+Route::get('/m/offline', OfflineShellController::class)
+    ->name('mobile.offline')
+    ->withoutMiddleware([
+        EncryptCookies::class,
+        AddQueuedCookiesToResponse::class,
+        StartSession::class,
+        ShareErrorsFromSession::class,
+        PreventRequestForgery::class,
+    ]);
 
 Route::middleware(['auth', ClearStickyFullSite::class])->prefix('m')->name('mobile.')->group(function (): void {
     Route::get('/', HomeController::class)->name('home');
@@ -35,11 +53,13 @@ Route::middleware(['auth', ClearStickyFullSite::class])->prefix('m')->name('mobi
     Route::get('/more/teams', MoreTeamsController::class)->name('more.teams');
     Route::get('/settings', SettingsController::class)->name('settings');
     Route::get('/full-site', FullSiteController::class)->name('full-site');
-    Route::get('/api/ok', OkController::class)->name('api.ok');
+    Route::get('/api/ok', OkController::class)->name('api.ok')->middleware('cache.headers:private;no_store');
 
-    Route::prefix('data')->name('data.')->group(function (): void {
+    Route::prefix('data')->name('data.')->middleware('cache.headers:private;no_store')->group(function (): void {
         Route::get('/bookings', BookingsDataController::class)->name('bookings');
         Route::get('/bookings/{booking}', BookingDataController::class)->name('booking');
+        Route::get('/bookings/{booking}/people/{user}', BookingPersonDataController::class)->name('booking.person');
+        Route::post('/acknowledgements', SyncPersonalDataAcknowledgementsController::class)->name('acknowledgements');
         Route::get('/inbox', InboxDataController::class)->name('inbox');
     });
 });

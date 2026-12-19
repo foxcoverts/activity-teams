@@ -19,6 +19,7 @@ use Illuminate\Support\Carbon;
  * @property string $subject_name
  * @property PersonalDataSection $section
  * @property Carbon $acknowledged_at
+ * @property string|null $client_event_id Device event id for acknowledgements synced from the offline phone client.
  *
  * @method static Builder<static>|PersonalDataAcknowledgement current()
  * @method static \Database\Factories\PersonalDataAcknowledgementFactory factory($count = null, $state = [])
@@ -48,6 +49,7 @@ class PersonalDataAcknowledgement extends Model
         'subject_name',
         'section',
         'acknowledged_at',
+        'client_event_id',
     ];
 
     protected function casts(): array

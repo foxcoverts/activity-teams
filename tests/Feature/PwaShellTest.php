@@ -48,12 +48,42 @@ class PwaShellTest extends TestCase
         $html = (string) file_get_contents($path);
 
         $this->assertStringContainsString('You are offline', $html);
-        $this->assertStringContainsString('not available offline yet', $html);
+        $this->assertStringContainsString('saved on this phone', $html);
+        $this->assertStringContainsString('href="/m/bookings"', $html);
         $this->assertStringContainsString('/m/api/ok', $html);
         $this->assertStringContainsString("addEventListener('online'", $html);
         $this->assertStringContainsString('offline.html', $html);
         $this->assertStringContainsString('window.location.href', $html);
         $this->assertFileExists(public_path('sw.js'));
+    }
+
+    public function test_offline_shell_is_not_personalised(): void
+    {
+        $member = User::factory()->teamMember()->create(['name' => 'Priya Private']);
+        $this->actingAs($member);
+
+        $response = $this->get(route('mobile.offline'))
+            ->assertOk()
+            ->assertSee('data-mobile-offline-shell', false)
+            ->assertSee('data-mobile-offline-root', false)
+            ->assertSee('data-mobile-offline-copy', false)
+            ->assertSee(__('I have a legitimate reason to view these details'), false)
+            ->assertDontSee('Priya Private', false)
+            ->assertDontSee('data-mobile-viewer', false)
+            ->assertDontSee('_token', false)
+            ->assertDontSee('csrf', false)
+            ->assertDontSee("localStorage.getItem('mobile.viewer')", false);
+
+        $this->assertSame([], $response->headers->getCookies());
+    }
+
+    public function test_service_worker_falls_back_to_the_shell_only_for_supported_routes(): void
+    {
+        $worker = (string) file_get_contents(public_path('sw.js'));
+
+        $this->assertStringContainsString("const SHELL_URL = '/m/offline'", $worker);
+        $this->assertStringContainsString('build/manifest.json', $worker);
+        $this->assertStringContainsString('/^\/m\/bookings\/[^/]+\/people\/[^/]+\/?$/', $worker);
     }
 
     public function test_member_login_redirects_to_the_dashboard_not_the_public_landing(): void

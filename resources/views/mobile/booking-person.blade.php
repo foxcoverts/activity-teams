@@ -8,7 +8,17 @@
 @endphp
 
 <x-mobile.layout :title="$title" :tab="$tab" :backUrl="$backUrl">
-    <div class="space-y-6">
+    @if (is_array($acknowledged ?? null))
+        <div hidden data-mobile-ack-mirror
+            data-viewer="{{ $acknowledged['viewer'] }}"
+            data-subject="{{ $acknowledged['subject'] }}"
+            data-section="{{ $acknowledged['section'] }}"
+            data-acknowledged-at="{{ $acknowledged['acknowledged_at'] }}"
+            data-expires-at="{{ $acknowledged['expires_at'] }}"
+            data-server-now="{{ $acknowledged['server_now'] }}"></div>
+    @endif
+    <div class="space-y-6" data-mobile-person data-mobile-person-booking="{{ $booking->getKey() }}"
+        data-mobile-person-id="{{ $person->getKey() }}">
         <section class="space-y-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
             <div class="flex items-start gap-3">
                 <img src="{{ $detail['avatar_url'] }}" alt=""

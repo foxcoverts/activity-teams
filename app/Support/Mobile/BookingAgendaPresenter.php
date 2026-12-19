@@ -7,6 +7,7 @@ use App\Enums\BookingStatus;
 use App\Models\Booking;
 use App\Models\User;
 use App\Support\BookingAttendanceBar;
+use App\Support\BookingDayWindow;
 use App\Support\Palette;
 use Illuminate\Support\Collection;
 
@@ -46,6 +47,7 @@ final class BookingAgendaPresenter
             : $start->isoFormat('HH:mm').' – '.$end->isoFormat('ddd D MMM HH:mm');
 
         $barClasses = BookingAttendanceBar::forViewer($booking, $this->viewer);
+        $window = BookingDayWindow::forBooking($booking);
 
         return [
             'id' => $booking->getKey(),
@@ -53,7 +55,10 @@ final class BookingAgendaPresenter
             'context' => $booking->contextLabel(),
             'start_at' => $booking->start_at?->toIso8601String(),
             'end_at' => $booking->end_at?->toIso8601String(),
-            'timezone' => $booking->timezone,
+            'timezone' => $booking->timezone?->getName(),
+            'warm_from' => $window?->warmFrom()->toIso8601String(),
+            'retain_until' => $window?->lastDayEnd->toIso8601String(),
+            'data_url' => route('mobile.data.booking', $booking),
             'day_key' => $start->toDateString(),
             'day_label' => $start->isoFormat('ddd D MMM'),
             'time_label' => $timeLabel,

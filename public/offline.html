@@ -61,8 +61,20 @@
             color: var(--offline-ink);
         }
 
-        button {
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 1rem;
             margin-top: 1.25rem;
+        }
+
+        a {
+            color: #0284c7;
+            font-weight: 600;
+        }
+
+        button {
             appearance: none;
             border: 0;
             border-radius: 0.5rem;
@@ -80,9 +92,12 @@
         <h1>You are offline</h1>
         <p>
             Activity Teams needs a network connection for this page.
-            Bookings and session details are not available offline yet.
+            Bookings for today and tomorrow that were saved on this phone are still available.
         </p>
-        <button type="button" id="offline-retry">Try again</button>
+        <p class="actions">
+            <button type="button" id="offline-retry">Try again</button>
+            <a href="/m/bookings">Open saved bookings</a>
+        </p>
     </main>
     <script>
         (() => {
