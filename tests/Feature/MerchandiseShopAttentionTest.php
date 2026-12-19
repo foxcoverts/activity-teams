@@ -1,8 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
+use App\Enums\MerchandiseOrderPaymentStatus;
 use App\Enums\MerchandiseOrderStatus;
+use App\Filament\Support\Tables\EnumSelectFilter;
 use App\Filament\Teams\Pages\Dashboard;
 use App\Filament\Teams\Pages\ManagerDashboard;
 use App\Filament\Teams\Pages\MerchandiseGoodsIn;
@@ -26,7 +30,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class MerchandiseShopAttentionTest extends TestCase
+final class MerchandiseShopAttentionTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -200,9 +204,21 @@ class MerchandiseShopAttentionTest extends TestCase
 
         Livewire::test(ListMerchandiseOrders::class)
             ->set('tableFilters.user_id.value', 'all')
-            ->filterTable('payment', 'unpaid')
+            ->assertTableFilterExists('payment', function (EnumSelectFilter $filter): bool {
+                $options = $filter->getFormField()->getOptions();
+                $unpaidLabel = $options[MerchandiseOrderPaymentStatus::Unpaid->value];
+                $paidLabel = $options[MerchandiseOrderPaymentStatus::Paid->value];
+
+                return ! isset($options[MerchandiseOrderPaymentStatus::None->value])
+                    && is_string($unpaidLabel) && str_contains($unpaidLabel, '<svg')
+                    && is_string($paidLabel) && str_contains($paidLabel, '<svg');
+            })
+            ->filterTable('payment', MerchandiseOrderPaymentStatus::Unpaid)
             ->assertCanSeeTableRecords([$unpaid])
-            ->assertCanNotSeeTableRecords([$paid]);
+            ->assertCanNotSeeTableRecords([$paid, $submitted])
+            ->filterTable('payment', MerchandiseOrderPaymentStatus::Paid)
+            ->assertCanSeeTableRecords([$paid])
+            ->assertCanNotSeeTableRecords([$unpaid, $submitted]);
 
         $supplier = MerchandiseSupplier::factory()->for($this->team)->create();
         $item = MerchandiseItem::factory()->for($this->team)->create([
