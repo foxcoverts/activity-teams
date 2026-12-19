@@ -42,6 +42,7 @@ use App\Support\InboundReviewNudge;
 use App\Support\MailPreference;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
@@ -70,7 +71,10 @@ class InboxDigestTest extends TestCase
 
         app(CombinedDigest::class)->send($manager);
 
-        $sent = app('mail.manager')->mailer()->getSymfonyTransport()->messages();
+        /** @var ArrayTransport $transport */
+        $transport = app('mail.manager')->mailer()->getSymfonyTransport();
+
+        $sent = $transport->messages();
         $this->assertCount(1, $sent);
         $message = $sent->first()->getOriginalMessage();
         $this->assertStringContainsString('Email delivery failed', $message->getSubject());

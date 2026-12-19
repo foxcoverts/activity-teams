@@ -26,6 +26,7 @@ use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
@@ -743,7 +744,10 @@ class NewsPostsTest extends TestCase
 
         app(CombinedDigest::class)->send($member);
 
-        $sent = app('mail.manager')->mailer()->getSymfonyTransport()->messages();
+        /** @var ArrayTransport $transport */
+        $transport = app('mail.manager')->mailer()->getSymfonyTransport();
+
+        $sent = $transport->messages();
         $this->assertCount(1, $sent);
         $message = $sent->first()->getOriginalMessage();
         $this->assertStringContainsString('Digest news', $message->getSubject());
