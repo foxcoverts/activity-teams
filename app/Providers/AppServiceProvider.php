@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Filament\Member\Resources\Inbox\InboxResource;
+use App\Filament\Member\Resources\Inbox\Actions\MarkAllReadAction;
 use App\Filament\Member\Resources\Inbox\Pages\ListNotifications;
 use App\Filament\Tours\TourHost;
 use App\Http\Responses\FilamentLoginResponse;
@@ -77,13 +77,9 @@ class AppServiceProvider extends ServiceProvider
                 }
 
                 $livewire = Livewire::current();
-                $readFilter = $livewire instanceof ListNotifications
-                    ? ($livewire->getTableFilterState('read_state')['value'] ?? null)
-                    : null;
 
                 return view('filament.hooks.inbox-selection-idle', [
-                    'showMarkAllRead' => $readFilter !== 'read'
-                        && InboxResource::unreadCount() > 0,
+                    'showMarkAllRead' => MarkAllReadAction::shouldShow($livewire instanceof ListNotifications ? $livewire : null),
                 ]);
             },
             scopes: ListNotifications::class,

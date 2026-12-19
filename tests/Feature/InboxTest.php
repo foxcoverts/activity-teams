@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\InboxReadState;
 use App\Enums\MailGroup;
 use App\Enums\TentativeTriage;
 use App\Filament\Member\Resources\Inbox\InboxResource;
@@ -314,11 +315,18 @@ class InboxTest extends TestCase
             ->assertCanSeeTableRecords([$unread, $read])
             ->assertSee('Mark all read')
             ->assertSeeHtml('actions.markAllRead')
-            ->filterTable('read_state', 'unread')
+            ->assertTableFilterExists('read_state', function (EnumSelectFilter $filter): bool {
+                $options = $filter->getFormField()->getOptions();
+
+                return array_keys($options) === ['unread', 'read']
+                    && str_contains($options['unread'], '<svg')
+                    && str_contains($options['read'], '<svg');
+            })
+            ->filterTable('read_state', InboxReadState::Unread)
             ->assertCanSeeTableRecords([$unread])
             ->assertCanNotSeeTableRecords([$read])
             ->assertActionVisible(TestAction::make('markAllRead')->table())
-            ->filterTable('read_state', 'read')
+            ->filterTable('read_state', InboxReadState::Read)
             ->assertCanSeeTableRecords([$read])
             ->assertCanNotSeeTableRecords([$unread])
             ->assertActionHidden(TestAction::make('markAllRead')->table())
