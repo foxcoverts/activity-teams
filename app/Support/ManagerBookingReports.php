@@ -12,6 +12,31 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * @phpstan-type Comparison array{current: int, previous: int, absolute: int, percent: ?float}
+ * @phpstan-type BreakdownRow array{key: string|null, label: string, confirmed: Comparison, cancelled: Comparison}
+ * @phpstan-type AudienceRow array{key: string|null, label: string, confirmed: Comparison, cancelled: Comparison, participants: Comparison}
+ * @phpstan-type EngagementRow array{
+ *     user: User,
+ *     invites: int,
+ *     responded: int,
+ *     declined: int,
+ *     tentative: int,
+ *     accepted: int,
+ *     awaiting: int,
+ *     declined_share: float,
+ *     tentative_share: float,
+ *     accepted_share: float,
+ *     awaiting_share: float,
+ *     response_rate: ?float,
+ *     can_help_rate: ?float,
+ *     rollcall_eligible: int,
+ *     rollcall_attended: int,
+ *     rollcall_rate: ?float,
+ *     leads: int,
+ *     never_responded: bool
+ * }
+ */
 class ManagerBookingReports
 {
     public const PAST_TENTATIVE_PREVIEW_LIMIT = 5;
@@ -89,7 +114,7 @@ class ManagerBookingReports
     }
 
     /**
-     * @return Collection<int, array{key: string|null, label: string, confirmed: array{current: int, previous: int, absolute: int, percent: ?float}, cancelled: array{current: int, previous: int, absolute: int, percent: ?float}}>
+     * @return Collection<int, BreakdownRow>
      */
     public function breakdownByActivity(Team $team, int $year): Collection
     {
@@ -97,7 +122,7 @@ class ManagerBookingReports
     }
 
     /**
-     * @return Collection<int, array{key: string|null, label: string, confirmed: array{current: int, previous: int, absolute: int, percent: ?float}, cancelled: array{current: int, previous: int, absolute: int, percent: ?float}, participants: array{current: int, previous: int, absolute: int, percent: ?float}}>
+     * @return Collection<int, AudienceRow>
      */
     public function breakdownByAudience(Team $team, int $year): Collection
     {
@@ -105,7 +130,7 @@ class ManagerBookingReports
     }
 
     /**
-     * @return Collection<int, array{key: string|null, label: string, confirmed: array{current: int, previous: int, absolute: int, percent: ?float}, cancelled: array{current: int, previous: int, absolute: int, percent: ?float}}>
+     * @return Collection<int, BreakdownRow>
      */
     public function breakdownByVenue(Team $team, int $year): Collection
     {
@@ -163,26 +188,7 @@ class ManagerBookingReports
     }
 
     /**
-     * @return Collection<int, array{
-     *     user: User,
-     *     invites: int,
-     *     responded: int,
-     *     declined: int,
-     *     tentative: int,
-     *     accepted: int,
-     *     awaiting: int,
-     *     declined_share: float,
-     *     tentative_share: float,
-     *     accepted_share: float,
-     *     awaiting_share: float,
-     *     response_rate: ?float,
-     *     can_help_rate: ?float,
-     *     rollcall_eligible: int,
-     *     rollcall_attended: int,
-     *     rollcall_rate: ?float,
-     *     leads: int,
-     *     never_responded: bool
-     * }>
+     * @return Collection<int, EngagementRow>
      */
     public function memberEngagement(Team $team, int $year): Collection
     {
@@ -373,16 +379,12 @@ class ManagerBookingReports
 
     /**
      * @param  'activity'|'audience'|'venue'  $dimension
-     * @return Collection<int, array{key: string|null, label: string, confirmed: array{current: int, previous: int, absolute: int, percent: ?float}, cancelled: array{current: int, previous: int, absolute: int, percent: ?float}, participants?: array{current: int, previous: int, absolute: int, percent: ?float}}>
+     * @return Collection<int, ($withParticipants is true ? AudienceRow : BreakdownRow)>
      */
     private function breakdown(Team $team, int $year, string $dimension, bool $withParticipants = false): Collection
     {
         $previousYear = $year - 1;
-        $nullLabel = match ($dimension) {
-            'activity' => __('Other activity'),
-            'audience' => __('No audience'),
-            default => __('No venue'),
-        };
+        $nullLabel = $this->breakdownFallbackLabel($dimension);
         $current = $this->breakdownCounts($team, $year, $dimension, $nullLabel, $withParticipants);
         $previous = $this->breakdownCounts($team, $previousYear, $dimension, $nullLabel, $withParticipants);
 
@@ -412,6 +414,15 @@ class ManagerBookingReports
             })
             ->sortByDesc(fn (array $row): int => $row['confirmed']['current'])
             ->values();
+    }
+
+    private function breakdownFallbackLabel(string $dimension): string
+    {
+        return match ($dimension) {
+            'activity' => __('Other activity'),
+            'audience' => __('No audience'),
+            default => __('No venue'),
+        };
     }
 
     /**
