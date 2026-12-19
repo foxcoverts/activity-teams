@@ -169,10 +169,7 @@ class QualificationResource extends Resource
                     ->falseLabel(__('Expired only'))
                     ->queries(
                         true: fn (): null => null,
-                        false: function (Builder $query): Builder {
-                            /** @var Builder<Qualification> $query */
-                            return $query->wherePast('expires_on');
-                        },
+                        false: fn (Builder $query): Builder => $query->whereBeforeToday('expires_on'),
                         blank: function (Builder $query): Builder {
                             /** @var Builder<Qualification> $query */
                             return $query->inDate();
