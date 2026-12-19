@@ -5,10 +5,12 @@ namespace Tests\Feature\Admin;
 use App\Enums\AccountRole;
 use App\Enums\MembershipRole;
 use App\Filament\Admin\Resources\Users\Pages\ListUsers;
+use App\Filament\Support\Tables\EnumSelectFilter;
 use App\Models\Team;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -49,6 +51,13 @@ class UserResourceTest extends TestCase
         $this->actingAs($admin);
 
         Livewire::test(ListUsers::class)
+            ->assertTableFilterExists('roles', function (EnumSelectFilter $filter): bool {
+                $options = $filter->getFormField()->getOptions();
+
+                return $options['__empty'] === 'None'
+                    && array_keys($options['Team']) === ['manager', 'member', 'parent']
+                    && array_keys($options['System']) === ['oversight', 'system-admin'];
+            })
             ->filterTable('roles', [MembershipRole::Manager->value])
             ->assertCanSeeTableRecords([$manager])
             ->assertCanNotSeeTableRecords([$admin, $member, $parent, $oversight, $none])
@@ -73,18 +82,24 @@ class UserResourceTest extends TestCase
 
         $this->actingAs($admin);
 
-        Livewire::test(ListUsers::class)
+        $list = Livewire::test(ListUsers::class)
             ->filterTable('roles', [
                 MembershipRole::Manager->value,
                 AccountRole::SystemAdmin->value,
             ])
             ->assertCanSeeTableRecords([$admin, $manager])
-            ->assertCanNotSeeTableRecords([$member, $none])
-            ->filterTable('roles', [
-                MembershipRole::Member->value,
-                '__empty',
-            ])
+            ->assertCanNotSeeTableRecords([$member, $none]);
+
+        $indicators = $list->instance()->getTable()->getFilterIndicators();
+        $this->assertCount(1, $indicators);
+        $label = (string) $indicators[0]->getLabel();
+        $this->assertSame(2, substr_count($label, '<svg'));
+        $this->assertSame('Roles: Manager & System admin', Str::squish(html_entity_decode(strip_tags($label))));
+
+        $list->filterTable('roles', [MembershipRole::Member->value, '__empty'])
             ->assertCanSeeTableRecords([$member, $none])
-            ->assertCanNotSeeTableRecords([$admin, $manager]);
+            ->assertCanNotSeeTableRecords([$admin, $manager])
+            ->removeTableFilter('roles')
+            ->assertCanSeeTableRecords([$admin, $manager, $member, $none]);
     }
 }
