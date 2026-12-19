@@ -334,7 +334,7 @@ class BookingDebriefTest extends TestCase
             ->mountAction('completeDebrief');
 
         $this->assertSame(
-            round($booking->start_at->floatDiffInHours($booking->end_at), 2),
+            round($booking->start_at->diffInHours($booking->end_at), 2),
             (float) $form->get('mountedActions.0.data.hours'),
         );
     }

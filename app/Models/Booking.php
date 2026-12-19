@@ -741,7 +741,7 @@ class Booking extends Model implements Commentable
             return null;
         }
 
-        $hours = $this->start_at->floatDiffInHours($this->end_at);
+        $hours = $this->start_at->diffInHours($this->end_at);
 
         if ($hours <= 0) {
             return null;
