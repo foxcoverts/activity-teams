@@ -147,7 +147,7 @@ final class MailPreference
 
         if ($subject instanceof Model) {
             if ($masterOff) {
-                $existing = self::settingFor($user, $subject)?->preferences ?? [];
+                $existing = self::settingFor($user, $subject)->preferences ?? [];
 
                 foreach ($group->shownChannels() as $channel) {
                     if ($channel->parent() instanceof MailChannel && array_key_exists($channel->value, $existing)) {

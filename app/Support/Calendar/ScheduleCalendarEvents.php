@@ -316,7 +316,7 @@ class ScheduleCalendarEvents
     public static function bookingTooltipRows(Booking $booking, ?BookingAttendeeStatus $attendance = null): array
     {
         $title = $booking->activityTitle();
-        $team = $booking->team?->name ?? '';
+        $team = $booking->team->name ?? '';
         $rows = [
             ['icon' => Heroicon::OutlinedCalendarDays, 'text' => $title],
         ];
@@ -344,7 +344,7 @@ class ScheduleCalendarEvents
     public static function taskTooltipRows(Task $task, ?TaskAttendeeStatus $attendance = null): array
     {
         $summary = $task->summary;
-        $team = $task->team?->name ?? '';
+        $team = $task->team->name ?? '';
         $rows = [
             ['icon' => Heroicon::OutlinedClipboardDocumentList, 'text' => $summary],
         ];

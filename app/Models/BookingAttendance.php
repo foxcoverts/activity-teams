@@ -77,12 +77,12 @@ class BookingAttendance extends Pivot
 
         static::saved(function (BookingAttendance $attendance): void {
             if ($attendance->wasChanged('status')) {
-                ManagerAttention::flush($attendance->booking?->team_id ?? Booking::query()->whereKey($attendance->booking_id)->value('team_id'));
+                ManagerAttention::flush($attendance->booking->team_id ?? Booking::query()->whereKey($attendance->booking_id)->value('team_id'));
             }
         });
 
         static::deleted(function (BookingAttendance $attendance): void {
-            ManagerAttention::flush($attendance->booking?->team_id ?? Booking::query()->whereKey($attendance->booking_id)->value('team_id'));
+            ManagerAttention::flush($attendance->booking->team_id ?? Booking::query()->whereKey($attendance->booking_id)->value('team_id'));
 
             $booking = $attendance->booking ?? Booking::query()->find($attendance->booking_id);
             $attendee = $attendance->user ?? User::query()->find($attendance->user_id);

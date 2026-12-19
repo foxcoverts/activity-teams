@@ -64,7 +64,7 @@ class AcceptInvitation extends SimplePage
         $this->form->fill([
             'name' => $invitation->user->name,
             'email' => $invitation->email,
-            'timezone' => (string) (Auth::user()?->timezone ?? config('app.timezone')),
+            'timezone' => (string) (Auth::user()->timezone ?? config('app.timezone')),
             'phone' => null,
             'emergency_name' => null,
             'emergency_phone' => null,

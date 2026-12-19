@@ -147,7 +147,7 @@ final class BookingsImporter implements Importer
                 'name' => $name,
                 'booking_id' => $bookingId,
                 'country' => 'GB',
-                'created_at' => $existing?->created_at ?? $now,
+                'created_at' => $existing->created_at ?? $now,
                 'updated_at' => $now,
             ],
         );

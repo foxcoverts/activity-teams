@@ -240,7 +240,7 @@ class Comments extends Component
         return [
             'id' => $comment->getKey(),
             'body' => $comment->body,
-            'author' => $author?->name ?? __('someone'),
+            'author' => $author->name ?? __('someone'),
             'authorUser' => $author ?? new User,
             'when' => $this->when($comment, $viewer),
             'when_full' => $this->whenFull($comment, $viewer),

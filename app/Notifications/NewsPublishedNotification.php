@@ -33,8 +33,8 @@ class NewsPublishedNotification extends Notification implements ClearsWhenSubjec
     public function inboxBody(object $notifiable): string
     {
         return __(':author published this for :team.', [
-            'author' => $this->post->author?->name ?? __('someone'),
-            'team' => $this->post->team?->name ?? __('a team'),
+            'author' => $this->post->author->name ?? __('someone'),
+            'team' => $this->post->team->name ?? __('a team'),
         ]);
     }
 

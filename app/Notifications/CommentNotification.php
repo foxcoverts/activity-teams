@@ -34,10 +34,10 @@ class CommentNotification extends Notification implements ClearsWhenSubjectViewe
         $commentable = $this->commentable();
         $parent = $commentable instanceof Booking
             ? ($commentable->activityTitle() ?? __('a booking'))
-            : ($commentable?->summary ?? __('a task'));
+            : ($commentable->summary ?? __('a task'));
 
         return __(':author commented on :activity', [
-            'author' => $this->comment->author?->name ?? __('someone'),
+            'author' => $this->comment->author->name ?? __('someone'),
             'activity' => $parent,
         ]);
     }

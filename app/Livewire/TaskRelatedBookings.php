@@ -116,7 +116,7 @@ class TaskRelatedBookings extends Component implements HasActions, HasSchemas
             ->filter(fn (Booking $booking): bool => $viewer->can('view', $booking))
             ->sortBy(fn (Booking $booking): array => [
                 $booking->start_at?->isPast() ? 1 : 0,
-                $booking->start_at?->timestamp ?? PHP_INT_MAX,
+                $booking->start_at->timestamp ?? PHP_INT_MAX,
             ])
             ->values();
 

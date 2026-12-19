@@ -468,7 +468,7 @@ class Booking extends Model implements Commentable
 
         $this->loadMissing('activity');
 
-        return (string) ($this->activity?->name ?? '');
+        return (string) ($this->activity->name ?? '');
     }
 
     /**

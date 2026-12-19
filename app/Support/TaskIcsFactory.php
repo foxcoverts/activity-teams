@@ -164,7 +164,7 @@ class TaskIcsFactory
 
         if ($assignee instanceof User && filled($assignee->email)) {
             $attendance = $task->attendance;
-            $partstat = $attendance?->status ?? TaskAttendeeStatus::NeedsAction;
+            $partstat = $attendance->status ?? TaskAttendeeStatus::NeedsAction;
 
             $attendeeParams = [
                 new Parameter('CN', new TextValue($assignee->name)),

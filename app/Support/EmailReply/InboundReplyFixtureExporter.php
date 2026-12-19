@@ -47,7 +47,7 @@ final class InboundReplyFixtureExporter
             file_put_contents($caseDir.'/input.txt', $raw !== '' ? $raw : $this->anonymizer->scrubText((string) $mail->messageText()));
         }
 
-        $expected = $comment?->body ?? $parsed->body;
+        $expected = $comment->body ?? $parsed->body;
         file_put_contents($caseDir.'/expected.txt', $this->anonymizer->scrubText((string) $expected));
 
         if ($scrubbedPayload !== []) {

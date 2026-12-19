@@ -145,7 +145,7 @@ class ActivityAudience extends Model
 
         $centre = $this->centreRequirement()->with('qualificationRequirements')->first();
 
-        return $centre?->qualificationRequirements ?? collect();
+        return $centre->qualificationRequirements ?? collect();
     }
 
     /**
@@ -174,7 +174,7 @@ class ActivityAudience extends Model
 
         $booking->loadMissing('venue');
 
-        if (! ($booking->venue?->requires_centre_qualifications ?? false)) {
+        if (! ($booking->venue->requires_centre_qualifications ?? false)) {
             return false;
         }
 

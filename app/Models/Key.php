@@ -90,7 +90,7 @@ class Key extends Model
     {
         $this->loadMissing('holder');
 
-        return $this->holder?->name ?? __('In the cupboard');
+        return $this->holder->name ?? __('In the cupboard');
     }
 
     /**

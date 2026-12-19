@@ -228,7 +228,7 @@ final class Logbook
         $debrief = $booking->debrief;
 
         return [
-            'hours' => $debrief?->hours ?? $booking->suggestedOperatingHours(),
+            'hours' => $debrief->hours ?? $booking->suggestedOperatingHours(),
             'participant_count' => $debrief?->participant_count,
             'weather' => $debrief?->weather?->label(),
             'notes' => null,
