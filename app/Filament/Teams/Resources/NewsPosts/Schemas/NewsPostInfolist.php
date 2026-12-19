@@ -38,7 +38,7 @@ class NewsPostInfolist
         return Text::make(fn (NewsPost $record): string => $record->getStatus()->getLabel())
             ->color(fn (NewsPost $record) => $record->getStatus()->getColor())
             ->icon(fn (NewsPost $record) => $record->getStatus()->getIcon())
-            ->visible(fn (NewsPost $record) => (bool) $record->getStatus() && auth()->user()->can('update', $record))
+            ->visible(fn (NewsPost $record) => auth()->user()->can('update', $record))
             ->badge();
     }
 }
