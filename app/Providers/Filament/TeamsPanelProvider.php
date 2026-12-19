@@ -6,6 +6,7 @@ use App\Filament\Help\HelpResource;
 use App\Filament\Member\Clusters\Account;
 use App\Filament\Navigation\CrossPanelLinks;
 use App\Filament\Navigation\OpenAppMenuItem;
+use App\Filament\Navigation\OpenOnMobileLink;
 use App\Filament\Teams\NavigationGroup;
 use App\Filament\Teams\Pages\Dashboard;
 use App\Filament\Teams\Resources\Bookings\Pages\ViewBooking;
@@ -56,6 +57,7 @@ class TeamsPanelProvider extends PanelProvider
                 fn (): string => (string) app(Vite::class)('resources/js/booking-weather.js'),
                 scopes: ViewBooking::class,
             )
+            ->renderHook(PanelsRenderHook::FOOTER, fn (): string => OpenOnMobileLink::render())
             ->plugin(FilamentActivitylog::make())
             ->plugin(FilamentFullCalendarPlugin::make())
             ->plugin(ToursPlugin::make()->tours(RegisteredTours::all()))
