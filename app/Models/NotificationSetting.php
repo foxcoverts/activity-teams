@@ -20,7 +20,7 @@ use Illuminate\Support\Carbon;
  * @property array<array-key, mixed> $preferences
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Model|\Eloquent $subject
+ * @property-read Model|null $subject
  * @property-read User|null $user
  *
  * @method static \Database\Factories\NotificationSettingFactory factory($count = null, $state = [])
