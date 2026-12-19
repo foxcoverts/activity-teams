@@ -94,7 +94,7 @@ final class WeatherEntry
     public static function refresh(Booking $record): void
     {
         app(OpenMeteoWeatherService::class)->forecastsForBooking($record);
-        unset(self::$resolved[$record]);
+        self::$resolved?->offsetUnset($record);
     }
 
     private static function forecast(Booking $record): ?BookingForecast
