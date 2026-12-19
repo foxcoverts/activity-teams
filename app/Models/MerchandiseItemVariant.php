@@ -132,7 +132,7 @@ class MerchandiseItemVariant extends Model
         } else {
             $valueCollection = $valueCollection
                 ->sortBy(fn (MerchandiseItemOptionValue $value): array => [
-                    $value->axis?->sort ?? PHP_INT_MAX,
+                    $value->axis->sort ?? PHP_INT_MAX,
                     $value->sort,
                 ])
                 ->values();

@@ -97,7 +97,7 @@ class MerchandiseBasketLine extends Model
      */
     public function catalogueUnitPrice(): float
     {
-        $price = (float) ($this->variant?->price ?? 0);
+        $price = (float) ($this->variant->price ?? 0);
         $surcharge = MerchandisePersonalisation::surchargeTotal($this->personalisationSnapshot());
 
         return round($price + $surcharge, 2);

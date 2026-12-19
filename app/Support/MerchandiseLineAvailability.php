@@ -98,7 +98,7 @@ final class MerchandiseLineAvailability
     {
         if ($line instanceof MerchandiseBasketLine) {
             return $line->item_title
-                ?? $line->item?->title
+                ?? $line->item->title
                 ?? __('Unavailable item');
         }
 
@@ -111,7 +111,7 @@ final class MerchandiseLineAvailability
     {
         if ($line instanceof MerchandiseBasketLine) {
             return $line->variant_label
-                ?? $line->variant?->label
+                ?? $line->variant->label
                 ?? __('Unavailable option');
         }
 

@@ -67,7 +67,7 @@ class MerchandiseBackorderExporter
     {
         $backorder->loadMissing('supplier');
 
-        $supplier = Str::slug($backorder->supplier?->name ?? 'supplier') ?: 'supplier';
+        $supplier = Str::slug($backorder->supplier->name ?? 'supplier') ?: 'supplier';
         $when = $backorder->sent_at
             ?->timezone(config('app.timezone'))
             ?->format('Y-m-d\TH-i-s')
@@ -112,7 +112,7 @@ class MerchandiseBackorderExporter
             ->map(function (MerchandiseOrderLine $line) use ($dynamicHeaders, $selected, $showOnHandHint, $includeSupplierCode, $showArrivedColumn): array {
                 $axisValues = $this->axisValuesByLabel($line);
                 $personalisationValues = $this->personalisationValuesByLabel($line);
-                $onHand = (int) ($line->variant?->stock_quantity ?? 0);
+                $onHand = (int) ($line->variant->stock_quantity ?? 0);
                 $qty = (int) $line->quantity;
                 $qtyCell = $showOnHandHint && $onHand > 0
                     ? new HtmlString(
@@ -125,12 +125,12 @@ class MerchandiseBackorderExporter
                     : (string) $qty;
 
                 $cells = [
-                    $line->order?->user?->name ?? '',
+                    $line->order->user->name ?? '',
                     $line->item_title,
                 ];
 
                 if ($includeSupplierCode) {
-                    $cells[] = (string) ($line->item?->supplier_code ?? '');
+                    $cells[] = (string) ($line->item->supplier_code ?? '');
                 }
 
                 $cells[] = $qtyCell;
@@ -180,7 +180,7 @@ class MerchandiseBackorderExporter
             ->sortBy([
                 fn (MerchandiseOrderLine $line): string => $line->item_title,
                 fn (MerchandiseOrderLine $line): string => $line->variant_label,
-                fn (MerchandiseOrderLine $line): string => $line->order?->user?->name ?? '',
+                fn (MerchandiseOrderLine $line): string => $line->order->user->name ?? '',
             ])
             ->values();
     }
