@@ -23,13 +23,13 @@ use Illuminate\Validation\ValidationException;
  * @property string $label
  * @property numeric $price
  * @property int $stock_quantity
- * @property string $availability
+ * @property MerchandiseAvailability $availability
  * @property int $sort
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read EloquentCollection<int, MerchandiseHistory> $merchandiseHistories
  * @property-read int|null $merchandise_histories_count
- * @property-read MerchandiseItem $item
+ * @property-read MerchandiseItem|null $item
  *
  * @method static \Database\Factories\MerchandiseItemVariantFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|MerchandiseItemVariant newModelQuery()

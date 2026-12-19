@@ -23,9 +23,9 @@ use Illuminate\Support\Carbon;
  * @property string|null $supplier_code
  * @property string $title
  * @property string|null $description
- * @property string|null $personalisation_fields
+ * @property array<array-key, mixed>|null $personalisation_fields
  * @property MerchandiseAvailability $availability
- * @property string $vat_treatment
+ * @property MerchandiseVatTreatment $vat_treatment
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Team|null $team
@@ -147,7 +147,6 @@ class MerchandiseItem extends Model
      */
     public function lowestAvailablePrice(): ?string
     {
-        /** @var Collection<int, MerchandiseItemVariant> $variants */
         $variants = $this->relationLoaded('variants')
             ? $this->variants
             : $this->variants()->get();
