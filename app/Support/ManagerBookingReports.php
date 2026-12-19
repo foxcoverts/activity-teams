@@ -486,6 +486,9 @@ class ManagerBookingReports
             });
     }
 
+    /**
+     * @return Builder<Booking>
+     */
     private function pastTentativeQuery(Team $team): Builder
     {
         return Booking::query()
