@@ -240,10 +240,10 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return $this->morphMany(InboxNotification::class, 'notifiable')->latest();
     }
 
-    /*
+    /**
      * @return MorphMany<InboxNotification, $this>
      */
-    public function readNotifications()
+    public function readNotifications(): MorphMany
     {
         return $this->notifications()->read();
     }
@@ -251,7 +251,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     /**
      * @return MorphMany<InboxNotification, $this>
      */
-    public function unreadNotifications()
+    public function unreadNotifications(): MorphMany
     {
         return $this->notifications()->unread();
     }
@@ -435,7 +435,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     }
 
     /**
-     * @return BelongsToMany<Booking, $this, BookingAttendance>
+     * @return BelongsToMany<Booking, $this, BookingAttendance, 'attendance'>
      */
     public function bookings(): BelongsToMany
     {
