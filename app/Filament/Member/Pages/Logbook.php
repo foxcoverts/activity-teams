@@ -450,7 +450,8 @@ class Logbook extends Page implements HasTable
         $logbook = app(LogbookSupport::class);
         $entries = $this->getFilteredTableQuery()
             ->with(['booking.venue', 'booking.activity', 'booking.audience'])
-            ->get();
+            ->get()
+            ->ensure(LogbookEntry::class);
         $headers = $logbook->exportHeaders();
 
         return response()->streamDownload(function () use ($logbook, $entries, $headers): void {
