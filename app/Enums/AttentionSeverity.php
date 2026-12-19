@@ -12,9 +12,9 @@ enum AttentionSeverity: int
     case Destructive = 3;
 
     /**
-     * @return array<int, string>|string
+     * @return array<int, string>
      */
-    public function color(): array|string
+    public function color(): array
     {
         return match ($this) {
             self::Destructive => Palette::destructive(),

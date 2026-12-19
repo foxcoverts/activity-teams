@@ -22,7 +22,7 @@ enum OutboundMailStatus: string implements HasColor, HasIcon, HasLabel
         };
     }
 
-    public function getColor(): string|array|null
+    public function getColor(): array
     {
         return match ($this) {
             self::Sent => Palette::positive(),
@@ -30,7 +30,7 @@ enum OutboundMailStatus: string implements HasColor, HasIcon, HasLabel
         };
     }
 
-    public function getIcon(): string|BackedEnum|null
+    public function getIcon(): BackedEnum
     {
         return match ($this) {
             self::Sent => Heroicon::OutlinedPaperAirplane,

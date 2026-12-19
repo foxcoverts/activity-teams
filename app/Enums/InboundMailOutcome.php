@@ -26,7 +26,7 @@ enum InboundMailOutcome: string implements HasColor, HasIcon, HasLabel
         };
     }
 
-    public function getColor(): string|array|null
+    public function getColor(): array
     {
         return match ($this) {
             self::Applied, self::Resent => Palette::positive(),
@@ -35,7 +35,7 @@ enum InboundMailOutcome: string implements HasColor, HasIcon, HasLabel
         };
     }
 
-    public function getIcon(): string|BackedEnum|null
+    public function getIcon(): BackedEnum
     {
         return match ($this) {
             self::Applied => Heroicon::OutlinedCheckCircle,
