@@ -412,14 +412,14 @@ class ReportIncidentTest extends TestCase
         $inactiveAdmin = User::factory()->systemAdmin()->inactive()->create();
         $suspendedAdmin = User::factory()->systemAdmin()->create(['suspended' => true]);
         Notification::fake();
-        Log::spy();
+        $log = Log::spy();
 
         (new IncidentReport(IncidentReportData::from(
             $this->validReportData(),
             $team->name,
         )))->failed(new RuntimeException('SMTP unavailable'));
 
-        Log::shouldHaveReceived('critical')
+        $log->shouldHaveReceived('critical')
             ->withArgs(fn (string $message): bool => str_contains($message, 'Incident report delivery failed after all retry attempts.'))
             ->once();
         Notification::assertSentTo($admin, IncidentReportFailureNotification::class);
