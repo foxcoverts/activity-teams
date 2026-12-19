@@ -94,7 +94,6 @@ use Spatie\Activitylog\Support\LogOptions;
  * @method static Builder<static>|Booking notCancelled()
  * @method static Builder<static>|Booking ordered()
  * @method static Builder<static>|Booking overlapping(\Carbon\CarbonInterface $from, \Carbon\CarbonInterface $to)
- * @method static Builder<static>|Booking query()
  * @method static Builder<static>|Booking todayOrFuture()
  *
  * @implements Commentable<$this>

@@ -112,7 +112,6 @@ use Spatie\Activitylog\Support\LogOptions;
  * @method static Builder<static>|User newQuery()
  * @method static Builder<static>|User onlyTrashed()
  * @method static Builder<static>|User ordered()
- * @method static Builder<static>|User query()
  * @method static Builder<static>|User withTrashed(bool $withTrashed = true)
  * @method static Builder<static>|User withoutTrashed()
  *

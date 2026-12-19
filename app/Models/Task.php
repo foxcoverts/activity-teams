@@ -62,7 +62,6 @@ use Spatie\Activitylog\Support\LogOptions;
  * @method static Builder<static>|Task newQuery()
  * @method static Builder<static>|Task open()
  * @method static Builder<static>|Task orderedForList()
- * @method static Builder<static>|Task query()
  * @method static Builder<static>|Task visibleTo(\App\Models\User $user)
  *
  * @implements Commentable<$this>
