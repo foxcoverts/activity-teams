@@ -623,9 +623,6 @@ class TaskAssigneeTest extends TestCase
         $this->assertNull($task->fresh()->attendance);
     }
 
-    /**
-     * @return array{0: Team, 1: User, 2: User, 3: Task}
-     */
     public function test_the_task_list_shows_the_assignee_with_a_responsive_heading(): void
     {
         [$team, $manager, $member, $task] = $this->taskContext();
