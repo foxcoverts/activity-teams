@@ -34,7 +34,7 @@ final class UsersImporter implements Importer
                 $result->skipped++;
                 $result->addMessage("Skipped suspended user {$legacyUser->id} ({$legacyUser->name}): no responded attendance.");
 
-                if (! $context->dryRun && $team !== null) {
+                if (! $context->dryRun) {
                     DB::table('team_user')
                         ->where('team_id', $team->getKey())
                         ->where('user_id', $legacyUser->id)

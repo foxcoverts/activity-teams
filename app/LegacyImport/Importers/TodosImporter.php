@@ -71,7 +71,7 @@ final class TodosImporter implements Importer
             }
         }
 
-        if (! $context->dryRun && $team !== null) {
+        if (! $context->dryRun) {
             $features = $team->features ?? [];
             $features[TeamFeature::Tasks->value] = true;
             $team->forceFill(['features' => $features])->save();

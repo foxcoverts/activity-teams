@@ -43,7 +43,7 @@ final class BookingsImporter implements Importer
                 continue;
             }
 
-            if (($mapping['mode'] ?? null) === ActivityMapping::DROP) {
+            if ($mapping['mode'] === ActivityMapping::DROP) {
                 $result->skipped++;
 
                 continue;
@@ -69,7 +69,7 @@ final class BookingsImporter implements Importer
                 $leadId = null;
             }
 
-            if (($mapping['mode'] ?? null) === 'catalog') {
+            if ($mapping['mode'] === 'catalog') {
                 $activity = $context->activity($mapping['activity']);
                 $audience = $context->audience($mapping['audience']);
                 $activityId = $activity->getKey();
