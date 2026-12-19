@@ -42,8 +42,8 @@ class TaskForm
                 Section::make(fn (?Task $record): string => __(':Status task', [
                     'status' => $record?->status?->getHeadingLabel() ?? __('New'),
                 ]))
-                    ->icon(fn (?Task $record): Heroicon => ($record?->status ?? TaskStatus::NeedsAction)->getIcon())
-                    ->iconColor(fn (?Task $record): array => ($record?->status ?? TaskStatus::NeedsAction)->getColor())
+                    ->icon(fn (?Task $record): Heroicon => ($record->status ?? TaskStatus::NeedsAction)->getIcon())
+                    ->iconColor(fn (?Task $record): array => ($record->status ?? TaskStatus::NeedsAction)->getColor())
                     ->columns(1)
                     ->columnSpanFull()
                     ->schema(static::components()),

@@ -89,7 +89,7 @@ class BookingResponseChoices
             return BookingAttendeeStatus::NeedsAction;
         }
 
-        return $record->attendees->find($user)?->attendance?->status
+        return $record->attendees->find($user)?->attendance->status
             ?? BookingAttendeeStatus::NeedsAction;
     }
 

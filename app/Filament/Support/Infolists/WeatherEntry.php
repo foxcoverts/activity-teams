@@ -53,7 +53,7 @@ final class WeatherEntry
             ])
             ->extraAttributes(['x-show' => '!weatherExpired'])
             ->state(function (Booking $record): array {
-                $forecasts = self::forecast($record)?->days ?? [];
+                $forecasts = self::forecast($record)->days ?? [];
                 $isMultiDay = count($forecasts) > 1;
 
                 return array_map(
@@ -63,14 +63,14 @@ final class WeatherEntry
             })
             ->listWithLineBreaks()
             ->icon(function (Booking $record): ?string {
-                $forecasts = self::forecast($record)?->days ?? [];
+                $forecasts = self::forecast($record)->days ?? [];
 
                 return count($forecasts) === 1
                     ? $forecasts[0]->condition->getIcon()
                     : null;
             })
             ->iconColor(function (Booking $record): ?array {
-                $forecasts = self::forecast($record)?->days ?? [];
+                $forecasts = self::forecast($record)->days ?? [];
 
                 return count($forecasts) === 1
                     ? $forecasts[0]->condition->getColor()

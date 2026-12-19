@@ -36,10 +36,10 @@ class BookingInfolist
                 'status' => $record?->status->getLabel() ?? __('Booking'),
             ]))
                 ->key(self::DETAILS_KEY, isInheritable: false)
-                ->icon(fn (?Booking $record): Heroicon => ($record?->status ?? BookingStatus::Tentative)->getIcon())
+                ->icon(fn (?Booking $record): Heroicon => ($record->status ?? BookingStatus::Tentative)->getIcon())
                 ->iconColor(fn (?Booking $record): array => $record?->isPast()
                     ? Palette::neutral()
-                    : ($record?->status ?? BookingStatus::Tentative)->getColor())
+                    : ($record->status ?? BookingStatus::Tentative)->getColor())
                 ->afterHeader([
                     static::endedBadge(),
                 ])

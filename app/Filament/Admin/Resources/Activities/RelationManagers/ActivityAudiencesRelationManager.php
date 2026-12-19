@@ -91,7 +91,7 @@ class ActivityAudiencesRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
-            ->recordTitle(fn (ActivityAudience $record): string => $record->audience?->name ?? __('Audience'))
+            ->recordTitle(fn (ActivityAudience $record): string => $record->audience->name ?? __('Audience'))
             ->columns([
                 TextColumn::make('audience.name')
                     ->label(__('Audience'))
