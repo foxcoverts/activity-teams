@@ -183,7 +183,6 @@ class CatalogueCompiler
     }
 
     /**
-     * @param  list<string>|null  $allowed
      * @param  list<string>  $permitTypeIds
      * @return list<string>
      */

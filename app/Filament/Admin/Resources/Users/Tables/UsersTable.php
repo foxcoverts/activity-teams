@@ -146,7 +146,7 @@ class UsersTable
 
     /**
      * @param  Builder<User>  $query
-     * @param  array{values?: list<string>|null}  $data
+     * @param  array{values?: mixed}  $data
      * @return Builder<User>
      */
     private static function applyRolesFilter(Builder $query, array $data): Builder
