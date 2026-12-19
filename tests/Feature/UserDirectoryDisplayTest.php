@@ -44,6 +44,44 @@ class UserDirectoryDisplayTest extends TestCase
             ->assertTableColumnStateSet('status', AccountStatus::NotInvited, $notInvited);
     }
 
+    public function test_the_status_filter_matches_account_badges_when_invitation_and_account_states_overlap(): void
+    {
+        $this->freezeSecond();
+        $admin = User::factory()->systemAdmin()->create();
+        $deleted = User::factory()->suspended()->deleted()->create();
+        $suspended = User::factory()->placeholder()->suspended()->create();
+        TeamInvitation::factory()->for($suspended)->create();
+        $invited = TeamInvitation::factory()->siteAccess()->create(['expires_at' => now()])->user;
+        $expired = TeamInvitation::factory()->expired()->create()->user;
+        $declined = TeamInvitation::factory()->expired()->declined()->create()->user;
+        $revoked = TeamInvitation::factory()->expired()->declined()->revoked()->create()->user;
+        $notInvited = User::factory()->placeholder()->create();
+
+        Filament::setCurrentPanel('admin');
+        $this->actingAs($admin);
+
+        $list = Livewire::test(ListUsers::class);
+        foreach ([
+            [AccountStatus::Active, [$admin]],
+            [AccountStatus::Deleted, [$deleted]],
+            [AccountStatus::Suspended, [$suspended]],
+            [AccountStatus::Invited, [$invited]],
+            [AccountStatus::Expired, [$expired]],
+            [AccountStatus::Declined, [$declined]],
+            [AccountStatus::NotInvited, [$revoked, $notInvited]],
+        ] as [$status, $expected]) {
+            $list->filterTable('status', $status)
+                ->assertCountTableRecords(count($expected))
+                ->assertCanSeeTableRecords($expected);
+
+            foreach ($expected as $user) {
+                $list->assertTableColumnStateSet('status', $status, $user);
+            }
+        }
+
+        $list->removeTableFilter('status')->assertCountTableRecords(8);
+    }
+
     public function test_the_users_list_roles_column_combines_team_and_system_roles(): void
     {
         $climbing = Team::factory()->create();

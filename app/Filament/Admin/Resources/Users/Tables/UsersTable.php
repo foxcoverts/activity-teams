@@ -7,6 +7,7 @@ use App\Enums\AccountRole;
 use App\Enums\AccountStatus;
 use App\Enums\MembershipRole;
 use App\Filament\Admin\Resources\Users\UserInvitationActions;
+use App\Filament\Support\Tables\AccountStatusFilter;
 use App\Filament\Support\Tables\PersonColumn;
 use App\Models\User;
 use App\Support\Palette;
@@ -65,6 +66,7 @@ class UsersTable
                     }),
             ])
             ->filters([
+                AccountStatusFilter::make(),
                 SelectFilter::make('roles')
                     ->label(__('Roles'))
                     ->multiple()
