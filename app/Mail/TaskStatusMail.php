@@ -73,7 +73,7 @@ class TaskStatusMail extends Mailable
     public function content(): Content
     {
         $token = $this->attendance?->token;
-        $changeList = new TaskChangeSummary($this->task, $this->changes);
+        $changeList = new TaskChangeSummary($this->changes);
         $choiceUrls = TaskAssigneeResponseLinks::choices($this->task, $this->assignee, $this->attendance);
 
         return new Content(
