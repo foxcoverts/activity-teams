@@ -27,9 +27,7 @@ class MobileShellTest extends TestCase
 
         $this->get(route('mobile.home'))
             ->assertOk()
-            ->assertSee(__('The mobile app is in development'), false)
-            ->assertSee(__('Open full site'), false)
-            ->assertSee(route('mobile.full-site'), false)
+            ->assertSee(__('You\'re all caught up'))
             ->assertSee('color-scheme', false)
             ->assertSee('mobile.appearance', false)
             ->assertSee('dark:bg-slate-950', false)

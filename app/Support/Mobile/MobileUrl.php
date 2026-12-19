@@ -34,6 +34,52 @@ final class MobileUrl
     }
 
     /**
+     * Leave `/m` for a Filament page, remembering the full-site choice (sticky) on the way.
+     */
+    public static function fullSite(string $url): string
+    {
+        $target = self::internalTarget($url);
+
+        return $target === null
+            ? route('mobile.full-site')
+            : route('mobile.full-site', ['to' => $target]);
+    }
+
+    /**
+     * A same-origin path (with query) safe to redirect to, or null for anything external.
+     */
+    public static function internalTarget(?string $url): ?string
+    {
+        if ($url === null || $url === '' || str_starts_with($url, '//') || str_contains($url, '\\')) {
+            return null;
+        }
+
+        $parts = parse_url($url);
+
+        if ($parts === false) {
+            return null;
+        }
+
+        if (isset($parts['scheme']) || isset($parts['host'])) {
+            $appHost = self::appHost();
+            $host = $parts['host'] ?? null;
+            $scheme = strtolower($parts['scheme'] ?? '');
+
+            if (! is_string($host) || $appHost === null || strcasecmp($host, $appHost) !== 0 || ! in_array($scheme, ['http', 'https'], true)) {
+                return null;
+            }
+        }
+
+        $path = $parts['path'] ?? '/';
+
+        if (! str_starts_with($path, '/') || str_starts_with($path, '//')) {
+            return null;
+        }
+
+        return isset($parts['query']) ? $path.'?'.$parts['query'] : $path;
+    }
+
+    /**
      * Prefer the `/m` equivalent when mapped; otherwise keep the original URL.
      * Expand mappings as native screens ship — callers should not hard-code destinations.
      */

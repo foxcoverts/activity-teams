@@ -9,7 +9,7 @@ Priorities and design for a **dedicated mobile PWA** at `/m`, separate from the 
 | Piece | Status |
 | --- | --- |
 | **Early installable shell** | Done — `public/site.webmanifest` (`start_url` `/m`, `scope` `/m`), [`public/sw.js`](../public/sw.js) + offline fallback. |
-| **Dedicated `/m` client (MVP)** | In progress — Slices 0–4 done (shell, bookings, inbox, person/contact/roster, offline read). Home still shows a temporary “in development” notice until Slice 5. |
+| **Dedicated `/m` client (MVP)** | Slices 0–5 done (shell, bookings, inbox, person/contact/roster, offline read, Home triage). Next: rollout — turn the auto-switch flag on in production. |
 | **Offline read — today and tomorrow (MVP Slice 4)** | Done — product owner verified offline reads locally. Rota, booking details and permitted guest-list people (contacts, quals, keys) warm into IndexedDB; local US-58 with audit sync. |
 | **Whole-team directory / rollcall + write outbox** | Beyond MVP — design kept below. |
 
@@ -391,7 +391,7 @@ Rule: anything in today’s Member panel nav (or Account user-menu cluster) appe
 
 | Member surface | Today | First-draft `/m` | Notes |
 | --- | --- | --- | --- |
-| **Home** | Sidebar | Home tab root — `/m` landing until widgets | Never a Filament tab hop |
+| **Home** | Sidebar | Home tab root — member dashboard sections (Slice 5) | Never a Filament tab hop |
 | **Calendar** | Sidebar | Under Bookings (agenda first; month later) | Not a fifth tab |
 | **Bookings** | Sidebar | Bookings tab root → agenda as Slice 1 fills in | Stay on `/m` |
 | **News** | Sidebar | More → News; inbox deep links when mapped | At least as early as Qualifications; stub → full site OK |
@@ -457,9 +457,12 @@ Shell first, then modules until the MVP test passes. Prefer vertical value over 
 - **Limits:** a safeguard against accidental early or late viewing, not a GDPR guarantee. Anyone with access to browser storage can read warmed values, and an offline device clock is not authoritative. Remote revocation is only seen on reconnect.
 - **Done when:** after one online warm from Bookings, close the app, disconnect and reopen `/m`: Bookings → booking → permitted person → Back works without having opened those pages online, with a quiet Offline pill and no writes. A booking warmed tonight is still readable tomorrow.
 
-### Slice 5 — Home attention
+### Slice 5 — Home attention ✅
 
-- Needs response, this week/today, next led, debriefs due — reuse list/snapshot APIs
+- **Sections:** the Filament member dashboard in the same order and with the same rules — Debriefs due, This week, Needs your response (awaiting, maybe, task invites), Your tasks (overdue, assigned), Next booking you lead (with the lead warning), All caught up, My Teams, Latest news. Each hides when empty. `App\Support\Mobile\MobileHomePresenter` adapts `MemberDashboard` and `DebriefCatchUp`; no new queries.
+- **Links:** booking rows push `/m/bookings/{id}` and respond there (no inline buttons). Debriefs, tasks, news, teams and "see all" exits go through `MobileUrl::fullSite()` → `/m/full-site?to=` (same-origin paths only), which sets sticky full site; they show the exit icon. "See all on your rota" stays on the Bookings tab.
+- **Inbox only:** when the only thing outstanding is unread inbox notices, Home points to the Inbox instead of showing All caught up.
+- The temporary "in development" notice is gone. Offline `/m` still opens the cached agenda (Slice 4).
 - **Done when:** Home is useful triage
 
 **Discipline:** don’t block Slice 1 on offline or person PII; don’t block shell on JSON snapshots. Expand the equivalence map with every native screen.
@@ -489,7 +492,7 @@ Shell first, then modules until the MVP test passes. Prefer vertical value over 
 | Doc + architecture framing | This pass |
 | Mobile shell + `start_url` `/m` + View full site | Medium |
 | Equivalence map + sticky routing + markdown rewrite | Medium (small core, grows) |
-| Home | Medium |
+| Home | Built (Slice 5) |
 | Booking + person screens (online) | Medium–large |
 | Respond online (Action JSON) | Small–medium |
 | Snapshot APIs + offline cache (today and tomorrow) | Built (Slice 4) |

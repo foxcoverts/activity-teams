@@ -10,7 +10,8 @@
     $attendanceClasses = $viewer !== null
         ? BookingAttendanceBar::forViewer($booking, $viewer)
         : [];
-    $detailUrl = route('mobile.booking', $booking);
+    $detailUrl = $rowUrl ?? route('mobile.booking', $booking);
+    $external = $rowExternal ?? false;
 
     $start = localDate($booking->start_at, $booking->timezone);
     $end = localDate($booking->end_at, $booking->timezone);
@@ -20,7 +21,7 @@
 @endphp
 
 <li>
-    <a href="{{ $detailUrl }}" data-mobile-nav="push"
+    <a href="{{ $detailUrl }}" @unless ($external) data-mobile-nav="push" @endunless
         @class(array_merge([
             'mobile-booking-row relative block rounded-r-xl border border-slate-200 border-s-0 bg-white px-3 py-3 transition-colors hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800/80',
         ], $attendanceClasses))>
@@ -70,7 +71,11 @@
                     @endif
                 </div>
             </div>
-            <x-heroicon-o-chevron-right class="mt-0.5 size-5 shrink-0 text-slate-400 dark:text-slate-500" />
+            @if ($external)
+                <x-heroicon-o-arrow-right-start-on-rectangle class="mt-0.5 size-5 shrink-0 text-slate-400 dark:text-slate-500" />
+            @else
+                <x-heroicon-o-chevron-right class="mt-0.5 size-5 shrink-0 text-slate-400 dark:text-slate-500" />
+            @endif
         </div>
     </a>
 </li>
