@@ -827,7 +827,7 @@ class Booking extends Model implements Commentable
      */
     public function scopeAttendeeStatus(Builder $bookings, User $attendee, array $status = []): void
     {
-        $bookings->whereHas('attendees', function (Builder $query) use ($attendee, $status) {
+        $bookings->whereHas('attendees', function (Builder $query) use ($attendee, $status): void {
             $query->where('user_id', $attendee->id);
             if ($status === []) {
                 $query->whereNot('status', BookingAttendeeStatus::Declined);
@@ -880,15 +880,15 @@ class Booking extends Model implements Commentable
             return;
         }
 
-        $bookings->where(function (Builder $query) use ($user) {
+        $bookings->where(function (Builder $query) use ($user): void {
             $query->attendeeStatus($user)
-                ->orWhere(function (Builder $confirmed) use ($user) {
+                ->orWhere(function (Builder $confirmed) use ($user): void {
                     $confirmed->where('status', BookingStatus::Confirmed)
-                        ->whereHas('team', function (Builder $teams) use ($user) {
+                        ->whereHas('team', function (Builder $teams) use ($user): void {
                             $teams->whereHas('members', fn (Builder $members) => $members->whereKey($user->getKey()));
                         });
                 })
-                ->orWhereHas('team', function (Builder $teams) use ($user) {
+                ->orWhereHas('team', function (Builder $teams) use ($user): void {
                     $teams->whereHas('managers', fn (Builder $managers) => $managers->whereKey($user->getKey()));
                 });
         });
