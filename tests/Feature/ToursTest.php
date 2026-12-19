@@ -1604,14 +1604,14 @@ final class ToursTest extends TestCase
             fn (array $step): bool => ($step['ensure'] ?? null) === 'merchandise-accept-modal-open',
         );
         $this->assertNotNull($acceptModal);
-        $this->assertTrue($acceptModal['softModal'] ?? false);
+        $this->assertTrue($acceptModal['softModal']);
         $this->assertSame(TourStep::FilamentModalWindow, $acceptModal['element'] ?? null);
 
         $basketShortcut = collect((new MerchandiseShopTour)->steps())
             ->map(fn (TourStep $step): array => $step->toArray())
             ->first(fn (array $step): bool => ($step['element'] ?? null) === '[data-tour="teams.shop.basket-icon"]');
         $this->assertNotNull($basketShortcut);
-        $this->assertTrue($basketShortcut['navbarShortcut'] ?? false);
+        $this->assertTrue($basketShortcut['navbarShortcut']);
         $this->assertSame('navbar-shortcut-ready', $basketShortcut['ensure'] ?? null);
         $this->assertSame('click', $basketShortcut['advanceOn'] ?? null);
 
@@ -1656,7 +1656,7 @@ final class ToursTest extends TestCase
         $this->assertSame(
             'merchandise-send-backorder-modal-open',
             collect($backorderSteps)->first(
-                fn (array $step): bool => ($step['softModal'] ?? false) === true,
+                fn (array $step): bool => $step['softModal'],
             )['ensure'] ?? null,
         );
 
