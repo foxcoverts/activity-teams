@@ -22,6 +22,8 @@ use Filament\Support\Icons\Heroicon;
 
 class BookingInfolist
 {
+    public const string DETAILS_KEY = 'booking-details';
+
     public static function configure(Schema $schema): Schema
     {
         return $schema->components(static::components());
@@ -33,6 +35,7 @@ class BookingInfolist
             Section::make(fn (?Booking $record): string => __(':Status booking', [
                 'status' => $record?->status->getLabel() ?? __('Booking'),
             ]))
+                ->key(self::DETAILS_KEY, isInheritable: false)
                 ->icon(fn (?Booking $record): Heroicon => ($record?->status ?? BookingStatus::Tentative)->getIcon())
                 ->iconColor(fn (?Booking $record): array => $record?->isPast()
                     ? Palette::neutral()
@@ -45,7 +48,10 @@ class BookingInfolist
                 ])
                 ->columns(1)
                 ->columnSpanFull()
-                ->extraAttributes(TourTarget::attributes('member.booking.details'))
+                ->extraAttributes(fn (Booking $record): array => [
+                    ...TourTarget::attributes('member.booking.details'),
+                    ...WeatherEntry::sectionAttributes($record),
+                ])
                 ->schema([
                     TextEntry::make('when')
                         ->label(__('When'))
