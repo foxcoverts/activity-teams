@@ -72,7 +72,7 @@ class EnumSelect extends Select
             ]);
             $glyph = generate_icon_html($icon, attributes: $attributes);
 
-            $options[$value] = '<span style="display:inline-flex;align-items:center;gap:0.5rem">'
+            $options[$value] = '<span style="display:flex;align-items:center;gap:0.5rem">'
                 .$glyph?->toHtml().'<span>'.e($label).'</span></span>';
         }
 
