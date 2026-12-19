@@ -34,7 +34,7 @@ class MerchandiseOrderAmountDueChangedNotification extends Notification
         $this->order->loadMissing('user');
 
         return __(':name has changed their accepted shop order, so the amount due is now different. Please help sort out the payment difference.', [
-            'name' => $this->order->user?->name ?? __('a member'),
+            'name' => $this->order->user->name ?? __('a member'),
         ]);
     }
 

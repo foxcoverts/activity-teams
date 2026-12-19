@@ -108,7 +108,7 @@ class MerchandisePicking extends Page implements HasTable
                 Group::make('order.user_id')
                     ->label(__('Member'))
                     ->titlePrefixedWithLabel(false)
-                    ->getTitleFromRecordUsing(fn (MerchandiseOrderLine $record): string => $record->order?->user?->name ?? __('Unknown'))
+                    ->getTitleFromRecordUsing(fn (MerchandiseOrderLine $record): string => $record->order->user->name ?? __('Unknown'))
                     ->collapsible()
                     ->orderQueryUsing(function (Builder $query, string $direction): Builder {
                         return $query
@@ -146,7 +146,7 @@ class MerchandisePicking extends Page implements HasTable
                         }
 
                         return __('On hand (:count)', [
-                            'count' => (int) ($record->variant?->stock_quantity ?? 0),
+                            'count' => (int) ($record->variant->stock_quantity ?? 0),
                         ]);
                     }),
             ])
@@ -210,7 +210,7 @@ class MerchandisePicking extends Page implements HasTable
                                 ->helperText(function () use ($record): string {
                                     if ($record->isCupboardHandoverPath()) {
                                         return __('On hand: :count', [
-                                            'count' => (int) ($record->variant?->stock_quantity ?? 0),
+                                            'count' => (int) ($record->variant->stock_quantity ?? 0),
                                         ]);
                                     }
 
@@ -263,7 +263,7 @@ class MerchandisePicking extends Page implements HasTable
             return $outstanding;
         }
 
-        return max(0, min($outstanding, (int) ($record->variant?->stock_quantity ?? 0)));
+        return max(0, min($outstanding, (int) ($record->variant->stock_quantity ?? 0)));
     }
 
     private function team(): Team

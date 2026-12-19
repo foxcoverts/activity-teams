@@ -197,7 +197,7 @@ class MerchandiseOrderLine extends Model
 
         $this->loadMissing('variant');
 
-        return (int) ($this->variant?->stock_quantity ?? 0) < $this->outstandingQuantity();
+        return (int) ($this->variant->stock_quantity ?? 0) < $this->outstandingQuantity();
     }
 
     public function outstandingQuantity(): int
@@ -226,7 +226,7 @@ class MerchandiseOrderLine extends Model
 
         $this->loadMissing('variant');
 
-        return (int) ($this->variant?->stock_quantity ?? 0) > 0;
+        return (int) ($this->variant->stock_quantity ?? 0) > 0;
     }
 
     public function isCupboardHandoverPath(): bool

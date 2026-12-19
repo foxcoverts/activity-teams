@@ -80,7 +80,7 @@ class MerchandiseOrderTreasurerRequestMail extends Mailable implements ShouldQue
 
     public function envelope(): Envelope
     {
-        $memberName = $this->order->user?->name ?? __('A member');
+        $memberName = $this->order->user->name ?? __('A member');
         $team = $this->order->team;
 
         $envelope = new Envelope(

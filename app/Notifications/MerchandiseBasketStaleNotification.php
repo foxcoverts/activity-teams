@@ -37,7 +37,7 @@ class MerchandiseBasketStaleNotification extends Notification implements ClearsW
 
     public function inboxBody(object $notifiable): string
     {
-        $teamName = $this->meta->team?->name ?? __('your team');
+        $teamName = $this->meta->team->name ?? __('your team');
 
         if ($this->meta->isReopenBasket()) {
             return __('Your :team shop order is paused in your basket and is waiting for you to submit it or cancel the reopen.', [
