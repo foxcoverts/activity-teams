@@ -7,6 +7,7 @@ use App\Filament\Support\Tables\PersonColumn;
 use App\Filament\Teams\Resources\Keys\KeyResource;
 use App\Models\Key;
 use App\Models\Team;
+use App\Models\User;
 use App\Tours\TourTarget;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
@@ -44,18 +45,19 @@ class KeysTable
                         'holder',
                         'name',
                         modifyQueryUsing: function (Builder $query): Builder {
+                            /** @var Builder<User> $query */
                             $team = KeyResource::currentTeam();
-
-                            $query->where('users.suspended', false);
 
                             if (! $team instanceof Team) {
                                 return $query->whereRaw('0 = 1');
                             }
 
-                            return $query->whereHas(
-                                'keys',
-                                fn (Builder $keys) => $keys->relevantTo($team),
-                            );
+                            return $query
+                                ->where('users.suspended', false)
+                                ->whereHas(
+                                    'keys',
+                                    fn (Builder $keys) => $keys->relevantTo($team),
+                                );
                         },
                         hasEmptyOption: true,
                     ),
