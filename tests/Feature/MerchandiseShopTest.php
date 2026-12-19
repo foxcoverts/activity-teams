@@ -19,6 +19,8 @@ use App\Enums\MerchandiseOrderPaymentStatus;
 use App\Enums\MerchandiseOrderStatus;
 use App\Enums\MerchandiseVatTreatment;
 use App\Enums\TeamFeature;
+use App\Filament\Support\Forms\EnumSelect;
+use App\Filament\Support\Tables\EnumSelectFilter;
 use App\Filament\Teams\Pages\MerchandisePicking;
 use App\Filament\Teams\Resources\MerchandiseBackorders\MerchandiseBackorderResource;
 use App\Filament\Teams\Resources\MerchandiseBackorders\Pages\ManageMerchandiseBackorders;
@@ -306,7 +308,13 @@ class MerchandiseShopTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        Livewire::test(CreateMerchandiseItem::class)
+        $page = Livewire::test(CreateMerchandiseItem::class);
+        $variantKey = array_key_first($page->get('data.variants'));
+        $hasAvailabilityIcons = static fn (EnumSelect $field): bool => ! $field->canSelectPlaceholder()
+            && str_contains($field->getOptions()[MerchandiseAvailability::Draft->value], '<svg');
+
+        $page->assertFormFieldExists('availability', $hasAvailabilityIcons)
+            ->assertFormFieldExists("skus.variants.{$variantKey}.availability", $hasAvailabilityIcons)
             ->fillForm([
                 'title' => 'Necker',
                 'description' => 'Team necker',
@@ -337,9 +345,8 @@ class MerchandiseShopTest extends TestCase
     {
         $team = Team::factory()->withShop()->create();
         $manager = User::factory()->teamManager($team)->create();
-        MerchandiseItem::factory()->for($team)->mothballed()->create([
-            'title' => 'Old polo',
-        ]);
+        $mothballed = MerchandiseItem::factory()->for($team)->mothballed()->create();
+        $available = MerchandiseItem::factory()->for($team)->create();
 
         $this->actingAs($manager);
         Filament::setCurrentPanel('teams');
@@ -347,7 +354,14 @@ class MerchandiseShopTest extends TestCase
 
         Livewire::test(ListMerchandiseItems::class)
             ->assertSuccessful()
-            ->assertCanSeeTableRecords(MerchandiseItem::query()->where('title', 'Old polo')->get());
+            ->assertCanSeeTableRecords([$mothballed, $available])
+            ->assertTableFilterExists('availability', fn (EnumSelectFilter $filter): bool => str_contains(
+                $filter->getFormField()->getOptions()[MerchandiseAvailability::Mothballed->value],
+                '<svg',
+            ))
+            ->filterTable('availability', MerchandiseAvailability::Mothballed)
+            ->assertCanSeeTableRecords([$mothballed])
+            ->assertCanNotSeeTableRecords([$available]);
     }
 
     public function test_record_gift_is_disabled_when_the_team_has_no_variants(): void
@@ -1446,7 +1460,10 @@ class MerchandiseShopTest extends TestCase
 
         Livewire::test(ListMerchandiseOrders::class)
             ->assertSuccessful()
-            ->assertTableFilterExists('status')
+            ->assertTableFilterExists('status', fn (EnumSelectFilter $filter): bool => str_contains(
+                $filter->getFormField()->getOptions()[MerchandiseOrderStatus::Cancelled->value],
+                '<svg',
+            ))
             ->assertTableFilterExists('user_id')
             ->assertCanSeeTableRecords([$mine])
             ->assertCanNotSeeTableRecords([$theirs, $cancelled])
@@ -1456,7 +1473,7 @@ class MerchandiseShopTest extends TestCase
             ->filterTable('user_id', $member->getKey())
             ->assertCanSeeTableRecords([$theirs, $cancelled])
             ->assertCanNotSeeTableRecords([$mine])
-            ->filterTable('status', 'cancelled')
+            ->filterTable('status', MerchandiseOrderStatus::Cancelled)
             ->assertCanSeeTableRecords([$cancelled])
             ->assertCanNotSeeTableRecords([$mine, $theirs]);
     }

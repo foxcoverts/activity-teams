@@ -6,6 +6,7 @@ use App\Actions\NormalizeMerchandiseImageAction;
 use App\Actions\SyncMerchandiseVariantOptionSelectionsAction;
 use App\Enums\MerchandiseAvailability;
 use App\Enums\MerchandiseVatTreatment;
+use App\Filament\Support\Forms\EnumSelect;
 use App\Filament\Support\MerchandiseMoneyInput;
 use App\Models\MerchandiseItemOptionValue;
 use App\Models\MerchandiseItemVariant;
@@ -84,12 +85,7 @@ class MerchandiseItemForm
                                             ->maxLength(255)
                                             ->nullable()
                                             ->helperText(__('Product or catalogue reference used by the supplier.')),
-                                        Select::make('availability')
-                                            ->label(__('Availability'))
-                                            ->options(MerchandiseAvailability::class)
-                                            ->required()
-                                            ->default(MerchandiseAvailability::Draft)
-                                            ->selectablePlaceholder(false)
+                                        self::availabilitySelect()
                                             ->live()
                                             ->rules([
                                                 fn (Get $get): \Closure => function (string $attribute, mixed $value, \Closure $fail) use ($get): void {
@@ -553,15 +549,19 @@ class MerchandiseItemForm
         }
 
         $fields[] = $price;
+        $fields[] = self::availabilitySelect();
 
-        $fields[] = Select::make('availability')
+        return $fields;
+    }
+
+    private static function availabilitySelect(): EnumSelect
+    {
+        return EnumSelect::make('availability')
             ->label(__('Availability'))
             ->options(MerchandiseAvailability::class)
             ->required()
             ->default(MerchandiseAvailability::Draft)
             ->selectablePlaceholder(false);
-
-        return $fields;
     }
 
     /**

@@ -4,6 +4,7 @@ namespace App\Filament\Teams\Resources\MerchandiseOrders\Tables;
 
 use App\Enums\MerchandiseOrderPaymentStatus;
 use App\Enums\MerchandiseOrderStatus;
+use App\Filament\Support\Tables\EnumSelectFilter;
 use App\Filament\Support\Tables\PersonColumn;
 use App\Models\MerchandiseOrder;
 use App\Models\Team;
@@ -53,22 +54,23 @@ class MerchandiseOrdersTable
                     )),
             ])
             ->filters([
-                SelectFilter::make('status')
+                EnumSelectFilter::make('status')
                     ->options(MerchandiseOrderStatus::class)
                     ->visible(fn (): bool => self::viewerManagesTenant()),
-                SelectFilter::make('payment')
+                EnumSelectFilter::make('payment')
                     ->label(__('Payment'))
-                    ->options([
-                        'paid' => __('Paid'),
-                        'unpaid' => __('Awaiting payment'),
+                    ->options(MerchandiseOrderPaymentStatus::class)
+                    ->onlyCases([
+                        MerchandiseOrderPaymentStatus::Unpaid,
+                        MerchandiseOrderPaymentStatus::Paid,
                     ])
                     ->query(function (Builder $query, array $data): Builder {
                         $value = $data['value'] ?? null;
 
                         /** @var Builder<MerchandiseOrder> $query */
                         return match ($value) {
-                            'paid' => $query->paid(),
-                            'unpaid' => $query->unpaid(),
+                            MerchandiseOrderPaymentStatus::Paid->value => $query->paid(),
+                            MerchandiseOrderPaymentStatus::Unpaid->value => $query->unpaid(),
                             default => $query,
                         };
                     })

@@ -2,7 +2,9 @@
 
 namespace Tests\Feature;
 
+use App\Enums\MerchandiseOrderPaymentStatus;
 use App\Enums\MerchandiseOrderStatus;
+use App\Filament\Support\Tables\EnumSelectFilter;
 use App\Filament\Teams\Pages\Dashboard;
 use App\Filament\Teams\Pages\ManagerDashboard;
 use App\Filament\Teams\Pages\MerchandiseGoodsIn;
@@ -200,9 +202,19 @@ class MerchandiseShopAttentionTest extends TestCase
 
         Livewire::test(ListMerchandiseOrders::class)
             ->set('tableFilters.user_id.value', 'all')
-            ->filterTable('payment', 'unpaid')
+            ->assertTableFilterExists('payment', function (EnumSelectFilter $filter): bool {
+                $options = $filter->getFormField()->getOptions();
+
+                return ! isset($options[MerchandiseOrderPaymentStatus::None->value])
+                    && str_contains($options[MerchandiseOrderPaymentStatus::Unpaid->value], '<svg')
+                    && str_contains($options[MerchandiseOrderPaymentStatus::Paid->value], '<svg');
+            })
+            ->filterTable('payment', MerchandiseOrderPaymentStatus::Unpaid)
             ->assertCanSeeTableRecords([$unpaid])
-            ->assertCanNotSeeTableRecords([$paid]);
+            ->assertCanNotSeeTableRecords([$paid, $submitted])
+            ->filterTable('payment', MerchandiseOrderPaymentStatus::Paid)
+            ->assertCanSeeTableRecords([$paid])
+            ->assertCanNotSeeTableRecords([$unpaid, $submitted]);
 
         $supplier = MerchandiseSupplier::factory()->for($this->team)->create();
         $item = MerchandiseItem::factory()->for($this->team)->create([
