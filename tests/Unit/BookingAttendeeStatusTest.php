@@ -88,4 +88,24 @@ class BookingAttendeeStatusTest extends TestCase
     ): void {
         $this->assertSame($expected, $account->reconcile($placeholder));
     }
+
+    /**
+     * @return array<string, array{0: string, 1: ?BookingAttendeeStatus}>
+     */
+    public static function partStatCases(): array
+    {
+        return [
+            'ACCEPTED' => ['ACCEPTED', BookingAttendeeStatus::Accepted],
+            'DECLINED' => ['DECLINED', BookingAttendeeStatus::Declined],
+            'NEEDS-ACTION' => ['NEEDS-ACTION', BookingAttendeeStatus::NeedsAction],
+            'TENTATIVE' => ['TENTATIVE', BookingAttendeeStatus::Tentative],
+            'unknown' => ['UNKNOWN', null],
+        ];
+    }
+
+    #[DataProvider('partStatCases')]
+    public function test_try_from_partstat(string $partStat, ?BookingAttendeeStatus $expected): void
+    {
+        $this->assertSame($expected, BookingAttendeeStatus::tryFromPartstat($partStat));
+    }
 }

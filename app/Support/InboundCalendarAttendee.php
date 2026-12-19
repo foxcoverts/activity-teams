@@ -9,6 +9,8 @@ use Sabre\VObject\Property;
 
 class InboundCalendarAttendee
 {
+    use Concerns\ReadsVObjectProperties;
+
     public function __construct(protected Property $vattendee) {}
 
     public function email(): string
@@ -23,27 +25,27 @@ class InboundCalendarAttendee
 
     public function status(): ?BookingAttendeeStatus
     {
-        return match (strtoupper((string) ($this->vattendee['PARTSTAT'] ?? ''))) {
-            'ACCEPTED' => BookingAttendeeStatus::Accepted,
-            'DECLINED' => BookingAttendeeStatus::Declined,
-            'NEEDS-ACTION' => BookingAttendeeStatus::NeedsAction,
-            'TENTATIVE' => BookingAttendeeStatus::Tentative,
-            default => null,
-        };
+        return BookingAttendeeStatus::tryFromPartstat(
+            $this->parameterValue($this->vattendee, 'PARTSTAT') ?? ''
+        );
     }
 
     public function taskStatus(): ?TaskAttendeeStatus
     {
-        return TaskAttendeeStatus::tryFromPartstat((string) ($this->vattendee['PARTSTAT'] ?? ''));
+        return TaskAttendeeStatus::tryFromPartstat(
+            $this->parameterValue($this->vattendee, 'PARTSTAT') ?? ''
+        );
     }
 
     public function responseComment(): ?string
     {
-        if (! isset($this->vattendee['X-RESPONSE-COMMENT'])) {
+        $property = $this->vattendee['X-RESPONSE-COMMENT'] ?? null;
+
+        if (! $property instanceof Property) {
             return null;
         }
 
-        $value = (string) $this->vattendee['X-RESPONSE-COMMENT'];
+        $value = (string) $property->getValue();
         $value = str_replace(['\;', '\,', '\\n', '\\N'], [';', ',', "\n", "\n"], $value);
         $value = trim($value);
 

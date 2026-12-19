@@ -32,7 +32,7 @@ class InboundCalendar
     {
         $events = [];
 
-        foreach ($this->vcalendar->VEVENT ?? [] as $vevent) {
+        foreach ($this->vcalendar->select('VEVENT') as $vevent) {
             $events[] = new InboundCalendarEvent($vevent);
         }
 
@@ -46,7 +46,7 @@ class InboundCalendar
     {
         $todos = [];
 
-        foreach ($this->vcalendar->VTODO ?? [] as $vtodo) {
+        foreach ($this->vcalendar->select('VTODO') as $vtodo) {
             $todos[] = new InboundCalendarTodo($vtodo);
         }
 
