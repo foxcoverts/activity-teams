@@ -20,7 +20,6 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\TimePicker;
 use Filament\Notifications\Notification;
-use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Contracts\HasSchemas;
@@ -174,7 +173,7 @@ class LogbookEntryAction
     }
 
     /**
-     * @return array<int, Component>
+     * @return array<int, Section>
      */
     public static function schemaForBooking(Booking $booking): array
     {
@@ -189,7 +188,7 @@ class LogbookEntryAction
     /**
      * Schema for editing a saved entry (booking-linked or external/orphaned).
      *
-     * @return array<int, Component>
+     * @return array<int, Section>
      */
     public static function schemaForEntry(LogbookEntry $entry, User $user): array
     {
@@ -203,7 +202,7 @@ class LogbookEntryAction
     }
 
     /**
-     * @return array<int, Component>
+     * @return array<int, Section>
      */
     public static function externalSchema(User $user): array
     {
@@ -214,7 +213,7 @@ class LogbookEntryAction
     }
 
     /**
-     * @return array<int, Component>
+     * @return array<int, Section>
      */
     public static function schema(Booking $booking): array
     {
