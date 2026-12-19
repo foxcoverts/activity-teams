@@ -110,6 +110,8 @@ Behind config flag `mobile.auto_switch` (or env) — **off until MVP**:
 
 Built as `App\Http\Middleware\RedirectPhonesToMobile` on the member and Teams panels (after profile confirmation; Admin never switches). A phone is a user agent with `Mobi` that is not an iPad (`PhoneUserAgent`); tablets keep the full site. Mapped today: member Dashboard → `/m` (so a phone sign-in lands on Home), member and team Bookings lists → `/m/bookings`, team booking view → `/m/bookings/{id}`, Inbox and Inbox notices → `/m/inbox…`. Everything else stays on Filament.
 
+On a phone, member and Teams pages that have an `/m` equivalent also show **Open on mobile site** in the panel footer (`OpenOnMobileLink`, a `FOOTER` render hook). It reads the same map, so new mappings get the link without page changes. It matters most while View full site is sticky or the flag is off.
+
 ### Outbound from `/m` — no accidental Filament
 
 - In-app navigation, lists, buttons, and inbox opens target **`/m` URLs** (or non-app externals), never Filament panel paths by default.

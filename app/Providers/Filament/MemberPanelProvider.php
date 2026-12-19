@@ -12,6 +12,7 @@ use App\Filament\Member\NavigationGroup;
 use App\Filament\Member\Pages\Dashboard;
 use App\Filament\Navigation\CrossPanelLinks;
 use App\Filament\Navigation\OpenAppMenuItem;
+use App\Filament\Navigation\OpenOnMobileLink;
 use App\Filament\Support\MultiFactor;
 use App\Filament\Tours\ToursPlugin;
 use App\Http\Middleware\RedirectPhonesToMobile;
@@ -28,6 +29,7 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Support\Icons\Heroicon;
+use Filament\View\PanelsRenderHook;
 use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -57,6 +59,7 @@ class MemberPanelProvider extends PanelProvider
             ])
             ->favicon(asset('icon.svg'))
             ->viteTheme('resources/css/filament/theme.css')
+            ->renderHook(PanelsRenderHook::FOOTER, fn (): string => OpenOnMobileLink::render())
             ->plugin(FilamentActivitylog::make())
             ->plugin(FilamentFullCalendarPlugin::make())
             ->plugin(ToursPlugin::make()->tours(RegisteredTours::all()))
