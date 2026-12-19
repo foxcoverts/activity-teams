@@ -1,0 +1,19 @@
+<?php
+
+namespace Tests\Unit;
+
+use App\Enums\AccountStatus;
+use App\Enums\InvitationStatus;
+use PHPUnit\Framework\TestCase;
+
+class AccountStatusTest extends TestCase
+{
+    public function test_invitation_states_keep_their_icons_on_the_account(): void
+    {
+        foreach (InvitationStatus::cases() as $invitation) {
+            $account = AccountStatus::from($invitation->value);
+
+            $this->assertSame($invitation->getIcon(), $account->getIcon());
+        }
+    }
+}
