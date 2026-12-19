@@ -15,7 +15,7 @@ class InboundCalendarEvent
 
     public function uid(): string
     {
-        return $this->stringProperty($this->vevent, 'UID');
+        return $this->stringProperty($this->vevent, 'UID') ?? '';
     }
 
     public function booking(): ?Booking

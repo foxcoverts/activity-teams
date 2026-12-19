@@ -39,13 +39,12 @@ class InboundCalendarAttendee
 
     public function responseComment(): ?string
     {
-        $property = $this->vattendee['X-RESPONSE-COMMENT'] ?? null;
+        $value = $this->parameterValue($this->vattendee, 'X-RESPONSE-COMMENT');
 
-        if (! $property instanceof Property) {
+        if ($value === null) {
             return null;
         }
 
-        $value = (string) $property->getValue();
         $value = str_replace(['\;', '\,', '\\n', '\\N'], [';', ',', "\n", "\n"], $value);
         $value = trim($value);
 
