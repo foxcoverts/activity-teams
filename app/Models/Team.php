@@ -484,11 +484,17 @@ class Team extends Model implements HasAvatar
         return $this->hasMany(MerchandiseItem::class);
     }
 
+    /**
+     * @return HasMany<MerchandiseSupplier, $this>
+     */
     public function merchandiseSuppliers(): HasMany
     {
         return $this->hasMany(MerchandiseSupplier::class);
     }
 
+    /**
+     * @return HasMany<MerchandiseBackorder, $this>
+     */
     public function merchandiseBackorders(): HasMany
     {
         return $this->hasMany(MerchandiseBackorder::class);

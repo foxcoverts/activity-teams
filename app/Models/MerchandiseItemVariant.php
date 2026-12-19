@@ -79,6 +79,9 @@ class MerchandiseItemVariant extends Model
         return $this->belongsTo(MerchandiseItem::class, 'merchandise_item_id');
     }
 
+    /**
+     * @return BelongsToMany<MerchandiseItemOptionValue, $this, MerchandiseItemVariantOption>
+     */
     public function optionValues(): BelongsToMany
     {
         return $this->belongsToMany(

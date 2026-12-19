@@ -37,16 +37,25 @@ class MerchandiseOrder extends Model
         'prior_review_status',
     ];
 
+    /**
+     * @return BelongsTo<Team, $this>
+     */
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return HasMany<MerchandiseOrderLine, $this>
+     */
     public function lines(): HasMany
     {
         return $this->hasMany(MerchandiseOrderLine::class)->orderBy('sort');
