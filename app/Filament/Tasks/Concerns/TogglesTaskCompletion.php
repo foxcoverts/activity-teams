@@ -25,10 +25,6 @@ trait TogglesTaskCompletion
             app(MarkSubjectInboxRead::class)($user, $task);
         }
 
-        if (property_exists($this, 'record') && $this->record instanceof Task && (string) $this->record->getKey() === $taskId) {
-            $this->record = $task->fresh();
-        }
-
         if (method_exists($this, 'flushCachedTableRecords')) {
             $this->flushCachedTableRecords();
         }
