@@ -9,6 +9,7 @@ use App\Actions\RemoveMerchandiseOrderLineAction;
 use App\Actions\SetMerchandiseOrderDiscountAction;
 use App\Actions\SetMerchandiseOrderLinePriceAction;
 use App\Enums\MerchandiseLineIssue;
+use App\Enums\MerchandiseOrderLineFulfilmentStatus;
 use App\Enums\MerchandiseOrderStatus;
 use App\Filament\Support\MerchandiseLineEditSchema;
 use App\Filament\Support\MerchandiseMoneyInput;
@@ -38,7 +39,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\HtmlString;
-use Illuminate\Support\Number;
 use Illuminate\Validation\ValidationException;
 
 class ItemsRelationManager extends RelationManager
@@ -74,13 +74,15 @@ class ItemsRelationManager extends RelationManager
                     ->grow(false)
                     ->getStateUsing(fn (MerchandiseOrderLine $record): ?string => $record->item?->thumbnailImage()?->thumbnailUrl())
                     ->alt(fn (MerchandiseOrderLine $record): string => $record->item_title)
-                    ->url(fn (MerchandiseOrderLine $record): ?string => static::productUrl($record)),
+                    ->url(fn (MerchandiseOrderLine $record): ?string => $this->productUrl($record)),
                 TextColumn::make('item_title')
                     ->label(__('Item'))
-                    ->url(fn (MerchandiseOrderLine $record): ?string => static::productUrl($record))
+                    ->url(fn (MerchandiseOrderLine $record): ?string => $this->productUrl($record))
                     ->description(function (MerchandiseOrderLine $record): ?string {
-                        $parts = collect($record->personalisationSnapshot())
-                            ->map(fn (array $row): string => $row['label'].': '.$row['value']);
+                        $parts = array_map(
+                            fn (array $row): string => $row['label'].': '.$row['value'],
+                            $record->personalisationSnapshot(),
+                        );
 
                         $order = $this->getOwnerRecord();
 
@@ -90,11 +92,11 @@ class ItemsRelationManager extends RelationManager
                             $issue = MerchandiseLineAvailability::forOrderLine($record);
 
                             if ($issue instanceof MerchandiseLineIssue) {
-                                $parts->prepend($issue->getLabel());
+                                array_unshift($parts, $issue->getLabel());
                             }
                         }
 
-                        return $parts->isEmpty() ? null : $parts->implode(' · ');
+                        return $parts === [] ? null : implode(' · ', $parts);
                     }),
                 TextColumn::make('variant_label')
                     ->label(__('Variant'))
@@ -114,7 +116,7 @@ class ItemsRelationManager extends RelationManager
                 TextColumn::make('fulfilment_status')
                     ->label(__('Status'))
                     ->badge()
-                    ->state(fn (MerchandiseOrderLine $record) => $record->fulfilmentStatus())
+                    ->state(fn (MerchandiseOrderLine $record): MerchandiseOrderLineFulfilmentStatus => $record->fulfilmentStatus())
                     ->url(fn (MerchandiseOrderLine $record): ?string => $this->fulfilmentStatusUrlFor($record))
                     ->visible(fn (): bool => $this->getOwnerRecord() instanceof MerchandiseOrder
                         && $this->getOwnerRecord()->status === MerchandiseOrderStatus::Accepted),
@@ -131,11 +133,9 @@ class ItemsRelationManager extends RelationManager
                         Summarizer::make('subtotal')
                             ->label(__('Subtotal'))
                             ->visible(fn (): bool => $this->hasOrderDiscount())
-                            ->using(function (Builder $query): float {
-                                return (float) $query->sum(DB::raw(
-                                    'COALESCE(accepted_unit_price, unit_price) * quantity',
-                                ));
-                            })
+                            ->using(fn (Builder $query): float => (float) $query->sum(DB::raw(
+                                'COALESCE(accepted_unit_price, unit_price) * quantity',
+                            )))
                             ->money('GBP', locale: 'en_GB'),
                         Summarizer::make('vat')
                             ->label(fn (): string => MerchandiseVat::includedRowLabel())
@@ -205,11 +205,7 @@ class ItemsRelationManager extends RelationManager
                 $memberSafeOnly = ! $user->manages($order->team)
                     && $order->status === MerchandiseOrderStatus::Accepted;
 
-                if ($memberSafeOnly && (int) $record->quantity <= 1) {
-                    return false;
-                }
-
-                return true;
+                return ! $memberSafeOnly || (int) $record->quantity > 1;
             })
             ->fillForm(fn (MerchandiseOrderLine $record): array => MerchandiseLineEditSchema::fillFromOrderLine($record))
             ->schema(function (MerchandiseOrderLine $record): array {
@@ -272,7 +268,7 @@ class ItemsRelationManager extends RelationManager
                         );
                     }
 
-                    $result = app(AmendMerchandiseOrderLineAction::class)(
+                    $result = resolve(AmendMerchandiseOrderLineAction::class)(
                         $record,
                         $user,
                         (int) $data['quantity'],
@@ -282,9 +278,9 @@ class ItemsRelationManager extends RelationManager
                             : MerchandiseLineEditSchema::personalisationAnswers($data),
                         memberSafeReduceOnly: $memberSafeOnly,
                     );
-                } catch (ValidationException $exception) {
+                } catch (ValidationException $validationException) {
                     Notification::make()
-                        ->title(collect($exception->errors())->flatten()->first() ?: __('Could not update item.'))
+                        ->title(collect($validationException->errors())->flatten()->first() ?: __('Could not update item.'))
                         ->danger()
                         ->send();
 
@@ -337,10 +333,10 @@ class ItemsRelationManager extends RelationManager
                 }
 
                 try {
-                    $result = app(RemoveMerchandiseOrderLineAction::class)($record, $user);
-                } catch (ValidationException $exception) {
+                    $result = resolve(RemoveMerchandiseOrderLineAction::class)($record, $user);
+                } catch (ValidationException $validationException) {
                     Notification::make()
-                        ->title(collect($exception->errors())->flatten()->first() ?: __('Could not remove item.'))
+                        ->title(collect($validationException->errors())->flatten()->first() ?: __('Could not remove item.'))
                         ->danger()
                         ->send();
 
@@ -408,7 +404,7 @@ class ItemsRelationManager extends RelationManager
                         ));
                     })
                     ->helperText(__('List price :amount', [
-                        'amount' => Number::currency($record->listUnitPrice(), 'GBP', 'en_GB'),
+                        'amount' => MerchandiseVat::formatCurrency($record->listUnitPrice()),
                     ])),
                 MerchandiseMoneyInput::make('discount')
                     ->label(__('Discount'))
@@ -439,7 +435,7 @@ class ItemsRelationManager extends RelationManager
                     return;
                 }
 
-                app(SetMerchandiseOrderLinePriceAction::class)(
+                resolve(SetMerchandiseOrderLinePriceAction::class)(
                     $record,
                     $user,
                     $data['accepted_unit_price'] ?? $record->listUnitPrice(),
@@ -491,7 +487,7 @@ class ItemsRelationManager extends RelationManager
                         $order->loadMissing('lines');
 
                         return __('Items subtotal :amount', [
-                            'amount' => Number::currency($order->itemsSubtotal(), 'GBP', 'en_GB'),
+                            'amount' => MerchandiseVat::formatCurrency($order->itemsSubtotal()),
                         ]);
                     }),
             ])
@@ -503,7 +499,7 @@ class ItemsRelationManager extends RelationManager
                     return;
                 }
 
-                app(SetMerchandiseOrderDiscountAction::class)(
+                resolve(SetMerchandiseOrderDiscountAction::class)(
                     $order,
                     $user,
                     $data['order_discount'] ?? 0,
@@ -533,7 +529,7 @@ class ItemsRelationManager extends RelationManager
                 $order->loadMissing(['lines', 'team']);
 
                 return __('Total due :amount. Discounts already set on the items stay as they are.', [
-                    'amount' => Number::currency($order->total(), 'GBP', 'en_GB'),
+                    'amount' => MerchandiseVat::formatCurrency($order->total()),
                 ]);
             })
             ->fillForm(function (): array {
@@ -592,15 +588,15 @@ class ItemsRelationManager extends RelationManager
                 }
 
                 try {
-                    app(AcceptMerchandiseOrderAction::class)(
+                    resolve(AcceptMerchandiseOrderAction::class)(
                         $order,
                         $user,
                         $data['acceptance_note'] ?? null,
                         $data['treasurer_email'] ?? null,
                     );
-                } catch (ValidationException $exception) {
+                } catch (ValidationException $validationException) {
                     Notification::make()
-                        ->title(collect($exception->errors())->flatten()->first() ?: __('Could not accept order.'))
+                        ->title(collect($validationException->errors())->flatten()->first() ?: __('Could not accept order.'))
                         ->danger()
                         ->send();
 
@@ -653,14 +649,14 @@ class ItemsRelationManager extends RelationManager
                 }
 
                 try {
-                    app(DeclineMerchandiseOrderAction::class)(
+                    resolve(DeclineMerchandiseOrderAction::class)(
                         $order,
                         $user,
                         (string) ($data['decline_reason'] ?? ''),
                     );
-                } catch (ValidationException $exception) {
+                } catch (ValidationException $validationException) {
                     Notification::make()
-                        ->title(collect($exception->errors())->flatten()->first() ?: __('Could not decline order.'))
+                        ->title(collect($validationException->errors())->flatten()->first() ?: __('Could not decline order.'))
                         ->danger()
                         ->send();
 
@@ -722,14 +718,14 @@ class ItemsRelationManager extends RelationManager
 
     private function priceHtml(float $accepted, float $list, bool $discounted): HtmlString
     {
-        $acceptedLabel = Number::currency($accepted, 'GBP', 'en_GB');
+        $acceptedLabel = MerchandiseVat::formatCurrency($accepted);
 
         if (! $discounted) {
             return new HtmlString(e($acceptedLabel));
         }
 
-        $listLabel = Number::currency($list, 'GBP', 'en_GB');
-        $offLabel = Number::currency(max(0, round($list - $accepted, 2)), 'GBP', 'en_GB');
+        $listLabel = MerchandiseVat::formatCurrency($list);
+        $offLabel = MerchandiseVat::formatCurrency(max(0, round($list - $accepted, 2)));
 
         return new HtmlString(
             '<span class="inline-flex flex-col items-end gap-0.5">'
@@ -752,7 +748,7 @@ class ItemsRelationManager extends RelationManager
         return $record->fulfilmentStatusUrl();
     }
 
-    private static function productUrl(MerchandiseOrderLine $record): ?string
+    private function productUrl(MerchandiseOrderLine $record): ?string
     {
         if ($record->item === null) {
             return null;

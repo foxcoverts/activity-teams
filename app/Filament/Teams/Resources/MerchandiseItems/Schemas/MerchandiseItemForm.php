@@ -197,9 +197,9 @@ class MerchandiseItemForm
                                         Action::make('generateCombinations')
                                             ->label(__('Add missing'))
                                             ->icon(Heroicon::OutlinedSparkles)
-                                            ->visible(fn (LivewireComponent $livewire): bool => static::axesHaveValues(static::optionAxesFromLivewire($livewire)))
+                                            ->visible(fn (LivewireComponent $livewire): bool => self::axesHaveValues(self::optionAxesFromLivewire($livewire)))
                                             ->action(function (LivewireComponent $livewire): void {
-                                                $axes = static::optionAxesFromLivewire($livewire);
+                                                $axes = self::optionAxesFromLivewire($livewire);
                                                 $variants = is_array(data_get($livewire, 'data.variants'))
                                                     ? data_get($livewire, 'data.variants')
                                                     : [];
@@ -223,9 +223,9 @@ class MerchandiseItemForm
                                             ->icon(Heroicon::OutlinedBanknotes)
                                             ->modalHeading(__('Set price'))
                                             ->modalIcon(Heroicon::OutlinedBanknotes)
-                                            ->schema(fn (LivewireComponent $livewire): array => static::setPriceSchema(
-                                                static::optionAxesFromLivewire($livewire),
-                                                static::vatTreatmentFromLivewire($livewire),
+                                            ->schema(fn (LivewireComponent $livewire): array => self::setPriceSchema(
+                                                self::optionAxesFromLivewire($livewire),
+                                                self::vatTreatmentFromLivewire($livewire),
                                             ))
                                             ->action(function (LivewireComponent $livewire, array $data): void {
                                                 $variants = is_array(data_get($livewire, 'data.variants'))
@@ -252,9 +252,9 @@ class MerchandiseItemForm
                                         Repeater::make('variants')
                                             ->label(__('Variants'))
                                             ->relationship()
-                                            ->schema(fn (LivewireComponent $livewire): array => static::variantSchema(
-                                                static::optionAxesFromLivewire($livewire),
-                                                static::vatTreatmentFromLivewire($livewire),
+                                            ->schema(fn (LivewireComponent $livewire): array => self::variantSchema(
+                                                self::optionAxesFromLivewire($livewire),
+                                                self::vatTreatmentFromLivewire($livewire),
                                             ))
                                             ->orderColumn('sort')
                                             ->minItems(1)
@@ -265,7 +265,7 @@ class MerchandiseItemForm
                                             ->rules([
                                                 fn (LivewireComponent $livewire): \Closure => function (string $attribute, mixed $value, \Closure $fail) use ($livewire): void {
                                                     static::validateUniqueOptionCombinations(
-                                                        static::optionAxesFromLivewire($livewire),
+                                                        self::optionAxesFromLivewire($livewire),
                                                         is_array($value) ? $value : [],
                                                         $fail,
                                                     );
@@ -293,8 +293,8 @@ class MerchandiseItemForm
 
                                                 return $data;
                                             })
-                                            ->mutateRelationshipDataBeforeCreateUsing(fn (array $data): array => static::stripOptionValueIds($data))
-                                            ->mutateRelationshipDataBeforeSaveUsing(fn (array $data): array => static::stripOptionValueIds($data))
+                                            ->mutateRelationshipDataBeforeCreateUsing(fn (array $data): array => self::stripOptionValueIds($data))
+                                            ->mutateRelationshipDataBeforeSaveUsing(fn (array $data): array => self::stripOptionValueIds($data))
                                             ->live()
                                             ->columnSpanFull(),
                                     ]),
@@ -364,7 +364,7 @@ class MerchandiseItemForm
                                                     ->label(__('Surcharge'))
                                                     ->helperText(function (LivewireComponent $livewire): string {
                                                         $base = __('Optional extra charge per item when this field is filled.');
-                                                        $suffix = static::vatTreatmentFromLivewire($livewire)->catalogueSuffix();
+                                                        $suffix = self::vatTreatmentFromLivewire($livewire)->catalogueSuffix();
 
                                                         if ($suffix === null) {
                                                             return $base;

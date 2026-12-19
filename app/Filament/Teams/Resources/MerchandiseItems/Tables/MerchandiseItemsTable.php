@@ -64,8 +64,8 @@ class MerchandiseItemsTable
                     ->schema([
                         Select::make('value')
                             ->label(__('Supplier'))
-                            ->options(fn (): array => static::supplierFilterOptions())
-                            ->disableOptionWhen(fn (mixed $value): bool => static::supplierFilterOptionDisabled($value))
+                            ->options(fn (): array => self::supplierFilterOptions())
+                            ->disableOptionWhen(fn (mixed $value): bool => self::supplierFilterOptionDisabled($value))
                             ->searchable()
                             ->native(false),
                     ])

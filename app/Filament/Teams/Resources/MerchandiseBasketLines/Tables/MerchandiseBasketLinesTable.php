@@ -84,7 +84,7 @@ class MerchandiseBasketLinesTable
 
                         if ($quantity < 1) {
                             $record->delete();
-                            static::syncReopenAfterBasketChange();
+                            self::syncReopenAfterBasketChange();
 
                             return 0;
                         }
@@ -119,7 +119,7 @@ class MerchandiseBasketLinesTable
                             ->modalSubmitActionLabel(__('Remove'))
                             ->successNotificationTitle(__('Removed'))
                             ->after(function (?Component $livewire): void {
-                                static::syncReopenAfterBasketChange();
+                                self::syncReopenAfterBasketChange();
                                 RefreshesNavigationChrome::dispatch($livewire);
                             }),
                     ),
@@ -131,12 +131,12 @@ class MerchandiseBasketLinesTable
                     ->summarize([
                         Summarizer::make('vat')
                             ->label(fn (): string => MerchandiseVat::includedRowLabel())
-                            ->visible(fn (): bool => static::currentBasketHasVat())
-                            ->using(fn (Builder $query): float => static::basketVatTotal($query))
+                            ->visible(fn (): bool => self::currentBasketHasVat())
+                            ->using(fn (Builder $query): float => self::basketVatTotal($query))
                             ->money('GBP', locale: 'en_GB'),
                         Summarizer::make('total')
                             ->label(__('Total'))
-                            ->using(fn (Builder $query): float => static::basketSubtotal($query))
+                            ->using(fn (Builder $query): float => self::basketSubtotal($query))
                             ->money('GBP', locale: 'en_GB'),
                     ]),
             ])
@@ -222,7 +222,7 @@ class MerchandiseBasketLinesTable
     private static function basketSubtotal(Builder $query): float
     {
         return round(
-            (float) static::basketLines($query)->sum(
+            (float) self::basketLines($query)->sum(
                 fn (MerchandiseBasketLine $line): float => $line->lineTotal(),
             ),
             2,
@@ -232,7 +232,7 @@ class MerchandiseBasketLinesTable
     private static function basketVatTotal(Builder $query): float
     {
         return round(
-            (float) static::basketLines($query)->sum(
+            (float) self::basketLines($query)->sum(
                 fn (MerchandiseBasketLine $line): float => $line->vatAmount(),
             ),
             2,
