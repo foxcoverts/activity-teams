@@ -35,7 +35,7 @@ class SaveBookingDetailsAction
             $booking->team_id = $team->getKey();
             $booking->save();
 
-            if ($placeholderVenue instanceof Venue && is_array($privateVenueData)) {
+            if ($placeholderVenue instanceof Venue) {
                 $venue = $this->createPrivateVenue($privateVenueData, $booking);
                 $booking->venue_id = $venue->getKey();
                 $booking->save();
