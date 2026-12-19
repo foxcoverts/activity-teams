@@ -86,6 +86,25 @@ class InboxDigestTest extends TestCase
         $this->assertNotNull($row->outbound_message_id);
     }
 
+    public function test_a_single_notice_without_a_mail_version_is_not_replayed_or_marked_delivered(): void
+    {
+        Mail::fake();
+        $member = User::factory()->teamMember()->create();
+        $booking = Booking::factory()->forTeam($member->teams()->firstOrFail())->create();
+        $member->notify(new BookingHeldNotification($booking, 'Booking changed'));
+        $row = $member->notifications()->sole();
+        $data = $row->data;
+        unset($data['in_app_only']);
+        $row->forceFill(['data' => $data])->save();
+
+        app(CombinedDigest::class)->send($member);
+
+        Mail::assertNothingOutgoing();
+        $row->refresh();
+        $this->assertNull($row->read_at);
+        $this->assertNull($row->digest_notified_at);
+    }
+
     public function test_a_row_read_before_the_run_is_left_out_and_a_second_empty_run_sends_nothing(): void
     {
         Mail::fake();
