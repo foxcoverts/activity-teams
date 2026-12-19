@@ -13,10 +13,4 @@ parameters:
         - routes/
         - tests/
 
-    # Start at 0 and work your way up (0-9)
     level: 2
-
-    ignoreErrors:
-        -
-            identifier: larastan.noEnvCallsOutsideOfConfig
-            path: app/Console/Commands/LegacyLoadDumpCommand.php
