@@ -123,7 +123,7 @@ class Team extends Model implements HasAvatar
     {
         return new BookingSchedule(
             filled($this->default_booking_start) ? (string) $this->default_booking_start : null,
-            $this->default_booking_duration === null ? null : (int) $this->default_booking_duration,
+            $this->default_booking_duration,
         );
     }
 
