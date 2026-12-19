@@ -36,7 +36,7 @@ final class SessionHours
 
         while ($cursor->lessThanOrEqualTo($localEnd)) {
             $hoursByDate[$cursor->format('Y-m-d')][] = $cursor->format('Y-m-d\TH:00');
-            $cursor->addHour();
+            $cursor = $cursor->addHour();
         }
 
         return $hoursByDate;
