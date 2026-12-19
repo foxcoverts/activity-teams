@@ -45,7 +45,11 @@ use Illuminate\Support\Carbon;
 class Comment extends Model
 {
     /** @use HasFactory<CommentFactory> */
-    use HasFactory, HasUlids, SoftDeletes;
+    use HasFactory, HasUlids;
+
+    use SoftDeletes {
+        restore as restoreSoftDelete;
+    }
 
     protected $fillable = [
         'author_id',
@@ -132,6 +136,6 @@ class Comment extends Model
 
     public function restore()
     {
-        return static::withoutTimestamps(fn () => parent::restore());
+        return static::withoutTimestamps(fn () => $this->restoreSoftDelete());
     }
 }
