@@ -623,10 +623,11 @@ class BookingCommentsTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        Livewire::test(TeamsViewBooking::class, ['record' => $past->getRouteKey()])
+        $page = Livewire::test(TeamsViewBooking::class, ['record' => $past->getRouteKey()])
             ->assertSee('Recent activity')
-            ->assertDontSeeLivewire(Comments::class)
             ->assertDontSee('Comments');
+
+        $this->assertDontSeeLivewireIn($page, Comments::class);
     }
 
     public function test_comments_render_filament_user_avatars_from_gravatar(): void

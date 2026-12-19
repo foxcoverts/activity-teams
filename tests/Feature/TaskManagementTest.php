@@ -612,9 +612,10 @@ class TaskManagementTest extends TestCase
         $this->actingAs($manager);
         Filament::setTenant($team);
 
-        Livewire::test(ViewBooking::class, ['record' => $booking->getRouteKey()])
-            ->assertSuccessful()
-            ->assertSeeLivewire(BookingTasks::class);
+        $page = Livewire::test(ViewBooking::class, ['record' => $booking->getRouteKey()])
+            ->assertSuccessful();
+
+        $this->assertSeeLivewireIn($page, BookingTasks::class);
     }
 
     public function test_team_features_toggle_persists_tasks_flag(): void

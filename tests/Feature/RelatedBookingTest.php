@@ -261,10 +261,11 @@ class RelatedBookingTest extends TestCase
         Filament::setCurrentPanel('teams');
         $this->actingAs($manager);
 
-        Livewire::test(TeamsViewBooking::class, ['record' => $saturday->getRouteKey()])
+        $page = Livewire::test(TeamsViewBooking::class, ['record' => $saturday->getRouteKey()])
             ->assertSee('Related bookings')
-            ->assertSeeLivewire(RelatedBookings::class)
             ->assertSee(__('Add'));
+
+        $this->assertSeeLivewireIn($page, RelatedBookings::class);
     }
 
     public function test_a_manager_does_not_see_related_bookings_on_a_past_booking_with_nothing_to_add(): void
@@ -279,9 +280,10 @@ class RelatedBookingTest extends TestCase
         Filament::setCurrentPanel('teams');
         $this->actingAs($manager);
 
-        Livewire::test(TeamsViewBooking::class, ['record' => $past->getRouteKey()])
-            ->assertDontSee('Related bookings')
-            ->assertDontSeeLivewire(RelatedBookings::class);
+        $page = Livewire::test(TeamsViewBooking::class, ['record' => $past->getRouteKey()])
+            ->assertDontSee('Related bookings');
+
+        $this->assertDontSeeLivewireIn($page, RelatedBookings::class);
     }
 
     public function test_a_past_booking_still_shows_related_bookings_when_linked(): void
