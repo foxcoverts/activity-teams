@@ -492,14 +492,17 @@ class BookingCommentsTest extends TestCase
         Filament::setCurrentPanel('member');
         $this->actingAs($member);
 
-        Livewire::test(Comments::class, [
+        $component = Livewire::test(Comments::class, [
             'record' => $booking,
             'highlightId' => $target->id,
-        ])
+        ]);
+
+        $component
             ->assertSeeInOrder(['Linked note', 'Newest note'])
             ->assertDontSee('Oldest note')
             ->assertSee('Show older comments')
-            ->assertSeeHtml('id="comment-'.$target->id.'"')
+            ->assertSeeHtml('id="comment-'.$target->id.'"');
+        $component
             ->call('showOlderComments')
             ->assertSeeInOrder(['Oldest note', 'Linked note', 'Newest note']);
 

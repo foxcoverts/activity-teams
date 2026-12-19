@@ -693,8 +693,11 @@ class AddBookingTest extends TestCase
 
         $this->actingAs($user);
 
-        Livewire::test(CreateBooking::class)
-            ->assertSeeInOrder(['Start', 'End'])
+        $component = Livewire::test(CreateBooking::class);
+
+        $component->assertSeeInOrder(['Start', 'End']);
+
+        $component
             ->assertFormComponentExists('schedule_groups', fn (Grid $component): bool => $component->getColumns('default') === 1
                 && $component->getColumns('sm') === 6)
             ->assertFormComponentExists('schedule_groups.start_schedule', fn (FusedGroup $component): bool => $component->getLabel() === 'Start'

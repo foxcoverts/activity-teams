@@ -222,7 +222,9 @@ class BookingPreviewAndIcsTest extends TestCase
         Filament::setCurrentPanel('member');
         $this->actingAs($user);
 
-        Livewire::test(Feeds::class)
+        $component = Livewire::test(Feeds::class);
+
+        $component
             ->assertSeeInOrder([
                 __('Everything'),
                 __('My rota'),
@@ -232,7 +234,8 @@ class BookingPreviewAndIcsTest extends TestCase
                 __('RSS'),
             ])
             ->assertSee(__('Show password'), false)
-            ->assertSee(__('Copy link'), false)
+            ->assertSee(__('Copy link'), false);
+        $component
             ->assertSet('data.everything', route('calendar.everything.ics', $user))
             ->assertSet('data.rota', route('booking.rota.ics', $user))
             ->assertSet('data.bookings', route('booking.ics', $user))
