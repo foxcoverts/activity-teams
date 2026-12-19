@@ -3,8 +3,11 @@
 namespace Tests\Feature;
 
 use App\Filament\Member\Pages\Dashboard;
+use App\Filament\Member\Resources\Bookings\BookingResource;
+use App\Filament\Member\Resources\Inbox\InboxResource;
 use App\Models\User;
 use App\Support\Avatars;
+use App\Support\Mobile\MobileUrl;
 use App\Support\Mobile\StickyFullSite;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -42,12 +45,14 @@ class MobileShellTest extends TestCase
         $this->get(route('mobile.bookings'))
             ->assertOk()
             ->assertSee(__('Nothing on your rota right now.'), false)
-            ->assertSee(__('Open on full site'), false);
+            ->assertSee(__('Open on full site'), false)
+            ->assertSee(MobileUrl::fullSite(BookingResource::getUrl(panel: 'member')), false);
 
         $this->get(route('mobile.inbox'))
             ->assertOk()
             ->assertSee(__('Nothing in your inbox right now.'), false)
-            ->assertSee(__('Open on full site'), false);
+            ->assertSee(__('Open on full site'), false)
+            ->assertSee(MobileUrl::fullSite(InboxResource::getUrl(panel: 'member')), false);
 
         $more = $this->get(route('mobile.more'))
             ->assertOk()

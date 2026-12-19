@@ -32,6 +32,7 @@
         <env name="MAIL_MAILER" value="array"/>
         <env name="MAIL_INBOUND_DOMAIN" value="climbfoxcoverts.co.uk"/>
         <env name="MAIL_WEBHOOK_SECRET" value="testing-webhook-secret"/>
+        <env name="MOBILE_AUTO_SWITCH" value="false"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>

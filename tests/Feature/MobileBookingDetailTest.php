@@ -7,6 +7,7 @@ use App\Filament\Member\Resources\Bookings\BookingResource;
 use App\Models\Booking;
 use App\Models\Team;
 use App\Models\User;
+use App\Support\Mobile\MobileUrl;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
@@ -37,7 +38,7 @@ class MobileBookingDetailTest extends TestCase
             ->assertSee(__('Guest list'), false)
             ->assertSee($member->name, false)
             ->assertSee('<details', false)
-            ->assertSee(BookingResource::viewUrl($booking->fresh(['team'])), false)
+            ->assertSee(MobileUrl::fullSite(BookingResource::viewUrl($booking->fresh(['team']))), false)
             ->assertSee('data-mobile-nav="back"', false);
     }
 

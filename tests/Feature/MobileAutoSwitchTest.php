@@ -6,6 +6,7 @@ use App\Filament\Member\Pages\Dashboard;
 use App\Filament\Member\Resources\Bookings\BookingResource;
 use App\Models\Booking;
 use App\Models\User;
+use App\Support\Mobile\MobileUrl;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -52,6 +53,20 @@ class MobileAutoSwitchTest extends TestCase
 
         $this->withHeader('User-Agent', self::IPHONE)
             ->get(Dashboard::getUrl(panel: 'member'))
+            ->assertOk();
+    }
+
+    public function test_open_on_full_site_from_a_mobile_booking_stays_on_filament(): void
+    {
+        $booking = Booking::factory()->forTeam($this->member->teams()->firstOrFail())->confirmed()->create();
+        $filament = BookingResource::viewUrl($booking);
+
+        $this->withHeader('User-Agent', self::IPHONE)
+            ->get(MobileUrl::fullSite($filament))
+            ->assertRedirect($filament);
+
+        $this->withHeader('User-Agent', self::IPHONE)
+            ->get($filament)
             ->assertOk();
     }
 
