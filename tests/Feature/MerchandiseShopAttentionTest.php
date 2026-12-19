@@ -98,9 +98,8 @@ class MerchandiseShopAttentionTest extends TestCase
             ->assertOk()
             ->assertSee(__('New orders'));
 
-        Livewire::test(ListMerchandiseOrders::class)
-            ->assertOk()
-            ->assertSeeLivewire(ShopAttentionWidget::class);
+        $page = Livewire::test(ListMerchandiseOrders::class)->assertOk();
+        $this->assertSeeLivewireIn($page, ShopAttentionWidget::class);
     }
 
     public function test_shop_attention_new_orders_link_is_a_tour_target(): void
@@ -127,9 +126,8 @@ class MerchandiseShopAttentionTest extends TestCase
         $this->actingAs($this->member);
         Filament::setTenant($this->team);
 
-        Livewire::test(ListMerchandiseOrders::class)
-            ->assertOk()
-            ->assertDontSeeLivewire(ShopAttentionWidget::class);
+        $page = Livewire::test(ListMerchandiseOrders::class)->assertOk();
+        $this->assertDontSeeLivewireIn($page, ShopAttentionWidget::class);
     }
 
     public function test_on_order_keeps_widget_without_counting_toward_badge_actionables(): void

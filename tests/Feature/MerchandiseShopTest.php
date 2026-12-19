@@ -1236,15 +1236,16 @@ final class MerchandiseShopTest extends TestCase
             ->assertSuccessful()
             ->assertCanSeeTableRecords([$order]);
 
-        Livewire::test(ViewMerchandiseOrder::class, ['record' => $order->getKey()])
+        $page = Livewire::test(ViewMerchandiseOrder::class, ['record' => $order->getKey()])
             ->assertSuccessful()
             ->assertSee('Pending acceptance')
             ->assertSee('Waiting for a team manager to review this order.')
             ->assertSee('Items')
             ->assertSee('Named polo')
-            ->assertSee('Alex')
-            ->assertSeeLivewire(ItemsRelationManager::class)
-            ->callAction('cancel')
+            ->assertSee('Alex');
+        $this->assertSeeLivewireIn($page, ItemsRelationManager::class);
+
+        $page->callAction('cancel')
             ->assertHasNoErrors();
 
         Livewire::test(ViewMerchandiseOrder::class, ['record' => $order->getKey()])
