@@ -169,9 +169,23 @@ export function renderBookingHtml({ booking, people, now, copy }) {
             ${markdown(copy.notes, booking.notes_html)}
             ${markdown(copy.lead_notes, booking.lead_instructor_notes_html)}
         </section>
-        ${booking.can_respond && !ended ? notice(copy.respond_offline) : ''}
+        ${booking.can_respond && !ended ? responseHtml(booking.own_response, copy) : ''}
         ${guests}
     </div>`;
+}
+
+const RESPONSE_TONES = {
+    accepted: 'border-emerald-200 bg-emerald-50 text-emerald-950 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-100',
+    tentative: 'border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-100',
+    declined: 'border-rose-200 bg-rose-50 text-rose-950 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-100',
+};
+
+function responseHtml(own, copy) {
+    const body = own?.sentence
+        ? `<p class="rounded-xl border px-3 py-3 text-sm font-medium ${RESPONSE_TONES[own.status] ?? RESPONSE_TONES.accepted}" data-mobile-offline-own-response>${escapeHtml(own.sentence)}</p>`
+        : notice(copy.respond_offline);
+
+    return `<section class="space-y-3"><h2 class="${HEADING}">${escapeHtml(copy.your_response)}</h2>${body}</section>`;
 }
 
 function gateHtml(section, copy) {

@@ -66,6 +66,27 @@ final class BookingDetailPresenter
             'is_past' => $booking->isPast(),
             'can_respond' => $this->canRespond($booking),
             'responses' => $this->responses($booking),
+            'own_response' => $this->ownResponse($booking),
+        ];
+    }
+
+    /**
+     * @return ?array{status: string, sentence: string}
+     */
+    private function ownResponse(Booking $booking): ?array
+    {
+        $own = $booking->attendees
+            ->firstWhere('id', $this->viewer->getKey())
+            ?->attendance
+            ?->status;
+
+        if (! $own instanceof BookingAttendeeStatus || $own === BookingAttendeeStatus::NeedsAction) {
+            return null;
+        }
+
+        return [
+            'status' => $own->value,
+            'sentence' => $own->responseSentence(),
         ];
     }
 

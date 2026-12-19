@@ -21,6 +21,7 @@
         'notes' => __('Notes'),
         'lead_notes' => __('Lead instructor notes'),
         'ended' => __('Ended'),
+        'your_response' => __('Your response'),
         'respond_offline' => __('You can respond when you’re back online.'),
         'guest_list' => __('Guest list'),
         'no_guests' => __('No one on the guest list yet.'),

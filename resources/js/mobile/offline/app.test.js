@@ -116,6 +116,22 @@ describe('offline list and booking', () => {
         expect(root.textContent).toContain('[respond_offline]');
     });
 
+    it('shows an existing response without offering to change it offline', async () => {
+        const store = createMemoryStore();
+        await seed(store);
+        await store.batch([{ type: 'put', store: 'bookings', value: bookingDetail(BOOKING, [], {
+            can_respond: true,
+            responses: [{ value: 'no', label: 'No' }],
+            own_response: { status: 'accepted', sentence: 'You said you can help.' },
+        }) }]);
+
+        await app(store, { name: 'booking', bookingId: BOOKING }, { now: ON_THE_DAY }).render();
+
+        expect(root.querySelector('[data-mobile-offline-own-response]').textContent).toBe('You said you can help.');
+        expect(root.textContent).not.toContain('[respond_offline]');
+        expect(root.querySelector('form')).toBeNull();
+    });
+
     it('refuses to show data owned by a different viewer', async () => {
         const store = createMemoryStore();
         await seed(store);

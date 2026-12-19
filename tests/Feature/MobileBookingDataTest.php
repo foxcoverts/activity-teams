@@ -45,6 +45,7 @@ class MobileBookingDataTest extends TestCase
             ->assertJsonPath('booking.url', route('mobile.booking', $booking))
             ->assertJsonPath('booking.filament_url', BookingResource::viewUrl($booking->fresh(['team'])))
             ->assertJsonPath('booking.attendance', BookingAttendeeStatus::Accepted->value)
+            ->assertJsonPath('booking.own_response.sentence', __('You said you can help.'))
             ->assertJsonPath('booking.can_see_guest_list', true)
             ->assertJsonPath('booking.lead_instructor_notes_html', null);
     }
