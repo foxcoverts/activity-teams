@@ -4,6 +4,7 @@ namespace App\Filament\Teams\Resources\Tasks;
 
 use App\Enums\TimelineAudience;
 use App\Filament\Teams\Resources\Members\MemberResource;
+use App\Filament\Teams\Resources\Tasks\Pages\ViewTask;
 use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
@@ -16,7 +17,6 @@ use Filament\Schemas\Components\Section;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Livewire\Component as LivewireComponent;
 use RalphJSmit\Filament\Activitylog\Filament\Infolists\Components\Timeline;
 use Spatie\Activitylog\Models\Activity as ActivityLog;
 
@@ -25,7 +25,7 @@ class TaskTimeline
     public static function section(
         TimelineAudience $audience,
         bool $showAudienceToggle = false,
-        ?LivewireComponent $livewire = null,
+        ?ViewTask $livewire = null,
         ?Task $task = null,
         ?User $viewer = null,
     ): Section {
@@ -38,7 +38,7 @@ class TaskTimeline
                 static::entry($audience)->hiddenLabel(),
             ]);
 
-        if ($showAudienceToggle && $livewire !== null && method_exists($livewire, 'toggleTimelineAudience')) {
+        if ($showAudienceToggle && $livewire !== null) {
             $section->headerActions([
                 Action::make('viewTimelineAsMember')
                     ->label(fn (): string => $livewire->timelineAsMember
@@ -46,7 +46,7 @@ class TaskTimeline
                         : __('View as member'))
                     ->icon(Heroicon::OutlinedEye)
                     ->link()
-                    ->color(fn (): string|array => $livewire->timelineAsMember
+                    ->color(fn (): array => $livewire->timelineAsMember
                         ? Palette::uncertain()
                         : Palette::neutral())
                     ->action(fn () => $livewire->toggleTimelineAudience()),

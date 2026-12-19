@@ -42,8 +42,8 @@ class BookingCommentsTest extends TestCase
             ->assertDontSee($member->email);
 
         $this->assertDatabaseHas('comments', [
-            'commentable_id' => $booking->getKey(),
-            'author_id' => $member->getKey(),
+            'commentable_id' => $booking->id,
+            'author_id' => $member->id,
             'body' => 'Bring helmets.',
         ]);
     }
@@ -83,7 +83,7 @@ class BookingCommentsTest extends TestCase
     {
         [$manager, $member, $booking] = $this->party();
         $booking->attendees()->syncWithoutDetaching([
-            $member->getKey() => ['status' => BookingAttendeeStatus::Declined->value],
+            $member->id => ['status' => BookingAttendeeStatus::Declined->value],
         ]);
 
         Filament::setCurrentPanel('member');
@@ -102,12 +102,12 @@ class BookingCommentsTest extends TestCase
         $member = User::factory()->create();
         $team->grant($member, MembershipRole::Member);
         $past = Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
+            'team_id' => $team->id,
             'start_at' => now()->subDays(3),
             'end_at' => now()->subDays(3)->addHours(2),
         ]);
         $cancelled = Booking::factory()->cancelled()->create([
-            'team_id' => $team->getKey(),
+            'team_id' => $team->id,
         ]);
         $past->attendees()->attach($member->id, ['status' => BookingAttendeeStatus::Accepted->value]);
         $cancelled->attendees()->attach($member->id, ['status' => BookingAttendeeStatus::Accepted->value]);
@@ -135,7 +135,7 @@ class BookingCommentsTest extends TestCase
         $team->grant($other, MembershipRole::Member);
         $booking->attendees()->attach($other->id, ['status' => BookingAttendeeStatus::Accepted->value]);
         $comment = Comment::factory()->forBooking($booking)->create([
-            'author_id' => $member->getKey(),
+            'author_id' => $member->id,
             'body' => 'Please ignore this.',
         ]);
 
@@ -143,7 +143,7 @@ class BookingCommentsTest extends TestCase
         $this->actingAs($member);
 
         Livewire::test(Comments::class, ['record' => $booking])
-            ->call('remove', $comment->getKey())
+            ->call('remove', $comment->id)
             ->assertSee('Please ignore this.')
             ->assertSee('Deleted')
             ->assertDontSee('Edited')
@@ -166,7 +166,7 @@ class BookingCommentsTest extends TestCase
     {
         [$manager, $member, $booking] = $this->party();
         $comment = Comment::factory()->forBooking($booking)->trashed()->create([
-            'author_id' => $member->getKey(),
+            'author_id' => $member->id,
             'body' => 'Hold this.',
         ]);
 
@@ -174,14 +174,14 @@ class BookingCommentsTest extends TestCase
         $this->actingAs($member);
 
         Livewire::test(Comments::class, ['record' => $booking])
-            ->call('restore', $comment->getKey())
+            ->call('restore', $comment->id)
             ->assertForbidden();
 
         $this->assertTrue($comment->fresh()->trashed());
 
         $this->actingAs($manager);
         Livewire::test(Comments::class, ['record' => $booking])
-            ->call('restore', $comment->getKey())
+            ->call('restore', $comment->id)
             ->assertSee('Hold this.')
             ->assertDontSeeHtml('comment-row-ghosted');
 
@@ -194,7 +194,7 @@ class BookingCommentsTest extends TestCase
 
         [$manager, $member, $booking] = $this->party();
         $comment = Comment::factory()->forBooking($booking)->create([
-            'author_id' => $member->getKey(),
+            'author_id' => $member->id,
             'body' => 'Keep the timestamp.',
         ]);
 
@@ -204,7 +204,7 @@ class BookingCommentsTest extends TestCase
         $this->actingAs($member);
 
         Livewire::test(Comments::class, ['record' => $booking])
-            ->call('remove', $comment->getKey())
+            ->call('remove', $comment->id)
             ->assertSee('Deleted')
             ->assertDontSee('Edited');
 
@@ -212,7 +212,7 @@ class BookingCommentsTest extends TestCase
 
         $this->actingAs($manager);
         Livewire::test(Comments::class, ['record' => $booking])
-            ->call('restore', $comment->getKey())
+            ->call('restore', $comment->id)
             ->assertSee('Keep the timestamp.')
             ->assertDontSee('Deleted')
             ->assertDontSee('Edited');
@@ -226,11 +226,11 @@ class BookingCommentsTest extends TestCase
     {
         [$manager, $member, $booking] = $this->party();
         $authors = Comment::factory()->forBooking($booking)->trashed()->create([
-            'author_id' => $member->getKey(),
+            'author_id' => $member->id,
             'body' => 'Author trash',
         ]);
         $managed = Comment::factory()->forBooking($booking)->trashed()->create([
-            'author_id' => $member->getKey(),
+            'author_id' => $member->id,
             'body' => 'Manager trash',
         ]);
 
@@ -238,13 +238,13 @@ class BookingCommentsTest extends TestCase
         $this->actingAs($member);
 
         Livewire::test(Comments::class, ['record' => $booking])
-            ->call('remove', $authors->getKey());
+            ->call('remove', $authors->id);
 
         $this->assertModelMissing($authors);
 
         $this->actingAs($manager);
         Livewire::test(Comments::class, ['record' => $booking])
-            ->call('remove', $managed->getKey());
+            ->call('remove', $managed->id);
 
         $this->assertModelMissing($managed);
     }
@@ -256,7 +256,7 @@ class BookingCommentsTest extends TestCase
         $team->grant($other, MembershipRole::Member);
         $booking->attendees()->attach($other->id, ['status' => BookingAttendeeStatus::Accepted->value]);
         $comment = Comment::factory()->forBooking($booking)->create([
-            'author_id' => $member->getKey(),
+            'author_id' => $member->id,
             'body' => 'Mine',
         ]);
 
@@ -265,7 +265,7 @@ class BookingCommentsTest extends TestCase
 
         Livewire::test(Comments::class, ['record' => $booking])
             ->assertDontSee('Remove')
-            ->call('remove', $comment->getKey())
+            ->call('remove', $comment->id)
             ->assertForbidden();
 
         $this->assertModelExists($comment);
@@ -277,7 +277,7 @@ class BookingCommentsTest extends TestCase
 
         [$manager, $member, $booking] = $this->party();
         Comment::factory()->forBooking($booking)->create([
-            'author_id' => $member->getKey(),
+            'author_id' => $member->id,
             'body' => 'Timed',
             'created_at' => '2026-11-01 15:32:00',
             'updated_at' => '2026-11-01 15:32:00',
@@ -299,11 +299,11 @@ class BookingCommentsTest extends TestCase
 
         [$manager, $member, $booking] = $this->party();
         $live = Comment::factory()->forBooking($booking)->create([
-            'author_id' => $member->getKey(),
+            'author_id' => $member->id,
             'body' => 'Draft',
         ]);
         $trashed = Comment::factory()->forBooking($booking)->trashed()->create([
-            'author_id' => $member->getKey(),
+            'author_id' => $member->id,
             'body' => 'Gone',
         ]);
 
@@ -313,7 +313,7 @@ class BookingCommentsTest extends TestCase
         $this->actingAs($member);
 
         Livewire::test(Comments::class, ['record' => $booking])
-            ->call('startEdit', $live->getKey())
+            ->call('startEdit', $live->id)
             ->set('editBody', 'Final')
             ->call('saveEdit')
             ->assertSee('Final')
@@ -321,12 +321,12 @@ class BookingCommentsTest extends TestCase
             ->assertDontSee('Draft');
 
         Livewire::test(Comments::class, ['record' => $booking])
-            ->call('startEdit', $trashed->getKey())
+            ->call('startEdit', $trashed->id)
             ->assertForbidden();
 
         $this->actingAs($manager);
         Livewire::test(Comments::class, ['record' => $booking])
-            ->call('startEdit', $live->fresh()->getKey())
+            ->call('startEdit', $live->fresh()->id)
             ->assertForbidden();
     }
 
@@ -334,13 +334,13 @@ class BookingCommentsTest extends TestCase
     {
         [$manager, $member, $booking] = $this->party();
         Comment::factory()->forBooking($booking)->create([
-            'author_id' => $member->getKey(),
+            'author_id' => $member->id,
             'body' => 'Team A only',
         ]);
         $otherTeam = Team::factory()->create();
         $otherManager = User::factory()->teamManager($otherTeam)->create();
         $otherBooking = Booking::factory()->confirmed()->create([
-            'team_id' => $otherTeam->getKey(),
+            'team_id' => $otherTeam->id,
         ]);
 
         Filament::setCurrentPanel('member');
@@ -358,13 +358,13 @@ class BookingCommentsTest extends TestCase
         [$manager, $member, $booking] = $this->party();
         $admin = User::factory()->systemAdmin()->create();
         $comment = Comment::factory()->forBooking($booking)->trashed()->create([
-            'author_id' => $member->getKey(),
+            'author_id' => $member->id,
         ]);
 
         $this->assertFalse($admin->can('restore', $comment));
         $this->assertFalse($admin->can('forceDelete', $comment));
         $this->assertFalse($admin->can('delete', Comment::factory()->forBooking($booking)->create([
-            'author_id' => $member->getKey(),
+            'author_id' => $member->id,
         ])));
     }
 
@@ -390,8 +390,8 @@ class BookingCommentsTest extends TestCase
             $this->assertNotNull($row);
             $this->assertSame(CommentNotification::class, $row->type);
             $this->assertSame(MailChannel::BookingsComments->value, $row->data['mail_channel']);
-            $this->assertStringContainsString('comment='.$comment->getKey(), $row->data['url']);
-            $this->assertStringContainsString((string) $booking->getKey(), $row->data['url']);
+            $this->assertStringContainsString('comment='.$comment->id, $row->data['url']);
+            $this->assertStringContainsString((string) $booking->id, $row->data['url']);
             $this->assertNull($row->read_at);
             $this->assertNotNull($row->digest_notified_at);
         }
@@ -427,7 +427,7 @@ class BookingCommentsTest extends TestCase
 
         Mail::assertNothingOutgoing();
         $row = $manager->notifications()->get()->first(
-            fn ($notification): bool => ($notification->data['rebuild']['comment_id'] ?? null) === $quiet->getKey(),
+            fn ($notification): bool => ($notification->data['rebuild']['comment_id'] ?? null) === $quiet->id,
         );
         $this->assertNotNull($row);
         $this->assertNull($row->read_at);
@@ -453,7 +453,7 @@ class BookingCommentsTest extends TestCase
     {
         [$manager, $member, $booking] = $this->party();
         $comment = Comment::factory()->forBooking($booking)->create([
-            'author_id' => $member->getKey(),
+            'author_id' => $member->id,
             'body' => 'Bring a stove.',
         ]);
         $mail = new CommentMail($comment, $manager);
@@ -466,7 +466,7 @@ class BookingCommentsTest extends TestCase
 
         $html = $mail->render();
         $this->assertStringContainsString('Bring a stove.', $html);
-        $this->assertStringContainsString('comment='.$comment->getKey(), $html);
+        $this->assertStringContainsString('comment='.$comment->id, $html);
         $this->assertStringContainsString('Manage notifications for this booking', $html);
     }
 
@@ -474,17 +474,17 @@ class BookingCommentsTest extends TestCase
     {
         [$manager, $member, $booking] = $this->party();
         $older = Comment::factory()->forBooking($booking)->create([
-            'author_id' => $member->getKey(),
+            'author_id' => $member->id,
             'body' => 'Oldest note',
             'created_at' => now()->subMinutes(3),
         ]);
         $target = Comment::factory()->forBooking($booking)->create([
-            'author_id' => $member->getKey(),
+            'author_id' => $member->id,
             'body' => 'Linked note',
             'created_at' => now()->subMinutes(2),
         ]);
         Comment::factory()->forBooking($booking)->create([
-            'author_id' => $member->getKey(),
+            'author_id' => $member->id,
             'body' => 'Newest note',
             'created_at' => now()->subMinute(),
         ]);
@@ -492,14 +492,17 @@ class BookingCommentsTest extends TestCase
         Filament::setCurrentPanel('member');
         $this->actingAs($member);
 
-        Livewire::test(Comments::class, [
+        $component = Livewire::test(Comments::class, [
             'record' => $booking,
-            'highlightId' => $target->getKey(),
-        ])
+            'highlightId' => $target->id,
+        ]);
+
+        $component
             ->assertSeeInOrder(['Linked note', 'Newest note'])
             ->assertDontSee('Oldest note')
             ->assertSee('Show older comments')
-            ->assertSeeHtml('id="comment-'.$target->getKey().'"')
+            ->assertSeeHtml('id="comment-'.$target->id.'"');
+        $component
             ->call('showOlderComments')
             ->assertSeeInOrder(['Oldest note', 'Linked note', 'Newest note']);
 
@@ -517,16 +520,16 @@ class BookingCommentsTest extends TestCase
     {
         [$manager, $member, $booking] = $this->party();
         $comment = Comment::factory()->forBooking($booking)->create([
-            'author_id' => $member->getKey(),
+            'author_id' => $member->id,
             'body' => 'From the email',
         ]);
 
         Filament::setCurrentPanel('member');
         $url = MemberBookingResource::viewUrl($booking)
-            .'?comment='.$comment->getKey();
+            .'?comment='.$comment->id;
 
         $this->get($url)->assertRedirect(Filament::getPanel('teams')->getLoginUrl());
-        $this->assertStringContainsString('comment='.$comment->getKey(), (string) session('url.intended'));
+        $this->assertStringContainsString('comment='.$comment->id, (string) session('url.intended'));
 
         $this->actingAs($member)
             ->get((string) session('url.intended'))
@@ -537,13 +540,13 @@ class BookingCommentsTest extends TestCase
     public function test_the_feed_marks_lead_and_manager_and_never_shows_an_email(): void
     {
         [$manager, $member, $booking] = $this->party();
-        $booking->forceFill(['lead_instructor_id' => $member->getKey()])->saveQuietly();
+        $booking->forceFill(['lead_instructor_id' => $member->id])->saveQuietly();
         Comment::factory()->forBooking($booking)->create([
-            'author_id' => $member->getKey(),
+            'author_id' => $member->id,
             'body' => 'Lead note',
         ]);
         Comment::factory()->forBooking($booking)->create([
-            'author_id' => $manager->getKey(),
+            'author_id' => $manager->id,
             'body' => 'Manager note',
         ]);
 
@@ -583,13 +586,13 @@ class BookingCommentsTest extends TestCase
         $member = User::factory()->create();
         $team->grant($member, MembershipRole::Member);
         $past = Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
+            'team_id' => $team->id,
             'start_at' => now()->subDays(3),
             'end_at' => now()->subDays(3)->addHours(2),
         ]);
         $past->attendees()->attach($member->id, ['status' => BookingAttendeeStatus::Accepted->value]);
         Comment::factory()->forBooking($past)->create([
-            'author_id' => $member->getKey(),
+            'author_id' => $member->id,
             'body' => 'We left the mats out.',
         ]);
 
@@ -620,10 +623,11 @@ class BookingCommentsTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        Livewire::test(TeamsViewBooking::class, ['record' => $past->getRouteKey()])
+        $page = Livewire::test(TeamsViewBooking::class, ['record' => $past->getRouteKey()])
             ->assertSee('Recent activity')
-            ->assertDontSeeLivewire(Comments::class)
             ->assertDontSee('Comments');
+
+        $this->assertDontSeeLivewireIn($page, Comments::class);
     }
 
     public function test_comments_render_filament_user_avatars_from_gravatar(): void
@@ -631,7 +635,7 @@ class BookingCommentsTest extends TestCase
         [, $member, $booking] = $this->party();
         $member->update(['email' => 'Ada@Example.COM']);
         Comment::factory()->forBooking($booking)->create([
-            'author_id' => $member->getKey(),
+            'author_id' => $member->id,
             'body' => 'Bring helmets.',
         ]);
 
@@ -652,7 +656,7 @@ class BookingCommentsTest extends TestCase
     {
         [, $member, $booking] = $this->party();
         Comment::factory()->forBooking($booking)->create([
-            'author_id' => $member->getKey(),
+            'author_id' => $member->id,
             'body' => 'Bring **helmets**.<script>alert(1)</script>',
         ]);
 
@@ -669,7 +673,7 @@ class BookingCommentsTest extends TestCase
     {
         [$manager, $member, $booking] = $this->party();
         Comment::factory()->forBooking($booking)->create([
-            'author_id' => $member->getKey(),
+            'author_id' => $member->id,
             'body' => 'On the booking',
         ]);
 
@@ -702,7 +706,7 @@ class BookingCommentsTest extends TestCase
         $member = User::factory()->create();
         $team->grant($member, MembershipRole::Member);
         $booking = Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
+            'team_id' => $team->id,
         ]);
         $booking->attendees()->attach($member->id, ['status' => BookingAttendeeStatus::Accepted->value]);
         $booking->attendees()->attach($manager->id, ['status' => BookingAttendeeStatus::Accepted->value]);

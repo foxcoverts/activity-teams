@@ -65,7 +65,7 @@ class DebriefWeatherSuggestionTest extends TestCase
             'longitude' => -1.13,
         ]);
         $booking = Booking::factory()->create([
-            'venue_id' => $venue->getKey(),
+            'venue_id' => $venue->id,
             'start_at' => Carbon::parse('2026-06-01 10:00:00', 'Europe/London')->utc(),
             'end_at' => Carbon::parse('2026-06-01 13:00:00', 'Europe/London')->utc(),
             'timezone' => 'Europe/London',
@@ -89,13 +89,31 @@ class DebriefWeatherSuggestionTest extends TestCase
             'longitude' => -1.13,
         ]);
         $booking = Booking::factory()->create([
-            'venue_id' => $venue->getKey(),
+            'venue_id' => $venue->id,
             'start_at' => Carbon::parse('2026-06-01 10:00:00', 'Europe/London')->utc(),
             'end_at' => Carbon::parse('2026-06-01 12:00:00', 'Europe/London')->utc(),
             'timezone' => 'Europe/London',
         ]);
 
         $this->assertNull(app(OpenMeteoWeatherService::class)->conditionForBooking($booking));
+    }
+
+    public function test_an_empty_weather_lookup_clears_the_hint_and_keeps_the_empty_placeholder(): void
+    {
+        Http::fake([
+            'https://api.open-meteo.com/v1/forecast*' => Http::response(['hourly' => ['time' => []]]),
+            'https://archive-api.open-meteo.com/v1/archive*' => Http::response(['hourly' => ['time' => []]]),
+        ]);
+        [$lead, $booking] = $this->debriefablePastBooking();
+        $this->actingAs($lead);
+
+        Livewire::test(ViewBooking::class, ['record' => $booking->getRouteKey()])
+            ->mountAction('completeDebrief')
+            ->assertMountedActionModalSee(['No weather', 'Looking up weather…'])
+            ->call('suggestCompleteDebriefWeather')
+            ->assertSet('mountedActions.0.data.weather', null)
+            ->assertMountedActionModalDontSee('Looking up weather…')
+            ->assertMountedActionModalSee('No weather');
     }
 
     public function test_suggest_complete_debrief_weather_fills_when_untouched(): void
@@ -164,8 +182,8 @@ class DebriefWeatherSuggestionTest extends TestCase
             'longitude' => -1.13,
         ]);
         $booking = Booking::factory()->forTeam($team)->confirmed()->create([
-            'venue_id' => $venue->getKey(),
-            'lead_instructor_id' => $lead->getKey(),
+            'venue_id' => $venue->id,
+            'lead_instructor_id' => $lead->id,
             'start_at' => Carbon::parse('2026-06-01 10:00:00', 'Europe/London')->utc(),
             'end_at' => Carbon::parse('2026-06-01 12:00:00', 'Europe/London')->utc(),
             'timezone' => 'Europe/London',

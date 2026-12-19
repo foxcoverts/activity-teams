@@ -43,11 +43,7 @@ final class TourNavigator
             return $recovery;
         }
 
-        if ($tour->pages() === []) {
-            return $this->urlForPage($pageClass);
-        }
-
-        return $this->urlForPage($tour->pages()[0] ?? null);
+        return $this->urlForPage($tour->pages()[0] ?? $pageClass);
     }
 
     /**
@@ -58,7 +54,8 @@ final class TourNavigator
      */
     public function tourEntry(Tour $tour, User $user, ?string $pageClass): ?array
     {
-        if ($tour->pages() === []) {
+        $pages = $tour->pages();
+        if ($pages === []) {
             if (! is_string($pageClass) || $pageClass === '') {
                 return null;
             }
@@ -72,9 +69,9 @@ final class TourNavigator
         }
 
         $recovery = $this->recoveryUrl($tour, $user, $pageClass);
-        $recoveryPage = $tour->pages()[0] ?? null;
+        $recoveryPage = $pages[0];
 
-        if ($recovery !== null && is_string($recoveryPage) && $recoveryPage !== '') {
+        if ($recovery !== null) {
             return [
                 'url' => $recovery,
                 'pageClass' => $recoveryPage,
@@ -84,7 +81,7 @@ final class TourNavigator
         /** @var list<class-string> $candidates */
         $candidates = method_exists($tour, 'entryPages') && $tour->entryPages() !== []
             ? $tour->entryPages()
-            : array_values(array_filter([$tour->pages()[0] ?? null]));
+            : [$recoveryPage];
 
         foreach ($candidates as $candidate) {
             $url = $this->urlForPage($candidate);
@@ -184,7 +181,7 @@ final class TourNavigator
      */
     public function urlForPage(?string $pageClass): ?string
     {
-        if ($pageClass === null || $pageClass === '' || ! method_exists($pageClass, 'getUrl')) {
+        if ($pageClass === null || ! method_exists($pageClass, 'getUrl')) {
             return null;
         }
 
@@ -280,10 +277,7 @@ final class TourNavigator
             mb_strtolower($tour->label()),
             ...array_map(
                 mb_strtolower(...),
-                array_values(array_filter(
-                    $tour->keywords(),
-                    fn (mixed $keyword): bool => is_string($keyword) && $keyword !== '',
-                )),
+                array_filter($tour->keywords(), self::isSearchableKeyword(...)),
             ),
         ];
 
@@ -294,5 +288,10 @@ final class TourNavigator
         }
 
         return false;
+    }
+
+    private static function isSearchableKeyword(mixed $keyword): bool
+    {
+        return is_string($keyword) && $keyword !== '';
     }
 }

@@ -70,8 +70,8 @@ class MemberResourceTest extends TestCase
 
         $activity = Activity::factory()->create();
         $venue = Venue::factory()->create();
-        $team->activities()->sync([$activity->getKey()]);
-        $team->venues()->sync([$venue->getKey()]);
+        $team->activities()->sync([$activity->id]);
+        $team->venues()->sync([$venue->id]);
 
         $store = Lock::factory()
             ->requiredFor($activity, $venue)
@@ -83,7 +83,7 @@ class MemberResourceTest extends TestCase
         $key = array_search(QualificationsRelationManager::class, MemberResource::getRelations(), true);
         $this->assertNotFalse($key);
 
-        Livewire::test(ViewMember::class, ['record' => $member->getKey()])
+        Livewire::test(ViewMember::class, ['record' => $member->id])
             ->assertSet('activeRelationManager', $key);
     }
 }

@@ -448,7 +448,7 @@ class TimelineProvider extends ServiceProvider
             && filled($attendeeId)
             && (string) $viewer->getKey() === (string) $attendeeId;
 
-        if ($isSelf && $status instanceof BookingAttendeeStatus) {
+        if ($isSelf) {
             return [$causerName, static::selfBookingAttendancePhrase($status)];
         }
 
@@ -554,7 +554,7 @@ class TimelineProvider extends ServiceProvider
 
     /**
      * @param  iterable<mixed>  $ids
-     * @return Collection<int, string>
+     * @return Collection<int, non-falsy-string>
      */
     protected static function linkedUsers(
         Timeline $timeline,
@@ -589,7 +589,7 @@ class TimelineProvider extends ServiceProvider
     }
 
     /**
-     * @param  Collection<int, string>  $labels
+     * @param  Collection<int, covariant string>  $labels
      */
     protected static function naturalList(Collection $labels): string
     {
@@ -727,7 +727,7 @@ class TimelineProvider extends ServiceProvider
             && filled($userId)
             && (string) $viewer->getKey() === (string) $userId;
 
-        if ($isSelf && $status instanceof TaskAttendeeStatus) {
+        if ($isSelf) {
             return static::withActor($timeline, $activity, $causerName, static::selfTaskResponsePhrase($status));
         }
 

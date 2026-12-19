@@ -116,7 +116,7 @@ class LogbookTest extends TestCase
         $this->assertEqualsWithDelta(3.5, (float) $state['hours'], 0.001);
         $this->assertSame(12, $state['participant_count']);
         $this->assertSame('Cloudy', $state['weather']);
-        $this->assertNull($state['notes']);
+        $this->assertArrayIsIdenticalToArrayOnlyConsideringListOfKeys(['notes' => null], $state, ['notes']);
         $this->assertSame('Instructor', $state['role']);
         $this->assertSame('Lead debrief notes', $state['debrief_notes']);
 
@@ -133,7 +133,7 @@ class LogbookTest extends TestCase
         $this->assertSame('Instructor', $state['role']);
         $this->assertNull($state['participant_count']);
         $this->assertNull($state['weather']);
-        $this->assertNull($state['notes']);
+        $this->assertArrayIsIdenticalToArrayOnlyConsideringListOfKeys(['notes' => null], $state, ['notes']);
         $this->assertNull($state['debrief_notes']);
     }
 

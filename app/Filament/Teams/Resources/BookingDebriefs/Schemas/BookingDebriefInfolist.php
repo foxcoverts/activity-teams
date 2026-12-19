@@ -26,7 +26,7 @@ class BookingDebriefInfolist
                     TextEntry::make('booking.activity_title')
                         ->label(__('Activity'))
                         ->state(fn (BookingDebrief $record): string => $record->booking?->activityTitle() ?? '-')
-                        ->url(fn (BookingDebrief $record): ?string => static::bookingUrl($record->booking))
+                        ->url(fn (BookingDebrief $record): ?string => self::bookingUrl($record->booking))
                         ->color('primary'),
                     TextEntry::make('booking.audience.name')
                         ->label(__('Audience'))

@@ -195,7 +195,7 @@ class ActivityQualificationRequirementTest extends TestCase
         $this->assertTrue($pairing->metBy($member));
 
         $booking = Booking::factory()->create([
-            'activity_id' => $activity->getKey(),
+            'activity_id' => $activity->id,
             'start_at' => '2026-11-02 09:30:00',
             'end_at' => '2026-11-02 16:00:00',
             'timezone' => 'Europe/London',
@@ -204,7 +204,7 @@ class ActivityQualificationRequirementTest extends TestCase
         $this->assertFalse($pairing->metBy($member, $booking));
 
         $lastDay = Booking::factory()->create([
-            'activity_id' => $activity->getKey(),
+            'activity_id' => $activity->id,
             'start_at' => '2026-11-01 09:30:00',
             'end_at' => '2026-11-01 16:00:00',
             'timezone' => 'Europe/London',
@@ -223,7 +223,7 @@ class ActivityQualificationRequirementTest extends TestCase
 
         $this->assertSame([], $booking->fresh()->leadOptions());
         $this->assertSame(
-            ['Adult' => [(string) $member->getKey() => Person::optionLabel($member)]],
+            ['Adult' => [(string) $member->id => Person::optionLabel($member)]],
             $lastDay->fresh()->leadOptions(),
         );
     }
@@ -308,7 +308,7 @@ class ActivityQualificationRequirementTest extends TestCase
                 'name' => 'Scout climbing',
                 'activityAudiences' => [
                     [
-                        'audience_id' => $audience->getKey(),
+                        'audience_id' => $audience->id,
                         'qualificationRequirements' => [
                             [
                                 'kind' => 'scout_permit',
@@ -367,7 +367,7 @@ class ActivityQualificationRequirementTest extends TestCase
                 'name' => 'Canoeing',
                 'activityAudiences' => [
                     [
-                        'audience_id' => $audience->getKey(),
+                        'audience_id' => $audience->id,
                         'qualificationRequirements' => [
                             [
                                 'kind' => 'scout_permit',
@@ -392,7 +392,7 @@ class ActivityQualificationRequirementTest extends TestCase
         $this->assertSame(2, $activity->activityAudiences()->first()?->qualificationRequirements()->count());
         $this->assertSame(
             ['Canoeing Open Inland', 'Canoeing River'],
-            $activity->activityAudiences()->first()?->qualificationRequirements()->orderBy('sort')->get()->map(fn ($row) => $row->criteria['activity'])->all(),
+            $activity->activityAudiences()->firstOrFail()->qualificationRequirements()->orderBy('sort')->get()->map(fn ($row) => $row->criteria['activity'])->all(),
         );
     }
 
@@ -423,7 +423,7 @@ class ActivityQualificationRequirementTest extends TestCase
         ])->callTableAction('delete', $pairing)
             ->assertNotified(__('An activity must keep at least one audience.'));
 
-        $this->assertTrue($activity->activityAudiences()->whereKey($pairing->getKey())->exists());
+        $this->assertTrue($activity->activityAudiences()->whereKey($pairing->id)->exists());
     }
 
     public function test_can_remove_an_audience_when_another_remains(): void
@@ -435,8 +435,8 @@ class ActivityQualificationRequirementTest extends TestCase
             ->withAudience($firstAudience)
             ->andAudience($secondAudience)
             ->create();
-        $first = $activity->activityAudiences()->where('audience_id', $firstAudience->getKey())->sole();
-        $second = $activity->activityAudiences()->where('audience_id', $secondAudience->getKey())->sole();
+        $first = $activity->activityAudiences()->where('audience_id', $firstAudience->id)->sole();
+        $second = $activity->activityAudiences()->where('audience_id', $secondAudience->id)->sole();
         $this->actingAs($admin);
 
         Livewire::test(ActivityAudiencesRelationManager::class, [
@@ -444,8 +444,8 @@ class ActivityQualificationRequirementTest extends TestCase
             'pageClass' => EditActivity::class,
         ])->callTableAction('delete', $first);
 
-        $this->assertFalse($activity->activityAudiences()->whereKey($first->getKey())->exists());
-        $this->assertTrue($activity->activityAudiences()->whereKey($second->getKey())->exists());
+        $this->assertFalse($activity->activityAudiences()->whereKey($first->id)->exists());
+        $this->assertTrue($activity->activityAudiences()->whereKey($second->id)->exists());
     }
 
     public function test_adding_qualifications_preselects_the_only_audience(): void
@@ -459,7 +459,7 @@ class ActivityQualificationRequirementTest extends TestCase
             'ownerRecord' => $activity,
             'pageClass' => EditActivity::class,
         ])->mountTableAction('create')
-            ->assertSet('mountedActions.0.data.audience_id', $audience->getKey());
+            ->assertSet('mountedActions.0.data.audience_id', $audience->id);
 
         Audience::factory()->create(['name' => 'Guides']);
 

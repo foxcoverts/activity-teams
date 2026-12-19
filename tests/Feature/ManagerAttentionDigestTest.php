@@ -49,8 +49,8 @@ class ManagerAttentionDigestTest extends TestCase
         });
 
         $this->assertDatabaseHas('manager_attention_notifications', [
-            'user_id' => $manager->getKey(),
-            'booking_id' => $booking->getKey(),
+            'user_id' => $manager->id,
+            'booking_id' => $booking->id,
             'triage' => TentativeTriage::Unstaffed->value,
         ]);
     }
@@ -95,8 +95,8 @@ class ManagerAttentionDigestTest extends TestCase
         $fresh = $this->unstaffedBooking($team, days: 22, label: 'Brand new');
 
         ManagerAttentionNotification::query()->create([
-            'user_id' => $manager->getKey(),
-            'booking_id' => $stale->getKey(),
+            'user_id' => $manager->id,
+            'booking_id' => $stale->id,
             'triage' => TentativeTriage::Unstaffed,
             'nudge_tier' => ScheduleNudgeTier::Month,
             'notified_at' => now()->subDay(),
@@ -121,10 +121,10 @@ class ManagerAttentionDigestTest extends TestCase
                 && ! str_contains($html, 'Manage notifications');
         });
 
-        $this->assertSame(2, ManagerAttentionNotification::query()->where('user_id', $manager->getKey())->count());
+        $this->assertSame(2, ManagerAttentionNotification::query()->where('user_id', $manager->id)->count());
         $this->assertTrue(
             ManagerAttentionNotification::query()
-                ->where('booking_id', $fresh->getKey())
+                ->where('booking_id', $fresh->id)
                 ->where('triage', TentativeTriage::Unstaffed)
                 ->exists(),
         );
@@ -139,8 +139,8 @@ class ManagerAttentionDigestTest extends TestCase
         $booking = $this->unstaffedBooking($team, days: 20);
 
         ManagerAttentionNotification::query()->create([
-            'user_id' => $manager->getKey(),
-            'booking_id' => $booking->getKey(),
+            'user_id' => $manager->id,
+            'booking_id' => $booking->id,
             'triage' => TentativeTriage::Unstaffed,
             'nudge_tier' => ScheduleNudgeTier::Month,
             'notified_at' => now()->subDay(),
@@ -186,8 +186,8 @@ class ManagerAttentionDigestTest extends TestCase
         $booking = $this->unstaffedBooking($team, days: 20);
 
         ManagerAttentionNotification::query()->create([
-            'user_id' => $manager->getKey(),
-            'booking_id' => $booking->getKey(),
+            'user_id' => $manager->id,
+            'booking_id' => $booking->id,
             'triage' => TentativeTriage::Unstaffed,
             'nudge_tier' => null,
             'notified_at' => now()->subDays(30),
@@ -214,7 +214,7 @@ class ManagerAttentionDigestTest extends TestCase
 
         $this->assertSame(
             TentativeTriage::Unstaffed,
-            ManagerAttentionNotification::query()->where('booking_id', $booking->getKey())->first()?->triage,
+            ManagerAttentionNotification::query()->where('booking_id', $booking->id)->first()?->triage,
         );
 
         Mail::fake();
@@ -230,7 +230,7 @@ class ManagerAttentionDigestTest extends TestCase
 
         $this->assertSame(
             TentativeTriage::AtRisk,
-            ManagerAttentionNotification::query()->where('booking_id', $booking->getKey())->first()?->triage,
+            ManagerAttentionNotification::query()->where('booking_id', $booking->id)->firstOrFail()->triage,
         );
     }
 
@@ -248,7 +248,7 @@ class ManagerAttentionDigestTest extends TestCase
             'requires_lead_instructor' => true,
         ]);
 
-        Booking::query()->whereKey($booking->getKey())->update([
+        Booking::query()->whereKey($booking->id)->update([
             'created_at' => now()->subDays(30),
             'updated_at' => now()->subDays(30),
         ]);
@@ -287,13 +287,13 @@ class ManagerAttentionDigestTest extends TestCase
         Mail::assertQueued(ManagerAttentionNudgeMail::class);
         $this->assertTrue(
             ManagerAttentionNotification::query()
-                ->where('user_id', $first->getKey())
-                ->where('booking_id', $booking->getKey())
+                ->where('user_id', $first->id)
+                ->where('booking_id', $booking->id)
                 ->exists(),
         );
         $this->assertFalse(
             ManagerAttentionNotification::query()
-                ->where('user_id', $second->getKey())
+                ->where('user_id', $second->id)
                 ->exists(),
         );
 
@@ -348,7 +348,7 @@ class ManagerAttentionDigestTest extends TestCase
         ]);
 
         if ($ageDays > 0) {
-            Booking::query()->whereKey($booking->getKey())->update([
+            Booking::query()->whereKey($booking->id)->update([
                 'created_at' => now()->subDays($ageDays),
                 'updated_at' => now()->subDays($ageDays),
             ]);

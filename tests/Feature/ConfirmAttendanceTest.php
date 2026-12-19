@@ -44,7 +44,7 @@ class ConfirmAttendanceTest extends TestCase
         $member = User::factory()->teamMember()->create();
         $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
 
-        $attendance = $booking->attendees()->find($member)->attendance;
+        $attendance = $booking->attendees()->findOrFail($member->id)->attendance;
 
         $this->assertInstanceOf(PastBookingAttendeeStatus::class, $attendance->status);
         $this->assertSame(BookingAttendeeStatus::Accepted->value, $attendance->status->value);
@@ -60,7 +60,7 @@ class ConfirmAttendanceTest extends TestCase
         $member = User::factory()->teamMember()->create();
         $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
 
-        $attendance = $booking->attendees()->find($member)->attendance;
+        $attendance = $booking->attendees()->findOrFail($member->id)->attendance;
 
         $this->assertInstanceOf(BookingAttendeeStatus::class, $attendance->status);
         $this->assertSame(__('Can help'), $attendance->status->getLabel());
@@ -126,14 +126,14 @@ class ConfirmAttendanceTest extends TestCase
             ->assertTableActionVisible('confirmAttendees')
             ->callTableAction('confirmAttendees', data: [
                 'needs_confirming' => [[
-                    'user_id' => (string) $member->getKey(),
+                    'user_id' => (string) $member->id,
                     'name' => $member->name,
                     'mark' => null,
                 ]],
                 'confirmed' => [],
             ]);
 
-        $attendance = $booking->fresh()->attendees()->find($member)->attendance;
+        $attendance = $booking->fresh()->attendees()->findOrFail($member->id)->attendance;
         $this->assertTrue($attendance->isAccepted());
         $this->assertNull($attendance->attendance_confirmed_at);
         Notification::assertNothingSent();
@@ -175,10 +175,10 @@ class ConfirmAttendanceTest extends TestCase
         $form = $this->guests($booking)
             ->mountTableAction('confirmAttendees')
             ->set('mountedActions.0.data.show_add_person', true)
-            ->set('mountedActions.0.data.add_user_id', (string) $walkIn->getKey());
+            ->set('mountedActions.0.data.add_user_id', (string) $walkIn->id);
 
         $needs = collect($form->get('mountedActions.0.data.needs_confirming') ?? [])->values();
-        $added = $needs->firstWhere('user_id', (string) $walkIn->getKey());
+        $added = $needs->firstWhere('user_id', (string) $walkIn->id);
 
         $this->assertNotNull($added);
         $this->assertSame(ConfirmAttendanceAction::MARK_CONFIRM, $added['mark'] ?? null);
@@ -204,14 +204,14 @@ class ConfirmAttendanceTest extends TestCase
         $this->guests($booking)
             ->callTableAction('confirmAttendees', data: [
                 'needs_confirming' => [[
-                    'user_id' => (string) $member->getKey(),
+                    'user_id' => (string) $member->id,
                     'name' => $member->name,
                     'mark' => ConfirmAttendanceAction::MARK_CONFIRM,
                 ]],
                 'confirmed' => [],
             ]);
 
-        $attendance = $booking->fresh()->attendees()->find($member)->attendance;
+        $attendance = $booking->fresh()->attendees()->findOrFail($member->id)->attendance;
         $this->assertTrue($attendance->isAccepted());
         $this->assertNotNull($attendance->attendance_confirmed_at);
 
@@ -220,7 +220,7 @@ class ConfirmAttendanceTest extends TestCase
 
         $this->assertSame([], $form->get('mountedActions.0.data.needs_confirming') ?? []);
         $this->assertCount(1, $confirmedRows);
-        $this->assertSame((string) $member->getKey(), $confirmedRows[0]['user_id']);
+        $this->assertSame((string) $member->id, $confirmedRows[0]['user_id']);
         $this->assertSame(ConfirmAttendanceAction::MARK_CONFIRM, $confirmedRows[0]['mark']);
 
         Notification::assertNotSentTo($member, AttendanceRecordedNotification::class);
@@ -242,10 +242,10 @@ class ConfirmAttendanceTest extends TestCase
         $this->actingAs($manager);
 
         app(ConfirmAttendanceAction::class)($booking, $manager, [
-            (string) $accepted->getKey() => ConfirmAttendanceAction::MARK_DECLINE,
+            (string) $accepted->id => ConfirmAttendanceAction::MARK_DECLINE,
         ]);
 
-        $attendance = $booking->fresh()->attendees()->find($accepted)->attendance;
+        $attendance = $booking->fresh()->attendees()->findOrFail($accepted->id)->attendance;
         $this->assertTrue($attendance->isDeclined());
         $this->assertNull($attendance->attendance_confirmed_at);
 
@@ -263,7 +263,7 @@ class ConfirmAttendanceTest extends TestCase
         $booking = Booking::factory()->confirmed()->create([
             'start_at' => now()->subHour(),
             'end_at' => now()->addHour(),
-            'lead_instructor_id' => $lead->getKey(),
+            'lead_instructor_id' => $lead->id,
         ]);
         $this->attend($booking, $lead, BookingAttendeeStatus::Accepted);
         $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
@@ -274,14 +274,14 @@ class ConfirmAttendanceTest extends TestCase
             ->assertTableActionVisible('confirmAttendees')
             ->callTableAction('confirmAttendees', data: [
                 'needs_confirming' => [[
-                    'user_id' => (string) $member->getKey(),
+                    'user_id' => (string) $member->id,
                     'name' => $member->name,
                     'mark' => ConfirmAttendanceAction::MARK_CONFIRM,
                 ]],
                 'confirmed' => [],
             ]);
 
-        $this->assertNotNull($booking->fresh()->attendees()->find($member)->attendance->attendance_confirmed_at);
+        $this->assertNotNull($booking->fresh()->attendees()->findOrFail($member->id)->attendance->attendance_confirmed_at);
     }
 
     public function test_confirming_accepted_attendance_does_not_write_an_activity_row(): void
@@ -297,10 +297,10 @@ class ConfirmAttendanceTest extends TestCase
         $this->actingAs($manager);
 
         app(ConfirmAttendanceAction::class)($booking, $manager, [
-            (string) $member->getKey() => ConfirmAttendanceAction::MARK_CONFIRM,
+            (string) $member->id => ConfirmAttendanceAction::MARK_CONFIRM,
         ]);
 
-        $this->assertNotNull($booking->fresh()->attendees()->find($member)->attendance->attendance_confirmed_at);
+        $this->assertNotNull($booking->fresh()->attendees()->findOrFail($member->id)->attendance->attendance_confirmed_at);
         $this->assertNull(ActivityLog::query()->where('event', 'attendance_confirmed')->first());
     }
 
@@ -317,7 +317,7 @@ class ConfirmAttendanceTest extends TestCase
         $this->actingAs($manager);
 
         app(ConfirmAttendanceAction::class)($booking, $manager, [
-            (string) $member->getKey() => ConfirmAttendanceAction::MARK_CONFIRM,
+            (string) $member->id => ConfirmAttendanceAction::MARK_CONFIRM,
         ]);
 
         $activity = ActivityLog::query()->where('event', 'attendance_confirmed')->first();

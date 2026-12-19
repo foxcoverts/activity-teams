@@ -11,7 +11,7 @@ enum AgeGroup: string implements HasColor, HasLabel
     case Under18 = 'under_18';
     case Adult = 'adult';
 
-    public function getLabel(): ?string
+    public function getLabel(): string
     {
         return match ($this) {
             self::Under18 => __('Under 18'),

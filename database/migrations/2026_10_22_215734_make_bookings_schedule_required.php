@@ -11,7 +11,7 @@ return new class extends Migration
     {
         DB::table('bookings')->whereNull('timezone')->update(['timezone' => 'Europe/London']);
 
-        Schema::table('bookings', function (Blueprint $table) {
+        Schema::table('bookings', function (Blueprint $table): void {
             $table->string('timezone', 100)->nullable(false)->change();
             $table->timestamp('start_at')->nullable(false)->change();
             $table->timestamp('end_at')->nullable(false)->change();
@@ -20,7 +20,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('bookings', function (Blueprint $table) {
+        Schema::table('bookings', function (Blueprint $table): void {
             $table->string('timezone', 100)->nullable()->change();
             $table->timestamp('start_at')->nullable()->change();
             $table->timestamp('end_at')->nullable()->change();

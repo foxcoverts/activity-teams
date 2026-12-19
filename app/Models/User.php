@@ -13,6 +13,7 @@ use App\Notifications\VerifyEmailAddressNotification;
 use App\Support\Avatars;
 use App\Support\ManagerAttention;
 use App\Support\ResolveEmailBouncedInbox;
+use Carbon\CarbonTimeZone;
 use Database\Factories\UserFactory;
 use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
 use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
@@ -33,14 +34,91 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\DatabaseNotificationCollection;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use SensitiveParameter;
+use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
+/**
+ * @property string $id
+ * @property string $name
+ * @property string|null $email
+ * @property Carbon|null $email_verified_at
+ * @property Carbon|null $email_bounced_at
+ * @property string|null $email_bounce_category
+ * @property Carbon|null $privacy_notice_accepted_at
+ * @property Carbon|null $profile_confirmed_at
+ * @property bool $tours_auto_start
+ * @property string|null $password
+ * @property string|null $app_authentication_secret
+ * @property array<array-key, mixed>|null $app_authentication_recovery_codes
+ * @property bool $has_email_authentication
+ * @property CarbonTimeZone|null $timezone
+ * @property bool $under_18
+ * @property bool $suspended
+ * @property bool $oversight
+ * @property bool $is_system_admin
+ * @property string|null $phone
+ * @property string|null $emergency_name
+ * @property string|null $emergency_phone
+ * @property string|null $feed_token
+ * @property array<array-key, mixed>|null $mail_preferences
+ * @property string|null $mail_preference_token
+ * @property string|null $remember_token
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
+ * @property-read EloquentCollection<int, Activity> $activitiesAsSubject
+ * @property-read int|null $activities_as_subject_count
+ * @property-read EloquentCollection<int, Task> $assignedTasks
+ * @property-read int|null $assigned_tasks_count
+ * @property-read BookingAttendance|null $attendance
+ * @property-read EloquentCollection<int, Booking> $bookings
+ * @property-read int|null $bookings_count
+ * @property-read string $uid
+ * @property-read TeamInvitation|null $invitation
+ * @property-read EloquentCollection<int, Key> $keys
+ * @property-read int|null $keys_count
+ * @property-read EloquentCollection<int, Booking> $ledBookings
+ * @property-read int|null $led_bookings_count
+ * @property-read EloquentCollection<int, LogbookEntry> $logbookEntries
+ * @property-read int|null $logbook_entries_count
+ * @property-read TeamMembership|null $pivot
+ * @property-read EloquentCollection<int, Team> $managedTeams
+ * @property-read int|null $managed_teams_count
+ * @property-read EloquentCollection<int, TeamMembership> $memberships
+ * @property-read int|null $memberships_count
+ * @property-read EloquentCollection<int, NotificationSetting> $notificationSettings
+ * @property-read int|null $notification_settings_count
+ * @property-read DatabaseNotificationCollection<int, InboxNotification> $notifications
+ * @property-read int|null $notifications_count
+ * @property-read EloquentCollection<int, Qualification> $qualifications
+ * @property-read int|null $qualifications_count
+ * @property-read EloquentCollection<int, TaskAttendance> $taskAttendances
+ * @property-read int|null $task_attendances_count
+ * @property-read EloquentCollection<int, Team> $teams
+ * @property-read int|null $teams_count
+ *
+ * @method static \Database\Factories\UserFactory factory($count = null, $state = [])
+ * @method static Builder<static>|User holding(\App\Models\Lock $key)
+ * @method static Builder<static>|User newModelQuery()
+ * @method static Builder<static>|User newQuery()
+ * @method static Builder<static>|User onlyTrashed()
+ * @method static Builder<static>|User ordered()
+ * @method static Builder<static>|User withTrashed(bool $withTrashed = true)
+ * @method static Builder<static>|User withoutTrashed()
+ *
+ * @mixin \Eloquent
+ *
+ * @phpstan-consistent-constructor
+ */
 class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery, HasAvatar, HasDefaultTenant, HasEmailAuthentication, HasTenants, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
@@ -153,9 +231,28 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return $this->email_bounced_at !== null;
     }
 
+    /**
+     * @return MorphMany<InboxNotification, $this>
+     */
     public function notifications(): MorphMany
     {
         return $this->morphMany(InboxNotification::class, 'notifiable')->latest();
+    }
+
+    /**
+     * @return MorphMany<InboxNotification, $this>
+     */
+    public function readNotifications(): MorphMany
+    {
+        return $this->notifications()->read();
+    }
+
+    /**
+     * @return MorphMany<InboxNotification, $this>
+     */
+    public function unreadNotifications(): MorphMany
+    {
+        return $this->notifications()->unread();
     }
 
     public function routeNotificationForMail(): array|string|null
@@ -336,6 +433,9 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return $tenants->first();
     }
 
+    /**
+     * @return BelongsToMany<Booking, $this, BookingAttendance, 'attendance'>
+     */
     public function bookings(): BelongsToMany
     {
         return $this->belongsToMany(Booking::class)
@@ -362,7 +462,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     }
 
     /**
-     * @return BelongsToMany<Task, $this>
+     * @return BelongsToMany<Task, $this, Pivot, 'attendance'>
      */
     public function assignedTasks(): BelongsToMany
     {
@@ -388,6 +488,9 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return $this->hasMany(Booking::class, 'lead_instructor_id');
     }
 
+    /**
+     * @return HasMany<Key, $this>
+     */
     public function keys(): HasMany
     {
         return $this->hasMany(Key::class, 'holder_id')->orderBy('name');
@@ -411,6 +514,9 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
             ->exists();
     }
 
+    /**
+     * @param  Builder<static>  $users
+     */
     public function scopeHolding(Builder $users, Lock $key): void
     {
         $users->whereHas(
@@ -428,7 +534,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
      */
     public function namesOfOpenedLocks(iterable $keys): array
     {
-        $wanted = collect($keys)->filter(fn (mixed $key): bool => $key instanceof Lock)->values();
+        $wanted = collect($keys)->values();
 
         if ($wanted->isEmpty()) {
             return [];
@@ -483,11 +589,17 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return false;
     }
 
+    /**
+     * @return HasMany<Qualification, $this>
+     */
     public function qualifications(): HasMany
     {
         return $this->hasMany(Qualification::class);
     }
 
+    /**
+     * @return HasOne<TeamInvitation, $this>
+     */
     public function invitation(): HasOne
     {
         return $this->hasOne(TeamInvitation::class);
@@ -602,11 +714,17 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return $roles;
     }
 
+    /**
+     * @return HasMany<TeamMembership, $this>
+     */
     public function memberships(): HasMany
     {
         return $this->hasMany(TeamMembership::class);
     }
 
+    /**
+     * @return BelongsToMany<Team, $this, TeamMembership>
+     */
     public function teams(): BelongsToMany
     {
         return $this->belongsToMany(Team::class, 'team_user')
@@ -616,6 +734,9 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
             ->using(TeamMembership::class);
     }
 
+    /**
+     * @return BelongsToMany<Team, $this, TeamMembership>
+     */
     public function managedTeams(): BelongsToMany
     {
         return $this->teams()->wherePivot('role', MembershipRole::Manager->value);
@@ -699,6 +820,9 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return (bool) $this->under_18;
     }
 
+    /**
+     * @param  Builder<static>  $query
+     */
     public function scopeOrdered(Builder $query): void
     {
         $query->orderBy('name');

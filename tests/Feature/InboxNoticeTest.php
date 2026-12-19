@@ -91,8 +91,8 @@ class InboxNoticeTest extends TestCase
         $other = Booking::factory()->create();
         $comment = Comment::factory()->create([
             'commentable_type' => Booking::class,
-            'commentable_id' => $booking->getKey(),
-            'author_id' => User::factory()->create()->getKey(),
+            'commentable_id' => $booking->id,
+            'author_id' => User::factory()->create()->id,
         ]);
 
         $member->notify(new CommentNotification($comment));
@@ -102,7 +102,7 @@ class InboxNoticeTest extends TestCase
         $booking->delete();
 
         $this->assertSame(1, $member->notifications()->count());
-        $this->assertSame((string) $other->getKey(), (string) $member->notifications()->first()->subjectId());
+        $this->assertSame((string) $other->id, (string) $member->notifications()->first()->subjectId());
     }
 
     public function test_deleting_a_task_removes_its_notice(): void
@@ -193,7 +193,7 @@ class InboxNoticeTest extends TestCase
         Filament::setCurrentPanel('member');
         $this->actingAs($member);
 
-        Livewire::test(ViewNotification::class, ['record' => $row->getKey()])
+        Livewire::test(ViewNotification::class, ['record' => $row->id])
             ->assertNotified(__('No longer available'))
             ->assertRedirect(InboxResource::getUrl(panel: 'member'));
 
@@ -210,8 +210,8 @@ class InboxNoticeTest extends TestCase
         $booking = Booking::factory()->create();
         $comment = Comment::factory()->create([
             'commentable_type' => Booking::class,
-            'commentable_id' => $booking->getKey(),
-            'author_id' => User::factory()->create()->getKey(),
+            'commentable_id' => $booking->id,
+            'author_id' => User::factory()->create()->id,
             'body' => 'I will be there!',
         ]);
         $member->notify(new CommentNotification($comment));

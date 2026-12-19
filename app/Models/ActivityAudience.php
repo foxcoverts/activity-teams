@@ -11,12 +11,36 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
+/**
+ * @property string $id
+ * @property string $activity_id
+ * @property string $audience_id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read EloquentCollection<int, \Spatie\Activitylog\Models\Activity> $activitiesAsSubject
+ * @property-read int|null $activities_as_subject_count
+ * @property-read Activity|null $activity
+ * @property-read Audience|null $audience
+ * @property-read ActivityAudienceCentreRequirement|null $centreRequirement
+ * @property-read EloquentCollection<int, ActivityAudienceCentreRequirement> $centreRequirements
+ * @property-read int|null $centre_requirements_count
+ * @property-read EloquentCollection<int, ActivityQualificationRequirement> $qualificationRequirements
+ * @property-read int|null $qualification_requirements_count
+ *
+ * @method static \Database\Factories\ActivityAudienceFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ActivityAudience newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ActivityAudience newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ActivityAudience query()
+ *
+ * @mixin \Eloquent
+ */
 class ActivityAudience extends Model
 {
     /** @use HasFactory<ActivityAudienceFactory> */
@@ -48,21 +72,33 @@ class ActivityAudience extends Model
         return LogOptions::defaults()->logFillable()->logOnlyDirty();
     }
 
+    /**
+     * @return BelongsTo<Activity, $this>
+     */
     public function activity(): BelongsTo
     {
         return $this->belongsTo(Activity::class);
     }
 
+    /**
+     * @return BelongsTo<Audience, $this>
+     */
     public function audience(): BelongsTo
     {
         return $this->belongsTo(Audience::class);
     }
 
+    /**
+     * @return HasOne<ActivityAudienceCentreRequirement, $this>
+     */
     public function centreRequirement(): HasOne
     {
         return $this->hasOne(ActivityAudienceCentreRequirement::class);
     }
 
+    /**
+     * @return HasMany<ActivityAudienceCentreRequirement, $this>
+     */
     public function centreRequirements(): HasMany
     {
         return $this->hasMany(ActivityAudienceCentreRequirement::class);
@@ -70,6 +106,8 @@ class ActivityAudience extends Model
 
     /**
      * Default (non-centre) qualification rows for this pairing.
+     *
+     * @return HasMany<ActivityQualificationRequirement, $this>
      */
     public function qualificationRequirements(): HasMany
     {
@@ -107,7 +145,7 @@ class ActivityAudience extends Model
 
         $centre = $this->centreRequirement()->with('qualificationRequirements')->first();
 
-        return $centre?->qualificationRequirements ?? collect();
+        return $centre->qualificationRequirements ?? collect();
     }
 
     /**
@@ -136,7 +174,7 @@ class ActivityAudience extends Model
 
         $booking->loadMissing('venue');
 
-        if (! ($booking->venue?->requires_centre_qualifications ?? false)) {
+        if (! ($booking->venue->requires_centre_qualifications ?? false)) {
             return false;
         }
 

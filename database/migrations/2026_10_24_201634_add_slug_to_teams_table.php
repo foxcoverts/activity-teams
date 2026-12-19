@@ -10,7 +10,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('teams', function (Blueprint $table) {
+        Schema::table('teams', function (Blueprint $table): void {
             $table->string('slug')->nullable()->after('name');
         });
 
@@ -40,7 +40,7 @@ return new class extends Migration
                     ->update(['slug' => $slug]);
             });
 
-        Schema::table('teams', function (Blueprint $table) {
+        Schema::table('teams', function (Blueprint $table): void {
             $table->string('slug')->nullable(false)->change();
             $table->unique('slug');
         });
@@ -48,7 +48,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('teams', function (Blueprint $table) {
+        Schema::table('teams', function (Blueprint $table): void {
             $table->dropUnique(['slug']);
             $table->dropColumn('slug');
         });

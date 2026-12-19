@@ -47,7 +47,7 @@ class TeamIsolationTest extends TestCase
     private function booking(Team $team, string $group, bool $confirmed = true): Booking
     {
         return Booking::factory()
-            ->state(['team_id' => $team->getKey(), 'group_name' => $group])
+            ->state(['team_id' => $team->id, 'group_name' => $group])
             ->when($confirmed, fn ($factory) => $factory->confirmed())
             ->create();
     }
@@ -83,7 +83,7 @@ class TeamIsolationTest extends TestCase
     {
         $manager = $this->person($this->climbing, MembershipRole::Manager);
         $archeryBooking = $this->booking($this->archery, 'Archery group', confirmed: false);
-        $cancelled = Booking::factory()->cancelled()->create(['team_id' => $this->archery->getKey()]);
+        $cancelled = Booking::factory()->cancelled()->create(['team_id' => $this->archery->id]);
 
         Filament::setCurrentPanel('teams');
         $this->actingAs($manager);
@@ -156,9 +156,9 @@ class TeamIsolationTest extends TestCase
         $person = $this->person($this->climbing, MembershipRole::Member);
         $this->person($this->archery, MembershipRole::Member, $person);
         $climbingConfirmed = $this->booking($this->climbing, 'Climbing confirmed');
-        $climbingConfirmed->attendees()->attach($person->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
+        $climbingConfirmed->attendees()->attach($person->id, ['status' => BookingAttendeeStatus::Accepted->value]);
         $archeryConfirmed = $this->booking($this->archery, 'Archery confirmed');
-        $archeryConfirmed->attendees()->attach($person->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
+        $archeryConfirmed->attendees()->attach($person->id, ['status' => BookingAttendeeStatus::Accepted->value]);
         $archeryTentative = $this->booking($this->archery, 'Archery tentative', confirmed: false);
         $otherTeam = Team::factory()->create();
         $otherConfirmed = $this->booking($otherTeam, 'Other confirmed');
@@ -179,7 +179,7 @@ class TeamIsolationTest extends TestCase
         $this->person($this->archery, MembershipRole::Manager);
         $attended = $this->booking($this->archery, 'Archery attended');
         $other = $this->booking($this->archery, 'Archery other');
-        $attended->attendees()->attach($leaver->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
+        $attended->attendees()->attach($leaver->id, ['status' => BookingAttendeeStatus::Accepted->value]);
 
         $this->archery->recordLeft($leaver);
 

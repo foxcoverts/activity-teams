@@ -68,7 +68,7 @@ class BookingNotificationTest extends TestCase
         $this->assertSame($reference, $leadNeeded->headers()->referencesString());
 
         $html = $updated->render();
-        $respondUrl = route('respond', [$booking, $attendee, 'invite' => $booking->attendees()->find($attendee)->attendance->token]);
+        $respondUrl = route('respond', [$booking, $attendee, 'invite' => $booking->attendees()->findOrFail($attendee->id)->attendance->token]);
 
         $this->assertStringContainsString('Booking updated', $html);
         $this->assertStringContainsString('You said you can help.', $html);
@@ -85,7 +85,7 @@ class BookingNotificationTest extends TestCase
     public function test_unanswered_update_offers_yes_maybe_and_no(): void
     {
         [$booking, $attendee] = $this->bookingWithAttendee();
-        $token = $booking->attendees()->find($attendee)->attendance->token;
+        $token = $booking->attendees()->findOrFail($attendee->id)->attendance->token;
 
         $html = (new BookingChangedMail($booking, $attendee))->render();
 
@@ -142,8 +142,8 @@ class BookingNotificationTest extends TestCase
         [$booking, $attendee] = $this->bookingWithAttendee(BookingAttendeeStatus::Accepted);
 
         DB::table('booking_user')
-            ->where('booking_id', $booking->getKey())
-            ->where('user_id', $attendee->getKey())
+            ->where('booking_id', $booking->id)
+            ->where('user_id', $attendee->id)
             ->update(['token' => null]);
 
         $html = (new BookingChangedMail($booking->fresh(), $attendee))->render();
@@ -579,7 +579,7 @@ class BookingNotificationTest extends TestCase
         $otherAudience = Audience::factory()->create(['name' => 'Adults']);
         $booking->loadMissing('activity');
         $booking->activity->activityAudiences()->firstOrCreate([
-            'audience_id' => $otherAudience->getKey(),
+            'audience_id' => $otherAudience->id,
         ]);
         $sequence = $booking->sequence;
 

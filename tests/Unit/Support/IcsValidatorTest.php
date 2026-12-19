@@ -42,7 +42,7 @@ class IcsValidatorTest extends TestCase
 
         $this->assertNotEmpty($messages);
         $this->assertTrue(
-            collect($messages)->every(fn (array $warning): bool => ($warning['level'] ?? 0) >= 3),
+            collect($messages)->every(fn (array $warning): bool => $warning['level'] >= 3),
         );
 
         $invalid = IcsValidator::invalidMessages($ics);

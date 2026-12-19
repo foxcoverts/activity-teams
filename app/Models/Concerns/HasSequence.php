@@ -4,14 +4,13 @@ namespace App\Models\Concerns;
 
 trait HasSequence
 {
-    abstract protected function sequenced(): array|false;
+    /** @return list<string> */
+    abstract protected function sequenced(): array;
 
     public static function bootHasSequence(): void
     {
-        static::saving(function ($model) {
-            if ($model->usesSequence()) {
-                $model->updateSequence();
-            }
+        static::saving(function (self $model): void {
+            $model->updateSequence();
         });
     }
 
@@ -33,11 +32,6 @@ trait HasSequence
     public function freshSequence(): int
     {
         return 0;
-    }
-
-    public function usesSequence(): bool
-    {
-        return $this->sequenced() !== false;
     }
 
     public function getSequenceColumn(): ?string

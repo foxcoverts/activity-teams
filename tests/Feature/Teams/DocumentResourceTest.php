@@ -78,7 +78,7 @@ class DocumentResourceTest extends TestCase
         $document = Document::factory()->forTeam($climbing)->create([
             'title' => 'Wall procedure',
             'notes' => 'Keep **this** with the kit.',
-            'uploader_id' => $manager->getKey(),
+            'uploader_id' => $manager->id,
         ]);
 
         $this->actingAs(User::factory()->teamMember($climbing)->create());
@@ -90,7 +90,7 @@ class DocumentResourceTest extends TestCase
             ->assertDontSeeText('**this**')
             ->assertDontSeeText('Zelda Uploader');
 
-        Livewire::test(ViewDocument::class, ['record' => $document->getKey()])
+        Livewire::test(ViewDocument::class, ['record' => $document->id])
             ->assertSuccessful()
             ->assertSeeHtml('<strong>this</strong>')
             ->assertDontSeeText('**this**')
@@ -140,12 +140,12 @@ class DocumentResourceTest extends TestCase
         $document = Document::query()->where('title', 'Risk assessment')->first();
 
         $this->assertNotNull($document);
-        $this->assertSame($team->getKey(), $document->team_id);
-        $this->assertSame($manager->getKey(), $document->uploader_id);
+        $this->assertSame($team->id, $document->team_id);
+        $this->assertSame($manager->id, $document->uploader_id);
         $this->assertSame('risk-assessment.pdf', $document->file_name);
         $this->assertSame('Keep this with the kit.', $document->notes);
         Storage::disk('local')->assertExists($document->file_path);
-        $this->assertNotNull($document->file_size);
+        $this->assertSame(Storage::disk('local')->size($document->file_path), $document->file_size);
     }
 
     public function test_choosing_a_file_fills_sanitised_filename_and_title(): void
@@ -175,7 +175,7 @@ class DocumentResourceTest extends TestCase
 
         $this->actingAs($manager);
 
-        Livewire::test(EditDocument::class, ['record' => $document->getKey()])
+        Livewire::test(EditDocument::class, ['record' => $document->id])
             ->fillForm([
                 'file_name' => 'wall procedure.pdf',
             ])
@@ -185,7 +185,7 @@ class DocumentResourceTest extends TestCase
 
         $this->assertSame('wall procedure.pdf', $document->fresh()->file_name);
 
-        Livewire::test(EditDocument::class, ['record' => $document->getKey()])
+        Livewire::test(EditDocument::class, ['record' => $document->id])
             ->fillForm([
                 'file_name' => 'bad/name.pdf',
             ])
@@ -198,14 +198,14 @@ class DocumentResourceTest extends TestCase
         $manager = User::factory()->teamManager()->create();
         $team = $manager->managedTeams()->first();
         $document = Document::factory()->forTeam($team)->create([
-            'uploader_id' => $manager->getKey(),
+            'uploader_id' => $manager->id,
             'notes' => 'Original notes',
         ]);
         $oldPath = $document->file_path;
 
         $this->actingAs($manager);
 
-        Livewire::test(EditDocument::class, ['record' => $document->getKey()])
+        Livewire::test(EditDocument::class, ['record' => $document->id])
             ->fillForm([
                 'title' => $document->title,
                 'notes' => 'Updated notes',
@@ -216,7 +216,7 @@ class DocumentResourceTest extends TestCase
         $this->assertSame('Updated notes', $document->fresh()->notes);
         $this->assertSame($oldPath, $document->fresh()->file_path);
 
-        $newPath = 'documents/'.$team->getKey().'/replacement.pdf';
+        $newPath = 'documents/'.$team->id.'/replacement.pdf';
         Storage::disk('local')->put($newPath, '%PDF-1.4 replacement');
 
         $document->update([
@@ -238,22 +238,22 @@ class DocumentResourceTest extends TestCase
 
         $this->actingAs($manager);
 
-        Livewire::test(EditDocument::class, ['record' => $document->getKey()])
+        Livewire::test(EditDocument::class, ['record' => $document->id])
             ->callAction(DeleteAction::class);
 
         $this->assertSoftDeleted($document);
         Storage::disk('local')->assertExists($path);
 
-        Livewire::test(EditDocument::class, ['record' => $document->getKey()])
+        Livewire::test(EditDocument::class, ['record' => $document->id])
             ->callAction(RestoreAction::class);
 
         $this->assertNotSoftDeleted($document);
 
-        Livewire::test(EditDocument::class, ['record' => $document->getKey()])
+        Livewire::test(EditDocument::class, ['record' => $document->id])
             ->callAction(DeleteAction::class)
             ->callAction(ForceDeleteAction::class);
 
-        $this->assertDatabaseMissing('documents', ['id' => $document->getKey()]);
+        $this->assertDatabaseMissing('documents', ['id' => $document->id]);
         Storage::disk('local')->assertMissing($path);
     }
 
@@ -284,13 +284,13 @@ class DocumentResourceTest extends TestCase
             ['title' => 'Doc Two'],
             ['title' => 'Doc Three'],
         )->create([
-            'uploader_id' => $manager->getKey(),
+            'uploader_id' => $manager->id,
         ]);
         $trashed = Document::factory()->forTeam($team)->trashed()->count(2)->sequence(
             ['title' => 'Trashed One'],
             ['title' => 'Trashed Two'],
         )->create([
-            'uploader_id' => $manager->getKey(),
+            'uploader_id' => $manager->id,
         ]);
 
         Livewire::test(ListDocuments::class)

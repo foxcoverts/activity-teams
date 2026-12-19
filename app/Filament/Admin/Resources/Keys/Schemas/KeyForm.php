@@ -38,6 +38,7 @@ class KeyForm
                                 'holder',
                                 'name',
                                 function (Builder $query, ?Key $record): Builder {
+                                    /** @var Builder<User> $query */
                                     return $query
                                         ->withTrashed()
                                         ->where(function (Builder $holders) use ($record): void {

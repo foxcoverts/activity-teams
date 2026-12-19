@@ -16,7 +16,7 @@ class LegacyImportCommand extends Command
 {
     public function handle(LegacyImportRegistry $registry): int
     {
-        $only = array_values(array_filter($this->option('only') ?? []));
+        $only = array_values(array_filter($this->option('only')));
         $dryRun = (bool) $this->option('dry-run');
         $documentsPath = $this->option('documents-path');
 

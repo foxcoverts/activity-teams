@@ -92,7 +92,7 @@ class MailBounceWebhookTest extends TestCase
         $this->assertSame('recipient', $member->email_bounce_category);
         $this->assertSame(OutboundMailStatus::Bounced, $outbound->status);
         $this->assertDatabaseHas('mail_bounces', [
-            'outbound_mail_id' => $outbound->getKey(),
+            'outbound_mail_id' => $outbound->id,
             'provider' => 'forwardemail',
             'provider_message_id' => 'fe-email-1',
             'hard' => true,
@@ -135,7 +135,7 @@ class MailBounceWebhookTest extends TestCase
         $this->assertNull($member->email_bounced_at);
         $this->assertSame(OutboundMailStatus::Bounced, $outbound->status);
         $this->assertDatabaseHas('mail_bounces', [
-            'outbound_mail_id' => $outbound->getKey(),
+            'outbound_mail_id' => $outbound->id,
             'hard' => false,
             'category' => 'capacity',
         ]);
@@ -145,7 +145,7 @@ class MailBounceWebhookTest extends TestCase
     public function test_process_mail_bounce_releases_matching_inbox_row(): void
     {
         $manager = User::factory()->teamManager()->create();
-        $booking = Booking::factory()->create(['team_id' => $manager->managedTeams()->first()->getKey()]);
+        $booking = Booking::factory()->create(['team_id' => $manager->managedTeams()->first()->id]);
         $manager->notify(new LeadNeededNotification($booking, null));
 
         Mail::fake();
@@ -236,7 +236,7 @@ class MailBounceWebhookTest extends TestCase
 
         $this->actingAs($manager);
 
-        Livewire::test(ViewMember::class, ['record' => $member->getKey()])
+        Livewire::test(ViewMember::class, ['record' => $member->id])
             ->call('acknowledgePersonalData', PersonalDataSection::ContactDetails->value)
             ->assertSee(__('Email bounced'))
             ->assertSee(__('Delivery failed for this address. Update it so the member does not miss invitations.'));

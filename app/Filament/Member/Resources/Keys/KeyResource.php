@@ -62,11 +62,17 @@ class KeyResource extends Resource
         return false;
     }
 
+    /**
+     * @return Builder<Key>
+     */
     public static function getEloquentQuery(): Builder
     {
         $user = auth()->user();
 
-        return parent::getEloquentQuery()
+        /** @var Builder<Key> $query */
+        $query = parent::getEloquentQuery();
+
+        return $query
             ->when(
                 $user instanceof User,
                 fn (Builder $query) => $query->where('holder_id', $user->getKey()),

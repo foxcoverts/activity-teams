@@ -53,8 +53,12 @@ class IssuedMerchandiseResource extends Resource
         return IssuedMerchandisesTable::configure($table);
     }
 
+    /**
+     * @return Builder<IssuedMerchandise>
+     */
     public static function getEloquentQuery(): Builder
     {
+        /** @var Builder<IssuedMerchandise> $query */
         $query = parent::getEloquentQuery()
             ->with(['user', 'variant.item']);
 

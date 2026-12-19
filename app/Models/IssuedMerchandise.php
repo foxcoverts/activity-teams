@@ -11,6 +11,21 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 
+/**
+ * @property IssuedMerchandiseSource $source
+ * @property-read MerchandiseItem|null $item
+ * @property-read Team|null $team
+ * @property-read User|null $user
+ * @property-read MerchandiseItemVariant|null $variant
+ *
+ * @method static \Database\Factories\IssuedMerchandiseFactory factory($count = null, $state = [])
+ * @method static Builder<static>|IssuedMerchandise forTeam(\App\Models\Team $team)
+ * @method static Builder<static>|IssuedMerchandise newModelQuery()
+ * @method static Builder<static>|IssuedMerchandise newQuery()
+ * @method static Builder<static>|IssuedMerchandise query()
+ *
+ * @mixin \Eloquent
+ */
 class IssuedMerchandise extends Model
 {
     /** @use HasFactory<IssuedMerchandiseFactory> */
@@ -27,21 +42,33 @@ class IssuedMerchandise extends Model
         'source',
     ];
 
+    /**
+     * @return BelongsTo<Team, $this>
+     */
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return BelongsTo<MerchandiseItemVariant, $this>
+     */
     public function variant(): BelongsTo
     {
         return $this->belongsTo(MerchandiseItemVariant::class, 'merchandise_item_variant_id');
     }
 
+    /**
+     * @return HasOneThrough<MerchandiseItem, MerchandiseItemVariant, $this>
+     */
     public function item(): HasOneThrough
     {
         return $this->hasOneThrough(
@@ -54,6 +81,9 @@ class IssuedMerchandise extends Model
         );
     }
 
+    /**
+     * @param  Builder<static>  $query
+     */
     public function scopeForTeam(Builder $query, Team $team): void
     {
         $query->whereBelongsTo($team);

@@ -9,9 +9,28 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * @property string $id
+ * @property string $team_id
+ * @property string $label
+ * @property int $rank
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Collection<int, EquipmentSet> $equipmentSets
+ * @property-read int|null $equipment_sets_count
+ * @property-read Team|null $team
+ *
+ * @method static \Database\Factories\EquipmentSetGroupFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EquipmentSetGroup newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EquipmentSetGroup newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|EquipmentSetGroup query()
+ *
+ * @mixin \Eloquent
+ */
 class EquipmentSetGroup extends Model
 {
     /** @use HasFactory<EquipmentSetGroupFactory> */
@@ -35,11 +54,17 @@ class EquipmentSetGroup extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<Team, $this>
+     */
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
     }
 
+    /**
+     * @return HasMany<EquipmentSet, $this>
+     */
     public function equipmentSets(): HasMany
     {
         return $this->hasMany(EquipmentSet::class);

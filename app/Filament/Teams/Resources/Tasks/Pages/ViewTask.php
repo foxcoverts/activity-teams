@@ -25,7 +25,9 @@ use Illuminate\Contracts\Support\Htmlable;
 
 class ViewTask extends ViewRecord
 {
-    use TogglesTaskCompletion;
+    use TogglesTaskCompletion {
+        toggleTaskComplete as protected baseToggleTaskComplete;
+    }
     use TogglesTimelineAudience;
 
     protected static string $resource = TaskResource::class;
@@ -39,6 +41,15 @@ class ViewTask extends ViewRecord
 
         if ($user instanceof User && $task instanceof Task) {
             app(MarkSubjectInboxRead::class)($user, $task);
+        }
+    }
+
+    public function toggleTaskComplete(string $taskId): void
+    {
+        $this->baseToggleTaskComplete($taskId);
+
+        if ($this->record instanceof Task && (string) $this->record->getKey() === $taskId) {
+            $this->record = $this->record->fresh();
         }
     }
 

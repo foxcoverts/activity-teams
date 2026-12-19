@@ -18,10 +18,10 @@ final class TaskSummaryColumn
             ->searchable()
             ->sortable()
             ->wrap()
-            ->icon(fn (Task $record): ?Heroicon => $record->priority?->getIcon())
-            ->iconColor(fn (Task $record): array => $record->priority?->getColor() ?? Palette::neutral())
+            ->icon(fn (Task $record): Heroicon => $record->priority->getIcon())
+            ->iconColor(fn (Task $record): array => $record->priority->getColor())
             ->iconPosition(IconPosition::Before)
-            ->tooltip(fn (Task $record): ?string => $record->priority?->getLabel())
+            ->tooltip(fn (Task $record): string => $record->priority->getLabel())
             ->suffixBadges([
                 Badge::make('overdue')
                     ->label(__('Overdue'))

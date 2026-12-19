@@ -82,7 +82,7 @@ class CalendarPageTest extends TestCase
             'start_at' => '2026-12-10 10:00:00',
             'end_at' => '2026-12-10 12:00:00',
         ]);
-        $mine->attendees()->attach($member->getKey(), [
+        $mine->attendees()->attach($member->id, [
             'status' => BookingAttendeeStatus::Accepted->value,
         ]);
 
@@ -146,7 +146,7 @@ class CalendarPageTest extends TestCase
             'due_at' => '2026-12-15 17:00:00',
         ]);
         $task->attendance()->create([
-            'user_id' => $member->getKey(),
+            'user_id' => $member->id,
             'status' => TaskAttendeeStatus::Accepted,
         ]);
 
@@ -160,7 +160,7 @@ class CalendarPageTest extends TestCase
 
         $this->assertNotNull($match);
         $this->assertTrue($match['allDay'] ?? false);
-        $this->assertSame('task-'.$task->getKey(), $match['id']);
+        $this->assertSame('task-'.$task->id, $match['id']);
     }
 
     public function test_past_bookings_appear_when_the_visible_range_includes_them(): void
@@ -174,7 +174,7 @@ class CalendarPageTest extends TestCase
             'start_at' => '2026-01-10 10:00:00',
             'end_at' => '2026-01-10 12:00:00',
         ]);
-        $past->attendees()->attach($member->getKey(), [
+        $past->attendees()->attach($member->id, [
             'status' => BookingAttendeeStatus::Accepted->value,
         ]);
 
@@ -196,7 +196,7 @@ class CalendarPageTest extends TestCase
             'start_at' => '2026-11-22 09:00:00',
             'end_at' => '2026-11-22 11:00:00',
         ]);
-        $booking->attendees()->attach($member->getKey(), [
+        $booking->attendees()->attach($member->id, [
             'status' => BookingAttendeeStatus::Accepted->value,
         ]);
         $booking->load('venue');

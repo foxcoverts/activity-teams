@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Process\Process;
 
@@ -24,12 +25,12 @@ class LegacyLoadDumpCommand extends Command
             return self::FAILURE;
         }
 
-        $host = (string) config('database.connections.legacy.host', env('LEGACY_DB_HOST', env('DB_HOST', '127.0.0.1')));
-        $port = (string) config('database.connections.legacy.port', env('LEGACY_DB_PORT', env('DB_PORT', '3306')));
-        $username = (string) env('LEGACY_DB_USERNAME', env('DB_USERNAME', 'sail'));
-        $password = (string) env('LEGACY_DB_PASSWORD', env('DB_PASSWORD', ''));
-        // Sail sets MYSQL_ROOT_PASSWORD from DB_PASSWORD.
-        $rootPassword = (string) env('DB_PASSWORD', $password);
+        $dump = Config::array('database.legacy_dump');
+        $host = (string) config('database.connections.legacy.host', $dump['host']);
+        $port = (string) config('database.connections.legacy.port', $dump['port']);
+        $username = (string) $dump['username'];
+        $password = (string) $dump['password'];
+        $rootPassword = (string) $dump['root_password'];
 
         $this->info("Preparing database [{$database}] on {$host}:{$port}…");
 

@@ -85,7 +85,7 @@ class ReparseInboundCommentsCommandTest extends TestCase
         $author = User::factory()->teamMember($booking->team)->create([
             'email' => 'member@example.com',
         ]);
-        $booking->attendees()->attach($author->getKey(), [
+        $booking->attendees()->attach($author->id, [
             'status' => 'accepted',
             'token' => 'token',
         ]);
@@ -112,10 +112,10 @@ class ReparseInboundCommentsCommandTest extends TestCase
         ]);
 
         $comment = $booking->comments()->create([
-            'author_id' => $author->getKey(),
+            'author_id' => $author->id,
             'body' => $body,
             'via' => CommentVia::Email,
-            'inbound_mail_id' => $mail->getKey(),
+            'inbound_mail_id' => $mail->id,
             'parser_version' => $parserVersion,
         ]);
 

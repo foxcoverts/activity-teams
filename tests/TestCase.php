@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
 use Illuminate\Testing\TestResponse;
 use JsonException;
+use Livewire\Component;
+use Livewire\Features\SupportTesting\Testable;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -54,6 +56,50 @@ abstract class TestCase extends BaseTestCase
         }
 
         return $result;
+    }
+
+    /**
+     * Assert that a Livewire component renders the given child component.
+     *
+     * @param  Testable<covariant Component>  $testable
+     * @param  class-string<Component>|string  $component
+     */
+    protected function assertSeeLivewireIn(Testable $testable, string $component): void
+    {
+        $this->assertStringContainsString(
+            $this->livewireComponentMarker($component),
+            $testable->html(),
+            "Cannot find Livewire component [{$component}] rendered on page.",
+        );
+    }
+
+    /**
+     * Assert that a Livewire component does not render the given child component.
+     *
+     * @param  Testable<covariant Component>  $testable
+     * @param  class-string<Component>|string  $component
+     */
+    protected function assertDontSeeLivewireIn(Testable $testable, string $component): void
+    {
+        $this->assertStringNotContainsString(
+            $this->livewireComponentMarker($component),
+            $testable->html(),
+            "Found Livewire component [{$component}] rendered on page.",
+        );
+    }
+
+    /**
+     * The escaped `"name":"…"` fragment Livewire writes into a component's snapshot.
+     *
+     * @param  class-string<Component>|string  $component
+     */
+    private function livewireComponentMarker(string $component): string
+    {
+        if (is_subclass_of($component, Component::class)) {
+            $component = app('livewire.factory')->resolveComponentName($component);
+        }
+
+        return trim(htmlspecialchars(json_encode(['name' => $component], JSON_THROW_ON_ERROR)), '{}');
     }
 
     /**

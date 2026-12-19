@@ -64,7 +64,7 @@ class BookingTimelineTest extends TestCase
         $team->grant($member, MembershipRole::Member);
 
         $booking = Booking::factory()->confirmed()->forTeam($team)->create([
-            'team_id' => $team->getKey(),
+            'team_id' => $team->id,
         ]);
 
         Filament::setCurrentPanel('teams');
@@ -132,7 +132,7 @@ class BookingTimelineTest extends TestCase
             ->assertSee('Recent activity')
             ->assertSee($manager->name, escape: false)
             ->assertSeeHtml($memberUrl)
-            ->assertDontSeeHtml('/users/'.$manager->getKey());
+            ->assertDontSeeHtml('/users/'.$manager->id);
     }
 
     public function test_the_teams_timeline_links_the_person_a_change_is_about(): void
@@ -147,13 +147,13 @@ class BookingTimelineTest extends TestCase
         $this->actingAs($manager);
 
         $booking = Booking::factory()->confirmed()->forTeam($team)->create();
-        $booking->lead_instructor_id = $member->getKey();
+        $booking->lead_instructor_id = $member->id;
         $booking->save();
 
         Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
             ->assertSee('Casey')
             ->assertSeeHtml(MemberResource::getUrl('view', ['record' => $member], panel: 'teams', tenant: $team))
-            ->assertDontSeeHtml('/users/'.$member->getKey());
+            ->assertDontSeeHtml('/users/'.$member->id);
     }
 
     public function test_recording_your_own_attendance_does_not_name_you_twice(): void
@@ -191,9 +191,9 @@ class BookingTimelineTest extends TestCase
         $team->grant($lead, MembershipRole::Member);
 
         $booking = Booking::factory()->confirmed()->forTeam($team)->create([
-            'lead_instructor_id' => $lead->getKey(),
+            'lead_instructor_id' => $lead->id,
         ]);
-        $booking->attendees()->attach($lead->getKey(), [
+        $booking->attendees()->attach($lead->id, [
             'status' => BookingAttendeeStatus::Accepted->value,
         ]);
 
@@ -280,18 +280,18 @@ class BookingTimelineTest extends TestCase
         $to = Audience::factory()->create(['name' => 'Scouts']);
         ActivityAudience::factory()->create([
             'activity_id' => $booking->activity_id,
-            'audience_id' => $to->getKey(),
+            'audience_id' => $to->id,
         ]);
 
-        $booking->audience_id = $to->getKey();
+        $booking->audience_id = $to->id;
         $booking->save();
 
         Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
             ->assertSeeHtml('<strong>audience</strong>')
             ->assertSee('Beavers')
             ->assertSee('Scouts')
-            ->assertDontSee($from->getKey())
-            ->assertDontSee($to->getKey());
+            ->assertDontSee($from->id)
+            ->assertDontSee($to->id);
     }
 
     public function test_setting_a_blank_field_says_set_to_not_empty_field(): void
@@ -308,7 +308,7 @@ class BookingTimelineTest extends TestCase
         $booking = Booking::factory()->confirmed()->forTeam($team)->create([
             'lead_instructor_id' => null,
         ]);
-        $booking->lead_instructor_id = $member->getKey();
+        $booking->lead_instructor_id = $member->id;
         $booking->save();
 
         Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
@@ -331,7 +331,7 @@ class BookingTimelineTest extends TestCase
         $this->actingAs($manager);
 
         $booking = Booking::factory()->confirmed()->forTeam($team)->create([
-            'lead_instructor_id' => $member->getKey(),
+            'lead_instructor_id' => $member->id,
         ]);
         $booking->lead_instructor_id = null;
         $booking->save();
@@ -389,7 +389,7 @@ class BookingTimelineTest extends TestCase
 
         auth()->logout();
 
-        $booking->lead_instructor_id = $member->getKey();
+        $booking->lead_instructor_id = $member->id;
         $booking->save();
 
         $this->actingAs($manager);
@@ -410,7 +410,7 @@ class BookingTimelineTest extends TestCase
         $this->actingAs($manager);
 
         $booking = Booking::factory()->confirmed()->forTeam($team)->create();
-        app(InviteAttendeesAction::class)($booking, [$manager->getKey()], $manager);
+        app(InviteAttendeesAction::class)($booking, [$manager->id], $manager);
 
         Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
             ->assertSee('invited')
@@ -432,7 +432,7 @@ class BookingTimelineTest extends TestCase
         $this->actingAs($manager);
 
         $booking = Booking::factory()->confirmed()->forTeam($team)->create();
-        app(InviteAttendeesAction::class)($booking, [$invitee->getKey()], $manager);
+        app(InviteAttendeesAction::class)($booking, [$invitee->id], $manager);
 
         Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
             ->assertSee('invited')
@@ -466,7 +466,7 @@ class BookingTimelineTest extends TestCase
 
         $this->actingAs($manager);
         app(ConfirmAttendanceAction::class)($booking, $manager, [
-            (string) $attendee->getKey() => ConfirmAttendanceAction::MARK_CONFIRM,
+            (string) $attendee->id => ConfirmAttendanceAction::MARK_CONFIRM,
         ]);
 
         Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
@@ -496,7 +496,7 @@ class BookingTimelineTest extends TestCase
         $this->actingAs($manager);
 
         $booking = Booking::factory()->confirmed()->forTeam($team)->create();
-        app(InviteAttendeesAction::class)($booking, [$invitee->getKey()], $manager);
+        app(InviteAttendeesAction::class)($booking, [$invitee->id], $manager);
 
         Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
             ->assertSee('View as member')
@@ -561,7 +561,7 @@ class BookingTimelineTest extends TestCase
         $this->actingAs($manager);
 
         $booking = Booking::factory()->confirmed()->forTeam($team)->create([
-            'lead_instructor_id' => $lead->getKey(),
+            'lead_instructor_id' => $lead->id,
             'requires_lead_instructor' => true,
             'lead_instructor_notes' => null,
             'notes' => null,
@@ -621,7 +621,7 @@ class BookingTimelineTest extends TestCase
             $booking->activities()->where('event', 'updated')->count(),
         );
         $this->assertDatabaseHas('venues', [
-            'booking_id' => $booking->getKey(),
+            'booking_id' => $booking->id,
             'name' => 'Updated private room',
         ]);
 
@@ -645,7 +645,7 @@ class BookingTimelineTest extends TestCase
         ]);
 
         $booking->status = BookingStatus::Confirmed;
-        $booking->lead_instructor_id = $manager->getKey();
+        $booking->lead_instructor_id = $manager->id;
         $booking->save();
 
         Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])

@@ -73,9 +73,9 @@ class BookingFactory extends Factory
                 $team->addActivity($activity);
                 $booking->audience_id = filled($booking->audience_id)
                     ? $booking->audience_id
-                    : static::audienceFor($activity);
+                    : self::audienceFor($activity);
 
-                static::assertActivityOffersAudience($activity, (string) $booking->audience_id);
+                self::assertActivityOffersAudience($activity, (string) $booking->audience_id);
             }
 
             if (filled($booking->venue_id)) {

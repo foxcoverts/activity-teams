@@ -51,7 +51,7 @@ class InviteAttendeesTest extends TestCase
 
         app(InviteAttendeesAction::class)($booking, [$member->id], $manager);
 
-        $token = $booking->attendees()->find($member)?->attendance->token;
+        $token = $booking->attendees()->findOrFail($member->id)->attendance->token;
 
         Mail::assertSent(BookingInviteMail::class, function (BookingInviteMail $mail) use ($booking, $member, $token): bool {
             return str_contains(

@@ -17,7 +17,7 @@ class NewsPostPolicy
 
         $tenant = Filament::getTenant();
 
-        return ! $tenant || $user->isCurrentMemberOf($tenant);
+        return $tenant === null || ($tenant instanceof Team && $user->isCurrentMemberOf($tenant));
     }
 
     public function view(User $user, NewsPost $newsPost): bool

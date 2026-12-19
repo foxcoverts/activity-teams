@@ -9,7 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('booking_user', function (Blueprint $table) {
+        Schema::table('booking_user', function (Blueprint $table): void {
             $table->json('declined_sessions')->nullable()->after('session_reminded_at');
         });
 
@@ -57,7 +57,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('booking_user', function (Blueprint $table) {
+        Schema::table('booking_user', function (Blueprint $table): void {
             $table->dropColumn('declined_sessions');
         });
     }

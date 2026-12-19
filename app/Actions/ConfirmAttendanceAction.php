@@ -20,7 +20,7 @@ class ConfirmAttendanceAction
     public const MARK_DECLINE = 'decline';
 
     /**
-     * @param  array<string, string>  $marks  user id => confirm|skip|decline
+     * @param  array<string, string|null>  $marks  user id => confirm|skip|decline or an unmarked row
      */
     public function __invoke(Booking $booking, User $actor, array $marks): void
     {

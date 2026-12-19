@@ -34,7 +34,7 @@ class TeamCatalogDefaultsTest extends TestCase
         $archery = Activity::factory()->create(['name' => 'Archery']);
         $headquarters = Activity::factory()->create(['name' => 'Headquarters Climbing']);
 
-        $this->assertSame($climbing->getKey(), $team->fresh()->default_activity_id);
+        $this->assertSame($climbing->id, $team->fresh()->default_activity_id);
 
         $this->actingAs($user);
 
@@ -74,7 +74,7 @@ class TeamCatalogDefaultsTest extends TestCase
         $alpineCentre = Venue::factory()->create(['name' => 'Alpine Centre']);
         $headquarters = Venue::factory()->create(['name' => 'Headquarters']);
 
-        $this->assertSame($campsite->getKey(), $team->fresh()->default_venue_id);
+        $this->assertSame($campsite->id, $team->fresh()->default_venue_id);
 
         $this->actingAs($user);
 
@@ -127,7 +127,7 @@ class TeamCatalogDefaultsTest extends TestCase
 
         Livewire::test(ListActivities::class)
             ->callAction('give', data: [
-                'activity_id' => $activity->getKey(),
+                'activity_id' => $activity->id,
                 'set_as_default' => true,
             ]);
         $team->addVenue($venue);
@@ -156,7 +156,7 @@ class TeamCatalogDefaultsTest extends TestCase
 
         Livewire::test(ListActivities::class)
             ->callAction('give', data: [
-                'activity_id' => $replacement->getKey(),
+                'activity_id' => $replacement->id,
                 'set_as_default' => true,
             ]);
 
@@ -164,12 +164,12 @@ class TeamCatalogDefaultsTest extends TestCase
 
         Livewire::test(ListActivities::class)
             ->callAction('give', data: [
-                'activity_id' => $kept->getKey(),
+                'activity_id' => $kept->id,
                 'set_as_default' => false,
             ]);
 
         $this->assertTrue($team->fresh()->defaultActivity->is($replacement));
-        $this->assertTrue($team->activities()->whereKey($kept->getKey())->exists());
+        $this->assertTrue($team->activities()->whereKey($kept->id)->exists());
     }
 
     public function test_giving_an_activity_can_set_a_default_audience(): void
@@ -183,8 +183,8 @@ class TeamCatalogDefaultsTest extends TestCase
 
         Livewire::test(ListActivities::class)
             ->callAction('give', data: [
-                'activity_id' => $activity->getKey(),
-                'default_audience_id' => $audience->getKey(),
+                'activity_id' => $activity->id,
+                'default_audience_id' => $audience->id,
                 'set_as_default' => true,
             ]);
 
@@ -205,7 +205,7 @@ class TeamCatalogDefaultsTest extends TestCase
 
         Livewire::test(ListVenues::class)
             ->callAction('give', data: [
-                'venue_id' => $replacement->getKey(),
+                'venue_id' => $replacement->id,
                 'set_as_default' => true,
             ]);
 

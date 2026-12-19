@@ -39,7 +39,7 @@ class DocumentForm
                             ->downloadable()
                             ->live()
                             ->afterStateUpdated(function (mixed $state, mixed $old, Set $set, Get $get): void {
-                                static::fillNamesFromUpload($state, $old, $set, $get);
+                                self::fillNamesFromUpload($state, $old, $set, $get);
                             }),
                         TextInput::make('file_name')
                             ->label(__('Filename'))
@@ -59,14 +59,14 @@ class DocumentForm
 
     private static function fillNamesFromUpload(mixed $state, mixed $old, Set $set, Get $get): void
     {
-        $originalName = static::originalNameFromUpload($state);
+        $originalName = self::originalNameFromUpload($state);
 
         if ($originalName === null) {
             return;
         }
 
         $title = (string) ($get('title') ?? '');
-        $previousSource = static::originalNameFromUpload($old) ?? (string) ($get('file_name') ?? '');
+        $previousSource = self::originalNameFromUpload($old) ?? (string) ($get('file_name') ?? '');
 
         if ($previousSource !== '' && $title === Document::titleFromOriginal($previousSource)) {
             $title = '';

@@ -61,7 +61,7 @@ class AdminDashboardTest extends TestCase
 
         $invitee = User::factory()->placeholder()->create(['name' => 'Pending Invitee']);
         TeamInvitation::factory()->siteAccess()->create([
-            'user_id' => $invitee->getKey(),
+            'user_id' => $invitee->id,
             'email' => 'pending-invitee@example.test',
         ]);
 
@@ -154,7 +154,7 @@ class AdminDashboardTest extends TestCase
         Activity::factory()->create(['name' => 'Lone Activity']);
         $invitee = User::factory()->placeholder()->create(['name' => 'Packed Invitee']);
         TeamInvitation::factory()->siteAccess()->create([
-            'user_id' => $invitee->getKey(),
+            'user_id' => $invitee->id,
             'email' => 'packed-invitee@example.test',
         ]);
         Team::factory()->create()->grant($admin, MembershipRole::Manager);
@@ -185,7 +185,7 @@ class AdminDashboardTest extends TestCase
 
         $invitee = User::factory()->placeholder()->create(['name' => 'Oversight Invitee']);
         TeamInvitation::factory()->siteAccess()->create([
-            'user_id' => $invitee->getKey(),
+            'user_id' => $invitee->id,
             'email' => 'oversight-invitee@example.test',
         ]);
 
@@ -280,7 +280,7 @@ class AdminDashboardTest extends TestCase
         for ($i = 0; $i < AdminAttention::PREVIEW_LIMIT + 1; $i++) {
             $invitee = User::factory()->placeholder()->create(['name' => "Invitee {$i}"]);
             TeamInvitation::factory()->siteAccess()->create([
-                'user_id' => $invitee->getKey(),
+                'user_id' => $invitee->id,
                 'email' => "invitee-{$i}@example.test",
             ]);
         }

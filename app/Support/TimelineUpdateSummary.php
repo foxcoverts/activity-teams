@@ -36,8 +36,6 @@ readonly class TimelineUpdateSummary
      */
     public function summarize(array $clauses): ?array
     {
-        $clauses = array_values($clauses);
-
         if ($this->statusPhrase !== null) {
             if ($clauses === []) {
                 return [

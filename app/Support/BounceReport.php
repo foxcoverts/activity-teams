@@ -27,9 +27,6 @@ final readonly class BounceReport
         return in_array(strtolower($this->category), $this->hardCategories, true);
     }
 
-    /**
-     * @param  array<string, mixed>  $payload
-     */
     public static function fromNormalized(
         string $recipient,
         ?string $messageId,

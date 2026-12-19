@@ -28,7 +28,7 @@ return new class extends Migration
 
     protected function dropSlugColumn(string $tableName): void
     {
-        Schema::table($tableName, function (Blueprint $table) {
+        Schema::table($tableName, function (Blueprint $table): void {
             $table->dropUnique(['slug']);
             $table->dropColumn('slug');
         });
@@ -36,7 +36,7 @@ return new class extends Migration
 
     protected function addSlugColumn(string $tableName, string $nameColumn = 'name'): void
     {
-        Schema::table($tableName, function (Blueprint $table) use ($nameColumn) {
+        Schema::table($tableName, function (Blueprint $table) use ($nameColumn): void {
             $table->string('slug')->nullable()->after($nameColumn);
         });
 
@@ -66,7 +66,7 @@ return new class extends Migration
                     ->update(['slug' => $slug]);
             });
 
-        Schema::table($tableName, function (Blueprint $table) {
+        Schema::table($tableName, function (Blueprint $table): void {
             $table->string('slug')->nullable(false)->change();
             $table->unique('slug');
         });

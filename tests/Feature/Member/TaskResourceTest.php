@@ -42,8 +42,8 @@ class TaskResourceTest extends TestCase
             'due_at' => now()->addDays(2),
         ]);
         TaskAttendance::query()->create([
-            'task_id' => $mine->getKey(),
-            'user_id' => $member->getKey(),
+            'task_id' => $mine->id,
+            'user_id' => $member->id,
             'status' => TaskAttendeeStatus::Accepted,
         ]);
 
@@ -52,15 +52,15 @@ class TaskResourceTest extends TestCase
             'due_at' => now()->addDay(),
         ]);
         TaskAttendance::query()->create([
-            'task_id' => $invite->getKey(),
-            'user_id' => $member->getKey(),
+            'task_id' => $invite->id,
+            'user_id' => $member->id,
             'status' => TaskAttendeeStatus::NeedsAction,
         ]);
 
         $declined = Task::factory()->forTeam($team)->create(['summary' => 'Declined']);
         TaskAttendance::query()->create([
-            'task_id' => $declined->getKey(),
-            'user_id' => $member->getKey(),
+            'task_id' => $declined->id,
+            'user_id' => $member->id,
             'status' => TaskAttendeeStatus::Declined,
         ]);
 
@@ -72,7 +72,7 @@ class TaskResourceTest extends TestCase
             ->assertCanSeeTableRecords([$invite, $mine], inOrder: true)
             ->assertCanNotSeeTableRecords([$declined, $unassigned])
             ->assertTableColumnStateSet('team.name', $team->name, $mine)
-            ->filterTable('team_id', $team->getKey())
+            ->filterTable('team_id', $team->id)
             ->assertCanSeeTableRecords([$mine])
             ->assertCanNotSeeTableRecords([$invite]);
 
@@ -90,8 +90,8 @@ class TaskResourceTest extends TestCase
 
         $task = Task::factory()->forTeam($team)->create(['summary' => 'Finish me']);
         TaskAttendance::query()->create([
-            'task_id' => $task->getKey(),
-            'user_id' => $member->getKey(),
+            'task_id' => $task->id,
+            'user_id' => $member->id,
             'status' => TaskAttendeeStatus::Accepted,
         ]);
 
@@ -99,7 +99,7 @@ class TaskResourceTest extends TestCase
 
         Livewire::test(ListTasks::class)
             ->assertCanSeeTableRecords([$task])
-            ->call('toggleTaskComplete', $task->getKey())
+            ->call('toggleTaskComplete', $task->id)
             ->assertSuccessful()
             ->assertNotified(__('Marked complete.'))
             ->assertCanNotSeeTableRecords([$task]);
@@ -107,7 +107,7 @@ class TaskResourceTest extends TestCase
         $this->assertTrue($task->fresh()->isComplete());
 
         Livewire::test(ListTasks::class)
-            ->call('undoTaskComplete', (string) $task->getKey())
+            ->call('undoTaskComplete', (string) $task->id)
             ->assertSuccessful()
             ->assertNotified(__('Marked incomplete.'))
             ->assertCanSeeTableRecords([$task]);

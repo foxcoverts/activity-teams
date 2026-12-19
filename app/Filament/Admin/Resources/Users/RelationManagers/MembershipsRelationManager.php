@@ -33,7 +33,7 @@ class MembershipsRelationManager extends RelationManager
                 ImageColumn::make('team_avatar')
                     ->label('')
                     ->state(fn (TeamMembership $record): ?string => $record->team?->getFilamentAvatarUrl())
-                    ->alt(fn (TeamMembership $record): string => $record->team?->name ?? '')
+                    ->alt(fn (TeamMembership $record): string => $record->team->name ?? '')
                     ->imageSize(32)
                     ->square()
                     ->width('1%')

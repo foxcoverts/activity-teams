@@ -7,7 +7,6 @@ use App\Filament\Teams\Resources\Members\MemberResource;
 use App\Models\Team;
 use App\Models\User;
 use Closure;
-use Filament\Facades\Filament;
 use Illuminate\Contracts\Support\Htmlable;
 
 trait HasPersonDisplay
@@ -77,7 +76,7 @@ trait HasPersonDisplay
                 return null;
             }
 
-            return MemberResource::personUrlFor($user, $team ?? Filament::getTenant());
+            return MemberResource::personUrlFor($user, $team ?? MemberResource::currentTeam());
         });
     }
 

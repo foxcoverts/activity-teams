@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('tasks', function (Blueprint $table) {
+        Schema::table('tasks', function (Blueprint $table): void {
             $table->foreignUlid('venue_id')
                 ->nullable()
                 ->after('team_id')
@@ -17,7 +17,7 @@ return new class extends Migration
             $table->dropColumn('location');
         });
 
-        Schema::table('venues', function (Blueprint $table) {
+        Schema::table('venues', function (Blueprint $table): void {
             $table->foreignUlid('task_id')
                 ->nullable()
                 ->after('booking_id')
@@ -30,13 +30,13 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('venues', function (Blueprint $table) {
+        Schema::table('venues', function (Blueprint $table): void {
             $table->dropIndex(['task_id', 'name']);
             $table->dropUnique(['task_id']);
             $table->dropConstrainedForeignId('task_id');
         });
 
-        Schema::table('tasks', function (Blueprint $table) {
+        Schema::table('tasks', function (Blueprint $table): void {
             $table->dropConstrainedForeignId('venue_id');
             $table->string('location')->nullable()->after('description');
         });

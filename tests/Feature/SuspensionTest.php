@@ -57,12 +57,12 @@ class SuspensionTest extends TestCase
     {
         Mail::fake();
         Notification::fake();
-        $booking = Booking::factory()->confirmed()->create(['team_id' => $this->team->getKey()]);
-        $booking->attendees()->attach($this->member->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
+        $booking = Booking::factory()->confirmed()->create(['team_id' => $this->team->id]);
+        $booking->attendees()->attach($this->member->id, ['status' => BookingAttendeeStatus::Accepted->value]);
 
         $this->actingAs($this->manager);
 
-        Livewire::test(EditMember::class, ['record' => $this->member->getKey()])
+        Livewire::test(EditMember::class, ['record' => $this->member->id])
             ->assertActionVisible(TestAction::make('suspend'))
             ->assertActionHidden(TestAction::make('restore'))
             ->callAction(TestAction::make('suspend'))
@@ -72,13 +72,13 @@ class SuspensionTest extends TestCase
         $this->assertTrue($this->member->isSuspended());
         $this->assertSame(
             'accepted',
-            $booking->attendees()->find($this->member)->attendance->status->value,
+            $booking->attendees()->findOrFail($this->member->id)->attendance->status->value,
         );
         Mail::assertNothingSent();
         Mail::assertNothingQueued();
         Notification::assertNothingSent();
 
-        Livewire::test(EditMember::class, ['record' => $this->member->getKey()])
+        Livewire::test(EditMember::class, ['record' => $this->member->id])
             ->assertActionHidden(TestAction::make('suspend'))
             ->assertActionVisible(TestAction::make('restore'))
             ->callAction(TestAction::make('restore'))
@@ -94,10 +94,10 @@ class SuspensionTest extends TestCase
     {
         $this->actingAs($this->manager);
 
-        Livewire::test(EditMember::class, ['record' => $this->member->getKey()])
+        Livewire::test(EditMember::class, ['record' => $this->member->id])
             ->callAction(TestAction::make('suspend'));
 
-        $membership = $this->member->memberships()->where('team_id', $this->team->getKey())->firstOrFail();
+        $membership = $this->member->memberships()->where('team_id', $this->team->id)->firstOrFail();
 
         $this->assertNull($membership->left_at);
         $this->assertSame(MembershipRole::Member, $membership->role);
@@ -108,7 +108,7 @@ class SuspensionTest extends TestCase
     {
         $this->actingAs($this->manager);
 
-        Livewire::test(EditMember::class, ['record' => $this->member->getKey()])
+        Livewire::test(EditMember::class, ['record' => $this->member->id])
             ->callAction(TestAction::make('suspend'));
 
         $entry = Activity::forSubject($this->member)->latest('id')->firstOrFail();
@@ -122,15 +122,15 @@ class SuspensionTest extends TestCase
         Mail::fake();
         $otherManager = User::factory()->create();
         $this->team->grant($otherManager, MembershipRole::Manager);
-        $upcoming = Booking::factory()->confirmed()->create(['team_id' => $this->team->getKey(), 'lead_instructor_id' => $this->member->getKey()]);
+        $upcoming = Booking::factory()->confirmed()->create(['team_id' => $this->team->id, 'lead_instructor_id' => $this->member->id]);
         $past = Booking::factory()->confirmed()->create([
-            'team_id' => $this->team->getKey(),
-            'lead_instructor_id' => $this->member->getKey(),
+            'team_id' => $this->team->id,
+            'lead_instructor_id' => $this->member->id,
             'start_at' => now()->subDays(3),
             'end_at' => now()->subDays(3)->addHours(2),
         ]);
-        $cancelled = Booking::factory()->cancelled()->create(['team_id' => $this->team->getKey(), 'lead_instructor_id' => $this->member->getKey()]);
-        $other = Booking::factory()->confirmed()->create(['team_id' => $this->team->getKey(), 'lead_instructor_id' => $this->manager->getKey()]);
+        $cancelled = Booking::factory()->cancelled()->create(['team_id' => $this->team->id, 'lead_instructor_id' => $this->member->id]);
+        $other = Booking::factory()->confirmed()->create(['team_id' => $this->team->id, 'lead_instructor_id' => $this->manager->id]);
 
         $this->assertStringContainsString(
             'lead instructor for 1 upcoming booking',
@@ -138,15 +138,15 @@ class SuspensionTest extends TestCase
         );
 
         $this->actingAs($this->manager);
-        Livewire::test(EditMember::class, ['record' => $this->member->getKey()])
+        Livewire::test(EditMember::class, ['record' => $this->member->id])
             ->callAction(TestAction::make('suspend'));
 
         $this->assertNull($upcoming->fresh()->lead_instructor_id);
         $this->assertTrue($upcoming->fresh()->isTentative());
-        $this->assertSame($this->member->getKey(), $past->fresh()->lead_instructor_id);
+        $this->assertSame($this->member->id, $past->fresh()->lead_instructor_id);
         $this->assertTrue($past->fresh()->isConfirmed());
-        $this->assertSame($this->member->getKey(), $cancelled->fresh()->lead_instructor_id);
-        $this->assertSame($this->manager->getKey(), $other->fresh()->lead_instructor_id);
+        $this->assertSame($this->member->id, $cancelled->fresh()->lead_instructor_id);
+        $this->assertSame($this->manager->id, $other->fresh()->lead_instructor_id);
         $this->assertTrue($otherManager->notifications()->where('type', LeadNeededNotification::class)->exists());
         $this->assertFalse($this->manager->notifications()->where('type', LeadNeededNotification::class)->exists());
         $this->assertFalse($this->member->notifications()->where('type', LeadNeededNotification::class)->exists());
@@ -164,8 +164,8 @@ class SuspensionTest extends TestCase
     public function test_restoring_a_cancelled_booking_removes_a_suspended_lead(): void
     {
         Mail::fake();
-        $suspendedLed = Booking::factory()->cancelled()->create(['team_id' => $this->team->getKey(), 'lead_instructor_id' => $this->member->getKey()]);
-        $activeLed = Booking::factory()->cancelled()->create(['team_id' => $this->team->getKey(), 'lead_instructor_id' => $this->manager->getKey()]);
+        $suspendedLed = Booking::factory()->cancelled()->create(['team_id' => $this->team->id, 'lead_instructor_id' => $this->member->id]);
+        $activeLed = Booking::factory()->cancelled()->create(['team_id' => $this->team->id, 'lead_instructor_id' => $this->manager->id]);
         $this->member->forceFill(['suspended' => true])->save();
 
         app(UpdateBookingStatusAction::class)->restore($suspendedLed->fresh(), $this->manager);
@@ -173,7 +173,7 @@ class SuspensionTest extends TestCase
 
         $this->assertNull($suspendedLed->fresh()->lead_instructor_id);
         $this->assertTrue($suspendedLed->fresh()->isTentative());
-        $this->assertSame($this->manager->getKey(), $activeLed->fresh()->lead_instructor_id);
+        $this->assertSame($this->manager->id, $activeLed->fresh()->lead_instructor_id);
     }
 
     public function test_who_may_suspend(): void
@@ -215,7 +215,7 @@ class SuspensionTest extends TestCase
 
         $this->actingAs($this->manager);
 
-        Livewire::test(EditMember::class, ['record' => $this->manager->getKey()])
+        Livewire::test(EditMember::class, ['record' => $this->manager->id])
             ->assertActionHidden(TestAction::make('suspend'));
     }
 
@@ -226,7 +226,7 @@ class SuspensionTest extends TestCase
         Filament::setCurrentPanel('admin');
         $this->actingAs($admin);
 
-        Livewire::test(EditUser::class, ['record' => $this->member->getKey()])
+        Livewire::test(EditUser::class, ['record' => $this->member->id])
             ->callAction(TestAction::make('suspend'))
             ->assertNotified();
 
@@ -264,7 +264,7 @@ class SuspensionTest extends TestCase
 
     public function test_a_suspended_person_has_no_access_even_when_already_signed_in(): void
     {
-        $booking = Booking::factory()->confirmed()->create(['team_id' => $this->team->getKey()]);
+        $booking = Booking::factory()->confirmed()->create(['team_id' => $this->team->id]);
         $this->actingAs($this->member);
 
         $this->get(MemberBookingResource::viewUrl($booking))->assertOk();
@@ -289,8 +289,8 @@ class SuspensionTest extends TestCase
     {
         Mail::fake();
         Notification::fake();
-        $booking = Booking::factory()->confirmed()->create(['team_id' => $this->team->getKey()]);
-        $booking->attendees()->attach($this->member->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
+        $booking = Booking::factory()->confirmed()->create(['team_id' => $this->team->id]);
+        $booking->attendees()->attach($this->member->id, ['status' => BookingAttendeeStatus::Accepted->value]);
         $this->member->forceFill(['suspended' => true])->save();
 
         $this->actingAs($this->manager);
@@ -298,19 +298,19 @@ class SuspensionTest extends TestCase
         $this->assertTrue($this->manager->can('view', $this->member));
         $this->assertTrue($this->manager->can('update', $this->member));
 
-        Livewire::test(ViewMember::class, ['record' => $this->member->getKey()])
+        Livewire::test(ViewMember::class, ['record' => $this->member->id])
             ->assertSee('Suspended');
 
-        Livewire::test(EditMember::class, ['record' => $this->member->getKey()])
+        Livewire::test(EditMember::class, ['record' => $this->member->id])
             ->fillForm(['name' => 'Alex Renamed'])
             ->call('save')
             ->assertHasNoFormErrors();
         $this->assertSame('Alex Renamed', $this->member->fresh()->name);
 
-        $booking->attendees()->detach($this->member->getKey());
+        $booking->attendees()->detach($this->member->id);
         $this->team->recordLeft($this->member);
 
-        $this->assertFalse($booking->attendees()->whereKey($this->member->getKey())->exists());
+        $this->assertFalse($booking->attendees()->whereKey($this->member->id)->exists());
         $this->assertNotNull($this->member->memberships()->first()->left_at);
         Mail::assertNothingSent();
         Mail::assertNothingQueued();
@@ -320,8 +320,8 @@ class SuspensionTest extends TestCase
     public function test_a_manager_override_of_attendance_sends_nothing_to_a_suspended_member(): void
     {
         Mail::fake();
-        $booking = Booking::factory()->confirmed()->create(['team_id' => $this->team->getKey()]);
-        $booking->attendees()->attach($this->member->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
+        $booking = Booking::factory()->confirmed()->create(['team_id' => $this->team->id]);
+        $booking->attendees()->attach($this->member->id, ['status' => BookingAttendeeStatus::Accepted->value]);
         $this->member->forceFill(['suspended' => true, 'email_verified_at' => now()])->save();
 
         (new OverrideAttendanceAction)($booking, $this->member, $this->manager, BookingAttendeeStatus::Declined);
@@ -332,8 +332,8 @@ class SuspensionTest extends TestCase
 
     public function test_only_managers_see_a_suspended_member_on_a_roster(): void
     {
-        $booking = Booking::factory()->confirmed()->create(['team_id' => $this->team->getKey()]);
-        $booking->attendees()->attach($this->member->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
+        $booking = Booking::factory()->confirmed()->create(['team_id' => $this->team->id]);
+        $booking->attendees()->attach($this->member->id, ['status' => BookingAttendeeStatus::Accepted->value]);
         $teammate = User::factory()->create();
         $this->team->grant($teammate, MembershipRole::Member);
         $this->member->forceFill(['suspended' => true])->save();

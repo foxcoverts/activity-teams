@@ -5,8 +5,27 @@ namespace App\Models;
 use App\Enums\TaskAttendeeStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
+/**
+ * @property string $task_id
+ * @property string $user_id
+ * @property TaskAttendeeStatus $status
+ * @property string|null $comment
+ * @property string|null $token
+ * @property Carbon|null $calendar_imip_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Task|null $task
+ * @property-read User|null $user
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TaskAttendance newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TaskAttendance newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TaskAttendance query()
+ *
+ * @mixin \Eloquent
+ */
 class TaskAttendance extends Model
 {
     protected $table = 'task_user';
@@ -63,11 +82,17 @@ class TaskAttendance extends Model
         ));
     }
 
+    /**
+     * @return BelongsTo<Task, $this>
+     */
     public function task(): BelongsTo
     {
         return $this->belongsTo(Task::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

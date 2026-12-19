@@ -26,7 +26,7 @@ class MarkSelectedReadBulkAction extends BulkAction
             ->icon(Heroicon::OutlinedCheck)
             ->deselectRecordsAfterCompletion()
             ->action(function (Collection $records, BulkAction $action): void {
-                $records->each(fn (InboxNotification $record) => $record->markReadForDelivery());
+                $records->ensure(InboxNotification::class)->each(fn (InboxNotification $record) => $record->markReadForDelivery());
 
                 RefreshesNavigationChrome::dispatch($action->getLivewire());
             });

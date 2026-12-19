@@ -97,7 +97,7 @@ class TeamForm
                             ->maxLength(BookingStartExpression::MAX_LENGTH)
                             ->live(onBlur: true)
                             ->rule(fn (): ValidBookingStartExpression => new ValidBookingStartExpression(BookingForm::defaultTimezone()))
-                            ->helperText(fn (Get $get): string => static::startPreview($get)),
+                            ->helperText(fn (Get $get): string => self::startPreview($get)),
                         TextInput::make('duration_hours')
                             ->label(__('Default duration: hours'))
                             ->numeric()
@@ -148,14 +148,14 @@ class TeamForm
                         TextInput::make('mail_from_name')
                             ->label(__('From name'))
                             ->placeholder(fn (Get $get, ?Team $record): string => (string) ($get('name') ?: $record?->name ?: ''))
-                            ->helperText(fn (Get $get, ?Team $record): ?string => static::senderLine($get, $record))
+                            ->helperText(fn (Get $get, ?Team $record): ?string => self::senderLine($get, $record))
                             ->live(onBlur: true)
                             ->maxLength(255)
                             ->rule(fn (Get $get): TwoWordMailFromName => new TwoWordMailFromName((string) ($get('name') ?: ''))),
                         TextInput::make('mail_from_local')
                             ->label(__('From address'))
                             ->live(onBlur: true)
-                            ->placeholder(fn (Get $get, ?Team $record): string => static::previewTeam($get, $record)->defaultMailFromLocal())
+                            ->placeholder(fn (Get $get, ?Team $record): string => self::previewTeam($get, $record)->defaultMailFromLocal())
                             ->suffix('@'.Team::mailFromDomain())
                             ->maxLength(255)
                             ->rule('regex:/^[a-zA-Z0-9!#$%&\'*+\\/=?^_`{|}~-]+(?:\\.[a-zA-Z0-9!#$%&\'*+\\/=?^_`{|}~-]+)*$/')
@@ -185,7 +185,7 @@ class TeamForm
 
     private static function senderLine(Get $get, ?Team $record): ?string
     {
-        $team = static::previewTeam($get, $record);
+        $team = self::previewTeam($get, $record);
 
         if ($team->mailFromName() === '') {
             return null;

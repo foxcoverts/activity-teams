@@ -228,7 +228,7 @@ final class Logbook
         $debrief = $booking->debrief;
 
         return [
-            'hours' => $debrief?->hours ?? $booking->suggestedOperatingHours(),
+            'hours' => $debrief->hours ?? $booking->suggestedOperatingHours(),
             'participant_count' => $debrief?->participant_count,
             'weather' => $debrief?->weather?->label(),
             'notes' => null,
@@ -367,11 +367,11 @@ final class Logbook
 
     public function canAdd(User $user, Booking $booking): bool
     {
-        $attendance = $booking->attendees()->find($user->getKey())?->attendance;
-
         if ($booking->isCancelled()) {
             return false;
         }
+
+        $attendance = $booking->attendees()->find($user->getKey())?->attendance;
 
         if (! $attendance instanceof BookingAttendance || ! $attendance->isAccepted()) {
             return false;
@@ -680,13 +680,13 @@ final class Logbook
 
     private function assertCanManage(User $user, Booking $booking): void
     {
-        $attendance = $booking->attendees()->find($user->getKey())?->attendance;
-
-        if (! $attendance instanceof BookingAttendance || ! $attendance->isAccepted()) {
+        if ($booking->isCancelled()) {
             throw ValidationException::withMessages([
-                'booking' => __('Confirm attendance on the booking first, or speak to the lead or team manager.'),
+                'booking' => __('Cancelled bookings cannot be added to your logbook.'),
             ]);
         }
+
+        $this->acceptedAttendance($user, $booking);
 
         if (! $this->sessionDayIsDue($booking)) {
             throw ValidationException::withMessages([

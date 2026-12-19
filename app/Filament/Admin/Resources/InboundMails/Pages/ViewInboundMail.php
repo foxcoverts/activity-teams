@@ -17,6 +17,9 @@ use Filament\Resources\Pages\ViewRecord;
 use Filament\Support\Icons\Heroicon;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+/**
+ * @method InboundMail getRecord()
+ */
 class ViewInboundMail extends ViewRecord
 {
     protected static string $resource = InboundMailResource::class;

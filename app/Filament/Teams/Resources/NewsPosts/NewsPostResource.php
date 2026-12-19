@@ -71,15 +71,19 @@ class NewsPostResource extends Resource
         return NewsPostsTable::configure($table);
     }
 
+    /**
+     * @return Builder<NewsPost>
+     */
     public static function getEloquentQuery(): Builder
     {
+        /** @var Builder<NewsPost> $query */
         $query = parent::getEloquentQuery()
             ->with(['team', 'author']);
 
         $team = Filament::getTenant();
         $user = auth()->user();
 
-        if (! $user?->manages($team)) {
+        if (! $team instanceof Team || ! $user?->manages($team)) {
             $query->whereNowOrPast('published_at');
         }
 

@@ -28,6 +28,7 @@ final class QualificationMapping
         'App\\Models\\GirlguidingQualification' => 'girlguiding',
     ];
 
+    /** @return value-of<self::DETAIL_KINDS>|null */
     public static function kind(string $detailType): ?string
     {
         return self::DETAIL_KINDS[$detailType] ?? null;
@@ -70,7 +71,6 @@ final class QualificationMapping
                 ],
                 'expires_on' => $expiresOn,
             ],
-            default => null,
         };
     }
 }

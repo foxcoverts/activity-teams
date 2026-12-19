@@ -4,14 +4,44 @@ namespace App\Models;
 
 use Database\Factories\LockFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\Pivot;
+use Illuminate\Support\Carbon;
+use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
+/**
+ * @property string $id
+ * @property string $name
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Collection<int, Activity> $activitiesAsSubject
+ * @property-read int|null $activities_as_subject_count
+ * @property-read LockCover|null $pivot
+ * @property-read Collection<int, Lock> $coveredBy
+ * @property-read int|null $covered_by_count
+ * @property-read Collection<int, Lock> $covers
+ * @property-read int|null $covers_count
+ * @property-read Collection<int, Key> $keys
+ * @property-read int|null $keys_count
+ * @property-read Collection<int, LockRequirement> $requirements
+ * @property-read int|null $requirements_count
+ *
+ * @method static \Database\Factories\LockFactory factory($count = null, $state = [])
+ * @method static Builder<static>|Lock newModelQuery()
+ * @method static Builder<static>|Lock newQuery()
+ * @method static Builder<static>|Lock openedBy(\App\Models\User $user)
+ * @method static Builder<static>|Lock query()
+ * @method static Builder<static>|Lock relevantTo(\App\Models\Team $team)
+ *
+ * @mixin \Eloquent
+ */
 class Lock extends Model
 {
     /** @use HasFactory<LockFactory> */
@@ -26,11 +56,17 @@ class Lock extends Model
         return LogOptions::defaults()->logFillable()->logOnlyDirty();
     }
 
+    /**
+     * @return HasMany<LockRequirement, $this>
+     */
     public function requirements(): HasMany
     {
         return $this->hasMany(LockRequirement::class)->orderBy('created_at');
     }
 
+    /**
+     * @return BelongsToMany<Lock, $this, LockCover>
+     */
     public function covers(): BelongsToMany
     {
         return $this->belongsToMany(Lock::class, 'lock_covers', 'lock_id', 'covered_lock_id')
@@ -38,6 +74,9 @@ class Lock extends Model
             ->orderBy('locks.name');
     }
 
+    /**
+     * @return BelongsToMany<Lock, $this, LockCover>
+     */
     public function coveredBy(): BelongsToMany
     {
         return $this->belongsToMany(Lock::class, 'lock_covers', 'covered_lock_id', 'lock_id')
@@ -45,11 +84,17 @@ class Lock extends Model
             ->orderBy('locks.name');
     }
 
+    /**
+     * @return BelongsToMany<Key, $this, Pivot>
+     */
     public function keys(): BelongsToMany
     {
         return $this->belongsToMany(Key::class, 'key_lock')->orderBy('keys.name');
     }
 
+    /**
+     * @param  Builder<static>  $locks
+     */
     public function scopeRelevantTo(Builder $locks, Team $team): void
     {
         $locks->whereHas('requirements', function (Builder $requirements) use ($team): void {
@@ -59,6 +104,9 @@ class Lock extends Model
         });
     }
 
+    /**
+     * @param  Builder<static>  $locks
+     */
     public function scopeOpenedBy(Builder $locks, User $user): void
     {
         $id = $user->getKey();
@@ -90,6 +138,9 @@ class Lock extends Model
         return $requirements->map->summary()->values()->all();
     }
 
+    /**
+     * @return Builder<Key>
+     */
     public function accessKeys(): Builder
     {
         $id = $this->getKey();

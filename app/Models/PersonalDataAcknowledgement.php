@@ -9,7 +9,25 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property string $viewer_id
+ * @property string $viewer_name
+ * @property string $subject_id
+ * @property string $subject_name
+ * @property PersonalDataSection $section
+ * @property Carbon $acknowledged_at
+ *
+ * @method static Builder<static>|PersonalDataAcknowledgement current()
+ * @method static \Database\Factories\PersonalDataAcknowledgementFactory factory($count = null, $state = [])
+ * @method static Builder<static>|PersonalDataAcknowledgement newModelQuery()
+ * @method static Builder<static>|PersonalDataAcknowledgement newQuery()
+ * @method static Builder<static>|PersonalDataAcknowledgement query()
+ *
+ * @mixin \Eloquent
+ */
 class PersonalDataAcknowledgement extends Model
 {
     /** @use HasFactory<PersonalDataAcknowledgementFactory> */
@@ -41,7 +59,7 @@ class PersonalDataAcknowledgement extends Model
     }
 
     /**
-     * @param  Builder<PersonalDataAcknowledgement>  $query
+     * @param  Builder<static>  $query
      */
     public function scopeCurrent(Builder $query): void
     {
@@ -54,7 +72,7 @@ class PersonalDataAcknowledgement extends Model
     }
 
     /**
-     * @return Builder<PersonalDataAcknowledgement>
+     * @return Builder<static>
      */
     public function prunable(): Builder
     {

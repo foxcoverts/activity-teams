@@ -28,9 +28,36 @@ use App\Notifications\TeamInvitationDeclinedNotification;
 use App\Support\BookingWhen;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
+/**
+ * @property string $id
+ * @property string $type
+ * @property string $notifiable_type
+ * @property string $notifiable_id
+ * @property string|null $team_id
+ * @property array<array-key, mixed> $data
+ * @property Carbon|null $read_at
+ * @property Carbon|null $digest_notified_at
+ * @property string|null $outbound_message_id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Model $notifiable
+ *
+ * @method static \Illuminate\Notifications\DatabaseNotificationCollection<int, static> all($columns = ['*'])
+ * @method static \Illuminate\Notifications\DatabaseNotificationCollection<int, static> get($columns = ['*'])
+ * @method static Builder<static>|InboxNotification newModelQuery()
+ * @method static Builder<static>|InboxNotification newQuery()
+ * @method static Builder<static>|InboxNotification outstanding()
+ * @method static Builder<static>|InboxNotification query()
+ * @method static Builder<static>|InboxNotification read()
+ * @method static Builder<static>|InboxNotification unread()
+ *
+ * @mixin \Eloquent
+ */
 class InboxNotification extends DatabaseNotification
 {
     protected function casts(): array
@@ -71,6 +98,9 @@ class InboxNotification extends DatabaseNotification
         ])->save();
     }
 
+    /**
+     * @param  Builder<static>  $query
+     */
     public function scopeOutstanding(Builder $query): void
     {
         $query->whereNull('read_at')->whereNull('digest_notified_at');

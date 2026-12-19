@@ -55,9 +55,15 @@ class TaskResource extends Resource
         return TasksTable::configure($table);
     }
 
+    /**
+     * @return Builder<Task>
+     */
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->with(['attendance.user']);
+        /** @var Builder<Task> $query */
+        $query = parent::getEloquentQuery();
+
+        return $query->with(['attendance.user']);
     }
 
     public static function getPages(): array

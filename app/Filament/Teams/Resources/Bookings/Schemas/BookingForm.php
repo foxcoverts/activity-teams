@@ -53,8 +53,8 @@ class BookingForm
                 Section::make(fn (?Booking $record): string => __(':Status booking', [
                     'status' => $record?->status->getLabel() ?? __('New'),
                 ]))
-                    ->icon(fn (?Booking $record): Heroicon => ($record?->status ?? BookingStatus::Tentative)->getIcon())
-                    ->iconColor(fn (?Booking $record): array => ($record?->status ?? BookingStatus::Tentative)->getColor())
+                    ->icon(fn (?Booking $record): Heroicon => ($record->status ?? BookingStatus::Tentative)->getIcon())
+                    ->iconColor(fn (?Booking $record): array => ($record->status ?? BookingStatus::Tentative)->getColor())
                     ->columnSpanFull()
                     ->schema([
                         ...static::detailComponents(),
@@ -72,7 +72,7 @@ class BookingForm
                         ? (string) $record->activity_id
                         : null,
                 ))
-                ->default(fn (): ?string => static::teamDefault('activities'))
+                ->default(fn (): ?string => self::teamDefault('activities'))
                 ->searchable()
                 ->selectablePlaceholder(false)
                 ->extraFieldWrapperAttributes(TourTarget::attributes('teams.booking.activity'))
@@ -179,7 +179,7 @@ class BookingForm
             Select::make('audience_id')
                 ->label(__('Audience'))
                 ->options(fn (Get $get): array => static::audienceOptions(is_string($get('activity_id')) ? $get('activity_id') : null))
-                ->default(fn (): ?string => static::defaultAudienceId(static::teamDefault('activities')))
+                ->default(fn (): ?string => static::defaultAudienceId(self::teamDefault('activities')))
                 ->selectablePlaceholder(false)
                 ->visible(fn (Get $get): bool => static::teamHasCatalogActivities()
                     && $get('activity_id') !== self::OTHER_ACTIVITY)
@@ -287,7 +287,7 @@ class BookingForm
             Select::make('venue_id')
                 ->label(__('Venue'))
                 ->options(fn (): array => static::venueOptions())
-                ->default(fn (): ?string => static::teamDefault('venues'))
+                ->default(fn (): ?string => self::teamDefault('venues'))
                 ->selectablePlaceholder(false)
                 ->searchable()
                 ->live()
@@ -593,7 +593,7 @@ class BookingForm
 
     public static function scheduleStartFromGet(Get $get): ?Carbon
     {
-        return static::makeScheduleDateTime(
+        return self::makeScheduleDateTime(
             $get('start_date'),
             $get('start_time'),
             static::scheduleTimezone($get),
@@ -602,12 +602,12 @@ class BookingForm
 
     public static function defaultScheduleStart(): CarbonImmutable
     {
-        return static::defaultBookingSchedule()->start(static::defaultTimezone());
+        return self::defaultBookingSchedule()->start(static::defaultTimezone());
     }
 
     public static function defaultScheduleEnd(): CarbonImmutable
     {
-        return static::defaultBookingSchedule()->end(static::defaultTimezone());
+        return self::defaultBookingSchedule()->end(static::defaultTimezone());
     }
 
     private static function defaultBookingSchedule(): BookingSchedule
@@ -624,14 +624,14 @@ class BookingForm
         $startTime = $isDate ? $get('start_time') : $state;
         $previousStartDate = $isDate ? $old : $get('start_date');
         $previousStartTime = $isDate ? $get('start_time') : $old;
-        $start = static::makeScheduleDateTime($startDate, $startTime, $timezone);
+        $start = self::makeScheduleDateTime($startDate, $startTime, $timezone);
 
         if ($start === null) {
             return;
         }
 
-        $previousStart = static::makeScheduleDateTime($previousStartDate, $previousStartTime, $timezone);
-        $end = static::makeScheduleDateTime(
+        $previousStart = self::makeScheduleDateTime($previousStartDate, $previousStartTime, $timezone);
+        $end = self::makeScheduleDateTime(
             $get('end_date') ?: $get('start_date'),
             $get('end_time'),
             $timezone,
@@ -640,16 +640,16 @@ class BookingForm
             ? max(0, (int) $previousStart->diffInSeconds($end, absolute: false))
             : 7200;
 
-        static::setEndSchedule($start->addSeconds($duration), $set);
+        self::setEndSchedule($start->addSeconds($duration), $set);
     }
 
     public static function updateEndTime(mixed $state, mixed $old, Set $set, Get $get): void
     {
         $timezone = static::scheduleTimezone($get);
-        $start = static::makeScheduleDateTime($get('start_date'), $get('start_time'), $timezone);
-        $endDate = static::dateValue($get('end_date')) ?? static::dateValue($get('start_date'));
-        $endTime = static::timeValue($state);
-        $previousEndTime = static::timeValue($old);
+        $start = self::makeScheduleDateTime($get('start_date'), $get('start_time'), $timezone);
+        $endDate = self::dateValue($get('end_date')) ?? self::dateValue($get('start_date'));
+        $endTime = self::timeValue($state);
+        $previousEndTime = self::timeValue($old);
 
         if ($start === null || $endDate === null || $endTime === null) {
             return;
@@ -668,22 +668,22 @@ class BookingForm
             $endDate = $startDate;
         }
 
-        $end = static::makeScheduleDateTime($endDate, $endTime, $timezone);
+        $end = self::makeScheduleDateTime($endDate, $endTime, $timezone);
 
         if ($end !== null) {
-            static::setEndSchedule($end, $set);
+            self::setEndSchedule($end, $set);
         }
     }
 
     public static function updateEndDate(mixed $state, Set $set, Get $get): void
     {
-        $start = static::makeScheduleDateTime(
+        $start = self::makeScheduleDateTime(
             $get('start_date'),
             $get('start_time'),
             static::scheduleTimezone($get),
         );
-        $endDate = static::dateValue($state);
-        $endTime = static::timeValue($get('end_time'));
+        $endDate = self::dateValue($state);
+        $endTime = self::timeValue($get('end_time'));
 
         if (
             $start !== null
@@ -701,8 +701,8 @@ class BookingForm
             return;
         }
 
-        $start = static::makeScheduleDateTime($get('start_date'), $get('start_time'), (string) $old);
-        $end = static::makeScheduleDateTime(
+        $start = self::makeScheduleDateTime($get('start_date'), $get('start_time'), (string) $old);
+        $end = self::makeScheduleDateTime(
             $get('end_date') ?: $get('start_date'),
             $get('end_time'),
             (string) $old,
@@ -715,7 +715,7 @@ class BookingForm
         }
 
         if ($end !== null) {
-            static::setEndSchedule($end->setTimezone((string) $state), $set);
+            self::setEndSchedule($end->setTimezone((string) $state), $set);
         }
     }
 
@@ -741,9 +741,9 @@ class BookingForm
     public static function mergeScheduleData(array $data): array
     {
         $timezone = (string) ($data['timezone'] ?? config('app.timezone'));
-        $start = static::makeScheduleDateTime($data['start_date'] ?? null, $data['start_time'] ?? null, $timezone);
+        $start = self::makeScheduleDateTime($data['start_date'] ?? null, $data['start_time'] ?? null, $timezone);
         $endDate = $data['end_date'] ?? $data['start_date'] ?? null;
-        $end = static::makeScheduleDateTime($endDate, $data['end_time'] ?? null, $timezone);
+        $end = self::makeScheduleDateTime($endDate, $data['end_time'] ?? null, $timezone);
 
         if ($start === null || $end === null) {
             throw ValidationException::withMessages([
@@ -804,8 +804,8 @@ class BookingForm
 
     private static function makeScheduleDateTime(mixed $date, mixed $time, string $timezone): ?Carbon
     {
-        $date = static::dateValue($date);
-        $time = static::timeValue($time);
+        $date = self::dateValue($date);
+        $time = self::timeValue($time);
 
         if ($date === null || $time === null) {
             return null;

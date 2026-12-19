@@ -6,6 +6,7 @@ use App\Actions\InviteAttendeesAction;
 use App\Enums\BookingAttendeeStatus;
 use App\Enums\MailChannel;
 use App\Enums\MembershipRole;
+use App\Enums\PastBookingAttendeeStatus;
 use App\Livewire\Concerns\InteractsWithPersonAccess;
 use App\Models\Booking;
 use App\Models\TeamMembership;
@@ -245,7 +246,7 @@ class InviteAttendees extends Component
     }
 
     /**
-     * @return Collection<int, array{id: string, name: string, under_18: bool, is_parent: bool, qualified: bool, key_badge: ?string, mail_off: bool, status: ?BookingAttendeeStatus, can_add: bool}>
+     * @return Collection<int, array{id: string, name: string, avatar_url: string, under_18: bool, is_parent: bool, qualified: bool, key_badge: ?string, mail_off: bool, status: BookingAttendeeStatus|PastBookingAttendeeStatus|null, can_add: bool}>
      */
     private function roster(): Collection
     {
@@ -302,13 +303,9 @@ class InviteAttendees extends Component
             $members->values()->merge($attendees->values())->unique(fn (User $user): string => $user->getKey()),
         );
 
-        return $members->keys()
-            ->merge($attendees->keys())
-            ->unique()
-            ->map(function (string $id) use ($members, $attendees, $showQualified, $badges, $teamMemberRoles): array {
-                $member = $members->get($id);
+        return $members->union($attendees)
+            ->map(function (User $user, string $id) use ($members, $attendees, $showQualified, $badges, $teamMemberRoles): array {
                 $attendee = $attendees->get($id);
-                $user = $member ?? $attendee;
                 $onBooking = $attendee instanceof User;
 
                 return [
@@ -321,7 +318,7 @@ class InviteAttendees extends Component
                     'key_badge' => $badges[$id] ?? null,
                     'mail_off' => ! MailPreference::allows($user, MailChannel::BookingsMail, $this->booking),
                     'status' => $onBooking ? $attendee->attendance?->status : null,
-                    'can_add' => $member instanceof User && (
+                    'can_add' => $members->has($id) && (
                         ! $onBooking
                         || ($attendee->attendance?->isEligibleForReinvite($this->booking) ?? false)
                     ),

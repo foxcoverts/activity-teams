@@ -3,8 +3,12 @@
 namespace App\Models\Concerns;
 
 use App\Support\InboundMailAddress;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
+/**
+ * @phpstan-require-extends Model
+ */
 trait HasUid
 {
     public function getUidAttribute(): string
@@ -21,6 +25,6 @@ trait HasUid
             return null;
         }
 
-        return static::find($parts[1] ?? null);
+        return static::query()->find($parts[1] ?? null);
     }
 }

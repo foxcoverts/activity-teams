@@ -48,12 +48,12 @@ class ActivityResourceTest extends TestCase
 
         Livewire::test(ListActivities::class)
             ->callAction('give', data: [
-                'activity_id' => $activity->getKey(),
+                'activity_id' => $activity->id,
             ])
             ->assertDispatched('refresh-sidebar')
             ->assertDispatched('refresh-topbar');
 
-        $this->assertTrue($team->activities()->whereKey($activity->getKey())->exists());
+        $this->assertTrue($team->activities()->whereKey($activity->id)->exists());
     }
 
     public function test_give_options_omit_activities_without_audiences(): void
@@ -68,20 +68,20 @@ class ActivityResourceTest extends TestCase
 
         $options = Activity::query()
             ->withAudiences()
-            ->whereDoesntHave('teams', fn ($teams) => $teams->whereKey($team->getKey()))
+            ->whereDoesntHave('teams', fn ($teams) => $teams->whereKey($team->id))
             ->orderBy('name')
             ->pluck('name', 'id');
 
-        $this->assertTrue($options->has($ok->getKey()));
-        $this->assertFalse($options->has($broken->getKey()));
+        $this->assertTrue($options->has($ok->id));
+        $this->assertFalse($options->has($broken->id));
 
         Livewire::test(ListActivities::class)
             ->callAction('give', data: [
-                'activity_id' => $ok->getKey(),
+                'activity_id' => $ok->id,
             ])
             ->assertHasNoActionErrors();
 
-        $this->assertTrue($team->activities()->whereKey($ok->getKey())->exists());
+        $this->assertTrue($team->activities()->whereKey($ok->id)->exists());
     }
 
     public function test_add_activity_rejects_activities_without_audiences(): void
@@ -100,7 +100,7 @@ class ActivityResourceTest extends TestCase
         $manager = User::factory()->teamManager()->create();
         $team = $manager->managedTeams()->firstOrFail();
         $activity = Activity::factory()->withoutAudiences()->create(['name' => 'Climbing']);
-        $team->activities()->syncWithoutDetaching([$activity->getKey()]);
+        $team->activities()->syncWithoutDetaching([$activity->id]);
 
         $this->actingAs($manager);
 
@@ -124,6 +124,6 @@ class ActivityResourceTest extends TestCase
             ->assertDispatched('refresh-sidebar')
             ->assertDispatched('refresh-topbar');
 
-        $this->assertFalse($team->fresh()->activities()->whereKey($activity->getKey())->exists());
+        $this->assertFalse($team->fresh()->activities()->whereKey($activity->id)->exists());
     }
 }

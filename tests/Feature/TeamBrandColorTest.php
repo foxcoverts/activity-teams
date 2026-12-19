@@ -47,7 +47,7 @@ class TeamBrandColorTest extends TestCase
             ->fillForm([
                 'name' => 'Archery',
                 'mail_from_name' => 'Fox Coverts Archery',
-                'manager_id' => $manager->getKey(),
+                'manager_id' => $manager->id,
             ])
             ->call('create')
             ->assertHasNoFormErrors();
@@ -208,7 +208,7 @@ class TeamBrandColorTest extends TestCase
             'start_at' => '2026-11-05 18:00:00',
             'end_at' => '2026-11-05 20:00:00',
         ]);
-        $booking->attendees()->attach($member->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
+        $booking->attendees()->attach($member->id, ['status' => BookingAttendeeStatus::Accepted->value]);
 
         Filament::setCurrentPanel('member');
         $this->actingAs($member);
@@ -233,7 +233,7 @@ class TeamBrandColorTest extends TestCase
         ]);
         $member = User::factory()->teamMember($team)->create();
         $booking = Booking::factory()->forTeam($team)->confirmed()->create();
-        $booking->attendees()->attach($member->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
+        $booking->attendees()->attach($member->id, ['status' => BookingAttendeeStatus::Accepted->value]);
 
         Filament::setCurrentPanel('member');
         $this->actingAs($member);
@@ -271,7 +271,7 @@ class TeamBrandColorTest extends TestCase
     {
         $team = Team::factory()->create(['name' => 'Archery', 'color' => BrandColor::Sky]);
         $admin = User::factory()->systemAdmin()->teamManager($team)->create();
-        $membership = $admin->memberships()->where('team_id', $team->getKey())->firstOrFail();
+        $membership = $admin->memberships()->where('team_id', $team->id)->firstOrFail();
 
         Filament::setCurrentPanel('admin');
         $this->actingAs($admin);
@@ -294,10 +294,10 @@ class TeamBrandColorTest extends TestCase
             'email' => 'accepted@example.com',
         ]);
         $booking = Booking::factory()->forTeam($team)->confirmed()->create([
-            'lead_instructor_id' => $manager->getKey(),
+            'lead_instructor_id' => $manager->id,
         ]);
-        $booking->attendees()->attach($manager->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
-        $booking->attendees()->attach($member->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
+        $booking->attendees()->attach($manager->id, ['status' => BookingAttendeeStatus::Accepted->value]);
+        $booking->attendees()->attach($member->id, ['status' => BookingAttendeeStatus::Accepted->value]);
 
         Filament::setCurrentPanel('teams');
         $this->actingAs($manager);

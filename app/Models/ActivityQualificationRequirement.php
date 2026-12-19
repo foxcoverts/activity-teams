@@ -7,13 +7,38 @@ use App\Qualifications\QualificationCatalogue;
 use Carbon\CarbonInterface;
 use Database\Factories\ActivityQualificationRequirementFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
+/**
+ * @property string $id
+ * @property string $activity_audience_id
+ * @property string|null $activity_audience_centre_requirement_id
+ * @property string|null $kind
+ * @property array<array-key, mixed>|null $criteria
+ * @property int $sort
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Collection<int, Activity> $activitiesAsSubject
+ * @property-read int|null $activities_as_subject_count
+ * @property-read ActivityAudience $activityAudience
+ * @property-read ActivityAudienceCentreRequirement|null $centreRequirement
+ * @property-read string $summary
+ *
+ * @method static \Database\Factories\ActivityQualificationRequirementFactory factory($count = null, $state = [])
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ActivityQualificationRequirement newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ActivityQualificationRequirement newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ActivityQualificationRequirement query()
+ *
+ * @mixin \Eloquent
+ */
 class ActivityQualificationRequirement extends Model
 {
     /** @use HasFactory<ActivityQualificationRequirementFactory> */
@@ -60,11 +85,17 @@ class ActivityQualificationRequirement extends Model
         return LogOptions::defaults()->logFillable()->logOnlyDirty();
     }
 
+    /**
+     * @return BelongsTo<ActivityAudience, $this>
+     */
     public function activityAudience(): BelongsTo
     {
         return $this->belongsTo(ActivityAudience::class);
     }
 
+    /**
+     * @return BelongsTo<ActivityAudienceCentreRequirement, $this>
+     */
     public function centreRequirement(): BelongsTo
     {
         return $this->belongsTo(ActivityAudienceCentreRequirement::class, 'activity_audience_centre_requirement_id');

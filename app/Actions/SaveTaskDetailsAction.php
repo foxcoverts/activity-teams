@@ -36,7 +36,7 @@ class SaveTaskDetailsAction
             $task->team_id = $team->getKey();
             $task->save();
 
-            if ($placeholderVenue instanceof Venue && is_array($privateVenueData)) {
+            if ($placeholderVenue instanceof Venue) {
                 $venue = $this->createPrivateVenue($privateVenueData, $task);
                 $task->venue_id = $venue->getKey();
                 $task->save();

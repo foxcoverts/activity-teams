@@ -35,7 +35,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'leader@example.com',
         ]);
 
-        $team?->addActivity($activity);
-        $team?->addVenue($venue);
+        $team->addActivity($activity);
+        $team->addVenue($venue);
     }
 }

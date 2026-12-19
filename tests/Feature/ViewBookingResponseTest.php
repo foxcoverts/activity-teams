@@ -42,7 +42,7 @@ class ViewBookingResponseTest extends TestCase
 
         $this->assertSame(
             BookingAttendeeStatus::Tentative,
-            $booking->attendees()->find($member)->attendance->status,
+            $booking->attendees()->findOrFail($member->id)->attendance->status,
         );
 
         $this->expectException(InvalidArgumentException::class);
@@ -90,7 +90,7 @@ class ViewBookingResponseTest extends TestCase
         Livewire::test(ViewBooking::class, ['record' => $booking->getRouteKey()])
             ->callAction('respondYes');
 
-        $token = $booking->attendees()->find($manager)->attendance->token;
+        $token = $booking->attendees()->findOrFail($manager->id)->attendance->token;
 
         $this->assertNotNull($token);
 
@@ -117,7 +117,7 @@ class ViewBookingResponseTest extends TestCase
         Filament::setCurrentPanel('teams');
         $this->actingAs($lead);
 
-        $this->assertTrue($lead->can('update', $booking->attendees()->find($lead)->attendance));
+        $this->assertTrue($lead->can('update', $booking->attendees()->findOrFail($lead->id)->attendance));
 
         Livewire::test(ViewBooking::class, ['record' => $booking->getRouteKey()])
             ->assertActionVisible('respondNo')
@@ -129,7 +129,7 @@ class ViewBookingResponseTest extends TestCase
         $this->assertSame(BookingStatus::Tentative, $booking->status);
         $this->assertSame(
             BookingAttendeeStatus::Declined,
-            $booking->attendees()->find($lead)->attendance->status,
+            $booking->attendees()->findOrFail($lead->id)->attendance->status,
         );
         $this->assertSame(
             ['lead_stepped_down'],
@@ -162,7 +162,7 @@ class ViewBookingResponseTest extends TestCase
         $this->assertSame(BookingStatus::Tentative, $booking->status);
         $this->assertSame(
             BookingAttendeeStatus::Declined,
-            $booking->attendees()->find($lead)->attendance->status,
+            $booking->attendees()->findOrFail($lead->id)->attendance->status,
         );
     }
 
@@ -178,6 +178,6 @@ class ViewBookingResponseTest extends TestCase
 
         (new RespondToBookingAction($booking))($member, BookingAttendeeStatus::Tentative);
 
-        $this->assertSame($token, $booking->attendees()->find($member)->attendance->token);
+        $this->assertSame($token, $booking->attendees()->findOrFail($member->id)->attendance->token);
     }
 }

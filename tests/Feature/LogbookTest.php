@@ -62,12 +62,12 @@ class LogbookTest extends TestCase
         $this->attend($cancelled, $member, BookingAttendeeStatus::Accepted);
 
         $ignored->attendees()->syncWithoutDetaching([
-            $member->getKey() => ['logbook_ignored_at' => now()],
+            $member->id => ['logbook_ignored_at' => now()],
         ]);
 
         LogbookEntry::factory()->create([
-            'user_id' => $member->getKey(),
-            'booking_id' => $withEntry->getKey(),
+            'user_id' => $member->id,
+            'booking_id' => $withEntry->id,
         ]);
 
         $outstanding = app(Logbook::class)->outstanding($member);
@@ -94,8 +94,8 @@ class LogbookTest extends TestCase
         $migration->up();
 
         $this->assertDatabaseHas('logbook_entries', [
-            'user_id' => $member->getKey(),
-            'booking_id' => $booking->getKey(),
+            'user_id' => $member->id,
+            'booking_id' => $booking->id,
             'hours' => null,
             'notes' => null,
         ]);
@@ -109,12 +109,12 @@ class LogbookTest extends TestCase
         $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
 
         BookingDebrief::factory()->create([
-            'booking_id' => $booking->getKey(),
+            'booking_id' => $booking->id,
             'hours' => 3.5,
             'participant_count' => 12,
             'weather' => WeatherCondition::Cloudy,
             'notes' => 'Lead debrief notes',
-            'completed_by_id' => $member->getKey(),
+            'completed_by_id' => $member->id,
         ]);
 
         $entry = app(Logbook::class)->add($member, $booking);
@@ -148,17 +148,17 @@ class LogbookTest extends TestCase
         $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
 
         BookingDebrief::factory()->create([
-            'booking_id' => $booking->getKey(),
+            'booking_id' => $booking->id,
             'hours' => 4,
             'participant_count' => 6,
             'weather' => WeatherCondition::ClearSky,
             'notes' => 'Debrief only',
-            'completed_by_id' => $member->getKey(),
+            'completed_by_id' => $member->id,
         ]);
 
         $entry = LogbookEntry::factory()->create([
-            'user_id' => $member->getKey(),
-            'booking_id' => $booking->getKey(),
+            'user_id' => $member->id,
+            'booking_id' => $booking->id,
             'hours' => 1,
             'participant_count' => 1,
             'weather' => 'Wet',
@@ -182,7 +182,7 @@ class LogbookTest extends TestCase
 
         app(Logbook::class)->ignore($member, $booking);
 
-        $attendance = $booking->fresh()->attendees()->find($member)->attendance;
+        $attendance = $booking->fresh()->attendees()->findOrFail($member->id)->attendance;
         $this->assertTrue($attendance->isAccepted());
         $this->assertNotNull($attendance->logbook_ignored_at);
         $this->assertTrue(app(Logbook::class)->outstanding($member)->isEmpty());
@@ -201,7 +201,7 @@ class LogbookTest extends TestCase
         $this->assertSame('1', LogbookPage::getNavigationBadge());
 
         Livewire::test(LogbookPage::class)
-            ->callAction('ignore', arguments: ['booking' => (string) $booking->getKey()])
+            ->callAction('ignore', arguments: ['booking' => (string) $booking->id])
             ->assertNotified(__('Removed from outstanding'))
             ->assertDispatched('refresh-sidebar')
             ->assertDispatched('refresh-topbar');
@@ -217,8 +217,8 @@ class LogbookTest extends TestCase
         $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
 
         $entry = LogbookEntry::factory()->create([
-            'user_id' => $member->getKey(),
-            'booking_id' => $booking->getKey(),
+            'user_id' => $member->id,
+            'booking_id' => $booking->id,
             'notes' => 'Remove me',
         ]);
 
@@ -230,9 +230,9 @@ class LogbookTest extends TestCase
             ->callTableAction('delete', $entry)
             ->assertNotified(__('Removed'));
 
-        $this->assertDatabaseMissing('logbook_entries', ['id' => $entry->getKey()]);
+        $this->assertDatabaseMissing('logbook_entries', ['id' => $entry->id]);
 
-        $attendance = $booking->fresh()->attendees()->find($member)->attendance;
+        $attendance = $booking->fresh()->attendees()->findOrFail($member->id)->attendance;
         $this->assertTrue($attendance->isAccepted());
         $this->assertNotNull($attendance->logbook_ignored_at);
         $this->assertTrue(app(Logbook::class)->outstanding($member)->isEmpty());
@@ -254,7 +254,7 @@ class LogbookTest extends TestCase
         app(Logbook::class)->decline($member, $booking->fresh());
 
         $this->assertTrue(
-            $booking->fresh()->attendees()->find($member)->attendance->isDeclined(),
+            $booking->fresh()->attendees()->findOrFail($member->id)->attendance->isDeclined(),
         );
         $this->assertTrue(app(Logbook::class)->outstanding($member)->isEmpty());
     }
@@ -266,8 +266,8 @@ class LogbookTest extends TestCase
         $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
 
         LogbookEntry::factory()->create([
-            'user_id' => $member->getKey(),
-            'booking_id' => $booking->getKey(),
+            'user_id' => $member->id,
+            'booking_id' => $booking->id,
             'hours' => 2,
             'notes' => 'PDF notes',
         ]);
@@ -293,20 +293,20 @@ class LogbookTest extends TestCase
         $team->addActivity($hiking);
 
         $climbingBooking = Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
-            'activity_id' => $climbing->getKey(),
+            'team_id' => $team->id,
+            'activity_id' => $climbing->id,
             'start_at' => now()->subDays(3)->setTime(10, 0),
             'end_at' => now()->subDays(3)->setTime(12, 0),
         ]);
         $abseilingBooking = Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
-            'activity_id' => $abseiling->getKey(),
+            'team_id' => $team->id,
+            'activity_id' => $abseiling->id,
             'start_at' => now()->subDays(2)->setTime(10, 0),
             'end_at' => now()->subDays(2)->setTime(12, 0),
         ]);
         $hikingBooking = Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
-            'activity_id' => $hiking->getKey(),
+            'team_id' => $team->id,
+            'activity_id' => $hiking->id,
             'start_at' => now()->subMonths(2)->setTime(10, 0),
             'end_at' => now()->subMonths(2)->setTime(12, 0),
         ]);
@@ -316,18 +316,18 @@ class LogbookTest extends TestCase
         $this->attend($hikingBooking, $member, BookingAttendeeStatus::Accepted);
 
         $climbingEntry = LogbookEntry::factory()->create([
-            'user_id' => $member->getKey(),
-            'booking_id' => $climbingBooking->getKey(),
+            'user_id' => $member->id,
+            'booking_id' => $climbingBooking->id,
             'notes' => 'Keep climbing',
         ]);
         $abseilingEntry = LogbookEntry::factory()->create([
-            'user_id' => $member->getKey(),
-            'booking_id' => $abseilingBooking->getKey(),
+            'user_id' => $member->id,
+            'booking_id' => $abseilingBooking->id,
             'notes' => 'Keep abseiling',
         ]);
         $hikingEntry = LogbookEntry::factory()->create([
-            'user_id' => $member->getKey(),
-            'booking_id' => $hikingBooking->getKey(),
+            'user_id' => $member->id,
+            'booking_id' => $hikingBooking->id,
             'notes' => 'Drop hiking',
         ]);
 
@@ -379,7 +379,7 @@ class LogbookTest extends TestCase
 
         Mail::assertNothingQueued();
         $this->assertNull(
-            $booking->fresh()->attendees()->find($member)->attendance->logbook_nudged_at,
+            $booking->fresh()->attendees()->findOrFail($member->id)->attendance->logbook_nudged_at,
         );
     }
 
@@ -401,7 +401,7 @@ class LogbookTest extends TestCase
             return $mail->booking->is($booking) && $mail->member->is($member);
         });
         $this->assertNotNull(
-            $booking->fresh()->attendees()->find($member)->attendance->logbook_nudged_at,
+            $booking->fresh()->attendees()->findOrFail($member->id)->attendance->logbook_nudged_at,
         );
     }
 
@@ -439,8 +439,8 @@ class LogbookTest extends TestCase
         $this->attend($saved, $member, BookingAttendeeStatus::Accepted);
 
         LogbookEntry::factory()->create([
-            'user_id' => $member->getKey(),
-            'booking_id' => $saved->getKey(),
+            'user_id' => $member->id,
+            'booking_id' => $saved->id,
             'notes' => 'Saved row',
         ]);
 
@@ -479,8 +479,8 @@ class LogbookTest extends TestCase
         $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
 
         $entry = LogbookEntry::factory()->create([
-            'user_id' => $member->getKey(),
-            'booking_id' => $booking->getKey(),
+            'user_id' => $member->id,
+            'booking_id' => $booking->id,
             'role' => 'Instructor',
             'hours' => 2.5,
             'notes' => 'View me',
@@ -521,6 +521,28 @@ class LogbookTest extends TestCase
             ->assertActionHidden('logbook');
     }
 
+    public function test_a_booking_cancelled_while_the_add_form_is_open_cannot_be_logged(): void
+    {
+        $member = User::factory()->teamMember()->create();
+        $booking = $this->pastBooking($member->teams()->firstOrFail());
+        $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
+        $this->actingAs($member);
+
+        $page = Livewire::test(LogbookPage::class)
+            ->mountAction('add', arguments: ['booking' => $booking->id])
+            ->assertActionMounted('add');
+
+        $booking->update(['status' => BookingStatus::Cancelled]);
+
+        $page->callMountedAction()
+            ->assertNotified(__('Cancelled bookings cannot be added to your logbook.'));
+
+        $this->assertDatabaseMissing('logbook_entries', [
+            'user_id' => $member->id,
+            'booking_id' => $booking->id,
+        ]);
+    }
+
     public function test_booking_view_offers_add_or_edit_logbook_for_accepted_member(): void
     {
         $member = User::factory()->teamMember()->create();
@@ -557,8 +579,8 @@ class LogbookTest extends TestCase
             ]);
 
         $this->assertDatabaseHas('logbook_entries', [
-            'user_id' => $member->getKey(),
-            'booking_id' => $booking->getKey(),
+            'user_id' => $member->id,
+            'booking_id' => $booking->id,
             'notes' => 'From booking',
         ]);
 
@@ -590,17 +612,17 @@ class LogbookTest extends TestCase
         $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
 
         BookingDebrief::factory()->create([
-            'booking_id' => $booking->getKey(),
+            'booking_id' => $booking->id,
             'hours' => 4,
             'participant_count' => 6,
             'weather' => WeatherCondition::ClearSky,
             'notes' => 'Debrief only',
-            'completed_by_id' => $member->getKey(),
+            'completed_by_id' => $member->id,
         ]);
 
         $entry = LogbookEntry::factory()->create([
-            'user_id' => $member->getKey(),
-            'booking_id' => $booking->getKey(),
+            'user_id' => $member->id,
+            'booking_id' => $booking->id,
             'hours' => 1,
             'participant_count' => 1,
             'weather' => 'Wet',
@@ -660,7 +682,7 @@ class LogbookTest extends TestCase
             ])
             ->assertNotified(__('Added to logbook'));
 
-        $entry = LogbookEntry::query()->where('user_id', $member->getKey())->sole();
+        $entry = LogbookEntry::query()->where('user_id', $member->id)->sole();
         $this->assertNull($entry->booking_id);
         $this->assertSame('External Sport', $entry->activity_label);
         $this->assertSame('Stanage Popular', $entry->venue_name);
@@ -701,7 +723,7 @@ class LogbookTest extends TestCase
             ->callTableAction('delete', $entry)
             ->assertNotified(__('Removed'));
 
-        $this->assertDatabaseMissing('logbook_entries', ['id' => $entry->getKey()]);
+        $this->assertDatabaseMissing('logbook_entries', ['id' => $entry->id]);
     }
 
     public function test_external_session_rejects_a_future_date(): void
@@ -722,7 +744,7 @@ class LogbookTest extends TestCase
             );
         }
 
-        $this->assertSame(0, LogbookEntry::query()->where('user_id', $member->getKey())->count());
+        $this->assertSame(0, LogbookEntry::query()->where('user_id', $member->id)->count());
     }
 
     public function test_booking_linked_add_stores_role_and_snapshot_fields(): void
@@ -750,15 +772,15 @@ class LogbookTest extends TestCase
         $member = User::factory()->teamMember($team)->create();
 
         $booking = Booking::factory()->cancelled()->create([
-            'team_id' => $team->getKey(),
+            'team_id' => $team->id,
             'start_at' => now()->subDays(2)->setTime(9, 15),
             'end_at' => now()->subDays(2)->setTime(12, 0),
         ]);
         $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
 
         $entry = LogbookEntry::factory()->create([
-            'user_id' => $member->getKey(),
-            'booking_id' => $booking->getKey(),
+            'user_id' => $member->id,
+            'booking_id' => $booking->id,
             'hours' => 2.5,
             'notes' => 'Keep after delete',
             'role' => 'Instructor',
@@ -770,7 +792,7 @@ class LogbookTest extends TestCase
         $expectedDate = $booking->start_at->copy()->timezone($timezone)->toDateString();
         $expectedTime = $booking->start_at->copy()->timezone($timezone)->format('H:i:s');
 
-        $bookingId = $booking->getKey();
+        $bookingId = $booking->id;
         $booking->delete();
 
         $entry->refresh();
@@ -790,7 +812,7 @@ class LogbookTest extends TestCase
         Livewire::test(LogbookPage::class)
             ->assertCanSeeTableRecords([$entry])
             ->assertSee($expectedActivity)
-            ->assertSee($expectedVenue ?? '—', false);
+            ->assertSee($expectedVenue, false);
 
         $row = app(Logbook::class)->exportRow($entry);
         $this->assertSame($expectedActivity, $row[3]);
@@ -808,21 +830,21 @@ class LogbookTest extends TestCase
         $team->addActivity($climbing);
 
         $booking = Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
-            'activity_id' => $climbing->getKey(),
+            'team_id' => $team->id,
+            'activity_id' => $climbing->id,
             'start_at' => now()->subDays(2)->setTime(10, 0),
             'end_at' => now()->subDays(2)->setTime(12, 0),
         ]);
         $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
 
         $linked = LogbookEntry::factory()->create([
-            'user_id' => $member->getKey(),
-            'booking_id' => $booking->getKey(),
+            'user_id' => $member->id,
+            'booking_id' => $booking->id,
             'notes' => 'Linked keep',
         ]);
 
         $external = LogbookEntry::factory()->external()->create([
-            'user_id' => $member->getKey(),
+            'user_id' => $member->id,
             'occurred_on' => now()->subDay()->toDateString(),
             'activity_label' => 'Filter Climbing',
             'venue_name' => 'External Crag',
@@ -830,7 +852,7 @@ class LogbookTest extends TestCase
         ]);
 
         $oldExternal = LogbookEntry::factory()->external()->create([
-            'user_id' => $member->getKey(),
+            'user_id' => $member->id,
             'occurred_on' => now()->subMonths(2)->toDateString(),
             'activity_label' => 'Filter Climbing',
             'venue_name' => 'Old Crag',
@@ -850,7 +872,7 @@ class LogbookTest extends TestCase
             ])
             ->assertCanSeeTableRecords([$linked, $external])
             ->assertCanNotSeeTableRecords([$oldExternal])
-            ->filterTable('team_id', $team->getKey())
+            ->filterTable('team_id', $team->id)
             ->assertCanSeeTableRecords([$linked])
             ->assertCanNotSeeTableRecords([$external, $oldExternal]);
     }
@@ -894,7 +916,7 @@ class LogbookTest extends TestCase
         }
 
         return Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
+            'team_id' => $team->id,
             'start_at' => now()->subHours(4),
             'end_at' => now()->subHours(2),
         ]);
@@ -909,7 +931,7 @@ class LogbookTest extends TestCase
         }
 
         return Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
+            'team_id' => $team->id,
             'start_at' => now()->subHours(4),
             'end_at' => now()->subHours(2),
             'status' => BookingStatus::Cancelled,
@@ -923,7 +945,7 @@ class LogbookTest extends TestCase
         assert($team !== null);
 
         return Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
+            'team_id' => $team->id,
             'start_at' => now()->addDay(),
             'end_at' => now()->addDay()->addHours(2),
         ]);
@@ -932,7 +954,7 @@ class LogbookTest extends TestCase
     private function attend(Booking $booking, User $user, BookingAttendeeStatus $status): void
     {
         $booking->attendees()->syncWithoutDetaching([
-            $user->getKey() => [
+            $user->id => [
                 'status' => $status->value,
                 'token' => BookingAttendance::generateToken(),
             ],

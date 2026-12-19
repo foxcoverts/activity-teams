@@ -121,8 +121,8 @@ class InboundMailAddress
     public static function managerEmailsFor(Model $resource): array
     {
         $managers = match (true) {
-            $resource instanceof Booking => $resource->team?->managers ?? collect(),
-            $resource instanceof Task => $resource->team?->managers ?? collect(),
+            $resource instanceof Booking => $resource->team->managers ?? collect(),
+            $resource instanceof Task => $resource->team->managers ?? collect(),
             $resource instanceof Team => $resource->managers,
             $resource instanceof Key => $resource->interestedTeams()
                 ->loadMissing('managers')

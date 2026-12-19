@@ -10,7 +10,7 @@ return new class extends Migration
     public function up(): void
     {
         if (Schema::hasColumn('audiences', 'sort')) {
-            Schema::table('audiences', function (Blueprint $table) {
+            Schema::table('audiences', function (Blueprint $table): void {
                 $table->dropColumn('sort');
             });
         }
@@ -57,7 +57,7 @@ return new class extends Migration
         }
 
         if (! Schema::hasColumn('audiences', 'sort')) {
-            Schema::table('audiences', function (Blueprint $table) {
+            Schema::table('audiences', function (Blueprint $table): void {
                 $table->unsignedInteger('sort')->default(0);
             });
         }

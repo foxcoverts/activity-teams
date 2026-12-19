@@ -24,6 +24,7 @@ class QualificationResourceTest extends TestCase
 
     public function test_the_qualification_list_is_sorted_by_expiry(): void
     {
+        $this->travelTo('2026-12-01 12:00:00');
         $member = User::factory()->teamMember()->create();
         $later = Qualification::factory()->for($member)->create([
             'expires_on' => '2028-06-01',
@@ -40,6 +41,21 @@ class QualificationResourceTest extends TestCase
             ->assertCanSeeTableRecords([$later, $sooner], inOrder: true);
     }
 
+    public function test_expired_only_excludes_qualifications_valid_until_today(): void
+    {
+        $this->travelTo('2026-12-01 12:00:00');
+        $member = User::factory()->teamMember()->create();
+        $expired = Qualification::factory()->for($member)->create(['expires_on' => '2026-11-30']);
+        $current = Qualification::factory()->for($member)->create(['expires_on' => '2026-12-01']);
+
+        $this->actingAs($member);
+
+        Livewire::test(ListQualifications::class)
+            ->filterTable('expired', false)
+            ->assertCanSeeTableRecords([$expired])
+            ->assertCanNotSeeTableRecords([$current]);
+    }
+
     public function test_the_qualification_view_uses_a_sectioned_infolist(): void
     {
         $member = User::factory()->teamMember()->create();
@@ -51,7 +67,7 @@ class QualificationResourceTest extends TestCase
 
         $this->actingAs($member);
 
-        Livewire::test(ViewQualification::class, ['record' => $permit->getKey()])
+        Livewire::test(ViewQualification::class, ['record' => $permit->id])
             ->assertSee('Qualification')
             ->assertSee('Type')
             ->assertSee('Expires')

@@ -5,6 +5,7 @@ namespace App\Filament\Teams\Resources\IssuedMerchandises\Tables;
 use App\Filament\Support\Tables\PersonColumn;
 use App\Models\MerchandiseItem;
 use App\Models\Team;
+use App\Models\User;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Facades\Filament;
@@ -74,6 +75,7 @@ class IssuedMerchandisesTable
                 SelectFilter::make('user_id')
                     ->label(__('Member'))
                     ->relationship('user', 'name', modifyQueryUsing: function (Builder $query): Builder {
+                        /** @var Builder<User> $query */
                         $team = Filament::getTenant();
 
                         if (! $team instanceof Team) {
