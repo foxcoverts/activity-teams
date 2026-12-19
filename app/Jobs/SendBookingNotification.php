@@ -116,12 +116,12 @@ class SendBookingNotification implements ShouldQueue
     }
 
     /**
-     * @param  callable(User): BookingChangedMail|BookingConfirmedMail|BookingCancelledMail  $message
+     * @param  callable(User): Mailable  $message
      * @param  list<string>|null  $onlyUserIds
      */
     private function sendStatus(
         Booking $booking,
-        callable|Mailable $message,
+        callable $message,
         bool $skipDeclined = false,
         bool $skipOrdinaryDeclined = false,
         ?array $onlyUserIds = null,

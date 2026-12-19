@@ -110,12 +110,12 @@ class SendTaskNotification implements ShouldQueue
     }
 
     /**
-     * @param  callable(): TaskInviteMail|TaskChangedMail|TaskCancelledMail  $message
+     * @param  callable(): Mailable  $message
      */
     private function send(
         Task $task,
         User $assignee,
-        callable|Mailable $message,
+        callable $message,
         MailChannel $channel,
         bool $skipDeclined = false,
         bool $hadCalendarChannel = false,
