@@ -86,8 +86,8 @@ class AccountRecoveryTest extends TestCase
             ->assertHasNoFormErrors();
 
         Notification::assertSentTo($member, PasswordResetLinkNotification::class);
-        $this->assertNotInstanceOf(ShouldQueue::class, new PasswordResetLinkNotification('token'));
-        $this->assertNotInstanceOf(ShouldQueue::class, new VerifyEmailAddressNotification);
+        $this->assertNotContains(ShouldQueue::class, class_implements(PasswordResetLinkNotification::class));
+        $this->assertNotContains(ShouldQueue::class, class_implements(VerifyEmailAddressNotification::class));
     }
 
     public function test_reset_and_verification_mail_show_a_button_without_repeating_the_link(): void

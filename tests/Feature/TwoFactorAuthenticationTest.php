@@ -69,7 +69,7 @@ class TwoFactorAuthenticationTest extends TestCase
 
         $this->assertGuest();
         Notification::assertSentTo($user, EmailAuthenticationCodeNotification::class);
-        $this->assertNotInstanceOf(ShouldQueue::class, new EmailAuthenticationCodeNotification('123456', 4));
+        $this->assertNotContains(ShouldQueue::class, class_implements(EmailAuthenticationCodeNotification::class));
     }
 
     public function test_the_email_code_mail_shows_the_code_and_expiry(): void
