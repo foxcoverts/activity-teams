@@ -48,7 +48,7 @@ class ViewTaskResponseTest extends TestCase
 
         $this->assertSame(
             TaskAttendeeStatus::Accepted,
-            $task->fresh()->attendance?->status,
+            $task->fresh()->attendance->status,
         );
     }
 

@@ -96,7 +96,7 @@ class BookingStartExpressionTest extends TestCase
         $start = BookingStartExpression::resolve('next Sunday 10:00', 'Europe/London', $saturdayBeforeClocksChange);
 
         $this->assertSame('2027-03-28 10:00', $start?->format('Y-m-d H:i'));
-        $this->assertSame('2027-03-28 09:00', $start?->utc()->format('Y-m-d H:i'));
+        $this->assertSame('2027-03-28 09:00', $start->utc()->format('Y-m-d H:i'));
     }
 
     public function test_resolve_returns_null_for_an_unparseable_expression(): void

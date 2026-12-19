@@ -392,7 +392,7 @@ class ActivityQualificationRequirementTest extends TestCase
         $this->assertSame(2, $activity->activityAudiences()->first()?->qualificationRequirements()->count());
         $this->assertSame(
             ['Canoeing Open Inland', 'Canoeing River'],
-            $activity->activityAudiences()->first()?->qualificationRequirements()->orderBy('sort')->get()->map(fn ($row) => $row->criteria['activity'])->all(),
+            $activity->activityAudiences()->firstOrFail()->qualificationRequirements()->orderBy('sort')->get()->map(fn ($row) => $row->criteria['activity'])->all(),
         );
     }
 

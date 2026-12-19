@@ -33,7 +33,7 @@ class InboundMailReplyTest extends TestCase
 
         $this->assertSame(
             BookingAttendeeStatus::Accepted,
-            $booking->fresh()->attendees()->findOrFail($member->id)->attendance?->status,
+            $booking->fresh()->attendees()->findOrFail($member->id)->attendance->status,
         );
 
         $activity = $booking->activitiesAsSubject()
@@ -58,7 +58,7 @@ class InboundMailReplyTest extends TestCase
 
         $this->assertSame(
             BookingAttendeeStatus::Declined,
-            $booking->fresh()->attendees()->findOrFail($member->id)->attendance?->status,
+            $booking->fresh()->attendees()->findOrFail($member->id)->attendance->status,
         );
 
         Mail::assertQueued(BookingIcsRefreshMail::class);
@@ -76,7 +76,7 @@ class InboundMailReplyTest extends TestCase
 
         $this->assertSame(
             BookingAttendeeStatus::Accepted,
-            $booking->fresh()->attendees()->findOrFail($member->id)->attendance?->status,
+            $booking->fresh()->attendees()->findOrFail($member->id)->attendance->status,
         );
 
         Mail::assertQueued(BookingIcsRefreshMail::class);
@@ -112,7 +112,7 @@ class InboundMailReplyTest extends TestCase
 
         $this->assertSame(
             BookingAttendeeStatus::Declined,
-            $booking->fresh()->attendees()->findOrFail($member->id)->attendance?->status,
+            $booking->fresh()->attendees()->findOrFail($member->id)->attendance->status,
         );
 
         Queue::fake();

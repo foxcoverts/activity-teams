@@ -52,7 +52,7 @@ class InboundReplyCommentTest extends TestCase
         $this->assertSame(InboundMailOutcome::Applied, InboundMail::query()->first()?->outcome);
         $this->assertSame(
             BookingAttendeeStatus::Accepted,
-            $booking->fresh()->attendees()->findOrFail($member->id)->attendance?->status,
+            $booking->fresh()->attendees()->findOrFail($member->id)->attendance->status,
         );
 
         Notification::assertSentTo($manager, CommentNotification::class);
@@ -87,7 +87,7 @@ class InboundReplyCommentTest extends TestCase
         $this->assertSame(InboundMailOutcome::Applied, InboundMail::query()->first()?->outcome);
         $this->assertSame(
             BookingAttendeeStatus::Accepted,
-            $booking->fresh()->attendees()->findOrFail($member->id)->attendance?->status,
+            $booking->fresh()->attendees()->findOrFail($member->id)->attendance->status,
         );
         Notification::assertNothingSent();
     }
@@ -126,7 +126,7 @@ class InboundReplyCommentTest extends TestCase
         $this->assertStringContainsString("Sorry I can't attend", $comment->body);
         $this->assertStringNotContainsString('You have been invited', $comment->body);
         $this->assertSame(InboundMailOutcome::Applied, $mail?->outcome);
-        $this->assertSame($mail?->id, $comment->inbound_mail_id);
+        $this->assertSame($mail->id, $comment->inbound_mail_id);
     }
 
     /**
