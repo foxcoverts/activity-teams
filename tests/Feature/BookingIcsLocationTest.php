@@ -210,7 +210,7 @@ class BookingIcsLocationTest extends TestCase
         $ics = app(BookingIcsFactory::class)->make(
             [$booking],
             'Feed',
-            publishedTtl: DateInterval::createFromDateString('7 days') ?: null,
+            publishedTtl: DateInterval::createFromDateString('7 days'),
         );
 
         $this->assertValidIcs($ics);

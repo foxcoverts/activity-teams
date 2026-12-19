@@ -30,7 +30,7 @@ class TaskIcsController extends Controller
             $this->calendar->tasksOnly(
                 $tasks,
                 __(':Name Tasks', ['name' => config('app.name')]),
-                DateInterval::createFromDateString('7 days') ?: null,
+                DateInterval::createFromDateString('7 days'),
             ),
             'tasks.ics',
         );
@@ -59,7 +59,7 @@ class TaskIcsController extends Controller
                 $bookings,
                 $tasks,
                 __(':Name Calendar', ['name' => config('app.name')]),
-                DateInterval::createFromDateString('7 days') ?: null,
+                DateInterval::createFromDateString('7 days'),
             ),
             'everything.ics',
         );
