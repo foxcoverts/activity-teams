@@ -114,7 +114,7 @@ class QualificationTest extends TestCase
 
         $this->assertSame('without Compound Bows', $archery->payload['category']);
         $this->assertSame('Archery — without Compound Bows — Supervisory', $archery->summary);
-        $this->assertSame('Indoor range only', $archery->restrictionNote);
+        $this->assertSame('Indoor range only', $archery->restriction_note);
 
         $this->expectException(ValidationException::class);
 
@@ -210,7 +210,7 @@ class QualificationTest extends TestCase
 
         $qualification = $member->qualifications()->first();
         $this->assertInstanceOf(Qualification::class, $qualification);
-        $this->assertSame('No night climbing', $qualification->restrictionNote);
+        $this->assertSame('No night climbing', $qualification->restriction_note);
         $this->assertFalse($qualification->isExpired());
         $this->assertTrue(ActivityLog::query()
             ->where('subject_type', $qualification->getMorphClass())
