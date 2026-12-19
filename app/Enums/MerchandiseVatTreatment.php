@@ -20,7 +20,7 @@ enum MerchandiseVatTreatment: string implements HasDescription, HasLabel
         };
     }
 
-    public function getDescription(): ?string
+    public function getDescription(): string
     {
         return match ($this) {
             self::NoVat => __('Price as entered; no VAT on member orders.'),

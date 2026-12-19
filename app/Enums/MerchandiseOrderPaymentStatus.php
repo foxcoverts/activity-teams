@@ -24,9 +24,9 @@ enum MerchandiseOrderPaymentStatus: string implements HasColor, HasIcon, HasLabe
     }
 
     /**
-     * @return array<int, string>|string
+     * @return array<int, string>
      */
-    public function getColor(): array|string
+    public function getColor(): array
     {
         return match ($this) {
             self::None => Palette::neutral(),

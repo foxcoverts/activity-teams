@@ -43,7 +43,7 @@ class MerchandiseBasketLinesTable
                     ->imageSize(48)
                     ->grow(false)
                     ->getStateUsing(fn (MerchandiseBasketLine $record): ?string => $record->item?->thumbnailImage()?->thumbnailUrl())
-                    ->alt(fn (MerchandiseBasketLine $record): ?string => $record->displayTitle()),
+                    ->alt(fn (MerchandiseBasketLine $record): string => $record->displayTitle()),
                 TextColumn::make('item.title')
                     ->label(__('Item'))
                     ->state(fn (MerchandiseBasketLine $record): string => $record->displayTitle())
@@ -61,7 +61,7 @@ class MerchandiseBasketLinesTable
 
                         return $parts->isEmpty() ? null : $parts->implode(' · ');
                     })
-                    ->color(fn (MerchandiseBasketLine $record): string|array|null => $record->issue() !== null
+                    ->color(fn (MerchandiseBasketLine $record): ?array => $record->issue() !== null
                         ? Palette::uncertain()
                         : null),
                 TextColumn::make('variant.label')

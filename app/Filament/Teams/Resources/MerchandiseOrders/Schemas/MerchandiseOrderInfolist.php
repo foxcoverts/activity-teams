@@ -27,7 +27,7 @@ class MerchandiseOrderInfolist
                         TextEntry::make('status')
                             ->label(__('Status'))
                             ->badge()
-                            ->helperText(function (MerchandiseOrder $record): ?string {
+                            ->helperText(function (MerchandiseOrder $record): string {
                                 if ($record->status === MerchandiseOrderStatus::Submitted && $record->isResubmission()) {
                                     $prior = $record->priorReviewStatus();
 

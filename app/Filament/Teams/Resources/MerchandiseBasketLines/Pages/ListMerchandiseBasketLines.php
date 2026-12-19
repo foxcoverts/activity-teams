@@ -62,7 +62,7 @@ class ListMerchandiseBasketLines extends ListRecords
     public function getBreadcrumbs(): array
     {
         return [
-            MerchandiseShopResource::getUrl() => MerchandiseShopResource::getNavigationLabel() ?? __('Shop'),
+            MerchandiseShopResource::getUrl() => MerchandiseShopResource::getNavigationLabel(),
             ...parent::getBreadcrumbs(),
         ];
     }
