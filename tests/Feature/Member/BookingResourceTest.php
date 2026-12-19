@@ -66,12 +66,13 @@ class BookingResourceTest extends TestCase
         // (apostrophes become &#039; in the markup).
         $teamBadgePattern = '/badgeable-column-badge[^>]*>[\s\S]*?'.preg_quote(e($team->name), '/').'/';
 
-        Livewire::test(ListBookings::class)
-            ->assertTableFilterExists('team_id', fn ($filter): bool => array_keys($filter->getOptions()) === [$team->id])
-            ->tap(fn ($component): mixed => $this->assertMatchesRegularExpression($teamBadgePattern, $component->html()))
-            ->filterTable('team_id', $team->id)
-            ->tap(fn ($component): mixed => $this->assertDoesNotMatchRegularExpression($teamBadgePattern, $component->html()))
-            ->assertCanSeeTableRecords([$mine]);
+        $component = Livewire::test(ListBookings::class)
+            ->assertTableFilterExists('team_id', fn ($filter): bool => array_keys($filter->getOptions()) === [$team->id]);
+        $this->assertMatchesRegularExpression($teamBadgePattern, $component->html());
+
+        $component->filterTable('team_id', $team->id);
+        $this->assertDoesNotMatchRegularExpression($teamBadgePattern, $component->html());
+        $component->assertCanSeeTableRecords([$mine]);
 
         $this->assertNotContains($otherTeam->id, array_keys($member->teams()->pluck('teams.name', 'teams.id')->all()));
     }
