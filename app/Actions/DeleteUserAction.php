@@ -65,13 +65,13 @@ class DeleteUserAction
     {
         /** @var array<string, array{team: Team, keys: EloquentCollection<int, Key>}> $groups */
         $groups = [];
-        $unmatched = new EloquentCollection;
+        $unmatched = [];
 
         foreach ($keys as $ring) {
             $teams = $ring->interestedTeams();
 
             if ($teams->isEmpty()) {
-                $unmatched->push($ring);
+                $unmatched[] = $ring;
 
                 continue;
             }
@@ -83,7 +83,7 @@ class DeleteUserAction
             }
         }
 
-        if ($unmatched->isNotEmpty()) {
+        if ($unmatched !== []) {
             foreach ($user->teams()->with('managers')->get() as $team) {
                 $groups[(string) $team->getKey()]['team'] = $team;
                 $groups[(string) $team->getKey()]['keys'] ??= new EloquentCollection;

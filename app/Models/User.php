@@ -534,7 +534,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
      */
     public function namesOfOpenedLocks(iterable $keys): array
     {
-        $wanted = collect($keys)->filter(fn (mixed $key): bool => $key instanceof Lock)->values();
+        $wanted = collect($keys)->values();
 
         if ($wanted->isEmpty()) {
             return [];

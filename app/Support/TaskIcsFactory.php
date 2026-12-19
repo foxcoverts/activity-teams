@@ -54,10 +54,6 @@ class TaskIcsFactory
         $components = [];
 
         foreach ($tasks as $task) {
-            if (! $task instanceof Task) {
-                continue;
-            }
-
             $task->loadMissing(['bookings', 'venue', 'attendance']);
             $components[] = $this->todoComponent($task, $forAssignee, $rsvp);
         }
@@ -74,10 +70,6 @@ class TaskIcsFactory
         $components = [];
 
         foreach ($tasks as $task) {
-            if (! $task instanceof Task) {
-                continue;
-            }
-
             $task->loadMissing(['bookings', 'venue', 'attendance']);
             $components[] = $this->todoComponent($task, $forAssignee, rsvp: false);
         }
