@@ -74,10 +74,10 @@ class ItemsRelationManager extends RelationManager
                     ->grow(false)
                     ->getStateUsing(fn (MerchandiseOrderLine $record): ?string => $record->item?->thumbnailImage()?->thumbnailUrl())
                     ->alt(fn (MerchandiseOrderLine $record): string => $record->item_title)
-                    ->url(fn (MerchandiseOrderLine $record): ?string => static::productUrl($record)),
+                    ->url(fn (MerchandiseOrderLine $record): ?string => self::productUrl($record)),
                 TextColumn::make('item_title')
                     ->label(__('Item'))
-                    ->url(fn (MerchandiseOrderLine $record): ?string => static::productUrl($record))
+                    ->url(fn (MerchandiseOrderLine $record): ?string => self::productUrl($record))
                     ->description(function (MerchandiseOrderLine $record): ?string {
                         $parts = collect($record->personalisationSnapshot())
                             ->map(fn (array $row): string => $row['label'].': '.$row['value']);
