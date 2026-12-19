@@ -27,6 +27,6 @@
 | **{{ __('Total') }}** | **{{ $amountDueLabel }}** |
 </x-mail::table>
 
-{{ __('Thanks,') }}  
+{{ __('Thanks,') }}<br>
 {{ $actor->name }}
 </x-mail::message>
