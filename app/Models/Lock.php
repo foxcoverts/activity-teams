@@ -138,6 +138,9 @@ class Lock extends Model
         return $requirements->map->summary()->values()->all();
     }
 
+    /**
+     * @return Builder<Key>
+     */
     public function accessKeys(): Builder
     {
         $id = $this->getKey();
