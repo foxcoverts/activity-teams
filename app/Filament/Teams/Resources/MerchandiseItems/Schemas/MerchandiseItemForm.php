@@ -15,7 +15,6 @@ use App\Support\MerchandiseVariantOptions;
 use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
-use Filament\Forms\Components\Component;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Placeholder;
@@ -25,6 +24,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -400,7 +400,7 @@ class MerchandiseItemForm
     }
 
     /**
-     * @param  array<string, mixed>  $optionAxes
+     * @param  array<array-key, mixed>  $optionAxes
      * @return list<Component>
      */
     private static function setPriceSchema(
@@ -489,7 +489,7 @@ class MerchandiseItemForm
     }
 
     /**
-     * @param  array<string, mixed>  $optionAxes
+     * @param  array<array-key, mixed>  $optionAxes
      * @return list<Component>
      */
     private static function variantSchema(
@@ -639,7 +639,7 @@ class MerchandiseItemForm
     }
 
     /**
-     * @param  array<int, mixed>  $axes
+     * @param  array<array-key, mixed>  $axes
      */
     public static function validateOptionAxisCount(array $axes, \Closure $fail): void
     {
@@ -655,8 +655,8 @@ class MerchandiseItemForm
     }
 
     /**
-     * @param  array<int, mixed>  $axes
-     * @param  array<int, mixed>  $variants
+     * @param  array<array-key, mixed>  $axes
+     * @param  array<array-key, mixed>  $variants
      */
     public static function validateUniqueOptionCombinations(array $axes, array $variants, \Closure $fail): void
     {
@@ -697,7 +697,7 @@ class MerchandiseItemForm
     }
 
     /**
-     * @param  array<int, mixed>  $axes
+     * @param  array<array-key, mixed>  $axes
      */
     private static function axesHaveValues(array $axes): bool
     {
@@ -710,7 +710,7 @@ class MerchandiseItemForm
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<array-key, mixed>
      */
     private static function optionAxesFromLivewire(LivewireComponent $livewire): array
     {
