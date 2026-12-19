@@ -167,13 +167,9 @@ class MerchandiseItemInfolist
                                             return null;
                                         }
 
-                                        $treatment = $record->vat_treatment instanceof MerchandiseVatTreatment
-                                            ? $record->vat_treatment
-                                            : MerchandiseVatTreatment::NoVat;
-
                                         return MerchandiseVat::formatCataloguePrice(
                                             (float) $state,
-                                            $treatment,
+                                            $record->vat_treatment,
                                         );
                                     }),
                                 TextEntry::make('required')

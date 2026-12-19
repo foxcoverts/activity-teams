@@ -38,7 +38,7 @@ class EditMerchandiseItem extends EditRecord
             ->map(fn (MerchandiseItemVariant $variant): array => [
                 'id' => $variant->getKey(),
                 'label' => $variant->label,
-                'availability' => $variant->availability?->value,
+                'availability' => $variant->availability->value,
                 'stock_quantity' => $variant->stock_quantity,
             ])
             ->values()
