@@ -138,7 +138,7 @@ final class MailPreference
 
             $raw = $form[$channel->formKey()] ?? $form[$channel->value] ?? '';
 
-            if ($raw === '' || $raw === null) {
+            if ($raw === '') {
                 continue;
             }
 
