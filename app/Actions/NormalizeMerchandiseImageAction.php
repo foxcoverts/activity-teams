@@ -81,7 +81,7 @@ class NormalizeMerchandiseImageAction
             throw new RuntimeException('The merchandise image could not be read.');
         }
 
-        $image = match ($info[2] ?? null) {
+        $image = match ($info[2]) {
             IMAGETYPE_JPEG => @imagecreatefromjpeg($absolute),
             IMAGETYPE_PNG => @imagecreatefrompng($absolute),
             IMAGETYPE_WEBP => @imagecreatefromwebp($absolute),
