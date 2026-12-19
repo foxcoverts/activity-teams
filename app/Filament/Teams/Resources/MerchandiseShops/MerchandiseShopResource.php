@@ -71,9 +71,14 @@ class MerchandiseShopResource extends Resource
         return MerchandiseShopsTable::configure($table);
     }
 
+    /**
+     * @return Builder<MerchandiseItem>
+     */
     public static function getEloquentQuery(): Builder
     {
-        $query = parent::getEloquentQuery()
+        /** @var Builder<MerchandiseItem> $query */
+        $query = parent::getEloquentQuery();
+        $query
             ->available()
             ->with([
                 'images',

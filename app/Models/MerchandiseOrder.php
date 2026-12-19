@@ -95,6 +95,9 @@ class MerchandiseOrder extends Model
             ->whereNotNull('paid_at');
     }
 
+    /**
+     * @param  Builder<static>  $query
+     */
     public function scopeTreasurerInvoiceNeedsUpdate(Builder $query): void
     {
         $query->unpaid()
@@ -105,23 +108,16 @@ class MerchandiseOrder extends Model
 
     /**
      * Accepted orders with at least one line still needing a backorder (partial OK).
+     *
+     * @param  Builder<static>  $query
      */
     public function scopeNeedsOrdering(Builder $query): void
     {
         $query->where('status', MerchandiseOrderStatus::Accepted)
-            ->whereHas(
-                'lines',
-                fn (Builder $lines): Builder => $lines
-                    ->notFulfilledFromStock()
-                    ->where(function (Builder $nested): void {
-                        $nested
-                            ->whereNull('merchandise_backorder_id')
-                            ->orWhereHas(
-                                'backorder',
-                                fn (Builder $backorders): Builder => $backorders->draft(),
-                            );
-                    }),
-            );
+            ->whereHas('lines', function (Builder $lines): void {
+                /** @var Builder<MerchandiseOrderLine> $lines */
+                $lines->needsOrdering();
+            });
     }
 
     public function amendingFromStatus(): ?MerchandiseOrderStatus
