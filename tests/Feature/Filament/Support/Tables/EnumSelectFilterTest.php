@@ -64,6 +64,21 @@ class EnumSelectFilterTest extends TestCase
         $this->assertSame([], $this->filter(['values' => ['4']])->multiple()->onlyCases([FilterStatus::Ready])->getIndicators());
     }
 
+    public function test_grouped_filter_limits_choices_and_uses_the_selected_cases_color(): void
+    {
+        $filter = $this->filter(['value' => '0'])
+            ->groupedOptions(['none' => 'None', 'States' => FilterStatus::class, 'Other' => OtherStatus::class])
+            ->onlyCases([FilterStatus::Ready]);
+
+        $options = $filter->getFormField()->getOptions();
+        $this->assertSame(['States'], array_keys($options));
+        $this->assertSame([0], array_keys($options['States']));
+        $this->assertStringContainsString('<svg', $options['States'][0]);
+        [$indicator] = $filter->getIndicators();
+        $this->assertSame('success', $indicator->getColor());
+        $this->assertStringContainsString('&lt;Ready&gt;', (string) $indicator->getLabel());
+    }
+
     public function test_a_custom_indicator_can_replace_the_default(): void
     {
         $indicator = Indicator::make('Custom')->removable(false);
@@ -122,4 +137,9 @@ enum FilterStatus: int implements HasColor, HasIcon, HasLabel
             self::Unknown => null,
         };
     }
+}
+
+enum OtherStatus: string
+{
+    case Draft = 'draft';
 }

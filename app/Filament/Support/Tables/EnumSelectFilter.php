@@ -3,11 +3,13 @@
 namespace App\Filament\Support\Tables;
 
 use App\Filament\Support\Forms\EnumSelect;
+use App\Filament\Support\Forms\GroupedEnumOptions;
 use BackedEnum;
 use Filament\Forms\Components\Select;
 use Filament\Support\Enums\IconSize;
 use Filament\Tables\Filters\Indicator;
 use Filament\Tables\Filters\SelectFilter;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Arr;
 use Illuminate\Support\HtmlString;
 
@@ -24,6 +26,12 @@ class EnumSelectFilter extends SelectFilter
             ->indicator(static fn (self $filter, array $state): ?Indicator => $filter->enumIndicator($state));
     }
 
+    /** @param array<array-key, string|Htmlable> $groups */
+    public function groupedOptions(array $groups): static
+    {
+        return $this->options(new GroupedEnumOptions($groups));
+    }
+
     /** @param array<BackedEnum> $cases */
     public function onlyCases(array $cases): static
     {
@@ -36,7 +44,17 @@ class EnumSelectFilter extends SelectFilter
     {
         $options = parent::getOptions();
 
-        return $this->allowedValues === null ? $options : Arr::only($options, $this->allowedValues);
+        if ($this->allowedValues === null) {
+            return $options;
+        }
+
+        if (! $this->options instanceof GroupedEnumOptions) {
+            return Arr::only($options, $this->allowedValues);
+        }
+
+        $groups = array_filter($options, is_array(...));
+
+        return array_filter(array_map(fn (array $group): array => Arr::only($group, $this->allowedValues), $groups));
     }
 
     public function getFormField(): Select
@@ -68,11 +86,19 @@ class EnumSelectFilter extends SelectFilter
 
     private function enumField(): ?EnumSelect
     {
-        if (! is_string($this->options) || ! enum_exists($this->options) || $this->hasRelationship()) {
+        if ($this->hasRelationship()) {
             return null;
         }
 
-        return EnumSelect::make($this->isMultiple() ? 'values' : 'value')->enum($this->options);
+        $name = $this->isMultiple() ? 'values' : 'value';
+
+        if ($this->options instanceof GroupedEnumOptions) {
+            return EnumSelect::make($name)->groupedOptions($this->options);
+        }
+
+        return is_string($this->options) && enum_exists($this->options)
+            ? EnumSelect::make($name)->enum($this->options)
+            : null;
     }
 
     /** @param array<string, mixed> $state */
@@ -85,7 +111,11 @@ class EnumSelectFilter extends SelectFilter
         }
 
         $values = $this->isMultiple() ? ($state['values'] ?? []) : Arr::wrap($state['value'] ?? null);
-        $selected = Arr::only($this->getOptions(), $values);
+        $options = Arr::mapWithKeys(
+            $this->getOptions(),
+            static fn (string|Htmlable|array $label, int|string $key): array => is_array($label) ? $label : [$key => $label],
+        );
+        $selected = Arr::only($options, $values);
 
         if ($selected === []) {
             return null;
