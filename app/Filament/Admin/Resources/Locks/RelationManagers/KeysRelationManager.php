@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources\Locks\RelationManagers;
 
 use App\Filament\Admin\Resources\Keys\KeyResource;
+use App\Models\Lock;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -23,6 +24,7 @@ class KeysRelationManager extends RelationManager
 
     public static function getBadge(Model $ownerRecord, string $pageClass): ?string
     {
+        /** @var Lock $ownerRecord */
         $count = $ownerRecord->keys()->count();
 
         return $count > 0 ? (string) $count : null;

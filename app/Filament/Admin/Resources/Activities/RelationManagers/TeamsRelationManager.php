@@ -30,6 +30,7 @@ class TeamsRelationManager extends RelationManager
 
     public static function getBadge(Model $ownerRecord, string $pageClass): ?string
     {
+        /** @var Activity $ownerRecord */
         $count = $ownerRecord->teams()->count();
 
         return $count > 0 ? (string) $count : null;
