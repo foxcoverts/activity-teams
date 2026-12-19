@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\WeatherCondition;
 use App\Models\Booking;
 use App\Support\Coords;
+use App\Support\Weather\BookingForecast;
 use App\Support\Weather\DailyForecast;
 use App\Support\Weather\SessionHours;
 use DateTimeZone;
@@ -12,6 +13,9 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Throwable;
 
+/**
+ * @phpstan-type HourlyMap array<string, array{weather_code: int, temp_c: float, rain_chance: ?int}>
+ */
 class OpenMeteoWeatherService
 {
     private const string FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
@@ -20,29 +24,43 @@ class OpenMeteoWeatherService
 
     private const int FORECAST_DAYS = 11;
 
-    private const int CACHE_TTL_MINUTES = 60;
+    private const int ARCHIVE_TTL_MINUTES = 60;
 
     private const int REQUEST_TIMEOUT_SECONDS = 3;
+
+    /** Null means ineligible; an empty forecast means the booking needs a lookup. */
+    public function cachedForecastForBooking(Booking $booking): ?BookingForecast
+    {
+        $hours = $this->eligibleHours($booking);
+        if ($hours === []) {
+            return null;
+        }
+
+        $key = $this->forecastKey($booking->coords, $this->resolveTimezone($booking->timezone));
+        $cached = $this->readForecast($key);
+        $days = $this->summarize($cached['hourly'] ?? [], $hours);
+
+        return $days === [] ? new BookingForecast : new BookingForecast($days, $cached['fetched_at']);
+    }
 
     /**
      * @return list<DailyForecast>
      */
     public function forecastsForBooking(Booking $booking): array
     {
-        $coords = $booking->coords;
+        $hours = $this->eligibleHours($booking);
 
-        if (! $coords instanceof Coords || $booking->start_at === null) {
+        return $hours === [] ? [] : $this->forecastsForCoords($booking->coords, $hours, $this->resolveTimezone($booking->timezone));
+    }
+
+    /** @return array<string, list<string>> */
+    private function eligibleHours(Booking $booking): array
+    {
+        if (! $booking->coords instanceof Coords || $booking->start_at === null) {
             return [];
         }
 
-        $timezone = $this->resolveTimezone($booking->timezone);
-        $hoursByDate = DailyForecast::eligibleHoursByDate($booking->start_at, $booking->end_at, now(), $timezone);
-
-        if ($hoursByDate === []) {
-            return [];
-        }
-
-        return $this->forecastsForCoords($coords, $hoursByDate, $timezone);
+        return DailyForecast::eligibleHoursByDate($booking->start_at, $booking->end_at, now(), $this->resolveTimezone($booking->timezone));
     }
 
     /**
@@ -66,7 +84,7 @@ class OpenMeteoWeatherService
         $roundedLat = round($coords->latitude, 2);
         $roundedLng = round($coords->longitude, 2);
 
-        $hourly = $this->cachedForecastHourlyMap($roundedLat, $roundedLng, $timezone) ?? [];
+        $hourly = $this->freshForecastHourlyMap($coords, $timezone) ?? [];
         $missingDates = [];
 
         foreach ($hoursByDate as $date => $hours) {
@@ -106,15 +124,18 @@ class OpenMeteoWeatherService
             return [];
         }
 
-        $roundedLat = round($coords->latitude, 2);
-        $roundedLng = round($coords->longitude, 2);
+        $hourly = $this->freshForecastHourlyMap($coords, $timezone, array_merge(...array_values($hoursByDate)));
 
-        $cached = $this->cachedForecastHourlyMap($roundedLat, $roundedLng, $timezone);
+        return $this->summarize($hourly ?? [], $hoursByDate);
+    }
 
-        if ($cached === null) {
-            return [];
-        }
-
+    /**
+     * @param  HourlyMap  $cached
+     * @param  array<string, list<string>>  $hoursByDate
+     * @return list<DailyForecast>
+     */
+    private function summarize(array $cached, array $hoursByDate): array
+    {
         $forecasts = [];
 
         foreach ($hoursByDate as $date => $hours) {
@@ -157,27 +178,39 @@ class OpenMeteoWeatherService
         return $forecasts;
     }
 
-    /**
-     * @return array<string, array{weather_code: int, temp_c: float, rain_chance: ?int}>|null
-     */
-    private function cachedForecastHourlyMap(float $latitude, float $longitude, string $timezone): ?array
+    private function forecastKey(Coords $coords, string $timezone): string
     {
-        $cacheKey = sprintf('weather:hourly:%.2f:%.2f:%s', $latitude, $longitude, $timezone);
+        return sprintf('weather:hourly:v2:%.2f:%.2f:%s', round($coords->latitude, 2), round($coords->longitude, 2), $timezone);
+    }
 
-        /** @var array<string, array{weather_code: int, temp_c: float, rain_chance: ?int}>|null $cached */
-        $cached = Cache::get($cacheKey);
+    /** @return array{fetched_at: int, hourly: HourlyMap}|null */
+    private function readForecast(string $key): ?array
+    {
+        return Cache::get($key);
+    }
 
-        if (is_array($cached)) {
-            return $cached;
+    /**
+     * @param  list<string>  $hours  Debriefs use the archive for hours missing from the forecast.
+     * @return HourlyMap|null
+     */
+    private function freshForecastHourlyMap(Coords $coords, string $timezone, array $hours = []): ?array
+    {
+        $key = $this->forecastKey($coords, $timezone);
+        $cached = $this->readForecast($key);
+        $requested = array_flip($hours);
+
+        if ($cached !== null && now()->timestamp < $cached['fetched_at'] + BookingForecast::FRESH_SECONDS
+            && ($hours === [] || array_intersect_key($cached['hourly'], $requested) !== [])) {
+            return $cached['hourly'];
         }
 
-        $fetched = $this->fetchForecastHourlyMap($latitude, $longitude, $timezone);
+        $fetched = $this->fetchForecastHourlyMap(round($coords->latitude, 2), round($coords->longitude, 2), $timezone);
 
-        if ($fetched === null) {
+        if ($fetched === null || ($hours !== [] && array_intersect_key($fetched, $requested) === [])) {
             return null;
         }
 
-        Cache::put($cacheKey, $fetched, now()->addMinutes(self::CACHE_TTL_MINUTES));
+        Cache::put($key, ['fetched_at' => now()->timestamp, 'hourly' => $fetched], BookingForecast::RETENTION_SECONDS);
 
         return $fetched;
     }
@@ -214,7 +247,7 @@ class OpenMeteoWeatherService
             return null;
         }
 
-        Cache::put($cacheKey, $fetched, now()->addMinutes(self::CACHE_TTL_MINUTES));
+        Cache::put($cacheKey, $fetched, now()->addMinutes(self::ARCHIVE_TTL_MINUTES));
 
         return $fetched;
     }

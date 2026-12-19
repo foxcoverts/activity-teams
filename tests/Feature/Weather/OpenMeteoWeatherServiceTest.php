@@ -138,6 +138,50 @@ class OpenMeteoWeatherServiceTest extends TestCase
         Http::assertNothingSent();
     }
 
+    public function test_stale_forecast_survives_failed_refreshes_only_until_six_hours_after_fetch(): void
+    {
+        Http::fake([
+            'https://api.open-meteo.com/v1/forecast*' => Http::sequence()
+                ->push(['hourly' => [
+                    'time' => ['2026-06-11T10:00'],
+                    'weather_code' => [0],
+                    'temperature_2m' => [14],
+                ]])
+                ->pushStatus(500)
+                ->push(['hourly' => [
+                    'time' => ['2026-06-11T11:00'],
+                    'weather_code' => [61],
+                    'temperature_2m' => [8],
+                ]]),
+        ]);
+        $booking = Booking::factory()->for(Venue::factory()->state([
+            'latitude' => 52.64, 'longitude' => -1.13,
+        ]))->create([
+            'start_at' => Carbon::parse('2026-06-11 10:00', 'Europe/London')->utc(),
+            'end_at' => Carbon::parse('2026-06-11 11:00', 'Europe/London')->utc(),
+            'timezone' => 'Europe/London',
+        ]);
+        $service = app(OpenMeteoWeatherService::class);
+        $start = now();
+
+        $this->assertSame([], $service->cachedForecastForBooking($booking)?->days);
+        Http::assertNothingSent();
+        $service->forecastsForBooking($booking);
+        $this->travelTo($start->copy()->addMinutes(59));
+        $this->assertCount(1, $service->forecastsForBooking($booking));
+        Http::assertSentCount(1);
+
+        $this->travelTo($start->copy()->addHour());
+        $this->assertSame([], $service->forecastsForBooking($booking));
+        $this->assertSame($start->timestamp, $service->cachedForecastForBooking($booking)?->fetchedAt);
+        $this->travelTo($start->copy()->addHours(6)->subSecond());
+        $this->assertSame([], $service->forecastsForBooking($booking));
+        $this->assertSame(14, $service->cachedForecastForBooking($booking)?->days[0]->maxTempC);
+        $this->travelTo($start->copy()->addHours(6));
+        $this->assertSame([], $service->cachedForecastForBooking($booking)?->days);
+        Http::assertSentCount(3);
+    }
+
     public function test_handles_http_errors_and_timeouts_without_caching_failures(): void
     {
         Http::fakeSequence()
