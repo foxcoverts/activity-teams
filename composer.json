@@ -32,6 +32,7 @@
     "require-dev": {
         "barryvdh/laravel-ide-helper": "^3.8",
         "brianium/paratest": "^7.31",
+        "calebdw/larastan-livewire": "^2.6",
         "driftingly/rector-laravel": "^2.7",
         "fakerphp/faker": "^1.23",
         "larastan/larastan": "^3.16",
