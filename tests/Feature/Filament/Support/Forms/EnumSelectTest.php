@@ -68,6 +68,55 @@ class EnumSelectTest extends TestCase
         $this->assertSame([$field->getOptionsForJs()[1]], $field->getSearchResultsForJs('1'));
     }
 
+    public function test_grouped_options_keep_standalone_choices_icons_and_scalar_selections_in_order(): void
+    {
+        $field = EnumSelect::make('choices')->multiple()->groupedOptions([
+            '__empty' => 'None & <other>',
+            'Status' => ExampleStatus::class,
+            'Direction' => ExampleDirection::class,
+        ]);
+        $form = $this->form($field);
+
+        $field->state(['n', '0', '__empty']);
+
+        $this->assertFalse($field->hasDynamicOptions());
+        $options = $field->getOptions();
+        $this->assertSame(['__empty', 'Status', 'Direction'], array_keys($options));
+        $this->assertSame('None &amp; &lt;other&gt;', $options['__empty']);
+        $this->assertStringContainsString('var(--success-500)', $options['Status'][0]);
+        $this->assertStringContainsString('<svg', $options['Direction']['n']);
+        $this->assertSame([
+            'n' => $options['Direction']['n'],
+            0 => $options['Status'][0],
+            '__empty' => $options['__empty'],
+        ], $field->getOptionLabels());
+        $this->assertSame(['n', 0, '__empty'], $form->getState()['choices']);
+    }
+
+    public function test_grouped_search_keeps_matching_groups_only_and_ignores_icon_markup(): void
+    {
+        $field = EnumSelect::make('choice')->searchable()->groupedOptions([
+            'none' => 'None',
+            'Direction' => ExampleDirection::class,
+            'Size' => ExampleSize::class,
+        ]);
+
+        $this->assertSame(['Size' => ['s' => 'Small &amp; compact']], $field->getSearchResults('COMPACT'));
+        $this->assertSame(['none' => 'None'], $field->getSearchResults('none'));
+        $this->assertSame([], $field->getSearchResults('svg'));
+        $this->assertSame(['Direction'], array_keys($field->getSearchResults('north')));
+    }
+
+    public function test_group_labels_are_not_selectable_values(): void
+    {
+        $field = EnumSelect::make('choice')->groupedOptions(['Direction' => ExampleDirection::class]);
+        $form = $this->form($field);
+        $field->state('Direction');
+
+        $this->expectException(ValidationException::class);
+        $form->getState();
+    }
+
     public function test_zero_default_shows_the_same_icon_when_selected_and_can_be_cleared(): void
     {
         $field = EnumSelect::make('status')->options(ExampleStatus::class)->default(ExampleStatus::Ready)->nullable();

@@ -27,9 +27,27 @@ class EnumSelect extends Select
             ->allowHtml(static fn (self $component): bool => is_a($component->getEnum() ?? '', HasIcon::class, allow_string: true));
     }
 
+    /**
+     * Mixed enum groups submit scalar option values, not cases of a single enum.
+     *
+     * @param  array<array-key, string|Htmlable>|GroupedEnumOptions  $groups
+     */
+    public function groupedOptions(array|GroupedEnumOptions $groups): static
+    {
+        $options = is_array($groups) ? new GroupedEnumOptions($groups) : $groups;
+
+        return $this->enum(null)
+            ->options($options)
+            ->icons($options->icons)
+            ->colors($options->colors)
+            ->allowHtml($options->icons !== []);
+    }
+
     public function getOptions(): array
     {
-        return $this->isHtmlAllowed() ? $this->renderOptions() : parent::getOptions();
+        $options = parent::getOptions();
+
+        return $this->isHtmlAllowed() ? $this->renderOptions($options) : $options;
     }
 
     /** Filament's local search matches the entire HTML label, including SVG markup. */
@@ -44,7 +62,7 @@ class EnumSelect extends Select
             return parent::getSearchResults($search);
         }
 
-        return $this->renderOptions($search);
+        return $this->renderOptions(parent::getOptions(), $search);
     }
 
     public function getOptionIconHtml(int|string $value, IconSize $size = IconSize::Medium): ?Htmlable
@@ -63,12 +81,25 @@ class EnumSelect extends Select
         ]), size: $size);
     }
 
-    /** @return array<array-key, string> */
-    private function renderOptions(?string $search = null): array
+    /**
+     * @param  array<array-key, string|Htmlable|array<array-key, string|Htmlable>>  $labels
+     * @return array<array-key, string|array<array-key, string>>
+     */
+    private function renderOptions(array $labels, ?string $search = null): array
     {
         $options = [];
 
-        foreach (parent::getOptions() as $value => $label) {
+        foreach ($labels as $value => $label) {
+            if (is_array($label)) {
+                $group = $this->renderOptions($label, $search);
+
+                if ($group !== []) {
+                    $options[$value] = $group;
+                }
+
+                continue;
+            }
+
             if ($search !== null && ! $this->matchesSearch($search, $value, $label)) {
                 continue;
             }
