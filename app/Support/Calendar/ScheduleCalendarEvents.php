@@ -135,9 +135,7 @@ class ScheduleCalendarEvents
     private function taskEvent(Task $task): EventData
     {
         $attendance = $task->attendance?->user_id === $this->viewer->getKey()
-            ? ($task->attendance->status instanceof TaskAttendeeStatus
-                ? $task->attendance->status
-                : null)
+            ? $task->attendance->status
             : null;
         $classNames = self::taskClassNames($task);
         $due = $task->due_at->copy()->startOfDay();

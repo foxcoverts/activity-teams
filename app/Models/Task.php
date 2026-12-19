@@ -515,7 +515,7 @@ class Task extends Model implements Commentable
 
     private function syncCompletionTimestamps(): void
     {
-        if (! $this->status instanceof TaskStatus) {
+        if (! array_key_exists('status', $this->getAttributes())) {
             return;
         }
 
