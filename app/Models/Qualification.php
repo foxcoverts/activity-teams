@@ -24,8 +24,8 @@ use Spatie\Activitylog\Support\LogOptions;
 /**
  * @property string $id
  * @property string $user_id
- * @property string $kind
- * @property array<array-key, mixed> $payload
+ * @property string|null $kind
+ * @property array<array-key, mixed>|null $payload
  * @property Carbon|null $expires_on
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
