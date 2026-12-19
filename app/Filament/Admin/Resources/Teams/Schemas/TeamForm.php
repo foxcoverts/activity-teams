@@ -47,7 +47,7 @@ class TeamForm
                             ->label(__('Colour'))
                             ->options(fn (): array => collect(BrandColor::cases())
                                 ->mapWithKeys(fn (BrandColor $color): array => [
-                                    $color->value => '<span class="inline-flex items-center gap-2">'
+                                    $color->value => '<span class="flex items-center gap-2">'
                                         .'<img src="'.e(Avatars::brandSwatchUrl($color, 24)).'" alt="" width="20" height="20" class="size-5 rounded" />'
                                         .e($color->getLabel())
                                         .'</span>',
