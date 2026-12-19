@@ -19,9 +19,9 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property Carbon|null $updated_at
  * @property-read Collection<int, \Spatie\Activitylog\Models\Activity> $activitiesAsSubject
  * @property-read int|null $activities_as_subject_count
- * @property-read Activity $activity
+ * @property-read Activity|null $activity
  * @property-read Lock $lock
- * @property-read Venue $venue
+ * @property-read Venue|null $venue
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|LockRequirement newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|LockRequirement newQuery()

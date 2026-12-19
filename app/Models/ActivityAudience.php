@@ -26,8 +26,8 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property Carbon|null $updated_at
  * @property-read EloquentCollection<int, \Spatie\Activitylog\Models\Activity> $activitiesAsSubject
  * @property-read int|null $activities_as_subject_count
- * @property-read Activity $activity
- * @property-read Audience $audience
+ * @property-read Activity|null $activity
+ * @property-read Audience|null $audience
  * @property-read ActivityAudienceCentreRequirement|null $centreRequirement
  * @property-read EloquentCollection<int, ActivityAudienceCentreRequirement> $centreRequirements
  * @property-read int|null $centre_requirements_count
