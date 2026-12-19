@@ -49,7 +49,7 @@ class PostCommentAction
             'parser_version' => $provenance['parser_version'] ?? null,
         ]);
 
-        if (isset($provenance['created_at']) && $provenance['created_at'] !== null) {
+        if (isset($provenance['created_at'])) {
             Comment::withoutTimestamps(function () use ($comment, $provenance): void {
                 $comment->forceFill([
                     'created_at' => $provenance['created_at'],

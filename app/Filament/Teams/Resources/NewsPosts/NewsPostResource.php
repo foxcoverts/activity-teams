@@ -83,7 +83,7 @@ class NewsPostResource extends Resource
         $team = Filament::getTenant();
         $user = auth()->user();
 
-        if (! $user?->manages($team)) {
+        if (! $team instanceof Team || ! $user?->manages($team)) {
             $query->whereNowOrPast('published_at');
         }
 

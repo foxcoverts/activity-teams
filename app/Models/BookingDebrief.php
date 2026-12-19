@@ -24,7 +24,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $completed_by_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Booking $booking
+ * @property-read Booking|null $booking
  * @property-read User|null $completedBy
  * @property-read Collection<int, EquipmentSet> $equipmentSets
  * @property-read int|null $equipment_sets_count

@@ -223,7 +223,7 @@ class DeclinedSessionReinviteTest extends TestCase
         Queue::fake();
         Mail::fake();
 
-        event(new BookingChanged($booking->fresh(), $manager, ['notes'], null));
+        event(new BookingChanged($booking->fresh(), $manager, ['notes' => 'Updated notes']));
 
         foreach (Queue::pushed(SendBookingNotification::class) as $job) {
             $job->handle();
@@ -239,7 +239,7 @@ class DeclinedSessionReinviteTest extends TestCase
         Queue::fake();
         Mail::fake();
 
-        event(new BookingChanged($booking->fresh(), $manager, ['start_at', 'end_at'], null));
+        event(new BookingChanged($booking->fresh(), $manager, $booking->only(['start_at', 'end_at'])));
 
         foreach (Queue::pushed(SendBookingNotification::class) as $job) {
             $job->handle();
@@ -267,7 +267,7 @@ class DeclinedSessionReinviteTest extends TestCase
         Queue::fake();
         Mail::fake();
 
-        event(new BookingChanged($booking->fresh(), $manager, ['notes'], null));
+        event(new BookingChanged($booking->fresh(), $manager, ['notes' => 'Updated notes']));
 
         foreach (Queue::pushed(SendBookingNotification::class) as $job) {
             $job->handle();

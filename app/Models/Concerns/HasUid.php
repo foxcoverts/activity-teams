@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 /**
- * @mixin Model
+ * @phpstan-require-extends Model
  */
 trait HasUid
 {
@@ -25,6 +25,6 @@ trait HasUid
             return null;
         }
 
-        return static::find($parts[1] ?? null);
+        return static::query()->find($parts[1] ?? null);
     }
 }

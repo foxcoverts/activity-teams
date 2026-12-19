@@ -32,7 +32,7 @@ class NewsPostMail extends Mailable implements ShouldQueue
 
     public function envelope(): Envelope
     {
-        $teamName = $this->post->team?->name ?? __('News');
+        $teamName = $this->post->team->name ?? __('News');
         $envelope = new Envelope(
             subject: __(':Team: :title', [
                 'team' => $teamName,

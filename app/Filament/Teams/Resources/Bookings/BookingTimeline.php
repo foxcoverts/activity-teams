@@ -40,7 +40,7 @@ class BookingTimeline
                 static::entry($audience)->hiddenLabel(),
             ]);
 
-        if ($showAudienceToggle && $livewire !== null && method_exists($livewire, 'toggleTimelineAudience')) {
+        if ($showAudienceToggle && $livewire !== null) {
             $section->headerActions([
                 Action::make('viewTimelineAsMember')
                     ->label(fn (): string => $livewire->timelineAsMember
@@ -48,7 +48,7 @@ class BookingTimeline
                         : __('View as member'))
                     ->icon(Heroicon::OutlinedEye)
                     ->link()
-                    ->color(fn (): string|array => $livewire->timelineAsMember
+                    ->color(fn (): array => $livewire->timelineAsMember
                         ? Palette::uncertain()
                         : Palette::neutral())
                     ->action(fn () => $livewire->toggleTimelineAudience()),

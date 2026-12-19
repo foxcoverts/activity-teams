@@ -15,6 +15,7 @@ use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
 use Filament\Facades\Filament;
+use Filament\Resources\Resource as FilamentResource;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Throwable;
@@ -22,7 +23,7 @@ use Throwable;
 final class RecoverTeamScopedRecordUrl
 {
     /**
-     * @return array<string, array{model: class-string<Model>, resource: class-string, team: callable(Model): (?Team)}>
+     * @return array<string, array{model: class-string<Booking|BookingDebrief|Document|NewsPost|Task>, resource: class-string<FilamentResource>}>
      */
     private static function registry(): array
     {
@@ -30,31 +31,22 @@ final class RecoverTeamScopedRecordUrl
             'bookings' => [
                 'model' => Booking::class,
                 'resource' => BookingResource::class,
-                'team' => fn (Booking $record): ?Team => $record->team,
             ],
             'tasks' => [
                 'model' => Task::class,
                 'resource' => TaskResource::class,
-                'team' => fn (Task $record): ?Team => $record->team,
             ],
             'news' => [
                 'model' => NewsPost::class,
                 'resource' => NewsPostResource::class,
-                'team' => fn (NewsPost $record): ?Team => $record->team,
             ],
             'debriefs' => [
                 'model' => BookingDebrief::class,
                 'resource' => BookingDebriefResource::class,
-                'team' => function (BookingDebrief $record): ?Team {
-                    $record->loadMissing('booking.team');
-
-                    return $record->booking?->team;
-                },
             ],
             'documents' => [
                 'model' => Document::class,
                 'resource' => DocumentResource::class,
-                'team' => fn (Document $record): ?Team => $record->team,
             ],
         ];
     }
@@ -94,9 +86,8 @@ final class RecoverTeamScopedRecordUrl
             ? $recordParameter->getRouteKey()
             : $recordParameter;
 
-        /** @var Model $model */
         $model = new $entry['model'];
-        $query = $entry['model']::query();
+        $query = $model->newQuery();
         $tenancyScope = Filament::getCurrentPanel()?->getTenancyScopeName();
 
         if (is_string($tenancyScope)) {
@@ -113,13 +104,13 @@ final class RecoverTeamScopedRecordUrl
             return null;
         }
 
-        $record->loadMissing(match ($matches[1]) {
-            'debriefs' => ['booking.team'],
-            default => ['team'],
-        });
-
-        /** @var ?Team $team */
-        $team = ($entry['team'])($record);
+        if ($record instanceof BookingDebrief) {
+            $record->loadMissing('booking.team');
+            $team = $record->booking?->team;
+        } else {
+            $record->loadMissing('team');
+            $team = $record->team;
+        }
 
         if (! $team instanceof Team || (string) $team->slug === $urlSlug) {
             return null;

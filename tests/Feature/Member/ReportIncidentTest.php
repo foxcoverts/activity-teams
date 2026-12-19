@@ -13,13 +13,16 @@ use App\Models\User;
 use App\Models\Venue;
 use App\Notifications\IncidentReportFailureNotification;
 use App\Support\Incident\IncidentReportData;
+use Carbon\CarbonImmutable;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
+use InvalidArgumentException;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -501,6 +504,32 @@ class ReportIncidentTest extends TestCase
         $this->assertFalse($minorInjury->isRIDDOR());
         $this->assertTrue($hospitalized->isRIDDOR());
         $this->assertTrue($nonMinorInjury->isRIDDOR());
+    }
+
+    /** @return array<string, array{string, string}> */
+    public static function malformedDates(): array
+    {
+        return [
+            'incident' => ['date', 'The incident date and time could not be parsed.'],
+            'birth' => ['injured_dob', 'The injured person date of birth could not be parsed.'],
+        ];
+    }
+
+    #[DataProvider('malformedDates')]
+    public function test_unparseable_dates_are_rejected_even_when_carbon_is_not_strict(string $field, string $message): void
+    {
+        $data = [...$this->validReportData(), 'injured' => 'yes', $field => 'not a date'];
+        $strict = CarbonImmutable::isStrictModeEnabled();
+        CarbonImmutable::useStrictMode(false);
+
+        try {
+            $this->expectException(InvalidArgumentException::class);
+            $this->expectExceptionMessage($message);
+
+            IncidentReportData::from($data, 'Fox Coverts');
+        } finally {
+            CarbonImmutable::useStrictMode($strict);
+        }
     }
 
     /**

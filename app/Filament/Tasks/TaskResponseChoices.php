@@ -90,7 +90,7 @@ class TaskResponseChoices
             'attendance' => fn ($attendance) => $attendance->where('user_id', $user->getKey()),
         ]);
 
-        return $record->attendance?->status ?? TaskAttendeeStatus::NeedsAction;
+        return $record->attendance->status ?? TaskAttendeeStatus::NeedsAction;
     }
 
     public static function isAvailable(Task $record, TaskAttendeeStatus $status): bool

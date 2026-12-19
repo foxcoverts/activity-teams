@@ -32,7 +32,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property Carbon|null $deleted_at
  * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read int|null $activities_as_subject_count
- * @property-read Team $team
+ * @property-read Team|null $team
  * @property-read User|null $uploader
  *
  * @method static \Database\Factories\DocumentFactory factory($count = null, $state = [])

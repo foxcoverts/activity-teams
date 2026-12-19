@@ -41,9 +41,12 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property string|null $audience_id
  * @property string|null $activity_label
  * @property string $venue_id
- * @property \Illuminate\Support\Carbon $start_at
- * @property \Illuminate\Support\Carbon $end_at
- * @property CarbonTimeZone $timezone
+ * @property-read \Illuminate\Support\Carbon|null $start_at
+ * @property-write \DateTimeInterface|string $start_at
+ * @property-read \Illuminate\Support\Carbon|null $end_at
+ * @property-write \DateTimeInterface|string $end_at
+ * @property-read CarbonTimeZone|null $timezone
+ * @property-write \DateTimeZone|string $timezone
  * @property BookingStatus $status
  * @property string|null $group_name
  * @property string|null $notes
@@ -80,7 +83,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property-read EloquentCollection<int, Task> $tasks
  * @property-read int|null $tasks_count
  * @property-read Team|null $team
- * @property-read Venue $venue
+ * @property-read Venue|null $venue
  *
  * @method static Builder<static>|Booking attendeeStatus(\App\Models\User $attendee, array $status = [])
  * @method static Builder<static>|Booking beforeToday()
@@ -91,7 +94,6 @@ use Spatie\Activitylog\Support\LogOptions;
  * @method static Builder<static>|Booking notCancelled()
  * @method static Builder<static>|Booking ordered()
  * @method static Builder<static>|Booking overlapping(\Carbon\CarbonInterface $from, \Carbon\CarbonInterface $to)
- * @method static Builder<static>|Booking query()
  * @method static Builder<static>|Booking todayOrFuture()
  *
  * @implements Commentable<$this>
@@ -466,7 +468,7 @@ class Booking extends Model implements Commentable
 
         $this->loadMissing('activity');
 
-        return (string) ($this->activity?->name ?? '');
+        return (string) ($this->activity->name ?? '');
     }
 
     /**
@@ -825,7 +827,7 @@ class Booking extends Model implements Commentable
      */
     public function scopeAttendeeStatus(Builder $bookings, User $attendee, array $status = []): void
     {
-        $bookings->whereHas('attendees', function (Builder $query) use ($attendee, $status) {
+        $bookings->whereHas('attendees', function (Builder $query) use ($attendee, $status): void {
             $query->where('user_id', $attendee->id);
             if ($status === []) {
                 $query->whereNot('status', BookingAttendeeStatus::Declined);
@@ -878,15 +880,15 @@ class Booking extends Model implements Commentable
             return;
         }
 
-        $bookings->where(function (Builder $query) use ($user) {
+        $bookings->where(function (Builder $query) use ($user): void {
             $query->attendeeStatus($user)
-                ->orWhere(function (Builder $confirmed) use ($user) {
+                ->orWhere(function (Builder $confirmed) use ($user): void {
                     $confirmed->where('status', BookingStatus::Confirmed)
-                        ->whereHas('team', function (Builder $teams) use ($user) {
+                        ->whereHas('team', function (Builder $teams) use ($user): void {
                             $teams->whereHas('members', fn (Builder $members) => $members->whereKey($user->getKey()));
                         });
                 })
-                ->orWhereHas('team', function (Builder $teams) use ($user) {
+                ->orWhereHas('team', function (Builder $teams) use ($user): void {
                     $teams->whereHas('managers', fn (Builder $managers) => $managers->whereKey($user->getKey()));
                 });
         });

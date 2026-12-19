@@ -28,7 +28,11 @@ class OpenMeteoWeatherService
 
     private const int REQUEST_TIMEOUT_SECONDS = 3;
 
-    /** Null means ineligible; an empty forecast means the booking needs a lookup. */
+    /**
+     * Null means ineligible; an empty forecast means the booking needs a lookup.
+     *
+     * @phpstan-impure
+     */
     public function cachedForecastForBooking(Booking $booking): ?BookingForecast
     {
         $hours = $this->eligibleHours($booking);
@@ -44,6 +48,8 @@ class OpenMeteoWeatherService
     }
 
     /**
+     * @phpstan-impure
+     *
      * @return list<DailyForecast>
      */
     public function forecastsForBooking(Booking $booking): array

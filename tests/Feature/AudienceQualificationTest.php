@@ -19,6 +19,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
+use Throwable;
 
 class AudienceQualificationTest extends TestCase
 {
@@ -190,21 +191,17 @@ class AudienceQualificationTest extends TestCase
             'audience_id' => $audience->id,
         ]);
 
-        try {
-            $pairing->delete();
-            $this->fail('A pairing used by a booking was deleted.');
-        } catch (ValidationException $exception) {
-            $this->assertArrayHasKey('audience_id', $exception->errors());
-        }
-
+        $this->assertThrows(
+            fn () => $pairing->delete(),
+            fn (Throwable $exception): bool => $exception instanceof ValidationException && array_key_exists('audience_id', $exception->errors()),
+        );
         $this->assertModelExists($pairing);
 
-        try {
-            $pairing->audience->delete();
-            $this->fail('An audience used by a booking was deleted.');
-        } catch (ValidationException $exception) {
-            $this->assertArrayHasKey('name', $exception->errors());
-        }
+        $this->assertThrows(
+            fn () => $pairing->audience->delete(),
+            fn (Throwable $exception): bool => $exception instanceof ValidationException && array_key_exists('name', $exception->errors()),
+        );
+        $this->assertModelExists($audience);
     }
 
     public function test_a_new_booking_uses_the_team_activity_default_audience(): void

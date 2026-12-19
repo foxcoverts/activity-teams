@@ -39,10 +39,9 @@ final class InboundMailResourceLink
             $resource instanceof Task => __('Task'),
             $resource instanceof Key => __('Key'),
             $resource instanceof Team => __('Team'),
-            default => null,
         };
 
-        return $type === null ? $name : $type.' · '.$name;
+        return $type.' · '.$name;
     }
 
     public static function url(?Model $resource, ?User $viewer = null): ?string

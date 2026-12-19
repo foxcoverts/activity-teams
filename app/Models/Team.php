@@ -123,7 +123,7 @@ class Team extends Model implements HasAvatar
     {
         return new BookingSchedule(
             filled($this->default_booking_start) ? (string) $this->default_booking_start : null,
-            $this->default_booking_duration === null ? null : (int) $this->default_booking_duration,
+            $this->default_booking_duration,
         );
     }
 
@@ -304,7 +304,7 @@ class Team extends Model implements HasAvatar
     }
 
     /**
-     * @return BelongsToMany<Activity, $this, Pivot&object{default_audience_id: string|null}>
+     * @return BelongsToMany<Activity, $this, Pivot>
      */
     public function activities(): BelongsToMany
     {
@@ -375,8 +375,9 @@ class Team extends Model implements HasAvatar
 
     public function defaultAudienceFor(Activity $activity): ?Audience
     {
-        $link = $this->activities()->whereKey($activity->getKey())->first();
-        $audienceId = $link?->pivot?->default_audience_id;
+        $activities = $this->activities();
+        $audienceId = $activities->whereKey($activity->getKey())
+            ->value($activities->qualifyPivotColumn('default_audience_id'));
 
         if ($audienceId === null) {
             return null;

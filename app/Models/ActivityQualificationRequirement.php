@@ -21,7 +21,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property string $id
  * @property string $activity_audience_id
  * @property string|null $activity_audience_centre_requirement_id
- * @property string $kind
+ * @property string|null $kind
  * @property array<array-key, mixed>|null $criteria
  * @property int $sort
  * @property Carbon|null $created_at

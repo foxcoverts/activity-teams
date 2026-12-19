@@ -33,7 +33,7 @@ class ExportPersonalDataAction
             'under_18' => $user->isUnder18(),
             'memberships' => $user->memberships->map(fn (TeamMembership $membership): array => [
                 'team' => $membership->team?->name,
-                'role' => $membership->role?->value,
+                'role' => $membership->role->value,
                 'left_at' => $membership->left_at?->toDateString(),
             ])->all(),
             'qualifications' => $user->qualifications->map(fn (Qualification $qualification): array => [
@@ -51,7 +51,7 @@ class ExportPersonalDataAction
                 'activity' => $booking->activityTitle(),
                 'start_at' => $booking->start_at?->toIso8601String(),
                 'end_at' => $booking->end_at?->toIso8601String(),
-                'status' => $booking->status?->value,
+                'status' => $booking->status->value,
                 'role' => 'lead',
             ]))->values()->all(),
             'keys' => $user->keys->map(fn (Key $ring): array => [

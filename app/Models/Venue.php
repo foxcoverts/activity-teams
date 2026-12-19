@@ -234,6 +234,7 @@ class Venue extends Model
     }
 
     /**
+     * @param  Builder<Venue>|null  $query
      * @return array<string, string>
      */
     public static function selectOptions(?Builder $query = null): array

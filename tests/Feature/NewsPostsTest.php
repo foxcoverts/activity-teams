@@ -92,6 +92,7 @@ class NewsPostsTest extends TestCase
         ];
     }
 
+    /** @param  'draft'|'published'|'scheduled'  $status */
     #[DataProvider('provideNewsPostStatuses')]
     public function test_news_posts_list_shows_fields(string $status, string $label): void
     {
@@ -355,7 +356,8 @@ class NewsPostsTest extends TestCase
         Livewire::test(ViewNewsPost::class, ['record' => $post->slug])
             ->callAction('publish');
 
-        $this->assertSame(1, $member->notifications()->count());
+        $originalIds = $member->notifications()->pluck('id')->all();
+        $this->assertCount(1, $originalIds);
 
         Livewire::test(ViewNewsPost::class, ['record' => $post->slug])
             ->callAction('unpublish')
@@ -363,7 +365,7 @@ class NewsPostsTest extends TestCase
             ->assertActionHidden('publish')
             ->callAction('republish', ['send_update' => false]);
 
-        $this->assertSame(1, $member->notifications()->count());
+        $this->assertSame($originalIds, $member->notifications()->pluck('id')->all());
         $this->assertNotNull($post->fresh()->published_at);
         $this->assertNotNull($post->fresh()->notified_at);
     }
@@ -775,7 +777,7 @@ class NewsPostsTest extends TestCase
         $this->assertNull($member->fresh()->mail_preferences);
 
         $this->post($url)->assertOk();
-        $this->assertFalse($member->fresh()->mail_preferences[MailChannel::NewsMail->value]);
+        $this->assertFalse($member->refresh()->mail_preferences[MailChannel::NewsMail->value]);
     }
 
     public function test_regenerating_feed_token_stops_atom_rss_and_ics(): void
@@ -941,8 +943,7 @@ class NewsPostsTest extends TestCase
             ->assertSchemaComponentExists('author_id', checkComponentUsing: function (Select $select) use ($manager, $avatarUrl): bool {
                 $label = $select->getOptionLabelFromRecord($manager);
 
-                return is_string($label)
-                    && str_contains($label, 'Ada Author')
+                return str_contains($label, 'Ada Author')
                     && str_contains($label, e($avatarUrl));
             });
     }

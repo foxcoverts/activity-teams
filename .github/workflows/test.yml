@@ -162,3 +162,6 @@ jobs:
 
       - name: Run PHPStan
         run: ./vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+
+      - name: Check Rector
+        run: ./vendor/bin/rector process --dry-run --no-progress-bar --memory-limit=1G

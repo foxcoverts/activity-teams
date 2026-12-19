@@ -36,11 +36,11 @@ class ProcessInboundMailAction
 
             $mail->calendar_method = $method;
 
-            if ($method === CalendarMethod::Reply && $calendar instanceof InboundCalendar) {
+            if ($method === CalendarMethod::Reply) {
                 return $this->handleReply($mail, $calendar);
             }
 
-            if ($method === CalendarMethod::Refresh && $calendar instanceof InboundCalendar) {
+            if ($method === CalendarMethod::Refresh) {
                 return $this->handleRefresh($mail, $calendar);
             }
 

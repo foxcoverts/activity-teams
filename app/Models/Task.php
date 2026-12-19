@@ -53,7 +53,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property-read Coords|null $coords
  * @property-read string $uid
  * @property-read Location|null $location
- * @property-read Team $team
+ * @property-read Team|null $team
  * @property-read Venue|null $venue
  *
  * @method static \Database\Factories\TaskFactory factory($count = null, $state = [])
@@ -62,7 +62,6 @@ use Spatie\Activitylog\Support\LogOptions;
  * @method static Builder<static>|Task newQuery()
  * @method static Builder<static>|Task open()
  * @method static Builder<static>|Task orderedForList()
- * @method static Builder<static>|Task query()
  * @method static Builder<static>|Task visibleTo(\App\Models\User $user)
  *
  * @implements Commentable<$this>
@@ -516,7 +515,7 @@ class Task extends Model implements Commentable
 
     private function syncCompletionTimestamps(): void
     {
-        if (! $this->status instanceof TaskStatus) {
+        if (! array_key_exists('status', $this->getAttributes())) {
             return;
         }
 

@@ -112,7 +112,6 @@ use Spatie\Activitylog\Support\LogOptions;
  * @method static Builder<static>|User newQuery()
  * @method static Builder<static>|User onlyTrashed()
  * @method static Builder<static>|User ordered()
- * @method static Builder<static>|User query()
  * @method static Builder<static>|User withTrashed(bool $withTrashed = true)
  * @method static Builder<static>|User withoutTrashed()
  *
@@ -463,7 +462,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     }
 
     /**
-     * @return BelongsToMany<Task, $this, Pivot&object{comment: string|null, status: string, token: string|null, calendar_imip_at: string|null}, 'attendance'>
+     * @return BelongsToMany<Task, $this, Pivot, 'attendance'>
      */
     public function assignedTasks(): BelongsToMany
     {
@@ -535,7 +534,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
      */
     public function namesOfOpenedLocks(iterable $keys): array
     {
-        $wanted = collect($keys)->filter(fn (mixed $key): bool => $key instanceof Lock)->values();
+        $wanted = collect($keys)->values();
 
         if ($wanted->isEmpty()) {
             return [];

@@ -45,7 +45,7 @@ class BuildCalendarImages extends Command
     }
 
     /**
-     * @return array<int, string>
+     * @return array<int<1, 12>, string>
      */
     protected function months(): array
     {
@@ -66,7 +66,8 @@ class BuildCalendarImages extends Command
     }
 
     /**
-     * @return array<int, int>
+     * @param  int<1, 12>  $month
+     * @return list<int>
      */
     protected function days(int $month): array
     {

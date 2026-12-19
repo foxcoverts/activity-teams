@@ -53,16 +53,17 @@ final readonly class IncidentReportData
             (string) config('app.timezone'),
         );
 
-        if ($dateTime === false) {
+        if ($dateTime === null) {
             throw new InvalidArgumentException('The incident date and time could not be parsed.');
         }
 
-        $injuredDateOfBirth = $injured && filled($data['injured_dob'] ?? null)
-            ? CarbonImmutable::createFromFormat('!Y-m-d', (string) $data['injured_dob'], (string) config('app.timezone'))
-            : null;
+        $injuredDateOfBirth = null;
+        if ($injured && filled($data['injured_dob'] ?? null)) {
+            $injuredDateOfBirth = CarbonImmutable::createFromFormat('!Y-m-d', (string) $data['injured_dob'], (string) config('app.timezone'));
 
-        if ($injured && filled($data['injured_dob'] ?? null) && $injuredDateOfBirth === false) {
-            throw new InvalidArgumentException('The injured person date of birth could not be parsed.');
+            if ($injuredDateOfBirth === null) {
+                throw new InvalidArgumentException('The injured person date of birth could not be parsed.');
+            }
         }
 
         return new self(
@@ -72,7 +73,7 @@ final readonly class IncidentReportData
             locationDescription: (string) $data['location_description'],
             injured: $injured,
             injuredName: $injured ? self::nullableString($data['injured_name'] ?? null) : null,
-            injuredDateOfBirth: $injuredDateOfBirth instanceof CarbonImmutable ? $injuredDateOfBirth : null,
+            injuredDateOfBirth: $injuredDateOfBirth,
             injuredGender: $injured ? self::gender($data['injured_gender'] ?? null) : null,
             membershipType: $membershipType,
             groupName: $membershipType->isPublic() ? null : self::nullableString($data['group_name'] ?? null),

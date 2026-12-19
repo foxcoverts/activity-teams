@@ -17,7 +17,7 @@ use Illuminate\Support\Str;
  * @property Carbon|null $calendar_imip_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Task $task
+ * @property-read Task|null $task
  * @property-read User|null $user
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TaskAttendance newModelQuery()

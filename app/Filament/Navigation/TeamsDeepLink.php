@@ -143,7 +143,7 @@ class TeamsDeepLink
             }
 
             if (is_subclass_of($destination, FilamentPage::class)) {
-                if (method_exists($destination, 'canAccess') && ! $destination::canAccess()) {
+                if (! $destination::canAccess()) {
                     return $fallback;
                 }
 

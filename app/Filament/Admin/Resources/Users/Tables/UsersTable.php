@@ -30,18 +30,7 @@ class UsersTable
     {
         return $table
             ->defaultSort('name')
-            ->recordTitleAttribute('name')
-            ->modifyQueryUsing(function (Builder $query, HasTable $livewire): Builder {
-                $teamId = self::filteredTeamId($livewire);
-
-                if ($teamId === null) {
-                    return $query->with('teams');
-                }
-
-                return $query->with([
-                    'teams' => fn (BelongsToMany $teams): BelongsToMany => $teams->whereKey($teamId),
-                ]);
-            })
+            ->modifyQueryUsing(self::withFilteredTeams(...))
             ->columns([
                 PersonColumn::make('name')
                     ->searchable(),
@@ -113,7 +102,7 @@ class UsersTable
                                 return;
                             }
 
-                            $records->each(function (User $record) use ($actor, $action): void {
+                            $records->ensure(User::class)->each(function (User $record) use ($actor, $action): void {
                                 try {
                                     app(DeleteUserAction::class)->delete($actor, $record);
                                 } catch (Throwable $exception) {
@@ -133,6 +122,23 @@ class UsersTable
         return array_values(array_filter([$user->teamRole(), ...$user->roles()]));
     }
 
+    /**
+     * @param  Builder<User>  $query
+     * @return Builder<User>
+     */
+    private static function withFilteredTeams(Builder $query, HasTable $livewire): Builder
+    {
+        $teamId = self::filteredTeamId($livewire);
+
+        if ($teamId === null) {
+            return $query->with('teams');
+        }
+
+        return $query->with([
+            'teams' => fn (BelongsToMany $teams): BelongsToMany => $teams->whereKey($teamId),
+        ]);
+    }
+
     private static function filteredTeamId(HasTable $livewire): ?string
     {
         $value = $livewire->getTableFilterState('team')['value'] ?? null;
@@ -146,7 +152,7 @@ class UsersTable
 
     /**
      * @param  Builder<User>  $query
-     * @param  array{values?: list<string>|null}  $data
+     * @param  array{values?: mixed}  $data
      * @return Builder<User>
      */
     private static function applyRolesFilter(Builder $query, array $data): Builder

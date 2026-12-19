@@ -82,7 +82,7 @@ class Activity extends Model
     }
 
     /**
-     * @return BelongsToMany<Team, $this, Pivot&object{default_audience_id: string|null}>
+     * @return BelongsToMany<Team, $this, Pivot>
      */
     public function teams(): BelongsToMany
     {

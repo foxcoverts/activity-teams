@@ -21,8 +21,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  * @property-read Collection<int, Activity> $activities
  * @property-read int|null $activities_count
- * @property-read EquipmentSetGroup $equipmentSetGroup
- * @property-read Team $team
+ * @property-read EquipmentSetGroup|null $equipmentSetGroup
+ * @property-read Team|null $team
  *
  * @method static \Database\Factories\EquipmentSetFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EquipmentSet newModelQuery()

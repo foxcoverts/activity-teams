@@ -26,7 +26,6 @@ class KeysRelationManager extends RelationManager
 
     public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
     {
-        /** @var User $ownerRecord */
         if (! MemberResource::canViewAny() || ! $ownerRecord instanceof User) {
             return false;
         }

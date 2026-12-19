@@ -12,7 +12,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('venues', function (Blueprint $table) {
+        Schema::table('venues', function (Blueprint $table): void {
             $table->foreignUlid('booking_id')
                 ->nullable()
                 ->unique()
@@ -31,7 +31,7 @@ return new class extends Migration
             throw new RuntimeException('Private booking venues must be migrated safely before this migration can be rolled back.');
         }
 
-        Schema::table('venues', function (Blueprint $table) {
+        Schema::table('venues', function (Blueprint $table): void {
             $table->dropIndex(['booking_id', 'name']);
             $table->dropUnique(['booking_id']);
             $table->dropConstrainedForeignId('booking_id');

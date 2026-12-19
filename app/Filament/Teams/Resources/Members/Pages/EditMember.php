@@ -5,6 +5,8 @@ namespace App\Filament\Teams\Resources\Members\Pages;
 use App\Filament\Concerns\AcknowledgesPersonalData;
 use App\Filament\Teams\Actions\SuspensionActions;
 use App\Filament\Teams\Resources\Members\MemberResource;
+use App\Models\User;
+use App\Support\Palette;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;
@@ -18,15 +20,18 @@ class EditMember extends EditRecord
 
     protected function getHeaderActions(): array
     {
+        $member = $this->getRecord();
+        abort_unless($member instanceof User, 404);
+
         return [
-            ViewAction::make($this->getRecord()),
+            ViewAction::make($member),
             ActionGroup::make([
-                MemberResource::changeRoleAction($this->getRecord()),
-                ...SuspensionActions::list($this->getRecord()),
+                MemberResource::changeRoleAction($member),
+                ...SuspensionActions::list($member),
             ])
                 ->label(__('More actions'))
                 ->icon(Heroicon::EllipsisVertical)
-                ->color('gray')
+                ->color(Palette::neutral())
                 ->button(),
         ];
     }

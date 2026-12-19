@@ -53,8 +53,8 @@ class BookingForm
                 Section::make(fn (?Booking $record): string => __(':Status booking', [
                     'status' => $record?->status->getLabel() ?? __('New'),
                 ]))
-                    ->icon(fn (?Booking $record): Heroicon => ($record?->status ?? BookingStatus::Tentative)->getIcon())
-                    ->iconColor(fn (?Booking $record): array => ($record?->status ?? BookingStatus::Tentative)->getColor())
+                    ->icon(fn (?Booking $record): Heroicon => ($record->status ?? BookingStatus::Tentative)->getIcon())
+                    ->iconColor(fn (?Booking $record): array => ($record->status ?? BookingStatus::Tentative)->getColor())
                     ->columnSpanFull()
                     ->schema([
                         ...static::detailComponents(),

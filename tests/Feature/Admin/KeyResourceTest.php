@@ -96,8 +96,7 @@ class KeyResourceTest extends TestCase
         $assertPersonOption = function (Select $select) use ($holder, $avatarUrl): bool {
             $label = $select->getOptionLabelFromRecord($holder);
 
-            return is_string($label)
-                && str_contains($label, 'Casey Holder')
+            return str_contains($label, 'Casey Holder')
                 && str_contains($label, e($avatarUrl));
         };
 

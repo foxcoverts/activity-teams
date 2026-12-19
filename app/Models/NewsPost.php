@@ -41,7 +41,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property-read User|null $author
  * @property-read Collection<int, User> $members
  * @property-read int|null $members_count
- * @property-read Team $team
+ * @property-read Team|null $team
  *
  * @method static Builder<static>|NewsPost dueForNotification()
  * @method static \Database\Factories\NewsPostFactory factory($count = null, $state = [])

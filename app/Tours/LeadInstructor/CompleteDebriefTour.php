@@ -253,7 +253,7 @@ class CompleteDebriefTour implements Tour
             return $record;
         }
 
-        if (is_string($record) || is_int($record)) {
+        if (is_string($record)) {
             return Booking::query()->find($record);
         }
 
@@ -281,7 +281,7 @@ class CompleteDebriefTour implements Tour
             return $fromReferer;
         }
 
-        if (is_string($fromReferer) || is_int($fromReferer)) {
+        if (is_string($fromReferer)) {
             return Booking::query()->find($fromReferer);
         }
 

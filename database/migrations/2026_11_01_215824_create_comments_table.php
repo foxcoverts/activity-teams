@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('comments', function (Blueprint $table) {
+        Schema::create('comments', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->ulidMorphs('commentable');
             $table->foreignUlid('author_id')->nullable()->constrained('users')->nullOnDelete();

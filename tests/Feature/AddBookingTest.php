@@ -705,11 +705,11 @@ class AddBookingTest extends TestCase
                 && $component->getColumnSpan('sm') === 3
                 && isset(
                     $component->getChildSchema()?->getFlatFields(withHidden: true)['start_date'],
-                    $component->getChildSchema()?->getFlatFields(withHidden: true)['start_time'],
+                    $component->getChildSchema()->getFlatFields(withHidden: true)['start_time'],
                 ))
             ->assertFormComponentExists('schedule_groups.end_schedule', fn (FusedGroup $component): bool => isset(
                 $component->getChildSchema()?->getFlatFields(withHidden: true)['end_time'],
-                $component->getChildSchema()?->getFlatFields(withHidden: true)['end_date'],
+                $component->getChildSchema()->getFlatFields(withHidden: true)['end_date'],
             ) && $component->getLabel() === 'End'
                 && ! $component->isLabelHidden()
                 && ! $this->isEndDateVisible($component)

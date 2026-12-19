@@ -33,7 +33,7 @@ class MembersTable
                     ->badge()
                     ->state(fn (User $record): ?MembershipRole => MemberResource::roleOnCurrentTeam($record)),
                 TextColumn::make('status')
-                    ->state(fn (User $record): AccountStatus|string => $record->status())
+                    ->state(fn (User $record): AccountStatus => $record->status())
                     ->badge(),
                 TextColumn::make('keys')
                     ->label(__('Keys'))

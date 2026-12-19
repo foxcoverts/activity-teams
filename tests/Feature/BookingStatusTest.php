@@ -593,7 +593,7 @@ class BookingStatusTest extends TestCase
 
         $this->assertStringContainsString('Lead needed:', $mail->envelope()->subject);
         $this->assertStringContainsString('Casey Lead', $mail->render());
-        $this->assertStringContainsString($reference, $mail->headers()->referencesString() ?? '');
+        $this->assertStringContainsString($reference, $mail->headers()->referencesString());
         Mail::assertNothingQueued();
     }
 

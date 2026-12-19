@@ -38,7 +38,7 @@ class IcsValidator
             fn (array $warning): string => (string) $warning['message'],
             array_filter(
                 self::messages($ics),
-                fn (array $warning): bool => ($warning['level'] ?? 0) >= 3,
+                fn (array $warning): bool => $warning['level'] >= 3,
             ),
         ));
     }

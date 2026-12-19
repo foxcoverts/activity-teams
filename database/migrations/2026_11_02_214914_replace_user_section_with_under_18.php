@@ -9,7 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->boolean('under_18')->default(false)->after('section');
         });
 
@@ -17,14 +17,14 @@ return new class extends Migration
             ->whereIn('section', ['squirrel', 'beaver', 'cub', 'scout', 'explorer'])
             ->update(['under_18' => true]);
 
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->dropColumn('section');
         });
     }
 
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->string('section')->default('adult')->after('under_18');
         });
 
@@ -33,7 +33,7 @@ return new class extends Migration
             ->update(['section' => 'scout']);
 
         // The original youth section cannot be reconstructed from the safeguarding flag.
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->dropColumn('under_18');
         });
     }

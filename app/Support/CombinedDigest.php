@@ -3,7 +3,6 @@
 namespace App\Support;
 
 use App\Enums\ScheduleNudgeTier;
-use App\Enums\TentativeTriage;
 use App\Filament\Member\Pages\Dashboard;
 use App\Filament\Member\Resources\Inbox\InboxResource;
 use App\Filament\Teams\Pages\ManagerDashboard;
@@ -30,6 +29,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
+/** @phpstan-import-type AttentionItem from ManagerAttentionCatchUp */
 final class CombinedDigest
 {
     public function __construct(
@@ -298,11 +298,7 @@ final class CombinedDigest
         }
 
         if ($globalInboxCount === 1 && ! $sentTeamDigest && $teamIdsWithContent->isEmpty()) {
-            $row = $globalInbox->first();
-
-            if ($row instanceof InboxNotification) {
-                $this->sendExisting($user, $row);
-            }
+            $this->sendExisting($user, $globalInbox->first());
 
             return;
         }
@@ -364,7 +360,7 @@ final class CombinedDigest
      * @param  Collection<string, array{team: Team, changed: bool, additions: list<string>, removals: list<string>, remaining: list<string>}>  $rotaByTeam
      * @param  Collection<int, array{attendance: BookingAttendance, booking: Booking, tier: ScheduleNudgeTier, label: string}>  $nudges
      * @param  Collection<int, array{attendance: BookingAttendance, booking: Booking, label: string}>  $reminders
-     * @param  Collection<int, array{booking: Booking, triage: TentativeTriage, label: string, team: Team}>  $attentionNew
+     * @param  Collection<int, AttentionItem>  $attentionNew
      * @param  Collection<int, array{booking: Booking, label: string, week: bool}>  $debriefFocused
      * @param  Collection<int, array{booking: Booking, attendance: BookingAttendance, label: string}>  $logbookFocused
      * @param  Collection<string, Collection<int, InboxNotification>>  $teamInbox
@@ -393,8 +389,8 @@ final class CombinedDigest
     }
 
     /**
-     * @param  Collection<int, array{booking: Booking, triage: TentativeTriage, label: string, team: Team}>  $items
-     * @return Collection<int, array{booking: Booking, triage: TentativeTriage, label: string, team: Team}>
+     * @param  Collection<int, AttentionItem>  $items
+     * @return Collection<int, AttentionItem>
      */
     private function forItemTeam(Collection $items, string $teamId): Collection
     {
@@ -402,12 +398,14 @@ final class CombinedDigest
     }
 
     /**
-     * @param  Collection<int, array{booking: Booking, label: string, ...}>  $items
-     * @return Collection<int, array{booking: Booking, label: string, ...}>
+     * @template TItem of array{booking: Booking, label: string, ...}
+     *
+     * @param  Collection<int, TItem>  $items
+     * @return Collection<int, TItem>
      */
     private function forBookingTeam(Collection $items, string $teamId): Collection
     {
-        return $items->filter(fn (array $item): bool => $this->bookingTeamId($item['booking']) === $teamId)->values();
+        return $items->whereStrict('booking.team_id', $teamId)->values();
     }
 
     private function bookingTeamId(Booking $booking): ?string
@@ -438,7 +436,7 @@ final class CombinedDigest
     }
 
     /**
-     * @param  Collection<int, array{booking: Booking, triage: TentativeTriage, label: string, team: Team}>  $items
+     * @param  Collection<int, AttentionItem>  $items
      */
     private function sendFocusedAttention(User $user, Collection $items): void
     {
@@ -467,7 +465,7 @@ final class CombinedDigest
     }
 
     /**
-     * @param  Collection<int, array{booking: Booking, triage: TentativeTriage, label: string, team: Team}>  $items
+     * @param  Collection<int, AttentionItem>  $items
      */
     private function stampAttentionInbox(User $user, Collection $items): void
     {
@@ -477,7 +475,7 @@ final class CombinedDigest
     }
 
     /**
-     * @param  Collection<int, array{booking: Booking, triage: TentativeTriage, label: string, team: Team}>  $items
+     * @param  Collection<int, AttentionItem>  $items
      */
     private function managerUrl(Collection $items): ?string
     {
@@ -515,7 +513,7 @@ final class CombinedDigest
     {
         $type = $row->type;
 
-        if (! is_string($type) || ! class_exists($type) || ! method_exists($type, 'fromInbox')) {
+        if (! class_exists($type) || ! method_exists($type, 'fromInbox')) {
             return;
         }
 

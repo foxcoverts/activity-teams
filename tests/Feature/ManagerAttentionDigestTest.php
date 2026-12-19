@@ -230,7 +230,7 @@ class ManagerAttentionDigestTest extends TestCase
 
         $this->assertSame(
             TentativeTriage::AtRisk,
-            ManagerAttentionNotification::query()->where('booking_id', $booking->id)->first()?->triage,
+            ManagerAttentionNotification::query()->where('booking_id', $booking->id)->firstOrFail()->triage,
         );
     }
 

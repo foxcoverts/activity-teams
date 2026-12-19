@@ -50,7 +50,6 @@ class AttendeesRelationManager extends RelationManager
 
     public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
     {
-        /** @var Booking $ownerRecord */
         $actor = auth()->user();
 
         if (! $ownerRecord instanceof Booking || ! $actor instanceof User) {
@@ -699,7 +698,7 @@ class AttendeesRelationManager extends RelationManager
         $booking = $this->booking();
         $actor = auth()->user();
 
-        if (! $booking instanceof Booking || ! $actor instanceof User || ! $booking->isLead($actor)) {
+        if (! $actor instanceof User || ! $booking->isLead($actor)) {
             return false;
         }
 

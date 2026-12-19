@@ -22,7 +22,7 @@ use Illuminate\Validation\ValidationException;
  * @property Carbon|null $updated_at
  * @property-read Collection<int, EquipmentSet> $equipmentSets
  * @property-read int|null $equipment_sets_count
- * @property-read Team $team
+ * @property-read Team|null $team
  *
  * @method static \Database\Factories\EquipmentSetGroupFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|EquipmentSetGroup newModelQuery()

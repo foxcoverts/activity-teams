@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('activity_qualification_requirements', function (Blueprint $table) {
+        Schema::create('activity_qualification_requirements', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->foreignUlid('activity_id')->constrained()->cascadeOnDelete();
             $table->string('detail_type');

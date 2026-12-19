@@ -54,7 +54,7 @@ class SendTaskNotification implements ShouldQueue
             return;
         }
 
-        $kinds = $pending['kinds'] ?? [];
+        $kinds = $pending['kinds'];
 
         $skipAssigneeInbox = (bool) ($pending['skip_assignee_inbox'] ?? false);
 
@@ -81,10 +81,7 @@ class SendTaskNotification implements ShouldQueue
                 return;
             }
 
-            $changes = array_values(array_filter(
-                $pending['changes'] ?? [],
-                fn (mixed $change): bool => is_string($change),
-            ));
+            $changes = array_values($pending['changes']);
 
             $this->send(
                 $task,
@@ -97,7 +94,7 @@ class SendTaskNotification implements ShouldQueue
             return;
         }
 
-        if (! $task->isAssignedTo($assignee) || $task->isCancelled()) {
+        if (! $task->isAssignedTo($assignee)) {
             return;
         }
 

@@ -16,8 +16,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $left_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Team $team
- * @property-read User $user
+ * @property-read Team|null $team
+ * @property-read User|null $user
  *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TeamMembership newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TeamMembership newQuery()

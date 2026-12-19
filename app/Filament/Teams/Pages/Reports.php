@@ -18,6 +18,11 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Url;
 
+/**
+ * @phpstan-import-type BreakdownRow from ManagerBookingReports
+ * @phpstan-import-type AudienceRow from ManagerBookingReports
+ * @phpstan-import-type EngagementRow from ManagerBookingReports
+ */
 class Reports extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
@@ -94,7 +99,7 @@ class Reports extends Page
     }
 
     /**
-     * @return Collection<int, array<string, mixed>>
+     * @return Collection<int, BreakdownRow>
      */
     public function activityBreakdown(): Collection
     {
@@ -102,7 +107,7 @@ class Reports extends Page
     }
 
     /**
-     * @return Collection<int, array<string, mixed>>
+     * @return Collection<int, AudienceRow>
      */
     public function audienceBreakdown(): Collection
     {
@@ -110,7 +115,7 @@ class Reports extends Page
     }
 
     /**
-     * @return Collection<int, array<string, mixed>>
+     * @return Collection<int, BreakdownRow>
      */
     public function venueBreakdown(): Collection
     {
@@ -139,7 +144,7 @@ class Reports extends Page
     }
 
     /**
-     * @return Collection<int, array<string, mixed>>
+     * @return Collection<int, EngagementRow>
      */
     public function memberEngagement(): Collection
     {

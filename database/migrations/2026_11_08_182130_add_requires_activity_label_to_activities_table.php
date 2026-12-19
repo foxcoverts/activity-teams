@@ -8,14 +8,14 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('activities', function (Blueprint $table) {
+        Schema::table('activities', function (Blueprint $table): void {
             $table->boolean('requires_activity_label')->default(false)->after('description');
         });
     }
 
     public function down(): void
     {
-        Schema::table('activities', function (Blueprint $table) {
+        Schema::table('activities', function (Blueprint $table): void {
             $table->dropColumn('requires_activity_label');
         });
     }

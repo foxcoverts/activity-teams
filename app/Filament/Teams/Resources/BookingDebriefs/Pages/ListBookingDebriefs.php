@@ -16,7 +16,7 @@ class ListBookingDebriefs extends ListRecords
     public function getBreadcrumbs(): array
     {
         return [
-            BookingResource::getUrl() => BookingResource::getNavigationLabel() ?? __('Bookings'),
+            BookingResource::getUrl() => BookingResource::getNavigationLabel(),
             ...parent::getBreadcrumbs(),
         ];
     }

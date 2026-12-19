@@ -516,7 +516,7 @@ class NotificationSettingsTest extends TestCase
     }
 
     /**
-     * @return array{0: Team, 1: Key}
+     * @return array{0: Team, 1: Lock}
      */
     private function climbingTeam(): array
     {

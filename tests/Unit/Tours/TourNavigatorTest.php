@@ -2,6 +2,9 @@
 
 namespace Tests\Unit\Tours;
 
+use App\Filament\Member\Pages\Dashboard;
+use App\Filament\Teams\Resources\Bookings\Pages\ListBookings;
+use App\Filament\Teams\Resources\Bookings\Pages\ViewBooking;
 use App\Tours\TourNavigator;
 use App\Tours\TourStep;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -10,11 +13,11 @@ use Tests\Unit\Tours\Fixtures\FakeTour;
 
 class TourNavigatorTest extends TestCase
 {
-    private const string ListPage = 'App\\Filament\\Member\\Pages\\ListThings';
+    private const string ListPage = ListBookings::class;
 
-    private const string ViewPage = 'App\\Filament\\Member\\Pages\\ViewThing';
+    private const string ViewPage = ViewBooking::class;
 
-    private const string OtherPage = 'App\\Filament\\Member\\Pages\\Other';
+    private const string OtherPage = Dashboard::class;
 
     /**
      * @return array<string, array{list<class-string>, ?string, bool}>

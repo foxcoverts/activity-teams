@@ -37,7 +37,6 @@ class BookingGuestList
         ]);
 
         $people = collect($attendees)
-            ->filter(fn (mixed $attendee): bool => $attendee instanceof User)
             ->filter(fn (User $attendee): bool => $includeSuspended || ! $attendee->isSuspended())
             ->values();
 

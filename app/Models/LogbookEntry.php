@@ -15,7 +15,8 @@ use Illuminate\Support\Carbon;
  * @property string $id
  * @property string $user_id
  * @property string|null $booking_id
- * @property Carbon|null $occurred_on
+ * @property-read Carbon|null $occurred_on
+ * @property-write \DateTimeInterface|string|null $occurred_on
  * @property string|null $start_time
  * @property CarbonTimeZone|null $timezone
  * @property string|null $activity_label

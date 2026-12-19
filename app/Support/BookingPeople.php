@@ -23,7 +23,7 @@ class BookingPeople
      */
     public static function keyBadges(Booking $booking, iterable $users): array
     {
-        $people = collect($users)->filter(fn (mixed $user): bool => $user instanceof User)->values();
+        $people = collect($users)->values();
         $requiredIds = $booking->requiredLocks()->modelKeys();
 
         if ($requiredIds === [] || $people->isEmpty()) {

@@ -22,8 +22,13 @@ class AsDeclinedSessions implements CastsAttributes
      */
     public function set(Model $model, string $key, mixed $value, array $attributes): array
     {
+        return [$key => $this->encode($value)];
+    }
+
+    private function encode(mixed $value): ?string
+    {
         if ($value === null) {
-            return [$key => null];
+            return null;
         }
 
         if (! $value instanceof DeclinedSessions && ! is_array($value) && ! is_string($value)) {
@@ -32,12 +37,6 @@ class AsDeclinedSessions implements CastsAttributes
 
         $sessions = DeclinedSessions::from($value);
 
-        if ($sessions->isEmpty()) {
-            return [$key => null];
-        }
-
-        return [
-            $key => json_encode($sessions->toArray(), JSON_THROW_ON_ERROR),
-        ];
+        return $sessions->isEmpty() ? null : json_encode($sessions->toArray(), JSON_THROW_ON_ERROR);
     }
 }

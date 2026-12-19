@@ -237,7 +237,7 @@ class InboxInvitationCentreTest extends TestCase
 
         $this->assertSame(
             TaskAttendeeStatus::Declined,
-            $task->fresh()->attendance?->status,
+            $task->fresh()->attendance->status,
         );
 
         Livewire::test(NotificationCentre::class)
@@ -258,7 +258,7 @@ class InboxInvitationCentreTest extends TestCase
 
         $this->assertSame(
             TaskAttendeeStatus::Accepted,
-            $task->fresh()->attendance?->status,
+            $task->fresh()->attendance->status,
         );
     }
 }

@@ -483,7 +483,7 @@ class CompleteDebriefAction
             ->map(function (Collection $sets, string $groupId): Fieldset {
                 /** @var EquipmentSet $first */
                 $first = $sets->first();
-                $label = $first->equipmentSetGroup?->label
+                $label = $first->equipmentSetGroup->label
                     ?? EquipmentSetGroup::DEFAULT_LABEL;
 
                 return Fieldset::make($label)

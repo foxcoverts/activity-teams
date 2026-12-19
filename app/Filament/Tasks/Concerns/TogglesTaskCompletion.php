@@ -3,7 +3,6 @@
 namespace App\Filament\Tasks\Concerns;
 
 use App\Models\Task;
-use App\Models\User;
 use App\Support\MarkSubjectInboxRead;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -21,12 +20,8 @@ trait TogglesTaskCompletion
         $wasCompleteOrCancelled = $task->isComplete() || $task->isCancelled();
         $task->toggleCompletion();
 
-        if ($user instanceof User && ! $wasCompleteOrCancelled && $task->fresh()->isComplete()) {
+        if (! $wasCompleteOrCancelled && $task->fresh()->isComplete()) {
             app(MarkSubjectInboxRead::class)($user, $task);
-        }
-
-        if (property_exists($this, 'record') && $this->record instanceof Task && (string) $this->record->getKey() === $taskId) {
-            $this->record = $task->fresh();
         }
 
         if (method_exists($this, 'flushCachedTableRecords')) {
