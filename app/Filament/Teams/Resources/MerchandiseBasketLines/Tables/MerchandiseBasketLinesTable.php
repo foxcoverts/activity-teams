@@ -43,7 +43,7 @@ class MerchandiseBasketLinesTable
                     ->imageSize(48)
                     ->grow(false)
                     ->getStateUsing(fn (MerchandiseBasketLine $record): ?string => $record->item?->thumbnailImage()?->thumbnailUrl())
-                    ->alt(fn (MerchandiseBasketLine $record): ?string => $record->displayTitle()),
+                    ->alt(fn (MerchandiseBasketLine $record): string => $record->displayTitle()),
                 TextColumn::make('item.title')
                     ->label(__('Item'))
                     ->state(fn (MerchandiseBasketLine $record): string => $record->displayTitle())
@@ -52,16 +52,18 @@ class MerchandiseBasketLinesTable
                         : null)
                     ->description(function (MerchandiseBasketLine $record): ?string {
                         $issue = $record->issue();
-                        $parts = collect($record->personalisationSnapshot())
-                            ->map(fn (array $row): string => $row['label'].': '.$row['value']);
+                        $parts = array_map(
+                            fn (array $row): string => $row['label'].': '.$row['value'],
+                            $record->personalisationSnapshot(),
+                        );
 
                         if ($issue instanceof MerchandiseLineIssue) {
-                            $parts->prepend($issue->getLabel());
+                            array_unshift($parts, $issue->getLabel());
                         }
 
-                        return $parts->isEmpty() ? null : $parts->implode(' · ');
+                        return $parts === [] ? null : implode(' · ', $parts);
                     })
-                    ->color(fn (MerchandiseBasketLine $record): string|array|null => $record->issue() !== null
+                    ->color(fn (MerchandiseBasketLine $record): ?array => $record->issue() instanceof MerchandiseLineIssue
                         ? Palette::uncertain()
                         : null),
                 TextColumn::make('variant.label')
@@ -96,7 +98,7 @@ class MerchandiseBasketLinesTable
                     ->afterStateUpdated(function (?Component $livewire, mixed $state): void {
                         RefreshesNavigationChrome::dispatch($livewire);
 
-                        if ((int) $state >= 1 || $livewire === null || ! method_exists($livewire, 'resetTable')) {
+                        if ((int) $state >= 1 || ! $livewire instanceof Component || ! method_exists($livewire, 'resetTable')) {
                             return;
                         }
 
@@ -171,7 +173,7 @@ class MerchandiseBasketLinesTable
                         try {
                             $record->loadMissing('item');
 
-                            app(AmendMerchandiseBasketLineAction::class)(
+                            resolve(AmendMerchandiseBasketLineAction::class)(
                                 $record,
                                 $user,
                                 (int) $data['quantity'],
@@ -184,9 +186,9 @@ class MerchandiseBasketLinesTable
                                     : null,
                                 MerchandiseLineEditSchema::personalisationAnswers($data),
                             );
-                        } catch (ValidationException $exception) {
+                        } catch (ValidationException $validationException) {
                             Notification::make()
-                                ->title(collect($exception->errors())->flatten()->first() ?: __('Could not update item.'))
+                                ->title(collect($validationException->errors())->flatten()->first() ?: __('Could not update item.'))
                                 ->danger()
                                 ->send();
                         }
@@ -206,9 +208,12 @@ class MerchandiseBasketLinesTable
             return;
         }
 
-        app(SyncMerchandiseBasketReopenStateAction::class)($team, $user);
+        resolve(SyncMerchandiseBasketReopenStateAction::class)($team, $user);
     }
 
+    /**
+     * @return Collection<int, MerchandiseBasketLine>
+     */
     private static function basketLines(Builder $query): Collection
     {
         $ids = (clone $query)->pluck('id');
