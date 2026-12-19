@@ -31,6 +31,9 @@ use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Url;
 
+/**
+ * @property-read Schema $form
+ */
 class ManageMerchandiseBackorders extends Page
 {
     protected static string $resource = MerchandiseBackorderResource::class;
@@ -411,7 +414,10 @@ class ManageMerchandiseBackorders extends Page
             ->sent()
             ->withCount([
                 'lines',
-                'lines as arrived_lines_count' => fn (Builder $lines): Builder => $lines->arrived(),
+                'lines as arrived_lines_count' => function (Builder $lines): void {
+                    /** @var Builder<MerchandiseOrderLine> $lines */
+                    $lines->arrived();
+                },
             ])
             ->latest('sent_at')
             ->get();

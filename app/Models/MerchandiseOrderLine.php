@@ -82,6 +82,8 @@ class MerchandiseOrderLine extends Model
      * Includes lines on this supplier's current draft and lines not yet on any
      * supplier order. Excludes lines on sent supplier orders. US-87 will also
      * exclude stock-fulfilled lines via {@see scopeNotFulfilledFromStock()}.
+     *
+     * @param  Builder<static>  $query
      */
     public function scopeBoardCandidatesForSupplier(Builder $query, Team $team, MerchandiseSupplier $supplier): void
     {
@@ -153,6 +155,8 @@ class MerchandiseOrderLine extends Model
 
     /**
      * Lines that cannot be fulfilled from cupboard stock and are not yet on a sent backorder.
+     *
+     * @param  Builder<static>  $query
      */
     public function scopeNeedsOrdering(Builder $query): void
     {
@@ -161,10 +165,10 @@ class MerchandiseOrderLine extends Model
             ->where(function (Builder $lines): void {
                 $lines
                     ->whereNull('merchandise_backorder_id')
-                    ->orWhereHas(
-                        'backorder',
-                        fn (Builder $backorders): Builder => $backorders->draft(),
-                    );
+                    ->orWhereHas('backorder', function (Builder $backorders): void {
+                        /** @var Builder<MerchandiseBackorder> $backorders */
+                        $backorders->draft();
+                    });
             });
     }
 
@@ -176,10 +180,10 @@ class MerchandiseOrderLine extends Model
         $query
             ->whereColumn('handed_over_quantity', '<', 'quantity')
             ->whereNull('arrived_at')
-            ->whereHas(
-                'backorder',
-                fn (Builder $backorders): Builder => $backorders->sent(),
-            );
+            ->whereHas('backorder', function (Builder $backorders): void {
+                /** @var Builder<MerchandiseBackorder> $backorders */
+                $backorders->sent();
+            });
     }
 
     /**

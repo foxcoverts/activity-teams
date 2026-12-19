@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\MerchandiseOrderPaymentStatus;
 use App\Enums\MerchandiseOrderStatus;
 use Database\Factories\MerchandiseOrderFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -23,30 +24,31 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $declined_at
  * @property Carbon|null $resubmitted_at
  */
+#[Fillable([
+    'team_id',
+    'user_id',
+    'status',
+    'amending_from',
+    'order_discount',
+    'amount_due',
+    'decline_reason',
+    'acceptance_note',
+    'submitted_at',
+    'cancelled_at',
+    'accepted_at',
+    'paid_at',
+    'treasurer_invoice_requested_at',
+    'treasurer_invoice_amount_due',
+    'declined_at',
+    'resubmitted_at',
+    'prior_review_status',
+])]
 class MerchandiseOrder extends Model
 {
     /** @use HasFactory<MerchandiseOrderFactory> */
-    use HasFactory, HasUlids;
+    use HasFactory;
 
-    protected $fillable = [
-        'team_id',
-        'user_id',
-        'status',
-        'amending_from',
-        'order_discount',
-        'amount_due',
-        'decline_reason',
-        'acceptance_note',
-        'submitted_at',
-        'cancelled_at',
-        'accepted_at',
-        'paid_at',
-        'treasurer_invoice_requested_at',
-        'treasurer_invoice_amount_due',
-        'declined_at',
-        'resubmitted_at',
-        'prior_review_status',
-    ];
+    use HasUlids;
 
     /**
      * @return BelongsTo<Team, $this>
@@ -72,30 +74,45 @@ class MerchandiseOrder extends Model
         return $this->hasMany(MerchandiseOrderLine::class)->orderBy('sort');
     }
 
-    public function scopeForTeam(Builder $query, Team $team): void
+    /**
+     * @param  Builder<static>  $query
+     */
+    protected function scopeForTeam(Builder $query, Team $team): void
     {
         $query->whereBelongsTo($team);
     }
 
-    public function scopeOwnedBy(Builder $query, User $user): void
+    /**
+     * @param  Builder<static>  $query
+     */
+    protected function scopeOwnedBy(Builder $query, User $user): void
     {
         $query->whereBelongsTo($user);
     }
 
-    public function scopeUnpaid(Builder $query): void
+    /**
+     * @param  Builder<static>  $query
+     */
+    protected function scopeUnpaid(Builder $query): void
     {
         $query->where('status', MerchandiseOrderStatus::Accepted)
             ->where('amount_due', '>', 0)
             ->whereNull('paid_at');
     }
 
-    public function scopePaid(Builder $query): void
+    /**
+     * @param  Builder<static>  $query
+     */
+    protected function scopePaid(Builder $query): void
     {
         $query->where('status', MerchandiseOrderStatus::Accepted)
             ->whereNotNull('paid_at');
     }
 
-    public function scopeTreasurerInvoiceNeedsUpdate(Builder $query): void
+    /**
+     * @param  Builder<static>  $query
+     */
+    protected function scopeTreasurerInvoiceNeedsUpdate(Builder $query): void
     {
         $query->unpaid()
             ->whereNotNull('treasurer_invoice_requested_at')
@@ -105,23 +122,16 @@ class MerchandiseOrder extends Model
 
     /**
      * Accepted orders with at least one line still needing a backorder (partial OK).
+     *
+     * @param  Builder<static>  $query
      */
-    public function scopeNeedsOrdering(Builder $query): void
+    protected function scopeNeedsOrdering(Builder $query): void
     {
         $query->where('status', MerchandiseOrderStatus::Accepted)
-            ->whereHas(
-                'lines',
-                fn (Builder $lines): Builder => $lines
-                    ->notFulfilledFromStock()
-                    ->where(function (Builder $nested): void {
-                        $nested
-                            ->whereNull('merchandise_backorder_id')
-                            ->orWhereHas(
-                                'backorder',
-                                fn (Builder $backorders): Builder => $backorders->draft(),
-                            );
-                    }),
-            );
+            ->whereHas('lines', function (Builder $lines): void {
+                /** @var Builder<MerchandiseOrderLine> $lines */
+                $lines->needsOrdering();
+            });
     }
 
     public function amendingFromStatus(): ?MerchandiseOrderStatus
@@ -198,14 +208,9 @@ class MerchandiseOrder extends Model
             return true;
         }
 
-        if ($this->status === MerchandiseOrderStatus::Accepted
+        return $this->status === MerchandiseOrderStatus::Accepted
             && ! $this->isPaid()
-            && $this->allLinesCanBeAmended()
-        ) {
-            return true;
-        }
-
-        return false;
+            && $this->allLinesCanBeAmended();
     }
 
     public function canBeCancelledByManager(): bool
@@ -218,13 +223,8 @@ class MerchandiseOrder extends Model
             return true;
         }
 
-        if ($this->status === MerchandiseOrderStatus::Accepted
-            && $this->allLinesCanBeAmended()
-        ) {
-            return true;
-        }
-
-        return false;
+        return $this->status === MerchandiseOrderStatus::Accepted
+            && $this->allLinesCanBeAmended();
     }
 
     /**

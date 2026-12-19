@@ -65,6 +65,7 @@ class MerchandiseOrdersTable
                     ->query(function (Builder $query, array $data): Builder {
                         $value = $data['value'] ?? null;
 
+                        /** @var Builder<MerchandiseOrder> $query */
                         return match ($value) {
                             'paid' => $query->paid(),
                             'unpaid' => $query->unpaid(),
@@ -78,7 +79,10 @@ class MerchandiseOrdersTable
                     ->trueLabel(__('Needs update'))
                     ->falseLabel(__('Does not need update'))
                     ->queries(
-                        true: fn (Builder $query): Builder => $query->treasurerInvoiceNeedsUpdate(),
+                        true: function (Builder $query): Builder {
+                            /** @var Builder<MerchandiseOrder> $query */
+                            return $query->treasurerInvoiceNeedsUpdate();
+                        },
                         false: fn (Builder $query): Builder => $query->where(function (Builder $nested): void {
                             $nested->whereNull('treasurer_invoice_requested_at')
                                 ->orWhereNull('treasurer_invoice_amount_due')
@@ -95,8 +99,8 @@ class MerchandiseOrdersTable
                     ->trueLabel(__('Needs ordering'))
                     ->falseLabel(__('Does not need ordering'))
                     ->queries(
-                        true: fn (Builder $query): Builder => $query->needsOrdering(),
-                        false: fn (Builder $query): Builder => $query->whereNot(fn (Builder $nested): Builder => $nested->needsOrdering()),
+                        true: self::needsOrdering(...),
+                        false: fn (Builder $query): Builder => $query->whereNot(self::needsOrdering(...)),
                         blank: fn (Builder $query): Builder => $query,
                     )
                     ->visible(fn (): bool => self::viewerManagesTenant()),
@@ -161,6 +165,15 @@ class MerchandiseOrdersTable
             'me' => __('Me'),
             __('Members') => $members,
         ];
+    }
+
+    /**
+     * @param  Builder<MerchandiseOrder>  $query
+     * @return Builder<MerchandiseOrder>
+     */
+    private static function needsOrdering(Builder $query): Builder
+    {
+        return $query->needsOrdering();
     }
 
     protected static function viewerManagesTenant(): bool
