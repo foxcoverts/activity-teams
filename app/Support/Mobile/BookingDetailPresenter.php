@@ -45,7 +45,7 @@ final class BookingDetailPresenter
             'when_label' => BookingWhen::format($booking),
             'audience_name' => $booking->audience?->name,
             'group_name' => filled($booking->group_name) ? (string) $booking->group_name : null,
-            'location_name' => $location?->name ?? $booking->venue?->name,
+            'location_name' => $location->name ?? $booking->venue?->name,
             'address_lines' => $addressLines,
             'notes_html' => filled($booking->notes)
                 ? MobileUrl::rewriteHtml(Str::markdown((string) $booking->notes, [
