@@ -41,11 +41,11 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property string|null $audience_id
  * @property string|null $activity_label
  * @property string $venue_id
- * @property-read \Illuminate\Support\Carbon $start_at
+ * @property-read \Illuminate\Support\Carbon|null $start_at
  * @property-write \DateTimeInterface|string $start_at
- * @property-read \Illuminate\Support\Carbon $end_at
+ * @property-read \Illuminate\Support\Carbon|null $end_at
  * @property-write \DateTimeInterface|string $end_at
- * @property-read CarbonTimeZone $timezone
+ * @property-read CarbonTimeZone|null $timezone
  * @property-write \DateTimeZone|string $timezone
  * @property BookingStatus $status
  * @property string|null $group_name
@@ -83,7 +83,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property-read EloquentCollection<int, Task> $tasks
  * @property-read int|null $tasks_count
  * @property-read Team|null $team
- * @property-read Venue $venue
+ * @property-read Venue|null $venue
  *
  * @method static Builder<static>|Booking attendeeStatus(\App\Models\User $attendee, array $status = [])
  * @method static Builder<static>|Booking beforeToday()
