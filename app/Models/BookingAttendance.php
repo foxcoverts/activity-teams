@@ -140,8 +140,8 @@ class BookingAttendance extends Pivot
     public static function build(Booking $booking, User $user): static
     {
         $attendance = new static;
-        $attendance->booking = $booking;
-        $attendance->user = $user;
+        $attendance->booking()->associate($booking);
+        $attendance->user()->associate($user);
 
         return $attendance;
     }
