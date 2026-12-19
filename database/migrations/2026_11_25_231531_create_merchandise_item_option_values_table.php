@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('merchandise_item_option_values', function (Blueprint $table) {
+        Schema::create('merchandise_item_option_values', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->ulid('merchandise_item_option_axis_id');
             $table->string('label');
