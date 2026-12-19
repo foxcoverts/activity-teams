@@ -79,7 +79,7 @@ class SystemAdminTeamPermissionsTest extends TestCase
             'status' => BookingAttendeeStatus::Accepted->value,
         ]);
         $attendance = $booking->attendees()->findOrFail($member->id)->attendance;
-        assert($attendance instanceof BookingAttendance);
+        $this->assertSame(BookingAttendance::class, $attendance::class);
 
         $this->actingAs($this->admin);
         Filament::setTenant($this->team);

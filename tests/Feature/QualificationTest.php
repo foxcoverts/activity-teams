@@ -135,8 +135,8 @@ class QualificationTest extends TestCase
                 'permit_type' => 'personal',
             ], '2030-01-01');
             $this->fail('Archery personal permits should be rejected.');
-        } catch (ValidationException) {
-            $this->assertTrue(true);
+        } catch (ValidationException $exception) {
+            $this->assertSame('Choose a valid qualification from the catalogue.', $exception->getMessage());
         }
 
         $this->expectException(ValidationException::class);

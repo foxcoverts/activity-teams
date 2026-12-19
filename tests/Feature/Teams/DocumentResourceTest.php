@@ -145,7 +145,7 @@ class DocumentResourceTest extends TestCase
         $this->assertSame('risk-assessment.pdf', $document->file_name);
         $this->assertSame('Keep this with the kit.', $document->notes);
         Storage::disk('local')->assertExists($document->file_path);
-        $this->assertNotNull($document->file_size);
+        $this->assertSame(Storage::disk('local')->size($document->file_path), $document->file_size);
     }
 
     public function test_choosing_a_file_fills_sanitised_filename_and_title(): void
