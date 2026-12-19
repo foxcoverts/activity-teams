@@ -16,15 +16,13 @@ use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 /**
  * @property MerchandiseHistorySource $source
  * @property-read MerchandiseItem|null $item
+ * @property-read MerchandiseOrderLine|null $orderLine
  * @property-read Team|null $team
  * @property-read User|null $user
  * @property-read MerchandiseItemVariant|null $variant
  *
- * @method static \Database\Factories\MerchandiseHistoryFactory factory($count = null, $state = [])
- * @method static Builder<static>|MerchandiseHistory forTeam(\App\Models\Team $team)
- * @method static Builder<static>|MerchandiseHistory newModelQuery()
- * @method static Builder<static>|MerchandiseHistory newQuery()
- * @method static Builder<static>|MerchandiseHistory query()
+ * @method static MerchandiseHistoryFactory factory($count = null, $state = [])
+ * @method static Builder<static>|MerchandiseHistory forTeam(Team $team)
  *
  * @mixin \Eloquent
  */

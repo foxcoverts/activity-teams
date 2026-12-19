@@ -11,7 +11,18 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property MerchandiseOrderStatus $status
+ * @property Carbon|null $submitted_at
+ * @property Carbon|null $cancelled_at
+ * @property Carbon|null $accepted_at
+ * @property Carbon|null $paid_at
+ * @property Carbon|null $treasurer_invoice_requested_at
+ * @property Carbon|null $declined_at
+ * @property Carbon|null $resubmitted_at
+ */
 class MerchandiseOrder extends Model
 {
     /** @use HasFactory<MerchandiseOrderFactory> */

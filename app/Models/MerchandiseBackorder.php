@@ -3,25 +3,32 @@
 namespace App\Models;
 
 use Database\Factories\MerchandiseBackorderFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property Carbon|null $sent_at
+ * @property-read int|null $arrived_lines_count
+ */
+#[Fillable([
+    'team_id',
+    'merchandise_supplier_id',
+    'notes',
+    'sent_at',
+    'open_draft_key',
+])]
 class MerchandiseBackorder extends Model
 {
     /** @use HasFactory<MerchandiseBackorderFactory> */
-    use HasFactory, HasUlids;
+    use HasFactory;
 
-    protected $fillable = [
-        'team_id',
-        'merchandise_supplier_id',
-        'notes',
-        'sent_at',
-        'open_draft_key',
-    ];
+    use HasUlids;
 
     public static function draftKeyFor(Team $team, MerchandiseSupplier $supplier): string
     {
@@ -52,17 +59,26 @@ class MerchandiseBackorder extends Model
         return $this->hasMany(MerchandiseOrderLine::class);
     }
 
-    public function scopeForTeam(Builder $query, Team $team): void
+    /**
+     * @param  Builder<static>  $query
+     */
+    protected function scopeForTeam(Builder $query, Team $team): void
     {
         $query->whereBelongsTo($team);
     }
 
-    public function scopeDraft(Builder $query): void
+    /**
+     * @param  Builder<static>  $query
+     */
+    protected function scopeDraft(Builder $query): void
     {
         $query->whereNull('sent_at');
     }
 
-    public function scopeSent(Builder $query): void
+    /**
+     * @param  Builder<static>  $query
+     */
+    protected function scopeSent(Builder $query): void
     {
         $query->whereNotNull('sent_at');
     }
