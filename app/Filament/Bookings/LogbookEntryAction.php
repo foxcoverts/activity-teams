@@ -23,6 +23,7 @@ use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Contracts\HasSchemas;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Validation\ValidationException;
@@ -352,6 +353,7 @@ class LogbookEntryAction
                     return;
                 }
 
+                /** @var HasSchemas $livewire */
                 $livewire = $parent->getLivewire();
                 $parentIndex = $parent->getNestingIndex();
 

@@ -11,6 +11,7 @@ use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Auth\Pages\EditProfile as BaseEditProfile;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\Field;
 use Filament\Panel;
 use Filament\Schemas\Components\Actions;
 use Filament\Schemas\Components\Component;
@@ -120,7 +121,10 @@ class EditProfile extends BaseEditProfile
         assert($user instanceof User);
         $hint = ContactFields::emailVerifiedHint($user);
 
-        return parent::getEmailFormComponent()
+        /** @var Field $emailFormComponent */
+        $emailFormComponent = parent::getEmailFormComponent();
+
+        return $emailFormComponent
             ->hintIcon($hint['icon'])
             ->hintColor($hint['color'])
             ->hint($hint['hint']);
