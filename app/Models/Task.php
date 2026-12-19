@@ -65,6 +65,8 @@ use Spatie\Activitylog\Support\LogOptions;
  * @method static Builder<static>|Task query()
  * @method static Builder<static>|Task visibleTo(\App\Models\User $user)
  *
+ * @implements Commentable<$this>
+ *
  * @mixin \Eloquent
  *
  * @phpstan-consistent-constructor

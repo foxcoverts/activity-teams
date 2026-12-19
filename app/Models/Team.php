@@ -267,6 +267,9 @@ class Team extends Model implements HasAvatar
         return $this->hasMany(TeamMembership::class);
     }
 
+    /**
+     * @return HasMany<TeamMembership, $this>
+     */
     public function currentMemberships(): HasMany
     {
         return $this->memberships()->whereNull('left_at');
@@ -284,11 +287,17 @@ class Team extends Model implements HasAvatar
             ->using(TeamMembership::class);
     }
 
+    /**
+     * @return BelongsToMany<User, $this, TeamMembership>
+     */
     public function managers(): BelongsToMany
     {
         return $this->members()->wherePivot('role', MembershipRole::Manager->value);
     }
 
+    /**
+     * @return BelongsToMany<User, $this, TeamMembership>
+     */
     public function activeManagers(): BelongsToMany
     {
         return $this->managers()->where('users.suspended', false);
