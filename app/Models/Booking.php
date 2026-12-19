@@ -41,9 +41,12 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property string|null $audience_id
  * @property string|null $activity_label
  * @property string $venue_id
- * @property \Illuminate\Support\Carbon $start_at
- * @property \Illuminate\Support\Carbon $end_at
- * @property CarbonTimeZone $timezone
+ * @property-read \Illuminate\Support\Carbon $start_at
+ * @property-write \DateTimeInterface|string $start_at
+ * @property-read \Illuminate\Support\Carbon $end_at
+ * @property-write \DateTimeInterface|string $end_at
+ * @property-read CarbonTimeZone $timezone
+ * @property-write \DateTimeZone|string $timezone
  * @property BookingStatus $status
  * @property string|null $group_name
  * @property string|null $notes
