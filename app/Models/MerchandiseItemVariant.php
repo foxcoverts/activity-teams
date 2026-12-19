@@ -114,11 +114,7 @@ class MerchandiseItemVariant extends Model
             return '';
         }
 
-        $valueCollection->each(function (mixed $value): void {
-            if ($value instanceof MerchandiseItemOptionValue) {
-                $value->loadMissing('axis');
-            }
-        });
+        $valueCollection->each->loadMissing('axis');
 
         if ($axes !== null) {
             $axisOrder = collect($axes instanceof Collection ? $axes->all() : $axes)
