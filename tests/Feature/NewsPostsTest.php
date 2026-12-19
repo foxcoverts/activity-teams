@@ -775,7 +775,7 @@ class NewsPostsTest extends TestCase
         $this->assertNull($member->fresh()->mail_preferences);
 
         $this->post($url)->assertOk();
-        $this->assertFalse($member->fresh()->mail_preferences[MailChannel::NewsMail->value]);
+        $this->assertFalse($member->refresh()->mail_preferences[MailChannel::NewsMail->value]);
     }
 
     public function test_regenerating_feed_token_stops_atom_rss_and_ics(): void
