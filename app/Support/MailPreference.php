@@ -218,6 +218,12 @@ final class MailPreference
         ];
     }
 
+    /**
+     * @template TMessage of MailMessage
+     *
+     * @param  TMessage  $message
+     * @return TMessage
+     */
     public static function withFooter(MailMessage $message, User $recipient, MailGroup $group, ?Model $subject = null): MailMessage
     {
         $message->viewData = array_merge($message->viewData, self::footerViewData($recipient, $group, $subject));
