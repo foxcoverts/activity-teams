@@ -252,13 +252,13 @@ class MerchandiseBackorderExporter
         $values = [];
 
         foreach ($line->personalisationSnapshot() as $field) {
-            $label = $field['label'] ?? null;
+            $label = $field['label'];
 
-            if (! is_string($label) || $label === '') {
+            if ($label === '') {
                 continue;
             }
 
-            $values[$label] = (string) ($field['value'] ?? '');
+            $values[$label] = $field['value'];
         }
 
         return $values;

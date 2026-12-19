@@ -21,6 +21,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property Carbon|null $arrived_at
  * @property MerchandiseVatTreatment|null $vat_treatment
+ * @property array<array-key, array{key: string, label: string, value: string, surcharge?: ?string}>|null $personalisation
  */
 class MerchandiseOrderLine extends Model
 {

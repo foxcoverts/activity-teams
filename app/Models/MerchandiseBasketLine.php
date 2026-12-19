@@ -14,6 +14,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property array<array-key, array{key: string, label: string, value: string, surcharge?: ?string}>|null $personalisation
+ */
 class MerchandiseBasketLine extends Model
 {
     /** @use HasFactory<MerchandiseBasketLineFactory> */
