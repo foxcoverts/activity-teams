@@ -463,7 +463,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     }
 
     /**
-     * @return BelongsToMany<Task, $this, Pivot&object{comment: string|null, status: string, token: string|null, calendar_imip_at: string|null}, 'attendance'>
+     * @return BelongsToMany<Task, $this, Pivot, 'attendance'>
      */
     public function assignedTasks(): BelongsToMany
     {
