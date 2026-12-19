@@ -72,21 +72,33 @@ class ActivityAudience extends Model
         return LogOptions::defaults()->logFillable()->logOnlyDirty();
     }
 
+    /**
+     * @return BelongsTo<Activity, $this>
+     */
     public function activity(): BelongsTo
     {
         return $this->belongsTo(Activity::class);
     }
 
+    /**
+     * @return BelongsTo<Audience, $this>
+     */
     public function audience(): BelongsTo
     {
         return $this->belongsTo(Audience::class);
     }
 
+    /**
+     * @return HasOne<ActivityAudienceCentreRequirement, $this>
+     */
     public function centreRequirement(): HasOne
     {
         return $this->hasOne(ActivityAudienceCentreRequirement::class);
     }
 
+    /**
+     * @return HasMany<ActivityAudienceCentreRequirement, $this>
+     */
     public function centreRequirements(): HasMany
     {
         return $this->hasMany(ActivityAudienceCentreRequirement::class);
@@ -94,6 +106,8 @@ class ActivityAudience extends Model
 
     /**
      * Default (non-centre) qualification rows for this pairing.
+     *
+     * @return HasMany<ActivityQualificationRequirement, $this>
      */
     public function qualificationRequirements(): HasMany
     {

@@ -48,11 +48,11 @@ class InboundReplyCommentTest extends TestCase
         $this->assertSame('See you at the gate.', $comment->body);
         $this->assertSame(CommentVia::Imip, $comment->via);
         $this->assertSame(EmailReplyParser::VERSION, $comment->parser_version);
-        $this->assertSame($member->getKey(), $comment->author_id);
+        $this->assertSame($member->id, $comment->author_id);
         $this->assertSame(InboundMailOutcome::Applied, InboundMail::query()->first()?->outcome);
         $this->assertSame(
             BookingAttendeeStatus::Accepted,
-            $booking->fresh()->attendees()->find($member->getKey())?->attendance?->status,
+            $booking->fresh()->attendees()->findOrFail($member->id)->attendance?->status,
         );
 
         Notification::assertSentTo($manager, CommentNotification::class);
@@ -87,7 +87,7 @@ class InboundReplyCommentTest extends TestCase
         $this->assertSame(InboundMailOutcome::Applied, InboundMail::query()->first()?->outcome);
         $this->assertSame(
             BookingAttendeeStatus::Accepted,
-            $booking->fresh()->attendees()->find($member->getKey())?->attendance?->status,
+            $booking->fresh()->attendees()->findOrFail($member->id)->attendance?->status,
         );
         Notification::assertNothingSent();
     }
@@ -126,7 +126,7 @@ class InboundReplyCommentTest extends TestCase
         $this->assertStringContainsString("Sorry I can't attend", $comment->body);
         $this->assertStringNotContainsString('You have been invited', $comment->body);
         $this->assertSame(InboundMailOutcome::Applied, $mail?->outcome);
-        $this->assertSame($mail?->getKey(), $comment->inbound_mail_id);
+        $this->assertSame($mail?->id, $comment->inbound_mail_id);
     }
 
     /**
@@ -138,7 +138,7 @@ class InboundReplyCommentTest extends TestCase
         $member = User::factory()->teamMember($booking->team)->create([
             'email' => 'member@example.com',
         ]);
-        $booking->attendees()->attach($member->getKey(), [
+        $booking->attendees()->attach($member->id, [
             'status' => $status->value,
             'token' => 'invite-token',
         ]);

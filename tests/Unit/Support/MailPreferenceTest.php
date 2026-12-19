@@ -15,7 +15,7 @@ class MailPreferenceTest extends TestCase
     {
         $user = User::factory()->create();
         $user->forceFill(['mail_preference_token' => 'keep-this-token'])->save();
-        $partial = User::query()->select(['id', 'name', 'email'])->findOrFail($user->getKey());
+        $partial = User::query()->select(['id', 'name', 'email'])->findOrFail($user->id);
 
         $this->assertSame('keep-this-token', MailPreference::tokenFor($partial));
     }
@@ -23,7 +23,7 @@ class MailPreferenceTest extends TestCase
     public function test_token_for_creates_a_token_when_the_column_was_not_retrieved(): void
     {
         $user = User::factory()->create();
-        $partial = User::query()->select(['id', 'name', 'email'])->findOrFail($user->getKey());
+        $partial = User::query()->select(['id', 'name', 'email'])->findOrFail($user->id);
 
         $token = MailPreference::tokenFor($partial);
 

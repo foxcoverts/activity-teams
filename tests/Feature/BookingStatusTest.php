@@ -60,7 +60,7 @@ class BookingStatusTest extends TestCase
         $audience = Audience::factory()->create();
         $activity = Activity::factory()->withAudience($audience)->create();
         $venue = Venue::factory()->create();
-        $audienceId = $audience->getKey();
+        $audienceId = $audience->id;
 
         $this->actingAs($manager);
 
@@ -166,7 +166,7 @@ class BookingStatusTest extends TestCase
                 'criteria' => ['award' => 'Climbing Wall Instructor'],
             ],
         ])->create();
-        $booking = Booking::factory()->create(['activity_id' => $activity->getKey()]);
+        $booking = Booking::factory()->create(['activity_id' => $activity->id]);
         Qualification::factory()->forMember($qualified)->mountainTraining()->create();
         $this->attend($booking, $qualified, BookingAttendeeStatus::Accepted);
         $this->attend($booking, $other, BookingAttendeeStatus::NeedsAction);
@@ -205,7 +205,7 @@ class BookingStatusTest extends TestCase
                 'criteria' => ['award' => 'Climbing Wall Instructor'],
             ],
         ])->create();
-        $booking = Booking::factory()->create(['activity_id' => $activity->getKey()]);
+        $booking = Booking::factory()->create(['activity_id' => $activity->id]);
         Qualification::factory()->forMember($qualified)->mountainTraining()->create();
         $this->attend($booking, $qualified, BookingAttendeeStatus::Accepted);
         $this->attend($booking, $attending, BookingAttendeeStatus::Accepted);
@@ -213,7 +213,7 @@ class BookingStatusTest extends TestCase
         $this->actingAs($manager);
 
         $this->assertSame(
-            [__('Adult') => [(string) $qualified->getKey() => Person::optionLabel($qualified)]],
+            [__('Adult') => [(string) $qualified->id => Person::optionLabel($qualified)]],
             $booking->fresh()->leadOptions(),
         );
 
@@ -232,7 +232,7 @@ class BookingStatusTest extends TestCase
             );
         }
 
-        $unqualifiedOnly = Booking::factory()->create(['activity_id' => $activity->getKey()]);
+        $unqualifiedOnly = Booking::factory()->create(['activity_id' => $activity->id]);
         $this->attend($unqualifiedOnly, $attending, BookingAttendeeStatus::Accepted);
 
         Livewire::test(EditBooking::class, ['record' => $unqualifiedOnly->getRouteKey()])
@@ -262,8 +262,8 @@ class BookingStatusTest extends TestCase
             ->assertSchemaComponentExists('lead_instructor_id', checkComponentUsing: function (Select $select) use ($accepted, $alsoAccepted): bool {
                 return $select->getOptions() === [
                     __('Adult') => [
-                        (string) $accepted->getKey() => Person::optionLabel($accepted),
-                        (string) $alsoAccepted->getKey() => Person::optionLabel($alsoAccepted),
+                        (string) $accepted->id => Person::optionLabel($accepted),
+                        (string) $alsoAccepted->id => Person::optionLabel($alsoAccepted),
                     ],
                 ];
             });
@@ -281,8 +281,8 @@ class BookingStatusTest extends TestCase
         $this->actingAs($manager);
 
         $this->assertSame([
-            __('Adult') => [(string) $adult->getKey() => Person::optionLabel($adult)],
-            __('Under 18') => [(string) $youngPerson->getKey() => Person::optionLabel($youngPerson)],
+            __('Adult') => [(string) $adult->id => Person::optionLabel($adult)],
+            __('Under 18') => [(string) $youngPerson->id => Person::optionLabel($youngPerson)],
         ], $booking->fresh()->leadOptions());
     }
 
@@ -382,7 +382,7 @@ class BookingStatusTest extends TestCase
         $lead = User::factory()->create();
         $booking = Booking::factory()->confirmed()->create();
         $this->attend($booking, $lead, BookingAttendeeStatus::Accepted);
-        $booking->lead_instructor_id = $lead->getKey();
+        $booking->lead_instructor_id = $lead->id;
         $booking->save();
 
         $this->actingAs($manager);
@@ -495,9 +495,9 @@ class BookingStatusTest extends TestCase
         $booking->refresh();
         $this->assertSame(BookingStatus::Tentative, $booking->status);
         $this->assertSame($lead->id, $booking->lead_instructor_id);
-        $this->assertSame(BookingAttendeeStatus::NeedsAction, $booking->attendees()->find($accepted)->attendance->status);
-        $this->assertSame(BookingAttendeeStatus::NeedsAction, $booking->attendees()->find($maybe)->attendance->status);
-        $this->assertSame(BookingAttendeeStatus::Declined, $booking->attendees()->find($declined)->attendance->status);
+        $this->assertSame(BookingAttendeeStatus::NeedsAction, $booking->attendees()->findOrFail($accepted->id)->attendance->status);
+        $this->assertSame(BookingAttendeeStatus::NeedsAction, $booking->attendees()->findOrFail($maybe->id)->attendance->status);
+        $this->assertSame(BookingAttendeeStatus::Declined, $booking->attendees()->findOrFail($declined->id)->attendance->status);
 
         foreach (Queue::pushed(SendBookingNotification::class) as $job) {
             $job->handle();
@@ -541,7 +541,7 @@ class BookingStatusTest extends TestCase
         $booking->refresh();
         $this->assertSame(BookingStatus::Tentative, $booking->status);
         $this->assertNull($booking->lead_instructor_id);
-        $this->assertSame(BookingAttendeeStatus::Declined, $booking->attendees()->find($lead)->attendance->status);
+        $this->assertSame(BookingAttendeeStatus::Declined, $booking->attendees()->findOrFail($lead->id)->attendance->status);
 
         $booking = Booking::factory()->confirmed()->create();
         $lead = User::factory()->create();
@@ -572,7 +572,7 @@ class BookingStatusTest extends TestCase
         $lead = User::factory()->create(['name' => 'Casey Lead']);
         $attendee = User::factory()->create();
         $booking = Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
+            'team_id' => $team->id,
             'lead_instructor_id' => $lead->id,
         ]);
         $this->attend($booking, $lead, BookingAttendeeStatus::Accepted);
@@ -611,7 +611,7 @@ class BookingStatusTest extends TestCase
 
         $lead = User::factory()->create();
         $booking = Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
+            'team_id' => $team->id,
             'lead_instructor_id' => $lead->id,
         ]);
         $this->attend($booking, $lead, BookingAttendeeStatus::Accepted);

@@ -58,6 +58,7 @@ class MembersTable
                     ->label(__('Locks'))
                     ->options(fn (): array => MemberResource::teamLocks()->pluck('name', 'id')->all())
                     ->query(function (Builder $query, array $data): Builder {
+                        /** @var Builder<User> $query */
                         $keyId = $data['value'] ?? null;
 
                         if (blank($keyId)) {

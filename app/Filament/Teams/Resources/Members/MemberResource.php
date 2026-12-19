@@ -76,19 +76,25 @@ class MemberResource extends Resource
         return false;
     }
 
+    /**
+     * @return Builder<User>
+     */
     public static function getEloquentQuery(): Builder
     {
-        $query = parent::getEloquentQuery()->withTrashed();
+        /** @var Builder<User> $query */
+        $query = parent::getEloquentQuery();
         $team = static::currentTeam();
 
         if (! $team instanceof Team) {
             return $query->whereRaw('0 = 1');
         }
 
-        return $query->with(['invitation', 'keys.locks.covers'])->whereHas(
-            'teams',
-            fn (Builder $teams) => $teams->whereKey($team->getKey()),
-        );
+        return $query
+            ->withTrashed()
+            ->with(['invitation', 'keys.locks.covers'])->whereHas(
+                'teams',
+                fn (Builder $teams) => $teams->whereKey($team->getKey()),
+            );
     }
 
     public static function form(Schema $schema): Schema
@@ -364,7 +370,7 @@ class MemberResource extends Resource
                     ->required(),
             ])
             ->action(function (User $record, array $data, Schema $schema): void {
-                static::authorizeRoleChange();
+                self::authorizeRoleChange();
 
                 $role = $data['role'] instanceof MembershipRole
                     ? $data['role']
@@ -397,7 +403,7 @@ class MemberResource extends Resource
             ->tooltip(fn (User $record): ?string => static::stepDownHint($record))
             ->requiresConfirmation()
             ->action(function (User $record, LivewireComponent $livewire): void {
-                static::authorizeManagement();
+                self::authorizeManagement();
 
                 try {
                     static::currentTeam()?->recordLeft($record);

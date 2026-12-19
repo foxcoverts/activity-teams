@@ -75,10 +75,10 @@ class SystemAdminTeamPermissionsTest extends TestCase
             'end_at' => now()->addHour(),
         ]);
         $member = User::factory()->teamMember($this->team)->create();
-        $booking->attendees()->attach($member->getKey(), [
+        $booking->attendees()->attach($member->id, [
             'status' => BookingAttendeeStatus::Accepted->value,
         ]);
-        $attendance = $booking->attendees()->find($member)->attendance;
+        $attendance = $booking->attendees()->findOrFail($member->id)->attendance;
         assert($attendance instanceof BookingAttendance);
 
         $this->actingAs($this->admin);
@@ -96,7 +96,7 @@ class SystemAdminTeamPermissionsTest extends TestCase
 
         try {
             app(ConfirmAttendanceAction::class)($booking, $this->admin, [
-                (string) $member->getKey() => ConfirmAttendanceAction::MARK_CONFIRM,
+                (string) $member->id => ConfirmAttendanceAction::MARK_CONFIRM,
             ]);
             $this->fail('System admin confirmed attendance without managing the team.');
         } catch (ValidationException $exception) {
@@ -111,7 +111,7 @@ class SystemAdminTeamPermissionsTest extends TestCase
                 'notes' => null,
                 'equipment_set_ids' => [],
                 'marks' => [
-                    (string) $member->getKey() => ConfirmAttendanceAction::MARK_CONFIRM,
+                    (string) $member->id => ConfirmAttendanceAction::MARK_CONFIRM,
                 ],
             ]);
             $this->fail('System admin completed a debrief without managing the team.');
@@ -190,7 +190,7 @@ class SystemAdminTeamPermissionsTest extends TestCase
             'end_at' => now()->addHour(),
         ]);
         $member = User::factory()->teamMember($this->team)->create();
-        $booking->attendees()->attach($member->getKey(), [
+        $booking->attendees()->attach($member->id, [
             'status' => BookingAttendeeStatus::Accepted->value,
         ]);
 

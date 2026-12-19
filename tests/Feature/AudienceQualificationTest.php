@@ -30,15 +30,15 @@ class AudienceQualificationTest extends TestCase
         $audience = Audience::factory()->create();
         $activity = Activity::factory()->withAudience($audience)->create();
         $booking = Booking::factory()->create([
-            'activity_id' => $activity->getKey(),
-            'audience_id' => $audience->getKey(),
-            'lead_instructor_id' => $lead->getKey(),
+            'activity_id' => $activity->id,
+            'audience_id' => $audience->id,
+            'lead_instructor_id' => $lead->id,
         ]);
 
         $this->assertFalse($booking->requiresQualification());
         $this->assertTrue($booking->metBy($lead));
 
-        $booking->audience_id = Audience::factory()->create()->getKey();
+        $booking->audience_id = Audience::factory()->create()->id;
 
         try {
             $booking->save();
@@ -75,12 +75,12 @@ class AudienceQualificationTest extends TestCase
         Qualification::factory()->forMember($instructor)->mountainTraining('Climbing Wall Instructor')->create();
 
         $scoutBooking = Booking::factory()->create([
-            'activity_id' => $activity->getKey(),
-            'audience_id' => $scouts->getKey(),
+            'activity_id' => $activity->id,
+            'audience_id' => $scouts->id,
         ]);
         $guideBooking = Booking::factory()->create([
-            'activity_id' => $activity->getKey(),
-            'audience_id' => $guides->getKey(),
+            'activity_id' => $activity->id,
+            'audience_id' => $guides->id,
         ]);
 
         $this->assertFalse($scoutBooking->metBy($instructor));
@@ -101,19 +101,19 @@ class AudienceQualificationTest extends TestCase
             ->create(['name' => 'Wall key']);
 
         $scoutBooking = Booking::factory()->create([
-            'activity_id' => $activity->getKey(),
-            'audience_id' => $scouts->getKey(),
-            'venue_id' => $venue->getKey(),
+            'activity_id' => $activity->id,
+            'audience_id' => $scouts->id,
+            'venue_id' => $venue->id,
         ]);
         $teamBooking = Booking::factory()->create([
-            'activity_id' => $activity->getKey(),
-            'audience_id' => $team->getKey(),
-            'venue_id' => $venue->getKey(),
+            'activity_id' => $activity->id,
+            'audience_id' => $team->id,
+            'venue_id' => $venue->id,
             'group_name' => null,
         ]);
 
         $this->assertSame(
-            [$key->getKey()],
+            [$key->id],
             $scoutBooking->requiredLocks()->modelKeys(),
         );
         $this->assertSame(
@@ -154,12 +154,12 @@ class AudienceQualificationTest extends TestCase
             'expires_on' => now()->addYear()->toDateString(),
         ]);
         $booking = Booking::factory()->create([
-            'activity_id' => $activity->getKey(),
-            'audience_id' => $scouts->getKey(),
-            'lead_instructor_id' => $lead->getKey(),
+            'activity_id' => $activity->id,
+            'audience_id' => $scouts->id,
+            'lead_instructor_id' => $lead->id,
         ]);
 
-        $booking->audience_id = $public->getKey();
+        $booking->audience_id = $public->id;
 
         try {
             $booking->save();
@@ -168,13 +168,13 @@ class AudienceQualificationTest extends TestCase
             $this->assertArrayHasKey('audience_id', $exception->errors());
         }
 
-        $booking->audience_id = $scouts->getKey();
+        $booking->audience_id = $scouts->id;
         $anyone = Audience::factory()->create();
         ActivityAudience::query()->firstOrCreate([
-            'activity_id' => $activity->getKey(),
-            'audience_id' => $anyone->getKey(),
+            'activity_id' => $activity->id,
+            'audience_id' => $anyone->id,
         ]);
-        $booking->audience_id = $anyone->getKey();
+        $booking->audience_id = $anyone->id;
         $booking->save();
 
         $this->assertTrue($booking->fresh()->audience->is($anyone));
@@ -186,8 +186,8 @@ class AudienceQualificationTest extends TestCase
         $activity = Activity::factory()->withAudience($audience)->create();
         $pairing = $activity->activityAudiences()->sole();
         Booking::factory()->create([
-            'activity_id' => $activity->getKey(),
-            'audience_id' => $audience->getKey(),
+            'activity_id' => $activity->id,
+            'audience_id' => $audience->id,
         ]);
 
         try {
@@ -233,24 +233,24 @@ class AudienceQualificationTest extends TestCase
 
         Livewire::test(CreateBooking::class)
             ->assertFormSet([
-                'activity_id' => $climbing->getKey(),
-                'audience_id' => $scouts->getKey(),
+                'activity_id' => $climbing->id,
+                'audience_id' => $scouts->id,
             ])
-            ->set('data.audience_id', $guides->getKey())
-            ->set('data.activity_id', $archery->getKey())
+            ->set('data.audience_id', $guides->id)
+            ->set('data.activity_id', $archery->id)
             ->assertFormSet([
-                'audience_id' => $guides->getKey(),
+                'audience_id' => $guides->id,
             ]);
 
         $maintenance = Activity::factory()->withAudience($public)->create(['name' => 'Maintenance']);
         $team->setDefaultAudience($maintenance, $public);
 
         Livewire::test(CreateBooking::class)
-            ->set('data.activity_id', $archery->getKey())
-            ->set('data.audience_id', $guides->getKey())
-            ->set('data.activity_id', $maintenance->getKey())
+            ->set('data.activity_id', $archery->id)
+            ->set('data.audience_id', $guides->id)
+            ->set('data.activity_id', $maintenance->id)
             ->assertFormSet([
-                'audience_id' => $public->getKey(),
+                'audience_id' => $public->id,
             ]);
 
         Filament::setCurrentPanel('teams');
@@ -269,8 +269,8 @@ class AudienceQualificationTest extends TestCase
         $audience = Audience::factory()->create(['name' => 'Guides Only Audience']);
         $activity = Activity::factory()->withAudience($audience)->create(['name' => 'Climbing']);
         $booking = Booking::factory()->create([
-            'activity_id' => $activity->getKey(),
-            'audience_id' => $audience->getKey(),
+            'activity_id' => $activity->id,
+            'audience_id' => $audience->id,
             'group_name' => 'Secret Group Name',
         ]);
 

@@ -56,10 +56,10 @@ class GiveActivityAction extends Action
                     ->extraFieldWrapperAttributes(TourTarget::attributes('teams.activities.give-activity')),
                 Select::make('default_audience_id')
                     ->label(__('Default audience'))
-                    ->options(fn (Get $get): array => static::audienceOptions($get('activity_id')))
+                    ->options(fn (Get $get): array => self::audienceOptions($get('activity_id')))
                     ->placeholder(__('None'))
                     ->visible(fn (Get $get): bool => filled($get('activity_id')))
-                    ->disabled(fn (Get $get): bool => static::audienceOptions($get('activity_id')) === []),
+                    ->disabled(fn (Get $get): bool => self::audienceOptions($get('activity_id')) === []),
                 Toggle::make('set_as_default')
                     ->label(__('Set as default'))
                     ->disabled(fn (): bool => ActivityResource::currentTeam()?->default_activity_id === null)

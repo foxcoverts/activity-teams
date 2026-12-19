@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Carbon;
 
 /**
@@ -41,16 +42,25 @@ class EquipmentSet extends Model
         'name',
     ];
 
+    /**
+     * @return BelongsTo<Team, $this>
+     */
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
     }
 
+    /**
+     * @return BelongsTo<EquipmentSetGroup, $this>
+     */
     public function equipmentSetGroup(): BelongsTo
     {
         return $this->belongsTo(EquipmentSetGroup::class);
     }
 
+    /**
+     * @return BelongsToMany<Activity, $this, Pivot>
+     */
     public function activities(): BelongsToMany
     {
         return $this->belongsToMany(Activity::class);

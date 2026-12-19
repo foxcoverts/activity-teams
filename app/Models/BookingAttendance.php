@@ -38,6 +38,8 @@ use Illuminate\Support\Str;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|BookingAttendance query()
  *
  * @mixin \Eloquent
+ *
+ * @phpstan-consistent-constructor
  */
 class BookingAttendance extends Pivot
 {
@@ -138,8 +140,8 @@ class BookingAttendance extends Pivot
     public static function build(Booking $booking, User $user): static
     {
         $attendance = new static;
-        $attendance->booking = $booking;
-        $attendance->user = $user;
+        $attendance->booking()->associate($booking);
+        $attendance->user()->associate($user);
 
         return $attendance;
     }
@@ -154,11 +156,17 @@ class BookingAttendance extends Pivot
         ));
     }
 
+    /**
+     * @return BelongsTo<Booking, $this>
+     */
     public function booking(): BelongsTo
     {
         return $this->belongsTo(Booking::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

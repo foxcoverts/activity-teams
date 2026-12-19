@@ -54,6 +54,9 @@ class MailBounce extends Model
         ];
     }
 
+    /**
+     * @return BelongsTo<OutboundMail, $this>
+     */
     public function outboundMail(): BelongsTo
     {
         return $this->belongsTo(OutboundMail::class);

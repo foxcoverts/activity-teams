@@ -59,7 +59,7 @@ class ContactAccessTest extends TestCase
         $this->attend($this->booking, $this->maybe, BookingAttendeeStatus::Tentative);
         $this->attend($this->booking, $this->declined, BookingAttendeeStatus::Declined);
         $this->attend($this->booking, $this->silent, BookingAttendeeStatus::NeedsAction);
-        $this->booking->forceFill(['lead_instructor_id' => $this->lead->getKey()])->save();
+        $this->booking->forceFill(['lead_instructor_id' => $this->lead->id])->save();
     }
 
     protected function tearDown(): void
@@ -85,7 +85,7 @@ class ContactAccessTest extends TestCase
     private function makeBooking(Carbon $start, Carbon $end, ?string $timezone = null): Booking
     {
         return Booking::factory()->confirmed()->create([
-            'team_id' => $this->team->getKey(),
+            'team_id' => $this->team->id,
             'start_at' => $start,
             'end_at' => $end,
             'timezone' => $timezone ?? $start->getTimezone()->getName(),
@@ -94,12 +94,12 @@ class ContactAccessTest extends TestCase
 
     private function attend(Booking $booking, User $user, BookingAttendeeStatus $status): void
     {
-        $booking->attendees()->attach($user->getKey(), ['status' => $status->value]);
+        $booking->attendees()->attach($user->id, ['status' => $status->value]);
     }
 
     private function can(User $viewer, string $ability, User $subject, ?Booking $booking = null): bool
     {
-        $attendance = ($booking ?? $this->booking)->fresh()->attendees->find($subject->getKey())?->attendance;
+        $attendance = ($booking ?? $this->booking)->fresh()->attendees->find($subject->id)?->attendance;
 
         return $attendance !== null && $viewer->fresh()->can($ability, $attendance);
     }
@@ -181,7 +181,7 @@ class ContactAccessTest extends TestCase
         );
         $this->attend($booking, $this->lead, BookingAttendeeStatus::Accepted);
         $this->attend($booking, $this->attendee, BookingAttendeeStatus::Accepted);
-        $booking->forceFill(['lead_instructor_id' => $this->lead->getKey()])->save();
+        $booking->forceFill(['lead_instructor_id' => $this->lead->id])->save();
 
         Carbon::setTestNow('2026-11-01 00:00:00');
         $this->assertTrue($this->can($this->attendee, 'viewPhone', $this->lead, $booking), 'no start window');
@@ -202,7 +202,7 @@ class ContactAccessTest extends TestCase
         );
         $this->attend($booking, $this->lead, BookingAttendeeStatus::Accepted);
         $this->attend($booking, $this->attendee, BookingAttendeeStatus::Accepted);
-        $booking->forceFill(['lead_instructor_id' => $this->lead->getKey()])->save();
+        $booking->forceFill(['lead_instructor_id' => $this->lead->id])->save();
 
         Carbon::setTestNow('2026-11-10 04:59:59');
         $this->assertFalse($this->can($this->attendee, 'viewEmergencyContact', $this->lead, $booking));
@@ -227,7 +227,7 @@ class ContactAccessTest extends TestCase
         );
         $this->attend($booking, $this->lead, BookingAttendeeStatus::Accepted);
         $this->attend($booking, $this->attendee, BookingAttendeeStatus::Accepted);
-        $booking->forceFill(['lead_instructor_id' => $this->lead->getKey()])->save();
+        $booking->forceFill(['lead_instructor_id' => $this->lead->id])->save();
 
         Carbon::setTestNow('2026-10-24 22:59:59');
         $this->assertFalse($this->can($this->attendee, 'viewEmergencyContact', $this->lead, $booking));
@@ -250,7 +250,7 @@ class ContactAccessTest extends TestCase
         );
         $this->attend($booking, $this->lead, BookingAttendeeStatus::Accepted);
         $this->attend($booking, $this->attendee, BookingAttendeeStatus::Accepted);
-        $booking->forceFill(['lead_instructor_id' => $this->lead->getKey()])->save();
+        $booking->forceFill(['lead_instructor_id' => $this->lead->id])->save();
 
         Carbon::setTestNow('2026-11-10 00:00:00');
         $this->assertTrue($this->can($this->attendee, 'viewEmergencyContact', $this->lead, $booking));
@@ -302,8 +302,8 @@ class ContactAccessTest extends TestCase
             ->assertDontSee($this->lead->emergency_phone);
 
         $this->assertTrue(PersonalDataAcknowledgement::query()
-            ->where('viewer_id', $this->attendee->getKey())
-            ->where('subject_id', $this->lead->getKey())
+            ->where('viewer_id', $this->attendee->id)
+            ->where('subject_id', $this->lead->id)
             ->where('section', PersonalDataSection::ContactDetails)
             ->exists());
 

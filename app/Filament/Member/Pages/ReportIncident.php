@@ -41,6 +41,9 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Propaganistas\LaravelPhone\Rules\Phone;
 
+/**
+ * @property Schema $form
+ */
 class ReportIncident extends Page
 {
     private const VENUE_COLUMNS = [

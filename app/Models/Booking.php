@@ -94,7 +94,11 @@ use Spatie\Activitylog\Support\LogOptions;
  * @method static Builder<static>|Booking query()
  * @method static Builder<static>|Booking todayOrFuture()
  *
+ * @implements Commentable<$this>
+ *
  * @mixin \Eloquent
+ *
+ * @phpstan-consistent-constructor
  */
 class Booking extends Model implements Commentable
 {
@@ -446,6 +450,9 @@ class Booking extends Model implements Commentable
         return $this->end_at->copy()->timezone($this->timezone)->startOfDay();
     }
 
+    /**
+     * @return BelongsTo<Activity, $this>
+     */
     public function activity(): BelongsTo
     {
         return $this->belongsTo(Activity::class);
@@ -462,11 +469,17 @@ class Booking extends Model implements Commentable
         return (string) ($this->activity?->name ?? '');
     }
 
+    /**
+     * @return BelongsTo<Audience, $this>
+     */
     public function audience(): BelongsTo
     {
         return $this->belongsTo(Audience::class);
     }
 
+    /**
+     * @return BelongsTo<Venue, $this>
+     */
     public function venue(): BelongsTo
     {
         return $this->belongsTo(Venue::class)->withoutGlobalScope('catalog');
@@ -494,6 +507,9 @@ class Booking extends Model implements Commentable
             ->get();
     }
 
+    /**
+     * @return BelongsToMany<User, $this, BookingAttendance, 'attendance'>
+     */
     public function attendees(): BelongsToMany
     {
         return $this->belongsToMany(User::class)
@@ -511,6 +527,9 @@ class Booking extends Model implements Commentable
             ->using(BookingAttendance::class);
     }
 
+    /**
+     * @return HasOne<BookingDebrief, $this>
+     */
     public function debrief(): HasOne
     {
         return $this->hasOne(BookingDebrief::class);
@@ -708,6 +727,9 @@ class Booking extends Model implements Commentable
         return $this->audience?->name;
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function leadInstructor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'lead_instructor_id');
@@ -719,7 +741,7 @@ class Booking extends Model implements Commentable
             return null;
         }
 
-        $hours = $this->start_at->floatDiffInHours($this->end_at);
+        $hours = $this->start_at->diffInHours($this->end_at);
 
         if ($hours <= 0) {
             return null;
@@ -753,21 +775,33 @@ class Booking extends Model implements Commentable
         return $this->status === BookingStatus::Tentative;
     }
 
+    /**
+     * @param  Builder<static>  $bookings
+     */
     public function scopeOrdered(Builder $bookings): void
     {
         $bookings->orderBy('start_at')->orderBy('end_at');
     }
 
+    /**
+     * @param  Builder<static>  $bookings
+     */
     public function scopeNotCancelled(Builder $bookings): void
     {
         $bookings->whereNot('bookings.status', BookingStatus::Cancelled);
     }
 
+    /**
+     * @param  Builder<static>  $bookings
+     */
     public function scopeTodayOrFuture(Builder $bookings): void
     {
         $bookings->whereDate('end_at', '>=', Carbon::now());
     }
 
+    /**
+     * @param  Builder<static>  $bookings
+     */
     public function scopeBeforeToday(Builder $bookings): void
     {
         $bookings->whereDate('end_at', '<', Carbon::now());
@@ -775,6 +809,8 @@ class Booking extends Model implements Commentable
 
     /**
      * Bookings whose timeframe intersects [$from, $to] (inclusive).
+     *
+     * @param  Builder<static>  $bookings
      */
     public function scopeOverlapping(Builder $bookings, CarbonInterface $from, CarbonInterface $to): void
     {
@@ -784,6 +820,7 @@ class Booking extends Model implements Commentable
     }
 
     /**
+     * @param  Builder<static>  $bookings
      * @param  BookingAttendeeStatus[]  $status
      */
     public function scopeAttendeeStatus(Builder $bookings, User $attendee, array $status = []): void
@@ -798,6 +835,9 @@ class Booking extends Model implements Commentable
         });
     }
 
+    /**
+     * @return BelongsTo<Team, $this>
+     */
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
@@ -827,6 +867,9 @@ class Booking extends Model implements Commentable
         );
     }
 
+    /**
+     * @param  Builder<static>  $bookings
+     */
     public function scopeForUser(Builder $bookings, User $user): void
     {
         if ($user->isSuspended()) {

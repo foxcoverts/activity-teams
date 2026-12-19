@@ -50,21 +50,33 @@ class MerchandiseItem extends Model
         'availability',
     ];
 
+    /**
+     * @return BelongsTo<Team, $this>
+     */
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
     }
 
+    /**
+     * @return HasMany<MerchandiseItemVariant, $this>
+     */
     public function variants(): HasMany
     {
         return $this->hasMany(MerchandiseItemVariant::class)->orderBy('sort')->orderBy('label');
     }
 
+    /**
+     * @param  Builder<static>  $query
+     */
     public function scopeForTeam(Builder $query, Team $team): void
     {
         $query->whereBelongsTo($team);
     }
 
+    /**
+     * @param  Builder<static>  $query
+     */
     public function scopeAvailable(Builder $query): void
     {
         $query->where('availability', MerchandiseAvailability::Available);

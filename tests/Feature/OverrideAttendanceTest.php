@@ -65,7 +65,7 @@ class OverrideAttendanceTest extends TestCase
             ->assertTableActionHasLabel('editAttendance', 'Edit', $member)
             ->mountTableAction('editAttendance', $member)
             ->assertSchemaComponentExists('user_id', checkComponentUsing: function (Select $select) use ($member): bool {
-                $label = $select->getOptions()[(string) $member->getKey()] ?? null;
+                $label = $select->getOptions()[(string) $member->id] ?? null;
 
                 return $select->isDisabled()
                     && is_string($label)
@@ -89,9 +89,9 @@ class OverrideAttendanceTest extends TestCase
 
         $this->assertSame(
             BookingAttendeeStatus::Accepted,
-            $booking->attendees()->find($member)->attendance->status,
+            $booking->attendees()->findOrFail($member->id)->attendance->status,
         );
-        $this->assertSame('Said yes in person', $booking->attendees()->find($member)->attendance->comment);
+        $this->assertSame('Said yes in person', $booking->attendees()->findOrFail($member->id)->attendance->comment);
 
         $activity = ActivityLog::query()->where('event', 'attendance_updated')->first();
         $this->assertNotNull($activity);
@@ -136,7 +136,7 @@ class OverrideAttendanceTest extends TestCase
 
         $this->actingAs($member);
 
-        $attendance = $booking->attendees()->find($member)->attendance;
+        $attendance = $booking->attendees()->findOrFail($member->id)->attendance;
         $this->assertFalse($member->can('override', $attendance));
 
         Livewire::test(AttendeesRelationManager::class, [
@@ -170,7 +170,7 @@ class OverrideAttendanceTest extends TestCase
 
         $this->assertSame(
             BookingAttendeeStatus::Accepted,
-            $booking->attendees()->find($manager)->attendance->status,
+            $booking->attendees()->findOrFail($manager->id)->attendance->status,
         );
         $this->assertFalse(
             $manager->notifications()->where('type', AttendanceRecordedNotification::class)->exists(),
@@ -194,7 +194,7 @@ class OverrideAttendanceTest extends TestCase
 
         $mail = new AttendanceRecordedMail($booking, $member);
         $html = $mail->render();
-        $token = $booking->attendees()->find($member)->attendance->token;
+        $token = $booking->attendees()->findOrFail($member->id)->attendance->token;
 
         $this->assertStringContainsString('A manager recorded your attendance as Maybe.', $html);
         $this->assertStringNotContainsString('Please update your response.', $html);
@@ -232,7 +232,7 @@ class OverrideAttendanceTest extends TestCase
         $this->assertSame(BookingStatus::Confirmed, $booking->status);
         $this->assertNull($booking->lead_instructor_id);
         $this->assertTrue(
-            $booking->attendees()->find($lead)->attendance->status->isSame(BookingAttendeeStatus::Declined),
+            $booking->attendees()->findOrFail($lead->id)->attendance->status->isSame(BookingAttendeeStatus::Declined),
         );
         Mail::assertNothingSent();
         Mail::assertNothingQueued();
@@ -289,7 +289,7 @@ class OverrideAttendanceTest extends TestCase
 
         $this->assertSame(
             BookingAttendeeStatus::NeedsAction,
-            $booking->attendees()->find($member)->attendance->status,
+            $booking->attendees()->findOrFail($member->id)->attendance->status,
         );
     }
 
@@ -315,21 +315,21 @@ class OverrideAttendanceTest extends TestCase
             ->mountTableAction('add')
             ->assertSchemaComponentExists('user_id', checkComponentUsing: function (Select $select) use ($already, $member): bool {
                 $options = $select->getOptions();
-                $label = $options[(string) $member->getKey()] ?? null;
+                $label = $options[(string) $member->id] ?? null;
 
                 return is_string($label)
                     && str_contains($label, 'Casey')
                     && str_contains($label, e(Avatars::userUrl($member, 64)))
-                    && ! array_key_exists((string) $already->getKey(), $options);
+                    && ! array_key_exists((string) $already->id, $options);
             })
             ->setTableActionData([
-                'user_id' => $member->getKey(),
+                'user_id' => $member->id,
                 'response' => BookingAttendeeResponse::Yes,
                 'comment' => 'Said yes in person',
             ])
             ->callMountedTableAction();
 
-        $attendance = $booking->attendees()->find($member)->attendance;
+        $attendance = $booking->attendees()->findOrFail($member->id)->attendance;
         $this->assertSame(BookingAttendeeStatus::Accepted, $attendance->status);
         $this->assertSame('Said yes in person', $attendance->comment);
 
@@ -364,14 +364,14 @@ class OverrideAttendanceTest extends TestCase
             ->assertTableActionVisible('confirmAttendees')
             ->callTableAction('confirmAttendees', data: [
                 'needs_confirming' => [[
-                    'user_id' => (string) $member->getKey(),
+                    'user_id' => (string) $member->id,
                     'name' => $member->name,
                     'mark' => ConfirmAttendanceAction::MARK_DECLINE,
                 ]],
                 'confirmed' => [],
             ]);
 
-        $attendance = $booking->attendees()->find($member)->attendance;
+        $attendance = $booking->attendees()->findOrFail($member->id)->attendance;
         $this->assertTrue($attendance->status->isSame(BookingAttendeeStatus::Declined));
         $this->assertSame(__('Did not attend'), $attendance->status->getLabel());
         Mail::assertNotSent(BookingInviteMail::class);
@@ -398,7 +398,7 @@ class OverrideAttendanceTest extends TestCase
             $this->assertArrayHasKey('user_id', $exception->errors());
         }
 
-        $this->assertNull($booking->attendees()->find($member));
+        $this->assertNull($booking->attendees()->find($member->id));
     }
 
     private function attend(Booking $booking, User $user, BookingAttendeeStatus $status): void

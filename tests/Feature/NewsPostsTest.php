@@ -26,6 +26,7 @@ use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
@@ -103,7 +104,7 @@ class NewsPostsTest extends TestCase
 
         $post = NewsPost::factory()->forTeam($team)->{$status}()->create([
             'title' => $label.' News Post',
-            'author_id' => $manager->getKey(),
+            'author_id' => $manager->id,
         ]);
 
         $formattedPublishedAt = match ($status) {
@@ -460,7 +461,7 @@ class NewsPostsTest extends TestCase
         $post = NewsPost::factory()->forTeam($teamA)->published()->create([
             'title' => 'Alpha wall night',
             'body' => "## Office Keys\n\nBring **shoes** and a bottle.",
-            'author_id' => $managerA->getKey(),
+            'author_id' => $managerA->id,
         ]);
 
         Filament::setCurrentPanel('member');
@@ -743,7 +744,10 @@ class NewsPostsTest extends TestCase
 
         app(CombinedDigest::class)->send($member);
 
-        $sent = app('mail.manager')->mailer()->getSymfonyTransport()->messages();
+        /** @var ArrayTransport $transport */
+        $transport = app('mail.manager')->mailer()->getSymfonyTransport();
+
+        $sent = $transport->messages();
         $this->assertCount(1, $sent);
         $message = $sent->first()->getOriginalMessage();
         $this->assertStringContainsString('Digest news', $message->getSubject());
@@ -899,7 +903,7 @@ class NewsPostsTest extends TestCase
         $team = $manager->managedTeams()->firstOrFail();
         $publishedAt = now()->subHours(3);
         $post = NewsPost::factory()->forTeam($team)->published()->create([
-            'author_id' => $manager->getKey(),
+            'author_id' => $manager->id,
             'published_at' => $publishedAt,
             'title' => 'Avatar byline post',
         ]);
@@ -926,7 +930,7 @@ class NewsPostsTest extends TestCase
         $manager = User::factory()->teamManager()->create(['name' => 'Ada Author']);
         $team = $manager->managedTeams()->firstOrFail();
         $post = NewsPost::factory()->forTeam($team)->draft()->create([
-            'author_id' => $manager->getKey(),
+            'author_id' => $manager->id,
         ]);
         $avatarUrl = Avatars::userUrl($manager, 64);
 

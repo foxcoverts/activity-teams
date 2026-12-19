@@ -28,7 +28,7 @@ class UserInvitationActions
             ->label(__('Invitation'))
             ->button()
             ->color('gray')
-            ->visible(fn (User $record): bool => static::canManage($record));
+            ->visible(fn (User $record): bool => self::canManage($record));
     }
 
     public static function send(?User $record = null): Action
@@ -47,7 +47,7 @@ class UserInvitationActions
                 default => __('Send invitation'),
             })
             ->modalIcon(Heroicon::OutlinedEnvelope)
-            ->visible(fn (User $record): bool => static::canManage($record))
+            ->visible(fn (User $record): bool => self::canManage($record))
             ->modalDescription(fn (User $record): ?string => $record->invitationStatus() === InvitationStatus::Declined
                 ? __('This person declined the invitation. Check the email address is correct before inviting them again.')
                 : null)
@@ -84,7 +84,7 @@ class UserInvitationActions
             ->label(__('Revoke invitation'))
             ->color('danger')
             ->requiresConfirmation()
-            ->visible(fn (User $record): bool => static::canManage($record) && $record->invitationStatus() === InvitationStatus::Invited)
+            ->visible(fn (User $record): bool => self::canManage($record) && $record->invitationStatus() === InvitationStatus::Invited)
             ->action(function (User $record, LivewireComponent $livewire): void {
                 $actor = auth()->user();
 

@@ -22,9 +22,9 @@ class BookingTitleTest extends TestCase
         $audience = Audience::factory()->create(['name' => 'Scouts']);
         $activity = Activity::factory()->withAudience($audience)->create();
         $booking = Booking::factory()->create([
-            'activity_id' => $activity->getKey(),
+            'activity_id' => $activity->id,
             'activity_label' => 'Climbing',
-            'audience_id' => $audience->getKey(),
+            'audience_id' => $audience->id,
             'group_name' => '1st Anytown Scouts',
         ]);
 
@@ -45,9 +45,9 @@ class BookingTitleTest extends TestCase
         $audience = Audience::factory()->create(['name' => 'Scouts']);
         $activity = Activity::factory()->withAudience($audience)->create();
         $booking = Booking::factory()->create([
-            'activity_id' => $activity->getKey(),
+            'activity_id' => $activity->id,
             'activity_label' => 'Climbing',
-            'audience_id' => $audience->getKey(),
+            'audience_id' => $audience->id,
             'group_name' => null,
         ]);
 
@@ -67,9 +67,9 @@ class BookingTitleTest extends TestCase
         $audience = Audience::factory()->create(['name' => 'Scouts']);
         $activity = Activity::factory()->withAudience($audience)->create();
         $booking = Booking::factory()->forTeam($team)->create([
-            'activity_id' => $activity->getKey(),
+            'activity_id' => $activity->id,
             'activity_label' => 'Climbing',
-            'audience_id' => $audience->getKey(),
+            'audience_id' => $audience->id,
             'group_name' => '1st Anytown Scouts',
         ]);
 
@@ -78,7 +78,7 @@ class BookingTitleTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        $component = Livewire::test(ViewBooking::class, ['record' => $booking->getKey()]);
+        $component = Livewire::test(ViewBooking::class, ['record' => $booking->id]);
 
         $this->assertSame('Climbing · 1st Anytown Scouts', $component->instance()->getTitle());
         $component->assertDontSee('View Climbing · 1st Anytown Scouts', false);
@@ -91,9 +91,9 @@ class BookingTitleTest extends TestCase
         $audience = Audience::factory()->create(['name' => 'Scouts']);
         $activity = Activity::factory()->withAudience($audience)->create();
         $booking = Booking::factory()->forTeam($team)->confirmed()->create([
-            'activity_id' => $activity->getKey(),
+            'activity_id' => $activity->id,
             'activity_label' => 'Climbing',
-            'audience_id' => $audience->getKey(),
+            'audience_id' => $audience->id,
             'group_name' => '1st Anytown Scouts',
             'start_at' => now()->addDay(),
             'end_at' => now()->addDay()->addHours(2),

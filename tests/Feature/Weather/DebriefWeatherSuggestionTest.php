@@ -65,7 +65,7 @@ class DebriefWeatherSuggestionTest extends TestCase
             'longitude' => -1.13,
         ]);
         $booking = Booking::factory()->create([
-            'venue_id' => $venue->getKey(),
+            'venue_id' => $venue->id,
             'start_at' => Carbon::parse('2026-06-01 10:00:00', 'Europe/London')->utc(),
             'end_at' => Carbon::parse('2026-06-01 13:00:00', 'Europe/London')->utc(),
             'timezone' => 'Europe/London',
@@ -89,7 +89,7 @@ class DebriefWeatherSuggestionTest extends TestCase
             'longitude' => -1.13,
         ]);
         $booking = Booking::factory()->create([
-            'venue_id' => $venue->getKey(),
+            'venue_id' => $venue->id,
             'start_at' => Carbon::parse('2026-06-01 10:00:00', 'Europe/London')->utc(),
             'end_at' => Carbon::parse('2026-06-01 12:00:00', 'Europe/London')->utc(),
             'timezone' => 'Europe/London',
@@ -164,8 +164,8 @@ class DebriefWeatherSuggestionTest extends TestCase
             'longitude' => -1.13,
         ]);
         $booking = Booking::factory()->forTeam($team)->confirmed()->create([
-            'venue_id' => $venue->getKey(),
-            'lead_instructor_id' => $lead->getKey(),
+            'venue_id' => $venue->id,
+            'lead_instructor_id' => $lead->id,
             'start_at' => Carbon::parse('2026-06-01 10:00:00', 'Europe/London')->utc(),
             'end_at' => Carbon::parse('2026-06-01 12:00:00', 'Europe/London')->utc(),
             'timezone' => 'Europe/London',

@@ -84,15 +84,15 @@ class TaskManagementTest extends TestCase
             ->fillForm([
                 'summary' => 'Check bolts',
                 'priority' => 1,
-                'venue_id' => $venue->getKey(),
+                'venue_id' => $venue->id,
             ])
             ->call('create')
             ->assertHasNoFormErrors();
 
         $task = Task::query()->where('summary', 'Check bolts')->first();
         $this->assertNotNull($task);
-        $this->assertSame($team->getKey(), $task->team_id);
-        $this->assertSame($venue->getKey(), $task->venue_id);
+        $this->assertSame($team->id, $task->team_id);
+        $this->assertSame($venue->id, $task->venue_id);
         $this->assertSame(TaskStatus::NeedsAction, $task->status);
 
         $this->actingAs($member);
@@ -102,7 +102,7 @@ class TaskManagementTest extends TestCase
             ->assertCanSeeTableRecords([$task])
             ->assertSeeHtml('fi-icon')
             ->assertSee('High')
-            ->call('toggleTaskComplete', $task->getKey())
+            ->call('toggleTaskComplete', $task->id)
             ->assertSuccessful();
 
         $this->assertTrue($task->fresh()->isComplete());
@@ -120,7 +120,7 @@ class TaskManagementTest extends TestCase
 
         Livewire::test(BookingTasks::class, ['record' => $booking])
             ->assertSee('Tasks')
-            ->callAction('addExisting', data: ['task_id' => $existing->getKey()])
+            ->callAction('addExisting', data: ['task_id' => $existing->id])
             ->assertNotified();
 
         $this->assertTrue($booking->fresh()->tasks()->whereKey($existing)->exists());
@@ -139,7 +139,7 @@ class TaskManagementTest extends TestCase
         $this->assertTrue($booking->fresh()->tasks()->whereKey($created)->exists());
 
         Livewire::test(BookingTasks::class, ['record' => $booking->fresh()])
-            ->call('remove', $existing->getKey())
+            ->call('remove', $existing->id)
             ->assertSuccessful();
 
         $this->assertFalse($booking->fresh()->tasks()->whereKey($existing)->exists());
@@ -154,7 +154,7 @@ class TaskManagementTest extends TestCase
 
         $assigned = Task::factory()->forTeam($team)->create(['summary' => 'Check ropes']);
         $assigned->attendance()->create([
-            'user_id' => $assignee->getKey(),
+            'user_id' => $assignee->id,
         ]);
 
         $unassigned = Task::factory()->forTeam($team)->create(['summary' => 'Pack helmets']);
@@ -199,13 +199,13 @@ class TaskManagementTest extends TestCase
         $this->assertNotNull($task);
 
         $privateVenue = Venue::onlyPrivate()
-            ->where('task_id', $task->getKey())
+            ->where('task_id', $task->id)
             ->whereKey($task->venue_id)
             ->first();
 
         $this->assertNotNull($privateVenue);
         $this->assertSame('Temporary store cupboard', $privateVenue->name);
-        $this->assertFalse($team->venues()->whereKey($privateVenue->getKey())->exists());
+        $this->assertFalse($team->venues()->whereKey($privateVenue->id)->exists());
     }
 
     public function test_managers_can_create_and_clear_tasks_without_a_venue(): void
@@ -240,7 +240,7 @@ class TaskManagementTest extends TestCase
 
         $venue = Venue::factory()->create();
         $team->addVenue($venue);
-        $task->update(['venue_id' => $venue->getKey()]);
+        $task->update(['venue_id' => $venue->id]);
 
         Livewire::test(EditTask::class, ['record' => $task->getRouteKey()])
             ->fillForm([
@@ -266,7 +266,7 @@ class TaskManagementTest extends TestCase
         ]);
         $team->addVenue($venue);
         $task = Task::factory()->forTeam($team)->create([
-            'venue_id' => $venue->getKey(),
+            'venue_id' => $venue->id,
         ]);
 
         $this->actingAs($manager);
@@ -305,7 +305,7 @@ class TaskManagementTest extends TestCase
         ]);
         $team->addVenue($venue);
         $task = Task::factory()->forTeam($team)->create([
-            'venue_id' => $venue->getKey(),
+            'venue_id' => $venue->id,
         ]);
 
         $this->actingAs($manager);
@@ -474,13 +474,13 @@ class TaskManagementTest extends TestCase
         Filament::setTenant($team);
 
         Livewire::test(ViewTask::class, ['record' => $task->getRouteKey()])
-            ->call('toggleTaskComplete', $task->getKey())
+            ->call('toggleTaskComplete', $task->id)
             ->assertSuccessful();
 
         $this->assertSame(TaskStatus::Completed, $task->fresh()->status);
 
         Livewire::test(ViewTask::class, ['record' => $task->getRouteKey()])
-            ->call('toggleTaskComplete', $task->getKey())
+            ->call('toggleTaskComplete', $task->id)
             ->assertSuccessful();
 
         $this->assertSame(TaskStatus::NeedsAction, $task->fresh()->status);
@@ -488,7 +488,7 @@ class TaskManagementTest extends TestCase
         $task->markCancelled();
 
         Livewire::test(ViewTask::class, ['record' => $task->getRouteKey()])
-            ->call('toggleTaskComplete', $task->getKey())
+            ->call('toggleTaskComplete', $task->id)
             ->assertSuccessful();
 
         $this->assertSame(TaskStatus::NeedsAction, $task->fresh()->status);
@@ -612,9 +612,10 @@ class TaskManagementTest extends TestCase
         $this->actingAs($manager);
         Filament::setTenant($team);
 
-        Livewire::test(ViewBooking::class, ['record' => $booking->getRouteKey()])
-            ->assertSuccessful()
-            ->assertSeeLivewire(BookingTasks::class);
+        $page = Livewire::test(ViewBooking::class, ['record' => $booking->getRouteKey()])
+            ->assertSuccessful();
+
+        $this->assertSeeLivewireIn($page, BookingTasks::class);
     }
 
     public function test_team_features_toggle_persists_tasks_flag(): void

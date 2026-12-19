@@ -14,6 +14,7 @@ use App\Models\Team;
 use App\Models\User;
 use App\Models\Venue;
 use Filament\Facades\Filament;
+use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -89,10 +90,13 @@ class KeyResourceTest extends TestCase
 
         $this->actingAs($manager);
 
-        $names = Livewire::test(ListKeys::class)
+        /** @var SelectFilter $filter */
+        $filter = Livewire::test(ListKeys::class)
             ->instance()
             ->getTable()
-            ->getFilter('holder_id')
+            ->getFilter('holder_id');
+
+        $names = $filter
             ->getRelationshipQuery()
             ->pluck('name');
 

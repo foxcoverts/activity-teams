@@ -96,10 +96,15 @@ class QualificationResource extends Resource
         ];
     }
 
+    /**
+     * @return Builder<Qualification>
+     */
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()
-            ->whereBelongsTo(auth()->user());
+        /** @var Builder<Qualification> $query */
+        $query = parent::getEloquentQuery();
+
+        return $query->whereBelongsTo(auth()->user());
     }
 
     public static function infolist(Schema $schema): Schema
@@ -163,9 +168,12 @@ class QualificationResource extends Resource
                     ->trueLabel(__('Show expired'))
                     ->falseLabel(__('Expired only'))
                     ->queries(
-                        true: fn (Builder $query): Builder => $query,
-                        false: fn (Builder $query): Builder => $query->whereDate('expires_on', '<', now()->toDateString()),
-                        blank: fn (Builder $query): Builder => $query->inDate(),
+                        true: fn (): null => null,
+                        false: fn (Builder $query): Builder => $query->whereBeforeToday('expires_on'),
+                        blank: function (Builder $query): Builder {
+                            /** @var Builder<Qualification> $query */
+                            return $query->inDate();
+                        },
                     ),
             ])
             ->emptyStateHeading(__('No qualifications recorded.'))

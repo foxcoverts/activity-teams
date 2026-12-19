@@ -23,22 +23,22 @@ class QualificationSchema
     public static function memberFields(?User $member = null, ?Qualification $record = null): array
     {
         return [
-            static::kindSelect($record === null),
-            static::groupSelect(required: true),
+            self::kindSelect($record === null),
+            self::groupSelect(required: true),
             Grid::make(2)
                 ->schema([
-                    static::nodeSelect(required: true, member: $member, record: $record),
-                    static::typeSelect(required: true),
+                    self::nodeSelect(required: true, member: $member, record: $record),
+                    self::typeSelect(required: true),
                 ]),
             Textarea::make('restrictions')
                 ->placeholder(__('None'))
                 ->rows(2)
                 ->nullable()
-                ->visible(fn (Get $get): bool => static::familyFlag($get('kind'), 'restrictions')),
+                ->visible(fn (Get $get): bool => self::familyFlag($get('kind'), 'restrictions')),
             DatePicker::make('expires_on')
                 ->label(__('Expires'))
-                ->visible(fn (Get $get): bool => static::familyFlag($get('kind'), 'expires'))
-                ->required(fn (Get $get): bool => static::familyFlag($get('kind'), 'expires')),
+                ->visible(fn (Get $get): bool => self::familyFlag($get('kind'), 'expires'))
+                ->required(fn (Get $get): bool => self::familyFlag($get('kind'), 'expires')),
         ];
     }
 
@@ -48,12 +48,12 @@ class QualificationSchema
     public static function requirementFields(): array
     {
         return [
-            static::kindSelect(true),
-            static::groupSelect(required: false),
+            self::kindSelect(true),
+            self::groupSelect(required: false),
             Grid::make(2)
                 ->schema([
-                    static::nodeSelect(required: false),
-                    static::typeSelect(required: false),
+                    self::nodeSelect(required: false),
+                    self::typeSelect(required: false),
                 ]),
         ];
     }
@@ -66,7 +66,7 @@ class QualificationSchema
     {
         return [
             'kind' => $data['kind'],
-            'payload' => static::packDimensions($data),
+            'payload' => self::packDimensions($data),
             'expires_on' => $data['expires_on'] ?? null,
         ];
     }
@@ -79,7 +79,7 @@ class QualificationSchema
     {
         return [
             ...$data,
-            ...static::unpackDimensions($data['kind'] ?? null, $data['payload'] ?? []),
+            ...self::unpackDimensions($data['kind'] ?? null, $data['payload'] ?? []),
         ];
     }
 
@@ -91,7 +91,7 @@ class QualificationSchema
     {
         return [
             'kind' => $data['kind'] ?? null,
-            'criteria' => static::packDimensions($data),
+            'criteria' => self::packDimensions($data),
         ];
     }
 
@@ -103,7 +103,7 @@ class QualificationSchema
     {
         return [
             ...$data,
-            ...static::unpackDimensions($data['kind'] ?? null, $data['criteria'] ?? []),
+            ...self::unpackDimensions($data['kind'] ?? null, $data['criteria'] ?? []),
         ];
     }
 
@@ -175,7 +175,7 @@ class QualificationSchema
     private static function groupSelect(bool $required): Select
     {
         return Select::make('group')
-            ->label(fn (Get $get): string => static::family($get('kind'))['group_key'] === 'scheme' ? __('Scheme') : __('Activity'))
+            ->label(fn (Get $get): string => self::family($get('kind'))['group_key'] === 'scheme' ? __('Scheme') : __('Activity'))
             ->options(function (Get $get): array {
                 $kind = $get('kind');
 
@@ -205,7 +205,7 @@ class QualificationSchema
     {
         return Select::make('node')
             ->label(function (Get $get): string {
-                return match (static::family($get('kind'))['node_key'] ?? 'category') {
+                return match (self::family($get('kind'))['node_key'] ?? 'category') {
                     'award' => __('Award'),
                     'level' => __('Level'),
                     default => __('Category'),
@@ -222,19 +222,19 @@ class QualificationSchema
             })
             ->searchable()
             ->live()
-            ->visible(fn (Get $get): bool => static::nodeVisible($get))
-            ->required(fn (Get $get): bool => $required && static::nodeVisible($get))
+            ->visible(fn (Get $get): bool => self::nodeVisible($get))
+            ->required(fn (Get $get): bool => $required && self::nodeVisible($get))
             ->disableOptionWhen(function (Get $get, mixed $value) use ($member, $record): bool {
                 $kind = $get('kind');
 
-                if (! $member instanceof User || ! is_string($kind) || ! static::familyFlag($kind, 'unique') || blank($value)) {
+                if (! $member instanceof User || ! is_string($kind) || ! self::familyFlag($kind, 'unique') || blank($value)) {
                     return false;
                 }
 
                 return Qualification::query()
                     ->where('user_id', $member->getKey())
                     ->where('kind', $kind)
-                    ->where('payload->'.static::family($kind)['node_key'], $value)
+                    ->where('payload->'.self::family($kind)['node_key'], $value)
                     ->when($record?->getKey(), fn ($query, string $id) => $query->whereKeyNot($id))
                     ->exists();
             })
@@ -250,7 +250,7 @@ class QualificationSchema
             ->options(function (Get $get): array {
                 $kind = $get('kind');
 
-                if (! is_string($kind) || ! static::familyFlag($kind, 'type_dimension')) {
+                if (! is_string($kind) || ! self::familyFlag($kind, 'type_dimension')) {
                     return [];
                 }
 
@@ -263,8 +263,8 @@ class QualificationSchema
                 return $options;
             })
             ->live()
-            ->visible(fn (Get $get): bool => static::familyFlag($get('kind'), 'type_dimension') && static::nodeVisible($get))
-            ->required(fn (Get $get): bool => $required && static::familyFlag($get('kind'), 'type_dimension') && static::nodeVisible($get));
+            ->visible(fn (Get $get): bool => self::familyFlag($get('kind'), 'type_dimension') && self::nodeVisible($get))
+            ->required(fn (Get $get): bool => $required && self::familyFlag($get('kind'), 'type_dimension') && self::nodeVisible($get));
     }
 
     private static function nodeVisible(Get $get): bool
@@ -303,7 +303,7 @@ class QualificationSchema
 
     private static function familyFlag(mixed $kind, string $flag): bool
     {
-        return is_string($kind) && (bool) (static::family($kind)[$flag] ?? false);
+        return is_string($kind) && (bool) (self::family($kind)[$flag] ?? false);
     }
 
     /**

@@ -41,7 +41,7 @@ class AccountPrivacyTest extends TestCase
             'email' => 'alex@example.com',
             'phone' => '+447700900111',
         ]);
-        Qualification::factory()->create(['user_id' => $user->getKey()]);
+        Qualification::factory()->create(['user_id' => $user->id]);
 
         $payload = app(ExportPersonalDataAction::class)->export($user);
 
@@ -62,7 +62,7 @@ class AccountPrivacyTest extends TestCase
         app(DeleteUserAction::class)->delete($user, $user, 'password');
 
         $this->assertTrue($user->trashed());
-        $this->assertNotNull(User::withTrashed()->findOrFail($user->getKey())->email);
+        $this->assertNotNull(User::withTrashed()->findOrFail($user->id)->email);
         $this->assertFalse($user->canAccessPanel(Filament::getPanel('member')));
         $this->assertFalse($admin->fresh()->trashed());
     }
@@ -99,7 +99,7 @@ class AccountPrivacyTest extends TestCase
         $team = Team::factory()->create(['name' => 'Climbing']);
         $manager = User::factory()->teamManager($team)->deleted()->create(['name' => 'Deleted Manager']);
 
-        $manager = User::withTrashed()->findOrFail($manager->getKey());
+        $manager = User::withTrashed()->findOrFail($manager->id);
         $membership = $manager->memberships()->firstOrFail();
 
         $this->assertTrue($admin->can('view', $manager));
@@ -112,10 +112,10 @@ class AccountPrivacyTest extends TestCase
         Filament::setCurrentPanel('admin');
         $this->actingAs($admin);
 
-        Livewire::test(EditUser::class, ['record' => $manager->getKey()])
+        Livewire::test(EditUser::class, ['record' => $manager->id])
             ->assertForbidden();
 
-        Livewire::test(ViewUser::class, ['record' => $manager->getKey()])
+        Livewire::test(ViewUser::class, ['record' => $manager->id])
             ->assertOk()
             ->assertActionHidden('edit')
             ->assertActionVisible('restore');
@@ -123,7 +123,7 @@ class AccountPrivacyTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        Livewire::test(ViewMember::class, ['record' => $manager->getKey()])
+        Livewire::test(ViewMember::class, ['record' => $manager->id])
             ->assertOk()
             ->assertActionHidden('edit')
             ->assertActionHidden('changeRole')
@@ -147,7 +147,7 @@ class AccountPrivacyTest extends TestCase
 
         $this->expectException(ValidationException::class);
 
-        $team->grant(User::withTrashed()->findOrFail($member->getKey()), MembershipRole::Member);
+        $team->grant(User::withTrashed()->findOrFail($member->id), MembershipRole::Member);
     }
 
     public function test_a_deleted_person_cannot_be_given_a_key_ring(): void
@@ -161,7 +161,7 @@ class AccountPrivacyTest extends TestCase
         Livewire::test(CreateKey::class)
             ->fillForm([
                 'name' => 'Store keys',
-                'holder_id' => $member->getKey(),
+                'holder_id' => $member->id,
             ])
             ->call('create')
             ->assertHasFormErrors(['holder_id']);
@@ -179,7 +179,7 @@ class AccountPrivacyTest extends TestCase
         Filament::setCurrentPanel('admin');
         $this->actingAs($admin);
 
-        Livewire::test(EditKey::class, ['record' => $ring->getKey()])
+        Livewire::test(EditKey::class, ['record' => $ring->id])
             ->assertOk()
             ->assertSee('Deleted Holder')
             ->fillForm([
@@ -191,7 +191,7 @@ class AccountPrivacyTest extends TestCase
         $ring->refresh();
 
         $this->assertSame('Store keys renamed', $ring->name);
-        $this->assertSame($holder->getKey(), $ring->holder_id);
+        $this->assertSame($holder->id, $ring->holder_id);
     }
 
     public function test_key_rings_stay_assigned_and_managers_are_notified(): void
@@ -206,21 +206,21 @@ class AccountPrivacyTest extends TestCase
         app(DeleteUserAction::class)->delete($holder, $holder, 'password');
 
         $this->assertTrue($holder->trashed());
-        $this->assertSame($holder->getKey(), $ring->fresh()->holder_id);
+        $this->assertSame($holder->id, $ring->fresh()->holder_id);
         Notification::assertSentTo($manager, KeyHolderLeavingNotification::class);
     }
 
     public function test_purge_after_thirty_days_clears_contact_and_keeps_the_name_and_qualifications(): void
     {
         $user = User::factory()->create(['name' => 'Kept Name', 'email' => 'gone@example.com']);
-        $qualification = Qualification::factory()->create(['user_id' => $user->getKey()]);
+        $qualification = Qualification::factory()->create(['user_id' => $user->id]);
 
         app(DeleteUserAction::class)->delete($user, $user, 'password');
 
         $this->travel(31)->days();
         $this->artisan('users:purge-deleted')->assertSuccessful();
 
-        $user = User::withTrashed()->findOrFail($user->getKey());
+        $user = User::withTrashed()->findOrFail($user->id);
 
         $this->assertNull($user->email);
         $this->assertNull($user->password);
@@ -254,7 +254,7 @@ class AccountPrivacyTest extends TestCase
 
         app(AcceptTeamInvitationAction::class)->claimWith($placeholder->invitation, $account);
 
-        $this->assertNull(User::withTrashed()->find($placeholder->getKey()));
+        $this->assertNull(User::withTrashed()->find($placeholder->id));
     }
 
     public function test_creating_an_account_without_privacy_acknowledgement_is_refused(): void
@@ -303,6 +303,6 @@ class AccountPrivacyTest extends TestCase
             ->callAction('deleteAccount', ['password' => 'password'])
             ->assertRedirect(route('account.deleted'));
 
-        $this->assertTrue(User::withTrashed()->findOrFail($user->getKey())->trashed());
+        $this->assertTrue(User::withTrashed()->findOrFail($user->id)->trashed());
     }
 }

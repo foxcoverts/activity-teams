@@ -20,7 +20,7 @@ class InboundMailAddressTeamTest extends TestCase
         $this->assertSame('team+climbing@'.InboundMailAddress::domain(), $address);
         $this->assertTrue($team->is(InboundMailAddress::findResource($address)));
 
-        $legacy = InboundMailAddress::make(InboundMailAddress::LEGACY_TEAMS, $team->getKey());
+        $legacy = InboundMailAddress::make(InboundMailAddress::LEGACY_TEAMS, $team->id);
 
         $this->assertTrue($team->is(InboundMailAddress::findResource($legacy)));
     }
@@ -32,7 +32,7 @@ class InboundMailAddressTeamTest extends TestCase
 
         $address = InboundMailAddress::forTeam($team);
 
-        $this->assertSame('team+'.$team->getKey().'@'.InboundMailAddress::domain(), $address);
+        $this->assertSame('team+'.$team->id.'@'.InboundMailAddress::domain(), $address);
         $this->assertTrue($team->is(InboundMailAddress::findResource($address)));
     }
 }

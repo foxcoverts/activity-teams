@@ -42,8 +42,12 @@ class EquipmentSetResource extends Resource
         return EquipmentSetForm::configure($schema);
     }
 
+    /**
+     * @return Builder<EquipmentSet>
+     */
     public static function getEloquentQuery(): Builder
     {
+        /** @var Builder<EquipmentSet> $query */
         $query = parent::getEloquentQuery()->with(['activities', 'equipmentSetGroup']);
         $team = static::currentTeam();
 

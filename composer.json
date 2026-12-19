@@ -32,7 +32,10 @@
     "require-dev": {
         "barryvdh/laravel-ide-helper": "^3.8",
         "brianium/paratest": "^7.31",
+        "calebdw/larastan-livewire": "^2.6",
+        "driftingly/rector-laravel": "^2.7",
         "fakerphp/faker": "^1.23",
+        "larastan/larastan": "^3.16",
         "laravel/boost": "^2.10",
         "laravel/pail": "^1.2.5",
         "laravel/pao": "^1.0.6",
@@ -40,7 +43,8 @@
         "laravel/sail": "^1.69",
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
-        "phpunit/phpunit": "^13.4"
+        "phpunit/phpunit": "^13.4",
+        "rector/rector": "^2.9"
     },
     "autoload": {
         "psr-4": {
@@ -80,7 +84,8 @@
             "@php artisan filament:upgrade"
         ],
         "post-update-cmd": [
-            "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
+            "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
+            "if [ \"$COMPOSER_DEV_MODE\" = \"1\" ]; then php artisan ide-helper:generate; fi"
         ],
         "post-root-package-install": [
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""

@@ -43,7 +43,7 @@ class VenueTest extends TestCase
             ->assertOk()
             ->assertSee('Sample Venue');
 
-        $this->get(AdminVenueResource::getUrl('view', ['record' => $venue->getKey()]))
+        $this->get(AdminVenueResource::getUrl('view', ['record' => $venue->id]))
             ->assertOk()
             ->assertSeeInOrder([
                 'Address',
@@ -74,7 +74,7 @@ class VenueTest extends TestCase
             ->assertOk()
             ->assertSee('Sample Venue');
 
-        $this->get(TeamsVenueResource::getUrl('view', ['record' => $venue->getKey()]))
+        $this->get(TeamsVenueResource::getUrl('view', ['record' => $venue->id]))
             ->assertOk()
             ->assertSeeInOrder([
                 'Address',
@@ -99,13 +99,13 @@ class VenueTest extends TestCase
         ]);
 
         $booking = Booking::factory()->create([
-            'venue_id' => $venue->getKey(),
+            'venue_id' => $venue->id,
         ]);
 
         Filament::setCurrentPanel('teams');
         $this->actingAs($manager);
 
-        $this->get(BookingResource::getUrl('view', ['record' => $booking->getKey()]))
+        $this->get(BookingResource::getUrl('view', ['record' => $booking->id]))
             ->assertOk()
             ->assertSeeInOrder([
                 'Location',
@@ -190,12 +190,12 @@ class VenueTest extends TestCase
             ->assertHasNoFormErrors()
             ->assertSeeText('Similar venues')
             ->assertSeeText('Fox Hall')
-            ->fillForm(['similar_venue_id' => $venue->getKey()])
+            ->fillForm(['similar_venue_id' => $venue->id])
             ->call('create')
             ->assertHasNoFormErrors();
 
         $this->assertSame(1, Venue::query()->whereRaw('LOWER(name) = ?', ['fox hall'])->count());
-        $this->assertTrue($team->venues()->whereKey($venue->getKey())->exists());
+        $this->assertTrue($team->venues()->whereKey($venue->id)->exists());
     }
 
     public function test_creating_a_duplicate_catalog_venue_without_choosing_similar_still_fails(): void
@@ -297,13 +297,13 @@ class VenueTest extends TestCase
                 'name' => 'Fox Hall',
                 'street' => '1 Example Road',
                 'city' => 'Anytown',
-                'similar_venue_id' => $venue->getKey(),
+                'similar_venue_id' => $venue->id,
             ])
             ->call('create')
             ->assertHasNoFormErrors();
 
         $this->assertSame(1, Venue::query()->whereRaw('LOWER(name) = ?', ['fox hall'])->count());
-        $this->assertTrue($team->venues()->whereKey($venue->getKey())->exists());
+        $this->assertTrue($team->venues()->whereKey($venue->id)->exists());
     }
 
     public function test_admin_wizard_lists_similar_venues_and_opens_the_chosen_one_instead_of_creating_a_duplicate(): void
@@ -324,7 +324,7 @@ class VenueTest extends TestCase
             ])
             ->goToNextWizardStep()
             ->assertSeeText('Fox Hall')
-            ->set('data.similar_venue_id', $venue->getKey())
+            ->set('data.similar_venue_id', $venue->id)
             ->goToNextWizardStep()
             ->assertSeeText('Open existing venue')
             ->call('create')
@@ -351,7 +351,7 @@ class VenueTest extends TestCase
                 'postcode' => 'AB1 2CD',
             ])
             ->goToNextWizardStep()
-            ->set('data.similar_venue_id', $venue->getKey())
+            ->set('data.similar_venue_id', $venue->id)
             ->set('data.use_new_venue', '1')
             ->goToNextWizardStep()
             ->assertSeeText('Create venue')
@@ -439,7 +439,7 @@ class VenueTest extends TestCase
     {
         $venue = Venue::factory()->create(['name' => 'Original Hall']);
         $booking = Booking::factory()->create([
-            'venue_id' => $venue->getKey(),
+            'venue_id' => $venue->id,
         ]);
         $sequence = $booking->sequence;
 
@@ -540,7 +540,7 @@ class VenueTest extends TestCase
         Filament::setCurrentPanel('admin');
         $this->actingAs($admin);
 
-        Livewire::test(EditVenue::class, ['record' => $venue->getKey()])
+        Livewire::test(EditVenue::class, ['record' => $venue->id])
             ->assertFormFieldVisible('map')
             ->set('data.has_map_pin', false)
             ->assertFormFieldHidden('map')
@@ -563,7 +563,7 @@ class VenueTest extends TestCase
             'name' => 'Pinned Hall',
         ]);
         $booking = Booking::factory()->confirmed()->create([
-            'venue_id' => $venue->getKey(),
+            'venue_id' => $venue->id,
         ]);
 
         Filament::setCurrentPanel('teams');
@@ -595,7 +595,7 @@ class VenueTest extends TestCase
             'name' => 'Unpinned Hall',
         ]);
         $booking = Booking::factory()->confirmed()->create([
-            'venue_id' => $venue->getKey(),
+            'venue_id' => $venue->id,
         ]);
 
         Filament::setCurrentPanel('teams');

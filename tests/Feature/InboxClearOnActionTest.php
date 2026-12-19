@@ -40,7 +40,7 @@ class InboxClearOnActionTest extends TestCase
     {
         $manager = User::factory()->teamManager()->create();
         $team = $manager->managedTeams()->firstOrFail();
-        $booking = Booking::factory()->create(['team_id' => $team->getKey()]);
+        $booking = Booking::factory()->create(['team_id' => $team->id]);
         $comment = Comment::factory()->forBooking($booking)->create();
 
         $manager->notify(new AttendanceRecordedNotification($booking, $manager));
@@ -163,8 +163,8 @@ class InboxClearOnActionTest extends TestCase
         $team = Team::factory()->create();
         $activity = Activity::factory()->create();
         $venue = Venue::factory()->create();
-        $team->activities()->sync([$activity->getKey()]);
-        $team->venues()->sync([$venue->getKey()]);
+        $team->activities()->sync([$activity->id]);
+        $team->venues()->sync([$venue->id]);
 
         $lock = Lock::factory()
             ->requiredFor($activity, $venue)

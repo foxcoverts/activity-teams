@@ -280,7 +280,7 @@ class MemberProfileTest extends TestCase
         Filament::setCurrentPanel('admin');
         $this->actingAs($admin);
 
-        Livewire::test(EditUser::class, ['record' => $member->getKey()])
+        Livewire::test(EditUser::class, ['record' => $member->id])
             ->assertSee('Only the user can change their own password.');
     }
 }

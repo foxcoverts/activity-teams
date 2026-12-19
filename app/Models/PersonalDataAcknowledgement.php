@@ -59,7 +59,7 @@ class PersonalDataAcknowledgement extends Model
     }
 
     /**
-     * @param  Builder<PersonalDataAcknowledgement>  $query
+     * @param  Builder<static>  $query
      */
     public function scopeCurrent(Builder $query): void
     {
@@ -72,7 +72,7 @@ class PersonalDataAcknowledgement extends Model
     }
 
     /**
-     * @return Builder<PersonalDataAcknowledgement>
+     * @return Builder<static>
      */
     public function prunable(): Builder
     {

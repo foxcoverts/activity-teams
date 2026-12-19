@@ -134,7 +134,7 @@ class MerchandiseShopTest extends TestCase
 
         $item = MerchandiseItem::query()->where('title', 'Necker')->first();
         $this->assertNotNull($item);
-        $this->assertSame($team->getKey(), $item->team_id);
+        $this->assertSame($team->id, $item->team_id);
         $this->assertSame(MerchandiseAvailability::Available, $item->availability);
         $this->assertCount(1, $item->variants);
         $this->assertSame('One size', $item->variants->first()->label);
@@ -187,10 +187,10 @@ class MerchandiseShopTest extends TestCase
 
         Livewire::test(CreateIssuedMerchandise::class)
             ->fillForm([
-                'merchandise_item_id' => $item->getKey(),
+                'merchandise_item_id' => $item->id,
             ])
             ->assertFormSet([
-                'merchandise_item_variant_id' => $variant->getKey(),
+                'merchandise_item_variant_id' => $variant->id,
             ]);
     }
 
@@ -204,7 +204,7 @@ class MerchandiseShopTest extends TestCase
         $other = MerchandiseItem::factory()->for($team)->create(['title' => 'Polo']);
 
         IssuedMerchandise::factory()->forTeam($team)->forItem($other)->create([
-            'user_id' => $member->getKey(),
+            'user_id' => $member->id,
         ]);
 
         $this->actingAs($manager);
@@ -221,24 +221,24 @@ class MerchandiseShopTest extends TestCase
 
         Livewire::test(CreateIssuedMerchandise::class)
             ->fillForm([
-                'user_id' => $member->getKey(),
-                'merchandise_item_id' => $item->getKey(),
+                'user_id' => $member->id,
+                'merchandise_item_id' => $item->id,
                 'issued_on' => '2024-06-01',
                 'note' => 'Historic necker',
             ])
             ->assertFormSet([
-                'merchandise_item_variant_id' => $variant->getKey(),
+                'merchandise_item_variant_id' => $variant->id,
             ])
             ->call('create')
             ->assertHasNoFormErrors();
 
         $issued = IssuedMerchandise::query()
-            ->where('user_id', $member->getKey())
-            ->where('merchandise_item_variant_id', $variant->getKey())
+            ->where('user_id', $member->id)
+            ->where('merchandise_item_variant_id', $variant->id)
             ->first();
 
         $this->assertNotNull($issued);
-        $this->assertSame($team->getKey(), $issued->team_id);
+        $this->assertSame($team->id, $issued->team_id);
         $this->assertSame(IssuedMerchandiseSource::Gift, $issued->source);
         $this->assertSame('Historic necker', $issued->note);
 
@@ -250,10 +250,10 @@ class MerchandiseShopTest extends TestCase
 
         Livewire::test(ListIssuedMerchandises::class)
             ->assertSuccessful()
-            ->filterTable('merchandise_item_id', $item->getKey())
+            ->filterTable('merchandise_item_id', $item->id)
             ->assertCanSeeTableRecords([$issued])
             ->assertCanNotSeeTableRecords(
-                IssuedMerchandise::query()->where('merchandise_item_variant_id', $other->variants()->first()->getKey())->get(),
+                IssuedMerchandise::query()->where('merchandise_item_variant_id', $other->variants()->first()->id)->get(),
             )
             ->assertActionHasUrl(
                 TestAction::make('edit')->table($issued),
@@ -269,7 +269,7 @@ class MerchandiseShopTest extends TestCase
         $member = User::factory()->teamMember($team)->create();
 
         $own = IssuedMerchandise::factory()->forTeam($team)->create([
-            'user_id' => $member->getKey(),
+            'user_id' => $member->id,
         ]);
         $foreign = IssuedMerchandise::factory()->forTeam($otherTeam)->create();
 
@@ -299,17 +299,17 @@ class MerchandiseShopTest extends TestCase
 
         Livewire::test(CreateIssuedMerchandise::class)
             ->fillForm([
-                'user_id' => $member->getKey(),
-                'merchandise_item_id' => $foreignItem->getKey(),
-                'merchandise_item_variant_id' => $foreignVariant->getKey(),
+                'user_id' => $member->id,
+                'merchandise_item_id' => $foreignItem->id,
+                'merchandise_item_variant_id' => $foreignVariant->id,
                 'issued_on' => '2024-06-01',
             ])
             ->call('create')
             ->assertHasFormErrors(['merchandise_item_variant_id']);
 
         $this->assertDatabaseMissing('issued_merchandise', [
-            'merchandise_item_variant_id' => $foreignVariant->getKey(),
-            'team_id' => $team->getKey(),
+            'merchandise_item_variant_id' => $foreignVariant->id,
+            'team_id' => $team->id,
         ]);
     }
 

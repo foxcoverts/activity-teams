@@ -32,12 +32,12 @@ class MemberDirectoryDisplayTest extends TestCase
         $member = User::factory()->teamMember($team)->create();
         $suspended = User::factory()->teamMember($team)->create(['suspended' => true]);
         $deleted = User::factory()->teamMember($team)->deleted()->create();
-        $deleted = User::withTrashed()->findOrFail($deleted->getKey());
+        $deleted = User::withTrashed()->findOrFail($deleted->id);
         $invited = User::factory()->placeholder()->create();
         $team->grant($invited, MembershipRole::Member);
         TeamInvitation::factory()->create([
-            'team_id' => $team->getKey(),
-            'user_id' => $invited->getKey(),
+            'team_id' => $team->id,
+            'user_id' => $invited->id,
         ]);
 
         $this->actingAs($manager);
@@ -58,7 +58,7 @@ class MemberDirectoryDisplayTest extends TestCase
 
         $this->actingAs($manager);
 
-        Livewire::test(ViewMember::class, ['record' => $manager->getKey()])
+        Livewire::test(ViewMember::class, ['record' => $manager->id])
             ->assertSchemaStateSet([
                 'status_badges' => [AccountStatus::Active],
                 'membership_role' => MembershipRole::Manager,
@@ -73,7 +73,7 @@ class MemberDirectoryDisplayTest extends TestCase
 
         $this->actingAs($manager);
 
-        Livewire::test(ViewMember::class, ['record' => $suspended->getKey()])
+        Livewire::test(ViewMember::class, ['record' => $suspended->id])
             ->assertSchemaStateSet([
                 'status_badges' => [AccountStatus::Suspended],
                 'membership_role' => MembershipRole::Member,
@@ -89,7 +89,7 @@ class MemberDirectoryDisplayTest extends TestCase
 
         $this->actingAs($manager);
 
-        Livewire::test(ViewMember::class, ['record' => $under18->getKey()])
+        Livewire::test(ViewMember::class, ['record' => $under18->id])
             ->assertSuccessful()
             ->assertSchemaStateSet([
                 'status_badges' => [AccountStatus::Active, AgeGroup::Under18],

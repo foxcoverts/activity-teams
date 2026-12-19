@@ -93,7 +93,7 @@ class ToursTest extends TestCase
                 'end_at' => '2026-12-10 20:00:00',
             ]);
 
-        $booking->attendees()->attach($user->getKey(), [
+        $booking->attendees()->attach($user->id, [
             'status' => BookingAttendeeStatus::NeedsAction->value,
         ]);
 
@@ -112,7 +112,7 @@ class ToursTest extends TestCase
                 'end_at' => '2026-12-10 20:00:00',
             ]);
 
-        $booking->attendees()->attach($user->getKey(), [
+        $booking->attendees()->attach($user->id, [
             'status' => BookingAttendeeStatus::Tentative->value,
         ]);
 
@@ -131,7 +131,7 @@ class ToursTest extends TestCase
             ->create([
                 'start_at' => now()->subHours(3),
                 'end_at' => now()->subMinutes(30),
-                'lead_instructor_id' => $user->getKey(),
+                'lead_instructor_id' => $user->id,
             ]);
     }
 
@@ -147,12 +147,12 @@ class ToursTest extends TestCase
             ->create([
                 'start_at' => now()->addDay()->setTime(18, 0),
                 'end_at' => now()->addDay()->setTime(20, 0),
-                'lead_instructor_id' => $lead->getKey(),
+                'lead_instructor_id' => $lead->id,
             ]);
 
         $booking->attendees()->attach([
-            $lead->getKey() => ['status' => BookingAttendeeStatus::Accepted->value],
-            $other->getKey() => ['status' => BookingAttendeeStatus::Accepted->value],
+            $lead->id => ['status' => BookingAttendeeStatus::Accepted->value],
+            $other->id => ['status' => BookingAttendeeStatus::Accepted->value],
         ]);
 
         return $booking;
@@ -235,7 +235,7 @@ class ToursTest extends TestCase
         $user = User::factory()->create(['tours_auto_start' => false]);
 
         UserTourCompletion::factory()->create([
-            'user_id' => $user->getKey(),
+            'user_id' => $user->id,
             'tour_key' => CalendarFeedsTour::KEY,
         ]);
 
@@ -269,7 +269,7 @@ class ToursTest extends TestCase
         $user = User::factory()->create(['tours_auto_start' => true]);
 
         UserTourCompletion::factory()->create([
-            'user_id' => $user->getKey(),
+            'user_id' => $user->id,
             'tour_key' => DashboardTour::KEY,
         ]);
 
@@ -294,7 +294,7 @@ class ToursTest extends TestCase
         $component->call('dismissTour', DashboardTour::KEY);
 
         $this->assertDatabaseHas('user_tour_completions', [
-            'user_id' => $user->getKey(),
+            'user_id' => $user->id,
             'tour_key' => DashboardTour::KEY,
         ]);
         $this->assertNotNull(
@@ -312,7 +312,7 @@ class ToursTest extends TestCase
             ->call('tourFinished', DashboardTour::KEY);
 
         $this->assertDatabaseHas('user_tour_completions', [
-            'user_id' => $user->getKey(),
+            'user_id' => $user->id,
             'tour_key' => DashboardTour::KEY,
         ]);
         $this->assertNotNull(
@@ -325,7 +325,7 @@ class ToursTest extends TestCase
         $user = User::factory()->create(['tours_auto_start' => false]);
 
         UserTourCompletion::factory()->create([
-            'user_id' => $user->getKey(),
+            'user_id' => $user->id,
             'tour_key' => DashboardTour::KEY,
         ]);
 
@@ -341,7 +341,7 @@ class ToursTest extends TestCase
 
         $this->assertTrue($component->instance()->shouldShowShortcut());
         $this->assertDatabaseMissing('user_tour_completions', [
-            'user_id' => $user->getKey(),
+            'user_id' => $user->id,
             'tour_key' => DashboardTour::KEY,
         ]);
     }
@@ -370,7 +370,7 @@ class ToursTest extends TestCase
         $user = User::factory()->create(['tours_auto_start' => false]);
 
         UserTourCompletion::factory()->create([
-            'user_id' => $user->getKey(),
+            'user_id' => $user->id,
             'tour_key' => DashboardTour::KEY,
         ]);
 
@@ -547,7 +547,7 @@ class ToursTest extends TestCase
 
         foreach ([DashboardTour::KEY, RespondToBookingTour::KEY] as $key) {
             UserTourCompletion::factory()->create([
-                'user_id' => $user->getKey(),
+                'user_id' => $user->id,
                 'tour_key' => $key,
             ]);
         }
@@ -585,7 +585,7 @@ class ToursTest extends TestCase
 
         foreach ([DashboardTour::KEY, RespondToBookingTour::KEY, MaybeBookingTour::KEY] as $key) {
             UserTourCompletion::factory()->create([
-                'user_id' => $user->getKey(),
+                'user_id' => $user->id,
                 'tour_key' => $key,
             ]);
         }
@@ -632,7 +632,7 @@ class ToursTest extends TestCase
             ->create([
                 'start_at' => now()->addDay()->setTime(18, 0),
                 'end_at' => now()->addDay()->setTime(20, 0),
-                'lead_instructor_id' => $lead->getKey(),
+                'lead_instructor_id' => $lead->id,
             ]);
 
         $this->assertFalse((new LeadInstructorTour)->isAvailable($lead, Dashboard::class));
@@ -649,7 +649,7 @@ class ToursTest extends TestCase
             CompleteDebriefTour::KEY,
         ] as $key) {
             UserTourCompletion::factory()->create([
-                'user_id' => $lead->getKey(),
+                'user_id' => $lead->id,
                 'tour_key' => $key,
             ]);
         }
@@ -700,7 +700,7 @@ class ToursTest extends TestCase
         $user = User::factory()->teamMember()->create(['tours_auto_start' => true]);
 
         UserTourCompletion::factory()->create([
-            'user_id' => $user->getKey(),
+            'user_id' => $user->id,
             'tour_key' => DashboardTour::KEY,
         ]);
 
@@ -737,7 +737,7 @@ class ToursTest extends TestCase
         $user = User::factory()->teamMember()->create(['tours_auto_start' => false]);
 
         UserTourCompletion::factory()->create([
-            'user_id' => $user->getKey(),
+            'user_id' => $user->id,
             'tour_key' => RespondToBookingTour::KEY,
         ]);
 
@@ -850,7 +850,7 @@ class ToursTest extends TestCase
 
         foreach ([DashboardTour::KEY, RespondToBookingTour::KEY] as $key) {
             UserTourCompletion::factory()->create([
-                'user_id' => $user->getKey(),
+                'user_id' => $user->id,
                 'tour_key' => $key,
             ]);
         }
@@ -1067,8 +1067,8 @@ class ToursTest extends TestCase
         $team = $manager->teams()->firstOrFail();
         $activity = Activity::factory()->create();
         $venue = Venue::factory()->create();
-        $team->activities()->sync([$activity->getKey()]);
-        $team->venues()->sync([$venue->getKey()]);
+        $team->activities()->sync([$activity->id]);
+        $team->venues()->sync([$venue->id]);
         $lock = Lock::factory()->requiredFor($activity, $venue)->create();
         Key::factory()->heldBy($manager)->unlocks($lock)->create();
 
@@ -1201,7 +1201,7 @@ class ToursTest extends TestCase
             'start_at' => now()->subHours(4),
             'end_at' => now()->subHours(2),
         ]);
-        $booking->attendees()->attach($user->getKey(), [
+        $booking->attendees()->attach($user->id, [
             'status' => BookingAttendeeStatus::Accepted->value,
         ]);
 
@@ -1256,8 +1256,8 @@ class ToursTest extends TestCase
 
         $task = Task::factory()->forTeam($team)->create();
         TaskAttendance::query()->create([
-            'task_id' => $task->getKey(),
-            'user_id' => $user->getKey(),
+            'task_id' => $task->id,
+            'user_id' => $user->id,
             'status' => TaskAttendeeStatus::NeedsAction,
         ]);
 
@@ -1310,7 +1310,7 @@ class ToursTest extends TestCase
                 'end_at' => '2026-12-10 20:00:00',
             ]);
 
-        $solo->attendees()->attach($manager->getKey(), [
+        $solo->attendees()->attach($manager->id, [
             'status' => BookingAttendeeStatus::Accepted->value,
         ]);
 
@@ -1323,8 +1323,8 @@ class ToursTest extends TestCase
             ]);
 
         $shared->attendees()->attach([
-            $manager->getKey() => ['status' => BookingAttendeeStatus::Accepted->value],
-            $other->getKey() => ['status' => BookingAttendeeStatus::NeedsAction->value],
+            $manager->id => ['status' => BookingAttendeeStatus::Accepted->value],
+            $other->id => ['status' => BookingAttendeeStatus::NeedsAction->value],
         ]);
 
         $this->actingAs($manager);
@@ -1350,7 +1350,7 @@ class ToursTest extends TestCase
         );
 
         UserTourCompletion::factory()->create([
-            'user_id' => $manager->getKey(),
+            'user_id' => $manager->id,
             'tour_key' => ManageBookingAttendanceTour::KEY,
         ]);
 
@@ -1395,15 +1395,15 @@ class ToursTest extends TestCase
 
         $first = EquipmentSetGroup::ensureDefaultFor($team);
         $second = EquipmentSetGroup::query()->create([
-            'team_id' => $team->getKey(),
+            'team_id' => $team->id,
             'label' => 'Camping',
             'rank' => EquipmentSetGroup::nextRankFor($team),
         ]);
 
         foreach (['Harnesses', 'Helmets', 'Tents'] as $index => $name) {
             EquipmentSet::query()->create([
-                'team_id' => $team->getKey(),
-                'equipment_set_group_id' => ($index < 2 ? $first : $second)->getKey(),
+                'team_id' => $team->id,
+                'equipment_set_group_id' => ($index < 2 ? $first : $second)->id,
                 'name' => $name,
             ]);
         }

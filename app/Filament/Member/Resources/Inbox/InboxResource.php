@@ -44,7 +44,10 @@ class InboxResource extends Resource
     {
         $user = auth()->user();
 
-        return parent::getEloquentQuery()
+        /** @var Builder<InboxNotification> $query */
+        $query = parent::getEloquentQuery();
+
+        return $query
             ->where('notifiable_type', $user instanceof User ? $user->getMorphClass() : User::class)
             ->where('notifiable_id', $user instanceof User ? $user->getKey() : null);
     }

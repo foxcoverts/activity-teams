@@ -473,14 +473,17 @@ class ManagerBookingReports
             ->groupBy("bookings.{$foreignKey}")
             ->selectRaw($select, $bindings)
             ->get()
-            ->mapWithKeys(fn ($row): array => [
-                (string) ($row->dimension_key ?? '') => [
-                    'label' => (string) $row->label,
-                    'confirmed' => (int) $row->confirmed,
-                    'cancelled' => (int) $row->cancelled,
-                    'participants' => (int) ($row->participants ?? 0),
-                ],
-            ]);
+            ->mapWithKeys(function (Booking $row): array {
+                /** @var Booking&object{dimension_key: string|null, label: string, confirmed: int|numeric-string, cancelled: int|numeric-string, participants?: int|numeric-string|null} $row */
+                return [
+                    (string) ($row->dimension_key ?? '') => [
+                        'label' => (string) $row->label,
+                        'confirmed' => (int) $row->confirmed,
+                        'cancelled' => (int) $row->cancelled,
+                        'participants' => (int) ($row->participants ?? 0),
+                    ],
+                ];
+            });
     }
 
     private function pastTentativeQuery(Team $team): Builder
@@ -491,6 +494,9 @@ class ManagerBookingReports
             ->beforeToday();
     }
 
+    /**
+     * @param  Builder<Booking>  $query
+     */
     private function constrainToYear(Builder $query, int $year): void
     {
         [$start, $end] = $this->yearBounds($year);

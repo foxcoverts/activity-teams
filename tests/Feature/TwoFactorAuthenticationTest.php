@@ -11,7 +11,7 @@ use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Facades\Filament;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -26,7 +26,7 @@ class TwoFactorAuthenticationTest extends TestCase
         $user->saveAppAuthenticationSecret('SECRETVALUE');
         $user->saveAppAuthenticationRecoveryCodes(['code-one', 'code-two']);
 
-        $stored = $user->getConnection()->table('users')->where('id', $user->getKey())->first();
+        $stored = $user->getConnection()->table('users')->where('id', $user->id)->first();
 
         $this->assertNotSame('SECRETVALUE', $stored->app_authentication_secret);
         $this->assertSame('SECRETVALUE', $user->fresh()->getAppAuthenticationSecret());
@@ -89,7 +89,9 @@ class TwoFactorAuthenticationTest extends TestCase
 
         $user->notify(new EmailAuthenticationCodeNotification('146084', 4));
 
-        $sent = Mail::mailer()->getSymfonyTransport()->messages()->last()->getOriginalMessage();
+        /** @var ArrayTransport $transport */
+        $transport = app('mail.manager')->mailer()->getSymfonyTransport();
+        $sent = $transport->messages()->last()->getOriginalMessage();
 
         $this->assertSame('"146084"; origin="https://example.com"', $sent->getHeaders()->getHeaderBody(OtpTokenHeader::NAME));
     }

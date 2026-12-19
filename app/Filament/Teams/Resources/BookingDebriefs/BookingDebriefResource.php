@@ -58,8 +58,12 @@ class BookingDebriefResource extends Resource
         return BookingDebriefsTable::configure($table);
     }
 
+    /**
+     * @return Builder<BookingDebrief>
+     */
     public static function getEloquentQuery(): Builder
     {
+        /** @var Builder<BookingDebrief> $query */
         $query = parent::getEloquentQuery()
             ->with([
                 'booking.activity',

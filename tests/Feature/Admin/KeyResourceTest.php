@@ -78,7 +78,7 @@ class KeyResourceTest extends TestCase
 
         $userUrl = UserResource::getUrl('view', ['record' => $user], panel: 'admin');
 
-        Livewire::test(ViewKey::class, ['record' => $key->getKey()])
+        Livewire::test(ViewKey::class, ['record' => $key->id])
             ->assertSuccessful()
             ->assertSeeText($user->name)
             ->assertSeeHtml('href="'.$userUrl.'"');
@@ -104,7 +104,7 @@ class KeyResourceTest extends TestCase
         Livewire::test(CreateKey::class)
             ->assertSchemaComponentExists('holder_id', checkComponentUsing: $assertPersonOption);
 
-        Livewire::test(EditKey::class, ['record' => $key->getKey()])
+        Livewire::test(EditKey::class, ['record' => $key->id])
             ->assertSchemaComponentExists('holder_id', checkComponentUsing: $assertPersonOption);
     }
 }

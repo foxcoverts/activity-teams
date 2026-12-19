@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -64,7 +65,11 @@ use Spatie\Activitylog\Support\LogOptions;
  * @method static Builder<static>|Task query()
  * @method static Builder<static>|Task visibleTo(\App\Models\User $user)
  *
+ * @implements Commentable<$this>
+ *
  * @mixin \Eloquent
+ *
+ * @phpstan-consistent-constructor
  */
 class Task extends Model implements Commentable
 {
@@ -186,21 +191,33 @@ class Task extends Model implements Commentable
         ];
     }
 
+    /**
+     * @return BelongsTo<Team, $this>
+     */
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
     }
 
+    /**
+     * @return BelongsTo<Venue, $this>
+     */
     public function venue(): BelongsTo
     {
         return $this->belongsTo(Venue::class)->withoutGlobalScope('catalog');
     }
 
+    /**
+     * @return BelongsToMany<Booking, $this, Pivot>
+     */
     public function bookings(): BelongsToMany
     {
         return $this->belongsToMany(Booking::class, 'booking_task');
     }
 
+    /**
+     * @return HasOne<TaskAttendance, $this>
+     */
     public function attendance(): HasOne
     {
         return $this->hasOne(TaskAttendance::class);
@@ -448,7 +465,7 @@ class Task extends Model implements Commentable
     }
 
     /**
-     * @param  Builder<Task>  $query
+     * @param  Builder<static>  $query
      */
     public function scopeOpen(Builder $query): void
     {
@@ -461,7 +478,7 @@ class Task extends Model implements Commentable
     /**
      * Default ordering for non-table lists. Do not apply as a global scope.
      *
-     * @param  Builder<Task>  $query
+     * @param  Builder<static>  $query
      */
     public function scopeOrderedForList(Builder $query): void
     {
@@ -473,7 +490,7 @@ class Task extends Model implements Commentable
     }
 
     /**
-     * @param  Builder<Task>  $query
+     * @param  Builder<static>  $query
      */
     public function scopeForTeam(Builder $query, Team $team): void
     {
@@ -483,7 +500,7 @@ class Task extends Model implements Commentable
     /**
      * Tasks visible to a user across tasks-enabled teams they currently belong to.
      *
-     * @param  Builder<Task>  $query
+     * @param  Builder<static>  $query
      */
     public function scopeVisibleTo(Builder $query, User $user): void
     {

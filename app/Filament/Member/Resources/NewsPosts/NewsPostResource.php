@@ -50,11 +50,17 @@ class NewsPostResource extends Resource
         return false;
     }
 
+    /**
+     * @return Builder<NewsPost>
+     */
     public static function getEloquentQuery(): Builder
     {
         $user = auth()->user();
 
-        return parent::getEloquentQuery()
+        /** @var Builder<NewsPost> $query */
+        $query = parent::getEloquentQuery();
+
+        return $query
             ->with(['team', 'author'])
             ->when(
                 $user instanceof User,

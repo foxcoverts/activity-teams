@@ -5,8 +5,8 @@ namespace App\Filament\Admin\Resources\Activities\Schemas;
 use App\Filament\Qualifications\QualificationSchema;
 use App\Models\Audience;
 use Closure;
-use Filament\Forms\Components\Component;
 use Filament\Forms\Components\Select;
+use Filament\Schemas\Components\Component;
 use Illuminate\Support\Collection;
 
 class ActivityAudienceForm

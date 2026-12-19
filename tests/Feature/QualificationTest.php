@@ -114,7 +114,7 @@ class QualificationTest extends TestCase
 
         $this->assertSame('without Compound Bows', $archery->payload['category']);
         $this->assertSame('Archery — without Compound Bows — Supervisory', $archery->summary);
-        $this->assertSame('Indoor range only', $archery->restrictionNote);
+        $this->assertSame('Indoor range only', $archery->restriction_note);
 
         $this->expectException(ValidationException::class);
 
@@ -155,7 +155,7 @@ class QualificationTest extends TestCase
 
         $qualification->delete();
 
-        $this->assertDatabaseMissing('qualifications', ['id' => $qualification->getKey()]);
+        $this->assertDatabaseMissing('qualifications', ['id' => $qualification->id]);
     }
 
     public function test_soft_deleting_a_person_keeps_their_qualifications(): void
@@ -166,7 +166,7 @@ class QualificationTest extends TestCase
         $member->delete();
 
         $this->assertTrue($member->trashed());
-        $this->assertDatabaseHas('qualifications', ['id' => $qualification->getKey()]);
+        $this->assertDatabaseHas('qualifications', ['id' => $qualification->id]);
     }
 
     public function test_force_deleting_a_person_deletes_their_qualifications(): void
@@ -176,7 +176,7 @@ class QualificationTest extends TestCase
 
         $member->forceDelete();
 
-        $this->assertDatabaseMissing('qualifications', ['id' => $qualification->getKey()]);
+        $this->assertDatabaseMissing('qualifications', ['id' => $qualification->id]);
     }
 
     public function test_a_manager_can_record_edit_and_remove_a_current_members_qualification(): void
@@ -210,12 +210,12 @@ class QualificationTest extends TestCase
 
         $qualification = $member->qualifications()->first();
         $this->assertInstanceOf(Qualification::class, $qualification);
-        $this->assertSame('No night climbing', $qualification->restrictionNote);
+        $this->assertSame('No night climbing', $qualification->restriction_note);
         $this->assertFalse($qualification->isExpired());
         $this->assertTrue(ActivityLog::query()
             ->where('subject_type', $qualification->getMorphClass())
-            ->where('subject_id', $qualification->getKey())
-            ->where('causer_id', $manager->getKey())
+            ->where('subject_id', $qualification->id)
+            ->where('causer_id', $manager->id)
             ->exists());
 
         Livewire::test(QualificationsRelationManager::class, [
@@ -270,7 +270,7 @@ class QualificationTest extends TestCase
             'pageClass' => ViewMember::class,
         ])->callTableAction('delete', $qualification);
 
-        $this->assertDatabaseMissing('qualifications', ['id' => $qualification->getKey()]);
+        $this->assertDatabaseMissing('qualifications', ['id' => $qualification->id]);
     }
 
     public function test_a_girlguiding_award_needs_a_scheme_before_a_level(): void

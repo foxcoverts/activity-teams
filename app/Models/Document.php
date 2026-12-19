@@ -98,21 +98,33 @@ class Document extends Model
             ->dontLogEmptyChanges();
     }
 
+    /**
+     * @return BelongsTo<Team, $this>
+     */
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function uploader(): BelongsTo
     {
         return $this->belongsTo(User::class, 'uploader_id');
     }
 
+    /**
+     * @param  Builder<static>  $query
+     */
     public function scopeForTeam(Builder $query, Team $team): void
     {
         $query->whereBelongsTo($team);
     }
 
+    /**
+     * @param  Builder<static>  $query
+     */
     public function scopeForUser(Builder $query, User $user): void
     {
         $teamIds = $user->teams()->pluck('teams.id');

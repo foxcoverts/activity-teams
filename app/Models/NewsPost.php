@@ -88,7 +88,7 @@ class NewsPost extends Model
     {
         static::saving(function (NewsPost $newsPost): void {
             if (blank($newsPost->slug) && filled($newsPost->title)) {
-                $newsPost->slug = static::uniqueSlugFor($newsPost, Slug::make($newsPost->title));
+                $newsPost->slug = self::uniqueSlugFor($newsPost, Slug::make($newsPost->title));
             }
         });
     }
@@ -106,16 +106,25 @@ class NewsPost extends Model
         return 'slug';
     }
 
+    /**
+     * @return BelongsTo<Team, $this>
+     */
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'author_id');
     }
 
+    /**
+     * @return HasManyThrough<User, TeamMembership, $this>
+     */
     public function members(): HasManyThrough
     {
         return $this->hasManyThrough(
@@ -128,16 +137,25 @@ class NewsPost extends Model
         )->whereNull('left_at');
     }
 
+    /**
+     * @param  Builder<static>  $query
+     */
     public function scopeForTeam(Builder $query, Team $team): void
     {
         $query->whereBelongsTo($team);
     }
 
+    /**
+     * @param  Builder<static>  $query
+     */
     public function scopeLive(Builder $query): void
     {
         $query->whereNowOrPast('published_at');
     }
 
+    /**
+     * @param  Builder<static>  $query
+     */
     public function scopeForUser(Builder $query, User $user): void
     {
         $query->whereHas('members', function (Builder $query) use ($user): void {
@@ -145,6 +163,9 @@ class NewsPost extends Model
         });
     }
 
+    /**
+     * @param  Builder<static>  $query
+     */
     public function scopeDueForNotification(Builder $query): void
     {
         $query->whereNotNull('published_at')

@@ -47,15 +47,15 @@ class BookingDebriefResourceTest extends TestCase
         $booking = Booking::factory()->forTeam($team)->confirmed()->create([
             'start_at' => now()->subDays(2)->setTime(9, 0),
             'end_at' => now()->subDays(2)->setTime(11, 0),
-            'lead_instructor_id' => $lead->getKey(),
+            'lead_instructor_id' => $lead->id,
         ]);
         $debrief = BookingDebrief::factory()->create([
-            'booking_id' => $booking->getKey(),
+            'booking_id' => $booking->id,
             'hours' => 2,
             'participant_count' => 6,
             'weather' => WeatherCondition::ClearSky,
             'notes' => 'Steady session',
-            'completed_by_id' => $lead->getKey(),
+            'completed_by_id' => $lead->id,
         ]);
 
         $otherTeam = Team::factory()->withDebrief()->create();
@@ -64,7 +64,7 @@ class BookingDebriefResourceTest extends TestCase
             'end_at' => now()->subDay()->setTime(11, 0),
         ]);
         $otherDebrief = BookingDebrief::factory()->create([
-            'booking_id' => $otherBooking->getKey(),
+            'booking_id' => $otherBooking->id,
             'notes' => 'Other team only',
         ]);
 
@@ -97,7 +97,7 @@ class BookingDebriefResourceTest extends TestCase
             'end_at' => now()->subDays(2)->setTime(11, 0),
         ]);
         BookingDebrief::factory()->create([
-            'booking_id' => $booking->getKey(),
+            'booking_id' => $booking->id,
             'participant_count' => 3,
         ]);
 

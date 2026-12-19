@@ -129,7 +129,7 @@ class TeamInvitationTest extends TestCase
         $this->assertTrue($placeholder->isUnder18());
         $this->assertSame(
             MembershipRole::Parent,
-            $this->team->memberships()->where('user_id', $placeholder->getKey())->firstOrFail()->role,
+            $this->team->memberships()->where('user_id', $placeholder->id)->firstOrFail()->role,
         );
     }
 
@@ -264,7 +264,7 @@ class TeamInvitationTest extends TestCase
         $this->assertSame('Europe/Paris', $user->timezone->getName());
         $this->assertSame('Pat', $user->emergency_name);
         $this->assertDatabaseCount('team_invitations', 0);
-        $this->assertSame(BookingAttendeeStatus::Accepted, $booking->attendees()->find($user->id)->attendance->status);
+        $this->assertSame(BookingAttendeeStatus::Accepted, $booking->attendees()->findOrFail($user->id)->attendance->status);
     }
 
     public function test_changing_the_email_on_signup_leaves_it_unverified(): void
@@ -307,7 +307,7 @@ class TeamInvitationTest extends TestCase
         $this->assertNull(User::query()->find($placeholder->id));
         $this->assertSame(MembershipRole::Manager, $this->team->memberships()->where('user_id', $account->id)->first()->role);
         $this->assertSame($account->id, $booking->fresh()->lead_instructor_id);
-        $this->assertSame(BookingAttendeeStatus::Tentative, $booking->attendees()->find($account->id)->attendance->status);
+        $this->assertSame(BookingAttendeeStatus::Tentative, $booking->attendees()->findOrFail($account->id)->attendance->status);
     }
 
     public function test_attendance_on_the_same_booking_is_reconciled(): void
@@ -320,7 +320,7 @@ class TeamInvitationTest extends TestCase
 
         app(AcceptTeamInvitationAction::class)->claimWith($placeholder->invitation, $account);
 
-        $this->assertSame('needs-action', $booking->attendees()->find($account->id)->attendance->status->value);
+        $this->assertSame('needs-action', $booking->attendees()->findOrFail($account->id)->attendance->status->value);
         $this->assertSame(1, $booking->attendees()->count());
     }
 
@@ -343,7 +343,7 @@ class TeamInvitationTest extends TestCase
 
         $this->assertSame(
             MembershipRole::Member,
-            $this->team->memberships()->where('user_id', $account->getKey())->firstOrFail()->role,
+            $this->team->memberships()->where('user_id', $account->id)->firstOrFail()->role,
         );
     }
 
@@ -356,7 +356,7 @@ class TeamInvitationTest extends TestCase
 
         $this->assertSame(
             MembershipRole::Parent,
-            $this->team->memberships()->where('user_id', $account->getKey())->firstOrFail()->role,
+            $this->team->memberships()->where('user_id', $account->id)->firstOrFail()->role,
         );
     }
 
@@ -587,7 +587,7 @@ class TeamInvitationTest extends TestCase
 
         $this->assertSame(
             MembershipRole::Manager,
-            $this->team->memberships()->where('user_id', $member->getKey())->firstOrFail()->role,
+            $this->team->memberships()->where('user_id', $member->id)->firstOrFail()->role,
         );
     }
 
@@ -604,7 +604,7 @@ class TeamInvitationTest extends TestCase
 
         $this->assertSame(
             MembershipRole::Manager,
-            $this->team->memberships()->where('user_id', $member->getKey())->firstOrFail()->role,
+            $this->team->memberships()->where('user_id', $member->id)->firstOrFail()->role,
         );
     }
 
@@ -618,7 +618,7 @@ class TeamInvitationTest extends TestCase
             ->callAction('leave')
             ->assertRedirect(MemberResource::getUrl('index'));
 
-        $this->assertNotNull($this->team->memberships()->where('user_id', $member->getKey())->firstOrFail()->left_at);
+        $this->assertNotNull($this->team->memberships()->where('user_id', $member->id)->firstOrFail()->left_at);
     }
 
     public function test_placeholder_rows_offer_invitation_actions_and_active_members_do_not(): void

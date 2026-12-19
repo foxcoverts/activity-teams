@@ -13,6 +13,7 @@ use App\Notifications\TaskHeldNotification;
 use App\Notifications\TaskInvitationNotification;
 use App\Support\MailPreference;
 use App\Support\TaskNotificationWindow;
+use Illuminate\Contracts\Mail\Mailable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\SerializesModels;
@@ -109,7 +110,7 @@ class SendTaskNotification implements ShouldQueue
     }
 
     /**
-     * @param  callable(): TaskInviteMail|TaskChangedMail|TaskCancelledMail  $message
+     * @param  callable(): Mailable  $message
      */
     private function send(
         Task $task,

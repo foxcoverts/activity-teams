@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Carbon;
 use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
@@ -55,11 +56,17 @@ class Lock extends Model
         return LogOptions::defaults()->logFillable()->logOnlyDirty();
     }
 
+    /**
+     * @return HasMany<LockRequirement, $this>
+     */
     public function requirements(): HasMany
     {
         return $this->hasMany(LockRequirement::class)->orderBy('created_at');
     }
 
+    /**
+     * @return BelongsToMany<Lock, $this, LockCover>
+     */
     public function covers(): BelongsToMany
     {
         return $this->belongsToMany(Lock::class, 'lock_covers', 'lock_id', 'covered_lock_id')
@@ -67,6 +74,9 @@ class Lock extends Model
             ->orderBy('locks.name');
     }
 
+    /**
+     * @return BelongsToMany<Lock, $this, LockCover>
+     */
     public function coveredBy(): BelongsToMany
     {
         return $this->belongsToMany(Lock::class, 'lock_covers', 'covered_lock_id', 'lock_id')
@@ -74,11 +84,17 @@ class Lock extends Model
             ->orderBy('locks.name');
     }
 
+    /**
+     * @return BelongsToMany<Key, $this, Pivot>
+     */
     public function keys(): BelongsToMany
     {
         return $this->belongsToMany(Key::class, 'key_lock')->orderBy('keys.name');
     }
 
+    /**
+     * @param  Builder<static>  $locks
+     */
     public function scopeRelevantTo(Builder $locks, Team $team): void
     {
         $locks->whereHas('requirements', function (Builder $requirements) use ($team): void {
@@ -88,6 +104,9 @@ class Lock extends Model
         });
     }
 
+    /**
+     * @param  Builder<static>  $locks
+     */
     public function scopeOpenedBy(Builder $locks, User $user): void
     {
         $id = $user->getKey();
@@ -119,6 +138,9 @@ class Lock extends Model
         return $requirements->map->summary()->values()->all();
     }
 
+    /**
+     * @return Builder<Key>
+     */
     public function accessKeys(): Builder
     {
         $id = $this->getKey();

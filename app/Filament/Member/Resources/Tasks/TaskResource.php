@@ -58,11 +58,17 @@ class TaskResource extends Resource
         return false;
     }
 
+    /**
+     * @return Builder<Task>
+     */
     public static function getEloquentQuery(): Builder
     {
         $user = auth()->user();
 
-        return parent::getEloquentQuery()
+        /** @var Builder<Task> $query */
+        $query = parent::getEloquentQuery();
+
+        return $query
             ->with(['team', 'venue', 'attendance'])
             ->visibleTo($user)
             ->whereHas(

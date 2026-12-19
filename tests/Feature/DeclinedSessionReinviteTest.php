@@ -57,7 +57,7 @@ class DeclinedSessionReinviteTest extends TestCase
         $manager = User::factory()->teamManager()->create();
         $member = User::factory()->teamMember()->create();
         $booking = Booking::factory()->create();
-        $booking->attendees()->attach($member->getKey(), [
+        $booking->attendees()->attach($member->id, [
             'status' => BookingAttendeeStatus::NeedsAction->value,
             'token' => BookingAttendance::generateToken(),
         ]);
@@ -82,7 +82,7 @@ class DeclinedSessionReinviteTest extends TestCase
 
         Livewire::test(InviteAttendees::class, ['booking' => $booking->fresh()])
             ->assertSet('queued', [])
-            ->call('add', $member->getKey())
+            ->call('add', $member->id)
             ->assertSet('queued', []);
     }
 
@@ -104,8 +104,8 @@ class DeclinedSessionReinviteTest extends TestCase
             ->assertSet('queued', [])
             ->assertSee($member->name)
             ->assertSee('Cannot make it')
-            ->call('add', $member->getKey())
-            ->assertSet('queued', [$member->getKey()])
+            ->call('add', $member->id)
+            ->assertSet('queued', [$member->id])
             ->call('send')
             ->assertHasNoErrors();
 
@@ -117,7 +117,7 @@ class DeclinedSessionReinviteTest extends TestCase
     public function test_add_shown_can_batch_reinvite_eligible_declines(): void
     {
         [$booking, $member, $manager] = $this->declinedOnCurrentSession();
-        $booking->attendees()->attach($manager->getKey(), [
+        $booking->attendees()->attach($manager->id, [
             'status' => BookingAttendeeStatus::Accepted->value,
             'token' => BookingAttendance::generateToken(),
         ]);
@@ -131,7 +131,7 @@ class DeclinedSessionReinviteTest extends TestCase
         Livewire::test(InviteAttendees::class, ['booking' => $booking->fresh()])
             ->assertSet('queued', [])
             ->call('addShown')
-            ->assertSet('queued', [$member->getKey()]);
+            ->assertSet('queued', [$member->id]);
     }
 
     public function test_declining_again_retains_both_sessions_and_blocks_returning_to_either(): void
@@ -148,7 +148,7 @@ class DeclinedSessionReinviteTest extends TestCase
             'end_at' => $booking->end_at->copy()->addHours(3),
         ]);
 
-        app(InviteAttendeesAction::class)($booking->fresh(), [$member->getKey()], $manager);
+        app(InviteAttendeesAction::class)($booking->fresh(), [$member->id], $manager);
         (new RespondToBookingAction($booking->fresh(), $member))($member, BookingAttendeeStatus::Declined);
 
         $attendance = $this->attendance($booking, $member);
@@ -170,10 +170,10 @@ class DeclinedSessionReinviteTest extends TestCase
         $history = DeclinedSessions::from($this->attendance($booking, $member)->declined_sessions)->toArray();
 
         $booking->update([
-            'venue_id' => Venue::factory()->create()->getKey(),
+            'venue_id' => Venue::factory()->create()->id,
         ]);
 
-        app(InviteAttendeesAction::class)($booking->fresh(), [$member->getKey()], $manager);
+        app(InviteAttendeesAction::class)($booking->fresh(), [$member->id], $manager);
         (new RespondToBookingAction($booking->fresh(), $member))($member, BookingAttendeeStatus::Accepted);
 
         $attendance = $this->attendance($booking, $member);
@@ -197,11 +197,11 @@ class DeclinedSessionReinviteTest extends TestCase
     {
         [$booking, $member] = $this->declinedOnCurrentSession();
 
-        $booking->attendees()->detach($member->getKey());
+        $booking->attendees()->detach($member->id);
 
         $this->assertDatabaseMissing('booking_user', [
-            'booking_id' => $booking->getKey(),
-            'user_id' => $member->getKey(),
+            'booking_id' => $booking->id,
+            'user_id' => $member->id,
         ]);
     }
 
@@ -210,7 +210,7 @@ class DeclinedSessionReinviteTest extends TestCase
         [$booking, $member] = $this->declinedOnCurrentSession();
 
         $booking->update([
-            'venue_id' => Venue::factory()->create()->getKey(),
+            'venue_id' => Venue::factory()->create()->id,
         ]);
 
         $this->assertTrue($this->attendance($booking, $member)->isEligibleForReinvite($booking->fresh()));
@@ -294,9 +294,9 @@ class DeclinedSessionReinviteTest extends TestCase
         $booking = Booking::factory()->create([
             'start_at' => '2026-11-10 10:00:00',
             'end_at' => '2026-11-10 12:00:00',
-            'venue_id' => Venue::factory()->create()->getKey(),
+            'venue_id' => Venue::factory()->create()->id,
         ]);
-        $booking->attendees()->attach($member->getKey(), [
+        $booking->attendees()->attach($member->id, [
             'status' => BookingAttendeeStatus::NeedsAction->value,
             'token' => BookingAttendance::generateToken(),
         ]);
@@ -318,6 +318,6 @@ class DeclinedSessionReinviteTest extends TestCase
 
     private function attendance(Booking $booking, User $member): BookingAttendance
     {
-        return $booking->fresh()->attendees()->findOrFail($member->getKey())->attendance;
+        return $booking->fresh()->attendees()->findOrFail($member->id)->attendance;
     }
 }

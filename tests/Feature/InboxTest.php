@@ -30,7 +30,7 @@ class InboxTest extends TestCase
     {
         $manager = User::factory()->teamManager()->create();
         $booking = Booking::factory()->create([
-            'team_id' => $manager->managedTeams()->first()->getKey(),
+            'team_id' => $manager->managedTeams()->first()->id,
         ]);
         $manager->notify(new LeadNeededNotification($booking, null));
         $row = $manager->notifications()->first();
@@ -38,7 +38,7 @@ class InboxTest extends TestCase
         $this->assertStringContainsString($booking->activity->name, $row->data['title']);
         $this->assertStringStartsWith('Lead needed for ', $row->data['title']);
         $this->assertStringNotContainsString('Hello', $row->data['title']);
-        $this->assertStringContainsString((string) $booking->getKey(), (string) $row->data['url']);
+        $this->assertStringContainsString((string) $booking->id, (string) $row->data['url']);
 
         $mail = (new LeadNeededMail($booking, null))->render();
         $this->assertStringContainsString($booking->activity->name, $mail);
@@ -81,7 +81,7 @@ class InboxTest extends TestCase
     {
         $manager = User::factory()->teamManager()->create();
         $booking = Booking::factory()->create([
-            'team_id' => $manager->managedTeams()->first()->getKey(),
+            'team_id' => $manager->managedTeams()->first()->id,
         ]);
         $manager->notify(new LeadNeededNotification($booking, null));
 
@@ -118,8 +118,8 @@ class InboxTest extends TestCase
     {
         $manager = User::factory()->teamManager()->create();
         $team = $manager->managedTeams()->first();
-        $booking = Booking::factory()->create(['team_id' => $team->getKey()]);
-        $attentionBooking = Booking::factory()->create(['team_id' => $team->getKey()]);
+        $booking = Booking::factory()->create(['team_id' => $team->id]);
+        $attentionBooking = Booking::factory()->create(['team_id' => $team->id]);
 
         $manager->notify(new LeadNeededNotification($booking, null));
         $manager->notify(new ManagerAttentionNudgeNotification(
@@ -159,7 +159,7 @@ class InboxTest extends TestCase
         $team = $member->teams()->first();
         $post = NewsPost::factory()->forTeam($team)->published()->create([
             'title' => 'Legacy news for filter',
-            'author_id' => $member->getKey(),
+            'author_id' => $member->id,
         ]);
 
         $member->notify(new NewsPublishedNotification($post));
@@ -180,9 +180,9 @@ class InboxTest extends TestCase
         $this->assertSame(MailGroup::News->value, $row->data['group'] ?? null);
         $this->assertSame(MailGroup::News->getIcon()->value, $row->data['icon'] ?? null);
         $this->assertSame([], $row->data['actions'] ?? null);
-        $this->assertSame((string) $member->getKey(), $row->data['actor_id'] ?? null);
-        $this->assertSame((string) $team->getKey(), $row->data['team_id'] ?? null);
-        $this->assertSame((string) $team->getKey(), (string) $row->team_id);
+        $this->assertSame((string) $member->id, $row->data['actor_id'] ?? null);
+        $this->assertSame((string) $team->id, $row->data['team_id'] ?? null);
+        $this->assertSame((string) $team->id, (string) $row->team_id);
 
         Filament::setCurrentPanel('member');
         $this->actingAs($member);
@@ -199,7 +199,7 @@ class InboxTest extends TestCase
     {
         $manager = User::factory()->teamManager()->create();
         $booking = Booking::factory()->create([
-            'team_id' => $manager->managedTeams()->first()->getKey(),
+            'team_id' => $manager->managedTeams()->first()->id,
         ]);
         $manager->notify(new LeadNeededNotification($booking, null));
         $row = $manager->notifications()->first();
@@ -211,7 +211,7 @@ class InboxTest extends TestCase
             ->call('toggle')
             ->assertSeeHtml('aria-label="'.e(__('Mark read')).'"')
             ->assertDontSeeHtml('>'.e(__('Mark read')).'</')
-            ->call('markRead', $row->getKey());
+            ->call('markRead', $row->id);
 
         $this->assertNotNull($row->fresh()->read_at);
 
@@ -222,7 +222,7 @@ class InboxTest extends TestCase
         $again = $manager->notifications()->whereNull('read_at')->first();
 
         Livewire::test(ListNotifications::class)
-            ->call('markRead', $again->getKey());
+            ->call('markRead', $again->id);
 
         $this->assertNotNull($again->fresh()->read_at);
     }
@@ -233,7 +233,7 @@ class InboxTest extends TestCase
 
         $manager = User::factory()->teamManager()->create(['timezone' => 'Europe/London']);
         $booking = Booking::factory()->create([
-            'team_id' => $manager->managedTeams()->first()->getKey(),
+            'team_id' => $manager->managedTeams()->first()->id,
         ]);
         $manager->notify(new LeadNeededNotification($booking, null));
         $row = $manager->notifications()->first();
@@ -250,7 +250,7 @@ class InboxTest extends TestCase
     public function test_sorting_by_when_puts_the_newest_notification_first(): void
     {
         $manager = User::factory()->teamManager()->create();
-        $teamId = $manager->managedTeams()->first()->getKey();
+        $teamId = $manager->managedTeams()->first()->id;
         $firstBooking = Booking::factory()->create(['team_id' => $teamId]);
         $secondBooking = Booking::factory()->create(['team_id' => $teamId]);
 
@@ -259,7 +259,7 @@ class InboxTest extends TestCase
         $older->forceFill(['created_at' => now()->subDay()])->save();
 
         $manager->notify(new LeadNeededNotification($secondBooking, null));
-        $newer = $manager->notifications()->whereKeyNot($older->getKey())->first();
+        $newer = $manager->notifications()->whereKeyNot($older->id)->first();
         $newer->markReadForDelivery();
 
         Filament::setCurrentPanel('member');
@@ -275,13 +275,13 @@ class InboxTest extends TestCase
     public function test_filtering_shows_only_unread_or_only_read_notifications(): void
     {
         $manager = User::factory()->teamManager()->create();
-        $teamId = $manager->managedTeams()->first()->getKey();
+        $teamId = $manager->managedTeams()->first()->id;
         $firstBooking = Booking::factory()->create(['team_id' => $teamId]);
         $secondBooking = Booking::factory()->create(['team_id' => $teamId]);
         $manager->notify(new LeadNeededNotification($firstBooking, null));
         $unread = $manager->notifications()->first();
         $manager->notify(new LeadNeededNotification($secondBooking, null));
-        $read = $manager->notifications()->whereKeyNot($unread->getKey())->first();
+        $read = $manager->notifications()->whereKeyNot($unread->id)->first();
         $read->markReadForDelivery();
 
         Filament::setCurrentPanel('member');
@@ -308,13 +308,13 @@ class InboxTest extends TestCase
     public function test_marking_selected_notifications_read_leaves_the_others_unread(): void
     {
         $manager = User::factory()->teamManager()->create();
-        $teamId = $manager->managedTeams()->first()->getKey();
+        $teamId = $manager->managedTeams()->first()->id;
         $firstBooking = Booking::factory()->create(['team_id' => $teamId]);
         $secondBooking = Booking::factory()->create(['team_id' => $teamId]);
         $manager->notify(new LeadNeededNotification($firstBooking, null));
         $manager->notify(new LeadNeededNotification($secondBooking, null));
         $selected = $manager->notifications()->oldest()->first();
-        $other = $manager->notifications()->whereKeyNot($selected->getKey())->first();
+        $other = $manager->notifications()->whereKeyNot($selected->id)->first();
 
         Filament::setCurrentPanel('member');
         $this->actingAs($manager);
@@ -333,13 +333,13 @@ class InboxTest extends TestCase
     public function test_deleting_selected_notifications_removes_only_those_rows(): void
     {
         $manager = User::factory()->teamManager()->create();
-        $teamId = $manager->managedTeams()->first()->getKey();
+        $teamId = $manager->managedTeams()->first()->id;
         $firstBooking = Booking::factory()->create(['team_id' => $teamId]);
         $secondBooking = Booking::factory()->create(['team_id' => $teamId]);
         $manager->notify(new LeadNeededNotification($firstBooking, null));
         $manager->notify(new LeadNeededNotification($secondBooking, null));
         $selected = $manager->notifications()->oldest()->first();
-        $other = $manager->notifications()->whereKeyNot($selected->getKey())->first();
+        $other = $manager->notifications()->whereKeyNot($selected->id)->first();
 
         Filament::setCurrentPanel('member');
         $this->actingAs($manager);
@@ -355,7 +355,7 @@ class InboxTest extends TestCase
     public function test_mark_all_read_marks_every_notification_when_none_are_selected(): void
     {
         $manager = User::factory()->teamManager()->create();
-        $teamId = $manager->managedTeams()->first()->getKey();
+        $teamId = $manager->managedTeams()->first()->id;
         $firstBooking = Booking::factory()->create(['team_id' => $teamId]);
         $secondBooking = Booking::factory()->create(['team_id' => $teamId]);
         $manager->notify(new LeadNeededNotification($firstBooking, null));
@@ -381,7 +381,7 @@ class InboxTest extends TestCase
     {
         $manager = User::factory()->teamManager()->create();
         $booking = Booking::factory()->create([
-            'team_id' => $manager->managedTeams()->first()->getKey(),
+            'team_id' => $manager->managedTeams()->first()->id,
         ]);
         $manager->notify(new LeadNeededNotification($booking, null));
         $row = $manager->notifications()->first();
@@ -398,7 +398,7 @@ class InboxTest extends TestCase
     {
         $manager = User::factory()->teamManager()->create();
         $booking = Booking::factory()->create([
-            'team_id' => $manager->managedTeams()->first()->getKey(),
+            'team_id' => $manager->managedTeams()->first()->id,
         ]);
         $manager->notify(new LeadNeededNotification($booking, null));
         $row = $manager->notifications()->first();
@@ -417,7 +417,7 @@ class InboxTest extends TestCase
     {
         $manager = User::factory()->teamManager()->create();
         $booking = Booking::factory()->create([
-            'team_id' => $manager->managedTeams()->first()->getKey(),
+            'team_id' => $manager->managedTeams()->first()->id,
         ]);
         $manager->notify(new LeadNeededNotification($booking, null));
         $this->actingAs($manager);

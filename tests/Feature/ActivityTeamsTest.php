@@ -178,10 +178,10 @@ class ActivityTeamsTest extends TestCase
         $this->assertTrue($archeryManager->can('view', $tentative));
         $this->assertFalse($climber->can('view', $confirmed));
         $this->assertFalse(
-            Booking::query()->forUser($climber)->whereKey($confirmed->getKey())->exists()
+            Booking::query()->forUser($climber)->whereKey($confirmed->id)->exists()
         );
         $this->assertTrue(
-            Booking::query()->forUser($archer)->whereKey($confirmed->getKey())->exists()
+            Booking::query()->forUser($archer)->whereKey($confirmed->id)->exists()
         );
         $this->assertFalse($climbing->is($confirmed->team));
     }
@@ -200,8 +200,8 @@ class ActivityTeamsTest extends TestCase
 
         (new InviteAttendeesAction)($booking, [$outsider->id, $member->id], $manager);
 
-        $this->assertTrue($booking->attendees()->whereKey($member->getKey())->exists());
-        $this->assertSame('already-on-roster', $booking->attendees()->find($outsider)->attendance->token);
+        $this->assertTrue($booking->attendees()->whereKey($member->id)->exists());
+        $this->assertSame('already-on-roster', $booking->attendees()->findOrFail($outsider->id)->attendance->token);
 
         $this->expectException(ValidationException::class);
         (new AddAttendeeAction)($booking, $outsider, $manager, BookingAttendeeStatus::Accepted);
@@ -226,7 +226,7 @@ class ActivityTeamsTest extends TestCase
 
         $this->assertSame(
             'accepted',
-            $booking->attendees()->find($member)->attendance->status->value,
+            $booking->attendees()->findOrFail($member->id)->attendance->status->value,
         );
     }
 
@@ -260,7 +260,7 @@ class ActivityTeamsTest extends TestCase
                 'role' => MembershipRole::Member,
             ]);
 
-        Livewire::test(ViewMember::class, ['record' => $member->getKey()])
+        Livewire::test(ViewMember::class, ['record' => $member->id])
             ->assertDontSee('member@example.test')
             ->call('acknowledgePersonalData', 'contact-details')
             ->call('acknowledgePersonalData', 'emergency-contact')
@@ -295,7 +295,7 @@ class ActivityTeamsTest extends TestCase
             ->assertDontSee('Emergency Contact')
             ->assertDontSee('07000333444');
 
-        Livewire::test(ViewUser::class, ['record' => $member->getKey()])
+        Livewire::test(ViewUser::class, ['record' => $member->id])
             ->assertDontSee('member@example.test')
             ->call('acknowledgePersonalData', 'contact-details')
             ->call('acknowledgePersonalData', 'emergency-contact')
@@ -320,7 +320,7 @@ class ActivityTeamsTest extends TestCase
             ->get('/teams')
             ->assertRedirect('/teams/'.$second->slug);
 
-        $this->assertNotSame($first->getKey(), $second->getKey());
+        $this->assertNotSame($first->id, $second->id);
     }
 
     public function test_teams_navigation_separates_the_team_from_the_site(): void
@@ -366,7 +366,7 @@ class ActivityTeamsTest extends TestCase
             ->fillForm([
                 'name' => 'Archery',
                 'mail_from_name' => 'Fox Coverts Archery',
-                'manager_id' => $manager->getKey(),
+                'manager_id' => $manager->id,
             ])
             ->call('create')
             ->assertHasNoFormErrors();
@@ -394,7 +394,7 @@ class ActivityTeamsTest extends TestCase
             ->assertHasNoFormErrors();
 
         $this->assertDatabaseHas(Team::class, [
-            'id' => $team->getKey(),
+            'id' => $team->id,
             'slug' => 'indoor-climbing',
         ]);
     }
@@ -416,7 +416,7 @@ class ActivityTeamsTest extends TestCase
             ->assertHasFormErrors(['slug' => 'unique']);
 
         $this->assertDatabaseMissing(Team::class, [
-            'id' => $team->getKey(),
+            'id' => $team->id,
             'slug' => 'taken-slug',
         ]);
     }
@@ -437,7 +437,7 @@ class ActivityTeamsTest extends TestCase
             ->assertHasFormErrors(['slug' => 'alpha_dash']);
 
         $this->assertDatabaseHas(Team::class, [
-            'id' => $team->getKey(),
+            'id' => $team->id,
             'slug' => 'kept-team',
         ]);
     }
@@ -482,9 +482,9 @@ class ActivityTeamsTest extends TestCase
         $this->assertFalse($admin->can('delete', $member));
 
         $team = Team::factory()->create();
-        $team->activities()->syncWithoutDetaching([$activity->getKey()]);
+        $team->activities()->syncWithoutDetaching([$activity->id]);
 
-        $this->assertTrue($team->activities()->whereKey($activity->getKey())->exists());
+        $this->assertTrue($team->activities()->whereKey($activity->id)->exists());
 
         Filament::setCurrentPanel('admin');
         $this->actingAs($admin);
@@ -496,7 +496,7 @@ class ActivityTeamsTest extends TestCase
                 'name' => 'Archery',
                 'activityAudiences' => [
                     [
-                        'audience_id' => $audience->getKey(),
+                        'audience_id' => $audience->id,
                         'qualificationRequirements' => [],
                     ],
                 ],
@@ -529,16 +529,16 @@ class ActivityTeamsTest extends TestCase
         Livewire::test(ListActivities::class)
             ->assertSuccessful()
             ->callAction('give', data: [
-                'activity_id' => $activity->getKey(),
+                'activity_id' => $activity->id,
             ]);
 
         Livewire::test(ListVenues::class)
             ->callAction('give', data: [
-                'venue_id' => $venue->getKey(),
+                'venue_id' => $venue->id,
             ]);
 
-        $this->assertTrue($team->activities()->whereKey($activity->getKey())->exists());
-        $this->assertTrue($team->venues()->whereKey($venue->getKey())->exists());
+        $this->assertTrue($team->activities()->whereKey($activity->id)->exists());
+        $this->assertTrue($team->venues()->whereKey($venue->id)->exists());
 
         $key = Lock::factory()
             ->requiredFor($activity, $venue)
@@ -556,8 +556,8 @@ class ActivityTeamsTest extends TestCase
         Livewire::test(ListVenues::class)
             ->callTableAction('remove', $venue);
 
-        $this->assertFalse($team->fresh()->activities()->whereKey($activity->getKey())->exists());
-        $this->assertFalse($team->fresh()->venues()->whereKey($venue->getKey())->exists());
+        $this->assertFalse($team->fresh()->activities()->whereKey($activity->id)->exists());
+        $this->assertFalse($team->fresh()->venues()->whereKey($venue->id)->exists());
 
         $this->get(MemberResource::getUrl('index'))
             ->assertOk()
@@ -565,7 +565,7 @@ class ActivityTeamsTest extends TestCase
             ->assertDontSee('07000999888')
             ->assertDontSee('07000111222');
 
-        Livewire::test(ViewMember::class, ['record' => $member->getKey()])
+        Livewire::test(ViewMember::class, ['record' => $member->id])
             ->assertDontSee('07000999888')
             ->call('acknowledgePersonalData', 'contact-details')
             ->call('acknowledgePersonalData', 'emergency-contact')
@@ -598,7 +598,7 @@ class ActivityTeamsTest extends TestCase
         Filament::setCurrentPanel('teams');
 
         $booking = Booking::factory()->forTeam($team)->create();
-        $booking->attendees()->attach($member->getKey(), [
+        $booking->attendees()->attach($member->id, [
             'status' => BookingAttendeeStatus::Accepted->value,
         ]);
         $attendance = $booking->attendees()->first()?->attendance;
@@ -638,9 +638,9 @@ class ActivityTeamsTest extends TestCase
 
         Livewire::test(ListActivities::class)
             ->callAction('give', data: [
-                'activity_id' => $activity->getKey(),
+                'activity_id' => $activity->id,
             ]);
 
-        $this->assertTrue($team->activities()->whereKey($activity->getKey())->exists());
+        $this->assertTrue($team->activities()->whereKey($activity->id)->exists());
     }
 }

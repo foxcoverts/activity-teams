@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -258,16 +259,25 @@ class Team extends Model implements HasAvatar
         return Avatars::teamUrl($this, 200);
     }
 
+    /**
+     * @return HasMany<TeamMembership, $this>
+     */
     public function memberships(): HasMany
     {
         return $this->hasMany(TeamMembership::class);
     }
 
+    /**
+     * @return HasMany<TeamMembership, $this>
+     */
     public function currentMemberships(): HasMany
     {
         return $this->memberships()->whereNull('left_at');
     }
 
+    /**
+     * @return BelongsToMany<User, $this, TeamMembership>
+     */
     public function members(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'team_user')
@@ -277,16 +287,25 @@ class Team extends Model implements HasAvatar
             ->using(TeamMembership::class);
     }
 
+    /**
+     * @return BelongsToMany<User, $this, TeamMembership>
+     */
     public function managers(): BelongsToMany
     {
         return $this->members()->wherePivot('role', MembershipRole::Manager->value);
     }
 
+    /**
+     * @return BelongsToMany<User, $this, TeamMembership>
+     */
     public function activeManagers(): BelongsToMany
     {
         return $this->managers()->where('users.suspended', false);
     }
 
+    /**
+     * @return BelongsToMany<Activity, $this, Pivot&object{default_audience_id: string|null}>
+     */
     public function activities(): BelongsToMany
     {
         return $this->belongsToMany(Activity::class)
@@ -294,16 +313,25 @@ class Team extends Model implements HasAvatar
             ->withTimestamps();
     }
 
+    /**
+     * @return BelongsTo<Activity, $this>
+     */
     public function defaultActivity(): BelongsTo
     {
         return $this->belongsTo(Activity::class, 'default_activity_id');
     }
 
+    /**
+     * @return BelongsToMany<Venue, $this, Pivot>
+     */
     public function venues(): BelongsToMany
     {
         return $this->belongsToMany(Venue::class)->withTimestamps();
     }
 
+    /**
+     * @return BelongsTo<Venue, $this>
+     */
     public function defaultVenue(): BelongsTo
     {
         return $this->belongsTo(Venue::class, 'default_venue_id');
@@ -392,16 +420,25 @@ class Team extends Model implements HasAvatar
         ]);
     }
 
+    /**
+     * @return HasMany<Booking, $this>
+     */
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);
     }
 
+    /**
+     * @return HasMany<NewsPost, $this>
+     */
     public function newsPosts(): HasMany
     {
         return $this->hasMany(NewsPost::class);
     }
 
+    /**
+     * @return HasMany<Document, $this>
+     */
     public function documents(): HasMany
     {
         return $this->hasMany(Document::class);
@@ -426,16 +463,25 @@ class Team extends Model implements HasAvatar
         return $this->navigationPresence['documents'] ??= $this->documents()->exists();
     }
 
+    /**
+     * @return HasMany<Task, $this>
+     */
     public function tasks(): HasMany
     {
         return $this->hasMany(Task::class);
     }
 
+    /**
+     * @return HasMany<MerchandiseItem, $this>
+     */
     public function merchandiseItems(): HasMany
     {
         return $this->hasMany(MerchandiseItem::class);
     }
 
+    /**
+     * @return HasMany<IssuedMerchandise, $this>
+     */
     public function issuedMerchandise(): HasMany
     {
         return $this->hasMany(IssuedMerchandise::class);
@@ -451,11 +497,17 @@ class Team extends Model implements HasAvatar
             ->exists();
     }
 
+    /**
+     * @return HasMany<EquipmentSet, $this>
+     */
     public function equipmentSets(): HasMany
     {
         return $this->hasMany(EquipmentSet::class);
     }
 
+    /**
+     * @return HasMany<EquipmentSetGroup, $this>
+     */
     public function equipmentSetGroups(): HasMany
     {
         return $this->hasMany(EquipmentSetGroup::class)->orderBy('rank');

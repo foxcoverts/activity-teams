@@ -70,8 +70,12 @@ class VenueResource extends Resource
             && ($user->manages($team) || $user->isSystemAdmin());
     }
 
+    /**
+     * @return Builder<Venue>
+     */
     public static function getEloquentQuery(): Builder
     {
+        /** @var Builder<Venue> $query */
         $query = parent::getEloquentQuery();
         $team = static::currentTeam();
 

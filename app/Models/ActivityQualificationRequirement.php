@@ -85,11 +85,17 @@ class ActivityQualificationRequirement extends Model
         return LogOptions::defaults()->logFillable()->logOnlyDirty();
     }
 
+    /**
+     * @return BelongsTo<ActivityAudience, $this>
+     */
     public function activityAudience(): BelongsTo
     {
         return $this->belongsTo(ActivityAudience::class);
     }
 
+    /**
+     * @return BelongsTo<ActivityAudienceCentreRequirement, $this>
+     */
     public function centreRequirement(): BelongsTo
     {
         return $this->belongsTo(ActivityAudienceCentreRequirement::class, 'activity_audience_centre_requirement_id');

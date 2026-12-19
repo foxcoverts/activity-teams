@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -151,7 +152,7 @@ class Venue extends Model
             return null;
         }
 
-        $newPostcodeKey = static::postcodeKey((string) $postcode);
+        $newPostcodeKey = self::postcodeKey((string) $postcode);
 
         return static::query()
             ->whereRaw('LOWER(name) = ?', [mb_strtolower(trim($name))])
@@ -160,7 +161,7 @@ class Venue extends Model
             ->get()
             ->first(fn (Venue $existing): bool => static::catalogIdentityConflicts(
                 $newPostcodeKey,
-                static::postcodeKey((string) $existing->postcode),
+                self::postcodeKey((string) $existing->postcode),
             ));
     }
 
@@ -169,7 +170,7 @@ class Venue extends Model
      */
     public static function catalogConflictMessages(Venue $existing, ?string $newPostcode): array
     {
-        if (static::postcodeKey((string) $newPostcode) === '') {
+        if (self::postcodeKey((string) $newPostcode) === '') {
             $place = $existing->optionPlaceHint();
 
             return [
@@ -251,21 +252,33 @@ class Venue extends Model
         return LogOptions::defaults()->logFillable()->logOnlyDirty();
     }
 
+    /**
+     * @return BelongsToMany<Team, $this, Pivot>
+     */
     public function teams(): BelongsToMany
     {
         return $this->belongsToMany(Team::class)->withTimestamps();
     }
 
+    /**
+     * @return HasMany<Booking, $this>
+     */
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);
     }
 
+    /**
+     * @param  Builder<static>  $query
+     */
     public function scopeWithPrivate(Builder $query): void
     {
         $query->withoutGlobalScope('catalog');
     }
 
+    /**
+     * @param  Builder<static>  $query
+     */
     public function scopeOnlyPrivate(Builder $query): void
     {
         $query
@@ -277,6 +290,9 @@ class Venue extends Model
             });
     }
 
+    /**
+     * @return HasMany<Task, $this>
+     */
     public function tasks(): HasMany
     {
         return $this->hasMany(Task::class);
@@ -288,10 +304,10 @@ class Venue extends Model
      */
     public static function similarCatalogOptions(array $attributes, ?string $excludeId = null): array
     {
-        $nameKey = static::nameKey((string) ($attributes['name'] ?? ''));
-        $streetKey = static::nameKey((string) ($attributes['street'] ?? ''));
-        $cityKey = static::nameKey((string) ($attributes['city'] ?? ''));
-        $postcodeKey = static::postcodeKey((string) ($attributes['postcode'] ?? ''));
+        $nameKey = self::nameKey((string) ($attributes['name'] ?? ''));
+        $streetKey = self::nameKey((string) ($attributes['street'] ?? ''));
+        $cityKey = self::nameKey((string) ($attributes['city'] ?? ''));
+        $postcodeKey = self::postcodeKey((string) ($attributes['postcode'] ?? ''));
         $coords = Coords::tryFrom(
             is_numeric($attributes['latitude'] ?? null) ? (float) $attributes['latitude'] : null,
             is_numeric($attributes['longitude'] ?? null) ? (float) $attributes['longitude'] : null,
@@ -307,10 +323,10 @@ class Venue extends Model
             ->orderBy('name')
             ->get()
             ->map(function (Venue $venue) use ($nameKey, $streetKey, $cityKey, $postcodeKey, $coords): ?array {
-                $venueNameKey = static::nameKey($venue->name);
-                $venueStreetKey = static::nameKey((string) $venue->street);
-                $venueCityKey = static::nameKey((string) $venue->city);
-                $venuePostcodeKey = static::postcodeKey((string) $venue->postcode);
+                $venueNameKey = self::nameKey($venue->name);
+                $venueStreetKey = self::nameKey((string) $venue->street);
+                $venueCityKey = self::nameKey((string) $venue->city);
+                $venuePostcodeKey = self::postcodeKey((string) $venue->postcode);
                 $venueCoords = Coords::tryFrom(
                     is_numeric($venue->latitude) ? (float) $venue->latitude : null,
                     is_numeric($venue->longitude) ? (float) $venue->longitude : null,
@@ -319,7 +335,7 @@ class Venue extends Model
                 $samePostcode = $postcodeKey !== ''
                     && $venuePostcodeKey !== ''
                     && $postcodeKey === $venuePostcodeKey;
-                $similarName = static::hasSimilarName($nameKey, $venueNameKey);
+                $similarName = self::hasSimilarName($nameKey, $venueNameKey);
                 $sameStreet = $streetKey !== ''
                     && $venueStreetKey !== ''
                     && $streetKey === $venueStreetKey

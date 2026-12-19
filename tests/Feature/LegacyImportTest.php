@@ -108,7 +108,7 @@ class LegacyImportTest extends TestCase
 
         $climbingLock = Lock::query()->where('name', 'Campsite Climbing')->firstOrFail();
         $wardenLock = Lock::query()->where('name', 'Campsite Warden')->firstOrFail();
-        $this->assertTrue($wardenLock->covers()->whereKey($climbingLock->getKey())->exists());
+        $this->assertTrue($wardenLock->covers()->whereKey($climbingLock->id)->exists());
 
         $this->assertSame(1, Comment::query()->where('commentable_id', $this->bookingId)->count());
 

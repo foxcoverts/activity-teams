@@ -63,21 +63,21 @@ class EquipmentSetGroupTest extends TestCase
             ->assertHasNoActionErrors();
 
         $ropes = EquipmentSetGroup::query()
-            ->where('team_id', $team->getKey())
+            ->where('team_id', $team->id)
             ->where('label', 'Ropes')
             ->first();
         $this->assertNotNull($ropes);
         $this->assertSame(2, $ropes->rank);
 
         Livewire::test(ManageEquipmentSets::class)
-            ->call('moveGroupUp', $ropes->getKey())
+            ->call('moveGroupUp', $ropes->id)
             ->assertSuccessful();
 
         $this->assertSame(1, $ropes->fresh()->rank);
         $this->assertSame(2, $default->fresh()->rank);
 
         Livewire::test(ManageEquipmentSets::class)
-            ->call('reorderGroups', [$default->getKey(), $ropes->getKey()])
+            ->call('reorderGroups', [$default->id, $ropes->id])
             ->assertSuccessful();
 
         $this->assertSame(1, $default->fresh()->rank);
@@ -108,7 +108,7 @@ class EquipmentSetGroupTest extends TestCase
         ]);
         $set = EquipmentSet::factory()->forTeam($team)->create([
             'name' => 'Dynamic rope',
-            'equipment_set_group_id' => $second->getKey(),
+            'equipment_set_group_id' => $second->id,
         ]);
 
         $this->actingAs($manager);
@@ -118,12 +118,12 @@ class EquipmentSetGroupTest extends TestCase
 
         Livewire::test(ManageEquipmentSets::class)
             ->callAction('deleteGroup', arguments: [
-                'group' => $second->getKey(),
+                'group' => $second->id,
             ])
             ->assertSuccessful();
 
-        $this->assertDatabaseMissing('equipment_set_groups', ['id' => $second->getKey()]);
-        $this->assertSame((string) $default->getKey(), (string) $set->fresh()->equipment_set_group_id);
+        $this->assertDatabaseMissing('equipment_set_groups', ['id' => $second->id]);
+        $this->assertSame((string) $default->id, (string) $set->fresh()->equipment_set_group_id);
         $this->assertSame(1, $default->fresh()->rank);
     }
 
@@ -144,16 +144,16 @@ class EquipmentSetGroupTest extends TestCase
         Livewire::test(ManageEquipmentSets::class)
             ->callAction('addSet', data: [
                 'name' => 'Belay kit',
-                'equipment_set_group_id' => $default->getKey(),
-                'activities' => [$activity->getKey()],
+                'equipment_set_group_id' => $default->id,
+                'activities' => [$activity->id],
             ], arguments: [
-                'group' => $default->getKey(),
+                'group' => $default->id,
             ])
             ->assertHasNoActionErrors();
 
         $set = EquipmentSet::query()->where('name', 'Belay kit')->first();
         $this->assertNotNull($set);
-        $this->assertSame((string) $default->getKey(), (string) $set->equipment_set_group_id);
+        $this->assertSame((string) $default->id, (string) $set->equipment_set_group_id);
     }
 
     public function test_debrief_saves_equipment_sets_selected_across_groups(): void
@@ -167,26 +167,26 @@ class EquipmentSetGroupTest extends TestCase
         ]);
 
         $booking = Booking::factory()->confirmed()->create([
-            'team_id' => $team->getKey(),
+            'team_id' => $team->id,
             'start_at' => now()->subHours(4),
             'end_at' => now()->subHours(2),
-            'lead_instructor_id' => $lead->getKey(),
+            'lead_instructor_id' => $lead->id,
         ]);
 
         $helmet = EquipmentSet::factory()->forTeam($team)->create([
             'name' => 'Helmets',
-            'equipment_set_group_id' => $default->getKey(),
+            'equipment_set_group_id' => $default->id,
         ]);
         $dynamic = EquipmentSet::factory()->forTeam($team)->create([
             'name' => 'Dynamic',
-            'equipment_set_group_id' => $ropes->getKey(),
+            'equipment_set_group_id' => $ropes->id,
         ]);
         $helmet->activities()->attach($booking->activity_id);
         $dynamic->activities()->attach($booking->activity_id);
 
         $member = User::factory()->teamMember()->create();
         $booking->attendees()->syncWithoutDetaching([
-            $member->getKey() => ['status' => BookingAttendeeStatus::Accepted],
+            $member->id => ['status' => BookingAttendeeStatus::Accepted],
         ]);
 
         $debrief = app(CompleteDebriefAction::class)($booking, $lead, [
@@ -194,11 +194,11 @@ class EquipmentSetGroupTest extends TestCase
             'participant_count' => 4,
             'weather' => WeatherCondition::ClearSky,
             'equipment_set_ids' => [
-                (string) $helmet->getKey(),
-                (string) $dynamic->getKey(),
+                (string) $helmet->id,
+                (string) $dynamic->id,
             ],
             'marks' => [
-                (string) $member->getKey() => ConfirmAttendanceAction::MARK_CONFIRM,
+                (string) $member->id => ConfirmAttendanceAction::MARK_CONFIRM,
             ],
         ]);
 

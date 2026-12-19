@@ -140,7 +140,7 @@ class BookingResourceTest extends TestCase
         $manager = User::factory()->teamManager()->create();
         $team = $manager->managedTeams()->firstOrFail();
         $booking = Booking::factory()->forTeam($team)->confirmed()->create();
-        $booking->attendees()->attach($manager->getKey(), ['status' => 'needs-action']);
+        $booking->attendees()->attach($manager->id, ['status' => 'needs-action']);
 
         $this->actingAs($manager);
 

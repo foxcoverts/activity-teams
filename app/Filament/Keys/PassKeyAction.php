@@ -23,7 +23,7 @@ class PassKeyAction
             ->modalHeading(__('Pass key'))
             ->modalIcon(Heroicon::OutlinedKey)
             ->authorize(fn (Key $record): bool => auth()->user()?->can('pass', $record) ?? false)
-            ->visible(fn (Key $record): bool => static::canShow($record))
+            ->visible(fn (Key $record): bool => self::canShow($record))
             ->extraAttributes(TourTarget::attributes('member.keys.pass'))
             ->schema([
                 PersonSelect::make('holder_id')
