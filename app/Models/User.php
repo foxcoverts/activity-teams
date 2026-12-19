@@ -240,6 +240,22 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return $this->morphMany(InboxNotification::class, 'notifiable')->latest();
     }
 
+    /*
+     * @return MorphMany<InboxNotification, $this>
+     */
+    public function readNotifications()
+    {
+        return $this->notifications()->read();
+    }
+
+    /**
+     * @return MorphMany<InboxNotification, $this>
+     */
+    public function unreadNotifications()
+    {
+        return $this->notifications()->unread();
+    }
+
     public function routeNotificationForMail(): array|string|null
     {
         return filled($this->email) ? [$this->email => $this->name] : null;
