@@ -448,7 +448,7 @@ class TimelineProvider extends ServiceProvider
             && filled($attendeeId)
             && (string) $viewer->getKey() === (string) $attendeeId;
 
-        if ($isSelf && $status instanceof BookingAttendeeStatus) {
+        if ($isSelf) {
             return [$causerName, static::selfBookingAttendancePhrase($status)];
         }
 
@@ -727,7 +727,7 @@ class TimelineProvider extends ServiceProvider
             && filled($userId)
             && (string) $viewer->getKey() === (string) $userId;
 
-        if ($isSelf && $status instanceof TaskAttendeeStatus) {
+        if ($isSelf) {
             return static::withActor($timeline, $activity, $causerName, static::selfTaskResponsePhrase($status));
         }
 
