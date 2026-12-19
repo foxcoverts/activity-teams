@@ -348,6 +348,9 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         };
     }
 
+    /**
+     * @return EloquentCollection<int, Team>
+     */
     public function getTenants(Panel $panel): EloquentCollection
     {
         if ($this->isSuspended()) {
