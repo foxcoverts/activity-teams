@@ -2,6 +2,7 @@
 
 namespace App\Filament\Teams\Resources\Documents\Tables;
 
+use App\Models\Team;
 use Filament\Facades\Filament;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TrashedFilter;
@@ -19,7 +20,11 @@ class DocumentsTable
             ])
             ->filters([
                 TrashedFilter::make()
-                    ->visible(fn (): bool => auth()->user()->manages(Filament::getTenant())),
+                    ->visible(function (): bool {
+                        $team = Filament::getTenant();
+
+                        return $team instanceof Team && auth()->user()->manages($team);
+                    }),
             ]);
     }
 }
