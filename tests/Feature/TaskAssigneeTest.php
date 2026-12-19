@@ -13,6 +13,7 @@ use App\Enums\MembershipRole;
 use App\Enums\TaskAttendeeStatus;
 use App\Enums\TaskStatus;
 use App\Filament\Admin\Resources\Users\UserResource;
+use App\Filament\Support\Tables\PersonColumn;
 use App\Filament\Teams\Resources\Members\MemberResource;
 use App\Filament\Teams\Resources\Tasks\Pages\EditTask;
 use App\Filament\Teams\Resources\Tasks\Pages\ListTasks;
@@ -649,6 +650,7 @@ class TaskAssigneeTest extends TestCase
             ->assertSeeHtml($memberUrl)
             ->assertSee(str_replace('&', '&amp;', $avatarUrl), false);
 
+        /** @var PersonColumn $column */
         $column = $list->instance()->getTable()->getColumn('attendance.user.name');
 
         $this->assertSame('md', $column->getHeadingVisibleFrom());
