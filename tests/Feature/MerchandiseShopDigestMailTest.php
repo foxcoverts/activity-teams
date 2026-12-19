@@ -1,11 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Enums\MailChannel;
 use App\Enums\MailGroup;
 use App\Enums\MerchandiseOrderStatus;
 use App\Mail\CombinedDigestMail;
+use App\Models\InboxNotification;
 use App\Models\MerchandiseOrder;
 use App\Models\Team;
 use App\Models\User;
@@ -14,13 +17,29 @@ use App\Notifications\MerchandiseOrderDeclinedNotification;
 use App\Notifications\MerchandiseOrderSubmittedNotification;
 use App\Support\CombinedDigest;
 use App\Support\MailPreference;
+use Illuminate\Contracts\Mail\Factory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Mail\Transport\ArrayTransport;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
+use Symfony\Component\Mime\Email;
 use Tests\TestCase;
 
-class MerchandiseShopDigestMailTest extends TestCase
+final class MerchandiseShopDigestMailTest extends TestCase
 {
     use RefreshDatabase;
+
+    private function onlySentEmail(): Email
+    {
+        $transport = resolve(Factory::class)->mailer()->getSymfonyTransport();
+        $this->assertInstanceOf(ArrayTransport::class, $transport);
+        $sent = $transport->messages();
+        $this->assertCount(1, $sent);
+        $message = $sent->sole()->getOriginalMessage();
+        $this->assertInstanceOf(Email::class, $message);
+
+        return $message;
+    }
 
     public function test_manager_new_order_notice_is_emailed_by_sole_digest(): void
     {
@@ -39,16 +58,17 @@ class MerchandiseShopDigestMailTest extends TestCase
         $this->assertFalse((bool) $row->data['in_app_only']);
         $this->assertNull($row->data['mail_channel']);
 
-        app(CombinedDigest::class)->send($manager);
+        resolve(CombinedDigest::class)->send($manager);
 
-        $sent = app('mail.manager')->mailer()->getSymfonyTransport()->messages();
-        $this->assertCount(1, $sent);
-        $message = $sent->first()->getOriginalMessage();
+        $message = $this->onlySentEmail();
         $this->assertStringContainsString('New shop order', $message->getSubject());
-        $this->assertStringContainsString('Alex Member', $message->getHtmlBody());
+        $html = $message->getHtmlBody();
+        $this->assertIsString($html);
+        $this->assertStringContainsString('Alex Member', $html);
+        $this->assertInstanceOf(InboxNotification::class, $row);
         $row->refresh();
         $this->assertNull($row->read_at);
-        $this->assertNotNull($row->digest_notified_at);
+        $this->assertInstanceOf(Carbon::class, $row->digest_notified_at);
     }
 
     public function test_manager_amount_due_notice_is_always_emailable(): void
@@ -85,13 +105,13 @@ class MerchandiseShopDigestMailTest extends TestCase
         $this->assertSame(MailChannel::ShopMail->value, $row->data['mail_channel']);
         $this->assertFalse((bool) $row->data['in_app_only']);
 
-        app(CombinedDigest::class)->send($member);
+        resolve(CombinedDigest::class)->send($member);
 
-        $sent = app('mail.manager')->mailer()->getSymfonyTransport()->messages();
-        $this->assertCount(1, $sent);
-        $message = $sent->first()->getOriginalMessage();
+        $message = $this->onlySentEmail();
         $this->assertStringContainsString('Shop order needs a few changes', $message->getSubject());
-        $this->assertStringContainsString('Wrong size run', $message->getHtmlBody());
+        $html = $message->getHtmlBody();
+        $this->assertIsString($html);
+        $this->assertStringContainsString('Wrong size run', $html);
     }
 
     public function test_manager_shop_notices_still_email_when_shop_mail_is_opted_out(): void
@@ -109,11 +129,9 @@ class MerchandiseShopDigestMailTest extends TestCase
         ]);
 
         $manager->notify(new MerchandiseOrderSubmittedNotification($order));
-        app(CombinedDigest::class)->send($manager);
+        resolve(CombinedDigest::class)->send($manager);
 
-        $sent = app('mail.manager')->mailer()->getSymfonyTransport()->messages();
-        $this->assertCount(1, $sent);
-        $this->assertStringContainsString('New shop order', $sent->first()->getOriginalMessage()->getSubject());
+        $this->assertStringContainsString('New shop order', $this->onlySentEmail()->getSubject());
     }
 
     public function test_two_manager_shop_notices_send_combined_digest_not_focused_mail(): void
@@ -135,12 +153,10 @@ class MerchandiseShopDigestMailTest extends TestCase
         $manager->notify(new MerchandiseOrderSubmittedNotification($first));
         $manager->notify(new MerchandiseOrderSubmittedNotification($second));
 
-        app(CombinedDigest::class)->send($manager);
+        resolve(CombinedDigest::class)->send($manager);
 
-        Mail::assertQueued(CombinedDigestMail::class, function (CombinedDigestMail $mail) use ($manager): bool {
-            return $mail->hasTo($manager->email)
-                && $mail->outstanding === 2
-                && str_contains($mail->render(), 'new notification');
-        });
+        Mail::assertQueued(CombinedDigestMail::class, fn (CombinedDigestMail $mail): bool => $mail->hasTo($manager->email)
+            && $mail->outstanding === 2
+            && str_contains($mail->render(), 'new notification'));
     }
 }
