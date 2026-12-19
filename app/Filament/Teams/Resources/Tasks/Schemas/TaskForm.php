@@ -51,7 +51,7 @@ class TaskForm
     }
 
     /**
-     * @return list<Component|\Filament\Forms\Components\Component>
+     * @return list<Component>
      */
     public static function components(): array
     {
