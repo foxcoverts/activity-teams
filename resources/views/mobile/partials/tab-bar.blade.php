@@ -49,4 +49,3 @@
         @endforeach
     </ul>
 </nav>
-
