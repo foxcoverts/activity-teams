@@ -268,11 +268,17 @@ class Venue extends Model
         return $this->hasMany(Booking::class);
     }
 
+    /**
+     * @param  Builder<static>  $query
+     */
     public function scopeWithPrivate(Builder $query): void
     {
         $query->withoutGlobalScope('catalog');
     }
 
+    /**
+     * @param  Builder<static>  $query
+     */
     public function scopeOnlyPrivate(Builder $query): void
     {
         $query

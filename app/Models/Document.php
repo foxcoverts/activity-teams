@@ -114,11 +114,17 @@ class Document extends Model
         return $this->belongsTo(User::class, 'uploader_id');
     }
 
+    /**
+     * @param  Builder<static>  $query
+     */
     public function scopeForTeam(Builder $query, Team $team): void
     {
         $query->whereBelongsTo($team);
     }
 
+    /**
+     * @param  Builder<static>  $query
+     */
     public function scopeForUser(Builder $query, User $user): void
     {
         $teamIds = $user->teams()->pluck('teams.id');

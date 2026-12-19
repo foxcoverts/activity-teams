@@ -92,6 +92,9 @@ class Lock extends Model
         return $this->belongsToMany(Key::class, 'key_lock')->orderBy('keys.name');
     }
 
+    /**
+     * @param  Builder<static>  $locks
+     */
     public function scopeRelevantTo(Builder $locks, Team $team): void
     {
         $locks->whereHas('requirements', function (Builder $requirements) use ($team): void {
@@ -101,6 +104,9 @@ class Lock extends Model
         });
     }
 
+    /**
+     * @param  Builder<static>  $locks
+     */
     public function scopeOpenedBy(Builder $locks, User $user): void
     {
         $id = $user->getKey();

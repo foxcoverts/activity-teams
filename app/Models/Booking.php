@@ -773,21 +773,33 @@ class Booking extends Model implements Commentable
         return $this->status === BookingStatus::Tentative;
     }
 
+    /**
+     * @param  Builder<static>  $bookings
+     */
     public function scopeOrdered(Builder $bookings): void
     {
         $bookings->orderBy('start_at')->orderBy('end_at');
     }
 
+    /**
+     * @param  Builder<static>  $bookings
+     */
     public function scopeNotCancelled(Builder $bookings): void
     {
         $bookings->whereNot('bookings.status', BookingStatus::Cancelled);
     }
 
+    /**
+     * @param  Builder<static>  $bookings
+     */
     public function scopeTodayOrFuture(Builder $bookings): void
     {
         $bookings->whereDate('end_at', '>=', Carbon::now());
     }
 
+    /**
+     * @param  Builder<static>  $bookings
+     */
     public function scopeBeforeToday(Builder $bookings): void
     {
         $bookings->whereDate('end_at', '<', Carbon::now());
@@ -795,6 +807,8 @@ class Booking extends Model implements Commentable
 
     /**
      * Bookings whose timeframe intersects [$from, $to] (inclusive).
+     *
+     * @param  Builder<static>  $bookings
      */
     public function scopeOverlapping(Builder $bookings, CarbonInterface $from, CarbonInterface $to): void
     {
@@ -804,6 +818,7 @@ class Booking extends Model implements Commentable
     }
 
     /**
+     * @param  Builder<static>  $bookings
      * @param  BookingAttendeeStatus[]  $status
      */
     public function scopeAttendeeStatus(Builder $bookings, User $attendee, array $status = []): void
@@ -850,6 +865,9 @@ class Booking extends Model implements Commentable
         );
     }
 
+    /**
+     * @param  Builder<static>  $bookings
+     */
     public function scopeForUser(Builder $bookings, User $user): void
     {
         if ($user->isSuspended()) {

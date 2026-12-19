@@ -498,6 +498,9 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
             ->exists();
     }
 
+    /**
+     * @param  Builder<static>  $users
+     */
     public function scopeHolding(Builder $users, Lock $key): void
     {
         $users->whereHas(
@@ -801,6 +804,9 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return (bool) $this->under_18;
     }
 
+    /**
+     * @param  Builder<static>  $query
+     */
     public function scopeOrdered(Builder $query): void
     {
         $query->orderBy('name');

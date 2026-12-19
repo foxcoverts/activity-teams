@@ -143,6 +143,9 @@ class Qualification extends Model
         return Palette::positive();
     }
 
+    /**
+     * @param  Builder<static>  $query
+     */
     public function scopeInDate(Builder $query, ?CarbonInterface $asOf = null): void
     {
         $date = ($asOf ?? now())->toDateString();

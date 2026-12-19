@@ -463,7 +463,7 @@ class Task extends Model implements Commentable
     }
 
     /**
-     * @param  Builder<Task>  $query
+     * @param  Builder<static>  $query
      */
     public function scopeOpen(Builder $query): void
     {
@@ -476,7 +476,7 @@ class Task extends Model implements Commentable
     /**
      * Default ordering for non-table lists. Do not apply as a global scope.
      *
-     * @param  Builder<Task>  $query
+     * @param  Builder<static>  $query
      */
     public function scopeOrderedForList(Builder $query): void
     {
@@ -488,7 +488,7 @@ class Task extends Model implements Commentable
     }
 
     /**
-     * @param  Builder<Task>  $query
+     * @param  Builder<static>  $query
      */
     public function scopeForTeam(Builder $query, Team $team): void
     {
@@ -498,7 +498,7 @@ class Task extends Model implements Commentable
     /**
      * Tasks visible to a user across tasks-enabled teams they currently belong to.
      *
-     * @param  Builder<Task>  $query
+     * @param  Builder<static>  $query
      */
     public function scopeVisibleTo(Builder $query, User $user): void
     {

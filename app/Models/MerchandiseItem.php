@@ -66,11 +66,17 @@ class MerchandiseItem extends Model
         return $this->hasMany(MerchandiseItemVariant::class)->orderBy('sort')->orderBy('label');
     }
 
+    /**
+     * @param  Builder<static>  $query
+     */
     public function scopeForTeam(Builder $query, Team $team): void
     {
         $query->whereBelongsTo($team);
     }
 
+    /**
+     * @param  Builder<static>  $query
+     */
     public function scopeAvailable(Builder $query): void
     {
         $query->where('availability', MerchandiseAvailability::Available);

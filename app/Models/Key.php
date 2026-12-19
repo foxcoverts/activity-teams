@@ -149,6 +149,9 @@ class Key extends Model
             ->all();
     }
 
+    /**
+     * @param  Builder<static>  $keys
+     */
     public function scopeRelevantTo(Builder $keys, Team $team): void
     {
         $keys->where(function (Builder $keys) use ($team): void {
