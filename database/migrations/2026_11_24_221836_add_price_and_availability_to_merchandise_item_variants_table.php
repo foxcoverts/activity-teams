@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('merchandise_item_variants', function (Blueprint $table) {
+        Schema::table('merchandise_item_variants', function (Blueprint $table): void {
             if (! Schema::hasColumn('merchandise_item_variants', 'price')) {
                 $table->decimal('price', 8, 2)->default(0)->after('label');
             }
@@ -18,7 +18,7 @@ return new class extends Migration
             }
         });
 
-        Schema::table('merchandise_item_variants', function (Blueprint $table) {
+        Schema::table('merchandise_item_variants', function (Blueprint $table): void {
             $sm = Schema::getConnection()->getSchemaBuilder();
             $indexes = collect($sm->getIndexes('merchandise_item_variants'))
                 ->pluck('name');
@@ -31,7 +31,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('merchandise_item_variants', function (Blueprint $table) {
+        Schema::table('merchandise_item_variants', function (Blueprint $table): void {
             $sm = Schema::getConnection()->getSchemaBuilder();
             $indexes = collect($sm->getIndexes('merchandise_item_variants'))
                 ->pluck('name');

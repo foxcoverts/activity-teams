@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('merchandise_items', function (Blueprint $table) {
+        Schema::table('merchandise_items', function (Blueprint $table): void {
             $table->foreignUlid('merchandise_supplier_id')
                 ->nullable()
                 ->after('team_id')
@@ -19,7 +19,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('merchandise_items', function (Blueprint $table) {
+        Schema::table('merchandise_items', function (Blueprint $table): void {
             $table->dropConstrainedForeignId('merchandise_supplier_id');
         });
     }

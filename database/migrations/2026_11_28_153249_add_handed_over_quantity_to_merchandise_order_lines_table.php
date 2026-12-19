@@ -8,14 +8,14 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('merchandise_order_lines', function (Blueprint $table) {
+        Schema::table('merchandise_order_lines', function (Blueprint $table): void {
             $table->unsignedInteger('handed_over_quantity')->default(0)->after('quantity');
         });
     }
 
     public function down(): void
     {
-        Schema::table('merchandise_order_lines', function (Blueprint $table) {
+        Schema::table('merchandise_order_lines', function (Blueprint $table): void {
             $table->dropColumn('handed_over_quantity');
         });
     }

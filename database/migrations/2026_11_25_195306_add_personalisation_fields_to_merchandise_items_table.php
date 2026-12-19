@@ -8,14 +8,14 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('merchandise_items', function (Blueprint $table) {
+        Schema::table('merchandise_items', function (Blueprint $table): void {
             $table->json('personalisation_fields')->nullable()->after('description');
         });
     }
 
     public function down(): void
     {
-        Schema::table('merchandise_items', function (Blueprint $table) {
+        Schema::table('merchandise_items', function (Blueprint $table): void {
             $table->dropColumn('personalisation_fields');
         });
     }
