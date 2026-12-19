@@ -73,10 +73,10 @@ class EditBooking extends EditRecord
             return;
         }
 
-        app(UpdateBookingStatusAction::class)(
-            $this->record,
-            $actor,
-        );
+        $booking = $this->getRecord();
+        abort_unless($booking instanceof Booking, 404);
+
+        app(UpdateBookingStatusAction::class)($booking, $actor);
     }
 
     protected function getRedirectUrl(): string

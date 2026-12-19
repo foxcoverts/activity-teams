@@ -23,6 +23,9 @@ class EditUser extends EditRecord
 
     protected function getHeaderActions(): array
     {
+        $user = $this->getRecord();
+        abort_unless($user instanceof User, 404);
+
         return [
             ViewAction::make(),
             DeleteAction::make()
@@ -34,7 +37,7 @@ class EditUser extends EditRecord
                     }
                 }),
             RestoreAction::make(),
-            ActionGroup::make(SuspensionActions::list($this->getRecord()))
+            ActionGroup::make(SuspensionActions::list($user))
                 ->label(__('More actions'))
                 ->icon(Heroicon::EllipsisVertical)
                 ->color(Palette::neutral())
