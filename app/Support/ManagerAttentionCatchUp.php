@@ -14,10 +14,13 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * @phpstan-type AttentionItem array{booking: Booking, triage: TentativeTriage, tier: ScheduleNudgeTier, label: string, team: Team}
+ */
 final class ManagerAttentionCatchUp
 {
     /**
-     * @return array{new: Collection<int, array{booking: Booking, triage: TentativeTriage, tier: ScheduleNudgeTier, label: string, team: Team}>, outstanding: Collection<int, array{booking: Booking, triage: TentativeTriage, tier: ScheduleNudgeTier, label: string, team: Team}>}
+     * @return array{new: Collection<int, AttentionItem>, outstanding: Collection<int, AttentionItem>}
      */
     public function due(User $user): array
     {
@@ -105,7 +108,7 @@ final class ManagerAttentionCatchUp
     }
 
     /**
-     * @param  Collection<int, array{booking: Booking, triage: TentativeTriage, tier: ScheduleNudgeTier, label: string, team: Team}>  $items
+     * @param  Collection<int, AttentionItem>  $items
      */
     public function stamp(User $user, Collection $items): void
     {
