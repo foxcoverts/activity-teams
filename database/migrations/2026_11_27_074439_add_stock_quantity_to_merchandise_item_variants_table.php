@@ -8,14 +8,14 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('merchandise_item_variants', function (Blueprint $table) {
+        Schema::table('merchandise_item_variants', function (Blueprint $table): void {
             $table->unsignedInteger('stock_quantity')->default(0)->after('price');
         });
     }
 
     public function down(): void
     {
-        Schema::table('merchandise_item_variants', function (Blueprint $table) {
+        Schema::table('merchandise_item_variants', function (Blueprint $table): void {
             $table->dropColumn('stock_quantity');
         });
     }
