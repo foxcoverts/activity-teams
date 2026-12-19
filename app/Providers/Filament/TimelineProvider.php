@@ -554,7 +554,7 @@ class TimelineProvider extends ServiceProvider
 
     /**
      * @param  iterable<mixed>  $ids
-     * @return Collection<int, string>
+     * @return Collection<int, non-falsy-string>
      */
     protected static function linkedUsers(
         Timeline $timeline,
@@ -589,7 +589,7 @@ class TimelineProvider extends ServiceProvider
     }
 
     /**
-     * @param  Collection<int, string>  $labels
+     * @param  Collection<int, covariant string>  $labels
      */
     protected static function naturalList(Collection $labels): string
     {
