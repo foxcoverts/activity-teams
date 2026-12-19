@@ -17,7 +17,6 @@ use App\Support\MerchandiseVariantOptions;
 use App\Tours\TourTarget;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
-use Filament\Forms\Components\Component;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Placeholder;
@@ -27,12 +26,14 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Livewire\Component as LivewireComponent;
 
@@ -273,13 +274,14 @@ class MerchandiseItemForm
                                             ])
                                             ->addActionLabel(__('Add variant'))
                                             ->mutateRelationshipDataBeforeFillUsing(function (array $data): array {
-                                                if (! filled($data['id'] ?? null)) {
+                                                if (blank($data['id'] ?? null)) {
                                                     return $data;
                                                 }
 
                                                 $variant = MerchandiseItemVariant::query()
                                                     ->with('optionValues')
-                                                    ->find($data['id']);
+                                                    ->whereKey($data['id'])
+                                                    ->first();
 
                                                 if ($variant === null) {
                                                     return $data;
@@ -402,7 +404,7 @@ class MerchandiseItemForm
     }
 
     /**
-     * @param  array<string, mixed>  $optionAxes
+     * @param  array<array-key, mixed>  $optionAxes
      * @return list<Component>
      */
     private static function setPriceSchema(
@@ -416,7 +418,7 @@ class MerchandiseItemForm
                 continue;
             }
 
-            $options = collect($axis['values'] ?? [])
+            $options = collect(Arr::wrap($axis['values'] ?? []))
                 ->filter(fn (mixed $value): bool => is_array($value) && filled($value['label'] ?? null))
                 ->mapWithKeys(function (array $value, string|int $valueKey): array {
                     $id = $value['id'] ?? $valueKey;
@@ -429,7 +431,7 @@ class MerchandiseItemForm
                 continue;
             }
 
-            $fields[] = Select::make('filters.'.(string) ($axis['id'] ?? $axisKey))
+            $fields[] = Select::make('filters.'.($axis['id'] ?? $axisKey))
                 ->label((string) $axis['name'])
                 ->options($options)
                 ->placeholder(__('Any value'))
@@ -471,7 +473,7 @@ class MerchandiseItemForm
             }
 
             $matches = $constraints->every(function (string $valueId, mixed $axisKey) use ($variant): bool {
-                $selected = data_get($variant, 'option_value_ids.'.(string) $axisKey);
+                $selected = data_get($variant, 'option_value_ids.'.$axisKey);
 
                 return filled($selected) && (string) $selected === $valueId;
             });
@@ -491,7 +493,7 @@ class MerchandiseItemForm
     }
 
     /**
-     * @param  array<string, mixed>  $optionAxes
+     * @param  array<array-key, mixed>  $optionAxes
      * @return list<Component>
      */
     private static function variantSchema(
@@ -517,7 +519,7 @@ class MerchandiseItemForm
                 ->visible(fn (Get $get): bool => filled($get('label')));
 
             foreach ($axes as $axisKey => $axis) {
-                $options = collect($axis['values'] ?? [])
+                $options = collect(Arr::wrap($axis['values'] ?? []))
                     ->filter(fn (mixed $value): bool => is_array($value) && filled($value['label'] ?? null))
                     ->mapWithKeys(function (array $value, string|int $valueKey): array {
                         $id = $value['id'] ?? $valueKey;
@@ -532,7 +534,7 @@ class MerchandiseItemForm
                     })
                     ->all();
 
-                $fields[] = Select::make('option_value_ids.'.(string) ($axis['id'] ?? $axisKey))
+                $fields[] = Select::make('option_value_ids.'.($axis['id'] ?? $axisKey))
                     ->label((string) $axis['name'])
                     ->options($options)
                     ->required();
@@ -574,7 +576,7 @@ class MerchandiseItemForm
     {
         unset($data['option_value_ids']);
 
-        if (! filled($data['label'] ?? null)) {
+        if (blank($data['label'] ?? null)) {
             $data['label'] = __('Variant');
         }
 
@@ -592,7 +594,7 @@ class MerchandiseItemForm
     {
         $availability = static::normalizeAvailability($itemAvailability);
 
-        if ($availability === null) {
+        if (! $availability instanceof MerchandiseAvailability) {
             return;
         }
 
@@ -641,7 +643,7 @@ class MerchandiseItemForm
     }
 
     /**
-     * @param  array<int, mixed>  $axes
+     * @param  array<array-key, mixed>  $axes
      */
     public static function validateOptionAxisCount(array $axes, \Closure $fail): void
     {
@@ -657,8 +659,8 @@ class MerchandiseItemForm
     }
 
     /**
-     * @param  array<int, mixed>  $axes
-     * @param  array<int, mixed>  $variants
+     * @param  array<array-key, mixed>  $axes
+     * @param  array<array-key, mixed>  $variants
      */
     public static function validateUniqueOptionCombinations(array $axes, array $variants, \Closure $fail): void
     {
@@ -677,7 +679,7 @@ class MerchandiseItemForm
                 continue;
             }
 
-            $valueIds = collect($variant['option_value_ids'] ?? [])
+            $valueIds = collect(Arr::wrap($variant['option_value_ids'] ?? []))
                 ->filter(fn (mixed $id): bool => filled($id))
                 ->map(fn (mixed $id): string => (string) $id)
                 ->values();
@@ -686,7 +688,7 @@ class MerchandiseItemForm
                 continue;
             }
 
-            $key = MerchandiseVariantOptions::combinationKey($valueIds->all());
+            $key = MerchandiseVariantOptions::combinationKey($valueIds->values()->all());
 
             if (isset($seen[$key])) {
                 $fail(__('Each variant must use a unique combination of options.'));
@@ -699,20 +701,18 @@ class MerchandiseItemForm
     }
 
     /**
-     * @param  array<int, mixed>  $axes
+     * @param  array<array-key, mixed>  $axes
      */
     private static function axesHaveValues(array $axes): bool
     {
         return collect($axes)
             ->filter(fn (mixed $axis): bool => is_array($axis) && filled($axis['name'] ?? null))
-            ->contains(function (array $axis): bool {
-                return collect($axis['values'] ?? [])
-                    ->contains(fn (mixed $value): bool => is_array($value) && filled($value['label'] ?? null));
-            });
+            ->contains(fn (array $axis): bool => collect(Arr::wrap($axis['values'] ?? []))
+                ->contains(fn (mixed $value): bool => is_array($value) && filled($value['label'] ?? null)));
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<array-key, mixed>
      */
     private static function optionAxesFromLivewire(LivewireComponent $livewire): array
     {
