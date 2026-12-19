@@ -19,6 +19,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
+use Throwable;
 
 class AudienceQualificationTest extends TestCase
 {
@@ -192,13 +193,13 @@ class AudienceQualificationTest extends TestCase
 
         $this->assertThrows(
             fn () => $pairing->delete(),
-            fn (ValidationException $exception): bool => array_key_exists('audience_id', $exception->errors()),
+            fn (Throwable $exception): bool => $exception instanceof ValidationException && array_key_exists('audience_id', $exception->errors()),
         );
         $this->assertModelExists($pairing);
 
         $this->assertThrows(
             fn () => $pairing->audience->delete(),
-            fn (ValidationException $exception): bool => array_key_exists('name', $exception->errors()),
+            fn (Throwable $exception): bool => $exception instanceof ValidationException && array_key_exists('name', $exception->errors()),
         );
         $this->assertModelExists($audience);
     }
