@@ -87,10 +87,8 @@ class ViewMerchandiseBackorder extends ViewRecord
             Action::make('downloadCsv')
                 ->label(__('Download CSV'))
                 ->icon(Heroicon::OutlinedArrowDownTray)
-                ->visible(fn (): bool => $this->getRecord()->lines()->exists())
-                ->action(function (): StreamedResponse {
-                    /** @var MerchandiseBackorder $record */
-                    $record = $this->getRecord();
+                ->visible(fn (MerchandiseBackorder $record): bool => $record->lines()->exists())
+                ->action(function (MerchandiseBackorder $record): StreamedResponse {
                     $exporter = app(MerchandiseBackorderExporter::class);
                     $csv = $exporter->toCsv($record);
 
@@ -105,8 +103,8 @@ class ViewMerchandiseBackorder extends ViewRecord
             Action::make('backToBoard')
                 ->label(__('Back to board'))
                 ->icon(Heroicon::OutlinedArrowLeft)
-                ->url(fn (): string => MerchandiseBackorderResource::getUrl('index', [
-                    'supplierId' => $this->getRecord()->merchandise_supplier_id,
+                ->url(fn (MerchandiseBackorder $record): string => MerchandiseBackorderResource::getUrl('index', [
+                    'supplierId' => $record->merchandise_supplier_id,
                     'orderKey' => 'draft',
                 ])),
         ];
