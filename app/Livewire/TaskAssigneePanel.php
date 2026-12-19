@@ -7,6 +7,7 @@ use App\Actions\ClearTaskAssigneeAction;
 use App\Actions\ResendTaskIcsAction;
 use App\Actions\RespondToTaskAssigneeAction;
 use App\Enums\TaskAttendeeStatus;
+use App\Filament\Support\Forms\EnumSelect;
 use App\Filament\Support\Forms\PersonSelect;
 use App\Filament\Teams\Resources\Members\MemberResource;
 use App\Filament\Teams\Resources\Tasks\Schemas\TaskForm;
@@ -17,7 +18,6 @@ use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
-use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Concerns\InteractsWithSchemas;
@@ -154,11 +154,10 @@ class TaskAssigneePanel extends Component implements HasActions, HasSchemas
                 'status' => $this->task($this->record->getKey())->attendance?->status?->value,
             ])
             ->schema([
-                Select::make('status')
+                EnumSelect::make('status')
                     ->label(__('Response'))
                     ->options(TaskAttendeeStatus::class)
-                    ->required()
-                    ->native(false),
+                    ->required(),
             ])
             ->action(function (array $data): void {
                 $actor = $this->viewer();
