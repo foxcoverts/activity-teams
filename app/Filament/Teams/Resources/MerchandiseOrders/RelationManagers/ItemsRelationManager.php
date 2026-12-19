@@ -447,6 +447,10 @@ class ItemsRelationManager extends RelationManager
 
     public static function getBadge(Model $ownerRecord, string $pageClass): ?string
     {
+        if (! $ownerRecord instanceof MerchandiseOrder) {
+            return null;
+        }
+
         $count = $ownerRecord->lines()->count();
 
         return $count > 0 ? (string) $count : null;
@@ -674,7 +678,7 @@ class ItemsRelationManager extends RelationManager
 
     protected function refreshOrderTotals(): void
     {
-        $this->getOwnerRecord()?->refresh()->unsetRelation('lines');
+        $this->getOwnerRecord()->refresh()->unsetRelation('lines');
         $this->resetTable();
         $this->dispatch('merchandise-order-totals-updated');
     }
