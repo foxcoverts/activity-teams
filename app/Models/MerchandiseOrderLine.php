@@ -39,21 +39,33 @@ class MerchandiseOrderLine extends Model
         'sort',
     ];
 
+    /**
+     * @return BelongsTo<MerchandiseOrder, $this>
+     */
     public function order(): BelongsTo
     {
         return $this->belongsTo(MerchandiseOrder::class, 'merchandise_order_id');
     }
 
+    /**
+     * @return BelongsTo<MerchandiseItem, $this>
+     */
     public function item(): BelongsTo
     {
         return $this->belongsTo(MerchandiseItem::class, 'merchandise_item_id');
     }
 
+    /**
+     * @return BelongsTo<MerchandiseItemVariant, $this>
+     */
     public function variant(): BelongsTo
     {
         return $this->belongsTo(MerchandiseItemVariant::class, 'merchandise_item_variant_id');
     }
 
+    /**
+     * @return BelongsTo<MerchandiseBackorder, $this>
+     */
     public function backorder(): BelongsTo
     {
         return $this->belongsTo(MerchandiseBackorder::class, 'merchandise_backorder_id');

@@ -35,16 +35,25 @@ class MerchandiseSupplier extends Model
         });
     }
 
+    /**
+     * @return BelongsTo<Team, $this>
+     */
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
     }
 
+    /**
+     * @return HasMany<MerchandiseItem, $this>
+     */
     public function items(): HasMany
     {
         return $this->hasMany(MerchandiseItem::class);
     }
 
+    /**
+     * @return HasMany<MerchandiseBackorder, $this>
+     */
     public function backorders(): HasMany
     {
         return $this->hasMany(MerchandiseBackorder::class);
