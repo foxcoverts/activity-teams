@@ -4,6 +4,8 @@ namespace App\Filament\Teams\Resources\Members\Tables;
 
 use App\Enums\AccountStatus;
 use App\Enums\MembershipRole;
+use App\Filament\Support\Tables\AccountStatusFilter;
+use App\Filament\Support\Tables\EnumSelectFilter;
 use App\Filament\Support\Tables\PersonColumn;
 use App\Filament\Teams\Resources\Members\MemberResource;
 use App\Models\Lock;
@@ -29,7 +31,7 @@ class MembersTable
                 PersonColumn::make('name')
                     ->searchable(),
                 TextColumn::make('membership_role')
-                    ->label('Role')
+                    ->label(__('Role'))
                     ->badge()
                     ->state(fn (User $record): ?MembershipRole => MemberResource::roleOnCurrentTeam($record)),
                 TextColumn::make('status')
@@ -48,8 +50,24 @@ class MembersTable
                     ->visible(fn (): bool => MemberResource::teamLocks()->isNotEmpty()),
             ])
             ->filters([
+                EnumSelectFilter::make('role')
+                    ->options(MembershipRole::class)
+                    ->query(function (Builder $query, array $data): Builder {
+                        $value = $data['value'] ?? null;
+                        $role = is_string($value) ? MembershipRole::tryFrom($value) : null;
+                        $team = MemberResource::currentTeam();
+
+                        if ($role === null || $team === null) {
+                            return $query;
+                        }
+
+                        return $query->whereHas('teams', fn (Builder $teams): Builder => $teams
+                            ->whereKey($team->getKey())
+                            ->where('team_user.role', $role));
+                    }),
+                AccountStatusFilter::make(),
                 Filter::make('not_accepted')
-                    ->label('Not yet accepted')
+                    ->label(__('Not yet accepted'))
                     ->query(fn (Builder $query): Builder => $query->whereNull('users.email')->whereNull('users.deleted_at')),
                 Filter::make('email_bounced')
                     ->label(__('Email bounced'))

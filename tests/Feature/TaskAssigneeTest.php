@@ -13,6 +13,7 @@ use App\Enums\MembershipRole;
 use App\Enums\TaskAttendeeStatus;
 use App\Enums\TaskStatus;
 use App\Filament\Admin\Resources\Users\UserResource;
+use App\Filament\Support\Forms\EnumSelect;
 use App\Filament\Support\Tables\PersonColumn;
 use App\Filament\Teams\Resources\Members\MemberResource;
 use App\Filament\Teams\Resources\Tasks\Pages\EditTask;
@@ -601,9 +602,16 @@ class TaskAssigneeTest extends TestCase
 
         Livewire::test(TaskAssigneePanel::class, ['record' => $task])
             ->assertActionHasLabel('assign', 'Reassign')
-            ->callAction('overrideStatus', data: [
+            ->mountAction('overrideStatus')
+            ->assertSchemaComponentExists('status', checkComponentUsing: function (EnumSelect $field): bool {
+                $label = $field->getOptionLabel();
+
+                return $label !== null && str_contains($label, '<svg') && str_contains($label, 'Accepted');
+            })
+            ->fillForm([
                 'status' => TaskAttendeeStatus::Tentative->value,
             ])
+            ->callMountedAction()
             ->assertNotified();
 
         $this->assertSame(TaskAttendeeStatus::Tentative, $task->fresh()->attendance?->status);

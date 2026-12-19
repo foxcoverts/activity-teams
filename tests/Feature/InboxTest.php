@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Enums\InboxReadState;
 use App\Enums\MailGroup;
 use App\Enums\TentativeTriage;
 use App\Filament\Member\Resources\Inbox\InboxResource;
 use App\Filament\Member\Resources\Inbox\Pages\ListNotifications;
 use App\Filament\Navigation\CrossPanelLinks;
+use App\Filament\Support\Tables\EnumSelectFilter;
 use App\Livewire\NotificationCentre;
 use App\Mail\LeadNeededMail;
 use App\Models\Booking;
@@ -272,6 +274,28 @@ class InboxTest extends TestCase
             ->assertSeeHtml('inbox-notification--read');
     }
 
+    public function test_inbox_group_filter_only_offers_released_groups_and_filters_notification_data(): void
+    {
+        $manager = User::factory()->teamManager()->create();
+        $booking = Booking::factory()->create(['team_id' => $manager->managedTeams()->firstOrFail()->id]);
+        $manager->notify(new LeadNeededNotification($booking, null));
+        $notice = $manager->notifications()->firstOrFail();
+        Filament::setCurrentPanel('member');
+        $this->actingAs($manager);
+
+        Livewire::test(ListNotifications::class)
+            ->assertTableFilterExists('group', function (EnumSelectFilter $filter): bool {
+                $options = $filter->getFormField()->getOptions();
+
+                return ! isset($options[MailGroup::Account->value])
+                    && str_contains($options[MailGroup::Bookings->value], '<svg');
+            })
+            ->filterTable('group', MailGroup::Bookings)
+            ->assertCanSeeTableRecords([$notice])
+            ->filterTable('group', MailGroup::News)
+            ->assertCanNotSeeTableRecords([$notice]);
+    }
+
     public function test_filtering_shows_only_unread_or_only_read_notifications(): void
     {
         $manager = User::factory()->teamManager()->create();
@@ -291,11 +315,18 @@ class InboxTest extends TestCase
             ->assertCanSeeTableRecords([$unread, $read])
             ->assertSee('Mark all read')
             ->assertSeeHtml('actions.markAllRead')
-            ->filterTable('read_state', 'unread')
+            ->assertTableFilterExists('read_state', function (EnumSelectFilter $filter): bool {
+                $options = $filter->getFormField()->getOptions();
+
+                return array_keys($options) === ['unread', 'read']
+                    && str_contains($options['unread'], '<svg')
+                    && str_contains($options['read'], '<svg');
+            })
+            ->filterTable('read_state', InboxReadState::Unread)
             ->assertCanSeeTableRecords([$unread])
             ->assertCanNotSeeTableRecords([$read])
             ->assertActionVisible(TestAction::make('markAllRead')->table())
-            ->filterTable('read_state', 'read')
+            ->filterTable('read_state', InboxReadState::Read)
             ->assertCanSeeTableRecords([$read])
             ->assertCanNotSeeTableRecords([$unread])
             ->assertActionHidden(TestAction::make('markAllRead')->table())
