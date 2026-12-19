@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Enums\TeamFeature;
 use App\Filament\Teams\Resources\Bookings\Pages\ViewBooking;
@@ -66,6 +67,38 @@ class TaskManagementTest extends TestCase
                 TestAction::make('edit')->table($task),
                 TaskResource::getUrl('edit', ['record' => $task], panel: 'teams', tenant: $team),
             );
+    }
+
+    public function test_active_task_filters_show_enum_icons_and_clear_independently(): void
+    {
+        $team = Team::factory()->withTasks()->create();
+        $this->actingAs(User::factory()->teamManager($team)->create());
+        $urgent = Task::factory()->forTeam($team)->highPriority()->create();
+        $started = Task::factory()->forTeam($team)->inProcess()->create();
+        $completed = Task::factory()->forTeam($team)->completed()->create();
+
+        $list = Livewire::test(ListTasks::class)
+            ->assertCanSeeTableRecords([$urgent, $started])
+            ->assertCanNotSeeTableRecords([$completed])
+            ->filterTable('priority', '1')
+            ->assertCanSeeTableRecords([$urgent])
+            ->assertCanNotSeeTableRecords([$started, $completed]);
+
+        $indicators = $list->instance()->getTable()->getFilterIndicators();
+        $this->assertCount(2, $indicators);
+        [$status, $priority] = $indicators;
+        $this->assertSame(2, substr_count((string) $status->getLabel(), '<svg'));
+        $this->assertSame(TaskPriority::High->getColor(), $priority->getColor());
+        $list->assertSeeHtml((string) $status->getLabel())
+            ->assertSeeHtml((string) $priority->getLabel())
+            ->removeTableFilter('priority')
+            ->assertDontSeeHtml((string) $priority->getLabel())
+            ->assertCanSeeTableRecords([$urgent, $started])
+            ->assertCanNotSeeTableRecords([$completed])
+            ->removeTableFilter('status')
+            ->assertCanSeeTableRecords([$urgent, $started, $completed]);
+
+        $this->assertSame([], $list->instance()->getTable()->getFilterIndicators());
     }
 
     public function test_managers_can_create_and_members_can_complete_tasks_when_enabled(): void

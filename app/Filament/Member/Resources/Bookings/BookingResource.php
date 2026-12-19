@@ -7,6 +7,7 @@ use App\Filament\Bookings\BookingActivityColumn;
 use App\Filament\Bookings\BookingStartDateGroup;
 use App\Filament\Bookings\SearchesBookingsGlobally;
 use App\Filament\Member\Resources\Bookings\Pages\ListBookings;
+use App\Filament\Support\Tables\EnumSelectFilter;
 use App\Filament\Teams\Resources\Bookings\BookingResource as TeamsBookingResource;
 use App\Models\Booking;
 use App\Tours\TourTarget;
@@ -79,7 +80,6 @@ class BookingResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->recordTitleAttribute('display_name')
             ->extraAttributes(TourTarget::attributes('member.bookings.list'))
             ->recordUrl(fn (Booking $record): string => static::viewUrl($record))
             ->defaultGroup(BookingStartDateGroup::make())
@@ -99,7 +99,7 @@ class BookingResource extends Resource
                 BookingActivityColumn::attendanceStatusColumn(),
             ])
             ->filters([
-                SelectFilter::make('status')->options(BookingStatus::class),
+                EnumSelectFilter::make('status')->options(BookingStatus::class),
                 SelectFilter::make('team_id')
                     ->label(__('Team'))
                     ->options(fn (): array => auth()->user()?->teams()->orderBy('teams.name')->pluck('teams.name', 'teams.id')->all() ?? []),

@@ -5,6 +5,7 @@ namespace App\Filament\Teams\Resources\Bookings\Tables;
 use App\Enums\BookingStatus;
 use App\Filament\Bookings\BookingActivityColumn;
 use App\Filament\Bookings\BookingStartDateGroup;
+use App\Filament\Support\Tables\EnumSelectFilter;
 use App\Filament\Teams\Resources\Bookings\BookingStatusActions;
 use App\Filament\Teams\Resources\Bookings\Pages\ListBookings;
 use App\Models\Booking;
@@ -18,7 +19,6 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\Filter;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -27,7 +27,6 @@ class BookingsTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->recordTitleAttribute('display_name')
             ->extraAttributes(TourTarget::attributes('teams.bookings.list'))
             ->defaultGroup(BookingStartDateGroup::make())
             ->groupingSettingsHidden()
@@ -46,7 +45,7 @@ class BookingsTable
                 BookingActivityColumn::attendanceStatusColumn(),
             ])
             ->filters([
-                SelectFilter::make('status')->options(BookingStatus::class),
+                EnumSelectFilter::make('status')->options(BookingStatus::class),
                 Filter::make('schedule')
                     ->label(__('Dates'))
                     ->schema([
