@@ -15,12 +15,12 @@ class CompleteDebriefAction
 {
     /**
      * @param  array{
-     *     hours: float|string|int,
-     *     participant_count: int|string,
+     *     hours?: float|string|int|null,
+     *     participant_count?: int|string|null,
      *     weather?: WeatherCondition|string|null,
      *     notes?: string|null,
-     *     equipment_set_ids?: list<string>,
-     *     marks: array<string, string>
+     *     equipment_set_ids?: list<string|null>,
+     *     marks?: array<string, string>
      * }  $data
      */
     public function __invoke(Booking $booking, User $actor, array $data): BookingDebrief
