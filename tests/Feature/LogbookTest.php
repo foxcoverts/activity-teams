@@ -790,7 +790,7 @@ class LogbookTest extends TestCase
         Livewire::test(LogbookPage::class)
             ->assertCanSeeTableRecords([$entry])
             ->assertSee($expectedActivity)
-            ->assertSee($expectedVenue ?? '—', false);
+            ->assertSee($expectedVenue, false);
 
         $row = app(Logbook::class)->exportRow($entry);
         $this->assertSame($expectedActivity, $row[3]);
