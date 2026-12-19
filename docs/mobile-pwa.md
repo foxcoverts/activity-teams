@@ -9,8 +9,8 @@ Priorities and design for a **dedicated mobile PWA** at `/m`, separate from the 
 | Piece | Status |
 | --- | --- |
 | **Early installable shell** | Done — `public/site.webmanifest` (`start_url` `/m`, `scope` `/m`), [`public/sw.js`](../public/sw.js) + offline fallback. |
-| **Dedicated `/m` client (MVP)** | In progress — Slices 0–4 built (shell, bookings, inbox, person/contact/roster, offline read). Home still shows a temporary “in development” notice until Slice 5. |
-| **Offline read — today and tomorrow (MVP Slice 4)** | Built — awaiting product-owner HTTPS verification. Rota, booking details and permitted guest-list people (contacts, quals, keys) warm into IndexedDB; local US-58 with audit sync. |
+| **Dedicated `/m` client (MVP)** | In progress — Slices 0–4 done (shell, bookings, inbox, person/contact/roster, offline read). Home still shows a temporary “in development” notice until Slice 5. |
+| **Offline read — today and tomorrow (MVP Slice 4)** | Done — product owner verified offline reads locally. Rota, booking details and permitted guest-list people (contacts, quals, keys) warm into IndexedDB; local US-58 with audit sync. |
 | **Whole-team directory / rollcall + write outbox** | Beyond MVP — design kept below. |
 
 Phase 0 must not be described as “offline ready” or as the finished mobile product. Auto-switch Filament → `/m` stays **off** until MVP slices pass.
