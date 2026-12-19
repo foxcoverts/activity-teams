@@ -94,9 +94,7 @@ trait HasPersonStack
         // Prefer related models when the column name is dotted (e.g. managers.name):
         // Filament only treats dotted names as relationships for eager-loading /
         // getRelatedRecords(), while getState() becomes attribute values (names).
-        $related = method_exists($this, 'getRelatedRecords')
-            ? $this->normalizePeople($this->getRelatedRecords())
-            : collect();
+        $related = $this->normalizePeople($this->getRelatedRecords());
 
         if ($related->isNotEmpty()) {
             return $related;
