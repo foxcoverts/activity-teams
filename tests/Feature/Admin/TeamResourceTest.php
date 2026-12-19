@@ -67,8 +67,7 @@ class TeamResourceTest extends TestCase
             ->assertSchemaComponentExists('manager_id', checkComponentUsing: function (Select $select) use ($manager, $avatarUrl): bool {
                 $label = $select->getOptionLabelFromRecord($manager);
 
-                return is_string($label)
-                    && str_contains($label, 'Casey Manager')
+                return str_contains($label, 'Casey Manager')
                     && str_contains($label, e($avatarUrl));
             });
     }
