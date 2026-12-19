@@ -14,11 +14,11 @@ use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Number;
 
 class MerchandiseOrderTreasurerRequestMail extends Mailable implements ShouldQueue
 {
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
     public bool $deleteWhenMissingModels = true;
 
@@ -61,17 +61,17 @@ class MerchandiseOrderTreasurerRequestMail extends Mailable implements ShouldQue
 
                 return [
                     'description' => $description,
-                    'total' => Number::currency($line->lineTotal(), 'GBP', 'en_GB'),
+                    'total' => MerchandiseVat::formatCurrency($line->lineTotal()),
                 ];
             })
             ->values()
             ->all();
 
-        $this->itemsSubtotalLabel = Number::currency($this->order->itemsSubtotal(), 'GBP', 'en_GB');
-        $this->orderDiscountLabel = Number::currency((float) $this->order->order_discount, 'GBP', 'en_GB');
+        $this->itemsSubtotalLabel = MerchandiseVat::formatCurrency($this->order->itemsSubtotal());
+        $this->orderDiscountLabel = MerchandiseVat::formatCurrency((float) $this->order->order_discount);
         $this->vatLabel = MerchandiseVat::includedRowLabel();
-        $this->vatAmountLabel = Number::currency($this->order->vatTotal(), 'GBP', 'en_GB');
-        $this->amountDueLabel = Number::currency((float) $this->order->amount_due, 'GBP', 'en_GB');
+        $this->vatAmountLabel = MerchandiseVat::formatCurrency($this->order->vatTotal());
+        $this->amountDueLabel = MerchandiseVat::formatCurrency((float) $this->order->amount_due);
         $this->hasOrderDiscount = (float) $this->order->order_discount > 0;
         $this->hasVat = $this->order->vatTotal() > 0;
         // Only when a discount makes subtotal differ from total due
@@ -80,16 +80,16 @@ class MerchandiseOrderTreasurerRequestMail extends Mailable implements ShouldQue
 
     public function envelope(): Envelope
     {
-        $memberName = $this->order->user?->name ?? __('A member');
+        $memberName = $this->order->user->name ?? __('A member');
         $team = $this->order->team;
 
         $envelope = new Envelope(
-            subject: $this->isUpdate
-                ? __('Order changed for :name — please sort payment difference', ['name' => $memberName])
-                : __('Please arrange payment for :name', ['name' => $memberName]),
             replyTo: filled($this->actor->email)
                 ? [new Address($this->actor->email, $this->actor->name)]
                 : [],
+            subject: $this->isUpdate
+                ? __('Order changed for :name — please sort payment difference', ['name' => $memberName])
+                : __('Please arrange payment for :name', ['name' => $memberName]),
         );
 
         if ($team === null) {

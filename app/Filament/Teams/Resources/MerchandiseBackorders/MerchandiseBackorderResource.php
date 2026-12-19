@@ -48,7 +48,7 @@ class MerchandiseBackorderResource extends Resource
 
         $record->loadMissing('supplier');
 
-        $supplierName = $record->supplier?->name ?? __('Supplier');
+        $supplierName = $record->supplier->name ?? __('Supplier');
 
         if ($record->isDraft()) {
             return __('Draft — :supplier', ['supplier' => $supplierName]);

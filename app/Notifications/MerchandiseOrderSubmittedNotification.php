@@ -34,7 +34,7 @@ class MerchandiseOrderSubmittedNotification extends Notification
         $this->order->loadMissing('user');
 
         return __(':name submitted a shop order.', [
-            'name' => $this->order->user?->name ?? __('A member'),
+            'name' => $this->order->user->name ?? __('A member'),
         ]);
     }
 

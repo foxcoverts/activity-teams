@@ -108,16 +108,14 @@ class MerchandisePicking extends Page implements HasTable
                 Group::make('order.user_id')
                     ->label(__('Member'))
                     ->titlePrefixedWithLabel(false)
-                    ->getTitleFromRecordUsing(fn (MerchandiseOrderLine $record): string => $record->order?->user?->name ?? __('Unknown'))
+                    ->getTitleFromRecordUsing(fn (MerchandiseOrderLine $record): string => $record->order->user->name ?? __('Unknown'))
                     ->collapsible()
-                    ->orderQueryUsing(function (Builder $query, string $direction): Builder {
-                        return $query
-                            ->join('merchandise_orders', 'merchandise_orders.id', '=', 'merchandise_order_lines.merchandise_order_id')
-                            ->join('users', 'users.id', '=', 'merchandise_orders.user_id')
-                            ->orderBy('users.name', $direction)
-                            ->orderBy('merchandise_order_lines.created_at')
-                            ->select('merchandise_order_lines.*');
-                    }),
+                    ->orderQueryUsing(fn (Builder $query, string $direction): Builder => $query
+                        ->join('merchandise_orders', 'merchandise_orders.id', '=', 'merchandise_order_lines.merchandise_order_id')
+                        ->join('users', 'users.id', '=', 'merchandise_orders.user_id')
+                        ->orderBy('users.name', $direction === 'desc' ? 'desc' : 'asc')
+                        ->oldest('merchandise_order_lines.created_at')
+                        ->select('merchandise_order_lines.*')),
             )
             ->groupingSettingsHidden()
             ->columns([
@@ -146,7 +144,7 @@ class MerchandisePicking extends Page implements HasTable
                         }
 
                         return __('On hand (:count)', [
-                            'count' => (int) ($record->variant?->stock_quantity ?? 0),
+                            'count' => (int) ($record->variant->stock_quantity ?? 0),
                         ]);
                     }),
             ])
@@ -210,7 +208,7 @@ class MerchandisePicking extends Page implements HasTable
                                 ->helperText(function () use ($record): string {
                                     if ($record->isCupboardHandoverPath()) {
                                         return __('On hand: :count', [
-                                            'count' => (int) ($record->variant?->stock_quantity ?? 0),
+                                            'count' => (int) ($record->variant->stock_quantity ?? 0),
                                         ]);
                                     }
 
@@ -223,16 +221,16 @@ class MerchandisePicking extends Page implements HasTable
                         $quantity = $max === 1 ? 1 : (int) ($data['quantity'] ?? 0);
 
                         try {
-                            app(HandOverMerchandiseOrderLineAction::class)(
+                            resolve(HandOverMerchandiseOrderLineAction::class)(
                                 $record,
                                 $this->actor(),
                                 $quantity,
                             );
-                        } catch (ValidationException $exception) {
+                        } catch (ValidationException $validationException) {
                             Notification::make()
                                 ->danger()
                                 ->title(__('Could not hand over'))
-                                ->body(collect($exception->errors())->flatten()->first())
+                                ->body(collect($validationException->errors())->flatten()->first())
                                 ->send();
 
                             return;
@@ -263,7 +261,7 @@ class MerchandisePicking extends Page implements HasTable
             return $outstanding;
         }
 
-        return max(0, min($outstanding, (int) ($record->variant?->stock_quantity ?? 0)));
+        return max(0, min($outstanding, (int) ($record->variant->stock_quantity ?? 0)));
     }
 
     private function team(): Team
