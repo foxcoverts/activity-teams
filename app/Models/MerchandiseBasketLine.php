@@ -30,21 +30,33 @@ class MerchandiseBasketLine extends Model
         'personalisation',
     ];
 
+    /**
+     * @return BelongsTo<Team, $this>
+     */
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
     }
 
+    /**
+     * @return BelongsTo<User, $this>
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return BelongsTo<MerchandiseItem, $this>
+     */
     public function item(): BelongsTo
     {
         return $this->belongsTo(MerchandiseItem::class, 'merchandise_item_id');
     }
 
+    /**
+     * @return BelongsTo<MerchandiseItemVariant, $this>
+     */
     public function variant(): BelongsTo
     {
         return $this->belongsTo(MerchandiseItemVariant::class, 'merchandise_item_variant_id');

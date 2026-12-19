@@ -21,11 +21,17 @@ class MerchandiseItemOptionValue extends Model
         'sort',
     ];
 
+    /**
+     * @return BelongsTo<MerchandiseItemOptionAxis, $this>
+     */
     public function axis(): BelongsTo
     {
         return $this->belongsTo(MerchandiseItemOptionAxis::class, 'merchandise_item_option_axis_id');
     }
 
+    /**
+     * @return BelongsToMany<MerchandiseItemVariant, $this, MerchandiseItemVariantOption>
+     */
     public function variants(): BelongsToMany
     {
         return $this->belongsToMany(

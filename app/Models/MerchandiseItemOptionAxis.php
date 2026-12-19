@@ -20,11 +20,17 @@ class MerchandiseItemOptionAxis extends Model
         'sort',
     ];
 
+    /**
+     * @return BelongsTo<MerchandiseItem, $this>
+     */
     public function item(): BelongsTo
     {
         return $this->belongsTo(MerchandiseItem::class, 'merchandise_item_id');
     }
 
+    /**
+     * @return HasMany<MerchandiseItemOptionValue, $this>
+     */
     public function values(): HasMany
     {
         return $this->hasMany(MerchandiseItemOptionValue::class)->orderBy('sort')->orderBy('label');

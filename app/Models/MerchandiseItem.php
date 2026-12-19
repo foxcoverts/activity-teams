@@ -64,6 +64,9 @@ class MerchandiseItem extends Model
         return $this->belongsTo(Team::class);
     }
 
+    /**
+     * @return BelongsTo<MerchandiseSupplier, $this>
+     */
     public function supplier(): BelongsTo
     {
         return $this->belongsTo(MerchandiseSupplier::class, 'merchandise_supplier_id');
@@ -77,11 +80,17 @@ class MerchandiseItem extends Model
         return $this->hasMany(MerchandiseItemVariant::class)->orderBy('sort')->orderBy('label');
     }
 
+    /**
+     * @return HasMany<MerchandiseItemOptionAxis, $this>
+     */
     public function optionAxes(): HasMany
     {
         return $this->hasMany(MerchandiseItemOptionAxis::class)->orderBy('sort')->orderBy('name');
     }
 
+    /**
+     * @return HasMany<MerchandiseItemImage, $this>
+     */
     public function images(): HasMany
     {
         return $this->hasMany(MerchandiseItemImage::class)->orderBy('sort');

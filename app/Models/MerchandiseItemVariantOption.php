@@ -12,11 +12,17 @@ class MerchandiseItemVariantOption extends Pivot
 
     protected $table = 'merchandise_item_variant_options';
 
+    /**
+     * @return BelongsTo<MerchandiseItemVariant, $this>
+     */
     public function variant(): BelongsTo
     {
         return $this->belongsTo(MerchandiseItemVariant::class, 'merchandise_item_variant_id');
     }
 
+    /**
+     * @return BelongsTo<MerchandiseItemOptionValue, $this>
+     */
     public function optionValue(): BelongsTo
     {
         return $this->belongsTo(MerchandiseItemOptionValue::class, 'merchandise_item_option_value_id');

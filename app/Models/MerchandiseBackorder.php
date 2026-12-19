@@ -28,16 +28,25 @@ class MerchandiseBackorder extends Model
         return $team->getKey().':'.$supplier->getKey();
     }
 
+    /**
+     * @return BelongsTo<Team, $this>
+     */
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
     }
 
+    /**
+     * @return BelongsTo<MerchandiseSupplier, $this>
+     */
     public function supplier(): BelongsTo
     {
         return $this->belongsTo(MerchandiseSupplier::class, 'merchandise_supplier_id');
     }
 
+    /**
+     * @return HasMany<MerchandiseOrderLine, $this>
+     */
     public function lines(): HasMany
     {
         return $this->hasMany(MerchandiseOrderLine::class);

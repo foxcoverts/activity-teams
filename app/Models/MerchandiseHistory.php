@@ -66,6 +66,9 @@ class MerchandiseHistory extends Model
         return $this->belongsTo(MerchandiseItemVariant::class, 'merchandise_item_variant_id');
     }
 
+    /**
+     * @return BelongsTo<MerchandiseOrderLine, $this>
+     */
     public function orderLine(): BelongsTo
     {
         return $this->belongsTo(MerchandiseOrderLine::class, 'merchandise_order_line_id');
