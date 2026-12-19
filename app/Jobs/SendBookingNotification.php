@@ -14,6 +14,7 @@ use App\Notifications\BookingHeldNotification;
 use App\Notifications\BookingInvitationNotification;
 use App\Support\BookingNotificationWindow;
 use App\Support\MailPreference;
+use Illuminate\Contracts\Mail\Mailable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\SerializesModels;
@@ -120,7 +121,7 @@ class SendBookingNotification implements ShouldQueue
      */
     private function sendStatus(
         Booking $booking,
-        callable $message,
+        callable|Mailable $message,
         bool $skipDeclined = false,
         bool $skipOrdinaryDeclined = false,
         ?array $onlyUserIds = null,
