@@ -67,6 +67,7 @@ class PwaShellTest extends TestCase
             ->assertSee('data-mobile-offline-shell', false)
             ->assertSee('data-mobile-offline-root', false)
             ->assertSee('data-mobile-offline-copy', false)
+            ->assertDontSee('data-mobile-sync', false)
             ->assertSee(__('I have a legitimate reason to view these details'), false)
             ->assertDontSee('Priya Private', false)
             ->assertDontSee('data-mobile-viewer', false)

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { renderOfflineStatus, setOfflineState } from './connectivity.js';
+import { renderOfflineStatus, setOfflineState, setSyncState } from './connectivity.js';
 
 describe('setOfflineState', () => {
     beforeEach(() => {
@@ -23,6 +23,46 @@ describe('setOfflineState', () => {
         expect(document.querySelector('[data-mobile-offline-pill]').hidden).toBe(true);
         expect(document.getElementById('respond').disabled).toBe(false);
         expect(document.getElementById('locked').disabled).toBe(true);
+    });
+});
+
+describe('setSyncState', () => {
+    beforeEach(() => {
+        document.body.innerHTML = `
+            <a data-mobile-sync hidden>
+                <span data-mobile-sync-state="saving" hidden></span>
+                <span data-mobile-sync-state="partial" hidden></span>
+                <span data-mobile-sync-state="none" hidden></span>
+            </a>`;
+    });
+
+    const shown = () => {
+        const sync = document.querySelector('[data-mobile-sync]');
+
+        return sync.hidden
+            ? null
+            : [...sync.querySelectorAll('[data-mobile-sync-state]')].filter((node) => !node.hidden).map((node) => node.dataset.mobileSyncState);
+    };
+
+    it('stays out of the way when the offline copy is complete', () => {
+        setSyncState(document, { warm: { status: 'complete' } });
+        expect(shown()).toBeNull();
+    });
+
+    it('shows a spinner while saving, then a warning for partial or missing saves', () => {
+        setSyncState(document, { saving: true, warm: { status: 'complete' } });
+        expect(shown()).toEqual(['saving']);
+
+        setSyncState(document, { warm: { status: 'partial' } });
+        expect(shown()).toEqual(['partial']);
+
+        setSyncState(document, { warm: null });
+        expect(shown()).toEqual(['none']);
+    });
+
+    it('gives way to the offline pill', () => {
+        setSyncState(document, { offline: true, saving: true, warm: null });
+        expect(shown()).toBeNull();
     });
 });
 

@@ -71,6 +71,24 @@
                     <x-heroicon-o-signal-slash class="size-3.5 shrink-0" />
                     {{ __('Offline') }}
                 </x-mobile.chip>
+                @unless ($offline)
+                    <a href="{{ route('mobile.settings') }}" data-mobile-nav="push" data-mobile-sync hidden
+                        role="status" class="shrink-0">
+                        <span data-mobile-sync-state="saving" hidden
+                            class="inline-flex items-center p-1.5 text-slate-400 dark:text-slate-500">
+                            <x-heroicon-o-arrow-path class="size-4 animate-spin motion-reduce:animate-none" />
+                            <span class="sr-only">{{ __('Saving for offline…') }}</span>
+                        </span>
+                        <x-mobile.chip data-mobile-sync-state="partial" hidden :color="\App\Support\Palette::uncertain()">
+                            <x-heroicon-o-exclamation-triangle class="size-3.5 shrink-0" />
+                            {{ __('Partly saved') }}
+                        </x-mobile.chip>
+                        <x-mobile.chip data-mobile-sync-state="none" hidden :color="\App\Support\Palette::uncertain()">
+                            <x-heroicon-o-exclamation-triangle class="size-3.5 shrink-0" />
+                            {{ __('Not saved') }}
+                        </x-mobile.chip>
+                    </a>
+                @endunless
                 @if (is_array($headerAction) && filled($headerAction['url'] ?? null))
                     <a href="{{ $headerAction['url'] }}"
                         @if (! ($headerAction['external'] ?? false)) data-mobile-nav="push" @endif

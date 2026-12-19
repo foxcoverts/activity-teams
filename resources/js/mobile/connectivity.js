@@ -49,6 +49,38 @@ export function setOfflineState(doc, offline) {
 }
 
 /**
+ * Header sync chip while online: spinner during a save, a warning when the last save was
+ * partial or nothing is saved yet, and nothing when the offline copy is complete.
+ *
+ * @param {Document} doc
+ * @param {{ saving?: boolean, offline?: boolean, warm?: { status?: string } | null }} state
+ */
+export function setSyncState(doc, { saving = false, offline = false, warm = null }) {
+    const sync = doc.querySelector('[data-mobile-sync]');
+
+    if (!(sync instanceof HTMLElement)) {
+        return;
+    }
+
+    let shown = null;
+
+    if (!offline) {
+        if (saving) {
+            shown = 'saving';
+        } else if (warm?.status === 'partial') {
+            shown = 'partial';
+        } else if (warm?.status !== 'complete') {
+            shown = 'none';
+        }
+    }
+
+    sync.querySelectorAll('[data-mobile-sync-state]').forEach((node) => {
+        node.hidden = node.dataset.mobileSyncState !== shown;
+    });
+    sync.hidden = shown === null;
+}
+
+/**
  * @param {HTMLElement} node
  * @param {{ status?: string, at?: number } | null} warm
  */
@@ -90,13 +122,29 @@ export async function initConnectivity(doc = document) {
     }
 
     const status = doc.querySelector('[data-mobile-offline-status]');
+    const sync = { saving: false, offline: navigator.onLine === false, warm: null };
     const showStatus = async () => {
-        if (status instanceof HTMLElement) {
-            if (store) {
-                renderOfflineStatus(status, await metaValue(store, 'warm'));
-            } else {
+        if (!store) {
+            if (status instanceof HTMLElement) {
                 status.textContent = status.dataset.labelUnavailable ?? '';
             }
+
+            return;
+        }
+
+        sync.warm = await metaValue(store, 'warm');
+        setSyncState(doc, sync);
+
+        if (status instanceof HTMLElement) {
+            renderOfflineStatus(status, sync.warm);
+        }
+    };
+    const setOffline = (offline) => {
+        sync.offline = offline;
+        setOfflineState(doc, offline);
+
+        if (store) {
+            setSyncState(doc, sync);
         }
     };
 
@@ -136,6 +184,8 @@ export async function initConnectivity(doc = document) {
                 const last = await metaValue(store, 'warm');
 
                 if (force || !Number.isFinite(last?.at) || Date.now() - last.at >= WARM_INTERVAL_MS) {
+                    sync.saving = true;
+                    setSyncState(doc, sync);
                     await warmAgenda({ store, http, viewer, agendaUrl: AGENDA_URL, shellReady: shellCached });
                 }
 
@@ -146,6 +196,7 @@ export async function initConnectivity(doc = document) {
                 }
             } finally {
                 running = null;
+                sync.saving = false;
                 await showStatus();
             }
         })();
@@ -176,12 +227,12 @@ export async function initConnectivity(doc = document) {
             return;
         }
 
-        setOfflineState(doc, false);
+        setOffline(false);
         await reconcile(true);
         window.location.reload();
     };
 
-    window.addEventListener('offline', () => setOfflineState(doc, true));
+    window.addEventListener('offline', () => setOffline(true));
     window.addEventListener('online', () => void recover());
     doc.addEventListener('mobile:warm', () => void reconcile(true));
     doc.addEventListener('visibilitychange', () => {
