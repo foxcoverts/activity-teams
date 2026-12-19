@@ -525,7 +525,11 @@ final class CombinedDigest
             return;
         }
 
-        $message = $notification->toMail($user);
+        if (method_exists($notification, 'toMail')) {
+            $message = $notification->toMail($user);
+        } else {
+            $message = null;
+        }
 
         if ($message instanceof Mailable) {
             Mail::to($user)->send($message);
