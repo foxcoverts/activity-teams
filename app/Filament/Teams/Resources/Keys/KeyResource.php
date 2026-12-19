@@ -75,8 +75,12 @@ class KeyResource extends Resource
         return false;
     }
 
+    /**
+     * @return Builder<Key>
+     */
     public static function getEloquentQuery(): Builder
     {
+        /** @var Builder<Key> $query */
         $query = parent::getEloquentQuery()
             ->with([
                 'holder',

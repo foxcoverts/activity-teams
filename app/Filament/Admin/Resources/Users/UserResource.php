@@ -43,9 +43,15 @@ class UserResource extends Resource
         return $user instanceof User && $user->canInviteSiteAccess();
     }
 
+    /**
+     * @return Builder<User>
+     */
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->with('invitation')->withTrashed();
+        /** @var Builder<User> $query */
+        $query = parent::getEloquentQuery();
+
+        return $query->with('invitation')->withTrashed();
     }
 
     public static function form(Schema $schema): Schema

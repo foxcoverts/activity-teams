@@ -96,10 +96,15 @@ class QualificationResource extends Resource
         ];
     }
 
+    /**
+     * @return Builder<Qualification>
+     */
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()
-            ->whereBelongsTo(auth()->user());
+        /** @var Builder<Qualification> $query */
+        $query = parent::getEloquentQuery();
+
+        return $query->whereBelongsTo(auth()->user());
     }
 
     public static function infolist(Schema $schema): Schema

@@ -43,11 +43,17 @@ class BookingResource extends Resource
         return parent::getEditAuthorizationResponse($record);
     }
 
+    /**
+     * @return Builder<Booking>
+     */
     public static function getEloquentQuery(): Builder
     {
         $user = auth()->user();
 
-        return parent::getEloquentQuery()
+        /** @var Builder<Booking> $query */
+        $query = parent::getEloquentQuery();
+
+        return $query
             ->with(['activity', 'audience', 'team', 'venue', 'attendees'])
             ->when(
                 $user instanceof User,

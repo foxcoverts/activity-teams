@@ -71,8 +71,12 @@ class NewsPostResource extends Resource
         return NewsPostsTable::configure($table);
     }
 
+    /**
+     * @return Builder<NewsPost>
+     */
     public static function getEloquentQuery(): Builder
     {
+        /** @var Builder<NewsPost> $query */
         $query = parent::getEloquentQuery()
             ->with(['team', 'author']);
 

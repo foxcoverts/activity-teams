@@ -76,19 +76,25 @@ class MemberResource extends Resource
         return false;
     }
 
+    /**
+     * @return Builder<User>
+     */
     public static function getEloquentQuery(): Builder
     {
-        $query = parent::getEloquentQuery()->withTrashed();
+        /** @var Builder<User> $query */
+        $query = parent::getEloquentQuery();
         $team = static::currentTeam();
 
         if (! $team instanceof Team) {
             return $query->whereRaw('0 = 1');
         }
 
-        return $query->with(['invitation', 'keys.locks.covers'])->whereHas(
-            'teams',
-            fn (Builder $teams) => $teams->whereKey($team->getKey()),
-        );
+        return $query
+            ->withTrashed()
+            ->with(['invitation', 'keys.locks.covers'])->whereHas(
+                'teams',
+                fn (Builder $teams) => $teams->whereKey($team->getKey()),
+            );
     }
 
     public static function form(Schema $schema): Schema

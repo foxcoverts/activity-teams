@@ -54,8 +54,12 @@ class ActivityResource extends Resource
         return false;
     }
 
+    /**
+     * @return Builder<Activity>
+     */
     public static function getEloquentQuery(): Builder
     {
+        /** @var Builder<Activity> $query */
         $query = parent::getEloquentQuery();
         $team = static::currentTeam();
 
