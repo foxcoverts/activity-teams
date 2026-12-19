@@ -14,6 +14,7 @@ use Illuminate\Testing\TestResponse;
 use JsonException;
 use Livewire\Component;
 use Livewire\Features\SupportTesting\Testable;
+use Livewire\Livewire;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -25,6 +26,7 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
 
         $this->withoutVite();
+        Livewire::flushState();
         Sleep::fake(syncWithCarbon: true);
         Http::preventStrayRequests();
     }
