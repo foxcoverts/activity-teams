@@ -101,7 +101,7 @@ class PostInboundCommentCommand extends Command
             $commentable instanceof Booking ? 'booking' : 'task',
             $commentable->getKey(),
             $comment->created_at?->toDateTimeString(),
-            $comment->via?->value ?? 'app',
+            $comment->via->value,
         ));
         $this->line(Str::limit(str_replace("\n", ' ', $comment->body), 200));
 

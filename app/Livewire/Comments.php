@@ -300,7 +300,7 @@ class Comments extends Component
             return __('Edited');
         }
 
-        if ($comment->via?->showsInThreadMeta()) {
+        if ($comment->via->showsInThreadMeta()) {
             return $comment->via->getLabel();
         }
 
