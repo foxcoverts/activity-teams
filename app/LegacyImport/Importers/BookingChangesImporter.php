@@ -213,7 +213,7 @@ final class BookingChangesImporter implements Importer
     }
 
     /**
-     * @param  Collection<int, object>  $fields
+     * @param  Collection<int, \stdClass>  $fields
      * @return array<string, mixed>
      */
     private function bookingAttributes(Collection $fields): array
@@ -290,8 +290,8 @@ final class BookingChangesImporter implements Importer
     }
 
     /**
-     * @param  Collection<int, object>  $rows
-     * @return Collection<string, Collection<int, object>>
+     * @param  Collection<int, \stdClass>  $rows
+     * @return Collection<string, Collection<int, \stdClass>>
      */
     private function groupByChangeId(Collection $rows): Collection
     {
