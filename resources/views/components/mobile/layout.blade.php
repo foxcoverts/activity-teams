@@ -104,11 +104,11 @@
             </div>
         </header>
 
+        @include('mobile.partials.tab-bar', ['tab' => $tab])
+
         <main class="mobile-main flex-1 px-4 py-4 pb-24">
             {{ $slot }}
         </main>
-
-        @include('mobile.partials.tab-bar', ['tab' => $tab])
     </div>
 </body>
 
