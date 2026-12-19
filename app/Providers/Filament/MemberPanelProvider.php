@@ -14,6 +14,7 @@ use App\Filament\Navigation\CrossPanelLinks;
 use App\Filament\Navigation\OpenAppMenuItem;
 use App\Filament\Support\MultiFactor;
 use App\Filament\Tours\ToursPlugin;
+use App\Http\Middleware\RedirectPhonesToMobile;
 use App\Http\Middleware\RequireProfileConfirmation;
 use App\Http\Middleware\ShowPublicBookingSummary;
 use App\Tours\RegisteredTours;
@@ -101,6 +102,7 @@ class MemberPanelProvider extends PanelProvider
                 ShowPublicBookingSummary::class,
                 Authenticate::class,
                 RequireProfileConfirmation::class,
+                RedirectPhonesToMobile::class,
             ]);
     }
 }

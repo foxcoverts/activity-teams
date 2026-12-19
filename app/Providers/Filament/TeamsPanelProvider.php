@@ -10,6 +10,7 @@ use App\Filament\Teams\NavigationGroup;
 use App\Filament\Teams\Pages\Dashboard;
 use App\Filament\Teams\Resources\Bookings\Pages\ViewBooking;
 use App\Filament\Tours\ToursPlugin;
+use App\Http\Middleware\RedirectPhonesToMobile;
 use App\Http\Middleware\RememberTenantTeam;
 use App\Http\Middleware\RequireProfileConfirmation;
 use App\Http\Middleware\ShowPublicBookingSummary;
@@ -102,6 +103,7 @@ class TeamsPanelProvider extends PanelProvider
                 ShowPublicBookingSummary::class,
                 Authenticate::class,
                 RequireProfileConfirmation::class,
+                RedirectPhonesToMobile::class,
             ]);
     }
 }

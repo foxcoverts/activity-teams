@@ -133,7 +133,16 @@ final class MobileUrl
             return '/m/bookings';
         }
 
-        return null;
+        if (preg_match('#^/inbox/([^/]+)$#', $path, $matches) === 1) {
+            return '/m/inbox/'.$matches[1];
+        }
+
+        return match ($path) {
+            '/dashboard' => '/m',
+            '/bookings' => '/m/bookings',
+            '/inbox' => '/m/inbox',
+            default => null,
+        };
     }
 
     /**

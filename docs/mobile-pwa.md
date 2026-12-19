@@ -9,7 +9,7 @@ Priorities and design for a **dedicated mobile PWA** at `/m`, separate from the 
 | Piece | Status |
 | --- | --- |
 | **Early installable shell** | Done — `public/site.webmanifest` (`start_url` `/m`, `scope` `/m`), [`public/sw.js`](../public/sw.js) + offline fallback. |
-| **Dedicated `/m` client (MVP)** | Slices 0–5 done (shell, bookings, inbox, person/contact/roster, offline read, Home triage). Next: rollout — turn the auto-switch flag on in production. |
+| **Dedicated `/m` client (MVP)** | Slices 0–5 done (shell, bookings, inbox, person/contact/roster, offline read, Home triage) and the auto-switch is built. Next: rollout — set `MOBILE_AUTO_SWITCH=true` in production. |
 | **Offline read — today and tomorrow (MVP Slice 4)** | Done — product owner verified offline reads locally. Rota, booking details and permitted guest-list people (contacts, quals, keys) warm into IndexedDB; local US-58 with audit sync. |
 | **Whole-team directory / rollcall + write outbox** | Beyond MVP — design kept below. |
 
@@ -108,6 +108,8 @@ Behind config flag `mobile.auto_switch` (or env) — **off until MVP**:
 4. **Open app** / explicit `/m` clears sticky.
 5. Installed standalone: Filament is out of scope → browser; sticky applies there as a normal mobile session.
 
+Built as `App\Http\Middleware\RedirectPhonesToMobile` on the member and Teams panels (after profile confirmation; Admin never switches). A phone is a user agent with `Mobi` that is not an iPad (`PhoneUserAgent`); tablets keep the full site. Mapped today: member Dashboard → `/m` (so a phone sign-in lands on Home), member and team Bookings lists → `/m/bookings`, team booking view → `/m/bookings/{id}`, Inbox and Inbox notices → `/m/inbox…`. Everything else stays on Filament.
+
 ### Outbound from `/m` — no accidental Filament
 
 - In-app navigation, lists, buttons, and inbox opens target **`/m` URLs** (or non-app externals), never Filament panel paths by default.
@@ -136,13 +138,13 @@ Earlier “on-the-day read only” assumed layering PWA onto Filament. With `/m`
 
 1. **Shell:** `/m` chrome, `start_url` `/m`, scope `/m`, View full site → browser Filament.
 2. **Equivalence map** stub + first mappings; outbound/`/m` link discipline; markdown rewrite helper. Auto-switch still off until slices pass.
-3. **Home** + **Bookings** agenda (today-anchored; my/rota default filter, sticky app pref) + **Inbox** + **booking** detail + **respond** + **person/contact/roster read**.
+3. **Home** + **Bookings** rota list + **Inbox** + **booking** detail + **respond** + **person/contact/roster read**.
 4. **Offline read (today and tomorrow)** of warmed bookings and permitted guest-list people, including contacts and roster enrichment where warmed and authorised.
 5. Visual continuity; install optional.
 
 ### After MVP
 
-Comments write, tasks, optional month grid under Bookings, profile/logbook/keys, team directory, rollcall/debrief (+ outbox), oversight directory-if-easy, then the Filament-only tail.
+Today-anchored Bookings agenda with a my-rota / all filter (sticky app preference), comments read and write, tasks, optional month grid under Bookings, profile/logbook/keys, team directory, rollcall/debrief (+ outbox), oversight directory-if-easy, then the Filament-only tail.
 
 **Merchandise:** not part of `/m` MVP. After this MVP lands, merch on `/m` is a separate product call; if pursued, build it in the **merch feature area**, not as an ad-hoc More stub here.
 
@@ -229,7 +231,7 @@ Timing: **MVP** · **Soon** · **Later** · **Filament-only**. Roles follow [sto
 | Offline read (today and tomorrow) | Same booking/person UI from cache; writes disabled | **MVP** |
 | View full site | Escape to Filament in browser | **MVP** |
 | Inbox (list / open) | Deep links into `/m` bookings when migrated | **MVP** |
-| Comments read | On booking | **MVP** |
+| Comments read | On booking; full site until then | **Soon** |
 | Comments post | Online | **Soon** |
 | Related bookings / booking tasks | Read; open if in `/m` | **Soon** |
 | Tasks list / respond / complete | Assignee flows | **Soon** |
@@ -472,7 +474,7 @@ Shell first, then modules until the MVP test passes. Prefer vertical value over 
 1. Ship `/m` with auto-switching **OFF**.
 2. Reach `/m` only deliberately (URL, bookmark, Open app for testers, allowlist).
 3. Flag gates sticky-aware Filament → `/m` redirects and default phone post-login → `/m`.
-4. When slices 0–5 pass: turn flag **ON** in production.
+4. When slices 0–5 pass: turn flag **ON** in production (`MOBILE_AUTO_SWITCH=true`). Slices 0–5 and the redirect are built; this step is the release.
 5. Equivalence map and More Filament exits work the whole time — only automatic steering waits.
 
 ### Local phone testing

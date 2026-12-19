@@ -27,6 +27,25 @@ class MobileUrlTest extends TestCase
         ];
     }
 
+    #[DataProvider('memberPanelPaths')]
+    public function test_member_panel_pages_map_to_mobile_tabs(string $filament, string $mobile): void
+    {
+        $this->assertSame($mobile, MobileUrl::toMobile($filament));
+    }
+
+    /**
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public static function memberPanelPaths(): array
+    {
+        return [
+            'dashboard' => ['/dashboard', '/m'],
+            'bookings' => ['/bookings?tab=invites', '/m/bookings'],
+            'inbox' => ['/inbox', '/m/inbox'],
+            'inbox notice' => ['/inbox/01noticeulid00000000000000', '/m/inbox/01noticeulid00000000000000'],
+        ];
+    }
+
     public function test_booking_edit_and_create_stay_on_filament(): void
     {
         $this->assertNull(MobileUrl::toMobile('/teams/foxes/bookings/01bookingulid0000000000000/edit'));
@@ -36,6 +55,8 @@ class MobileUrlTest extends TestCase
     public function test_unmapped_and_external_urls_return_null(): void
     {
         $this->assertNull(MobileUrl::toMobile('/admin/users'));
+        $this->assertNull(MobileUrl::toMobile('/'));
+        $this->assertNull(MobileUrl::toMobile('/keys'));
         $this->assertNull(MobileUrl::toMobile('/m/bookings/01bookingulid0000000000000'));
         $this->assertNull(MobileUrl::toMobile('https://example.com/teams/foxes/bookings/01bookingulid0000000000000'));
         $this->assertNull(MobileUrl::toMobile('mailto:lead@example.test'));
