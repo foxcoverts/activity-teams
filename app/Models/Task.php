@@ -53,7 +53,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property-read Coords|null $coords
  * @property-read string $uid
  * @property-read Location|null $location
- * @property-read Team $team
+ * @property-read Team|null $team
  * @property-read Venue|null $venue
  *
  * @method static \Database\Factories\TaskFactory factory($count = null, $state = [])

@@ -25,7 +25,7 @@ use Illuminate\Support\Carbon;
  * @property string $vat_treatment
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Team $team
+ * @property-read Team|null $team
  * @property-read Collection<int, MerchandiseItemVariant> $variants
  * @property-read int|null $variants_count
  *
