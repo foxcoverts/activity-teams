@@ -10,9 +10,25 @@ const SYNC_URL = '/m/data/acknowledgements';
 const SHELL_URL = '/m/offline';
 const WARM_INTERVAL_MS = 5 * 60 * 1000;
 
-async function shellCached() {
+const SHELL_WAIT_MS = 20 * 1000;
+
+/**
+ * Whether the offline shell is cached, waiting first for the service worker to finish
+ * installing so a save on first launch does not race the precache.
+ *
+ * @param {{ serviceWorker?: { ready: Promise<unknown> }, cacheStorage?: { match: (url: string) => Promise<unknown> }, waitMs?: number }} [env]
+ */
+export async function shellCached({
+    serviceWorker = globalThis.navigator?.serviceWorker,
+    cacheStorage = globalThis.caches,
+    waitMs = SHELL_WAIT_MS,
+} = {}) {
     try {
-        return Boolean(await globalThis.caches?.match(SHELL_URL));
+        if (serviceWorker?.ready) {
+            await Promise.race([serviceWorker.ready, new Promise((resolve) => setTimeout(resolve, waitMs))]);
+        }
+
+        return Boolean(await cacheStorage?.match(SHELL_URL));
     } catch {
         return false;
     }

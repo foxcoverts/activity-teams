@@ -1,5 +1,36 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { renderOfflineStatus, setOfflineState, setSyncState } from './connectivity.js';
+import { renderOfflineStatus, setOfflineState, setSyncState, shellCached } from './connectivity.js';
+
+describe('shellCached', () => {
+    it('waits for the service worker to finish installing before checking the shell', async () => {
+        let cached = false;
+        let activate;
+        const ready = new Promise((resolve) => {
+            activate = () => {
+                cached = true;
+                resolve();
+            };
+        });
+        const result = shellCached({
+            serviceWorker: { ready },
+            cacheStorage: { match: async () => (cached ? {} : undefined) },
+        });
+
+        activate();
+
+        expect(await result).toBe(true);
+    });
+
+    it('gives up waiting when no service worker becomes ready', async () => {
+        const result = await shellCached({
+            serviceWorker: { ready: new Promise(() => {}) },
+            cacheStorage: { match: async () => undefined },
+            waitMs: 5,
+        });
+
+        expect(result).toBe(false);
+    });
+});
 
 describe('setOfflineState', () => {
     beforeEach(() => {
