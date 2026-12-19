@@ -7,6 +7,8 @@ use App\Enums\AccountRole;
 use App\Enums\AccountStatus;
 use App\Enums\MembershipRole;
 use App\Filament\Admin\Resources\Users\UserInvitationActions;
+use App\Filament\Support\Tables\AccountStatusFilter;
+use App\Filament\Support\Tables\EnumSelectFilter;
 use App\Filament\Support\Tables\PersonColumn;
 use App\Models\User;
 use App\Support\Palette;
@@ -65,20 +67,14 @@ class UsersTable
                     }),
             ])
             ->filters([
-                SelectFilter::make('roles')
+                AccountStatusFilter::make(),
+                EnumSelectFilter::make('roles')
                     ->label(__('Roles'))
                     ->multiple()
-                    ->options([
+                    ->groupedOptions([
                         '__empty' => __('None'),
-                        __('Team') => [
-                            MembershipRole::Manager->value => MembershipRole::Manager->getLabel(),
-                            MembershipRole::Member->value => MembershipRole::Member->getLabel(),
-                            MembershipRole::Parent->value => MembershipRole::Parent->getLabel(),
-                        ],
-                        __('System') => [
-                            AccountRole::Oversight->value => AccountRole::Oversight->getLabel(),
-                            AccountRole::SystemAdmin->value => AccountRole::SystemAdmin->getLabel(),
-                        ],
+                        __('Team') => MembershipRole::class,
+                        __('System') => AccountRole::class,
                     ])
                     ->query(fn (Builder $query, array $data): Builder => self::applyRolesFilter($query, $data)),
                 SelectFilter::make('team')

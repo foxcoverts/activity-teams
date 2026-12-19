@@ -4,6 +4,7 @@ namespace App\Filament\Admin\Resources\InboundMails\Tables;
 
 use App\Enums\InboundMailOutcome;
 use App\Filament\Support\RefreshesNavigationChrome;
+use App\Filament\Support\Tables\EnumSelectFilter;
 use App\Models\InboundMail;
 use App\Support\ResolveInboundReviewInbox;
 use Filament\Actions\Action;
@@ -14,7 +15,6 @@ use Filament\Actions\ViewAction;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Livewire\Component;
@@ -70,7 +70,7 @@ class InboundMailsTable
                     ->trueLabel(__('Needs review'))
                     ->falseLabel(__('Handled or reviewed'))
                     ->placeholder(__('All')),
-                SelectFilter::make('outcome')
+                EnumSelectFilter::make('outcome')
                     ->options(InboundMailOutcome::class),
             ])
             ->recordActions([

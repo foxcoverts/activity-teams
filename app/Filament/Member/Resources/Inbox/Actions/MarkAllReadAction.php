@@ -2,6 +2,7 @@
 
 namespace App\Filament\Member\Resources\Inbox\Actions;
 
+use App\Enums\InboxReadState;
 use App\Filament\Concerns\HasStableLivewireKey;
 use App\Filament\Member\Resources\Inbox\InboxResource;
 use App\Filament\Support\RefreshesNavigationChrome;
@@ -19,21 +20,20 @@ class MarkAllReadAction extends Action
         return 'markAllRead';
     }
 
+    public static function shouldShow(?HasTable $livewire): bool
+    {
+        $state = $livewire?->getTableFilterState('read_state')['value'] ?? null;
+
+        return $state !== InboxReadState::Read->value && InboxResource::unreadCount() > 0;
+    }
+
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->label(__('Mark all read'))
             ->icon(Heroicon::OutlinedCheck)
-            ->visible(function (HasTable $livewire): bool {
-                $filter = $livewire->getTableFilterState('read_state') ?? [];
-
-                if (($filter['value'] ?? null) === 'read') {
-                    return false;
-                }
-
-                return InboxResource::unreadCount() > 0;
-            })
+            ->visible(self::shouldShow(...))
             // Rendered in the reserved selection strip (inbox-selection-idle); keep the
             // toolbar action for mount/callAction while hiding the duplicate control.
             ->extraAttributes([

@@ -3,6 +3,7 @@
 namespace Tests\Feature\Weather;
 
 use App\Enums\WeatherCondition;
+use App\Filament\Support\Forms\EnumSelect;
 use App\Filament\Teams\Resources\Bookings\Pages\ViewBooking;
 use App\Models\Booking;
 use App\Models\Team;
@@ -136,6 +137,8 @@ class DebriefWeatherSuggestionTest extends TestCase
 
         Livewire::test(ViewBooking::class, ['record' => $booking->getRouteKey()])
             ->mountAction('completeDebrief')
+            ->assertSchemaComponentExists('weather', checkComponentUsing: fn (EnumSelect $field): bool => ! $field->hasDynamicOptions()
+                && str_contains($field->getOptions()[WeatherCondition::ClearSky->value], '<svg'))
             ->assertSet('mountedActions.0.data.weather', null)
             ->assertSet('mountedActions.0.data.weather_loading', true)
             ->call('suggestCompleteDebriefWeather')

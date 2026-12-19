@@ -5,8 +5,9 @@ namespace App\Filament\Bookings;
 use App\Actions\CompleteDebriefAction as CompleteDebrief;
 use App\Actions\ConfirmAttendanceAction;
 use App\Enums\TeamFeature;
+use App\Enums\WeatherCondition;
+use App\Filament\Support\Forms\EnumSelect;
 use App\Filament\Support\Forms\PersonSelect;
-use App\Filament\Support\Forms\WeatherConditionSelect;
 use App\Filament\Support\Person;
 use App\Filament\Support\RefreshesNavigationChrome;
 use App\Models\Booking;
@@ -81,7 +82,8 @@ class CompleteDebriefAction
                         Hidden::make('weather_touched')
                             ->default(false)
                             ->dehydrated(false),
-                        WeatherConditionSelect::make('weather')
+                        EnumSelect::make('weather')
+                            ->options(WeatherCondition::class)
                             ->label(__('Weather'))
                             ->nullable()
                             ->placeholder(__('No weather'))

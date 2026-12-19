@@ -4,6 +4,7 @@ namespace App\Filament\Teams\Resources\Tasks\Tables;
 
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
+use App\Filament\Support\Tables\EnumSelectFilter;
 use App\Filament\Support\Tables\PersonColumn;
 use App\Filament\Tasks\TaskSummaryColumn;
 use App\Filament\Teams\Resources\Tasks\TaskResource;
@@ -15,7 +16,6 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ViewColumn;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class TasksTable
@@ -53,14 +53,14 @@ class TasksTable
                     ->placeholder('-'),
             ])
             ->filters([
-                SelectFilter::make('status')
+                EnumSelectFilter::make('status')
                     ->options(TaskStatus::class)
                     ->multiple()
                     ->default([
                         TaskStatus::NeedsAction->value,
                         TaskStatus::InProcess->value,
                     ]),
-                SelectFilter::make('priority')
+                EnumSelectFilter::make('priority')
                     ->options(TaskPriority::class),
             ])
             ->recordActions([

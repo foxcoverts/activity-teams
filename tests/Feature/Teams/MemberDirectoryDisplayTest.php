@@ -7,6 +7,7 @@ use App\Enums\AgeGroup;
 use App\Enums\MembershipRole;
 use App\Filament\Teams\Resources\Members\Pages\ListMembers;
 use App\Filament\Teams\Resources\Members\Pages\ViewMember;
+use App\Models\Team;
 use App\Models\TeamInvitation;
 use App\Models\User;
 use Filament\Facades\Filament;
@@ -50,6 +51,35 @@ class MemberDirectoryDisplayTest extends TestCase
             ->assertTableColumnStateSet('status', AccountStatus::Invited, $invited)
             ->assertTableColumnStateSet('membership_role', MembershipRole::Manager, $manager)
             ->assertTableColumnStateSet('membership_role', MembershipRole::Member, $member);
+    }
+
+    public function test_role_and_status_filters_combine_using_only_the_current_team_role(): void
+    {
+        $team = Team::factory()->create();
+        $other = Team::factory()->create();
+        $manager = User::factory()->teamManager($team)->create();
+        $member = User::factory()->teamMember($team)->teamManager($other)->create();
+        $invited = User::factory()->placeholder()->teamMember($team)->create();
+        TeamInvitation::factory()->for($team)->for($invited)->create();
+        $parent = User::factory()->teamMember($other)->create();
+        $team->grant($parent, MembershipRole::Parent);
+        $this->actingAs($manager);
+
+        Livewire::test(ListMembers::class)
+            ->filterTable('role', MembershipRole::Manager)
+            ->assertCountTableRecords(1)
+            ->assertCanSeeTableRecords([$manager])
+            ->filterTable('role', MembershipRole::Member)
+            ->assertCountTableRecords(2)
+            ->assertCanSeeTableRecords([$member, $invited])
+            ->filterTable('status', AccountStatus::Invited)
+            ->assertCountTableRecords(1)
+            ->assertCanSeeTableRecords([$invited])
+            ->filterTable('role', MembershipRole::Parent)
+            ->assertCountTableRecords(0)
+            ->removeTableFilter('status')
+            ->assertCountTableRecords(1)
+            ->assertCanSeeTableRecords([$parent]);
     }
 
     public function test_the_member_view_shows_active_status_and_the_current_team_role(): void

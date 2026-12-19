@@ -6,6 +6,7 @@ use App\Enums\TaskAttendeeStatus;
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Filament\Member\Resources\Tasks\Pages\ListTasks;
+use App\Filament\Support\Tables\EnumSelectFilter;
 use App\Filament\Tasks\SearchesTasksGlobally;
 use App\Filament\Tasks\TaskSummaryColumn;
 use App\Filament\Teams\Resources\Tasks\TaskResource as TeamsTaskResource;
@@ -99,7 +100,6 @@ class TaskResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->recordTitleAttribute('summary')
             ->recordUrl(fn (Task $record): string => static::viewUrl($record))
             ->columns([
                 ViewColumn::make('complete')
@@ -130,14 +130,14 @@ class TaskResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                SelectFilter::make('status')
+                EnumSelectFilter::make('status')
                     ->options(TaskStatus::class)
                     ->multiple()
                     ->default([
                         TaskStatus::NeedsAction->value,
                         TaskStatus::InProcess->value,
                     ]),
-                SelectFilter::make('priority')
+                EnumSelectFilter::make('priority')
                     ->options(TaskPriority::class),
                 SelectFilter::make('team_id')
                     ->label(__('Team'))

@@ -11,8 +11,8 @@ use App\Filament\Member\Resources\Bookings\BookingResource as MemberBookingResou
 use App\Filament\Teams\Actions\SuspensionActions;
 use App\Filament\Teams\Resources\Bookings\Pages\ViewBooking as TeamsViewBooking;
 use App\Filament\Teams\Resources\Bookings\RelationManagers\AttendeesRelationManager as TeamsAttendeesRelationManager;
-use App\Filament\Teams\Resources\Members\MemberResource;
 use App\Filament\Teams\Resources\Members\Pages\EditMember;
+use App\Filament\Teams\Resources\Members\Pages\ListMembers;
 use App\Filament\Teams\Resources\Members\Pages\ViewMember;
 use App\Models\Booking;
 use App\Models\Team;
@@ -352,8 +352,10 @@ class SuspensionTest extends TestCase
     {
         $this->actingAs($this->manager);
 
-        $this->get(MemberResource::getUrl('index', panel: 'teams', tenant: $this->team))
-            ->assertOk()
-            ->assertDontSee('Suspend');
+        Livewire::test(ListMembers::class)
+            ->assertCanSeeTableRecords([$this->member])
+            ->assertActionDoesNotExist('suspend')
+            ->assertActionDoesNotExist(TestAction::make('suspend')->table($this->member))
+            ->assertActionDoesNotExist(TestAction::make('suspend')->table()->bulk());
     }
 }
