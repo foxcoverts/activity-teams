@@ -3,6 +3,7 @@
 namespace App\Filament\Teams\Resources\MerchandiseItems\Tables;
 
 use App\Enums\MerchandiseAvailability;
+use App\Filament\Support\Tables\EnumSelectFilter;
 use App\Filament\Teams\Resources\MerchandiseSuppliers\MerchandiseSupplierResource;
 use App\Models\MerchandiseItem;
 use App\Models\MerchandiseSupplier;
@@ -15,7 +16,6 @@ use Filament\Forms\Components\Select;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -56,7 +56,7 @@ class MerchandiseItemsTable
                     ->label(__('Variants')),
             ])
             ->filters([
-                SelectFilter::make('availability')
+                EnumSelectFilter::make('availability')
                     ->label(__('Availability'))
                     ->options(MerchandiseAvailability::class),
                 Filter::make('supplier')

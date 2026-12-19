@@ -4,10 +4,12 @@ namespace App\Filament\Teams\Resources\MerchandiseOrders\Tables;
 
 use App\Enums\MerchandiseOrderPaymentStatus;
 use App\Enums\MerchandiseOrderStatus;
+use App\Filament\Support\Tables\EnumSelectFilter;
 use App\Filament\Support\Tables\PersonColumn;
 use App\Models\MerchandiseOrder;
 use App\Models\Team;
 use App\Models\User;
+use App\Support\MerchandiseVat;
 use App\Tours\TourTarget;
 use Filament\Actions\ViewAction;
 use Filament\Facades\Filament;
@@ -16,7 +18,6 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Number;
 
 class MerchandiseOrdersTable
 {
@@ -44,31 +45,30 @@ class MerchandiseOrdersTable
                     ->visible(fn (): bool => self::viewerManagesTenant()),
                 TextColumn::make('total')
                     ->label(__('Total'))
-                    ->state(fn (MerchandiseOrder $record): string => Number::currency(
+                    ->state(fn (MerchandiseOrder $record): string => MerchandiseVat::formatCurrency(
                         $record->status === MerchandiseOrderStatus::Accepted
                             ? (float) $record->amount_due
                             : $record->total(),
-                        'GBP',
-                        'en_GB',
                     )),
             ])
             ->filters([
-                SelectFilter::make('status')
+                EnumSelectFilter::make('status')
                     ->options(MerchandiseOrderStatus::class)
                     ->visible(fn (): bool => self::viewerManagesTenant()),
-                SelectFilter::make('payment')
+                EnumSelectFilter::make('payment')
                     ->label(__('Payment'))
-                    ->options([
-                        'paid' => __('Paid'),
-                        'unpaid' => __('Awaiting payment'),
+                    ->options(MerchandiseOrderPaymentStatus::class)
+                    ->onlyCases([
+                        MerchandiseOrderPaymentStatus::Unpaid,
+                        MerchandiseOrderPaymentStatus::Paid,
                     ])
                     ->query(function (Builder $query, array $data): Builder {
                         $value = $data['value'] ?? null;
 
                         /** @var Builder<MerchandiseOrder> $query */
                         return match ($value) {
-                            'paid' => $query->paid(),
-                            'unpaid' => $query->unpaid(),
+                            MerchandiseOrderPaymentStatus::Paid->value => $query->paid(),
+                            MerchandiseOrderPaymentStatus::Unpaid->value => $query->unpaid(),
                             default => $query,
                         };
                     })

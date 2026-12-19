@@ -21,6 +21,8 @@ use App\Enums\MerchandiseOrderPaymentStatus;
 use App\Enums\MerchandiseOrderStatus;
 use App\Enums\MerchandiseVatTreatment;
 use App\Enums\TeamFeature;
+use App\Filament\Support\Forms\EnumSelect;
+use App\Filament\Support\Tables\EnumSelectFilter;
 use App\Filament\Teams\Pages\MerchandisePicking;
 use App\Filament\Teams\Resources\MerchandiseBackorders\MerchandiseBackorderResource;
 use App\Filament\Teams\Resources\MerchandiseBackorders\Pages\ManageMerchandiseBackorders;
@@ -69,6 +71,7 @@ use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
@@ -201,7 +204,7 @@ final class MerchandiseShopTest extends TestCase
             ->assertHasNoFormErrors();
 
         $supplier = MerchandiseSupplier::query()->where('name', 'Scout Store')->first();
-        $this->assertNotNull($supplier);
+        $this->assertInstanceOf(MerchandiseSupplier::class, $supplier);
         $this->assertSame($team->getKey(), $supplier->team_id);
         $this->assertSame('Order via the B2B portal.', $supplier->notes);
 
@@ -210,7 +213,7 @@ final class MerchandiseShopTest extends TestCase
             'merchandise_supplier_id' => $supplier->getKey(),
         ]);
         $variant = $item->variants()->first();
-        $this->assertNotNull($variant);
+        $this->assertInstanceOf(MerchandiseItemVariant::class, $variant);
         $this->assertSame(0, $variant->stock_quantity);
 
         $edit = Livewire::test(EditMerchandiseItem::class, ['record' => $item->getKey()])
@@ -308,7 +311,16 @@ final class MerchandiseShopTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        Livewire::test(CreateMerchandiseItem::class)
+        $page = Livewire::test(CreateMerchandiseItem::class);
+        $variantKey = array_key_first($page->get('data.variants'));
+        $hasAvailabilityIcons = static function (EnumSelect $field): bool {
+            $label = $field->getOptions()[MerchandiseAvailability::Draft->value];
+
+            return ! $field->canSelectPlaceholder() && is_string($label) && str_contains($label, '<svg');
+        };
+
+        $page->assertFormFieldExists('availability', $hasAvailabilityIcons)
+            ->assertFormFieldExists("skus.variants.{$variantKey}.availability", $hasAvailabilityIcons)
             ->fillForm([
                 'title' => 'Necker',
                 'description' => 'Team necker',
@@ -339,9 +351,8 @@ final class MerchandiseShopTest extends TestCase
     {
         $team = Team::factory()->withShop()->create();
         $manager = User::factory()->teamManager($team)->create();
-        MerchandiseItem::factory()->for($team)->mothballed()->create([
-            'title' => 'Old polo',
-        ]);
+        $mothballed = MerchandiseItem::factory()->for($team)->mothballed()->create();
+        $available = MerchandiseItem::factory()->for($team)->create();
 
         $this->actingAs($manager);
         Filament::setCurrentPanel('teams');
@@ -349,7 +360,15 @@ final class MerchandiseShopTest extends TestCase
 
         Livewire::test(ListMerchandiseItems::class)
             ->assertSuccessful()
-            ->assertCanSeeTableRecords(MerchandiseItem::query()->where('title', 'Old polo')->get());
+            ->assertCanSeeTableRecords([$mothballed, $available])
+            ->assertTableFilterExists('availability', function (EnumSelectFilter $filter): bool {
+                $label = $filter->getFormField()->getOptions()[MerchandiseAvailability::Mothballed->value];
+
+                return is_string($label) && str_contains($label, '<svg');
+            })
+            ->filterTable('availability', MerchandiseAvailability::Mothballed)
+            ->assertCanSeeTableRecords([$mothballed])
+            ->assertCanNotSeeTableRecords([$available]);
     }
 
     public function test_record_gift_is_disabled_when_the_team_has_no_variants(): void
@@ -859,7 +878,7 @@ final class MerchandiseShopTest extends TestCase
             ->assertHasNoErrors();
 
         $blankLine = MerchandiseBasketLine::query()->forTeamUser($team, $member)->first();
-        $this->assertNotNull($blankLine);
+        $this->assertInstanceOf(MerchandiseBasketLine::class, $blankLine);
         $this->assertSame([], $blankLine->personalisationSnapshot());
         $this->assertSame(15.0, $blankLine->unitPrice());
         $this->assertSame(30.0, $blankLine->lineTotal());
@@ -873,8 +892,8 @@ final class MerchandiseShopTest extends TestCase
             ->assertHasNoErrors();
 
         $chargedLine = MerchandiseBasketLine::query()->forTeamUser($team, $member)->first();
-        $this->assertNotNull($chargedLine);
-        $this->assertSame('3.50', $chargedLine->personalisationSnapshot()[0]['surcharge']);
+        $this->assertInstanceOf(MerchandiseBasketLine::class, $chargedLine);
+        $this->assertSame('3.50', $chargedLine->personalisationSnapshot()[0]['surcharge'] ?? null);
         $this->assertSame(18.5, $chargedLine->unitPrice());
         $this->assertSame(37.0, $chargedLine->lineTotal());
 
@@ -887,10 +906,10 @@ final class MerchandiseShopTest extends TestCase
             ->assertRedirect();
 
         $order = MerchandiseOrder::query()->where('user_id', $member->getKey())->first();
-        $this->assertNotNull($order);
+        $this->assertInstanceOf(MerchandiseOrder::class, $order);
         $this->assertSame('18.50', $order->lines->first()->unit_price);
         $this->assertSame('18.50', $order->lines->first()->accepted_unit_price);
-        $this->assertSame('3.50', $order->lines->first()->personalisationSnapshot()[0]['surcharge']);
+        $this->assertSame('3.50', $order->lines->first()->personalisationSnapshot()[0]['surcharge'] ?? null);
     }
 
     public function test_submit_snapshots_gross_prices_and_basket_includes_vat(): void
@@ -925,7 +944,7 @@ final class MerchandiseShopTest extends TestCase
             ->assertRedirect();
 
         $order = MerchandiseOrder::query()->where('user_id', $member->getKey())->first();
-        $this->assertNotNull($order);
+        $this->assertInstanceOf(MerchandiseOrder::class, $order);
         $line = $order->lines->first();
         $this->assertSame(MerchandiseVatTreatment::PlusVat, $line->vat_treatment);
         $this->assertSame('24.00', $line->unit_price);
@@ -1021,14 +1040,12 @@ final class MerchandiseShopTest extends TestCase
         $order->refresh();
         $this->assertSame('53.00', $order->amount_due);
 
-        Mail::assertQueued(MerchandiseOrderTreasurerRequestMail::class, function (MerchandiseOrderTreasurerRequestMail $mail) use ($order): bool {
-            return $mail->order->is($order)
-                && $mail->hasVat
-                && ! $mail->showSubtotalRows
-                && $mail->vatLabel === MerchandiseVat::includedRowLabel()
-                && $mail->vatAmountLabel === '£8.00'
-                && $mail->amountDueLabel === '£53.00';
-        });
+        Mail::assertQueued(MerchandiseOrderTreasurerRequestMail::class, fn (MerchandiseOrderTreasurerRequestMail $mail): bool => $mail->order->is($order)
+            && $mail->hasVat
+            && ! $mail->showSubtotalRows
+            && $mail->vatLabel === MerchandiseVat::includedRowLabel()
+            && $mail->vatAmountLabel === '£8.00'
+            && $mail->amountDueLabel === '£53.00');
 
         Config::set('merchandise.vat_rate', 0.05);
         $order->unsetRelation('lines');
@@ -1160,7 +1177,7 @@ final class MerchandiseShopTest extends TestCase
             ->assertRedirect();
 
         $order = MerchandiseOrder::query()->where('user_id', $member->getKey())->first();
-        $this->assertNotNull($order);
+        $this->assertInstanceOf(MerchandiseOrder::class, $order);
         $line = $order->lines->first();
         // Net £20 → gross £24
         $this->assertSame('24.00', $line->unit_price);
@@ -1200,7 +1217,7 @@ final class MerchandiseShopTest extends TestCase
             ->assertDispatched('refresh-topbar');
 
         $line = MerchandiseBasketLine::query()->forTeamUser($team, $member)->first();
-        $this->assertNotNull($line);
+        $this->assertInstanceOf(MerchandiseBasketLine::class, $line);
         $this->assertSame(2, $line->quantity);
         $this->assertSame('Alex', $line->personalisationSnapshot()[0]['value']);
         $this->assertSame(2, MerchandiseBasketLineResource::quantityInBasket($team, $member));
@@ -1220,7 +1237,7 @@ final class MerchandiseShopTest extends TestCase
             ->assertRedirect();
 
         $order = MerchandiseOrder::query()->where('user_id', $member->getKey())->first();
-        $this->assertNotNull($order);
+        $this->assertInstanceOf(MerchandiseOrder::class, $order);
         $this->assertSame(0, MerchandiseBasketLine::query()->forTeamUser($team, $member)->count());
         $this->assertCount(1, $order->lines);
         $this->assertSame('15.00', $order->lines->first()->unit_price);
@@ -1253,7 +1270,7 @@ final class MerchandiseShopTest extends TestCase
             ->assertSee('Cancelled')
             ->assertSee('This order was cancelled and will not go ahead.');
 
-        $this->assertTrue($order->fresh()->status->value === 'cancelled');
+        $this->assertSame('cancelled', $order->fresh()->status->value);
     }
 
     public function test_manager_can_discount_accept_and_decline_orders(): void
@@ -1289,11 +1306,11 @@ final class MerchandiseShopTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        app(SetMerchandiseOrderLinePriceAction::class)($line, $manager, '15.00');
+        resolve(SetMerchandiseOrderLinePriceAction::class)($line, $manager, '15.00');
         $this->assertSame('15.00', $line->fresh()->accepted_unit_price);
         $this->assertSame(30.0, $order->fresh()->load('lines')->itemsSubtotal());
 
-        app(SetMerchandiseOrderDiscountAction::class)($order->fresh()->load('lines'), $manager, '5.00');
+        resolve(SetMerchandiseOrderDiscountAction::class)($order->fresh()->load('lines'), $manager, '5.00');
         $this->assertSame(25.0, $order->fresh()->load('lines')->total());
 
         Livewire::test(ItemsRelationManager::class, [
@@ -1338,16 +1355,14 @@ final class MerchandiseShopTest extends TestCase
 
         $order->refresh();
         $this->assertSame(MerchandiseOrderStatus::Accepted, $order->status);
-        $this->assertNotNull($order->accepted_at);
+        $this->assertInstanceOf(Carbon::class, $order->accepted_at);
         $this->assertSame('Polo allowance applied', $order->acceptance_note);
         $this->assertSame('15.00', $order->amount_due);
         $this->assertNull($order->paid_at);
         $this->assertTrue($order->isUnpaid());
         $this->assertFalse($manager->can('accept', $order));
         Notification::assertNotSentTo($member, MerchandiseOrderAcceptedNotification::class);
-        Mail::assertQueued(MerchandiseOrderTreasurerRequestMail::class, function (MerchandiseOrderTreasurerRequestMail $mail) use ($order): bool {
-            return $mail->order->is($order);
-        });
+        Mail::assertQueued(MerchandiseOrderTreasurerRequestMail::class, fn (MerchandiseOrderTreasurerRequestMail $mail): bool => $mail->order->is($order));
 
         Livewire::test(ViewMerchandiseOrder::class, ['record' => $order->getKey()])
             ->assertActionExists('markPaid')
@@ -1384,7 +1399,7 @@ final class MerchandiseShopTest extends TestCase
             'quantity' => 1,
         ])->create();
 
-        app(AcceptMerchandiseOrderAction::class)($ownOrder, $manager, null, 'treasurer@example.test');
+        resolve(AcceptMerchandiseOrderAction::class)($ownOrder, $manager, null, 'treasurer@example.test');
         Notification::assertNotSentTo($manager, MerchandiseOrderAcceptedNotification::class);
 
         $ownRejectable = MerchandiseOrder::factory()->for($team)->for($manager)->withLine([
@@ -1393,11 +1408,11 @@ final class MerchandiseShopTest extends TestCase
             'quantity' => 1,
         ])->create();
 
-        app(DeclineMerchandiseOrderAction::class)($ownRejectable, $manager, 'Changing my mind');
+        resolve(DeclineMerchandiseOrderAction::class)($ownRejectable, $manager, 'Changing my mind');
         Notification::assertNotSentTo($manager, MerchandiseOrderDeclinedNotification::class);
 
         $this->expectException(ValidationException::class);
-        app(SetMerchandiseOrderLinePriceAction::class)($line->fresh(), $manager, '10.00');
+        resolve(SetMerchandiseOrderLinePriceAction::class)($line->fresh(), $manager, '10.00');
     }
 
     public function test_accepting_a_zero_due_order_marks_paid_and_notifies_without_treasurer_mail(): void
@@ -1415,12 +1430,12 @@ final class MerchandiseShopTest extends TestCase
             'quantity' => 1,
         ])->create();
 
-        app(SetMerchandiseOrderLinePriceAction::class)($order->lines->first(), $manager, '0.00');
-        app(AcceptMerchandiseOrderAction::class)($order->fresh()->load('lines'), $manager);
+        resolve(SetMerchandiseOrderLinePriceAction::class)($order->lines->first(), $manager, '0.00');
+        resolve(AcceptMerchandiseOrderAction::class)($order->fresh()->load('lines'), $manager);
 
         $order->refresh();
         $this->assertSame('0.00', $order->amount_due);
-        $this->assertNotNull($order->paid_at);
+        $this->assertInstanceOf(Carbon::class, $order->paid_at);
         $this->assertTrue($order->isPaid());
         Notification::assertSentTo($member, MerchandiseOrderAcceptedNotification::class);
         Mail::assertNothingQueued();
@@ -1448,7 +1463,11 @@ final class MerchandiseShopTest extends TestCase
 
         Livewire::test(ListMerchandiseOrders::class)
             ->assertSuccessful()
-            ->assertTableFilterExists('status')
+            ->assertTableFilterExists('status', function (EnumSelectFilter $filter): bool {
+                $label = $filter->getFormField()->getOptions()[MerchandiseOrderStatus::Cancelled->value];
+
+                return is_string($label) && str_contains($label, '<svg');
+            })
             ->assertTableFilterExists('user_id')
             ->assertCanSeeTableRecords([$mine])
             ->assertCanNotSeeTableRecords([$theirs, $cancelled])
@@ -1458,7 +1477,7 @@ final class MerchandiseShopTest extends TestCase
             ->filterTable('user_id', $member->getKey())
             ->assertCanSeeTableRecords([$theirs, $cancelled])
             ->assertCanNotSeeTableRecords([$mine])
-            ->filterTable('status', 'cancelled')
+            ->filterTable('status', MerchandiseOrderStatus::Cancelled)
             ->assertCanSeeTableRecords([$cancelled])
             ->assertCanNotSeeTableRecords([$mine, $theirs]);
     }
@@ -1597,7 +1616,9 @@ final class MerchandiseShopTest extends TestCase
                 ],
             ]);
 
-        $variantState = collect($component->get('data.variants'))->values();
+        $variants = $component->get('data.variants');
+        $this->assertIsArray($variants);
+        $variantState = collect($variants)->values();
         $this->assertSame(
             [$sizeM->getKey(), $black->getKey()],
             [
@@ -1618,14 +1639,14 @@ final class MerchandiseShopTest extends TestCase
         $this->assertCount(2, $item->variants);
 
         $mBlack = $item->variants->firstWhere('label', 'M · Black');
-        $this->assertNotNull($mBlack);
+        $this->assertInstanceOf(MerchandiseItemVariant::class, $mBlack);
         $this->assertEqualsCanonicalizing(
             ['M', 'Black'],
             $mBlack->optionValues->pluck('label')->all(),
         );
 
         $lOrange = $item->variants->firstWhere('label', 'L · Orange');
-        $this->assertNotNull($lOrange);
+        $this->assertInstanceOf(MerchandiseItemVariant::class, $lOrange);
         $this->assertEqualsCanonicalizing(
             ['L', 'Orange'],
             $lOrange->optionValues->pluck('label')->all(),
@@ -1704,7 +1725,9 @@ final class MerchandiseShopTest extends TestCase
                 'price' => '25.50',
             ]);
 
-        $pricesByLabel = collect($component->get('data.variants'))
+        $variants = $component->get('data.variants');
+        $this->assertIsArray($variants);
+        $pricesByLabel = collect($variants)
             ->mapWithKeys(fn (array $variant): array => [
                 (string) ($variant['label'] ?? '') => (string) ($variant['price'] ?? ''),
             ])
@@ -1732,6 +1755,7 @@ final class MerchandiseShopTest extends TestCase
         $item = MerchandiseItem::factory()->for($team)->draft()->create(['title' => 'Necker']);
         $first = $item->variants()->firstOrFail();
         $first->update(['label' => 'Adult', 'price' => '8.00']);
+
         $second = MerchandiseItemVariant::factory()->for($item, 'item')->create([
             'label' => 'Youth',
             'price' => '6.00',
@@ -1747,7 +1771,9 @@ final class MerchandiseShopTest extends TestCase
                 'price' => '9.00',
             ]);
 
-        $prices = collect($component->get('data.variants'))
+        $variants = $component->get('data.variants');
+        $this->assertIsArray($variants);
+        $prices = collect($variants)
             ->pluck('price')
             ->map(fn (mixed $price): string => (string) $price)
             ->all();
@@ -1834,15 +1860,15 @@ final class MerchandiseShopTest extends TestCase
         $savedS = $item->optionAxes->first()->values->firstWhere('label', 'S');
         $savedM = $item->optionAxes->first()->values->firstWhere('label', 'M');
 
-        $this->assertNotNull($savedS);
-        $this->assertNotNull($savedM);
+        $this->assertInstanceOf(MerchandiseItemOptionValue::class, $savedS);
+        $this->assertInstanceOf(MerchandiseItemOptionValue::class, $savedM);
         $this->assertSame('36-38"', $savedS->note);
         $this->assertNull($savedM->note);
         $this->assertSame('S (36-38")', $savedS->selectOptionText());
         $this->assertSame('M', $savedM->selectOptionText());
 
-        $this->assertNotNull($item->variants->firstWhere('label', 'S'));
-        $this->assertNotNull($item->variants->firstWhere('label', 'M'));
+        $this->assertInstanceOf(MerchandiseItemVariant::class, $item->variants->firstWhere('label', 'S'));
+        $this->assertInstanceOf(MerchandiseItemVariant::class, $item->variants->firstWhere('label', 'M'));
         $this->assertNull($item->variants->firstWhere('label', 'S (36-38")'));
     }
 
@@ -2059,7 +2085,7 @@ final class MerchandiseShopTest extends TestCase
             ->assertHasNoErrors();
 
         $line = MerchandiseBasketLine::query()->forTeamUser($team, $member)->first();
-        $this->assertNotNull($line);
+        $this->assertInstanceOf(MerchandiseBasketLine::class, $line);
         $this->assertSame($lBlack->getKey(), $line->merchandise_item_variant_id);
     }
 
@@ -2274,6 +2300,7 @@ final class MerchandiseShopTest extends TestCase
         ]);
         $stockedVariant = $stockedItem->variants()->firstOrFail();
         $stockedVariant->update(['stock_quantity' => 5, 'label' => 'One size']);
+
         $stockedOrder = MerchandiseOrder::factory()->for($team)->for($member)->accepted()->create();
         $stockedLine = MerchandiseOrderLine::factory()->for($stockedOrder, 'order')->create([
             'merchandise_item_id' => $stockedItem->getKey(),
@@ -2296,7 +2323,7 @@ final class MerchandiseShopTest extends TestCase
 
         $this->assertNull(MerchandiseBackorder::draftFor($team, $supplier));
 
-        $draft = app(SyncMerchandiseBackorderDraftLinesAction::class)
+        $draft = resolve(SyncMerchandiseBackorderDraftLinesAction::class)
             ->syncForSupplier($team, $supplier, $manager, [$line->getKey()]);
 
         $this->assertInstanceOf(MerchandiseBackorder::class, $draft);
@@ -2305,10 +2332,10 @@ final class MerchandiseShopTest extends TestCase
         $this->assertNull($stockedLine->fresh()->merchandise_backorder_id);
         $this->assertTrue($line->fresh()->canBeAmended());
 
-        $same = app(EnsureMerchandiseBackorderDraftAction::class)($team, $supplier, $manager);
+        $same = resolve(EnsureMerchandiseBackorderDraftAction::class)($team, $supplier, $manager);
         $this->assertTrue($same->is($draft));
 
-        $sent = app(SendMerchandiseBackorderAction::class)($draft, $manager);
+        $sent = resolve(SendMerchandiseBackorderAction::class)($draft, $manager);
         $this->assertTrue($sent->isSent());
         $this->assertNull($sent->open_draft_key);
         $this->assertFalse($line->fresh()->canBeAmended());
@@ -2372,9 +2399,9 @@ final class MerchandiseShopTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        $draft = app(SyncMerchandiseBackorderDraftLinesAction::class)
+        $draft = resolve(SyncMerchandiseBackorderDraftLinesAction::class)
             ->syncForSupplier($team, $supplier, $manager, [$line->getKey()]);
-        $sent = app(SendMerchandiseBackorderAction::class)($draft, $manager);
+        $sent = resolve(SendMerchandiseBackorderAction::class)($draft, $manager);
 
         Livewire::test(ManageMerchandiseBackorders::class, [
             'supplierId' => $supplier->getKey(),
@@ -2387,7 +2414,7 @@ final class MerchandiseShopTest extends TestCase
             ->call('toggleArrived', (string) $line->getKey())
             ->assertSuccessful();
 
-        $this->assertNotNull($line->fresh()->arrived_at);
+        $this->assertInstanceOf(Carbon::class, $line->fresh()->arrived_at);
         $this->assertSame(0, $variant->fresh()->stock_quantity);
 
         Livewire::test(ManageMerchandiseBackorders::class, [
@@ -2418,7 +2445,7 @@ final class MerchandiseShopTest extends TestCase
         $this->assertNull($line->fresh()->arrived_at);
 
         $this->expectException(ValidationException::class);
-        app(ToggleMerchandiseOrderLineArrivedAction::class)($line->fresh(), $member);
+        resolve(ToggleMerchandiseOrderLineArrivedAction::class)($line->fresh(), $member);
     }
 
     public function test_supplier_order_exporter_unions_axis_and_personalisation_labels(): void
@@ -2472,13 +2499,13 @@ final class MerchandiseShopTest extends TestCase
         $poloLine->update(['merchandise_backorder_id' => $backorder->getKey()]);
         $neckerLine->update(['merchandise_backorder_id' => $backorder->getKey()]);
 
-        $table = app(MerchandiseBackorderExporter::class)->table($backorder->fresh());
+        $table = resolve(MerchandiseBackorderExporter::class)->table($backorder->fresh());
 
         $this->assertSame(['Member', 'Item', 'Qty', 'Size', 'Name'], $table['headers']);
         $this->assertContains(['Sam Member', 'Polo', '1', 'M', ''], $table['rows']);
         $this->assertContains(['Sam Member', 'Necker', '1', '', 'Alex'], $table['rows']);
 
-        $csv = app(MerchandiseBackorderExporter::class)->toCsv($backorder->fresh());
+        $csv = resolve(MerchandiseBackorderExporter::class)->toCsv($backorder->fresh());
         $this->assertStringContainsString('Size,Name', $csv);
         $this->assertStringContainsString('Alex', $csv);
     }
@@ -2520,13 +2547,13 @@ final class MerchandiseShopTest extends TestCase
         $poloLine->update(['merchandise_backorder_id' => $backorder->getKey()]);
         $neckerLine->update(['merchandise_backorder_id' => $backorder->getKey()]);
 
-        $table = app(MerchandiseBackorderExporter::class)->table($backorder->fresh());
+        $table = resolve(MerchandiseBackorderExporter::class)->table($backorder->fresh());
 
         $this->assertSame(['Member', 'Item', 'Supplier code', 'Qty'], $table['headers']);
         $this->assertContains(['Sam Member', 'Polo', 'POLO-42', '2'], $table['rows']);
         $this->assertContains(['Sam Member', 'Necker', '', '1'], $table['rows']);
 
-        $csv = app(MerchandiseBackorderExporter::class)->toCsv($backorder->fresh());
+        $csv = resolve(MerchandiseBackorderExporter::class)->toCsv($backorder->fresh());
         $this->assertStringContainsString('"Supplier code",Qty', $csv);
         $this->assertStringContainsString('POLO-42', $csv);
     }
@@ -2552,11 +2579,11 @@ final class MerchandiseShopTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        $draft = app(SyncMerchandiseBackorderDraftLinesAction::class)
+        $draft = resolve(SyncMerchandiseBackorderDraftLinesAction::class)
             ->syncForSupplier($team, $supplier, $manager, [$line->getKey()]);
-        $this->assertNotNull($draft);
+        $this->assertInstanceOf(MerchandiseBackorder::class, $draft);
 
-        $cleared = app(SyncMerchandiseBackorderDraftLinesAction::class)
+        $cleared = resolve(SyncMerchandiseBackorderDraftLinesAction::class)
             ->syncForSupplier($team, $supplier, $manager, []);
 
         $this->assertNull($cleared);
@@ -2624,9 +2651,9 @@ final class MerchandiseShopTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        $draft = app(SyncMerchandiseBackorderDraftLinesAction::class)
+        $draft = resolve(SyncMerchandiseBackorderDraftLinesAction::class)
             ->syncForSupplier($team, $supplier, $manager, [$onOrder->getKey()]);
-        $sent = app(SendMerchandiseBackorderAction::class)($draft, $manager);
+        $sent = resolve(SendMerchandiseBackorderAction::class)($draft, $manager);
         $onOrder->refresh();
 
         $this->assertSame(MerchandiseOrderLineFulfilmentStatus::ReadyToPick, $ready->fresh()->fulfilmentStatus());
@@ -2718,12 +2745,12 @@ final class MerchandiseShopTest extends TestCase
         $issued = MerchandiseHistory::query()
             ->where('merchandise_order_line_id', $line->getKey())
             ->first();
-        $this->assertNotNull($issued);
+        $this->assertInstanceOf(MerchandiseHistory::class, $issued);
         $this->assertSame(MerchandiseHistorySource::OrderHandover, $issued->source);
         $this->assertSame(2, $issued->quantity);
         $this->assertSame($member->getKey(), $issued->user_id);
 
-        app(HandOverMerchandiseOrderLineAction::class)($line->fresh(), $manager, 1);
+        resolve(HandOverMerchandiseOrderLineAction::class)($line->fresh(), $manager, 1);
         $this->assertTrue($line->fresh()->isFullyHandedOver());
         $this->assertSame(2, $variant->fresh()->stock_quantity);
     }
@@ -2754,25 +2781,25 @@ final class MerchandiseShopTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        $draft = app(SyncMerchandiseBackorderDraftLinesAction::class)
+        $draft = resolve(SyncMerchandiseBackorderDraftLinesAction::class)
             ->syncForSupplier($team, $supplier, $manager, [$line->getKey()]);
-        $sent = app(SendMerchandiseBackorderAction::class)($draft, $manager);
-        app(ToggleMerchandiseOrderLineArrivedAction::class)($line->fresh(), $manager, true);
+        $sent = resolve(SendMerchandiseBackorderAction::class)($draft, $manager);
+        resolve(ToggleMerchandiseOrderLineArrivedAction::class)($line->fresh(), $manager, true);
 
-        app(HandOverMerchandiseOrderLineAction::class)($line->fresh(), $manager, 1);
+        resolve(HandOverMerchandiseOrderLineAction::class)($line->fresh(), $manager, 1);
 
         $this->assertSame(1, $line->fresh()->handed_over_quantity);
         $this->assertSame(0, $variant->fresh()->stock_quantity);
         $this->assertTrue($sent->fresh()->isSent());
 
         try {
-            app(ToggleMerchandiseOrderLineArrivedAction::class)($line->fresh(), $manager, false);
+            resolve(ToggleMerchandiseOrderLineArrivedAction::class)($line->fresh(), $manager, false);
             $this->fail('Expected clearing arrived_at after handover to fail.');
         } catch (ValidationException) {
             //
         }
 
-        $this->assertNotNull($line->fresh()->arrived_at);
+        $this->assertInstanceOf(Carbon::class, $line->fresh()->arrived_at);
     }
 
     public function test_cupboard_gift_decrements_stock_and_rejects_over_stock(): void
@@ -2805,7 +2832,7 @@ final class MerchandiseShopTest extends TestCase
         $this->assertSame(1, MerchandiseHistory::query()->where('source', MerchandiseHistorySource::Gift)->count());
 
         try {
-            app(RecordMerchandiseGiftAction::class)(
+            resolve(RecordMerchandiseGiftAction::class)(
                 $team,
                 $manager,
                 $member,
@@ -2815,8 +2842,8 @@ final class MerchandiseShopTest extends TestCase
                 true,
             );
             $this->fail('Expected over-stock cupboard gift to fail.');
-        } catch (ValidationException $exception) {
-            $this->assertArrayHasKey('quantity', $exception->errors());
+        } catch (ValidationException $validationException) {
+            $this->assertArrayHasKey('quantity', $validationException->errors());
         }
 
         $this->assertSame(1, $variant->fresh()->stock_quantity);
@@ -2829,6 +2856,7 @@ final class MerchandiseShopTest extends TestCase
         $item = MerchandiseItem::factory()->for($team)->create();
         $variant = $item->variants()->firstOrFail();
         $variant->update(['stock_quantity' => 2]);
+
         $order = MerchandiseOrder::factory()->for($team)->for($member)->accepted()->create();
         $line = MerchandiseOrderLine::factory()->for($order, 'order')->create([
             'merchandise_item_id' => $item->getKey(),
@@ -2843,14 +2871,19 @@ final class MerchandiseShopTest extends TestCase
         $this->assertFalse(MerchandisePicking::canAccess());
 
         $this->expectException(ValidationException::class);
-        app(HandOverMerchandiseOrderLineAction::class)($line, $member, 1);
+        resolve(HandOverMerchandiseOrderLineAction::class)($line, $member, 1);
     }
 
+    /**
+     * @param  int<1, max>  $width
+     * @param  int<1, max>  $height
+     */
     private function jpegBinary(int $width, int $height): string
     {
         $canvas = imagecreatetruecolor($width, $height);
         $this->assertNotFalse($canvas);
         $colour = imagecolorallocate($canvas, 40, 120, 200);
+        $this->assertNotFalse($colour);
         imagefilledrectangle($canvas, 0, 0, $width, $height, $colour);
 
         ob_start();
