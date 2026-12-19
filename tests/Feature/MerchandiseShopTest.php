@@ -1063,7 +1063,7 @@ class MerchandiseShopTest extends TestCase
         ]);
 
         $component
-            ->callTableAction('discountLine', $line->fresh(), [
+            ->callAction(TestAction::make('discountLine')->table($line->fresh()), [
                 'accepted_unit_price' => '10.00',
                 'discount' => '6.20',
             ])
@@ -1073,7 +1073,7 @@ class MerchandiseShopTest extends TestCase
         // Remount after the first Livewire request — this is where a missing
         // discountLineAction() used to leave actions dead until page reload.
         $component
-            ->callTableAction('discountLine', $line->fresh(), [
+            ->callAction(TestAction::make('discountLine')->table($line->fresh()), [
                 'accepted_unit_price' => '0.00',
                 'discount' => '16.20',
             ])
@@ -1298,7 +1298,7 @@ class MerchandiseShopTest extends TestCase
             'ownerRecord' => $order->fresh(),
             'pageClass' => ViewMerchandiseOrder::class,
         ])
-            ->callTableAction('discountLine', $line->fresh(), [
+            ->callAction(TestAction::make('discountLine')->table($line->fresh()), [
                 'accepted_unit_price' => '10.00',
                 'discount' => '10.00',
             ])
@@ -2341,7 +2341,7 @@ class MerchandiseShopTest extends TestCase
             ->assertSeeHtml('data-tour="teams.merchandise.goods-in.arrived"')
             ->assertSeeHtml('data-tour="teams.merchandise.goods-in.mark-all"')
             ->assertActionExists('downloadCsv')
-            ->assertInfolistActionExists('lines::section', 'markAllArrived');
+            ->assertActionExists(TestAction::make('markAllArrived')->schemaComponent('lines::section', 'infolist'));
     }
 
     public function test_manager_can_record_whole_line_goods_in_without_stock_bump(): void
@@ -2403,14 +2403,14 @@ class MerchandiseShopTest extends TestCase
         $this->assertSame(0, $variant->fresh()->stock_quantity);
 
         Livewire::test(ViewMerchandiseBackorder::class, ['record' => $sent->getKey()])
-            ->callInfolistAction('lines::section', 'markAllArrived')
+            ->callAction(TestAction::make('markAllArrived')->schemaComponent('lines::section', 'infolist'))
             ->assertSuccessful();
 
         $this->assertNotNull($line->fresh()->arrived_at);
 
         Livewire::test(ViewMerchandiseBackorder::class, ['record' => $sent->getKey()])
             ->assertSee('Clear arrived')
-            ->callInfolistAction('lines::section', 'markAllArrived')
+            ->callAction(TestAction::make('markAllArrived')->schemaComponent('lines::section', 'infolist'))
             ->assertSuccessful();
 
         $this->assertNull($line->fresh()->arrived_at);
@@ -2705,8 +2705,8 @@ class MerchandiseShopTest extends TestCase
             ->assertSee($member->name)
             ->filterTable('member', $member->getKey())
             ->assertCanSeeTableRecords([$line])
-            ->callTableAction('handOver', $line, ['quantity' => 2])
-            ->assertHasNoTableActionErrors();
+            ->callAction(TestAction::make('handOver')->table($line), ['quantity' => 2])
+            ->assertHasNoActionErrors();
 
         $line->refresh();
         $this->assertSame(2, $line->handed_over_quantity);
