@@ -59,10 +59,10 @@ class SendBookingNotification implements ShouldQueue
             return;
         }
 
-        $kinds = $pending['kinds'] ?? [];
+        $kinds = $pending['kinds'];
         $inviteUserIds = array_values(array_unique(array_map(
             fn (mixed $userId): string => (string) $userId,
-            $pending['invite_user_ids'] ?? [],
+            $pending['invite_user_ids'],
         )));
 
         // First-time invitees in this window always get a plain invitation, even when
@@ -71,7 +71,7 @@ class SendBookingNotification implements ShouldQueue
             $this->sendStatus($booking, fn (User $attendee): BookingConfirmedMail => new BookingConfirmedMail(
                 $booking,
                 $attendee,
-                $pending['changes'] ?? [],
+                $pending['changes'],
                 $pending['previous_schedule'] ?? null,
             ), onlyUserIds: $this->statusRecipientUserIds(
                 $booking,
@@ -82,7 +82,7 @@ class SendBookingNotification implements ShouldQueue
             $this->sendStatus($booking, fn (User $attendee): BookingChangedMail => new BookingChangedMail(
                 $booking,
                 $attendee,
-                $pending['changes'] ?? [],
+                $pending['changes'],
                 $pending['previous_schedule'] ?? null,
             ), skipOrdinaryDeclined: true, onlyUserIds: $this->statusRecipientUserIds(
                 $booking,
