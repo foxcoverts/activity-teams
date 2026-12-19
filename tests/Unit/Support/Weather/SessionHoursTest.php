@@ -4,6 +4,7 @@ namespace Tests\Unit\Support\Weather;
 
 use App\Support\Weather\SessionHours;
 use Carbon\Carbon;
+use Carbon\CarbonImmutable;
 use PHPUnit\Framework\TestCase;
 
 class SessionHoursTest extends TestCase
@@ -31,11 +32,11 @@ class SessionHoursTest extends TestCase
         ], $hours);
     }
 
-    public function test_hours_by_date_groups_multi_day_sessions(): void
+    public function test_hours_by_date_groups_multi_day_sessions_with_immutable_dates(): void
     {
         $hours = SessionHours::hoursByDate(
-            startAt: Carbon::parse('2026-06-11 22:00:00', 'Europe/London'),
-            endAt: Carbon::parse('2026-06-12 02:00:00', 'Europe/London'),
+            startAt: CarbonImmutable::parse('2026-06-11 22:00:00', 'Europe/London'),
+            endAt: CarbonImmutable::parse('2026-06-12 02:00:00', 'Europe/London'),
             timezone: 'Europe/London',
         );
 

@@ -521,6 +521,28 @@ class LogbookTest extends TestCase
             ->assertActionHidden('logbook');
     }
 
+    public function test_a_booking_cancelled_while_the_add_form_is_open_cannot_be_logged(): void
+    {
+        $member = User::factory()->teamMember()->create();
+        $booking = $this->pastBooking($member->teams()->firstOrFail());
+        $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
+        $this->actingAs($member);
+
+        $page = Livewire::test(LogbookPage::class)
+            ->mountAction('add', arguments: ['booking' => $booking->id])
+            ->assertActionMounted('add');
+
+        $booking->update(['status' => BookingStatus::Cancelled]);
+
+        $page->callMountedAction()
+            ->assertNotified(__('Cancelled bookings cannot be added to your logbook.'));
+
+        $this->assertDatabaseMissing('logbook_entries', [
+            'user_id' => $member->id,
+            'booking_id' => $booking->id,
+        ]);
+    }
+
     public function test_booking_view_offers_add_or_edit_logbook_for_accepted_member(): void
     {
         $member = User::factory()->teamMember()->create();
