@@ -11,6 +11,7 @@ use App\Filament\Teams\Resources\MerchandiseHistories\MerchandiseHistoryResource
 use App\Filament\Teams\Resources\MerchandiseItems\MerchandiseItemResource;
 use App\Support\MerchandiseVat;
 use Database\Factories\MerchandiseOrderLineFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -21,28 +22,30 @@ use Illuminate\Support\Carbon;
 /**
  * @property Carbon|null $arrived_at
  * @property MerchandiseVatTreatment|null $vat_treatment
+ * @property array<array-key, array{key: string, label: string, value: string, surcharge?: ?string}>|null $personalisation
  */
+#[Fillable([
+    'merchandise_order_id',
+    'merchandise_item_id',
+    'merchandise_item_variant_id',
+    'merchandise_backorder_id',
+    'arrived_at',
+    'item_title',
+    'variant_label',
+    'unit_price',
+    'vat_treatment',
+    'accepted_unit_price',
+    'quantity',
+    'handed_over_quantity',
+    'personalisation',
+    'sort',
+])]
 class MerchandiseOrderLine extends Model
 {
     /** @use HasFactory<MerchandiseOrderLineFactory> */
-    use HasFactory, HasUlids;
+    use HasFactory;
 
-    protected $fillable = [
-        'merchandise_order_id',
-        'merchandise_item_id',
-        'merchandise_item_variant_id',
-        'merchandise_backorder_id',
-        'arrived_at',
-        'item_title',
-        'variant_label',
-        'unit_price',
-        'vat_treatment',
-        'accepted_unit_price',
-        'quantity',
-        'handed_over_quantity',
-        'personalisation',
-        'sort',
-    ];
+    use HasUlids;
 
     /**
      * @return BelongsTo<MerchandiseOrder, $this>
@@ -85,7 +88,7 @@ class MerchandiseOrderLine extends Model
      *
      * @param  Builder<static>  $query
      */
-    public function scopeBoardCandidatesForSupplier(Builder $query, Team $team, MerchandiseSupplier $supplier): void
+    protected function scopeBoardCandidatesForSupplier(Builder $query, Team $team, MerchandiseSupplier $supplier): void
     {
         $draftId = MerchandiseBackorder::draftFor($team, $supplier)?->getKey();
 
@@ -115,8 +118,10 @@ class MerchandiseOrderLine extends Model
     /**
      * Exclude lines that are fully handed over, or fully coverable from cupboard
      * stock and not yet attached to a supplier order (those belong on Picking).
+     *
+     * @param  Builder<static>  $query
      */
-    public function scopeNotFulfilledFromStock(Builder $query): void
+    protected function scopeNotFulfilledFromStock(Builder $query): void
     {
         $query
             ->whereColumn('handed_over_quantity', '<', 'quantity')
@@ -134,8 +139,10 @@ class MerchandiseOrderLine extends Model
 
     /**
      * Lines ready for the Picking handover queue.
+     *
+     * @param  Builder<static>  $query
      */
-    public function scopeReadyToHandOver(Builder $query): void
+    protected function scopeReadyToHandOver(Builder $query): void
     {
         $query
             ->whereColumn('handed_over_quantity', '<', 'quantity')
@@ -158,7 +165,7 @@ class MerchandiseOrderLine extends Model
      *
      * @param  Builder<static>  $query
      */
-    public function scopeNeedsOrdering(Builder $query): void
+    protected function scopeNeedsOrdering(Builder $query): void
     {
         $query
             ->notFulfilledFromStock()
@@ -174,8 +181,10 @@ class MerchandiseOrderLine extends Model
 
     /**
      * Lines on a sent backorder that have not arrived yet.
+     *
+     * @param  Builder<static>  $query
      */
-    public function scopeOnOrder(Builder $query): void
+    protected function scopeOnOrder(Builder $query): void
     {
         $query
             ->whereColumn('handed_over_quantity', '<', 'quantity')
@@ -318,12 +327,18 @@ class MerchandiseOrderLine extends Model
         return null;
     }
 
-    public function scopeArrived(Builder $query): void
+    /**
+     * @param  Builder<static>  $query
+     */
+    protected function scopeArrived(Builder $query): void
     {
         $query->whereNotNull('arrived_at');
     }
 
-    public function scopeNotArrived(Builder $query): void
+    /**
+     * @param  Builder<static>  $query
+     */
+    protected function scopeNotArrived(Builder $query): void
     {
         $query->whereNull('arrived_at');
     }

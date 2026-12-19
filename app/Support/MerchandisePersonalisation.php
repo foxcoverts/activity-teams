@@ -43,7 +43,7 @@ final class MerchandisePersonalisation
             ];
         }
 
-        return array_values($normalized);
+        return $normalized;
     }
 
     /**

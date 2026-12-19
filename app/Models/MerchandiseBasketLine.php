@@ -8,27 +8,32 @@ use App\Support\MerchandiseLineAvailability;
 use App\Support\MerchandisePersonalisation;
 use App\Support\MerchandiseVat;
 use Database\Factories\MerchandiseBasketLineFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property array<array-key, array{key: string, label: string, value: string, surcharge?: ?string}>|null $personalisation
+ */
+#[Fillable([
+    'team_id',
+    'user_id',
+    'merchandise_item_id',
+    'merchandise_item_variant_id',
+    'item_title',
+    'variant_label',
+    'quantity',
+    'personalisation',
+])]
 class MerchandiseBasketLine extends Model
 {
     /** @use HasFactory<MerchandiseBasketLineFactory> */
-    use HasFactory, HasUlids;
+    use HasFactory;
 
-    protected $fillable = [
-        'team_id',
-        'user_id',
-        'merchandise_item_id',
-        'merchandise_item_variant_id',
-        'item_title',
-        'variant_label',
-        'quantity',
-        'personalisation',
-    ];
+    use HasUlids;
 
     /**
      * @return BelongsTo<Team, $this>
@@ -62,7 +67,10 @@ class MerchandiseBasketLine extends Model
         return $this->belongsTo(MerchandiseItemVariant::class, 'merchandise_item_variant_id');
     }
 
-    public function scopeForTeamUser(Builder $query, Team $team, User $user): void
+    /**
+     * @param  Builder<static>  $query
+     */
+    protected function scopeForTeamUser(Builder $query, Team $team, User $user): void
     {
         $query->whereBelongsTo($team)->whereBelongsTo($user);
     }
