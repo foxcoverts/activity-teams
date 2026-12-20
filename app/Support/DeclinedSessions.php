@@ -30,7 +30,7 @@ final readonly class DeclinedSessions
             return $value;
         }
 
-        if ($value === null || $value === '' || $value === []) {
+        if (in_array($value, [null, '', []], true)) {
             return self::empty();
         }
 
