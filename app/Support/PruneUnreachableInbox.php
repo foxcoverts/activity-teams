@@ -20,7 +20,7 @@ final class PruneUnreachableInbox
      *
      * @var list<class-string>
      */
-    private const LEGACY_KEY_TYPES = [
+    private const array LEGACY_KEY_TYPES = [
         KeyPassedFromNotification::class,
         KeyPassedToNotification::class,
         KeyReturnedToCupboardNotification::class,

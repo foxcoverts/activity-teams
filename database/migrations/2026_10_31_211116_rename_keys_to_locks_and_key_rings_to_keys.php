@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\Key;
+use App\Models\Lock;
+use App\Models\LockRequirement;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -68,9 +71,9 @@ return new class extends Migration
         });
 
         $this->renameMorphs([
-            'App\\Models\\Key' => 'App\\Models\\Lock',
-            'App\\Models\\KeyRequirement' => 'App\\Models\\LockRequirement',
-            'App\\Models\\KeyRing' => 'App\\Models\\Key',
+            Key::class => Lock::class,
+            'App\\Models\\KeyRequirement' => LockRequirement::class,
+            'App\\Models\\KeyRing' => Key::class,
         ]);
     }
 
@@ -135,9 +138,9 @@ return new class extends Migration
         });
 
         $this->renameMorphs([
-            'App\\Models\\Key' => 'App\\Models\\KeyRing',
-            'App\\Models\\LockRequirement' => 'App\\Models\\KeyRequirement',
-            'App\\Models\\Lock' => 'App\\Models\\Key',
+            Key::class => 'App\\Models\\KeyRing',
+            LockRequirement::class => 'App\\Models\\KeyRequirement',
+            Lock::class => Key::class,
         ]);
     }
 

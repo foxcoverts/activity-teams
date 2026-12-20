@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Gate;
 
 class TaskIcsController extends Controller
 {
-    public function __construct(private CombinedCalendarIcs $calendar) {}
+    public function __construct(private readonly CombinedCalendarIcs $calendar) {}
 
     public function tasks(Request $request, User $user): Response
     {

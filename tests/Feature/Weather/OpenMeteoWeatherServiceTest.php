@@ -95,15 +95,13 @@ class OpenMeteoWeatherServiceTest extends TestCase
         $this->assertSame(70, $second[1]->rainChance);
 
         Http::assertSentCount(1);
-        Http::assertSent(function (Request $request): bool {
-            return str_starts_with($request->url(), 'https://api.open-meteo.com/v1/forecast')
-                && (float) $request['latitude'] === 52.64
-                && (float) $request['longitude'] === -1.13
-                && $request['hourly'] === 'weather_code,temperature_2m,precipitation_probability'
-                && $request['models'] === 'ukmo_seamless'
-                && (int) $request['forecast_days'] === 11
-                && $request['timezone'] === 'Europe/London';
-        });
+        Http::assertSent(fn (Request $request): bool => str_starts_with($request->url(), 'https://api.open-meteo.com/v1/forecast')
+            && (float) $request['latitude'] === 52.64
+            && (float) $request['longitude'] === -1.13
+            && $request['hourly'] === 'weather_code,temperature_2m,precipitation_probability'
+            && $request['models'] === 'ukmo_seamless'
+            && (int) $request['forecast_days'] === 11
+            && $request['timezone'] === 'Europe/London');
     }
 
     public function test_returns_empty_without_http_call_when_coords_missing_or_out_of_window(): void

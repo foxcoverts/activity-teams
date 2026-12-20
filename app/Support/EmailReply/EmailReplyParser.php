@@ -4,7 +4,7 @@ namespace App\Support\EmailReply;
 
 final class EmailReplyParser
 {
-    public const VERSION = '1';
+    public const string VERSION = '1';
 
     public function parsePlainReply(string $text): ParseResult
     {

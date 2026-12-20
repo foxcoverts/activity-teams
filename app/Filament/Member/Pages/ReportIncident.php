@@ -46,7 +46,7 @@ use Propaganistas\LaravelPhone\Rules\Phone;
  */
 class ReportIncident extends Page
 {
-    private const VENUE_COLUMNS = [
+    private const array VENUE_COLUMNS = [
         'venues.id',
         'venues.name',
         'venues.street',

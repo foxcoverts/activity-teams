@@ -211,7 +211,6 @@ class EquipmentSetGroupTest extends TestCase
 
         $grouped = (new \ReflectionClass(\App\Filament\Bookings\CompleteDebriefAction::class))
             ->getMethod('equipmentUsedSchema');
-        $grouped->setAccessible(true);
         /** @var list<Fieldset> $fieldsets */
         $fieldsets = $grouped->invoke(null, $booking->fresh());
 

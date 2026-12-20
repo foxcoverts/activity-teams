@@ -72,15 +72,13 @@ class OverrideAttendanceTest extends TestCase
                     && str_contains($label, $member->name)
                     && str_contains($label, e(Avatars::userUrl($member, 64)));
             })
-            ->assertSchemaComponentExists('response', checkComponentUsing: function (ToggleButtons $buttons): bool {
-                return array_keys($buttons->getOptions()) === [
-                    BookingAttendeeResponse::Yes->value,
-                    BookingAttendeeResponse::No->value,
-                    BookingAttendeeResponse::Maybe->value,
-                ]
-                    && $buttons->getIcon(BookingAttendeeResponse::Yes->value) === BookingAttendeeResponse::Yes->getIcon()
-                    && $buttons->getColor(BookingAttendeeResponse::Maybe->value) === BookingAttendeeResponse::Maybe->getColor();
-            })
+            ->assertSchemaComponentExists('response', checkComponentUsing: fn (ToggleButtons $buttons): bool => array_keys($buttons->getOptions()) === [
+                BookingAttendeeResponse::Yes->value,
+                BookingAttendeeResponse::No->value,
+                BookingAttendeeResponse::Maybe->value,
+            ]
+                && $buttons->getIcon(BookingAttendeeResponse::Yes->value) === BookingAttendeeResponse::Yes->getIcon()
+                && $buttons->getColor(BookingAttendeeResponse::Maybe->value) === BookingAttendeeResponse::Maybe->getColor())
             ->setTableActionData([
                 'response' => BookingAttendeeResponse::Yes->value,
                 'comment' => 'Said yes in person',

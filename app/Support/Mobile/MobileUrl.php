@@ -14,7 +14,7 @@ final class MobileUrl
     /**
      * @var list<string>
      */
-    private const BOOKING_FILAMENT_SEGMENTS = [
+    private const array BOOKING_FILAMENT_SEGMENTS = [
         'create',
     ];
 

@@ -42,15 +42,13 @@ class BookingDebriefsTable
                     ->state(fn (BookingDebrief $record): string => $record->booking instanceof Booking
                         ? BookingWhen::format($record->booking)
                         : '-')
-                    ->sortable(query: function (Builder $query, string $direction): Builder {
-                        return $query->orderBy(
-                            Booking::query()
-                                ->select('start_at')
-                                ->whereColumn('bookings.id', 'booking_debriefs.booking_id')
-                                ->limit(1),
-                            $direction,
-                        );
-                    }),
+                    ->sortable(query: fn (Builder $query, string $direction): Builder => $query->orderBy(
+                        Booking::query()
+                            ->select('start_at')
+                            ->whereColumn('bookings.id', 'booking_debriefs.booking_id')
+                            ->limit(1),
+                        $direction,
+                    )),
                 TextColumn::make('hours')
                     ->label(__('Hours'))
                     ->placeholder('-')

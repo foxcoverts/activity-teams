@@ -10,7 +10,7 @@ class TwoWordMailFromName implements ValidationRule
 {
     public bool $implicit = true;
 
-    public function __construct(private string $fallbackName) {}
+    public function __construct(private readonly string $fallbackName) {}
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {

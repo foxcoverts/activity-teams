@@ -249,10 +249,8 @@ class BookingNotificationTest extends TestCase
             $job->handle();
         }
 
-        Mail::assertSent(BookingChangedMail::class, function (BookingChangedMail $mail) use ($attendee): bool {
-            return $mail->hasTo($attendee->email)
-                && $mail->envelope()->subject === BookingMailThread::subject($mail->booking, 'Updated');
-        });
+        Mail::assertSent(BookingChangedMail::class, fn (BookingChangedMail $mail): bool => $mail->hasTo($attendee->email)
+            && $mail->envelope()->subject === BookingMailThread::subject($mail->booking, 'Updated'));
         Mail::assertNotSent(BookingInviteMail::class);
     }
 
@@ -275,13 +273,9 @@ class BookingNotificationTest extends TestCase
             $job->handle();
         }
 
-        Mail::assertSent(BookingInviteMail::class, function (BookingInviteMail $mail) use ($invitee): bool {
-            return $mail->hasTo($invitee->email);
-        });
+        Mail::assertSent(BookingInviteMail::class, fn (BookingInviteMail $mail): bool => $mail->hasTo($invitee->email));
         Mail::assertNotSent(BookingChangedMail::class, fn (BookingChangedMail $mail): bool => $mail->hasTo($invitee->email));
-        Mail::assertSent(BookingChangedMail::class, function (BookingChangedMail $mail) use ($existing): bool {
-            return $mail->hasTo($existing->email);
-        });
+        Mail::assertSent(BookingChangedMail::class, fn (BookingChangedMail $mail): bool => $mail->hasTo($existing->email));
     }
 
     public function test_editing_before_anyone_is_invited_still_sends_a_plain_invitation(): void
@@ -325,11 +319,9 @@ class BookingNotificationTest extends TestCase
             $job->handle();
         }
 
-        Mail::assertSent(BookingCancelledMail::class, function (BookingCancelledMail $mail) use ($attendee): bool {
-            return $mail->hasTo($attendee->email)
-                && str_contains($mail->render(), 'Weather')
-                && ! str_contains($mail->render(), 'Change response');
-        });
+        Mail::assertSent(BookingCancelledMail::class, fn (BookingCancelledMail $mail): bool => $mail->hasTo($attendee->email)
+            && str_contains($mail->render(), 'Weather')
+            && ! str_contains($mail->render(), 'Change response'));
         Mail::assertNotSent(BookingChangedMail::class);
     }
 

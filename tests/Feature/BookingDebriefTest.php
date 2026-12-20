@@ -463,11 +463,9 @@ class BookingDebriefTest extends TestCase
 
         app(DebriefCatchUp::class)->sendAll();
 
-        Mail::assertQueued(BookingDebriefNudgeMail::class, function (BookingDebriefNudgeMail $mail) use ($booking, $lead): bool {
-            return $mail->booking->is($booking)
-                && $mail->lead->is($lead)
-                && $mail->week === false;
-        });
+        Mail::assertQueued(BookingDebriefNudgeMail::class, fn (BookingDebriefNudgeMail $mail): bool => $mail->booking->is($booking)
+            && $mail->lead->is($lead)
+            && $mail->week === false);
         $this->assertNotNull($booking->fresh()->debrief_nudged_at);
     }
 
@@ -480,9 +478,7 @@ class BookingDebriefTest extends TestCase
 
         app(SendDebriefCatchUp::class)->handle(app(DebriefCatchUp::class));
 
-        Mail::assertQueued(BookingDebriefNudgeMail::class, function (BookingDebriefNudgeMail $mail) use ($booking): bool {
-            return $mail->booking->is($booking) && $mail->week === false;
-        });
+        Mail::assertQueued(BookingDebriefNudgeMail::class, fn (BookingDebriefNudgeMail $mail): bool => $mail->booking->is($booking) && $mail->week === false);
         $this->assertNotNull($booking->fresh()->debrief_nudged_at);
     }
 
@@ -521,9 +517,7 @@ class BookingDebriefTest extends TestCase
 
         app(DebriefCatchUp::class)->sendAll();
 
-        Mail::assertQueued(BookingDebriefNudgeMail::class, function (BookingDebriefNudgeMail $mail): bool {
-            return $mail->week === true;
-        });
+        Mail::assertQueued(BookingDebriefNudgeMail::class, fn (BookingDebriefNudgeMail $mail): bool => $mail->week === true);
         $this->assertNotNull($booking->fresh()->debrief_week_nudged_at);
     }
 
@@ -538,12 +532,10 @@ class BookingDebriefTest extends TestCase
 
         app(DebriefCatchUp::class)->sendAll();
 
-        Mail::assertQueued(CombinedDigestMail::class, function (CombinedDigestMail $mail) use ($booking, $other): bool {
-            return is_array($mail->debriefsDue)
-                && count($mail->debriefsDue) === 2
-                && in_array($booking->display_name, $mail->debriefsDue, true)
-                && in_array($other->display_name, $mail->debriefsDue, true);
-        });
+        Mail::assertQueued(CombinedDigestMail::class, fn (CombinedDigestMail $mail): bool => is_array($mail->debriefsDue)
+            && count($mail->debriefsDue) === 2
+            && in_array($booking->display_name, $mail->debriefsDue, true)
+            && in_array($other->display_name, $mail->debriefsDue, true));
         Mail::assertNotQueued(BookingDebriefNudgeMail::class);
         $this->assertNotNull($booking->fresh()->debrief_nudged_at);
         $this->assertNotNull($other->fresh()->debrief_nudged_at);
@@ -576,12 +568,10 @@ class BookingDebriefTest extends TestCase
 
         app(CombinedDigest::class)->send($lead);
 
-        Mail::assertQueued(CombinedDigestMail::class, function (CombinedDigestMail $mail) use ($booking, $other): bool {
-            return is_array($mail->debriefsDue)
-                && count($mail->debriefsDue) === 2
-                && in_array($booking->display_name, $mail->debriefsDue, true)
-                && in_array($other->display_name, $mail->debriefsDue, true);
-        });
+        Mail::assertQueued(CombinedDigestMail::class, fn (CombinedDigestMail $mail): bool => is_array($mail->debriefsDue)
+            && count($mail->debriefsDue) === 2
+            && in_array($booking->display_name, $mail->debriefsDue, true)
+            && in_array($other->display_name, $mail->debriefsDue, true));
         Mail::assertNotQueued(BookingDebriefNudgeMail::class);
     }
 

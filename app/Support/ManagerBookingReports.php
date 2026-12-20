@@ -291,10 +291,8 @@ class ManagerBookingReports
                     'never_responded' => $invites > 0 && $responded === 0,
                 ];
             })
-            ->sort(function (array $left, array $right): int {
-                return [$right['accepted'], $right['responded'], $right['invites'], $left['user']->name]
-                    <=> [$left['accepted'], $left['responded'], $left['invites'], $right['user']->name];
-            })
+            ->sort(fn (array $left, array $right): int => [$right['accepted'], $right['responded'], $right['invites'], $left['user']->name]
+                <=> [$left['accepted'], $left['responded'], $left['invites'], $right['user']->name])
             ->values();
     }
 

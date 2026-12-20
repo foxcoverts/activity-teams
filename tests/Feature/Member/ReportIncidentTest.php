@@ -63,12 +63,10 @@ class ReportIncidentTest extends TestCase
             ->assertNotified()
             ->assertRedirect(ReportIncident::getUrl(panel: 'member'));
 
-        Mail::assertQueued(IncidentReport::class, function (IncidentReport $mail) use ($manager, $reporter, $suspendedManager): bool {
-            return $mail->hasTo($manager->email)
-                && ! $mail->hasTo($suspendedManager->email)
-                && $mail->hasCc($reporter->email)
-                && $mail->hasReplyTo($reporter->email);
-        });
+        Mail::assertQueued(IncidentReport::class, fn (IncidentReport $mail): bool => $mail->hasTo($manager->email)
+            && ! $mail->hasTo($suspendedManager->email)
+            && $mail->hasCc($reporter->email)
+            && $mail->hasReplyTo($reporter->email));
         Mail::assertQueuedCount(1);
     }
 
@@ -242,10 +240,8 @@ class ReportIncidentTest extends TestCase
             ->call('submit')
             ->assertHasNoFormErrors();
 
-        Mail::assertQueued(IncidentReport::class, function (IncidentReport $mail) use ($firstManager, $secondManager): bool {
-            return $mail->hasTo($secondManager->email)
-                && ! $mail->hasTo($firstManager->email);
-        });
+        Mail::assertQueued(IncidentReport::class, fn (IncidentReport $mail): bool => $mail->hasTo($secondManager->email)
+            && ! $mail->hasTo($firstManager->email));
     }
 
     public function test_a_member_cannot_submit_a_report_for_a_team_they_no_longer_belong_to(): void
@@ -362,12 +358,10 @@ class ReportIncidentTest extends TestCase
             ->call('submit')
             ->assertHasNoFormErrors();
 
-        Mail::assertQueued(IncidentReport::class, function (IncidentReport $mail) use ($manager): bool {
-            return $mail->hasTo($manager->email)
-                && $mail->report->injuredGender === Gender::Unknown
-                && $mail->report->injuries === [Injury::Burns]
-                && $mail->report->isRIDDOR();
-        });
+        Mail::assertQueued(IncidentReport::class, fn (IncidentReport $mail): bool => $mail->hasTo($manager->email)
+            && $mail->report->injuredGender === Gender::Unknown
+            && $mail->report->injuries === [Injury::Burns]
+            && $mail->report->isRIDDOR());
     }
 
     public function test_public_membership_reports_require_contact_phone_and_address_but_not_a_group_name(): void

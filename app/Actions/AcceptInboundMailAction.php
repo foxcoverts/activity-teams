@@ -9,7 +9,7 @@ use Throwable;
 
 class AcceptInboundMailAction
 {
-    public function __construct(private ProcessInboundMailAction $process) {}
+    public function __construct(private readonly ProcessInboundMailAction $process) {}
 
     /**
      * @throws InvalidArgumentException

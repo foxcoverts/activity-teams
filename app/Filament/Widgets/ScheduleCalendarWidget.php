@@ -19,7 +19,7 @@ class ScheduleCalendarWidget extends FullCalendarWidget
     /**
      * @var list<string>
      */
-    private const VIEWS = [
+    private const array VIEWS = [
         'dayGridMonth',
         'timeGridWeek',
         'timeGridDay',

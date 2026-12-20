@@ -88,7 +88,7 @@ class UserFactory extends Factory
     public function teamMember(?Team $team = null): static
     {
         return $this->afterCreating(function (User $user) use ($team): void {
-            $team = $team ?? Team::query()->orderByDesc('id')->first() ?? Team::factory()->create();
+            $team ??= Team::query()->orderByDesc('id')->first() ?? Team::factory()->create();
             $team->grant($user, MembershipRole::Member);
         });
     }
@@ -96,7 +96,7 @@ class UserFactory extends Factory
     public function teamManager(?Team $team = null): static
     {
         return $this->afterCreating(function (User $user) use ($team): void {
-            $team = $team ?? Team::query()->orderByDesc('id')->first() ?? Team::factory()->create();
+            $team ??= Team::query()->orderByDesc('id')->first() ?? Team::factory()->create();
             $team->grant($user, MembershipRole::Manager);
         });
     }

@@ -4,7 +4,7 @@ namespace App\Support;
 
 use App\Models\Booking;
 
-final class ClearLeadNeeded
+final readonly class ClearLeadNeeded
 {
     public function __construct(private ResolveLeadNeededInbox $resolveInbox) {}
 

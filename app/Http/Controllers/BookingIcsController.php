@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Gate;
 
 class BookingIcsController extends Controller
 {
-    public function __construct(private CombinedCalendarIcs $combined) {}
+    public function __construct(private readonly CombinedCalendarIcs $combined) {}
 
     public function index(Request $request, User $user): Response
     {

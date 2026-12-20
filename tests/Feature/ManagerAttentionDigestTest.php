@@ -37,16 +37,14 @@ class ManagerAttentionDigestTest extends TestCase
 
         app(CombinedDigest::class)->send($manager);
 
-        Mail::assertQueued(ManagerAttentionNudgeMail::class, function (ManagerAttentionNudgeMail $mail) use ($booking, $team): bool {
-            return $mail->booking->is($booking)
-                && $mail->triage === TentativeTriage::Unstaffed
-                && $mail->team->is($team)
-                && $mail->envelope()->subject === BookingMailThread::subject($booking, __('Unstaffed'))
-                && $mail->headers()->referencesString() === BookingMailThread::headers($booking)->referencesString()
-                && str_contains($mail->render(), 'Open Manager')
-                && str_contains($mail->render(), ManagerDashboard::getUrl(panel: 'teams', tenant: $team))
-                && ! str_contains($mail->render(), 'Manage notifications');
-        });
+        Mail::assertQueued(ManagerAttentionNudgeMail::class, fn (ManagerAttentionNudgeMail $mail): bool => $mail->booking->is($booking)
+            && $mail->triage === TentativeTriage::Unstaffed
+            && $mail->team->is($team)
+            && $mail->envelope()->subject === BookingMailThread::subject($booking, __('Unstaffed'))
+            && $mail->headers()->referencesString() === BookingMailThread::headers($booking)->referencesString()
+            && str_contains($mail->render(), 'Open Manager')
+            && str_contains($mail->render(), ManagerDashboard::getUrl(panel: 'teams', tenant: $team))
+            && ! str_contains($mail->render(), 'Manage notifications'));
 
         $this->assertDatabaseHas('manager_attention_notifications', [
             'user_id' => $manager->id,
@@ -71,18 +69,14 @@ class ManagerAttentionDigestTest extends TestCase
         app(CombinedDigest::class)->send($manager);
 
         Mail::assertQueued(CombinedDigestMail::class, 2);
-        Mail::assertQueued(CombinedDigestMail::class, function (CombinedDigestMail $mail) use ($firstTeam): bool {
-            return $mail->team?->is($firstTeam)
-                && is_array($mail->attentionNew)
-                && count($mail->attentionNew) === 1
-                && str_contains($mail->attentionNew[0], 'Alpha session');
-        });
-        Mail::assertQueued(CombinedDigestMail::class, function (CombinedDigestMail $mail) use ($secondTeam): bool {
-            return $mail->team?->is($secondTeam)
-                && is_array($mail->attentionNew)
-                && count($mail->attentionNew) === 1
-                && str_contains($mail->attentionNew[0], 'Bravo session');
-        });
+        Mail::assertQueued(CombinedDigestMail::class, fn (CombinedDigestMail $mail): bool => $mail->team?->is($firstTeam)
+            && is_array($mail->attentionNew)
+            && count($mail->attentionNew) === 1
+            && str_contains($mail->attentionNew[0], 'Alpha session'));
+        Mail::assertQueued(CombinedDigestMail::class, fn (CombinedDigestMail $mail): bool => $mail->team?->is($secondTeam)
+            && is_array($mail->attentionNew)
+            && count($mail->attentionNew) === 1
+            && str_contains($mail->attentionNew[0], 'Bravo session'));
     }
 
     public function test_new_plus_outstanding_sends_combined_sections(): void
@@ -208,9 +202,7 @@ class ManagerAttentionDigestTest extends TestCase
 
         app(CombinedDigest::class)->send($manager);
 
-        Mail::assertQueued(ManagerAttentionNudgeMail::class, function (ManagerAttentionNudgeMail $mail): bool {
-            return $mail->triage === TentativeTriage::Unstaffed;
-        });
+        Mail::assertQueued(ManagerAttentionNudgeMail::class, fn (ManagerAttentionNudgeMail $mail): bool => $mail->triage === TentativeTriage::Unstaffed);
 
         $this->assertSame(
             TentativeTriage::Unstaffed,
@@ -222,11 +214,9 @@ class ManagerAttentionDigestTest extends TestCase
 
         app(CombinedDigest::class)->send($manager->fresh());
 
-        Mail::assertQueued(ManagerAttentionNudgeMail::class, function (ManagerAttentionNudgeMail $mail) use ($booking): bool {
-            return $mail->booking->is($booking)
-                && $mail->triage === TentativeTriage::AtRisk
-                && $mail->headers()->referencesString() === BookingMailThread::headers($booking)->referencesString();
-        });
+        Mail::assertQueued(ManagerAttentionNudgeMail::class, fn (ManagerAttentionNudgeMail $mail): bool => $mail->booking->is($booking)
+            && $mail->triage === TentativeTriage::AtRisk
+            && $mail->headers()->referencesString() === BookingMailThread::headers($booking)->referencesString());
 
         $this->assertSame(
             TentativeTriage::AtRisk,
@@ -259,10 +249,8 @@ class ManagerAttentionDigestTest extends TestCase
         app(CombinedDigest::class)->send($manager);
 
         Mail::assertNotQueued(LeadNeededMail::class);
-        Mail::assertQueued(ManagerAttentionNudgeMail::class, function (ManagerAttentionNudgeMail $mail) use ($booking): bool {
-            return $mail->booking->is($booking)
-                && $mail->triage === TentativeTriage::NeedsLead;
-        });
+        Mail::assertQueued(ManagerAttentionNudgeMail::class, fn (ManagerAttentionNudgeMail $mail): bool => $mail->booking->is($booking)
+            && $mail->triage === TentativeTriage::NeedsLead);
 
         $row = $manager->notifications()->where('type', LeadNeededNotification::class)->first();
         $this->assertNotNull($row);
@@ -300,9 +288,7 @@ class ManagerAttentionDigestTest extends TestCase
         Mail::fake();
         app(CombinedDigest::class)->send($second);
 
-        Mail::assertQueued(ManagerAttentionNudgeMail::class, function (ManagerAttentionNudgeMail $mail) use ($booking): bool {
-            return $mail->booking->is($booking);
-        });
+        Mail::assertQueued(ManagerAttentionNudgeMail::class, fn (ManagerAttentionNudgeMail $mail): bool => $mail->booking->is($booking));
     }
 
     public function test_attention_mail_is_always_on_when_booking_mail_is_off(): void

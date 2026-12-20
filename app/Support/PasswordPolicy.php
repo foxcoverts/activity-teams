@@ -9,9 +9,9 @@ use Illuminate\Validation\Rules\Password;
  */
 final class PasswordPolicy
 {
-    public const STRICT_MIN = 12;
+    public const int STRICT_MIN = 12;
 
-    public const RELAXED_MIN = 8;
+    public const int RELAXED_MIN = 8;
 
     public static function minimumLength(string $environment): int
     {

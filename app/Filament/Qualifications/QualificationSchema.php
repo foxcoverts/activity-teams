@@ -204,12 +204,10 @@ class QualificationSchema
     private static function nodeSelect(bool $required, ?User $member = null, ?Qualification $record = null): Select
     {
         return Select::make('node')
-            ->label(function (Get $get): string {
-                return match (self::family($get('kind'))['node_key'] ?? 'category') {
-                    'award' => __('Award'),
-                    'level' => __('Level'),
-                    default => __('Category'),
-                };
+            ->label(fn (Get $get): string => match (self::family($get('kind'))['node_key'] ?? 'category') {
+                'award' => __('Award'),
+                'level' => __('Level'),
+                default => __('Category'),
             })
             ->options(function (Get $get): array {
                 $kind = $get('kind');

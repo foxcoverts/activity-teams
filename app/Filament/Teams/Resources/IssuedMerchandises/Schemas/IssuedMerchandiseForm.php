@@ -77,28 +77,26 @@ class IssuedMerchandiseForm
                             ))
                             ->required()
                             ->disabled(fn (Get $get): bool => blank($get('merchandise_item_id')))
-                            ->rule(function (Get $get): \Closure {
-                                return function (string $attribute, mixed $value, \Closure $fail) use ($get): void {
-                                    $team = Filament::getTenant();
-                                    $itemId = $get('merchandise_item_id');
+                            ->rule(fn (Get $get): \Closure => function (string $attribute, mixed $value, \Closure $fail) use ($get): void {
+                                $team = Filament::getTenant();
+                                $itemId = $get('merchandise_item_id');
 
-                                    if (! $team instanceof Team || blank($value) || blank($itemId)) {
-                                        return;
-                                    }
+                                if (! $team instanceof Team || blank($value) || blank($itemId)) {
+                                    return;
+                                }
 
-                                    $belongs = MerchandiseItemVariant::query()
-                                        ->whereKey($value)
-                                        ->where('merchandise_item_id', $itemId)
-                                        ->whereHas(
-                                            'item',
-                                            fn (Builder $items): Builder => $items->whereBelongsTo($team),
-                                        )
-                                        ->exists();
+                                $belongs = MerchandiseItemVariant::query()
+                                    ->whereKey($value)
+                                    ->where('merchandise_item_id', $itemId)
+                                    ->whereHas(
+                                        'item',
+                                        fn (Builder $items): Builder => $items->whereBelongsTo($team),
+                                    )
+                                    ->exists();
 
-                                    if (! $belongs) {
-                                        $fail(__('The selected variant does not belong to this team’s catalogue.'));
-                                    }
-                                };
+                                if (! $belongs) {
+                                    $fail(__('The selected variant does not belong to this team’s catalogue.'));
+                                }
                             }),
                         DatePicker::make('issued_on')
                             ->label(__('Issued on'))

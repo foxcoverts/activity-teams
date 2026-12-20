@@ -150,9 +150,7 @@ final class Logbook
                 $entry->applyDebriefFields($booking->debrief);
             }
 
-            if ($entry->hours === null) {
-                $entry->hours = $booking->suggestedOperatingHours();
-            }
+            $entry->hours ??= $booking->suggestedOperatingHours();
         }
 
         $entry->save();

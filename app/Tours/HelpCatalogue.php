@@ -5,7 +5,7 @@ namespace App\Tours;
 use App\Models\User;
 use App\Tours\Contracts\Tour;
 
-final class HelpCatalogue
+final readonly class HelpCatalogue
 {
     public function __construct(
         private TourRegistry $registry,

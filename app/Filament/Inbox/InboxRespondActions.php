@@ -34,7 +34,7 @@ final class InboxRespondActions
     public static function recordActions(): array
     {
         $booking = array_map(
-            fn (BookingAttendeeResponse $response): Action => self::recordBookingAction($response),
+            self::recordBookingAction(...),
             BookingAttendeeResponse::cases(),
         );
 
@@ -319,7 +319,7 @@ final class InboxRespondActions
     public static function panelActions(): array
     {
         $booking = array_map(
-            fn (BookingAttendeeResponse $response): Action => self::panelBookingAction($response),
+            self::panelBookingAction(...),
             BookingAttendeeResponse::cases(),
         );
 

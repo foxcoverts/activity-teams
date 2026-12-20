@@ -8,7 +8,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 class ValidBookingStartExpression implements ValidationRule
 {
-    public function __construct(private string $timezone) {}
+    public function __construct(private readonly string $timezone) {}
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {

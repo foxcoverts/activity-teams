@@ -44,7 +44,7 @@ class TeamsDeepLink
      *
      * @var array<class-string, class-string<resource>|class-string<FilamentPage>>
      */
-    private const DESTINATIONS = [
+    private const array DESTINATIONS = [
         MemberCalendar::class => TeamsCalendar::class,
         TeamsCalendar::class => TeamsCalendar::class,
         MemberBookingResource::class => TeamsBookingResource::class,
@@ -74,7 +74,7 @@ class TeamsDeepLink
      *
      * @var array<string, class-string<resource>|class-string<FilamentPage>>
      */
-    private const ROUTE_DESTINATIONS = [
+    private const array ROUTE_DESTINATIONS = [
         'filament.member.pages.calendar' => TeamsCalendar::class,
         'filament.teams.pages.calendar' => TeamsCalendar::class,
         'filament.member.resources.bookings.' => TeamsBookingResource::class,

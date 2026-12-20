@@ -13,13 +13,13 @@ use Illuminate\Support\Facades\DB;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\NullOutput;
 
-final class ImportContext
+final readonly class ImportContext
 {
     public function __construct(
-        public readonly string $legacyConnection = 'legacy',
-        public readonly bool $dryRun = false,
-        public readonly ?string $documentsSourcePath = null,
-        public readonly OutputStyle $output = new OutputStyle(new ArrayInput([]), new NullOutput),
+        public string $legacyConnection = 'legacy',
+        public bool $dryRun = false,
+        public ?string $documentsSourcePath = null,
+        public OutputStyle $output = new OutputStyle(new ArrayInput([]), new NullOutput),
     ) {}
 
     public function legacy(): Connection

@@ -33,128 +33,98 @@ class TimelineProvider extends ServiceProvider
 {
     public function boot(): void
     {
-        Timeline::configureUsing(function (Timeline $timeline): Timeline {
-            return $timeline
-                ->itemDateTimeFormat('j M Y, H:i')
-                ->attributeCast('datetime', fn (mixed $value): ?string => static::formatDateTimeValue($value))
-                ->attributeCast('immutable_datetime', fn (mixed $value): ?string => static::formatDateTimeValue($value))
-                ->itemIcons([
-                    'created' => Heroicon::OutlinedPlusCircle,
-                    'updated' => Heroicon::OutlinedPencilSquare,
-                    'deleted' => Heroicon::OutlinedTrash,
-                ])
-                ->itemIconColors([
-                    'created' => Palette::neutral(),
-                    'deleted' => Palette::destructive(),
-                ])
-                ->itemIcon('attendees_invited', Heroicon::OutlinedEnvelope, Booking::class)
-                ->itemIconColor('attendees_invited', Palette::neutral(), Booking::class)
-                ->itemIcon('attendee_removed', Heroicon::OutlinedUserMinus, Booking::class)
-                ->itemIconColor('attendee_removed', Palette::destructive(), Booking::class)
-                ->itemIcon('attendance_updated', function (ActivityLog $activity): Heroicon {
-                    return static::attendanceStatus($activity)?->getIcon() ?? Heroicon::OutlinedUser;
-                }, Booking::class)
-                ->itemIconColor('attendance_updated', function (ActivityLog $activity): array {
-                    return static::attendanceStatus($activity)?->getColor() ?? Palette::neutral();
-                }, Booking::class)
-                ->itemIcon('attendance_confirmed', function (ActivityLog $activity): Heroicon {
-                    return static::attendanceStatus($activity)?->getIcon() ?? Heroicon::OutlinedUser;
-                }, Booking::class)
-                ->itemIconColor('attendance_confirmed', function (ActivityLog $activity): array {
-                    return static::attendanceStatus($activity)?->getColor() ?? Palette::neutral();
-                }, Booking::class)
-                ->itemIcon('lead_stepped_down', function (ActivityLog $activity): Heroicon {
-                    return static::attendanceStatus($activity)?->getIcon() ?? Heroicon::OutlinedUserMinus;
-                }, Booking::class)
-                ->itemIconColor('lead_stepped_down', function (ActivityLog $activity): array {
-                    return static::attendanceStatus($activity)?->getColor() ?? Palette::uncertain();
-                }, Booking::class)
-                ->itemIcon('debrief_completed', Heroicon::OutlinedDocumentCheck, Booking::class)
-                ->itemIconColor('debrief_completed', Palette::positive(), Booking::class)
-                ->itemIcon('updated', function (ActivityLog $activity): Heroicon {
-                    return static::bookingStatus($activity)?->getIcon() ?? Heroicon::OutlinedPencilSquare;
-                }, Booking::class)
-                ->itemIconColor('updated', function (ActivityLog $activity): array {
-                    return static::bookingStatus($activity)?->getColor() ?? Palette::neutral();
-                }, Booking::class)
-                ->attributeLabels([
-                    'activity_id' => __('activity'),
-                    'audience_id' => __('audience'),
-                    'venue_id' => __('venue'),
-                    'start_at' => __('start'),
-                    'end_at' => __('end'),
-                    'lead_needed_at' => __('lead needed'),
-                    'notes' => __('team notes'),
-                    'lead_instructor_notes' => __('lead instructor notes'),
-                    'lead_instructor_id' => __('lead instructor'),
-                    'requires_lead_instructor' => __('require lead instructor'),
-                    'team_id' => __('team'),
-                    'activity_label' => __('activity name'),
-                ], Booking::class)
-                ->attributeLabels([
-                    'summary' => __('title'),
-                    'description' => __('notes'),
-                    'venue_id' => __('venue'),
-                    'team_id' => __('team'),
-                    'due_at' => __('due'),
-                    'started_at' => __('started'),
-                    'completed_at' => __('completed'),
-                ], Task::class)
-                ->attributeValue('activity_id', fn (mixed $value): ?string => filled($value) ? Activity::query()->find($value)?->name : null, Booking::class)
-                ->attributeValue('audience_id', fn (mixed $value): ?string => filled($value) ? Audience::query()->find($value)?->name : null, Booking::class)
-                ->attributeValue('venue_id', fn (mixed $value): ?string => filled($value) ? Venue::withPrivate()->find($value)?->name : null, Booking::class)
-                ->attributeValue('lead_instructor_id', fn (mixed $value, ActivityLog $activity, Timeline $timeline): ?string => static::linkedUser($timeline, $activity, $value, escape: false), Booking::class)
-                ->attributeValue('team_id', fn (mixed $value): ?string => filled($value) ? Team::query()->find($value)?->name : null, Booking::class)
-                ->attributeValue('timezone', function (mixed $value): ?string {
-                    if ($value instanceof \DateTimeZone) {
-                        return $value->getName();
-                    }
+        Timeline::configureUsing(fn (Timeline $timeline): Timeline => $timeline
+            ->itemDateTimeFormat('j M Y, H:i')
+            ->attributeCast('datetime', fn (mixed $value): ?string => static::formatDateTimeValue($value))
+            ->attributeCast('immutable_datetime', fn (mixed $value): ?string => static::formatDateTimeValue($value))
+            ->itemIcons([
+                'created' => Heroicon::OutlinedPlusCircle,
+                'updated' => Heroicon::OutlinedPencilSquare,
+                'deleted' => Heroicon::OutlinedTrash,
+            ])
+            ->itemIconColors([
+                'created' => Palette::neutral(),
+                'deleted' => Palette::destructive(),
+            ])
+            ->itemIcon('attendees_invited', Heroicon::OutlinedEnvelope, Booking::class)
+            ->itemIconColor('attendees_invited', Palette::neutral(), Booking::class)
+            ->itemIcon('attendee_removed', Heroicon::OutlinedUserMinus, Booking::class)
+            ->itemIconColor('attendee_removed', Palette::destructive(), Booking::class)
+            ->itemIcon('attendance_updated', fn (ActivityLog $activity): Heroicon => static::attendanceStatus($activity)?->getIcon() ?? Heroicon::OutlinedUser, Booking::class)
+            ->itemIconColor('attendance_updated', fn (ActivityLog $activity): array => static::attendanceStatus($activity)?->getColor() ?? Palette::neutral(), Booking::class)
+            ->itemIcon('attendance_confirmed', fn (ActivityLog $activity): Heroicon => static::attendanceStatus($activity)?->getIcon() ?? Heroicon::OutlinedUser, Booking::class)
+            ->itemIconColor('attendance_confirmed', fn (ActivityLog $activity): array => static::attendanceStatus($activity)?->getColor() ?? Palette::neutral(), Booking::class)
+            ->itemIcon('lead_stepped_down', fn (ActivityLog $activity): Heroicon => static::attendanceStatus($activity)?->getIcon() ?? Heroicon::OutlinedUserMinus, Booking::class)
+            ->itemIconColor('lead_stepped_down', fn (ActivityLog $activity): array => static::attendanceStatus($activity)?->getColor() ?? Palette::uncertain(), Booking::class)
+            ->itemIcon('debrief_completed', Heroicon::OutlinedDocumentCheck, Booking::class)
+            ->itemIconColor('debrief_completed', Palette::positive(), Booking::class)
+            ->itemIcon('updated', fn (ActivityLog $activity): Heroicon => static::bookingStatus($activity)?->getIcon() ?? Heroicon::OutlinedPencilSquare, Booking::class)
+            ->itemIconColor('updated', fn (ActivityLog $activity): array => static::bookingStatus($activity)?->getColor() ?? Palette::neutral(), Booking::class)
+            ->attributeLabels([
+                'activity_id' => __('activity'),
+                'audience_id' => __('audience'),
+                'venue_id' => __('venue'),
+                'start_at' => __('start'),
+                'end_at' => __('end'),
+                'lead_needed_at' => __('lead needed'),
+                'notes' => __('team notes'),
+                'lead_instructor_notes' => __('lead instructor notes'),
+                'lead_instructor_id' => __('lead instructor'),
+                'requires_lead_instructor' => __('require lead instructor'),
+                'team_id' => __('team'),
+                'activity_label' => __('activity name'),
+            ], Booking::class)
+            ->attributeLabels([
+                'summary' => __('title'),
+                'description' => __('notes'),
+                'venue_id' => __('venue'),
+                'team_id' => __('team'),
+                'due_at' => __('due'),
+                'started_at' => __('started'),
+                'completed_at' => __('completed'),
+            ], Task::class)
+            ->attributeValue('activity_id', fn (mixed $value): ?string => filled($value) ? Activity::query()->find($value)?->name : null, Booking::class)
+            ->attributeValue('audience_id', fn (mixed $value): ?string => filled($value) ? Audience::query()->find($value)?->name : null, Booking::class)
+            ->attributeValue('venue_id', fn (mixed $value): ?string => filled($value) ? Venue::withPrivate()->find($value)?->name : null, Booking::class)
+            ->attributeValue('lead_instructor_id', fn (mixed $value, ActivityLog $activity, Timeline $timeline): ?string => static::linkedUser($timeline, $activity, $value, escape: false), Booking::class)
+            ->attributeValue('team_id', fn (mixed $value): ?string => filled($value) ? Team::query()->find($value)?->name : null, Booking::class)
+            ->attributeValue('timezone', function (mixed $value): ?string {
+                if ($value instanceof \DateTimeZone) {
+                    return $value->getName();
+                }
 
-                    return is_string($value) ? $value : null;
-                }, Booking::class)
-                ->attributeValue('venue_id', fn (mixed $value): ?string => filled($value) ? Venue::withPrivate()->find($value)?->name : null, Task::class)
-                ->attributeValue('team_id', fn (mixed $value): ?string => filled($value) ? Team::query()->find($value)?->name : null, Task::class)
-                ->attributeValue('status', fn (mixed $value): ?string => static::taskStatusLabel($value), Task::class)
-                ->attributeValue('priority', fn (mixed $value): ?string => static::taskPriorityLabel($value), Task::class)
-                // Own created/deleted/restored so we return HtmlString and avoid the package
-                // path that e()s the causer name and then e()s again before inlineMarkdown.
-                ->eventDescription('created', fn (ActivityLog $activity, ?string $causerName, Timeline $timeline): HtmlString => static::withActor($timeline, $activity, $causerName, 'created the booking.'), Booking::class)
-                ->eventDescription('deleted', fn (ActivityLog $activity, ?string $causerName, Timeline $timeline): HtmlString => static::withActor($timeline, $activity, $causerName, 'deleted the booking.'), Booking::class)
-                ->eventDescription('restored', fn (ActivityLog $activity, ?string $causerName, Timeline $timeline): HtmlString => static::withActor($timeline, $activity, $causerName, 'restored the booking.'), Booking::class)
-                ->eventDescription('attendees_invited', fn (ActivityLog $activity, ?string $causerName, Timeline $timeline): HtmlString => static::withActor($timeline, $activity, $causerName, static::invitedUpdate($timeline, $activity), escape: false), Booking::class)
-                ->eventDescription('attendee_removed', fn (ActivityLog $activity, ?string $causerName, Timeline $timeline): HtmlString => static::withActor($timeline, $activity, $causerName, static::removedUpdate($timeline, $activity), escape: false), Booking::class)
-                ->eventDescription('attendance_updated', fn (ActivityLog $activity, ?string $causerName, Timeline $timeline): HtmlString => static::bookingAttendanceDescription($timeline, $activity, $causerName), Booking::class)
-                ->eventDescription('attendance_confirmed', fn (ActivityLog $activity, ?string $causerName, Timeline $timeline): HtmlString => static::bookingAttendanceDescription($timeline, $activity, $causerName), Booking::class)
-                ->eventDescription('lead_stepped_down', fn (ActivityLog $activity, ?string $causerName, Timeline $timeline): HtmlString => static::leadSteppedDownDescription($timeline, $activity, $causerName), Booking::class)
-                ->eventDescription('debrief_completed', fn (ActivityLog $activity, ?string $causerName, Timeline $timeline): HtmlString => static::withActor($timeline, $activity, $causerName, 'completed the debrief.'), Booking::class)
-                ->eventDescription('updated', function (ActivityLog $activity, ?string $causerName, ?string $changesSummary, Timeline $timeline): ?HtmlString {
-                    return static::updatedDescription($timeline, $activity, $causerName, $changesSummary);
-                }, Booking::class)
-                ->itemIcon('updated', function (ActivityLog $activity): Heroicon {
-                    return static::taskStatus($activity)?->getIcon() ?? Heroicon::OutlinedPencilSquare;
-                }, Task::class)
-                ->itemIconColor('updated', function (ActivityLog $activity): array {
-                    return static::taskStatus($activity)?->getColor() ?? Palette::neutral();
-                }, Task::class)
-                ->itemIcon('assignee_assigned', Heroicon::OutlinedUserPlus, Task::class)
-                ->itemIconColor('assignee_assigned', Palette::neutral(), Task::class)
-                ->itemIcon('assignee_cleared', Heroicon::OutlinedUserMinus, Task::class)
-                ->itemIconColor('assignee_cleared', Palette::destructive(), Task::class)
-                ->itemIcon('assignee_responded', function (ActivityLog $activity): Heroicon {
-                    return static::taskAssigneeStatus($activity)?->getIcon() ?? Heroicon::OutlinedUser;
-                }, Task::class)
-                ->itemIconColor('assignee_responded', function (ActivityLog $activity): array {
-                    return static::taskAssigneeStatus($activity)?->getColor() ?? Palette::neutral();
-                }, Task::class)
-                ->eventDescription('created', fn (ActivityLog $activity, ?string $causerName, Timeline $timeline): HtmlString => static::withActor($timeline, $activity, $causerName, 'created the task.'), Task::class)
-                ->eventDescription('deleted', fn (ActivityLog $activity, ?string $causerName, Timeline $timeline): HtmlString => static::withActor($timeline, $activity, $causerName, 'deleted the task.'), Task::class)
-                ->eventDescription('assignee_assigned', fn (ActivityLog $activity, ?string $causerName, Timeline $timeline): HtmlString => static::taskAssigneeAssignedDescription($timeline, $activity, $causerName), Task::class)
-                ->eventDescription('assignee_cleared', fn (ActivityLog $activity, ?string $causerName, Timeline $timeline): HtmlString => static::withActor($timeline, $activity, $causerName, static::taskAssigneeClearedUpdate($timeline, $activity), escape: false), Task::class)
-                ->eventDescription('assignee_responded', fn (ActivityLog $activity, ?string $causerName, Timeline $timeline): HtmlString => static::taskAssigneeRespondedDescription($timeline, $activity, $causerName), Task::class)
-                ->eventDescription('updated', function (ActivityLog $activity, ?string $causerName, ?string $changesSummary, Timeline $timeline): ?HtmlString {
-                    return static::updatedDescription($timeline, $activity, $causerName, $changesSummary);
-                }, Task::class);
-        });
+                return is_string($value) ? $value : null;
+            }, Booking::class)
+            ->attributeValue('venue_id', fn (mixed $value): ?string => filled($value) ? Venue::withPrivate()->find($value)?->name : null, Task::class)
+            ->attributeValue('team_id', fn (mixed $value): ?string => filled($value) ? Team::query()->find($value)?->name : null, Task::class)
+            ->attributeValue('status', fn (mixed $value): ?string => static::taskStatusLabel($value), Task::class)
+            ->attributeValue('priority', fn (mixed $value): ?string => static::taskPriorityLabel($value), Task::class)
+            // Own created/deleted/restored so we return HtmlString and avoid the package
+            // path that e()s the causer name and then e()s again before inlineMarkdown.
+            ->eventDescription('created', fn (ActivityLog $activity, ?string $causerName, Timeline $timeline): HtmlString => static::withActor($timeline, $activity, $causerName, 'created the booking.'), Booking::class)
+            ->eventDescription('deleted', fn (ActivityLog $activity, ?string $causerName, Timeline $timeline): HtmlString => static::withActor($timeline, $activity, $causerName, 'deleted the booking.'), Booking::class)
+            ->eventDescription('restored', fn (ActivityLog $activity, ?string $causerName, Timeline $timeline): HtmlString => static::withActor($timeline, $activity, $causerName, 'restored the booking.'), Booking::class)
+            ->eventDescription('attendees_invited', fn (ActivityLog $activity, ?string $causerName, Timeline $timeline): HtmlString => static::withActor($timeline, $activity, $causerName, static::invitedUpdate($timeline, $activity), escape: false), Booking::class)
+            ->eventDescription('attendee_removed', fn (ActivityLog $activity, ?string $causerName, Timeline $timeline): HtmlString => static::withActor($timeline, $activity, $causerName, static::removedUpdate($timeline, $activity), escape: false), Booking::class)
+            ->eventDescription('attendance_updated', fn (ActivityLog $activity, ?string $causerName, Timeline $timeline): HtmlString => static::bookingAttendanceDescription($timeline, $activity, $causerName), Booking::class)
+            ->eventDescription('attendance_confirmed', fn (ActivityLog $activity, ?string $causerName, Timeline $timeline): HtmlString => static::bookingAttendanceDescription($timeline, $activity, $causerName), Booking::class)
+            ->eventDescription('lead_stepped_down', fn (ActivityLog $activity, ?string $causerName, Timeline $timeline): HtmlString => static::leadSteppedDownDescription($timeline, $activity, $causerName), Booking::class)
+            ->eventDescription('debrief_completed', fn (ActivityLog $activity, ?string $causerName, Timeline $timeline): HtmlString => static::withActor($timeline, $activity, $causerName, 'completed the debrief.'), Booking::class)
+            ->eventDescription('updated', fn (ActivityLog $activity, ?string $causerName, ?string $changesSummary, Timeline $timeline): ?HtmlString => static::updatedDescription($timeline, $activity, $causerName, $changesSummary), Booking::class)
+            ->itemIcon('updated', fn (ActivityLog $activity): Heroicon => static::taskStatus($activity)?->getIcon() ?? Heroicon::OutlinedPencilSquare, Task::class)
+            ->itemIconColor('updated', fn (ActivityLog $activity): array => static::taskStatus($activity)?->getColor() ?? Palette::neutral(), Task::class)
+            ->itemIcon('assignee_assigned', Heroicon::OutlinedUserPlus, Task::class)
+            ->itemIconColor('assignee_assigned', Palette::neutral(), Task::class)
+            ->itemIcon('assignee_cleared', Heroicon::OutlinedUserMinus, Task::class)
+            ->itemIconColor('assignee_cleared', Palette::destructive(), Task::class)
+            ->itemIcon('assignee_responded', fn (ActivityLog $activity): Heroicon => static::taskAssigneeStatus($activity)?->getIcon() ?? Heroicon::OutlinedUser, Task::class)
+            ->itemIconColor('assignee_responded', fn (ActivityLog $activity): array => static::taskAssigneeStatus($activity)?->getColor() ?? Palette::neutral(), Task::class)
+            ->eventDescription('created', fn (ActivityLog $activity, ?string $causerName, Timeline $timeline): HtmlString => static::withActor($timeline, $activity, $causerName, 'created the task.'), Task::class)
+            ->eventDescription('deleted', fn (ActivityLog $activity, ?string $causerName, Timeline $timeline): HtmlString => static::withActor($timeline, $activity, $causerName, 'deleted the task.'), Task::class)
+            ->eventDescription('assignee_assigned', fn (ActivityLog $activity, ?string $causerName, Timeline $timeline): HtmlString => static::taskAssigneeAssignedDescription($timeline, $activity, $causerName), Task::class)
+            ->eventDescription('assignee_cleared', fn (ActivityLog $activity, ?string $causerName, Timeline $timeline): HtmlString => static::withActor($timeline, $activity, $causerName, static::taskAssigneeClearedUpdate($timeline, $activity), escape: false), Task::class)
+            ->eventDescription('assignee_responded', fn (ActivityLog $activity, ?string $causerName, Timeline $timeline): HtmlString => static::taskAssigneeRespondedDescription($timeline, $activity, $causerName), Task::class)
+            ->eventDescription('updated', fn (ActivityLog $activity, ?string $causerName, ?string $changesSummary, Timeline $timeline): ?HtmlString => static::updatedDescription($timeline, $activity, $causerName, $changesSummary), Task::class));
     }
 
     protected static function updatedDescription(

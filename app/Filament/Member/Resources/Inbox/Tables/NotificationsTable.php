@@ -46,12 +46,10 @@ class NotificationsTable
                     ->label(__('Status'))
                     ->placeholder(__('All'))
                     ->options(InboxReadState::class)
-                    ->query(function (Builder $query, array $data): Builder {
-                        return match ($data['value'] ?? null) {
-                            InboxReadState::Unread->value => $query->whereNull('read_at'),
-                            InboxReadState::Read->value => $query->whereNotNull('read_at'),
-                            default => $query,
-                        };
+                    ->query(fn (Builder $query, array $data): Builder => match ($data['value'] ?? null) {
+                        InboxReadState::Unread->value => $query->whereNull('read_at'),
+                        InboxReadState::Read->value => $query->whereNotNull('read_at'),
+                        default => $query,
                     }),
                 EnumSelectFilter::make('group')
                     ->label(__('Group'))

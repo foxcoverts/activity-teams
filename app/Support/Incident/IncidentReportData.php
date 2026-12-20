@@ -81,7 +81,7 @@ final readonly class IncidentReportData
             contactPhone: $membershipType->isPublic() ? self::phoneNumber($data['contact_phone'] ?? null) : null,
             contactAddress: $membershipType->isPublic() ? self::nullableString($data['contact_address'] ?? null) : null,
             injuries: $injured
-                ? array_map(fn (mixed $injury): Injury => self::injury($injury), $data['injuries'] ?? [])
+                ? array_map(self::injury(...), $data['injuries'] ?? [])
                 : [],
             emergencyServices: $injured ? self::yesNo($data['emergency_services']) : null,
             hospital: $injured ? self::yesNo($data['hospital']) : null,

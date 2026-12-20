@@ -14,11 +14,11 @@ use App\Models\Venue;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
-final class AdminAttention
+final readonly class AdminAttention
 {
-    public const PREVIEW_LIMIT = 5;
+    public const int PREVIEW_LIMIT = 5;
 
-    public const STALE_DAYS = 7;
+    public const int STALE_DAYS = 7;
 
     public function __construct(private User $viewer) {}
 

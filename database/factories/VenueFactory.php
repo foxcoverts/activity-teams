@@ -25,13 +25,11 @@ class VenueFactory extends Factory
 
     public function located(): static
     {
-        return $this->state(function (array $attributes): array {
-            return [
-                'street' => fake()->streetAddress(),
-                'latitude' => fake()->latitude(),
-                'longitude' => fake()->longitude(),
-            ];
-        });
+        return $this->state(fn (array $attributes): array => [
+            'street' => fake()->streetAddress(),
+            'latitude' => fake()->latitude(),
+            'longitude' => fake()->longitude(),
+        ]);
     }
 
     public function configure(): static

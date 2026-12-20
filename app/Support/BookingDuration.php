@@ -7,9 +7,9 @@ namespace App\Support;
  */
 final class BookingDuration
 {
-    public const MIN = 15;
+    public const int MIN = 15;
 
-    public const MAX = 1440;
+    public const int MAX = 1440;
 
     /**
      * @return array{hours: int, minutes: int}

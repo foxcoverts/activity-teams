@@ -25,9 +25,9 @@ final class BookingRevisionSignificance
     public function __construct(
         private array $previous,
         private array $current,
-        private array $previousNames = ['activity' => null, 'audience' => null],
-        private array $currentNames = ['activity' => null, 'audience' => null],
-        private bool $privateVenueChanged = false,
+        private readonly array $previousNames = ['activity' => null, 'audience' => null],
+        private readonly array $currentNames = ['activity' => null, 'audience' => null],
+        private readonly bool $privateVenueChanged = false,
     ) {}
 
     /**

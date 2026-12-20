@@ -70,9 +70,7 @@ class BookingKeysPanel extends Component implements HasActions, HasSchemas
             ->extraModalWindowAttributes(['class' => 'booking-contact-panel modal-mobile-full'])
             ->modalSubmitAction(false)
             ->modalCancelActionLabel(__('Close'))
-            ->authorize(function (array $arguments): bool {
-                return $this->canOpenContact($this->attendee($arguments));
-            })
+            ->authorize(fn (array $arguments): bool => $this->canOpenContact($this->attendee($arguments)))
             ->modalContent(fn (array $arguments): View => view('filament.bookings.contact-details-host', [
                 'booking' => $this->booking,
                 'person' => $this->person($arguments),

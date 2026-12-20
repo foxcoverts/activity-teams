@@ -15,12 +15,12 @@ class FakeTour implements Tour
      * @param  list<TourStep>  $steps
      */
     public function __construct(
-        private string $key = 'fake.tour',
-        private int $rank = 100,
-        private string $label = 'Fake tour',
-        private array $keywords = [],
-        private array $pages = [],
-        private array $steps = [],
+        private readonly string $key = 'fake.tour',
+        private readonly int $rank = 100,
+        private readonly string $label = 'Fake tour',
+        private readonly array $keywords = [],
+        private readonly array $pages = [],
+        private readonly array $steps = [],
     ) {}
 
     public function key(): string

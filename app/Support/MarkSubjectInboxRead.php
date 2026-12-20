@@ -26,7 +26,7 @@ final class MarkSubjectInboxRead
      *
      * @var list<class-string<ClearsWhenSubjectViewed>>
      */
-    private const TYPES = [
+    private const array TYPES = [
         AttendanceRecordedNotification::class,
         BookingDebriefNudgeNotification::class,
         BookingHeldNotification::class,

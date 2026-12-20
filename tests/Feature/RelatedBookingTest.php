@@ -127,9 +127,7 @@ class RelatedBookingTest extends TestCase
             'record' => $saturday,
         ])
             ->mountAction('add')
-            ->assertSchemaComponentExists('related_id', checkComponentUsing: function (Select $select) use ($foreign): bool {
-                return ! isset($select->getOptions()[$foreign->id]);
-            });
+            ->assertSchemaComponentExists('related_id', checkComponentUsing: fn (Select $select): bool => ! isset($select->getOptions()[$foreign->id]));
 
         Livewire::test(RelatedBookings::class, [
             'record' => $saturday,

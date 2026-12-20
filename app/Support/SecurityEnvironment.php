@@ -8,7 +8,7 @@ namespace App\Support;
  */
 final class SecurityEnvironment
 {
-    public const RELAXED = ['local', 'testing'];
+    public const array RELAXED = ['local', 'testing'];
 
     public static function isRelaxed(string $environment): bool
     {

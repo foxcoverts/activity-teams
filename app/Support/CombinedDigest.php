@@ -30,7 +30,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 /** @phpstan-import-type AttentionItem from ManagerAttentionCatchUp */
-final class CombinedDigest
+final readonly class CombinedDigest
 {
     public function __construct(
         private RotaDigest $rota,

@@ -11,7 +11,7 @@ use Carbon\CarbonInterface;
  */
 final class OfflineEventTime
 {
-    public const MAX_FUTURE_SKEW_SECONDS = 120;
+    public const int MAX_FUTURE_SKEW_SECONDS = 120;
 
     /**
      * Returns null when the event cannot be right: after the device's own "now", or older

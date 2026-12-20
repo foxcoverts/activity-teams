@@ -12,7 +12,7 @@ use App\Notifications\BookingLogbookNudgeNotification;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Mail;
 
-final class LogbookCatchUp
+final readonly class LogbookCatchUp
 {
     public function __construct(private Logbook $logbook) {}
 

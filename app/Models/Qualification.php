@@ -177,9 +177,7 @@ class Qualification extends Model
 
     protected function summary(): Attribute
     {
-        return Attribute::get(function (): string {
-            return implode(' — ', array_filter($this->summaryParts()));
-        });
+        return Attribute::get(fn (): string => implode(' — ', array_filter($this->summaryParts())));
     }
 
     protected function restrictionNote(): Attribute

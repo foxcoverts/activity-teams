@@ -23,7 +23,7 @@ class BookingResponseChoices
     public static function actions(): array
     {
         return array_map(
-            fn (BookingAttendeeResponse $response): Action => static::action($response),
+            static::action(...),
             BookingAttendeeResponse::cases(),
         );
     }

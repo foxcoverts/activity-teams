@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
  *
  * @phpstan-type SessionArray array{start_at: ?string, end_at: ?string, venue_id: ?string}
  */
-final class DeclinedSessions
+final readonly class DeclinedSessions
 {
     /**
      * @param  list<SessionArray>  $sessions

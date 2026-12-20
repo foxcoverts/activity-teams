@@ -71,15 +71,13 @@ class TaskTimeline
             ->recordUrl(Team::class, fn (): null => null);
 
         if ($audience->isMember()) {
-            $timeline->modifyActivitiesQueryUsing(function (Builder $query): Builder {
-                return $query->whereNot(function (Builder $hidden): void {
-                    $hidden->where('event', 'assignee_cleared')
-                        ->orWhere(function (Builder $invited): void {
-                            $invited->where('event', 'assignee_assigned')
-                                ->where('properties->invite', true);
-                        });
-                });
-            });
+            $timeline->modifyActivitiesQueryUsing(fn (Builder $query): Builder => $query->whereNot(function (Builder $hidden): void {
+                $hidden->where('event', 'assignee_cleared')
+                    ->orWhere(function (Builder $invited): void {
+                        $invited->where('event', 'assignee_assigned')
+                            ->where('properties->invite', true);
+                    });
+            }));
         }
 
         return $timeline;

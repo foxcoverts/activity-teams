@@ -226,9 +226,7 @@ class TaskCommentsTest extends TestCase
         Filament::setCurrentPanel('member');
         $comment = (new PostCommentAction)($task, $assignee, 'Bring a torch.');
 
-        Mail::assertQueued(CommentMail::class, function (CommentMail $mail) use ($manager): bool {
-            return $mail->hasTo($manager->email);
-        });
+        Mail::assertQueued(CommentMail::class, fn (CommentMail $mail): bool => $mail->hasTo($manager->email));
 
         $built = new CommentMail($comment, $manager);
         $reference = '<'.TaskMailThread::reference($task).'>';

@@ -99,10 +99,8 @@ class MailBounceWebhookTest extends TestCase
             'category' => 'recipient',
         ]);
 
-        Notification::assertSentTo($manager, EmailBouncedNotification::class, function (EmailBouncedNotification $notification) use ($member, $manager, $team): bool {
-            return $notification->member->is($member)
-                && $notification->inboxUrl($manager) === MemberResource::getUrl('view', ['record' => $member], panel: 'teams', tenant: $team);
-        });
+        Notification::assertSentTo($manager, EmailBouncedNotification::class, fn (EmailBouncedNotification $notification): bool => $notification->member->is($member)
+            && $notification->inboxUrl($manager) === MemberResource::getUrl('view', ['record' => $member], panel: 'teams', tenant: $team));
     }
 
     public function test_soft_bounce_logs_without_flagging_the_user(): void

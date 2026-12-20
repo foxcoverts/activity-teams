@@ -13,9 +13,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::permanentRedirect('privacy-policy', '/privacy');
 
-Route::get('booking/{booking}.ics', function (Booking $booking) {
-    return redirect()->route('booking.show.ics', $booking, 301);
-});
+Route::get('booking/{booking}.ics', fn (Booking $booking) => redirect()->route('booking.show.ics', $booking, 301));
 
 Route::get('booking/{booking}/preview', function (Booking $booking) {
     $booking->loadMissing('team');
@@ -62,13 +60,9 @@ Route::get('todo/{todo}', function (Task $todo) {
     );
 });
 
-Route::get('key/{key}', function (Key $key) {
-    return redirect(
-        KeyResource::getUrl('view', ['record' => $key], panel: 'member'),
-        301,
-    );
-});
+Route::get('key/{key}', fn (Key $key) => redirect(
+    KeyResource::getUrl('view', ['record' => $key], panel: 'member'),
+    301,
+));
 
-Route::get('ical/{user:feed_token}/booking.ics', function (User $user) {
-    return redirect()->route('booking.ics', $user, 301);
-})->missing(fn () => abort(401));
+Route::get('ical/{user:feed_token}/booking.ics', fn (User $user) => redirect()->route('booking.ics', $user, 301))->missing(fn () => abort(401));

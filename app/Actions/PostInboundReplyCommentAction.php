@@ -14,10 +14,10 @@ use App\Support\EmailReply\ParseResult;
 use DateTimeInterface;
 use Illuminate\Support\Facades\Gate;
 
-final class PostInboundReplyCommentAction
+final readonly class PostInboundReplyCommentAction
 {
     public function __construct(
-        private readonly InboundReplySource $source = new InboundReplySource,
+        private InboundReplySource $source = new InboundReplySource,
     ) {}
 
     /**
