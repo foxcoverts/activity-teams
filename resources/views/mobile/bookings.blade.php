@@ -9,7 +9,7 @@
         data-mobile-bookings-lead-label="{{ __('Lead instructor') }}">
         <template data-mobile-bookings-empty>
             <section class="space-y-3">
-                <p class="text-sm text-slate-600 dark:text-slate-400">
+                <p class="text-sm text-zinc-600 dark:text-zinc-400">
                     {{ __('Nothing on your rota right now.') }}
                 </p>
                 <a href="{{ $filamentUrl }}"
@@ -22,7 +22,7 @@
 
         @if ($bookings->isEmpty())
             <section class="space-y-3">
-                <p class="text-sm text-slate-600 dark:text-slate-400">
+                <p class="text-sm text-zinc-600 dark:text-zinc-400">
                     {{ __('Nothing on your rota right now.') }}
                 </p>
                 <a href="{{ $filamentUrl }}"
@@ -38,7 +38,7 @@
                         $heading = localDate($dayBookings->first()->start_at, $dayBookings->first()->timezone);
                     @endphp
                     <section class="space-y-2">
-                        <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                        <h2 class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                             {{ $heading->isoFormat('ddd D MMM') }}
                         </h2>
                         <ul class="space-y-2">

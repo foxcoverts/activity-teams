@@ -1,6 +1,6 @@
 const CHIP =
     'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs';
-const CHIP_NEUTRAL = `${CHIP} bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-300`;
+const CHIP_NEUTRAL = `${CHIP} bg-zinc-100 text-zinc-700 dark:bg-white/10 dark:text-zinc-300`;
 const CHIP_TONE = `${CHIP} mobile-chip mobile-chip--tone`;
 
 export function escapeHtml(value) {
@@ -45,7 +45,7 @@ export const ICONS = {
     star: '<svg class="size-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z"/></svg>',
     question: '<svg class="size-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 5.25h.008v.008H12v-.008Z"/></svg>',
     check: '<svg class="size-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>',
-    chevron: '<svg class="mt-0.5 size-5 shrink-0 text-slate-400 dark:text-slate-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>',
+    chevron: '<svg class="mt-0.5 size-5 shrink-0 text-zinc-400 dark:text-zinc-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>',
 };
 
 export const DECLINED_ICON =
@@ -66,7 +66,7 @@ export function attendanceIcon(attendance) {
 function renderRow(booking) {
     const bar = booking.attendance_bar ? ` ${escapeHtml(booking.attendance_bar)}` : '';
     const context = booking.context
-        ? ` <span class="font-normal text-slate-500 dark:text-slate-400">· ${escapeHtml(booking.context)}</span>`
+        ? ` <span class="font-normal text-zinc-500 dark:text-zinc-400">· ${escapeHtml(booking.context)}</span>`
         : '';
 
     const chips = [
@@ -83,10 +83,10 @@ function renderRow(booking) {
         .join('');
 
     return `<li>
-        <a href="${escapeHtml(booking.url)}" data-mobile-nav="push" class="mobile-booking-row relative block rounded-r-xl border border-slate-200 border-s-0 bg-white px-3 py-3 transition-colors hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800/80${bar}">
+        <a href="${escapeHtml(booking.url)}" data-mobile-nav="push" class="mobile-booking-row relative block rounded-r-xl border border-zinc-950/5 border-s-0 bg-white px-3 py-3 transition-colors hover:bg-zinc-50 dark:border-white/10 dark:bg-zinc-900 dark:hover:bg-zinc-800${bar}">
             <div class="flex items-start gap-2">
                 <div class="min-w-0 flex-1 space-y-2">
-                    <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">${escapeHtml(booking.title)}${context}</p>
+                    <p class="text-sm font-semibold text-zinc-950 dark:text-white">${escapeHtml(booking.title)}${context}</p>
                     <div class="flex flex-wrap items-center gap-2">${chips}</div>
                 </div>
                 ${ICONS.chevron}
@@ -126,7 +126,7 @@ export function renderBookingsList(root, payload, copy) {
             const rows = day.items.map((booking) => renderRow(booking)).join('');
 
             return `<section class="space-y-2">
-                <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">${escapeHtml(day.label)}</h2>
+                <h2 class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">${escapeHtml(day.label)}</h2>
                 <ul class="space-y-2">${rows}</ul>
             </section>`;
         })

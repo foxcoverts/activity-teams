@@ -10,7 +10,7 @@
         data-mobile-inbox-unread-label="{{ __('Unread') }}">
         <template data-mobile-inbox-empty>
             <section class="space-y-3">
-                <p class="text-sm text-slate-600 dark:text-slate-400">
+                <p class="text-sm text-zinc-600 dark:text-zinc-400">
                     {{ __('Nothing in your inbox right now.') }}
                 </p>
                 <a href="{{ $filamentUrl }}"
@@ -23,7 +23,7 @@
 
         @if ($notifications->isEmpty())
             <section class="space-y-3">
-                <p class="text-sm text-slate-600 dark:text-slate-400">
+                <p class="text-sm text-zinc-600 dark:text-zinc-400">
                     {{ __('Nothing in your inbox right now.') }}
                 </p>
                 <a href="{{ $filamentUrl }}"
@@ -40,8 +40,8 @@
                             @if ($row['opens_on_mobile']) data-mobile-nav="push" @endif
                             @class([
                                 'flex gap-3 rounded-xl border px-3 py-3 transition-colors',
-                                'border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800/80' => $row['unread'],
-                                'border-slate-200 bg-slate-100 hover:bg-slate-200/70 dark:border-slate-800 dark:bg-slate-900/70 dark:hover:bg-slate-900' => ! $row['unread'],
+                                'border-zinc-950/5 bg-white hover:bg-zinc-50 dark:border-white/10 dark:bg-zinc-900 dark:hover:bg-zinc-800' => $row['unread'],
+                                'border-zinc-950/5 bg-zinc-100 hover:bg-zinc-200/70 dark:border-white/10 dark:bg-zinc-900/70 dark:hover:bg-zinc-900' => ! $row['unread'],
                             ])>
                             <div class="relative mt-0.5 size-2.5 shrink-0">
                                 @if ($row['unread'])
@@ -52,29 +52,29 @@
                             </div>
                             <div class="min-w-0 flex-1 space-y-1">
                                 <p @class([
-                                    'text-sm text-slate-900 dark:text-slate-100',
+                                    'text-sm text-zinc-950 dark:text-white',
                                     'font-semibold' => $row['unread'],
                                     'font-medium' => ! $row['unread'],
                                 ])>
                                     {{ $row['title'] }}
                                 </p>
                                 @if (filled($row['context']))
-                                    <p class="text-xs text-slate-500 dark:text-slate-400">{{ $row['context'] }}</p>
+                                    <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ $row['context'] }}</p>
                                 @endif
                                 @if (filled($row['body']))
-                                    <p class="line-clamp-2 text-sm text-slate-600 dark:text-slate-300">{{ $row['body'] }}
+                                    <p class="line-clamp-2 text-sm text-zinc-600 dark:text-zinc-300">{{ $row['body'] }}
                                     </p>
                                 @endif
                                 @if (filled($row['when_label']))
-                                    <p class="text-xs text-slate-400 dark:text-slate-500">{{ $row['when_label'] }}</p>
+                                    <p class="text-xs text-zinc-400 dark:text-zinc-500">{{ $row['when_label'] }}</p>
                                 @endif
                             </div>
                             @if ($row['opens_on_mobile'])
                                 <x-heroicon-o-chevron-right
-                                    class="mt-0.5 size-5 shrink-0 text-slate-400 dark:text-slate-500" />
+                                    class="mt-0.5 size-5 shrink-0 text-zinc-400 dark:text-zinc-500" />
                             @else
                                 <x-heroicon-o-arrow-right-start-on-rectangle
-                                    class="mt-0.5 size-5 shrink-0 text-slate-400 dark:text-slate-500" />
+                                    class="mt-0.5 size-5 shrink-0 text-zinc-400 dark:text-zinc-500" />
                             @endif
                         </a>
                     </li>

@@ -54,7 +54,7 @@
 
 <x-mobile.layout :title="$title" tab="bookings" :offline="true">
     <div data-mobile-offline-root data-mobile-bookings-url="{{ route('mobile.bookings') }}">
-        <p class="text-sm text-slate-600 dark:text-slate-400">{{ $copy['loading'] }}</p>
+        <p class="text-sm text-zinc-600 dark:text-zinc-400">{{ $copy['loading'] }}</p>
     </div>
 
     <script type="application/json" data-mobile-offline-copy>@json($copy)</script>

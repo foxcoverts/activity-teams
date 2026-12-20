@@ -4,22 +4,22 @@
     use App\Support\Mobile\MobileUrl;
     use App\Support\Palette;
 
-    $markdown = 'space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300 [&_p]:my-0 [&_ul]:my-0 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5 [&_ol]:my-0 [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-5 [&_li]:my-0';
+    $markdown = 'space-y-2 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 [&_p]:my-0 [&_ul]:my-0 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5 [&_ol]:my-0 [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-5 [&_li]:my-0';
     $own = $booking->attendees->firstWhere('id', auth()->id())?->attendance?->status;
     $filamentUrl = MobileUrl::fullSite($detail['filament_url']);
 @endphp
 
 <x-mobile.layout :title="$title" :tab="$tab" :backUrl="$backUrl">
     <div class="space-y-6" data-mobile-booking data-mobile-booking-url="{{ route('mobile.data.booking', $booking) }}">
-        <section class="space-y-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+        <section class="space-y-3 rounded-xl border border-zinc-950/5 bg-white p-4 dark:border-white/10 dark:bg-zinc-900">
             <div class="space-y-1">
-                <p class="text-base font-semibold text-slate-900 dark:text-slate-100">
+                <p class="text-base font-semibold text-zinc-950 dark:text-white">
                     {{ $booking->activityTitle() }}
                     @if (filled($context = $booking->contextLabel()))
-                        <span class="font-normal text-slate-500 dark:text-slate-400">· {{ $context }}</span>
+                        <span class="font-normal text-zinc-500 dark:text-zinc-400">· {{ $context }}</span>
                     @endif
                 </p>
-                <p class="text-sm text-slate-600 dark:text-slate-400">
+                <p class="text-sm text-zinc-600 dark:text-zinc-400">
                     {{ BookingWhen::format($booking) }}
                 </p>
             </div>
@@ -53,8 +53,8 @@
             </div>
 
             @if (filled($detail['location_name']) || $detail['address_lines'] !== [])
-                <div class="space-y-1 text-sm text-slate-700 dark:text-slate-300">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                <div class="space-y-1 text-sm text-zinc-700 dark:text-zinc-300">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                         {{ __('Where') }}
                     </p>
                     @if (filled($detail['location_name']))
@@ -67,8 +67,8 @@
             @endif
 
             @if (filled($detail['audience_name']))
-                <div class="text-sm text-slate-700 dark:text-slate-300">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                <div class="text-sm text-zinc-700 dark:text-zinc-300">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                         {{ __('Audience') }}
                     </p>
                     <p>{{ $detail['audience_name'] }}</p>
@@ -76,8 +76,8 @@
             @endif
 
             @if (filled($detail['group_name']))
-                <div class="text-sm text-slate-700 dark:text-slate-300">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                <div class="text-sm text-zinc-700 dark:text-zinc-300">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                         {{ __('Group') }}
                     </p>
                     <p>{{ $detail['group_name'] }}</p>
@@ -85,8 +85,8 @@
             @endif
 
             @if (filled($detail['lead_instructor_name']))
-                <div class="text-sm text-slate-700 dark:text-slate-300">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                <div class="text-sm text-zinc-700 dark:text-zinc-300">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                         {{ __('Lead instructor') }}
                     </p>
                     <p>{{ $detail['lead_instructor_name'] }}</p>
@@ -95,7 +95,7 @@
 
             @if (filled($detail['notes_html']))
                 <div class="space-y-2">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                         {{ __('Notes') }}
                     </p>
                     <div class="{{ $markdown }}">
@@ -106,7 +106,7 @@
 
             @if ($canSeeLeadNotes && filled($detail['lead_instructor_notes_html']))
                 <div class="space-y-2">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                         {{ __('Lead instructor notes') }}
                     </p>
                     <div class="{{ $markdown }}">
@@ -162,14 +162,14 @@
                             </button>
                         </form>
                         <a href="{{ route('mobile.booking', $booking) }}"
-                            class="flex flex-1 items-center justify-center rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800">
+                            class="flex flex-1 items-center justify-center rounded-xl border border-zinc-300 bg-white px-3 py-2.5 text-sm font-semibold text-zinc-800 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:hover:bg-white/5">
                             {{ __('Cancel') }}
                         </a>
                     </div>
                 </section>
             @else
                 <section class="space-y-3">
-                    <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    <h2 class="text-sm font-semibold text-zinc-950 dark:text-white">
                         {{ __('Your response') }}
                     </h2>
 
@@ -198,7 +198,7 @@
                                         <button type="submit"
                                             @class([
                                                 'flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors',
-                                                $responseButtons[$response['value']] ?? 'bg-slate-800 text-white',
+                                                $responseButtons[$response['value']] ?? 'bg-zinc-800 text-white',
                                             ])>
                                             <x-filament::icon
                                                 :icon="\App\Enums\BookingAttendeeResponse::from($response['value'])->getIcon()"
@@ -218,7 +218,7 @@
                                     <button type="submit"
                                         @class([
                                             'flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors',
-                                            $responseButtons[$response['value']] ?? 'bg-slate-800 text-white',
+                                            $responseButtons[$response['value']] ?? 'bg-zinc-800 text-white',
                                         ])>
                                         <x-filament::icon
                                             :icon="\App\Enums\BookingAttendeeResponse::from($response['value'])->getIcon()"
@@ -235,24 +235,24 @@
 
         @if ($canSeeGuestList && is_array($detail['guest_list']))
             <section class="space-y-3">
-                <h2 class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <h2 class="text-sm font-semibold text-zinc-950 dark:text-white">
                     {{ __('Guest list') }}
                 </h2>
 
                 @forelse ($detail['guest_list']['groups'] as $group)
                     <details
-                        class="group/guest overflow-hidden rounded-xl border border-slate-200 bg-white open:shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                        class="group/guest overflow-hidden rounded-xl border border-zinc-950/5 bg-white open:shadow-sm dark:border-white/10 dark:bg-zinc-900"
                         @if ($group['open'] ?? false) open @endif>
                         <summary
-                            class="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 text-sm font-medium text-slate-900 marker:content-none dark:text-slate-100 [&::-webkit-details-marker]:hidden">
+                            class="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 text-sm font-medium text-zinc-950 marker:content-none dark:text-white [&::-webkit-details-marker]:hidden">
                             <x-heroicon-o-chevron-right
-                                class="size-4 shrink-0 text-slate-400 transition-transform group-open/guest:rotate-90 dark:text-slate-500" />
+                                class="size-4 shrink-0 text-zinc-400 transition-transform group-open/guest:rotate-90 dark:text-zinc-500" />
                             <span class="min-w-0 flex-1 truncate">{{ $group['label'] }}</span>
-                            <span class="text-xs font-normal text-slate-500 dark:text-slate-400">
+                            <span class="text-xs font-normal text-zinc-500 dark:text-zinc-400">
                                 {{ count($group['people']) }}
                             </span>
                         </summary>
-                        <ul class="divide-y divide-slate-200 border-t border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+                        <ul class="divide-y divide-zinc-200 border-t border-zinc-200 dark:divide-white/10 dark:border-white/10">
                             @foreach ($group['people'] as $person)
                                 @php
                                     $meta = collect([
@@ -269,36 +269,36 @@
                                 <li>
                                     @if ($person['can_open'] && filled($person['url']))
                                         <a href="{{ $person['url'] }}" data-mobile-nav="push"
-                                            class="{{ $rowClass }} transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/80">
+                                            class="{{ $rowClass }} transition-colors hover:bg-zinc-50 dark:hover:bg-white/5">
                                             <img src="{{ $person['avatar_url'] }}" alt=""
-                                                class="size-8 shrink-0 rounded-full bg-slate-100 dark:bg-slate-800"
+                                                class="size-8 shrink-0 rounded-full bg-zinc-100 dark:bg-zinc-800"
                                                 width="32" height="32">
                                             <div class="min-w-0 flex-1">
                                                 <p
-                                                    class="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
+                                                    class="truncate text-sm font-medium text-zinc-950 dark:text-white">
                                                     {{ $person['name'] }}
                                                 </p>
                                                 @if ($meta->isNotEmpty())
-                                                    <p class="truncate text-xs text-slate-500 dark:text-slate-400">
+                                                    <p class="truncate text-xs text-zinc-500 dark:text-zinc-400">
                                                         {{ $meta->implode(' · ') }}
                                                     </p>
                                                 @endif
                                             </div>
                                             <x-heroicon-o-chevron-right
-                                                class="size-5 shrink-0 text-slate-400 dark:text-slate-500" />
+                                                class="size-5 shrink-0 text-zinc-400 dark:text-zinc-500" />
                                         </a>
                                     @else
                                         <div class="{{ $rowClass }}">
                                             <img src="{{ $person['avatar_url'] }}" alt=""
-                                                class="size-8 shrink-0 rounded-full bg-slate-100 dark:bg-slate-800"
+                                                class="size-8 shrink-0 rounded-full bg-zinc-100 dark:bg-zinc-800"
                                                 width="32" height="32">
                                             <div class="min-w-0 flex-1">
                                                 <p
-                                                    class="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
+                                                    class="truncate text-sm font-medium text-zinc-950 dark:text-white">
                                                     {{ $person['name'] }}
                                                 </p>
                                                 @if ($meta->isNotEmpty())
-                                                    <p class="truncate text-xs text-slate-500 dark:text-slate-400">
+                                                    <p class="truncate text-xs text-zinc-500 dark:text-zinc-400">
                                                         {{ $meta->implode(' · ') }}
                                                     </p>
                                                 @endif
@@ -310,7 +310,7 @@
                         </ul>
                     </details>
                 @empty
-                    <p class="text-sm text-slate-600 dark:text-slate-400">
+                    <p class="text-sm text-zinc-600 dark:text-zinc-400">
                         {{ __('No one on the guest list yet.') }}
                     </p>
                 @endforelse

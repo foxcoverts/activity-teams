@@ -8,21 +8,21 @@ function escapeHtml(value) {
 }
 
 const CHEVRON =
-    '<svg class="mt-0.5 size-5 shrink-0 text-slate-400 dark:text-slate-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>';
+    '<svg class="mt-0.5 size-5 shrink-0 text-zinc-400 dark:text-zinc-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>';
 
 const EXIT =
-    '<svg class="mt-0.5 size-5 shrink-0 text-slate-400 dark:text-slate-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15m-3 0-3-3m0 0 3-3m-3 3H15"/></svg>';
+    '<svg class="mt-0.5 size-5 shrink-0 text-zinc-400 dark:text-zinc-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15m-3 0-3-3m0 0 3-3m-3 3H15"/></svg>';
 
 function rowClasses(unread) {
     return unread
-        ? 'flex gap-3 rounded-xl border px-3 py-3 transition-colors border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800/80'
-        : 'flex gap-3 rounded-xl border px-3 py-3 transition-colors border-slate-200 bg-slate-100 hover:bg-slate-200/70 dark:border-slate-800 dark:bg-slate-900/70 dark:hover:bg-slate-900';
+        ? 'flex gap-3 rounded-xl border px-3 py-3 transition-colors border-zinc-950/5 bg-white hover:bg-zinc-50 dark:border-white/10 dark:bg-zinc-900 dark:hover:bg-zinc-800'
+        : 'flex gap-3 rounded-xl border px-3 py-3 transition-colors border-zinc-950/5 bg-zinc-100 hover:bg-zinc-200/70 dark:border-white/10 dark:bg-zinc-900/70 dark:hover:bg-zinc-900';
 }
 
 function titleClasses(unread) {
     return unread
-        ? 'text-sm font-semibold text-slate-900 dark:text-slate-100'
-        : 'text-sm font-medium text-slate-900 dark:text-slate-100';
+        ? 'text-sm font-semibold text-zinc-950 dark:text-white'
+        : 'text-sm font-medium text-zinc-950 dark:text-white';
 }
 
 function renderRow(notification, unreadLabel) {
@@ -34,13 +34,13 @@ function renderRow(notification, unreadLabel) {
         : '<div class="relative mt-0.5 size-2.5 shrink-0"></div>';
 
     const context = notification.context
-        ? `<p class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(notification.context)}</p>`
+        ? `<p class="text-xs text-zinc-500 dark:text-zinc-400">${escapeHtml(notification.context)}</p>`
         : '';
     const body = notification.body
-        ? `<p class="line-clamp-2 text-sm text-slate-600 dark:text-slate-300">${escapeHtml(notification.body)}</p>`
+        ? `<p class="line-clamp-2 text-sm text-zinc-600 dark:text-zinc-300">${escapeHtml(notification.body)}</p>`
         : '';
     const when = notification.when_label
-        ? `<p class="text-xs text-slate-400 dark:text-slate-500">${escapeHtml(notification.when_label)}</p>`
+        ? `<p class="text-xs text-zinc-400 dark:text-zinc-500">${escapeHtml(notification.when_label)}</p>`
         : '';
 
     return `<li>

@@ -206,7 +206,7 @@ final class BookingPersonPresenter
             'text-success-600 dark:text-success-400' => 'text-emerald-600 dark:text-emerald-400',
             'text-warning-600 dark:text-warning-400' => 'text-amber-600 dark:text-amber-400',
             'text-danger-600 dark:text-danger-400' => 'text-red-600 dark:text-red-400',
-            default => 'text-slate-500 dark:text-slate-400',
+            default => 'text-zinc-500 dark:text-zinc-400',
         };
 
         return $line;

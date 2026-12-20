@@ -44,14 +44,10 @@ export function applyAppearance(appearance = getAppearance()) {
     document.documentElement.classList.toggle('dark', dark);
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
 
-    const themeColor = dark ? '#0f172a' : '#f8fafc';
-
-    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
-        if (meta instanceof HTMLMetaElement) {
-            meta.content = themeColor;
-            meta.removeAttribute('media');
-        }
-    });
+    const theme = document.querySelector('meta[name="theme-color"]');
+    if (theme instanceof HTMLMetaElement) {
+        theme.content = dark ? '#18181b' : '#ffffff';
+    }
 }
 
 /**

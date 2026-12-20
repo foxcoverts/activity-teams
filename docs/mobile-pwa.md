@@ -162,31 +162,31 @@ Agent-facing notes for `/m` Blade + `resources/js/mobile/*`. Prefer these over r
 
 **Surfaces / backgrounds**
 
-- **Page** (`x-mobile.layout`): `bg-slate-50` / `dark:bg-slate-950`.
-- **Raised panels** (booking facts, person header, guest groups, More menu, key rings, qual cards): `bg-white` / `dark:bg-slate-900` + `border border-slate-200` / `dark:border-slate-800`, usually `rounded-xl` (More list uses `rounded-2xl`).
-- **Do not** paint nested blocks `bg-slate-50` on the page — they disappear. Softened / “already seen” surfaces use **`bg-slate-100`** (inbox read rows). Likewise avoid `open:bg-slate-50` on `<details>` that sit on the page.
-- **Row hover** (lists, More, guest rows): `hover:bg-slate-50 dark:hover:bg-slate-800/80` on white cards.
+- **Page** (`x-mobile.layout`): `bg-zinc-50` / `dark:bg-zinc-950`. Use Tailwind Zinc to match Filament’s default grey palette.
+- **Header, tab bar and raised panels** (booking facts, person header, guest groups, More menu, key rings, qual cards): `bg-white dark:bg-zinc-900` + `border-zinc-950/5 dark:border-white/10`. Panels are usually `rounded-xl` (More list uses `rounded-2xl`).
+- **Do not** paint nested blocks `bg-zinc-50` on the page — they disappear. Softened / “already seen” surfaces use **`bg-zinc-100`** (inbox read rows). Likewise avoid `open:bg-zinc-50` on `<details>` that sit on the page.
+- **Row hover**: `hover:bg-zinc-50 dark:hover:bg-white/5` inside panels. Standalone cards (bookings, unread inbox rows) use `dark:hover:bg-zinc-800`.
 
 **Chips**
 
-- Always `<x-mobile.chip>` (Blade) or the helpers in `bookings-list.js` (agenda soft-refresh). Do **not** hand-roll `rounded-full bg-slate-100 …` chip classes.
+- Always `<x-mobile.chip>` (Blade) or the helpers in `bookings-list.js` (agenda soft-refresh). Do **not** hand-roll `rounded-full bg-zinc-100 …` chip classes.
 - **Toned:** pass `:color="$enum->getColor()"` / `Palette::…()` / team `brandColor()->getColor()` — booking status, attendance, lead (`Palette::manager()`), team brand. Soft fill via `App\Support\Mobile\ChipTone` + `.mobile-chip--tone` in `mobile.css` (light shade 50/700; dark uses accent mix + fg-dark).
 - **Neutral** (no `:color`): time, venue, Ended, Guest, Parent, Under 18, and other labels without a `Palette` / `HasColor` meaning.
 - **`ChipTone::style()`** must return a **full CSS declaration string** (e.g. `--mobile-chip-bg: #…; …`). Laravel `Arr::toCssStyles` / `->style([...])` keeps array **keys** and drops values — `['--x' => '#fff']` renders colourless. Agenda JSON uses `ChipTone::vars()` and builds the `style=""` string in JS.
 
 **Type / chrome**
 
-- Titles: `text-base` or `text-sm font-semibold text-slate-900 dark:text-slate-100`.
-- Section headings: `text-sm font-semibold` (same slate).
-- Field / day labels: `text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400`.
-- Body / secondary: `text-sm text-slate-600|700 dark:text-slate-300|400`.
+- Titles: `text-base` or `text-sm font-semibold text-zinc-950 dark:text-white`.
+- Section headings: `text-sm font-semibold` (same colours).
+- Field / day labels: `text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400`.
+- Body / secondary: `text-sm text-zinc-600|700 dark:text-zinc-300|400`.
 - In-app text links: `text-sky-700 hover:text-sky-600 dark:text-sky-400 dark:hover:text-sky-300`. Primary buttons: `bg-sky-600` (respond / ack).
-- Push affordance: `heroicon-o-chevron-right` (`size-5`, slate-400/500). Disclosure summaries: same chevron with `group-open/…:rotate-90`.
+- Push affordance: `heroicon-o-chevron-right` (`size-5`, zinc-400/500). Disclosure summaries: same chevron with `group-open/…:rotate-90`.
 
 **Lists & disclosure**
 
 - Stacked rows / sections: outer `space-y-6`; section blocks `space-y-3`; chip rows `flex flex-wrap gap-2`.
-- Grouped lists inside a panel: `divide-y divide-slate-200 dark:divide-slate-800`.
+- Grouped lists inside a panel: `divide-y divide-zinc-200 dark:divide-white/10`.
 - Contact / quals `<details>`: start **closed**; no open background that matches the page. Contact PII stays behind US-58 gates (copy + checkbox already on person).
 
 **Booking rows**
