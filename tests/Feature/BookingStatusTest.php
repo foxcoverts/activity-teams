@@ -259,14 +259,12 @@ class BookingStatusTest extends TestCase
 
         Livewire::test(EditBooking::class, ['record' => $booking->getRouteKey()])
             ->mountAction('confirmBooking')
-            ->assertSchemaComponentExists('lead_instructor_id', checkComponentUsing: function (Select $select) use ($accepted, $alsoAccepted): bool {
-                return $select->getOptions() === [
-                    __('Adult') => [
-                        (string) $accepted->id => Person::optionLabel($accepted),
-                        (string) $alsoAccepted->id => Person::optionLabel($alsoAccepted),
-                    ],
-                ];
-            });
+            ->assertSchemaComponentExists('lead_instructor_id', checkComponentUsing: fn (Select $select): bool => $select->getOptions() === [
+                __('Adult') => [
+                    (string) $accepted->id => Person::optionLabel($accepted),
+                    (string) $alsoAccepted->id => Person::optionLabel($alsoAccepted),
+                ],
+            ]);
     }
 
     public function test_lead_options_group_adults_before_under_18_attendees(): void
@@ -461,9 +459,7 @@ class BookingStatusTest extends TestCase
             $job->handle();
         }
 
-        Mail::assertSent(BookingCancelledMail::class, function (BookingCancelledMail $mail) use ($waiting): bool {
-            return $mail->hasTo($waiting->email) && str_contains($mail->render(), 'Weather');
-        });
+        Mail::assertSent(BookingCancelledMail::class, fn (BookingCancelledMail $mail): bool => $mail->hasTo($waiting->email) && str_contains($mail->render(), 'Weather'));
         Mail::assertNotSent(BookingCancelledMail::class, fn (BookingCancelledMail $mail): bool => $mail->hasTo($declined->email));
 
         $this->actingAs($manager);
@@ -863,10 +859,8 @@ class BookingStatusTest extends TestCase
             $job->handle();
         }
 
-        Mail::assertSent(BookingChangedMail::class, function (BookingChangedMail $mail) use ($attendee): bool {
-            return $mail->hasTo($attendee->email)
-                && str_contains($mail->render(), 'Group');
-        });
+        Mail::assertSent(BookingChangedMail::class, fn (BookingChangedMail $mail): bool => $mail->hasTo($attendee->email)
+            && str_contains($mail->render(), 'Group'));
         Mail::assertSent(BookingChangedMail::class, 1);
     }
 

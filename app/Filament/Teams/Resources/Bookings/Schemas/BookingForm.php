@@ -107,22 +107,20 @@ class BookingForm
 
                     $set('audience_id', static::defaultAudienceId($activityId));
                 })
-                ->rule(function (?Booking $record): Closure {
-                    return function (string $attribute, mixed $value, Closure $fail) use ($record): void {
-                        if (blank($value) || $value === self::OTHER_ACTIVITY) {
-                            return;
-                        }
+                ->rule(fn (?Booking $record): Closure => function (string $attribute, mixed $value, Closure $fail) use ($record): void {
+                    if (blank($value) || $value === self::OTHER_ACTIVITY) {
+                        return;
+                    }
 
-                        if (array_key_exists((string) $value, static::teamOptions('activities'))) {
-                            return;
-                        }
+                    if (array_key_exists((string) $value, static::teamOptions('activities'))) {
+                        return;
+                    }
 
-                        if ($record instanceof Booking && (string) $record->activity_id === (string) $value) {
-                            return;
-                        }
+                    if ($record instanceof Booking && (string) $record->activity_id === (string) $value) {
+                        return;
+                    }
 
-                        $fail(__('This activity is not on the team.'));
-                    };
+                    $fail(__('This activity is not on the team.'));
                 })
                 ->required(fn (?Booking $record): bool => static::teamHasCatalogActivities()
                     || ($record instanceof Booking && filled($record->activity_id)))

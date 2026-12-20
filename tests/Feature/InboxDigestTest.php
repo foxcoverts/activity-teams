@@ -146,13 +146,11 @@ class InboxDigestTest extends TestCase
 
         app(CombinedDigest::class)->send($manager);
 
-        Mail::assertQueued(CombinedDigestMail::class, function (CombinedDigestMail $mail): bool {
-            return $mail->outstanding === 2
-                && $mail->unreadRemainder === 1
-                && $mail->rota === null
-                && str_contains($mail->render(), 'You have 2 new notifications')
-                && str_contains($mail->render(), '1 unread notification from earlier');
-        });
+        Mail::assertQueued(CombinedDigestMail::class, fn (CombinedDigestMail $mail): bool => $mail->outstanding === 2
+            && $mail->unreadRemainder === 1
+            && $mail->rota === null
+            && str_contains($mail->render(), 'You have 2 new notifications')
+            && str_contains($mail->render(), '1 unread notification from earlier'));
 
         $manager->notifications()->each(function ($row): void {
             $this->assertNull($row->read_at);
@@ -177,17 +175,15 @@ class InboxDigestTest extends TestCase
         Mail::fake();
         app(CombinedDigest::class)->send($member);
 
-        Mail::assertQueued(CombinedDigestMail::class, function (CombinedDigestMail $mail) use ($added): bool {
-            return $mail->outstanding === null
-                && $mail->unreadRemainder === 0
-                && $mail->team?->is($added->team)
-                && $mail->envelope()->from->address === $added->team->mailFromAddress()
-                && str_contains($mail->envelope()->subject, 'Your rota')
-                && is_array($mail->rota)
-                && in_array($added->scheduleLabel(), $mail->rota['additions'], true)
-                && str_contains($mail->render(), $added->scheduleLabel())
-                && ! str_contains($mail->render(), 'new notification');
-        });
+        Mail::assertQueued(CombinedDigestMail::class, fn (CombinedDigestMail $mail): bool => $mail->outstanding === null
+            && $mail->unreadRemainder === 0
+            && $mail->team?->is($added->team)
+            && $mail->envelope()->from->address === $added->team->mailFromAddress()
+            && str_contains($mail->envelope()->subject, 'Your rota')
+            && is_array($mail->rota)
+            && in_array($added->scheduleLabel(), $mail->rota['additions'], true)
+            && str_contains($mail->render(), $added->scheduleLabel())
+            && ! str_contains($mail->render(), 'new notification'));
     }
 
     public function test_turning_the_digest_off_advances_the_snapshot_without_emailing_a_backlog(): void
@@ -233,13 +229,11 @@ class InboxDigestTest extends TestCase
         Mail::fake();
         app(CombinedDigest::class)->send($member);
 
-        Mail::assertQueued(CombinedDigestMail::class, function (CombinedDigestMail $mail) use ($booking): bool {
-            return is_array($mail->rota)
-                && in_array($booking->scheduleLabel(), $mail->rota['removals'], true)
-                && ! in_array($booking->scheduleLabel(), $mail->rota['remaining'], true)
-                && str_contains($mail->render(), 'Removed')
-                && str_contains($mail->render(), $booking->scheduleLabel());
-        });
+        Mail::assertQueued(CombinedDigestMail::class, fn (CombinedDigestMail $mail): bool => is_array($mail->rota)
+            && in_array($booking->scheduleLabel(), $mail->rota['removals'], true)
+            && ! in_array($booking->scheduleLabel(), $mail->rota['remaining'], true)
+            && str_contains($mail->render(), 'Removed')
+            && str_contains($mail->render(), $booking->scheduleLabel()));
     }
 
     public function test_a_past_booking_dropping_off_the_rota_does_not_send_a_removal(): void

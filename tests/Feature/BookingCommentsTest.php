@@ -409,12 +409,8 @@ class BookingCommentsTest extends TestCase
         Filament::setCurrentPanel('member');
         (new PostCommentAction)($booking, $member, 'Helmets in the porch.');
 
-        Mail::assertQueued(CommentMail::class, function (CommentMail $mail) use ($manager): bool {
-            return $mail->hasTo($manager->email);
-        });
-        Mail::assertNotQueued(CommentMail::class, function (CommentMail $mail) use ($member): bool {
-            return $mail->hasTo($member->email);
-        });
+        Mail::assertQueued(CommentMail::class, fn (CommentMail $mail): bool => $mail->hasTo($manager->email));
+        Mail::assertNotQueued(CommentMail::class, fn (CommentMail $mail): bool => $mail->hasTo($member->email));
 
         Mail::fake();
         $manager->forceFill([

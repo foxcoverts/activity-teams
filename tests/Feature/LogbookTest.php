@@ -397,9 +397,7 @@ class LogbookTest extends TestCase
 
         app(CombinedDigest::class)->send($member);
 
-        Mail::assertQueued(BookingLogbookNudgeMail::class, function (BookingLogbookNudgeMail $mail) use ($booking, $member): bool {
-            return $mail->booking->is($booking) && $mail->member->is($member);
-        });
+        Mail::assertQueued(BookingLogbookNudgeMail::class, fn (BookingLogbookNudgeMail $mail): bool => $mail->booking->is($booking) && $mail->member->is($member));
         $this->assertNotNull(
             $booking->fresh()->attendees()->findOrFail($member->id)->attendance->logbook_nudged_at,
         );
@@ -421,12 +419,10 @@ class LogbookTest extends TestCase
 
         app(CombinedDigest::class)->send($member);
 
-        Mail::assertQueued(CombinedDigestMail::class, function (CombinedDigestMail $mail) use ($first, $second): bool {
-            return is_array($mail->logbookDue)
-                && count($mail->logbookDue) === 2
-                && in_array($first->display_name, $mail->logbookDue, true)
-                && in_array($second->display_name, $mail->logbookDue, true);
-        });
+        Mail::assertQueued(CombinedDigestMail::class, fn (CombinedDigestMail $mail): bool => is_array($mail->logbookDue)
+            && count($mail->logbookDue) === 2
+            && in_array($first->display_name, $mail->logbookDue, true)
+            && in_array($second->display_name, $mail->logbookDue, true));
         Mail::assertNotQueued(BookingLogbookNudgeMail::class);
     }
 

@@ -53,12 +53,10 @@ class InviteAttendeesTest extends TestCase
 
         $token = $booking->attendees()->findOrFail($member->id)->attendance->token;
 
-        Mail::assertSent(BookingInviteMail::class, function (BookingInviteMail $mail) use ($booking, $member, $token): bool {
-            return str_contains(
-                $mail->render(),
-                route('respond', [$booking, $member, 'invite' => $token]),
-            );
-        });
+        Mail::assertSent(BookingInviteMail::class, fn (BookingInviteMail $mail): bool => str_contains(
+            $mail->render(),
+            route('respond', [$booking, $member, 'invite' => $token]),
+        ));
     }
 
     public function test_manager_can_remove_an_attendee_from_the_booking(): void

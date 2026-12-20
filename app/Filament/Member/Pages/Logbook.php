@@ -147,12 +147,10 @@ class Logbook extends Page implements HasTable
                         DatePicker::make('to')
                             ->label(__('To')),
                     ])
-                    ->query(function (Builder $query, array $data): Builder {
-                        return app(LogbookSupport::class)->applyEntryFilters($query, [
-                            'from' => $data['from'] ?? null,
-                            'to' => $data['to'] ?? null,
-                        ]);
-                    })
+                    ->query(fn (Builder $query, array $data): Builder => app(LogbookSupport::class)->applyEntryFilters($query, [
+                        'from' => $data['from'] ?? null,
+                        'to' => $data['to'] ?? null,
+                    ]))
                     ->indicateUsing(function (array $data): array {
                         $indicators = [];
 
@@ -170,19 +168,15 @@ class Logbook extends Page implements HasTable
                     ->label(__('Activity'))
                     ->multiple()
                     ->options(fn (): array => app(LogbookSupport::class)->activityFilterOptions($this->actor()))
-                    ->query(function (Builder $query, array $data): Builder {
-                        return app(LogbookSupport::class)->applyEntryFilters($query, [
-                            'activity' => $data['values'] ?? [],
-                        ]);
-                    }),
+                    ->query(fn (Builder $query, array $data): Builder => app(LogbookSupport::class)->applyEntryFilters($query, [
+                        'activity' => $data['values'] ?? [],
+                    ])),
                 SelectFilter::make('team_id')
                     ->label(__('Team'))
                     ->options(fn (): array => app(LogbookSupport::class)->teamFilterOptions($this->actor()))
-                    ->query(function (Builder $query, array $data): Builder {
-                        return app(LogbookSupport::class)->applyEntryFilters($query, [
-                            'team' => $data['value'] ?? null,
-                        ]);
-                    }),
+                    ->query(fn (Builder $query, array $data): Builder => app(LogbookSupport::class)->applyEntryFilters($query, [
+                        'team' => $data['value'] ?? null,
+                    ])),
             ])
             ->recordActions([
                 ViewAction::make()

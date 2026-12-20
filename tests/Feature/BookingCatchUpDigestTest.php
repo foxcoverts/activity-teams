@@ -60,12 +60,10 @@ class BookingCatchUpDigestTest extends TestCase
 
         app(CombinedDigest::class)->send($member);
 
-        Mail::assertSent(BookingInvitationNudgeMail::class, function (BookingInvitationNudgeMail $mail) use ($booking, $member): bool {
-            return $mail->booking->is($booking)
-                && $mail->attendee->is($member)
-                && $mail->envelope()->subject === BookingMailThread::subject($booking, __('Reminder'))
-                && str_contains($mail->render(), 'Please respond to this booking invitation');
-        });
+        Mail::assertSent(BookingInvitationNudgeMail::class, fn (BookingInvitationNudgeMail $mail): bool => $mail->booking->is($booking)
+            && $mail->attendee->is($member)
+            && $mail->envelope()->subject === BookingMailThread::subject($booking, __('Reminder'))
+            && str_contains($mail->render(), 'Please respond to this booking invitation'));
 
         $this->assertSame(
             ScheduleNudgeTier::Month,
@@ -125,10 +123,8 @@ class BookingCatchUpDigestTest extends TestCase
 
         app(CombinedDigest::class)->send($member);
 
-        Mail::assertSent(BookingSessionReminderMail::class, function (BookingSessionReminderMail $mail) use ($booking): bool {
-            return $mail->booking->is($booking)
-                && str_contains($mail->render(), 'You said you can help with this booking');
-        });
+        Mail::assertSent(BookingSessionReminderMail::class, fn (BookingSessionReminderMail $mail): bool => $mail->booking->is($booking)
+            && str_contains($mail->render(), 'You said you can help with this booking'));
 
         $row = $member->notifications()
             ->where('type', BookingSessionReminderNotification::class)
@@ -207,15 +203,13 @@ class BookingCatchUpDigestTest extends TestCase
 
         app(CombinedDigest::class)->send($member);
 
-        Mail::assertQueued(CombinedDigestMail::class, function (CombinedDigestMail $mail) use ($nudgeBooking): bool {
-            return $mail->outstanding === 1
-                && is_array($mail->invitationNudges)
-                && str_contains($mail->invitationNudges[0], $nudgeBooking->activity->name)
-                && str_contains($mail->render(), 'Invitations')
-                && str_contains($mail->render(), 'You still need to reply to these invitations.')
-                && str_contains($mail->render(), 'View invitations')
-                && str_contains($mail->render(), Dashboard::getUrl(panel: 'member'));
-        });
+        Mail::assertQueued(CombinedDigestMail::class, fn (CombinedDigestMail $mail): bool => $mail->outstanding === 1
+            && is_array($mail->invitationNudges)
+            && str_contains($mail->invitationNudges[0], $nudgeBooking->activity->name)
+            && str_contains($mail->render(), 'Invitations')
+            && str_contains($mail->render(), 'You still need to reply to these invitations.')
+            && str_contains($mail->render(), 'View invitations')
+            && str_contains($mail->render(), Dashboard::getUrl(panel: 'member')));
 
         $this->assertSame(
             ScheduleNudgeTier::Month,
