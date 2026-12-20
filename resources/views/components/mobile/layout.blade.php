@@ -105,7 +105,7 @@
 
         @include('mobile.partials.tab-bar', ['tab' => $tab])
 
-        <main class="mobile-main flex-1 px-4 py-4 pb-24">
+        <main class="mobile-main flex-1 px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))]">
             {{ $slot }}
         </main>
     </div>
