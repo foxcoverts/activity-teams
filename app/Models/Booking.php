@@ -556,7 +556,7 @@ class Booking extends Model implements Commentable
             || $this->debrief !== null
             || $this->end_at === null
             || ! $this->end_at->isPast()
-            || ! $this->isConfirmed() && ! ($this->isTentative() && $this->lead_instructor_id !== null)
+            || ! $this->isConfirmed() && (! $this->isTentative() || $this->lead_instructor_id === null)
         ) {
             return false;
         }

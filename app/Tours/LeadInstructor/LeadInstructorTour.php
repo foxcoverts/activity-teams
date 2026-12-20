@@ -291,7 +291,7 @@ class LeadInstructorTour implements Tour
         if (
             ! $booking->requires_lead_instructor
             || blank($booking->lead_instructor_notes)
-            || ! $booking->isLead($user) && ! ($booking->team !== null && $user->manages($booking->team))
+            || ! $booking->isLead($user) && ($booking->team === null || ! $user->manages($booking->team))
         ) {
             return null;
         }

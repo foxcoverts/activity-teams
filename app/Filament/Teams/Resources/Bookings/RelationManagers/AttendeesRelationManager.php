@@ -524,7 +524,7 @@ class AttendeesRelationManager extends RelationManager
                         $person['can_remove'] = $canManageBooking
                             && $attendee instanceof User
                             && $attendance instanceof BookingAttendance
-                            && ! ($booking->isLead($attendee) && $attendance->isAccepted());
+                            && (! $booking->isLead($attendee) || ! $attendance->isAccepted());
                         $person['can_phone'] = $this->canViewContact($attendee, 'viewPhone');
                         $person['can_emergency'] = $this->canViewContact($attendee, 'viewEmergencyContact');
                         $person['has_contact_details'] = $this->hasSharedContactDetails($attendee);
