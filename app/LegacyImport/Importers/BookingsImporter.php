@@ -6,6 +6,7 @@ use App\LegacyImport\Contracts\Importer;
 use App\LegacyImport\ImportContext;
 use App\LegacyImport\ImportResult;
 use App\LegacyImport\Mapping\ActivityMapping;
+use App\Models\Booking;
 use App\Models\User;
 use App\Models\Venue;
 use Illuminate\Support\Facades\DB;
@@ -211,7 +212,7 @@ final class BookingsImporter implements Importer
 
         $links = $context->legacy()
             ->table('bookables')
-            ->where('bookable_type', 'App\\Models\\Booking')
+            ->where('bookable_type', Booking::class)
             ->whereIn('booking_id', $bookingIds)
             ->whereIn('bookable_id', $bookingIds)
             ->get();

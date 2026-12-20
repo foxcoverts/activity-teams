@@ -5,6 +5,7 @@ namespace App\LegacyImport\Importers;
 use App\LegacyImport\Contracts\Importer;
 use App\LegacyImport\ImportContext;
 use App\LegacyImport\ImportResult;
+use App\Models\Booking;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -51,8 +52,8 @@ final class NotificationSettingsImporter implements Importer
                 continue;
             }
 
-            $subjectType = $row->notifiable_type === 'App\\Models\\Booking'
-                ? 'App\\Models\\Booking'
+            $subjectType = $row->notifiable_type === Booking::class
+                ? Booking::class
                 : null;
             $subjectId = $subjectType ? $row->notifiable_id : null;
 

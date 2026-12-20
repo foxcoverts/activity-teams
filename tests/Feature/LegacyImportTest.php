@@ -465,7 +465,7 @@ class LegacyImportTest extends TestCase
             [
                 'id' => $fieldChangeId,
                 'changeable_id' => $this->bookingId,
-                'changeable_type' => 'App\\Models\\Booking',
+                'changeable_type' => Booking::class,
                 'author_id' => $this->leaderId,
                 'created_at' => $now,
                 'updated_at' => $now,
@@ -473,7 +473,7 @@ class LegacyImportTest extends TestCase
             [
                 'id' => $commentChangeId,
                 'changeable_id' => $this->bookingId,
-                'changeable_type' => 'App\\Models\\Booking',
+                'changeable_type' => Booking::class,
                 'author_id' => $this->leaderId,
                 'created_at' => $now,
                 'updated_at' => $now,
@@ -481,7 +481,7 @@ class LegacyImportTest extends TestCase
             [
                 'id' => $attendanceChangeId,
                 'changeable_id' => $this->bookingId,
-                'changeable_type' => 'App\\Models\\Booking',
+                'changeable_type' => Booking::class,
                 'author_id' => $this->memberId,
                 'created_at' => $now,
                 'updated_at' => $now,

@@ -6,6 +6,7 @@ use App\Enums\BookingAttendeeStatus;
 use App\LegacyImport\Contracts\Importer;
 use App\LegacyImport\ImportContext;
 use App\LegacyImport\ImportResult;
+use App\Models\Booking;
 use App\Models\User;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -44,7 +45,7 @@ final class BookingChangesImporter implements Importer
         if ($context->dryRun) {
             $result->processed = $context->legacy()
                 ->table('changes')
-                ->where('changeable_type', 'App\\Models\\Booking')
+                ->where('changeable_type', Booking::class)
                 ->count();
 
             return $result;
@@ -56,7 +57,7 @@ final class BookingChangesImporter implements Importer
 
         $changes = $context->legacy()
             ->table('changes')
-            ->where('changeable_type', 'App\\Models\\Booking')
+            ->where('changeable_type', Booking::class)
             ->orderBy('created_at')
             ->get();
 
@@ -148,7 +149,7 @@ final class BookingChangesImporter implements Importer
                 DB::table('comments')->updateOrInsert(
                     ['id' => $comment->id],
                     [
-                        'commentable_type' => 'App\\Models\\Booking',
+                        'commentable_type' => Booking::class,
                         'commentable_id' => $change->changeable_id,
                         'author_id' => $causerId,
                         'body' => $comment->body,
@@ -175,7 +176,7 @@ final class BookingChangesImporter implements Importer
         }
 
         $alreadyCreated = DB::table('activity_log')
-            ->where('subject_type', 'App\\Models\\Booking')
+            ->where('subject_type', Booking::class)
             ->whereIn('subject_id', $bookingIds)
             ->where('event', 'created')
             ->where('properties->legacy_kind', 'created')
@@ -197,7 +198,7 @@ final class BookingChangesImporter implements Importer
             DB::table('activity_log')->insert([
                 'log_name' => 'default',
                 'description' => 'created',
-                'subject_type' => 'App\\Models\\Booking',
+                'subject_type' => Booking::class,
                 'subject_id' => $booking->id,
                 'event' => 'created',
                 'causer_type' => null,
@@ -256,7 +257,7 @@ final class BookingChangesImporter implements Importer
         mixed $updatedAt,
     ): void {
         $existingId = DB::table('activity_log')
-            ->where('subject_type', 'App\\Models\\Booking')
+            ->where('subject_type', Booking::class)
             ->where('subject_id', $subjectId)
             ->where('properties->legacy_change_id', $legacyChangeId)
             ->where('properties->legacy_kind', $properties['legacy_kind'] ?? $kind)
@@ -269,10 +270,10 @@ final class BookingChangesImporter implements Importer
         $payload = [
             'log_name' => 'default',
             'description' => $description,
-            'subject_type' => 'App\\Models\\Booking',
+            'subject_type' => Booking::class,
             'subject_id' => $subjectId,
             'event' => $event,
-            'causer_type' => $causerId !== null ? 'App\\Models\\User' : null,
+            'causer_type' => $causerId !== null ? User::class : null,
             'causer_id' => $causerId,
             'attribute_changes' => $attributeChanges === null ? null : json_encode($attributeChanges),
             'properties' => json_encode($properties),
