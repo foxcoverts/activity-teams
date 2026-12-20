@@ -400,7 +400,7 @@ class BookingIcsFactory
         $parts = array_values(array_filter([
             filled($location->name) ? $location->name : null,
             ...self::icsAddressLines($location),
-        ], fn (?string $value): bool => filled($value)));
+        ], filled(...)));
 
         return implode(', ', $parts);
     }
@@ -479,7 +479,7 @@ class BookingIcsFactory
             $location->city,
             $location->region,
             $location->postcode,
-        ], fn (?string $value): bool => filled($value)));
+        ], filled(...)));
 
         if (filled($location->country) && strtoupper($location->country) !== 'GB') {
             $country = $location->countryName();

@@ -62,7 +62,7 @@ class ManagerDashboard extends BaseDashboard
 
     protected static function isNavigationVisible(): bool|Closure
     {
-        return fn (): bool => static::canAccess();
+        return static::canAccess(...);
     }
 
     public static function getNavigationUrl(): string

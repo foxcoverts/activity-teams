@@ -21,7 +21,6 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Mail\Mailables\Headers;
 use Illuminate\Queue\SerializesModels;
-use Symfony\Component\Mime\Email;
 
 class BookingSessionReminderMail extends Mailable
 {
@@ -46,7 +45,7 @@ class BookingSessionReminderMail extends Mailable
             subject: BookingMailThread::subject($this->booking, __('Reminder')),
             replyTo: [$operational],
             using: [
-                fn (Email $message) => $this->attachCalendarData($message),
+                $this->attachCalendarData(...),
             ],
         );
 

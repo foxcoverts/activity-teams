@@ -113,7 +113,7 @@ class EquipmentSetGroup extends Model
      */
     public static function reorderForTeam(Team $team, array $orderedIds): void
     {
-        $orderedIds = array_values(array_unique(array_filter($orderedIds, fn (mixed $id): bool => filled($id))));
+        $orderedIds = array_values(array_unique(array_filter($orderedIds, filled(...))));
 
         if ($orderedIds === []) {
             return;

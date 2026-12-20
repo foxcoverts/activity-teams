@@ -21,7 +21,6 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Mail\Mailables\Headers;
 use Illuminate\Queue\SerializesModels;
-use Symfony\Component\Mime\Email;
 
 class TaskInviteMail extends Mailable
 {
@@ -45,7 +44,7 @@ class TaskInviteMail extends Mailable
             subject: TaskMailThread::subject($this->task, __('Assignment')),
             replyTo: [$operational],
             using: [
-                fn (Email $message) => $this->attachCalendarData($message),
+                $this->attachCalendarData(...),
             ],
         );
 

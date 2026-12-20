@@ -105,7 +105,7 @@ class InviteAttendees extends Component
 
         $ids = array_values(array_filter(
             $this->queued,
-            fn (string $id): bool => $this->canQueue($id),
+            $this->canQueue(...),
         ));
 
         $actor = auth()->user();

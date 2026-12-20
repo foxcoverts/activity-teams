@@ -712,7 +712,7 @@ class Booking extends Model implements Commentable
         return array_values(array_filter([
             $this->activityTitle(),
             $this->contextLabel(),
-        ], fn (?string $part): bool => filled($part)));
+        ], filled(...)));
     }
 
     /**

@@ -22,7 +22,7 @@ class AssignedTasksWidget extends DashboardSection
             ...$this->dashboard()->assignedTasks(),
             'tasksUrl' => TaskResource::getUrl('index'),
             'canToggle' => fn (Task $task): bool => (bool) (auth()->user()?->can('complete', $task)),
-            'viewUrl' => fn (Task $task): string => TaskResource::viewUrl($task),
+            'viewUrl' => TaskResource::viewUrl(...),
         ];
     }
 
