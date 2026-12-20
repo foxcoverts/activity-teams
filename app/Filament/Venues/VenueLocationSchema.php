@@ -280,9 +280,9 @@ class VenueLocationSchema
      */
     public static function prepareActionWizard(Wizard $wizard): Wizard
     {
-        return $wizard->submitAction(new class($wizard) implements Htmlable
+        return $wizard->submitAction(new readonly class($wizard) implements Htmlable
         {
-            public function __construct(private readonly Wizard $wizard) {}
+            public function __construct(private Wizard $wizard) {}
 
             public function toHtml(): string
             {
