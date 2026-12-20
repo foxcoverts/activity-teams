@@ -7,9 +7,7 @@ use Carbon\Factory;
 if (! function_exists('localDate')) {
     function localDate(Carbon|string $date, CarbonTimeZone|string|null $timezone = null): Carbon
     {
-        if (is_null($timezone)) {
-            $timezone = config('app.timezone', 'UTC');
-        }
+        $timezone ??= config('app.timezone', 'UTC');
         if (auth()->check() && ! is_null(auth()->user()->timezone)) {
             $timezone = auth()->user()->timezone;
         }

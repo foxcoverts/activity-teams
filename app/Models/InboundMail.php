@@ -170,9 +170,7 @@ class InboundMail extends Model
 
     public function markReviewed(): static
     {
-        if ($this->reviewed_at === null) {
-            $this->reviewed_at = $this->freshTimestamp();
-        }
+        $this->reviewed_at ??= $this->freshTimestamp();
 
         return $this;
     }
