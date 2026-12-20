@@ -526,6 +526,9 @@ class BookingForm
         return filled($timezone) ? (string) $timezone : 'Europe/London';
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public static function hydrateBookingFormData(array $data, Booking $booking): array
     {
         $data = static::hydrateScheduleData($data);
@@ -717,6 +720,9 @@ class BookingForm
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public static function hydrateScheduleData(array $data): array
     {
         $timezone = (string) ($data['timezone'] ?? config('app.timezone'));
@@ -736,6 +742,9 @@ class BookingForm
         return $data;
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public static function mergeScheduleData(array $data): array
     {
         $timezone = (string) ($data['timezone'] ?? config('app.timezone'));
