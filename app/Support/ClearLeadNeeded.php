@@ -4,9 +4,9 @@ namespace App\Support;
 
 use App\Models\Booking;
 
-final class ClearLeadNeeded
+final readonly class ClearLeadNeeded
 {
-    public function __construct(private readonly ResolveLeadNeededInbox $resolveInbox) {}
+    public function __construct(private ResolveLeadNeededInbox $resolveInbox) {}
 
     public function __invoke(Booking $booking): void
     {

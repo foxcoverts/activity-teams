@@ -7,11 +7,11 @@ use App\Models\InboundMail;
 use Illuminate\Support\Str;
 use ZipArchive;
 
-final class InboundReplyFixtureExporter
+final readonly class InboundReplyFixtureExporter
 {
     public function __construct(
-        private readonly InboundReplyAnonymizer $anonymizer = new InboundReplyAnonymizer,
-        private readonly InboundReplySource $source = new InboundReplySource,
+        private InboundReplyAnonymizer $anonymizer = new InboundReplyAnonymizer,
+        private InboundReplySource $source = new InboundReplySource,
     ) {}
 
     /**

@@ -7,9 +7,9 @@ use App\LegacyImport\Contracts\Importer;
 use App\LegacyImport\ImportContext;
 use App\LegacyImport\ImportResult;
 
-final class CatalogImporter implements Importer
+final readonly class CatalogImporter implements Importer
 {
-    public function __construct(private readonly ClimbingCatalogBootstrap $bootstrap) {}
+    public function __construct(private ClimbingCatalogBootstrap $bootstrap) {}
 
     public function key(): string
     {

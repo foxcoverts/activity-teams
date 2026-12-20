@@ -12,12 +12,12 @@ use Illuminate\Support\Carbon;
  *
  * @phpstan-type SessionArray array{start_at: ?string, end_at: ?string, venue_id: ?string}
  */
-final class DeclinedSessions
+final readonly class DeclinedSessions
 {
     /**
      * @param  list<SessionArray>  $sessions
      */
-    private function __construct(private readonly array $sessions = []) {}
+    private function __construct(private array $sessions = []) {}
 
     public static function empty(): self
     {

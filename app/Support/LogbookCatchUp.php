@@ -12,9 +12,9 @@ use App\Notifications\BookingLogbookNudgeNotification;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Mail;
 
-final class LogbookCatchUp
+final readonly class LogbookCatchUp
 {
-    public function __construct(private readonly Logbook $logbook) {}
+    public function __construct(private Logbook $logbook) {}
 
     /**
      * @return Collection<int, array{booking: Booking, attendance: BookingAttendance, label: string}>

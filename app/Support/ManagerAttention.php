@@ -15,15 +15,15 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
-final class ManagerAttention
+final readonly class ManagerAttention
 {
     public const PREVIEW_LIMIT = 5;
 
     public const CACHE_TTL_SECONDS = 120;
 
     public function __construct(
-        private readonly Team $team,
-        private readonly ?User $viewer = null,
+        private Team $team,
+        private ?User $viewer = null,
     ) {}
 
     public static function for(Team $team, ?User $viewer = null): self

@@ -2,7 +2,7 @@
 
 namespace App\Tours;
 
-final class TourStep
+final readonly class TourStep
 {
     /**
      * Open Filament action / confirm dialog window. Soft-modal steps target this
@@ -15,16 +15,16 @@ final class TourStep
      * @param  class-string|null  $page
      */
     public function __construct(
-        public readonly ?string $element,
-        public readonly string $title,
-        public readonly string $description,
-        public readonly string $side = 'bottom',
-        public readonly bool $allowPageInteraction = false,
-        public readonly ?string $advanceOn = null,
-        public readonly ?string $ensure = null,
-        public readonly ?string $page = null,
-        public readonly bool $skipIfMissing = false,
-        public readonly bool $softModal = false,
+        public ?string $element,
+        public string $title,
+        public string $description,
+        public string $side = 'bottom',
+        public bool $allowPageInteraction = false,
+        public ?string $advanceOn = null,
+        public ?string $ensure = null,
+        public ?string $page = null,
+        public bool $skipIfMissing = false,
+        public bool $softModal = false,
     ) {}
 
     public static function make(?string $element, string $title, string $description, string $side = 'bottom'): self

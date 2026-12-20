@@ -30,15 +30,15 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 /** @phpstan-import-type AttentionItem from ManagerAttentionCatchUp */
-final class CombinedDigest
+final readonly class CombinedDigest
 {
     public function __construct(
-        private readonly RotaDigest $rota,
-        private readonly InboundReviewNudge $inbound,
-        private readonly BookingCatchUp $catchUp,
-        private readonly ManagerAttentionCatchUp $managerAttention,
-        private readonly DebriefCatchUp $debriefs,
-        private readonly LogbookCatchUp $logbook,
+        private RotaDigest $rota,
+        private InboundReviewNudge $inbound,
+        private BookingCatchUp $catchUp,
+        private ManagerAttentionCatchUp $managerAttention,
+        private DebriefCatchUp $debriefs,
+        private LogbookCatchUp $logbook,
     ) {}
 
     public function sendAll(): void

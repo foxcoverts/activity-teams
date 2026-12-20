@@ -5,12 +5,12 @@ namespace App\Tours;
 use App\Models\User;
 use App\Tours\Contracts\Tour;
 
-final class HelpCatalogue
+final readonly class HelpCatalogue
 {
     public function __construct(
-        private readonly TourRegistry $registry,
-        private readonly TourCompletions $completions,
-        private readonly TourNavigator $navigator,
+        private TourRegistry $registry,
+        private TourCompletions $completions,
+        private TourNavigator $navigator,
     ) {}
 
     /**
