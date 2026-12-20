@@ -140,35 +140,35 @@ final class InboxRespondActions
             ->visible(fn (array $arguments): bool => self::bookingResponseIsAvailableFromArguments($arguments, $response))
             ->authorize(fn (array $arguments): bool => self::canRespondToBookingFromArguments($arguments))
             ->requiresConfirmation(function (array $arguments) use ($response): bool {
-                $notification = static::notificationFromArguments($arguments);
-                $booking = $notification instanceof InboxNotification ? static::bookingFor($notification) : null;
+                $notification = self::notificationFromArguments($arguments);
+                $booking = $notification instanceof InboxNotification ? self::bookingFor($notification) : null;
 
-                return $booking instanceof Booking && static::needsLeadConfirmation($booking, $response);
+                return $booking instanceof Booking && self::needsLeadConfirmation($booking, $response);
             })
             ->modalHeading(function (array $arguments) use ($response): ?string {
-                $notification = static::notificationFromArguments($arguments);
-                $booking = $notification instanceof InboxNotification ? static::bookingFor($notification) : null;
+                $notification = self::notificationFromArguments($arguments);
+                $booking = $notification instanceof InboxNotification ? self::bookingFor($notification) : null;
 
-                return $booking instanceof Booking && static::needsLeadConfirmation($booking, $response)
+                return $booking instanceof Booking && self::needsLeadConfirmation($booking, $response)
                     ? __('Step down as lead instructor?')
                     : null;
             })
             ->modalDescription(function (array $arguments) use ($response): ?string {
-                $notification = static::notificationFromArguments($arguments);
-                $booking = $notification instanceof InboxNotification ? static::bookingFor($notification) : null;
+                $notification = self::notificationFromArguments($arguments);
+                $booking = $notification instanceof InboxNotification ? self::bookingFor($notification) : null;
 
-                return $booking instanceof Booking && static::needsLeadConfirmation($booking, $response)
+                return $booking instanceof Booking && self::needsLeadConfirmation($booking, $response)
                     ? LeadAttendanceWarning::message($booking, $response->toStatus())
                     : null;
             })
             ->action(function (array $arguments, Action $action) use ($response): void {
-                $notification = static::notificationFromArguments($arguments);
+                $notification = self::notificationFromArguments($arguments);
 
                 if (! $notification instanceof InboxNotification) {
                     return;
                 }
 
-                static::respondToBooking($notification, $response, $action->getLivewire());
+                self::respondToBooking($notification, $response, $action->getLivewire());
             });
     }
 
@@ -278,13 +278,13 @@ final class InboxRespondActions
             ->visible(fn (array $arguments): bool => self::taskResponseIsAvailableFromArguments($arguments, $status))
             ->authorize(fn (array $arguments): bool => self::canRespondToTaskFromArguments($arguments))
             ->action(function (array $arguments, Action $action) use ($status): void {
-                $notification = static::notificationFromArguments($arguments);
+                $notification = self::notificationFromArguments($arguments);
 
                 if (! $notification instanceof InboxNotification) {
                     return;
                 }
 
-                static::respondToTask($notification, $status, $action->getLivewire());
+                self::respondToTask($notification, $status, $action->getLivewire());
             });
     }
 
@@ -341,26 +341,26 @@ final class InboxRespondActions
             ->visible(fn (InboxNotification $record): bool => self::bookingResponseIsAvailable($record, $response))
             ->authorize(fn (InboxNotification $record): bool => self::canRespondToBooking($record))
             ->requiresConfirmation(function (InboxNotification $record) use ($response): bool {
-                $booking = static::bookingFor($record);
+                $booking = self::bookingFor($record);
 
-                return $booking instanceof Booking && static::needsLeadConfirmation($booking, $response);
+                return $booking instanceof Booking && self::needsLeadConfirmation($booking, $response);
             })
             ->modalHeading(function (InboxNotification $record) use ($response): ?string {
-                $booking = static::bookingFor($record);
+                $booking = self::bookingFor($record);
 
-                return $booking instanceof Booking && static::needsLeadConfirmation($booking, $response)
+                return $booking instanceof Booking && self::needsLeadConfirmation($booking, $response)
                     ? __('Step down as lead instructor?')
                     : null;
             })
             ->modalDescription(function (InboxNotification $record) use ($response): ?string {
-                $booking = static::bookingFor($record);
+                $booking = self::bookingFor($record);
 
-                return $booking instanceof Booking && static::needsLeadConfirmation($booking, $response)
+                return $booking instanceof Booking && self::needsLeadConfirmation($booking, $response)
                     ? LeadAttendanceWarning::message($booking, $response->toStatus())
                     : null;
             })
             ->action(function (InboxNotification $record, Action $action) use ($response): void {
-                static::respondToBooking($record, $response, $action->getLivewire());
+                self::respondToBooking($record, $response, $action->getLivewire());
             });
     }
 
@@ -375,7 +375,7 @@ final class InboxRespondActions
             ->visible(fn (InboxNotification $record): bool => self::taskResponseIsAvailable($record, $status))
             ->authorize(fn (InboxNotification $record): bool => self::canRespondToTask($record))
             ->action(function (InboxNotification $record, Action $action) use ($status): void {
-                static::respondToTask($record, $status, $action->getLivewire());
+                self::respondToTask($record, $status, $action->getLivewire());
             });
     }
 
@@ -412,35 +412,35 @@ final class InboxRespondActions
             ->visible(fn (array $arguments): bool => self::bookingResponseIsAvailableFromArguments($arguments, $response))
             ->authorize(fn (array $arguments): bool => self::canRespondToBookingFromArguments($arguments))
             ->requiresConfirmation(function (array $arguments) use ($response): bool {
-                $notification = static::notificationFromArguments($arguments);
-                $booking = $notification instanceof InboxNotification ? static::bookingFor($notification) : null;
+                $notification = self::notificationFromArguments($arguments);
+                $booking = $notification instanceof InboxNotification ? self::bookingFor($notification) : null;
 
-                return $booking instanceof Booking && static::needsLeadConfirmation($booking, $response);
+                return $booking instanceof Booking && self::needsLeadConfirmation($booking, $response);
             })
             ->modalHeading(function (array $arguments) use ($response): ?string {
-                $notification = static::notificationFromArguments($arguments);
-                $booking = $notification instanceof InboxNotification ? static::bookingFor($notification) : null;
+                $notification = self::notificationFromArguments($arguments);
+                $booking = $notification instanceof InboxNotification ? self::bookingFor($notification) : null;
 
-                return $booking instanceof Booking && static::needsLeadConfirmation($booking, $response)
+                return $booking instanceof Booking && self::needsLeadConfirmation($booking, $response)
                     ? __('Step down as lead instructor?')
                     : null;
             })
             ->modalDescription(function (array $arguments) use ($response): ?string {
-                $notification = static::notificationFromArguments($arguments);
-                $booking = $notification instanceof InboxNotification ? static::bookingFor($notification) : null;
+                $notification = self::notificationFromArguments($arguments);
+                $booking = $notification instanceof InboxNotification ? self::bookingFor($notification) : null;
 
-                return $booking instanceof Booking && static::needsLeadConfirmation($booking, $response)
+                return $booking instanceof Booking && self::needsLeadConfirmation($booking, $response)
                     ? LeadAttendanceWarning::message($booking, $response->toStatus())
                     : null;
             })
             ->action(function (array $arguments, Action $action) use ($response): void {
-                $notification = static::notificationFromArguments($arguments);
+                $notification = self::notificationFromArguments($arguments);
 
                 if (! $notification instanceof InboxNotification) {
                     return;
                 }
 
-                static::respondToBooking($notification, $response, $action->getLivewire());
+                self::respondToBooking($notification, $response, $action->getLivewire());
             });
     }
 
@@ -453,13 +453,13 @@ final class InboxRespondActions
             ->visible(fn (array $arguments): bool => self::taskResponseIsAvailableFromArguments($arguments, $status))
             ->authorize(fn (array $arguments): bool => self::canRespondToTaskFromArguments($arguments))
             ->action(function (array $arguments, Action $action) use ($status): void {
-                $notification = static::notificationFromArguments($arguments);
+                $notification = self::notificationFromArguments($arguments);
 
                 if (! $notification instanceof InboxNotification) {
                     return;
                 }
 
-                static::respondToTask($notification, $status, $action->getLivewire());
+                self::respondToTask($notification, $status, $action->getLivewire());
             });
     }
 
