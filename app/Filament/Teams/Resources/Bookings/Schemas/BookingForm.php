@@ -572,7 +572,7 @@ class BookingForm
     {
         $start = static::scheduleStartFromGet($get);
 
-        if ($start === null || ! $start->lt(now())) {
+        if (! $start instanceof Carbon || ! $start->lt(now())) {
             return false;
         }
 
@@ -624,7 +624,7 @@ class BookingForm
         $previousStartTime = $isDate ? $get('start_time') : $old;
         $start = self::makeScheduleDateTime($startDate, $startTime, $timezone);
 
-        if ($start === null) {
+        if (! $start instanceof Carbon) {
             return;
         }
 
@@ -634,7 +634,7 @@ class BookingForm
             $get('end_time'),
             $timezone,
         );
-        $duration = ($previousStart !== null && $end !== null)
+        $duration = ($previousStart instanceof Carbon && $end instanceof Carbon)
             ? max(0, (int) $previousStart->diffInSeconds($end, absolute: false))
             : 7200;
 
@@ -649,7 +649,7 @@ class BookingForm
         $endTime = self::timeValue($state);
         $previousEndTime = self::timeValue($old);
 
-        if ($start === null || $endDate === null || $endTime === null) {
+        if (! $start instanceof Carbon || $endDate === null || $endTime === null) {
             return;
         }
 
@@ -668,7 +668,7 @@ class BookingForm
 
         $end = self::makeScheduleDateTime($endDate, $endTime, $timezone);
 
-        if ($end !== null) {
+        if ($end instanceof Carbon) {
             self::setEndSchedule($end, $set);
         }
     }
@@ -684,7 +684,7 @@ class BookingForm
         $endTime = self::timeValue($get('end_time'));
 
         if (
-            $start !== null
+            $start instanceof Carbon
             && $endDate === $start->toDateString()
             && $endTime !== null
             && $endTime < $start->format('H:i')
@@ -706,13 +706,13 @@ class BookingForm
             (string) $old,
         );
 
-        if ($start !== null) {
+        if ($start instanceof Carbon) {
             $start = $start->setTimezone((string) $state);
             $set('start_date', $start->toDateString());
             $set('start_time', $start->format('H:i'));
         }
 
-        if ($end !== null) {
+        if ($end instanceof Carbon) {
             self::setEndSchedule($end->setTimezone((string) $state), $set);
         }
     }
@@ -743,7 +743,7 @@ class BookingForm
         $endDate = $data['end_date'] ?? $data['start_date'] ?? null;
         $end = self::makeScheduleDateTime($endDate, $data['end_time'] ?? null, $timezone);
 
-        if ($start === null || $end === null) {
+        if (! $start instanceof Carbon || ! $end instanceof Carbon) {
             throw ValidationException::withMessages([
                 'start_date' => __('A valid start date and time are required.'),
                 'end_time' => __('A valid end date and time are required.'),

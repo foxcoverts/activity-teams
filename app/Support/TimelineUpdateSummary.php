@@ -76,7 +76,7 @@ readonly class TimelineUpdateSummary
         $new = self::parseBookingStatus($newStatus);
         $old = self::parseBookingStatus($oldStatus);
 
-        if ($new === null || $old === $new) {
+        if (! $new instanceof BookingStatus || $old === $new) {
             return new self(null);
         }
 
@@ -102,7 +102,7 @@ readonly class TimelineUpdateSummary
         $new = self::parseTaskStatus($newStatus);
         $old = self::parseTaskStatus($oldStatus);
 
-        if ($new === null || $old === $new) {
+        if (! $new instanceof TaskStatus || $old === $new) {
             return new self(null);
         }
 

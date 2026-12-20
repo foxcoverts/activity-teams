@@ -4,6 +4,7 @@ namespace App\Filament\Help\Pages;
 
 use App\Filament\Help\Concerns\StartsHelpTours;
 use App\Filament\Help\HelpResource;
+use App\Models\User;
 use App\Tours\HelpCatalogue;
 use App\Tours\TourNavigator;
 use Filament\Resources\Pages\Page;
@@ -53,7 +54,7 @@ class ListHelp extends Page
         $user = $this->helpUser();
         $pageClass = app(TourNavigator::class)->contextPageClassFromReferer();
 
-        if ($user === null) {
+        if (! $user instanceof User) {
             return [
                 'unplayed' => [],
                 'played' => [],

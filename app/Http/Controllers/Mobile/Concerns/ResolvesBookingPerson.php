@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Mobile\Concerns;
 
 use App\Models\Booking;
+use App\Models\BookingAttendance;
 use App\Models\User;
 use App\Support\Mobile\BookingDetailPresenter;
 use App\Support\Mobile\BookingPersonAccess;
@@ -26,7 +27,7 @@ trait ResolvesBookingPerson
         abort_unless($detail->canSeeGuestList($booking), 403);
 
         $access = new BookingPersonAccess($viewer, $booking, $person);
-        abort_unless($access->attendance() !== null, 404);
+        abort_unless($access->attendance() instanceof BookingAttendance, 404);
         abort_unless($detail->guestListIncludes($booking, $person), 404);
 
         return $access;

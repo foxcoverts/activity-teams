@@ -12,7 +12,7 @@ class DashboardTaskRespondActions
 {
     public static function make(?Task $task = null, mixed $livewire = null, bool $tourTarget = false): ActionGroup
     {
-        $arguments = $task !== null
+        $arguments = $task instanceof Task
             ? ['task' => (string) $task->getKey()]
             : [];
 
@@ -22,7 +22,7 @@ class DashboardTaskRespondActions
                     $action = $action($arguments);
                 }
 
-                if ($task !== null) {
+                if ($task instanceof Task) {
                     $action->record($task);
                 }
 
@@ -48,7 +48,7 @@ class DashboardTaskRespondActions
                 ->extraDropdownAttributes(TourTarget::attributes('member.dashboard.task-respond-choice'));
         }
 
-        if ($task !== null) {
+        if ($task instanceof Task) {
             $group->record($task);
         }
 

@@ -105,7 +105,7 @@ class EnumSelect extends Select
             }
 
             $glyph = $this->getOptionIconHtml($value);
-            $options[$value] = $glyph === null
+            $options[$value] = ! $glyph instanceof Htmlable
                 ? e($label)
                 : '<span style="display:flex;align-items:center;gap:0.5rem">'
                     .$glyph->toHtml().'<span>'.e($label).'</span></span>';

@@ -141,13 +141,13 @@ final class InboxRespondActions
             ->authorize(fn (array $arguments): bool => self::canRespondToBookingFromArguments($arguments))
             ->requiresConfirmation(function (array $arguments) use ($response): bool {
                 $notification = static::notificationFromArguments($arguments);
-                $booking = $notification ? static::bookingFor($notification) : null;
+                $booking = $notification instanceof InboxNotification ? static::bookingFor($notification) : null;
 
                 return $booking instanceof Booking && static::needsLeadConfirmation($booking, $response);
             })
             ->modalHeading(function (array $arguments) use ($response): ?string {
                 $notification = static::notificationFromArguments($arguments);
-                $booking = $notification ? static::bookingFor($notification) : null;
+                $booking = $notification instanceof InboxNotification ? static::bookingFor($notification) : null;
 
                 return $booking instanceof Booking && static::needsLeadConfirmation($booking, $response)
                     ? __('Step down as lead instructor?')
@@ -155,7 +155,7 @@ final class InboxRespondActions
             })
             ->modalDescription(function (array $arguments) use ($response): ?string {
                 $notification = static::notificationFromArguments($arguments);
-                $booking = $notification ? static::bookingFor($notification) : null;
+                $booking = $notification instanceof InboxNotification ? static::bookingFor($notification) : null;
 
                 return $booking instanceof Booking && static::needsLeadConfirmation($booking, $response)
                     ? LeadAttendanceWarning::message($booking, $response->toStatus())
@@ -413,13 +413,13 @@ final class InboxRespondActions
             ->authorize(fn (array $arguments): bool => self::canRespondToBookingFromArguments($arguments))
             ->requiresConfirmation(function (array $arguments) use ($response): bool {
                 $notification = static::notificationFromArguments($arguments);
-                $booking = $notification ? static::bookingFor($notification) : null;
+                $booking = $notification instanceof InboxNotification ? static::bookingFor($notification) : null;
 
                 return $booking instanceof Booking && static::needsLeadConfirmation($booking, $response);
             })
             ->modalHeading(function (array $arguments) use ($response): ?string {
                 $notification = static::notificationFromArguments($arguments);
-                $booking = $notification ? static::bookingFor($notification) : null;
+                $booking = $notification instanceof InboxNotification ? static::bookingFor($notification) : null;
 
                 return $booking instanceof Booking && static::needsLeadConfirmation($booking, $response)
                     ? __('Step down as lead instructor?')
@@ -427,7 +427,7 @@ final class InboxRespondActions
             })
             ->modalDescription(function (array $arguments) use ($response): ?string {
                 $notification = static::notificationFromArguments($arguments);
-                $booking = $notification ? static::bookingFor($notification) : null;
+                $booking = $notification instanceof InboxNotification ? static::bookingFor($notification) : null;
 
                 return $booking instanceof Booking && static::needsLeadConfirmation($booking, $response)
                     ? LeadAttendanceWarning::message($booking, $response->toStatus())

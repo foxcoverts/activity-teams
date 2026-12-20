@@ -144,7 +144,7 @@ final class TourRegistry
 
     public static function pageClassFromLivewire(?Component $component): ?string
     {
-        if ($component === null) {
+        if (! $component instanceof Component) {
             return null;
         }
 

@@ -61,7 +61,7 @@ class EnumSelectFilter extends SelectFilter
     {
         $field = $this->enumField();
 
-        if ($field === null || $this->isNative()) {
+        if (! $field instanceof EnumSelect || $this->isNative()) {
             return parent::getFormField();
         }
 
@@ -106,7 +106,7 @@ class EnumSelectFilter extends SelectFilter
     {
         $field = $this->enumField();
 
-        if ($field === null) {
+        if (! $field instanceof EnumSelect) {
             return null;
         }
 

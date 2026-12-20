@@ -145,7 +145,7 @@ class AttendeesRelationManager extends RelationManager
                             $response = $this->responseFrom($data);
                             $attendee = User::query()->find($data['user_id'] ?? null);
 
-                            if (! $manager instanceof User || ! $attendee instanceof User || $response === null) {
+                            if (! $manager instanceof User || ! $attendee instanceof User || ! $response instanceof BookingAttendeeResponse) {
                                 return;
                             }
 
@@ -266,7 +266,7 @@ class AttendeesRelationManager extends RelationManager
                         $manager = auth()->user();
                         $response = $this->responseFrom($data);
 
-                        if (! $manager instanceof User || $response === null) {
+                        if (! $manager instanceof User || ! $response instanceof BookingAttendeeResponse) {
                             return;
                         }
 

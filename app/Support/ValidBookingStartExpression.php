@@ -14,7 +14,7 @@ class ValidBookingStartExpression implements ValidationRule
     {
         $problem = BookingStartExpression::problem(is_string($value) ? $value : '', $this->timezone);
 
-        if ($problem === null) {
+        if (! $problem instanceof BookingStartProblem) {
             return;
         }
 

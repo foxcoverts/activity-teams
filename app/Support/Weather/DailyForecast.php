@@ -30,7 +30,7 @@ final readonly class DailyForecast
         CarbonInterface $now,
         string $timezone,
     ): array {
-        $effectiveEnd = $endAt !== null && $endAt->isAfter($startAt) ? $endAt : $startAt;
+        $effectiveEnd = $endAt instanceof CarbonInterface && $endAt->isAfter($startAt) ? $endAt : $startAt;
 
         if ($effectiveEnd->isBefore($now)) {
             return [];
@@ -46,7 +46,7 @@ final readonly class DailyForecast
             foreach ($hours as $hourKey) {
                 $hour = Carbon::createFromFormat('Y-m-d\TH:00', $hourKey, $timezone);
 
-                if ($hour === null || $hour->isBefore($windowStart) || $hour->isAfter($windowEnd)) {
+                if (! $hour instanceof Carbon || $hour->isBefore($windowStart) || $hour->isAfter($windowEnd)) {
                     continue;
                 }
 

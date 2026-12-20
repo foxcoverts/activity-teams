@@ -22,7 +22,7 @@ final class WeatherEntry
     public static function sectionAttributes(Booking $record): array
     {
         $forecast = self::forecast($record);
-        if ($forecast === null) {
+        if (! $forecast instanceof BookingForecast) {
             return [];
         }
 
@@ -41,7 +41,7 @@ final class WeatherEntry
     {
         return TextEntry::make('weather_forecast')
             ->label(__('Weather'))
-            ->visible(fn (Booking $record): bool => self::forecast($record) !== null)
+            ->visible(fn (Booking $record): bool => self::forecast($record) instanceof BookingForecast)
             ->visibleJs(fn (Booking $record): ?string => self::forecast($record)?->days === [] ? 'weatherLoading' : null)
             ->placeholder(__('Looking up weather…'))
             ->afterLabel([

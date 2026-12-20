@@ -119,7 +119,7 @@ class ActivityResource extends Resource
                     ->state(function (Activity $record): string {
                         $default = self::defaultAudience($record);
 
-                        if ($default !== null) {
+                        if ($default instanceof Audience) {
                             return $default->name;
                         }
 

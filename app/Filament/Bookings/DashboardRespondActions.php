@@ -15,11 +15,11 @@ class DashboardRespondActions
 {
     public static function make(?Booking $booking = null, mixed $livewire = null, bool $tourTarget = false): ActionGroup
     {
-        $status = $booking !== null
+        $status = $booking instanceof Booking
             ? BookingResponseChoices::currentStatus($booking)
             : BookingAttendeeStatus::NeedsAction;
 
-        $arguments = $booking !== null
+        $arguments = $booking instanceof Booking
             ? ['booking' => (string) $booking->getKey()]
             : [];
 
@@ -29,7 +29,7 @@ class DashboardRespondActions
                     $action = $action($arguments);
                 }
 
-                if ($booking !== null) {
+                if ($booking instanceof Booking) {
                     $action->record($booking);
                 }
 
@@ -57,7 +57,7 @@ class DashboardRespondActions
                 ->extraDropdownAttributes(TourTarget::attributes('member.dashboard.respond-choice'));
         }
 
-        if ($booking !== null) {
+        if ($booking instanceof Booking) {
             $group->record($booking);
         }
 

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources\Teams\Schemas;
 
+use App\Enums\BookingStartProblem;
 use App\Enums\BrandColor;
 use App\Enums\MembershipRole;
 use App\Enums\TeamFeature;
@@ -172,7 +173,7 @@ class TeamForm
         $expression = (string) $get('default_booking_start');
         $timezone = BookingForm::defaultTimezone();
 
-        if (BookingStartExpression::problem($expression, $timezone) !== null) {
+        if (BookingStartExpression::problem($expression, $timezone) instanceof BookingStartProblem) {
             return __('Relative to today, for example “next Saturday 10:00” or “next Sunday 09:30”.');
         }
 

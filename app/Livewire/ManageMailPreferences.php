@@ -80,7 +80,7 @@ class ManageMailPreferences extends Component
     {
         $subject = $this->subject();
 
-        if ($subject === null) {
+        if (! $subject instanceof Booking) {
             MailPreference::save($this->user, $this->group, []);
 
             $this->user->refresh();

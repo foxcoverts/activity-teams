@@ -66,7 +66,7 @@ class DashboardTest extends TestCase
                 ...$attributes,
             ]);
 
-        if ($status !== null) {
+        if ($status instanceof BookingAttendeeStatus) {
             $booking->attendees()->attach($this->member->id, ['status' => $status->value]);
         }
 

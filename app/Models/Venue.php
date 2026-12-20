@@ -314,7 +314,7 @@ class Venue extends Model
             is_numeric($attributes['longitude'] ?? null) ? (float) $attributes['longitude'] : null,
         );
 
-        if ($nameKey === '' && $streetKey === '' && $postcodeKey === '' && $coords === null) {
+        if ($nameKey === '' && $streetKey === '' && $postcodeKey === '' && ! $coords instanceof Coords) {
             return [];
         }
 
@@ -341,8 +341,8 @@ class Venue extends Model
                     && $venueStreetKey !== ''
                     && $streetKey === $venueStreetKey
                     && ($samePostcode || ($cityKey !== '' && $cityKey === $venueCityKey));
-                $nearbyPin = $coords !== null
-                    && $venueCoords !== null
+                $nearbyPin = $coords instanceof Coords
+                    && $venueCoords instanceof Coords
                     && $coords->distanceTo($venueCoords) <= 150;
 
                 $reason = match (true) {

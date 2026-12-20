@@ -256,7 +256,7 @@ class BookingIcsFactory
              */
             private function locationProperties(?Location $location, ?Coords $coords): Generator
             {
-                if ($location === null) {
+                if (! $location instanceof Location) {
                     return;
                 }
 
@@ -310,7 +310,7 @@ class BookingIcsFactory
 
             private function vlocationComponent(?Location $location, ?Coords $coords): ?Component
             {
-                if ($location === null) {
+                if (! $location instanceof Location) {
                     return null;
                 }
 
@@ -393,7 +393,7 @@ class BookingIcsFactory
 
     public static function locationText(?Location $location): string
     {
-        if ($location === null) {
+        if (! $location instanceof Location) {
             return '';
         }
 

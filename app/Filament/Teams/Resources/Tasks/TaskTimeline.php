@@ -38,7 +38,7 @@ class TaskTimeline
                 static::entry($audience)->hiddenLabel(),
             ]);
 
-        if ($showAudienceToggle && $livewire !== null) {
+        if ($showAudienceToggle && $livewire instanceof ViewTask) {
             $section->headerActions([
                 Action::make('viewTimelineAsMember')
                     ->label(fn (): string => $livewire->timelineAsMember

@@ -23,7 +23,7 @@ class QualificationSchema
     public static function memberFields(?User $member = null, ?Qualification $record = null): array
     {
         return [
-            self::kindSelect($record === null),
+            self::kindSelect(! $record instanceof Qualification),
             self::groupSelect(required: true),
             Grid::make(2)
                 ->schema([

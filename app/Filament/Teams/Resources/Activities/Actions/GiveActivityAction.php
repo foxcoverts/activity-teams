@@ -39,7 +39,7 @@ class GiveActivityAction extends Action
                     ->options(function (): array {
                         $team = ActivityResource::currentTeam();
 
-                        if ($team === null) {
+                        if (! $team instanceof Team) {
                             return [];
                         }
 

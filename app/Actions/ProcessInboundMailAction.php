@@ -44,7 +44,7 @@ class ProcessInboundMailAction
                 return $this->handleRefresh($mail, $calendar);
             }
 
-            if ($method === null && ($resource instanceof Booking || $resource instanceof Task)) {
+            if (! $method instanceof CalendarMethod && ($resource instanceof Booking || $resource instanceof Task)) {
                 return $this->handlePlainReply($mail, $resource);
             }
 

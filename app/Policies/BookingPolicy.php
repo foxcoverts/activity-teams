@@ -69,7 +69,7 @@ class BookingPolicy
             return true;
         }
 
-        if ($this->attendee($booking, $user)) {
+        if ($this->attendee($booking, $user) instanceof User) {
             return true;
         }
 
@@ -108,7 +108,7 @@ class BookingPolicy
         }
 
         $attendee = $this->attendee($booking, $model);
-        $attendance = $attendee
+        $attendance = $attendee instanceof User
             ? $attendee->attendance
             : BookingAttendance::build($booking, $model);
 

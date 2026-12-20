@@ -165,7 +165,7 @@ class BookingAttendancePolicy
 
     private function managerMayViewContact(User $viewer, ?User $subject, Booking $booking): bool
     {
-        return $subject !== null
+        return $subject instanceof User
             && ! $viewer->is($subject)
             && ! $booking->isCancelled()
             && ! $viewer->isSuspended()
@@ -190,7 +190,7 @@ class BookingAttendancePolicy
     private function canContact(User $viewer, ?User $subject, Booking $booking): bool
     {
         if (
-            $subject === null
+            ! $subject instanceof User
             || $viewer->is($subject)
             || $booking->isCancelled()
             || $booking->start_at === null

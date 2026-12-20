@@ -502,7 +502,7 @@ final readonly class CombinedDigest
 
         $channel = $row->mailChannel();
 
-        if ($channel === null) {
+        if (! $channel instanceof \App\Enums\MailChannel) {
             return false;
         }
 

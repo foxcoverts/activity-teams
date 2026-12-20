@@ -64,7 +64,7 @@ class UserInfolist
             $badges[] = AgeGroup::Under18;
         }
 
-        if ($teamRole = $user->teamRole()) {
+        if (($teamRole = $user->teamRole()) instanceof MembershipRole) {
             $badges[] = $teamRole;
         }
 

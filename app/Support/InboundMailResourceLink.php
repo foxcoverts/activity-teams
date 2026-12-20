@@ -46,7 +46,7 @@ final class InboundMailResourceLink
 
     public static function url(?Model $resource, ?User $viewer = null): ?string
     {
-        if ($resource === null) {
+        if (! $resource instanceof Model) {
             return null;
         }
 
@@ -89,7 +89,7 @@ final class InboundMailResourceLink
 
     private static function keyUrl(Key $key, ?User $viewer): ?string
     {
-        if ($viewer === null || $viewer->isSystemAdmin()) {
+        if (! $viewer instanceof User || $viewer->isSystemAdmin()) {
             return AdminKeyResource::getUrl('view', ['record' => $key], panel: 'admin');
         }
 

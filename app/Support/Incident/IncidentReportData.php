@@ -53,7 +53,7 @@ final readonly class IncidentReportData
             (string) config('app.timezone'),
         );
 
-        if ($dateTime === null) {
+        if (! $dateTime instanceof CarbonImmutable) {
             throw new InvalidArgumentException('The incident date and time could not be parsed.');
         }
 
@@ -61,7 +61,7 @@ final readonly class IncidentReportData
         if ($injured && filled($data['injured_dob'] ?? null)) {
             $injuredDateOfBirth = CarbonImmutable::createFromFormat('!Y-m-d', (string) $data['injured_dob'], (string) config('app.timezone'));
 
-            if ($injuredDateOfBirth === null) {
+            if (! $injuredDateOfBirth instanceof CarbonImmutable) {
                 throw new InvalidArgumentException('The injured person date of birth could not be parsed.');
             }
         }
@@ -101,12 +101,12 @@ final readonly class IncidentReportData
 
     public function hasInjuredDateOfBirth(): bool
     {
-        return $this->injuredDateOfBirth !== null;
+        return $this->injuredDateOfBirth instanceof CarbonImmutable;
     }
 
     public function hasInjuredGender(): bool
     {
-        return $this->injuredGender !== null;
+        return $this->injuredGender instanceof Gender;
     }
 
     public function hasGroupName(): bool

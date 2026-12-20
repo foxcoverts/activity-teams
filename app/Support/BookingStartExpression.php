@@ -39,7 +39,7 @@ final class BookingStartExpression
     {
         $base = self::base($timezone, $now);
 
-        return self::problemFrom($expression, $base) === null;
+        return ! self::problemFrom($expression, $base) instanceof BookingStartProblem;
     }
 
     /**
@@ -67,7 +67,7 @@ final class BookingStartExpression
         foreach (self::sampleBases(self::base($timezone, $now)) as $base) {
             $problem = self::problemFrom($expression, $base);
 
-            if ($problem !== null) {
+            if ($problem instanceof BookingStartProblem) {
                 return $problem;
             }
         }

@@ -52,7 +52,7 @@ class TourHost extends Component implements HasActions, HasSchemas
 
         $user = $this->user();
 
-        if ($user === null) {
+        if (! $user instanceof User) {
             return;
         }
 
@@ -94,7 +94,7 @@ class TourHost extends Component implements HasActions, HasSchemas
 
         $user = $this->user();
 
-        if ($user === null) {
+        if (! $user instanceof User) {
             return false;
         }
 
@@ -133,7 +133,7 @@ class TourHost extends Component implements HasActions, HasSchemas
         $user = $this->user();
         $pageClass = $this->currentPageClass();
 
-        if ($user === null) {
+        if (! $user instanceof User) {
             return [
                 'unplayed' => [],
                 'played' => [],
@@ -155,7 +155,7 @@ class TourHost extends Component implements HasActions, HasSchemas
         $pageClass = $this->currentPageClass();
         $navigator = app(TourNavigator::class);
 
-        if ($user === null || $tour === null) {
+        if (! $user instanceof User || $tour === null) {
             return;
         }
 
@@ -211,7 +211,7 @@ class TourHost extends Component implements HasActions, HasSchemas
 
         $pageClass = $this->currentPageClass();
 
-        if ($user === null || $tour === null) {
+        if (! $user instanceof User || $tour === null) {
             $this->js('window.clearAppTourProgress()');
             $this->clearDormantProgress();
 
@@ -235,7 +235,7 @@ class TourHost extends Component implements HasActions, HasSchemas
         $user = $this->user();
         $tour = app(TourRegistry::class)->find($key);
 
-        if ($user === null || $tour === null) {
+        if (! $user instanceof User || $tour === null) {
             return;
         }
 
@@ -267,7 +267,7 @@ class TourHost extends Component implements HasActions, HasSchemas
     {
         $user = $this->user();
 
-        if ($user === null) {
+        if (! $user instanceof User) {
             return;
         }
 
@@ -281,7 +281,7 @@ class TourHost extends Component implements HasActions, HasSchemas
     {
         $user = $this->user();
 
-        if ($user === null) {
+        if (! $user instanceof User) {
             return;
         }
 
@@ -295,7 +295,7 @@ class TourHost extends Component implements HasActions, HasSchemas
     {
         $user = $this->user();
 
-        if ($user === null) {
+        if (! $user instanceof User) {
             return;
         }
 
