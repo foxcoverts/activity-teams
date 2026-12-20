@@ -8,6 +8,7 @@ use App\Tours\HelpCatalogue;
 use App\Tours\TourCompletions;
 use App\Tours\TourNavigator;
 use App\Tours\TourRegistry;
+use App\Tours\TourStep;
 use Filament\Actions\Action;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
@@ -332,7 +333,7 @@ class TourHost extends Component implements HasActions, HasSchemas
             'overlayClickBehavior' => $tour->overlayClickBehavior()->value,
             'entryPages' => method_exists($tour, 'entryPages') ? $tour->entryPages() : [],
             'steps' => array_map(
-                fn ($step): array => $step->toArray(),
+                fn (TourStep $step): array => $step->toArray(),
                 $tour->steps(),
             ),
         ];
