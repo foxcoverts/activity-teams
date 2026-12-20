@@ -29,7 +29,7 @@ class MakeTourCommand extends GeneratorCommand
      *
      * @var array<string, string>
      */
-    private const ROLES = [
+    private const array ROLES = [
         'User' => 'User',
         'Member' => 'Member',
         'Attendee' => 'Attendee',

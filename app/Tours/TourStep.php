@@ -8,7 +8,7 @@ final readonly class TourStep
      * Open Filament action / confirm dialog window. Soft-modal steps target this
      * rather than a data-tour that can detach when Alpine hides the modal.
      */
-    public const FilamentModalWindow = '.fi-modal.fi-modal-open .fi-modal-window';
+    public const string FilamentModalWindow = '.fi-modal.fi-modal-open .fi-modal-window';
 
     /**
      * @param  'click'|null  $advanceOn

@@ -7,7 +7,7 @@ namespace App\Support;
  */
 final class OtpTokenHeader
 {
-    public const NAME = 'OTP-Token';
+    public const string NAME = 'OTP-Token';
 
     /**
      * Returns the header value for a code, or null when the code or the app origin cannot be used.

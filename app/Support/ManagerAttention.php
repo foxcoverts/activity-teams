@@ -17,9 +17,9 @@ use Illuminate\Support\Facades\Cache;
 
 final readonly class ManagerAttention
 {
-    public const PREVIEW_LIMIT = 5;
+    public const int PREVIEW_LIMIT = 5;
 
-    public const CACHE_TTL_SECONDS = 120;
+    public const int CACHE_TTL_SECONDS = 120;
 
     public function __construct(
         private Team $team,

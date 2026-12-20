@@ -18,7 +18,7 @@ final class BookingChangesImporter implements Importer
      *
      * @var list<string>
      */
-    private const BOOKING_FIELDS = [
+    private const array BOOKING_FIELDS = [
         'status',
         'lead_instructor_id',
         'start_at',

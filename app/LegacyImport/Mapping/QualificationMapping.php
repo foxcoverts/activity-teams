@@ -7,7 +7,7 @@ final class QualificationMapping
     /**
      * @var array<string, string>
      */
-    private const MOUNTAIN_TRAINING_NAMES = [
+    private const array MOUNTAIN_TRAINING_NAMES = [
         'ICA' => 'Indoor Climbing Assistant',
         'CWI' => 'Climbing Wall Instructor',
         'CWI Abseil' => 'Climbing Wall Instructor (Abseil)',
@@ -22,7 +22,7 @@ final class QualificationMapping
     /**
      * @var array<string, string>
      */
-    private const DETAIL_KINDS = [
+    private const array DETAIL_KINDS = [
         'App\\Models\\ScoutPermit' => 'scout_permit',
         'App\\Models\\MountainTrainingQualification' => 'mountain_training',
         'App\\Models\\GirlguidingQualification' => 'girlguiding',

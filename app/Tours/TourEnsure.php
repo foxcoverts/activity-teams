@@ -26,60 +26,60 @@ namespace App\Tours;
  */
 final class TourEnsure
 {
-    public const UserMenuOpen = 'user-menu-open';
+    public const string UserMenuOpen = 'user-menu-open';
 
-    public const HelpModalOpen = 'help-modal-open';
+    public const string HelpModalOpen = 'help-modal-open';
 
-    public const NotificationCentreOpen = 'notification-centre-open';
+    public const string NotificationCentreOpen = 'notification-centre-open';
 
-    public const RespondMenuOpen = 'respond-menu-open';
+    public const string RespondMenuOpen = 'respond-menu-open';
 
-    public const RespondMenuClosed = 'respond-menu-closed';
+    public const string RespondMenuClosed = 'respond-menu-closed';
 
-    public const PassModalOpen = 'pass-modal-open';
+    public const string PassModalOpen = 'pass-modal-open';
 
-    public const GiveActivityModalOpen = 'give-activity-modal-open';
+    public const string GiveActivityModalOpen = 'give-activity-modal-open';
 
-    public const GiveVenueModalOpen = 'give-venue-modal-open';
+    public const string GiveVenueModalOpen = 'give-venue-modal-open';
 
     /** Dismiss the open Filament action modal (Pass / Give, etc.). */
-    public const ModalClosed = 'modal-closed';
+    public const string ModalClosed = 'modal-closed';
 
-    public const BookingActivityLabelOpen = 'booking-activity-label-open';
+    public const string BookingActivityLabelOpen = 'booking-activity-label-open';
 
-    public const CompleteDebriefModalOpen = 'complete-debrief-modal-open';
+    public const string CompleteDebriefModalOpen = 'complete-debrief-modal-open';
 
     /** Expand the guest-list group that contains the lead-tour person row. */
-    public const LeadPersonVisible = 'lead-person-visible';
+    public const string LeadPersonVisible = 'lead-person-visible';
 
-    public const LeadPersonModalOpen = 'lead-person-modal-open';
+    public const string LeadPersonModalOpen = 'lead-person-modal-open';
 
-    public const LeadPersonQualificationsTab = 'lead-person-qualifications-tab';
+    public const string LeadPersonQualificationsTab = 'lead-person-qualifications-tab';
 
-    public const LeadPersonKeysTab = 'lead-person-keys-tab';
+    public const string LeadPersonKeysTab = 'lead-person-keys-tab';
 
-    public const TaskRespondMenuOpen = 'task-respond-menu-open';
+    public const string TaskRespondMenuOpen = 'task-respond-menu-open';
 
-    public const BookingPeopleMenuOpen = 'booking-people-menu-open';
+    public const string BookingPeopleMenuOpen = 'booking-people-menu-open';
 
-    public const BookingInviteModalOpen = 'booking-invite-modal-open';
+    public const string BookingInviteModalOpen = 'booking-invite-modal-open';
 
-    public const BookingAddModalOpen = 'booking-add-modal-open';
+    public const string BookingAddModalOpen = 'booking-add-modal-open';
 
     /** Close any open modal, then expand the guest-list group for the attendance tour person. */
-    public const BookingAttendancePersonVisible = 'booking-attendance-person-visible';
+    public const string BookingAttendancePersonVisible = 'booking-attendance-person-visible';
 
-    public const BookingAttendanceMenuOpen = 'booking-attendance-menu-open';
+    public const string BookingAttendanceMenuOpen = 'booking-attendance-menu-open';
 
-    public const BookingEditAttendanceModalOpen = 'booking-edit-attendance-modal-open';
+    public const string BookingEditAttendanceModalOpen = 'booking-edit-attendance-modal-open';
 
-    public const InviteMemberModalOpen = 'invite-member-modal-open';
+    public const string InviteMemberModalOpen = 'invite-member-modal-open';
 
-    public const EquipmentAddSetModalOpen = 'equipment-add-set-modal-open';
+    public const string EquipmentAddSetModalOpen = 'equipment-add-set-modal-open';
 
-    public const LogbookAddModalOpen = 'logbook-add-modal-open';
+    public const string LogbookAddModalOpen = 'logbook-add-modal-open';
 
-    public const LogbookIgnoreModalOpen = 'logbook-ignore-modal-open';
+    public const string LogbookIgnoreModalOpen = 'logbook-ignore-modal-open';
 
-    public const LogbookAddSessionModalOpen = 'logbook-add-session-modal-open';
+    public const string LogbookAddSessionModalOpen = 'logbook-add-session-modal-open';
 }

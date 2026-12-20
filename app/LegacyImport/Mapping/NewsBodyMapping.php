@@ -9,7 +9,7 @@ final class NewsBodyMapping
      *
      * @var array<string, string>
      */
-    private const PATHS = [
+    private const array PATHS = [
         '/rota' => '/bookings?tab=rota',
         '/invite' => '/bookings?tab=invites',
     ];

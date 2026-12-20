@@ -30,7 +30,7 @@ class AdminDeepLink
      *
      * @var array<class-string, class-string<resource>>
      */
-    private const DESTINATIONS = [
+    private const array DESTINATIONS = [
         TeamsActivityResource::class => AdminActivityResource::class,
         AdminActivityResource::class => AdminActivityResource::class,
         TeamsVenueResource::class => AdminVenueResource::class,
@@ -47,7 +47,7 @@ class AdminDeepLink
      *
      * @var array<string, class-string<resource>>
      */
-    private const ROUTE_DESTINATIONS = [
+    private const array ROUTE_DESTINATIONS = [
         'filament.teams.resources.activities.' => AdminActivityResource::class,
         'filament.admin.resources.activities.' => AdminActivityResource::class,
         'filament.teams.resources.venues.' => AdminVenueResource::class,

@@ -13,9 +13,9 @@ use App\Models\User;
  */
 final class LeadTourBookings
 {
-    public const SOURCE_THIS_WEEK = 'this-week';
+    public const string SOURCE_THIS_WEEK = 'this-week';
 
-    public const SOURCE_NEXT_LED = 'next-led';
+    public const string SOURCE_NEXT_LED = 'next-led';
 
     public function __construct(public User $user, public ?Team $team = null) {}
 

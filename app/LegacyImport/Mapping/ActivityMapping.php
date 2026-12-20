@@ -4,19 +4,19 @@ namespace App\LegacyImport\Mapping;
 
 final class ActivityMapping
 {
-    public const DROP = 'drop';
+    public const string DROP = 'drop';
 
-    public const OTHER = 'other';
+    public const string OTHER = 'other';
 
-    public const CLIMBING = 'Climbing';
+    public const string CLIMBING = 'Climbing';
 
-    public const CLIMBING_ACCESS = 'Climbing Access';
+    public const string CLIMBING_ACCESS = 'Climbing Access';
 
-    public const AUDIENCE_SCOUTS = 'Scouts';
+    public const string AUDIENCE_SCOUTS = 'Scouts';
 
-    public const AUDIENCE_GIRLGUIDES = 'Girlguides';
+    public const string AUDIENCE_GIRLGUIDES = 'Girlguides';
 
-    public const AUDIENCE_TEAM = 'Team';
+    public const string AUDIENCE_TEAM = 'Team';
 
     /**
      * @return array{

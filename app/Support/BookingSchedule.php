@@ -10,10 +10,10 @@ use Carbon\CarbonInterface;
  */
 final readonly class BookingSchedule
 {
-    public const DEFAULT_START = 'next Saturday 10:00';
+    public const string DEFAULT_START = 'next Saturday 10:00';
 
     /** Whole minutes. */
-    public const DEFAULT_DURATION = 120;
+    public const int DEFAULT_DURATION = 120;
 
     public function __construct(
         private ?string $startExpression = null,

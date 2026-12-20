@@ -14,13 +14,13 @@ use Throwable;
  */
 final class BookingStartExpression
 {
-    public const MAX_LENGTH = 100;
+    public const int MAX_LENGTH = 100;
 
-    public const MAX_DAYS_AHEAD = 400;
+    public const int MAX_DAYS_AHEAD = 400;
 
-    private const SAMPLE_DAYS = 7;
+    private const int SAMPLE_DAYS = 7;
 
-    private const SAMPLE_MONTHS = 12;
+    private const int SAMPLE_MONTHS = 12;
 
     /**
      * Resolve the expression from a base moment, or null when PHP cannot parse it.
