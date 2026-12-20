@@ -19,7 +19,7 @@ return RectorConfig::configure()
     ->withBootstrapFiles([__DIR__.'/vendor/larastan/larastan/bootstrap.php'])
     ->withPHPStanConfigs([__DIR__.'/phpstan.neon'])
     ->withTypeCoverageLevel(64)
-    ->withCodeQualityLevel(15)
+    ->withCodeQualityLevel(18)
     ->withPhpSets()
     ->withRules([
         AddGenericReturnTypeToRelationsRector::class,
