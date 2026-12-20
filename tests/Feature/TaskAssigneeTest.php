@@ -40,6 +40,7 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Testing\TestResponse;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -681,7 +682,7 @@ class TaskAssigneeTest extends TestCase
         return [$team, $manager, $member, $task];
     }
 
-    private function postTaskCalendar(Task $task, User $member, string $method, string $partstat, int $sequence)
+    private function postTaskCalendar(Task $task, User $member, string $method, string $partstat, int $sequence): TestResponse
     {
         $ics = implode("\r\n", [
             'BEGIN:VCALENDAR',
