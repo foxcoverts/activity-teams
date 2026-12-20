@@ -108,7 +108,7 @@ class ReportIncident extends Page
             'date' => $now->toDateString(),
             'time' => $now->format('H:i'),
             'venue_id' => $venue?->getKey(),
-            'location_name' => ! $venue instanceof Venue ? null : $this->venuePlaceOfIncident($venue),
+            'location_name' => $venue instanceof Venue ? $this->venuePlaceOfIncident($venue) : null,
             'location_description' => null,
             'reporter_name' => $user->name,
             'reporter_email' => $user->email,
@@ -211,7 +211,7 @@ class ReportIncident extends Page
                         $set('location_name', null);
                         $set('location_description', null);
                         $team = $this->teamFor($state);
-                        $venue = ! $team instanceof Team ? null : $this->singleVenueForTeam($team);
+                        $venue = $team instanceof Team ? $this->singleVenueForTeam($team) : null;
 
                         if ($venue instanceof Venue) {
                             $set('venue_id', (string) $venue->getKey());
