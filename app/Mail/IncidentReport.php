@@ -40,8 +40,8 @@ class IncidentReport extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         $envelope = new Envelope(
-            subject: __('Incident Report'),
             replyTo: [$this->report->reporterMailAddress()],
+            subject: __('Incident Report'),
             tags: ['incident'],
         );
 

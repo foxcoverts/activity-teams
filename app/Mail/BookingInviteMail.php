@@ -41,8 +41,8 @@ class BookingInviteMail extends Mailable
         $this->booking->loadMissing('team');
         $operational = MailReplyTo::booking($this->booking);
         $envelope = new Envelope(
-            subject: BookingMailThread::subject($this->booking, __('Invitation')),
             replyTo: [$operational],
+            subject: BookingMailThread::subject($this->booking, __('Invitation')),
             using: [
                 $this->attachCalendarData(...),
             ],

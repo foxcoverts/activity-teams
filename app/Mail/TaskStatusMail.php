@@ -45,8 +45,8 @@ class TaskStatusMail extends Mailable
     {
         $operational = MailReplyTo::task($this->task);
         $envelope = new Envelope(
-            subject: TaskMailThread::subject($this->task, $this->subjectKind()),
             replyTo: [$operational],
+            subject: TaskMailThread::subject($this->task, $this->subjectKind()),
             using: [
                 $this->attachCalendarData(...),
             ],
