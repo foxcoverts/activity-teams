@@ -39,12 +39,12 @@ class TaskFactory extends Factory
 
     public function forTeam(Team $team): static
     {
-        return $this->state(fn () => ['team_id' => $team->getKey()]);
+        return $this->state(fn (): array => ['team_id' => $team->getKey()]);
     }
 
     public function inProcess(): static
     {
-        return $this->state(fn () => [
+        return $this->state(fn (): array => [
             'status' => TaskStatus::InProcess,
             'started_at' => now()->subHour(),
             'completed_at' => null,
@@ -53,7 +53,7 @@ class TaskFactory extends Factory
 
     public function completed(): static
     {
-        return $this->state(fn () => [
+        return $this->state(fn (): array => [
             'status' => TaskStatus::Completed,
             'started_at' => now()->subDay(),
             'completed_at' => now(),
@@ -62,14 +62,14 @@ class TaskFactory extends Factory
 
     public function cancelled(): static
     {
-        return $this->state(fn () => [
+        return $this->state(fn (): array => [
             'status' => TaskStatus::Cancelled,
         ]);
     }
 
     public function highPriority(): static
     {
-        return $this->state(fn () => [
+        return $this->state(fn (): array => [
             'priority' => TaskPriority::High,
         ]);
     }

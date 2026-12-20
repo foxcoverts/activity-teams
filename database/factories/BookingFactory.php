@@ -46,17 +46,17 @@ class BookingFactory extends Factory
 
     public function forTeam(Team $team): static
     {
-        return $this->state(fn () => ['team_id' => $team->getKey()]);
+        return $this->state(fn (): array => ['team_id' => $team->getKey()]);
     }
 
     public function confirmed(): static
     {
-        return $this->state(fn () => ['status' => BookingStatus::Confirmed]);
+        return $this->state(fn (): array => ['status' => BookingStatus::Confirmed]);
     }
 
     public function cancelled(): static
     {
-        return $this->state(fn () => ['status' => BookingStatus::Cancelled]);
+        return $this->state(fn (): array => ['status' => BookingStatus::Cancelled]);
     }
 
     public function configure(): static

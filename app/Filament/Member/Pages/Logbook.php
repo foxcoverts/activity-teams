@@ -297,7 +297,7 @@ class Logbook extends Page implements HasTable
                 Action::make('exportCsv')
                     ->label(__('CSV'))
                     ->icon(Heroicon::OutlinedArrowDownTray)
-                    ->action(fn () => $this->exportCsv()),
+                    ->action(fn (): StreamedResponse => $this->exportCsv()),
                 Action::make('exportPdf')
                     ->label(__('PDF'))
                     ->icon(Heroicon::OutlinedPrinter)

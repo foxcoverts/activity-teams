@@ -7,6 +7,7 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Text;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\HtmlString;
 
 class NewsPostInfolist
@@ -36,8 +37,8 @@ class NewsPostInfolist
     protected static function statusBadge(): Text
     {
         return Text::make(fn (NewsPost $record): string => $record->getStatus()->getLabel())
-            ->color(fn (NewsPost $record) => $record->getStatus()->getColor())
-            ->icon(fn (NewsPost $record) => $record->getStatus()->getIcon())
+            ->color(fn (NewsPost $record): array => $record->getStatus()->getColor())
+            ->icon(fn (NewsPost $record): Heroicon => $record->getStatus()->getIcon())
             ->visible(fn (NewsPost $record) => auth()->user()->can('update', $record))
             ->badge();
     }

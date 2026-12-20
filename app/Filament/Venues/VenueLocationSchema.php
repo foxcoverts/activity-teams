@@ -180,7 +180,7 @@ class VenueLocationSchema
                                 ->label(__('Similar venues'))
                                 ->options(fn (Get $get): array => self::similarOptions($get))
                                 ->live()
-                                ->afterStateUpdated(fn (Set $set) => $set('use_new_venue', null))
+                                ->afterStateUpdated(fn (Set $set): mixed => $set('use_new_venue', null))
                                 ->visible(fn (Get $get): bool => self::similarOptions($get) !== []),
                             Placeholder::make('similar_venues_empty')
                                 ->hiddenLabel()
@@ -200,7 +200,7 @@ class VenueLocationSchema
                                     ]),
                                 ])
                                 ->live()
-                                ->afterStateUpdated(fn (Set $set) => $set('similar_venue_id', null)),
+                                ->afterStateUpdated(fn (Set $set): mixed => $set('similar_venue_id', null)),
                         ])
                         ->visible(fn (Get $get): bool => self::similarOptions($get) !== []),
                 ])

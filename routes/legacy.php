@@ -9,6 +9,7 @@ use App\Models\Key;
 use App\Models\NewsPost;
 use App\Models\Task;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Route;
 
 Route::permanentRedirect('privacy-policy', '/privacy');
@@ -60,9 +61,9 @@ Route::get('todo/{todo}', function (Task $todo) {
     );
 });
 
-Route::get('key/{key}', fn (Key $key) => redirect(
+Route::get('key/{key}', fn (Key $key): RedirectResponse => redirect(
     KeyResource::getUrl('view', ['record' => $key], panel: 'member'),
     301,
 ));
 
-Route::get('ical/{user:feed_token}/booking.ics', fn (User $user) => redirect()->route('booking.ics', $user, 301))->missing(fn () => abort(401));
+Route::get('ical/{user:feed_token}/booking.ics', fn (User $user) => redirect()->route('booking.ics', $user, 301))->missing(fn (): never => abort(401));

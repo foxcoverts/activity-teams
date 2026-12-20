@@ -131,7 +131,7 @@ class InboundMailAddress
         };
 
         return $managers
-            ->filter(fn ($user) => filled($user->email) && ! $user->isSuspended())
+            ->filter(fn ($user): bool => filled($user->email) && ! $user->isSuspended())
             ->unique('id')
             ->pluck('email')
             ->map(fn (string $email): string => strtolower($email))

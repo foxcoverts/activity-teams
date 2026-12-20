@@ -26,7 +26,7 @@ class AsUniqueEnumCollection implements Castable
 
                 $enumClass = $this->arguments[0];
 
-                return collect(explode(',', $attributes[$key]))->map(fn ($value) => is_subclass_of($enumClass, BackedEnum::class)
+                return collect(explode(',', $attributes[$key]))->map(fn ($value): mixed => is_subclass_of($enumClass, BackedEnum::class)
                     ? $enumClass::from($value)
                     : constant($enumClass.'::'.$value))->sort()->unique();
             }

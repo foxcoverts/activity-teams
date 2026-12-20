@@ -9,7 +9,7 @@ class Timezones
     public static function groups(): array
     {
         return collect(CarbonTimeZone::listIdentifiers())
-            ->mapWithKeys(fn ($identifier) => [$identifier => self::formatTimezone($identifier)])
+            ->mapWithKeys(fn ($identifier): array => [$identifier => self::formatTimezone($identifier)])
             ->groupBy(fn (string $label, string $identifier): string => str($identifier)->before('/'), preserveKeys: true)
             ->toArray();
     }

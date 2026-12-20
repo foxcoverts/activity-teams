@@ -69,7 +69,7 @@ class OverrideAttendanceAction
 
         if ($clearLead) {
             activity()->withoutLogging(
-                fn () => (new ClearLeadInstructorAction)($booking, $manager),
+                fn (): bool => (new ClearLeadInstructorAction)($booking, $manager),
             );
 
             $booking->refresh();

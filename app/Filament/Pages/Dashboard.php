@@ -24,7 +24,7 @@ class Dashboard extends BaseDashboard
             ->sort(static::getNavigationSort())
             ->badge(static::getNavigationBadge(), color: static::getNavigationBadgeColor())
             ->badgeTooltip(static::getNavigationBadgeTooltip())
-            ->url(fn () => static::getNavigationUrl())
+            ->url(fn (): string => static::getNavigationUrl())
             ->visible(static::isNavigationVisible());
     }
 

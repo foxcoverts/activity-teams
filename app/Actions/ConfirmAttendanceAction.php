@@ -133,7 +133,7 @@ class ConfirmAttendanceAction
 
         if ($clearLead) {
             activity()->withoutLogging(
-                fn () => (new ClearLeadInstructorAction)($booking, $actor),
+                fn (): bool => (new ClearLeadInstructorAction)($booking, $actor),
             );
 
             $booking->refresh();

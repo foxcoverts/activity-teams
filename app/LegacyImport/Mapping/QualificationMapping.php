@@ -53,7 +53,7 @@ final class QualificationMapping
                     'category' => $detail->category,
                     'permit_type' => $detail->permit_type,
                     'restrictions' => $detail->restrictions,
-                ], fn ($value) => $value !== null && $value !== ''),
+                ], fn ($value): bool => $value !== null && $value !== ''),
                 'expires_on' => $expiresOn,
             ],
             'mountain_training' => [
