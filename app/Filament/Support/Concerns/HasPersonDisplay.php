@@ -181,11 +181,7 @@ trait HasPersonDisplay
 
     protected function shouldRenderHeading(): bool
     {
-        if (! $this->showsHeading()) {
-            return false;
-        }
-
-        return true;
+        return (bool) $this->showsHeading();
     }
 
     /**
