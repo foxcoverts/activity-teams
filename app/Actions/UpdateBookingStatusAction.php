@@ -19,8 +19,8 @@ use Illuminate\Validation\ValidationException;
 class UpdateBookingStatusAction
 {
     public function __construct(
-        private SaveBookingDetailsAction $saveBookingDetails,
-        private ClearLeadNeeded $clearLeadNeeded,
+        private readonly SaveBookingDetailsAction $saveBookingDetails,
+        private readonly ClearLeadNeeded $clearLeadNeeded,
     ) {}
 
     public function __invoke(Booking $booking, User $actor, ?string $cancelReason = null): void

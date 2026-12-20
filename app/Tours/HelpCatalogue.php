@@ -8,9 +8,9 @@ use App\Tours\Contracts\Tour;
 final class HelpCatalogue
 {
     public function __construct(
-        private TourRegistry $registry,
-        private TourCompletions $completions,
-        private TourNavigator $navigator,
+        private readonly TourRegistry $registry,
+        private readonly TourCompletions $completions,
+        private readonly TourNavigator $navigator,
     ) {}
 
     /**

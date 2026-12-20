@@ -17,7 +17,7 @@ final class DeclinedSessions
     /**
      * @param  list<SessionArray>  $sessions
      */
-    private function __construct(private array $sessions = []) {}
+    private function __construct(private readonly array $sessions = []) {}
 
     public static function empty(): self
     {

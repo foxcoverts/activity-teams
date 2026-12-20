@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Mail;
 
 final class LogbookCatchUp
 {
-    public function __construct(private Logbook $logbook) {}
+    public function __construct(private readonly Logbook $logbook) {}
 
     /**
      * @return Collection<int, array{booking: Booking, attendance: BookingAttendance, label: string}>

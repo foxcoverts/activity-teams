@@ -12,8 +12,8 @@ class BookingChangeSummary
      * @param  array{start_at: mixed, end_at: mixed, timezone: mixed}|null  $previousSchedule
      */
     public function __construct(
-        private Booking $booking,
-        private array $changes,
+        private readonly Booking $booking,
+        private readonly array $changes,
         private ?array $previousSchedule,
     ) {
         if ($this->has('lead_instructor_id')) {

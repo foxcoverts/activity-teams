@@ -9,7 +9,7 @@ use App\LegacyImport\ImportResult;
 
 final class CatalogImporter implements Importer
 {
-    public function __construct(private ClimbingCatalogBootstrap $bootstrap) {}
+    public function __construct(private readonly ClimbingCatalogBootstrap $bootstrap) {}
 
     public function key(): string
     {

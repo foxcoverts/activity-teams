@@ -9,7 +9,7 @@ class QualificationCatalogue
      */
     private ?array $snapshot = null;
 
-    public function __construct(private CatalogueCompiler $compiler) {}
+    public function __construct(private readonly CatalogueCompiler $compiler) {}
 
     /**
      * @return array<string, mixed>

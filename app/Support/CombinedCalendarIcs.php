@@ -11,8 +11,8 @@ use Eluceo\iCal\Presentation\Component;
 class CombinedCalendarIcs
 {
     public function __construct(
-        private BookingIcsFactory $bookings,
-        private TaskIcsFactory $tasks,
+        private readonly BookingIcsFactory $bookings,
+        private readonly TaskIcsFactory $tasks,
     ) {}
 
     /**

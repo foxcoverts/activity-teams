@@ -282,7 +282,7 @@ class VenueLocationSchema
     {
         return $wizard->submitAction(new class($wizard) implements Htmlable
         {
-            public function __construct(private Wizard $wizard) {}
+            public function __construct(private readonly Wizard $wizard) {}
 
             public function toHtml(): string
             {

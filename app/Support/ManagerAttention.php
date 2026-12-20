@@ -22,8 +22,8 @@ final class ManagerAttention
     public const CACHE_TTL_SECONDS = 120;
 
     public function __construct(
-        private Team $team,
-        private ?User $viewer = null,
+        private readonly Team $team,
+        private readonly ?User $viewer = null,
     ) {}
 
     public static function for(Team $team, ?User $viewer = null): self

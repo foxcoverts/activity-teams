@@ -33,12 +33,12 @@ use Illuminate\Support\Str;
 final class CombinedDigest
 {
     public function __construct(
-        private RotaDigest $rota,
-        private InboundReviewNudge $inbound,
-        private BookingCatchUp $catchUp,
-        private ManagerAttentionCatchUp $managerAttention,
-        private DebriefCatchUp $debriefs,
-        private LogbookCatchUp $logbook,
+        private readonly RotaDigest $rota,
+        private readonly InboundReviewNudge $inbound,
+        private readonly BookingCatchUp $catchUp,
+        private readonly ManagerAttentionCatchUp $managerAttention,
+        private readonly DebriefCatchUp $debriefs,
+        private readonly LogbookCatchUp $logbook,
     ) {}
 
     public function sendAll(): void

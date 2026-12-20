@@ -22,9 +22,9 @@ use Saade\FilamentFullCalendar\Data\FetchInfo;
 class ScheduleCalendarEvents
 {
     public function __construct(
-        private User $viewer,
-        private ?Team $team = null,
-        private string $tab = 'rota',
+        private readonly User $viewer,
+        private readonly ?Team $team = null,
+        private readonly string $tab = 'rota',
     ) {}
 
     /**

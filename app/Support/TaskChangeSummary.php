@@ -8,7 +8,7 @@ class TaskChangeSummary
      * @param  list<string>  $changes
      */
     public function __construct(
-        private array $changes,
+        private readonly array $changes,
     ) {}
 
     public function summary(): ?string

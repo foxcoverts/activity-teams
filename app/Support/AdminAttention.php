@@ -20,7 +20,7 @@ final class AdminAttention
 
     public const STALE_DAYS = 7;
 
-    public function __construct(private User $viewer) {}
+    public function __construct(private readonly User $viewer) {}
 
     public static function for(User $viewer): self
     {

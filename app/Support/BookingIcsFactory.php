@@ -355,9 +355,9 @@ class BookingIcsFactory
         $calendarFactory = new class($method, $primaryTimeZoneId, $eventFactory) extends CalendarFactory
         {
             public function __construct(
-                private ?CalendarMethod $method,
-                private ?string $primaryTimeZoneId,
-                private EventFactory $events,
+                private readonly ?CalendarMethod $method,
+                private readonly ?string $primaryTimeZoneId,
+                private readonly EventFactory $events,
             ) {
                 parent::__construct($this->events);
             }
