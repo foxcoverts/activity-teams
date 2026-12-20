@@ -11,7 +11,7 @@
     {{ $attributes->class([
         $base,
         'mobile-chip mobile-chip--tone' => $style !== null,
-        'bg-slate-100 text-slate-700 dark:bg-white/10 dark:text-slate-300' => $style === null,
+        'bg-zinc-100 text-zinc-700 dark:bg-white/10 dark:text-zinc-300' => $style === null,
     ])->style($style ?? []) }}>
     {{ $slot }}
 </span>

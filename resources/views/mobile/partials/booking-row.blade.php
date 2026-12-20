@@ -23,14 +23,14 @@
 <li>
     <a href="{{ $detailUrl }}" @unless ($external) data-mobile-nav="push" @endunless
         @class(array_merge([
-            'mobile-booking-row relative block rounded-r-xl border border-slate-200 border-s-0 bg-white px-3 py-3 transition-colors hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800/80',
+            'mobile-booking-row relative block rounded-r-xl border border-zinc-950/5 border-s-0 bg-white px-3 py-3 transition-colors hover:bg-zinc-50 dark:border-white/10 dark:bg-zinc-900 dark:hover:bg-zinc-800',
         ], $attendanceClasses))>
         <div class="flex items-start gap-2">
             <div class="min-w-0 flex-1 space-y-2">
-                <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                <p class="text-sm font-semibold text-zinc-950 dark:text-white">
                     {{ $booking->activityTitle() }}
                     @if (filled($context = $booking->contextLabel()))
-                        <span class="font-normal text-slate-500 dark:text-slate-400">· {{ $context }}</span>
+                        <span class="font-normal text-zinc-500 dark:text-zinc-400">· {{ $context }}</span>
                     @endif
                 </p>
 
@@ -72,9 +72,9 @@
                 </div>
             </div>
             @if ($external)
-                <x-heroicon-o-arrow-right-start-on-rectangle class="mt-0.5 size-5 shrink-0 text-slate-400 dark:text-slate-500" />
+                <x-heroicon-o-arrow-right-start-on-rectangle class="mt-0.5 size-5 shrink-0 text-zinc-400 dark:text-zinc-500" />
             @else
-                <x-heroicon-o-chevron-right class="mt-0.5 size-5 shrink-0 text-slate-400 dark:text-slate-500" />
+                <x-heroicon-o-chevron-right class="mt-0.5 size-5 shrink-0 text-zinc-400 dark:text-zinc-500" />
             @endif
         </div>
     </a>

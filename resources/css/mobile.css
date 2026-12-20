@@ -178,11 +178,11 @@ html.dark .mobile-chip--tone {
     align-items: flex-end;
     justify-content: center;
     overflow: hidden;
-    color: rgb(100 116 139);
+    color: var(--color-zinc-500);
 }
 
 .dark .mobile-ptr {
-    color: rgb(148 163 184);
+    color: var(--color-zinc-400);
 }
 
 .mobile-ptr[hidden] {

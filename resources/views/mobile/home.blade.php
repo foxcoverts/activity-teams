@@ -3,10 +3,10 @@
     use App\Support\Palette;
 
     $previewLimit = MemberDashboard::PREVIEW_LIMIT;
-    $heading = 'text-sm font-semibold text-slate-900 dark:text-slate-100';
-    $subheading = 'flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400';
+    $heading = 'text-sm font-semibold text-zinc-950 dark:text-white';
+    $subheading = 'flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400';
     $link = 'inline-flex items-center gap-2 text-sm font-medium text-sky-700 hover:text-sky-600 dark:text-sky-400 dark:hover:text-sky-300';
-    $card = 'rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900';
+    $card = 'rounded-xl border border-zinc-950/5 bg-white dark:border-white/10 dark:bg-zinc-900';
     $needs = $needs_response;
     $hasNeeds = $needs['awaiting']->isNotEmpty() || $needs['maybe']->isNotEmpty() || $needs['tasks'] !== [];
     $hasTasks = $assigned_tasks['overdue'] !== [] || $assigned_tasks['assigned'] !== [];
@@ -22,7 +22,7 @@
                     'urlFor' => $presenter->debriefUrl(...),
                 ])
                 @if ($debriefs['total'] > $previewLimit)
-                    <p class="text-sm text-slate-600 dark:text-slate-400">
+                    <p class="text-sm text-zinc-600 dark:text-zinc-400">
                         {{ __('Showing :shown of :total debriefs due.', ['shown' => $previewLimit, 'total' => $debriefs['total']]) }}
                     </p>
                 @endif
@@ -144,7 +144,7 @@
                     <x-heroicon-o-check-circle class="size-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                     {{ __('You\'re all caught up') }}
                 </p>
-                <p class="text-sm text-slate-600 dark:text-slate-400">
+                <p class="text-sm text-zinc-600 dark:text-zinc-400">
                     {{ __('Nothing needs your attention right now.') }}
                     @if ($teams !== [])
                         {{ __('Open a team below to get started.') }}
@@ -153,7 +153,7 @@
             </section>
         @elseif ($inbox_prompt)
             <section class="space-y-2 {{ $card }} p-4" data-mobile-home-section="inbox">
-                <p class="text-sm text-slate-600 dark:text-slate-400">
+                <p class="text-sm text-zinc-600 dark:text-zinc-400">
                     {{ __('You have unread notices in your inbox.') }}
                 </p>
                 <a href="{{ route('mobile.inbox') }}" data-mobile-nav="tab" class="{{ $link }}">
@@ -165,16 +165,16 @@
         @if ($teams !== [])
             <section class="space-y-3" data-mobile-home-section="teams">
                 <h2 class="{{ $heading }}">{{ __('My Teams') }}</h2>
-                <ul class="divide-y divide-slate-200 overflow-hidden {{ $card }} dark:divide-slate-800">
+                <ul class="divide-y divide-zinc-200 overflow-hidden {{ $card }} dark:divide-white/10">
                     @foreach ($teams as $team)
                         <li>
                             <a href="{{ $team['url'] }}"
-                                class="flex items-center gap-3 px-3 py-3 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/80">
+                                class="flex items-center gap-3 px-3 py-3 transition-colors hover:bg-zinc-50 dark:hover:bg-white/5">
                                 <img src="{{ $team['avatar_url'] }}" alt=""
-                                    class="size-8 shrink-0 rounded-lg bg-slate-100 dark:bg-slate-800" width="32"
+                                    class="size-8 shrink-0 rounded-lg bg-zinc-100 dark:bg-zinc-800" width="32"
                                     height="32">
                                 <div class="min-w-0 flex-1 space-y-1">
-                                    <p class="truncate text-sm font-medium text-slate-900 dark:text-slate-100">
+                                    <p class="truncate text-sm font-medium text-zinc-950 dark:text-white">
                                         {{ $team['name'] }}
                                     </p>
                                     @if ($team['role'])
@@ -185,7 +185,7 @@
                                     @endif
                                 </div>
                                 <x-heroicon-o-arrow-right-start-on-rectangle
-                                    class="size-5 shrink-0 text-slate-400 dark:text-slate-500" />
+                                    class="size-5 shrink-0 text-zinc-400 dark:text-zinc-500" />
                             </a>
                         </li>
                     @endforeach
@@ -199,11 +199,11 @@
                 <article class="space-y-3 {{ $card }} p-4">
                     <div class="space-y-1">
                         <a href="{{ $news['url'] }}"
-                            class="text-base font-semibold text-slate-900 hover:text-sky-700 dark:text-slate-100 dark:hover:text-sky-400">
+                            class="text-base font-semibold text-zinc-950 hover:text-sky-700 dark:text-white dark:hover:text-sky-400">
                             {{ $news['title'] }}
                         </a>
                         @if (filled($news['byline']))
-                            <p class="text-xs text-slate-500 dark:text-slate-400">{{ $news['byline'] }}</p>
+                            <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ $news['byline'] }}</p>
                         @endif
                     </div>
                     @if ($news['is_new'] || filled($news['team_name']))
@@ -219,8 +219,8 @@
                             @endif
                         </div>
                     @endif
-                    <p class="text-sm text-slate-700 dark:text-slate-300">{{ $news['excerpt'] }}</p>
-                    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-3 dark:border-slate-800">
+                    <p class="text-sm text-zinc-700 dark:text-zinc-300">{{ $news['excerpt'] }}</p>
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 pt-3 dark:border-white/10">
                         <a href="{{ $news['url'] }}" class="{{ $link }}">
                             {{ __('Read more...') }}
                             <x-heroicon-o-arrow-right-start-on-rectangle class="size-5" />

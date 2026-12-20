@@ -10,7 +10,7 @@
 <div class="space-y-4">
     @foreach ($days as $dayBookings)
         <section class="space-y-2">
-            <h3 class="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            <h3 class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
                 {{ localDate($dayBookings->first()->start_at, $dayBookings->first()->timezone)->isoFormat('ddd D MMM') }}
             </h3>
             <ul class="space-y-2">

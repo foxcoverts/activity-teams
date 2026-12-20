@@ -2,14 +2,14 @@ import { DECLINED_ICON, ICONS, attendanceIcon, chip, escapeHtml, renderBookingsL
 import { SECTIONS, contactState, instant, personOpenable } from '../cache/rules.js';
 
 const PHONE_ICON = '<svg class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z"/></svg>';
-const DISCLOSURE = '<svg class="size-4 shrink-0 text-slate-400 transition-transform group-open:rotate-90 dark:text-slate-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>';
+const DISCLOSURE = '<svg class="size-4 shrink-0 text-zinc-400 transition-transform group-open:rotate-90 dark:text-zinc-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m8.25 4.5 7.5 7.5-7.5 7.5"/></svg>';
 
-const CARD = 'rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900';
-const HEADING = 'text-sm font-semibold text-slate-900 dark:text-slate-100';
-const LABEL = 'text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400';
+const CARD = 'rounded-xl border border-zinc-950/5 bg-white dark:border-white/10 dark:bg-zinc-900';
+const HEADING = 'text-sm font-semibold text-zinc-950 dark:text-white';
+const LABEL = 'text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400';
 const LINK = 'inline-flex items-center gap-2 font-medium text-sky-700 hover:text-sky-600 dark:text-sky-400 dark:hover:text-sky-300';
-const MUTED = 'text-sm text-slate-600 dark:text-slate-400';
-const MARKDOWN = 'space-y-2 text-sm leading-relaxed text-slate-700 dark:text-slate-300 [&_p]:my-0 [&_ul]:my-0 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5 [&_ol]:my-0 [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-5 [&_li]:my-0';
+const MUTED = 'text-sm text-zinc-600 dark:text-zinc-400';
+const MARKDOWN = 'space-y-2 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 [&_p]:my-0 [&_ul]:my-0 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5 [&_ol]:my-0 [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-5 [&_li]:my-0';
 
 const tel = (number) => `tel:${String(number ?? '').replace(/[^\d+]/g, '')}`;
 
@@ -27,14 +27,14 @@ const initials = (name) => String(name ?? '')
 function avatar(person, size) {
     const box = size === 12 ? 'size-12 text-base' : 'size-8 text-xs';
 
-    return `<span class="relative inline-flex ${box} shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-100 font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300" aria-hidden="true">
+    return `<span class="relative inline-flex ${box} shrink-0 items-center justify-center overflow-hidden rounded-full bg-zinc-100 font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300" aria-hidden="true">
         <span>${escapeHtml(initials(person.name))}</span>
         <img data-mobile-avatar src="${escapeHtml(person.avatar_url)}" alt="" class="absolute inset-0 size-full object-cover" loading="lazy">
     </span>`;
 }
 
 function notice(text) {
-    return `<p class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300" role="status">${escapeHtml(text)}</p>`;
+    return `<p class="rounded-xl border border-zinc-950/5 bg-white px-3 py-2 text-sm text-zinc-700 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-300" role="status">${escapeHtml(text)}</p>`;
 }
 
 function bookingStatusIcon(status) {
@@ -85,13 +85,13 @@ function guestRowHtml(person, guestList, stored, now, copy) {
 
     const body = `${avatar(person, 8)}
         <div class="min-w-0 flex-1">
-            <p class="truncate text-sm font-medium text-slate-900 dark:text-slate-100">${escapeHtml(person.name)}</p>
-            ${meta ? `<p class="truncate text-xs text-slate-500 dark:text-slate-400">${escapeHtml(meta)}</p>` : ''}
+            <p class="truncate text-sm font-medium text-zinc-950 dark:text-white">${escapeHtml(person.name)}</p>
+            ${meta ? `<p class="truncate text-xs text-zinc-500 dark:text-zinc-400">${escapeHtml(meta)}</p>` : ''}
         </div>`;
     const row = 'flex items-center gap-3 px-3 py-2.5';
 
     if (person.url && personOpenable(stored, now)) {
-        return `<li><a href="${escapeHtml(person.url)}" data-mobile-nav="push" class="${row} transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/80">${body}${ICONS.chevron}</a></li>`;
+        return `<li><a href="${escapeHtml(person.url)}" data-mobile-nav="push" class="${row} transition-colors hover:bg-zinc-50 dark:hover:bg-white/5">${body}${ICONS.chevron}</a></li>`;
     }
 
     return `<li><div class="${row}">${body}</div></li>`;
@@ -116,14 +116,14 @@ export function renderBookingHtml({ booking, people, now, copy }) {
     ].join('');
 
     const field = (label, value) => (value
-        ? `<div class="text-sm text-slate-700 dark:text-slate-300"><p class="${LABEL}">${escapeHtml(label)}</p><p>${escapeHtml(value)}</p></div>`
+        ? `<div class="text-sm text-zinc-700 dark:text-zinc-300"><p class="${LABEL}">${escapeHtml(label)}</p><p>${escapeHtml(value)}</p></div>`
         : '');
     const markdown = (label, html) => (html
         ? `<div class="space-y-2"><p class="${LABEL}">${escapeHtml(label)}</p><div class="${MARKDOWN}">${html}</div></div>`
         : '');
     const addressLines = Array.isArray(booking.address_lines) ? booking.address_lines : [];
     const where = booking.location_name || addressLines.length > 0
-        ? `<div class="space-y-1 text-sm text-slate-700 dark:text-slate-300">
+        ? `<div class="space-y-1 text-sm text-zinc-700 dark:text-zinc-300">
             <p class="${LABEL}">${escapeHtml(copy.where)}</p>
             ${booking.location_name ? `<p class="font-medium">${escapeHtml(booking.location_name)}</p>` : ''}
             ${addressLines.map((line) => `<p>${escapeHtml(line)}</p>`).join('')}
@@ -131,7 +131,7 @@ export function renderBookingHtml({ booking, people, now, copy }) {
         : '';
 
     const context = booking.context
-        ? ` <span class="font-normal text-slate-500 dark:text-slate-400">· ${escapeHtml(booking.context)}</span>`
+        ? ` <span class="font-normal text-zinc-500 dark:text-zinc-400">· ${escapeHtml(booking.context)}</span>`
         : '';
 
     let guests = '';
@@ -141,12 +141,12 @@ export function renderBookingHtml({ booking, people, now, copy }) {
         const body = groups.length === 0
             ? `<p class="${MUTED}">${escapeHtml(copy.no_guests)}</p>`
             : groups.map((group) => `<details class="group overflow-hidden ${CARD} open:shadow-sm"${group.open ? ' open' : ''}>
-                <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 text-sm font-medium text-slate-900 marker:content-none dark:text-slate-100 [&::-webkit-details-marker]:hidden">
+                <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 text-sm font-medium text-zinc-950 marker:content-none dark:text-white [&::-webkit-details-marker]:hidden">
                     ${DISCLOSURE}
                     <span class="min-w-0 flex-1 truncate">${escapeHtml(group.label)}</span>
-                    <span class="text-xs font-normal text-slate-500 dark:text-slate-400">${(group.people ?? []).length}</span>
+                    <span class="text-xs font-normal text-zinc-500 dark:text-zinc-400">${(group.people ?? []).length}</span>
                 </summary>
-                <ul class="divide-y divide-slate-200 border-t border-slate-200 dark:divide-slate-800 dark:border-slate-800">
+                <ul class="divide-y divide-zinc-200 border-t border-zinc-200 dark:divide-white/10 dark:border-white/10">
                     ${(group.people ?? []).map((person) => guestRowHtml(person, booking.guest_list, people.get(String(person.id)), now, copy)).join('')}
                 </ul>
             </details>`).join('');
@@ -158,7 +158,7 @@ export function renderBookingHtml({ booking, people, now, copy }) {
         ${notice(copy.offline_note)}
         <section class="space-y-3 ${CARD} p-4">
             <div class="space-y-1">
-                <p class="text-base font-semibold text-slate-900 dark:text-slate-100">${escapeHtml(booking.title)}${context}</p>
+                <p class="text-base font-semibold text-zinc-950 dark:text-white">${escapeHtml(booking.title)}${context}</p>
                 <p class="${MUTED}">${escapeHtml(booking.when_label)}</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">${chips}</div>
@@ -189,10 +189,10 @@ function responseHtml(own, copy) {
 }
 
 function gateHtml(section, copy) {
-    return `<p><strong class="text-slate-900 dark:text-slate-100">${escapeHtml(copy.notice_label)}</strong> ${escapeHtml(copy.notice)}</p>
+    return `<p><strong class="text-zinc-950 dark:text-white">${escapeHtml(copy.notice_label)}</strong> ${escapeHtml(copy.notice)}</p>
         <form class="space-y-3" data-mobile-offline-ack="${escapeHtml(section)}">
             <label class="flex items-start gap-2">
-                <input type="checkbox" name="confirm" value="1" required class="mt-0.5 size-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500 dark:border-slate-600 dark:bg-slate-900">
+                <input type="checkbox" name="confirm" value="1" required class="mt-0.5 size-4 rounded border-zinc-300 text-sky-600 focus:ring-sky-500 dark:border-zinc-600 dark:bg-zinc-900">
                 <span>${escapeHtml(copy.confirm)}</span>
             </label>
             <button type="submit" class="inline-flex items-center justify-center rounded-lg bg-sky-600 px-3 py-2 text-sm font-medium text-white hover:bg-sky-500">${escapeHtml(copy.continue)}</button>
@@ -204,11 +204,11 @@ function phoneLink(number) {
 }
 
 function contactPanel(id, label, body, open) {
-    return `<details id="${id}" class="group border-b border-slate-200 last:border-b-0 dark:border-slate-800"${open ? ' open' : ''}>
-        <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-3 text-sm font-medium text-slate-900 marker:content-none dark:text-slate-100 [&::-webkit-details-marker]:hidden">
+    return `<details id="${id}" class="group border-b border-zinc-200 last:border-b-0 dark:border-white/10"${open ? ' open' : ''}>
+        <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-3 text-sm font-medium text-zinc-950 marker:content-none dark:text-white [&::-webkit-details-marker]:hidden">
             ${DISCLOSURE}${escapeHtml(label)}
         </summary>
-        <div class="space-y-3 px-3 pb-3 text-sm text-slate-700 dark:text-slate-300">${body}</div>
+        <div class="space-y-3 px-3 pb-3 text-sm text-zinc-700 dark:text-zinc-300">${body}</div>
     </details>`;
 }
 
@@ -265,13 +265,13 @@ function qualificationCard(qualification, copy) {
     return `<details class="group overflow-hidden ${CARD}">
         <summary class="flex cursor-pointer list-none items-start gap-2 px-3 py-3 text-sm marker:content-none [&::-webkit-details-marker]:hidden">
             <span class="min-w-0 flex-1 space-y-0.5">
-                <span class="block font-medium text-slate-900 dark:text-slate-100">${escapeHtml(qualification.type)} — ${escapeHtml(qualification.summary)}</span>
+                <span class="block font-medium text-zinc-950 dark:text-white">${escapeHtml(qualification.type)} — ${escapeHtml(qualification.summary)}</span>
                 ${expires}
             </span>
             ${ICONS.chevron}
         </summary>
-        <dl class="space-y-2 border-t border-slate-200 px-3 py-3 text-sm dark:border-slate-800">
-            ${(qualification.fields ?? []).map((item) => `<div><dt class="text-xs text-slate-500 dark:text-slate-400">${escapeHtml(item.label)}</dt><dd class="text-slate-900 dark:text-slate-100">${escapeHtml(item.value)}</dd></div>`).join('')}
+        <dl class="space-y-2 border-t border-zinc-200 px-3 py-3 text-sm dark:border-white/10">
+            ${(qualification.fields ?? []).map((item) => `<div><dt class="text-xs text-zinc-500 dark:text-zinc-400">${escapeHtml(item.label)}</dt><dd class="text-zinc-950 dark:text-white">${escapeHtml(item.value)}</dd></div>`).join('')}
         </dl>
     </details>`;
 }
@@ -331,7 +331,7 @@ export function renderPersonHtml({ person, grants, timezone, now, copy, error = 
     const keysHtml = keys
         ? `<section class="space-y-3"><h2 class="${HEADING}">${escapeHtml(copy.keys)}</h2>
             <div class="space-y-2">${(keys.rings ?? []).length > 0
-                ? keys.rings.map((ring) => `<section class="space-y-1 ${CARD} px-3 py-3"><h3 class="${HEADING}">${escapeHtml(ring.name)}</h3><ul class="list-disc space-y-1 ps-5 text-sm text-slate-700 dark:text-slate-300">${(ring.keys ?? []).map((key) => `<li>${escapeHtml(key)}</li>`).join('')}</ul></section>`).join('')
+                ? keys.rings.map((ring) => `<section class="space-y-1 ${CARD} px-3 py-3"><h3 class="${HEADING}">${escapeHtml(ring.name)}</h3><ul class="list-disc space-y-1 ps-5 text-sm text-zinc-700 dark:text-zinc-300">${(ring.keys ?? []).map((key) => `<li>${escapeHtml(key)}</li>`).join('')}</ul></section>`).join('')
                 : `<p class="${MUTED}">${escapeHtml(copy.no_keys)}</p>`}</div>
         </section>`
         : '';
@@ -342,7 +342,7 @@ export function renderPersonHtml({ person, grants, timezone, now, copy, error = 
             <div class="flex items-start gap-3">
                 ${avatar(person, 12)}
                 <div class="min-w-0 flex-1 space-y-2">
-                    <p class="text-base font-semibold text-slate-900 dark:text-slate-100">${escapeHtml(person.name)}</p>
+                    <p class="text-base font-semibold text-zinc-950 dark:text-white">${escapeHtml(person.name)}</p>
                     <div class="flex flex-wrap items-center gap-2">${chips}</div>
                 </div>
             </div>

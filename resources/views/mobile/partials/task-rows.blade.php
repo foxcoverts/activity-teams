@@ -5,13 +5,13 @@
 @endphp
 
 <ul
-    class="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
+    class="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-950/5 bg-white dark:divide-white/10 dark:border-white/10 dark:bg-zinc-900">
     @foreach ($tasks as $task)
         <li>
             <a href="{{ $task['url'] }}"
-                class="flex items-start gap-2 px-3 py-3 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/80">
+                class="flex items-start gap-2 px-3 py-3 transition-colors hover:bg-zinc-50 dark:hover:bg-white/5">
                 <div class="min-w-0 flex-1 space-y-2">
-                    <p class="text-sm font-semibold text-slate-900 dark:text-slate-100">{{ $task['summary'] }}</p>
+                    <p class="text-sm font-semibold text-zinc-950 dark:text-white">{{ $task['summary'] }}</p>
                     @if (filled($task['due_label']) || filled($task['venue_name']) || filled($task['team_name']))
                         <div class="flex flex-wrap items-center gap-2">
                             @if (filled($task['due_label']))
@@ -36,7 +36,7 @@
                     @endif
                 </div>
                 <x-heroicon-o-arrow-right-start-on-rectangle
-                    class="mt-0.5 size-5 shrink-0 text-slate-400 dark:text-slate-500" />
+                    class="mt-0.5 size-5 shrink-0 text-zinc-400 dark:text-zinc-500" />
             </a>
         </li>
     @endforeach
