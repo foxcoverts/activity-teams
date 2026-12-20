@@ -101,7 +101,7 @@ class UsersTable
                             $records->ensure(User::class)->each(function (User $record) use ($actor, $action): void {
                                 try {
                                     app(DeleteUserAction::class)->delete($actor, $record);
-                                } catch (Throwable $exception) {
+                                } catch (Throwable) {
                                     $action->reportBulkProcessingFailure();
                                 }
                             });
