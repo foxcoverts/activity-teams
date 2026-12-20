@@ -18,7 +18,7 @@ return RectorConfig::configure()
     ])
     ->withBootstrapFiles([__DIR__.'/vendor/larastan/larastan/bootstrap.php'])
     ->withPHPStanConfigs([__DIR__.'/phpstan.neon'])
-    ->withTypeCoverageLevel(57)
+    ->withTypeCoverageLevel(64)
     ->withCodeQualityLevel(1)
     ->withPhpSets()
     ->withRules([
