@@ -25,7 +25,7 @@ final class RecoverTeamScopedRecordUrl
     /**
      * @return array<string, array{model: class-string<Booking|BookingDebrief|Document|NewsPost|Task>, resource: class-string<FilamentResource>}>
      */
-    private static function registry(): array
+    private function registry(): array
     {
         return [
             'bookings' => [
@@ -65,7 +65,7 @@ final class RecoverTeamScopedRecordUrl
             return null;
         }
 
-        $entry = self::registry()[$matches[1]] ?? null;
+        $entry = $this->registry()[$matches[1]] ?? null;
 
         if ($entry === null) {
             return null;

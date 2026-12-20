@@ -76,10 +76,10 @@ final readonly class DeclinedSessions
 
     public function withSession(mixed $startAt, mixed $endAt, mixed $venueId): self
     {
-        $session = self::normaliseSession($startAt, $endAt, $venueId);
+        $session = $this->normaliseSession($startAt, $endAt, $venueId);
 
         foreach ($this->sessions as $existing) {
-            if (self::sessionsEqual($existing, $session)) {
+            if ($this->sessionsEqual($existing, $session)) {
                 return $this;
             }
         }
@@ -92,14 +92,10 @@ final readonly class DeclinedSessions
 
     public function containsBooking(Booking $booking): bool
     {
-        $needle = self::normaliseSession(
-            $booking->start_at,
-            $booking->end_at,
-            $booking->venue_id,
-        );
+        $needle = $this->normaliseSession($booking->start_at, $booking->end_at, $booking->venue_id);
 
         foreach ($this->sessions as $session) {
-            if (self::sessionsEqual($session, $needle)) {
+            if ($this->sessionsEqual($session, $needle)) {
                 return true;
             }
         }
@@ -123,16 +119,16 @@ final readonly class DeclinedSessions
     /**
      * @return SessionArray
      */
-    private static function normaliseSession(mixed $startAt, mixed $endAt, mixed $venueId): array
+    private function normaliseSession(mixed $startAt, mixed $endAt, mixed $venueId): array
     {
         return [
-            'start_at' => self::normaliseTimestamp($startAt),
-            'end_at' => self::normaliseTimestamp($endAt),
-            'venue_id' => self::normaliseVenueId($venueId),
+            'start_at' => $this->normaliseTimestamp($startAt),
+            'end_at' => $this->normaliseTimestamp($endAt),
+            'venue_id' => $this->normaliseVenueId($venueId),
         ];
     }
 
-    private static function normaliseTimestamp(mixed $value): ?string
+    private function normaliseTimestamp(mixed $value): ?string
     {
         if ($value === null || $value === '') {
             return null;
@@ -153,7 +149,7 @@ final readonly class DeclinedSessions
         return null;
     }
 
-    private static function normaliseVenueId(mixed $value): ?string
+    private function normaliseVenueId(mixed $value): ?string
     {
         if ($value === null || $value === '') {
             return null;
@@ -166,7 +162,7 @@ final readonly class DeclinedSessions
      * @param  SessionArray  $left
      * @param  SessionArray  $right
      */
-    private static function sessionsEqual(array $left, array $right): bool
+    private function sessionsEqual(array $left, array $right): bool
     {
         return $left['start_at'] === $right['start_at']
             && $left['end_at'] === $right['end_at']

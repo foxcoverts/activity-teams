@@ -73,9 +73,9 @@ class BookingFactory extends Factory
                 $team->addActivity($activity);
                 $booking->audience_id = filled($booking->audience_id)
                     ? $booking->audience_id
-                    : self::audienceFor($activity);
+                    : $this->audienceFor($activity);
 
-                self::assertActivityOffersAudience($activity, (string) $booking->audience_id);
+                $this->assertActivityOffersAudience($activity, (string) $booking->audience_id);
             }
 
             if (filled($booking->venue_id)) {
@@ -85,7 +85,7 @@ class BookingFactory extends Factory
         });
     }
 
-    private static function audienceFor(Activity $activity): string
+    private function audienceFor(Activity $activity): string
     {
         $existing = ActivityAudience::query()
             ->where('activity_id', $activity->getKey())
@@ -101,7 +101,7 @@ class BookingFactory extends Factory
         );
     }
 
-    private static function assertActivityOffersAudience(Activity $activity, string $audienceId): void
+    private function assertActivityOffersAudience(Activity $activity, string $audienceId): void
     {
         $offers = ActivityAudience::query()
             ->where('activity_id', $activity->getKey())

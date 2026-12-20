@@ -310,8 +310,8 @@ class ReportIncident extends Page
                     ->required(),
                 TextInput::make('group_name')
                     ->label(__('Group name'))
-                    ->required(fn (Get $get): bool => ! self::isPublicMembership($get))
-                    ->visible(fn (Get $get): bool => ! self::isPublicMembership($get))
+                    ->required(fn (Get $get): bool => ! $this->isPublicMembership($get))
+                    ->visible(fn (Get $get): bool => ! $this->isPublicMembership($get))
                     ->maxLength(255),
                 TextInput::make('contact_name')
                     ->label(__('Contact name'))
@@ -319,13 +319,13 @@ class ReportIncident extends Page
                     ->maxLength(255),
                 ContactFields::phoneInput('contact_phone')
                     ->label(__('Contact phone'))
-                    ->required(fn (Get $get): bool => self::isPublicMembership($get))
+                    ->required(fn (Get $get): bool => $this->isPublicMembership($get))
                     ->rule(new Phone()->country('GB'))
-                    ->visible(fn (Get $get): bool => self::isPublicMembership($get)),
+                    ->visible(fn (Get $get): bool => $this->isPublicMembership($get)),
                 Textarea::make('contact_address')
                     ->label(__('Contact address'))
-                    ->required(fn (Get $get): bool => self::isPublicMembership($get))
-                    ->visible(fn (Get $get): bool => self::isPublicMembership($get))
+                    ->required(fn (Get $get): bool => $this->isPublicMembership($get))
+                    ->visible(fn (Get $get): bool => $this->isPublicMembership($get))
                     ->rows(3),
             ]);
     }
@@ -396,7 +396,7 @@ class ReportIncident extends Page
             ->inline();
     }
 
-    private static function isPublicMembership(Get $get): bool
+    private function isPublicMembership(Get $get): bool
     {
         return MembershipType::tryFrom((string) $get('membership_type'))?->isPublic() ?? false;
     }

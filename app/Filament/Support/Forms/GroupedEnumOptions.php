@@ -33,7 +33,7 @@ final readonly class GroupedEnumOptions implements Arrayable
 
         foreach ($groups as $key => $group) {
             if (! is_string($group) || ! enum_exists($group)) {
-                self::registerValue($seen, $key);
+                $this->registerValue($seen, $key);
                 $options[$key] = $group;
 
                 continue;
@@ -45,7 +45,7 @@ final readonly class GroupedEnumOptions implements Arrayable
 
             foreach ($group::cases() as $case) {
                 $value = $case->value;
-                self::registerValue($seen, $value);
+                $this->registerValue($seen, $value);
                 $options[$key][$value] = $case instanceof HasLabel ? ($case->getLabel() ?? $case->name) : $case->name;
 
                 if ($case instanceof HasIcon && ($icon = $case->getIcon()) !== null) {
@@ -69,7 +69,7 @@ final readonly class GroupedEnumOptions implements Arrayable
     }
 
     /** @param array<array-key, true> $seen */
-    private static function registerValue(array &$seen, int|string $value): void
+    private function registerValue(array &$seen, int|string $value): void
     {
         if (isset($seen[$value])) {
             throw new InvalidArgumentException("Duplicate grouped option value [{$value}].");
