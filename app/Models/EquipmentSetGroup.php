@@ -154,12 +154,12 @@ class EquipmentSetGroup extends Model
 
     public function canMoveUp(): bool
     {
-        return $this->neighbour(-1) !== null;
+        return $this->neighbour(-1) instanceof EquipmentSetGroup;
     }
 
     public function canMoveDown(): bool
     {
-        return $this->neighbour(1) !== null;
+        return $this->neighbour(1) instanceof EquipmentSetGroup;
     }
 
     public function deleteAndReassign(): void
@@ -202,7 +202,7 @@ class EquipmentSetGroup extends Model
     {
         $neighbour = $this->neighbour($direction);
 
-        if ($neighbour === null) {
+        if (! $neighbour instanceof EquipmentSetGroup) {
             return;
         }
 

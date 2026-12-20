@@ -85,7 +85,7 @@ final readonly class AdminAttention
 
             $total += $contributor['count'];
 
-            if ($severity === null || $contributor['severity']->outranks($severity)) {
+            if (! $severity instanceof AttentionSeverity || $contributor['severity']->outranks($severity)) {
                 $severity = $contributor['severity'];
             }
         }

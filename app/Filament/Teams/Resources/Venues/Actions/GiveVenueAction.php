@@ -37,7 +37,7 @@ class GiveVenueAction extends Action
                     ->options(function (): array {
                         $team = VenueResource::currentTeam();
 
-                        if ($team === null) {
+                        if (! $team instanceof Team) {
                             return [];
                         }
 

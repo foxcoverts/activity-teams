@@ -6,6 +6,7 @@ use App\Actions\AcknowledgePersonalDataAction;
 use App\Enums\PersonalDataSection;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use App\Models\BookingAttendance;
 use App\Models\User;
 use App\Support\Mobile\BookingPersonAccess;
 use Illuminate\Http\RedirectResponse;
@@ -29,7 +30,7 @@ class AcknowledgeBookingPersonContactController extends Controller
         $section = PersonalDataSection::from($validated['section']);
         $access = new BookingPersonAccess($viewer, $booking, $user);
 
-        abort_unless($access->attendance() !== null, 404);
+        abort_unless($access->attendance() instanceof BookingAttendance, 404);
         abort_unless($this->sectionAllowed($access, $section), 403);
         abort_unless($this->sectionHasDetails($user, $section), 403);
 

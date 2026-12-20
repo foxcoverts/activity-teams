@@ -30,6 +30,7 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Testing\TestResponse;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -378,7 +379,7 @@ class BookingCalendarChannelTest extends TestCase
         string $method,
         string $partstat,
         int $sequence,
-    ) {
+    ): TestResponse {
         $uid = InboundMailAddress::forBooking($booking);
         $ics = implode("\r\n", [
             'BEGIN:VCALENDAR',

@@ -108,7 +108,7 @@ class ReportIncident extends Page
             'date' => $now->toDateString(),
             'time' => $now->format('H:i'),
             'venue_id' => $venue?->getKey(),
-            'location_name' => $venue === null ? null : $this->venuePlaceOfIncident($venue),
+            'location_name' => $venue instanceof Venue ? $this->venuePlaceOfIncident($venue) : null,
             'location_description' => null,
             'reporter_name' => $user->name,
             'reporter_email' => $user->email,
@@ -211,7 +211,7 @@ class ReportIncident extends Page
                         $set('location_name', null);
                         $set('location_description', null);
                         $team = $this->teamFor($state);
-                        $venue = $team === null ? null : $this->singleVenueForTeam($team);
+                        $venue = $team instanceof Team ? $this->singleVenueForTeam($team) : null;
 
                         if ($venue instanceof Venue) {
                             $set('venue_id', (string) $venue->getKey());
@@ -310,8 +310,8 @@ class ReportIncident extends Page
                     ->required(),
                 TextInput::make('group_name')
                     ->label(__('Group name'))
-                    ->required(fn (Get $get): bool => ! self::isPublicMembership($get))
-                    ->visible(fn (Get $get): bool => ! self::isPublicMembership($get))
+                    ->required(fn (Get $get): bool => ! $this->isPublicMembership($get))
+                    ->visible(fn (Get $get): bool => ! $this->isPublicMembership($get))
                     ->maxLength(255),
                 TextInput::make('contact_name')
                     ->label(__('Contact name'))
@@ -319,13 +319,13 @@ class ReportIncident extends Page
                     ->maxLength(255),
                 ContactFields::phoneInput('contact_phone')
                     ->label(__('Contact phone'))
-                    ->required(fn (Get $get): bool => self::isPublicMembership($get))
+                    ->required(fn (Get $get): bool => $this->isPublicMembership($get))
                     ->rule(new Phone()->country('GB'))
-                    ->visible(fn (Get $get): bool => self::isPublicMembership($get)),
+                    ->visible(fn (Get $get): bool => $this->isPublicMembership($get)),
                 Textarea::make('contact_address')
                     ->label(__('Contact address'))
-                    ->required(fn (Get $get): bool => self::isPublicMembership($get))
-                    ->visible(fn (Get $get): bool => self::isPublicMembership($get))
+                    ->required(fn (Get $get): bool => $this->isPublicMembership($get))
+                    ->visible(fn (Get $get): bool => $this->isPublicMembership($get))
                     ->rows(3),
             ]);
     }
@@ -396,7 +396,7 @@ class ReportIncident extends Page
             ->inline();
     }
 
-    private static function isPublicMembership(Get $get): bool
+    private function isPublicMembership(Get $get): bool
     {
         return MembershipType::tryFrom((string) $get('membership_type'))?->isPublic() ?? false;
     }

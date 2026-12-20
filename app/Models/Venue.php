@@ -314,7 +314,7 @@ class Venue extends Model
             is_numeric($attributes['longitude'] ?? null) ? (float) $attributes['longitude'] : null,
         );
 
-        if ($nameKey === '' && $streetKey === '' && $postcodeKey === '' && $coords === null) {
+        if ($nameKey === '' && $streetKey === '' && $postcodeKey === '' && ! $coords instanceof Coords) {
             return [];
         }
 
@@ -341,8 +341,8 @@ class Venue extends Model
                     && $venueStreetKey !== ''
                     && $streetKey === $venueStreetKey
                     && ($samePostcode || ($cityKey !== '' && $cityKey === $venueCityKey));
-                $nearbyPin = $coords !== null
-                    && $venueCoords !== null
+                $nearbyPin = $coords instanceof Coords
+                    && $venueCoords instanceof Coords
                     && $coords->distanceTo($venueCoords) <= 150;
 
                 $reason = match (true) {
@@ -413,7 +413,7 @@ class Venue extends Model
     protected function location(): Attribute
     {
         return Attribute::make(
-            get: fn (mixed $value, array $attributes) => new Location(
+            get: fn (mixed $value, array $attributes): Location => new Location(
                 name: $attributes['name'] ?? '',
                 street: $attributes['street'] ?? null,
                 street2: $attributes['street2'] ?? null,
@@ -428,11 +428,11 @@ class Venue extends Model
     protected function coords(): Attribute
     {
         return Attribute::make(
-            get: fn (mixed $value, array $attributes) => Coords::tryFrom(
+            get: fn (mixed $value, array $attributes): ?\App\Support\Coords => Coords::tryFrom(
                 $attributes['latitude'] ?? null,
                 $attributes['longitude'] ?? null,
             ),
-            set: fn (mixed $value, array $attributes) => [
+            set: fn (mixed $value, array $attributes): array => [
                 'latitude' => $value?->latitude,
                 'longitude' => $value?->longitude,
             ],

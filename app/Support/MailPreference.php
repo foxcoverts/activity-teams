@@ -112,11 +112,11 @@ final class MailPreference
 
         $raw = $form[$master->formKey()] ?? $form[$master->value] ?? '';
 
-        if ($raw === '0' || $raw === false || $raw === 0) {
+        if (in_array($raw, ['0', false, 0], true)) {
             return true;
         }
 
-        if ($raw === '1' || $raw === true || $raw === 1) {
+        if (in_array($raw, ['1', true, 1], true)) {
             return false;
         }
 
@@ -142,7 +142,7 @@ final class MailPreference
                 continue;
             }
 
-            $preferences[$channel->value] = $raw === '1' || $raw === true || $raw === 1;
+            $preferences[$channel->value] = in_array($raw, ['1', true, 1], true);
         }
 
         if ($subject instanceof Model) {

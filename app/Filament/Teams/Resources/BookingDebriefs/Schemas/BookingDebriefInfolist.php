@@ -82,7 +82,7 @@ class BookingDebriefInfolist
 
     private static function bookingUrl(?Booking $booking): ?string
     {
-        if ($booking === null || $booking->team === null) {
+        if (! $booking instanceof Booking || $booking->team === null) {
             return null;
         }
 

@@ -8,6 +8,7 @@ use App\Filament\Member\Resources\NewsPosts\NewsPostResource;
 use App\Filament\Member\Resources\Tasks\TaskResource;
 use App\Filament\Teams\Pages\Dashboard as TeamsDashboard;
 use App\Models\Booking;
+use App\Models\NewsPost;
 use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
@@ -137,7 +138,7 @@ final readonly class MobileHomePresenter
     {
         $post = $dashboard->latestNews();
 
-        if ($post === null) {
+        if (! $post instanceof NewsPost) {
             return null;
         }
 

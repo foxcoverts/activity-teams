@@ -24,6 +24,6 @@ class ListNewsPosts extends ListRecords
             ->color(fn (NewsPost $record): array => $record->team->brandColor()->getColor())
             ->button()
             ->size(Size::ExtraSmall)
-            ->url(fn ($record) => ListTeamsNewsPosts::getUrl([], panel: 'teams', tenant: $record->team));
+            ->url(fn ($record): string => ListTeamsNewsPosts::getUrl([], panel: 'teams', tenant: $record->team));
     }
 }

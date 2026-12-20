@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources\InboundMails\Schemas;
 
+use App\Models\Comment;
 use App\Models\InboundMail;
 use App\Models\User;
 use App\Support\EmailReply\InboundReplySource;
@@ -66,7 +67,7 @@ class InboundMailInfolist
                             ->state(fn (InboundMail $record): ?string => $record->linkedComment()?->body)
                             ->limit(80)
                             ->placeholder(__('None'))
-                            ->visible(fn (InboundMail $record): bool => $record->linkedComment() !== null),
+                            ->visible(fn (InboundMail $record): bool => $record->linkedComment() instanceof Comment),
                     ]),
                 Section::make(__('Body'))
                     ->icon(Heroicon::OutlinedChatBubbleBottomCenterText)
@@ -77,7 +78,7 @@ class InboundMailInfolist
 
                         return filled($record->messageText())
                             || filled($source->rawPreview($record))
-                            || $record->linkedComment() !== null;
+                            || $record->linkedComment() instanceof Comment;
                     })
                     ->schema([
                         ViewEntry::make('body_preview')

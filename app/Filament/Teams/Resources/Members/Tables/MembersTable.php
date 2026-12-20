@@ -9,6 +9,7 @@ use App\Filament\Support\Tables\EnumSelectFilter;
 use App\Filament\Support\Tables\PersonColumn;
 use App\Filament\Teams\Resources\Members\MemberResource;
 use App\Models\Lock;
+use App\Models\Team;
 use App\Models\User;
 use App\Support\Palette;
 use Filament\Actions\ActionGroup;
@@ -57,7 +58,7 @@ class MembersTable
                         $role = is_string($value) ? MembershipRole::tryFrom($value) : null;
                         $team = MemberResource::currentTeam();
 
-                        if ($role === null || $team === null) {
+                        if ($role === null || ! $team instanceof Team) {
                             return $query;
                         }
 

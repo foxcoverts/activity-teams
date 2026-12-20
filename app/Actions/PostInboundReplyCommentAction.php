@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Support\EmailReply\EmailReplyParser;
 use App\Support\EmailReply\InboundReplySource;
 use App\Support\EmailReply\ParseResult;
+use App\Support\InboundCalendar;
 use DateTimeInterface;
 use Illuminate\Support\Facades\Gate;
 
@@ -83,7 +84,7 @@ final readonly class PostInboundReplyCommentAction
         }
 
         $via = match (true) {
-            $mail->calendar() === null => CommentVia::Email,
+            ! $mail->calendar() instanceof InboundCalendar => CommentVia::Email,
             $result->sourceUsed === 'imip_comment' => CommentVia::Imip,
             default => CommentVia::Email,
         };

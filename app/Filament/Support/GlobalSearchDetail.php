@@ -38,7 +38,7 @@ final class GlobalSearchDetail
     {
         $row = self::teamRow($team);
 
-        if ($row !== null) {
+        if ($row instanceof HtmlString) {
             $details[] = $row;
         }
 

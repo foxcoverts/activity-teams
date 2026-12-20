@@ -603,7 +603,7 @@ class ManagerBookingReports
 
     private function percentChange(float $current, float $previous): ?float
     {
-        if ($previous == 0.0) {
+        if ($previous === 0.0) {
             return null;
         }
 

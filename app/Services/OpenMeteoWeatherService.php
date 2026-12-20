@@ -163,12 +163,12 @@ class OpenMeteoWeatherService
 
                 $condition = WeatherCondition::fromWmoCode($slot['weather_code']);
 
-                if ($worstCondition === null || $condition->severity() > $worstCondition->severity()) {
+                if (! $worstCondition instanceof WeatherCondition || $condition->severity() > $worstCondition->severity()) {
                     $worstCondition = $condition;
                 }
             }
 
-            if ($temps === [] || $worstCondition === null) {
+            if ($temps === [] || ! $worstCondition instanceof WeatherCondition) {
                 continue;
             }
 
@@ -360,7 +360,7 @@ class OpenMeteoWeatherService
 
                 $condition = WeatherCondition::fromWmoCode($hourly[$hourKey]['weather_code']);
 
-                if ($worstCondition === null || $condition->severity() > $worstCondition->severity()) {
+                if (! $worstCondition instanceof WeatherCondition || $condition->severity() > $worstCondition->severity()) {
                     $worstCondition = $condition;
                 }
             }

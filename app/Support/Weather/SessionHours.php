@@ -16,7 +16,7 @@ final class SessionHours
         ?CarbonInterface $endAt,
         string $timezone,
     ): array {
-        $effectiveEnd = $endAt !== null && $endAt->isAfter($startAt) ? $endAt : $startAt;
+        $effectiveEnd = $endAt instanceof CarbonInterface && $endAt->isAfter($startAt) ? $endAt : $startAt;
 
         $localStart = $startAt->copy()->setTimezone($timezone)->startOfHour();
         $localEnd = $effectiveEnd->copy()->setTimezone($timezone);

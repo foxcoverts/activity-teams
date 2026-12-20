@@ -42,8 +42,8 @@ class CommentMail extends Mailable implements ShouldQueue
             $commentable->loadMissing(['activity', 'venue', 'team']);
             $operational = MailReplyTo::booking($commentable);
             $envelope = new Envelope(
-                subject: BookingMailThread::subject($commentable, __('Re')),
                 replyTo: [$operational],
+                subject: BookingMailThread::subject($commentable, __('Re')),
             );
 
             if ($commentable->team === null) {
@@ -56,8 +56,8 @@ class CommentMail extends Mailable implements ShouldQueue
         $commentable->loadMissing(['venue', 'team']);
         $operational = MailReplyTo::task($commentable);
         $envelope = new Envelope(
-            subject: TaskMailThread::subject($commentable, __('Re')),
             replyTo: [$operational],
+            subject: TaskMailThread::subject($commentable, __('Re')),
         );
 
         if ($commentable->team === null) {

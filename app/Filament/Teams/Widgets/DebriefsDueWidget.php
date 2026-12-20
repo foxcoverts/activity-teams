@@ -5,6 +5,7 @@ namespace App\Filament\Teams\Widgets;
 use App\Filament\Member\Widgets\DebriefsDueWidget as MemberDebriefsDueWidget;
 use App\Filament\Teams\Widgets\Concerns\ScopedToTeam;
 use App\Models\Booking;
+use App\Models\Team;
 use App\Models\User;
 use Illuminate\Support\Collection;
 
@@ -29,7 +30,7 @@ class DebriefsDueWidget extends MemberDebriefsDueWidget
 
         return parent::outstanding($user)
             ->when(
-                $team !== null,
+                $team instanceof Team,
                 fn (Collection $bookings): Collection => $bookings
                     ->where('team_id', $team->getKey())
                     ->values(),

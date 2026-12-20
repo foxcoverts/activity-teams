@@ -306,7 +306,7 @@ final readonly class ManagerAttention
             return false;
         }
 
-        return ScheduleNudgeTier::forStartAt($start) !== null;
+        return ScheduleNudgeTier::forStartAt($start) instanceof ScheduleNudgeTier;
     }
 
     /**

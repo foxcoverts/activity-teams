@@ -8,6 +8,7 @@ use App\Enums\MembershipRole;
 use App\Models\Booking;
 use App\Models\Comment;
 use App\Models\Task;
+use App\Models\Team;
 use App\Models\User;
 use Filament\Notifications\Notification;
 use Illuminate\Contracts\View\View;
@@ -248,7 +249,7 @@ class Comments extends Component
             'state' => $this->state($comment),
             'trashed' => $comment->trashed(),
             'highlight' => $target instanceof Comment && $comment->is($target),
-            'is_manager' => $author instanceof User && $team !== null && $author->roleOn($team) === MembershipRole::Manager,
+            'is_manager' => $author instanceof User && $team instanceof Team && $author->roleOn($team) === MembershipRole::Manager,
             'is_lead' => $author instanceof User && $commentable instanceof Booking && $commentable->isLead($author),
             'is_assignee' => $author instanceof User && $commentable instanceof Task && $commentable->isAssignedTo($author),
             'can_edit' => $viewer->can('update', $comment),
@@ -264,7 +265,7 @@ class Comments extends Component
     {
         $at = $this->postedAt($comment, $viewer);
 
-        if ($at === null) {
+        if (! $at instanceof Carbon) {
             return '';
         }
 

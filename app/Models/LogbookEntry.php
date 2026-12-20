@@ -178,7 +178,7 @@ class LogbookEntry extends Model
     {
         $start = $this->sessionStart();
 
-        if ($start === null) {
+        if (! $start instanceof Carbon) {
             return '—';
         }
 

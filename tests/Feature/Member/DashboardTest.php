@@ -66,7 +66,7 @@ class DashboardTest extends TestCase
                 ...$attributes,
             ]);
 
-        if ($status !== null) {
+        if ($status instanceof BookingAttendeeStatus) {
             $booking->attendees()->attach($this->member->id, ['status' => $status->value]);
         }
 
@@ -332,7 +332,7 @@ class DashboardTest extends TestCase
 
     public function test_a_failing_section_is_reported_and_never_shown_as_all_caught_up(): void
     {
-        $this->app->bind(MemberDashboard::class, fn ($app, array $parameters) => new class($parameters['user']) extends MemberDashboard
+        $this->app->bind(MemberDashboard::class, fn ($app, array $parameters): MemberDashboard => new class($parameters['user']) extends MemberDashboard
         {
             public function thisWeek(): array
             {

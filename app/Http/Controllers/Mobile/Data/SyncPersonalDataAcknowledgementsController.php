@@ -95,7 +95,7 @@ class SyncPersonalDataAcknowledgementsController extends Controller
 
         $acknowledgedAt = OfflineEventTime::resolve($deviceEventTime, $deviceNow, $serverNow, $oldestAllowed);
 
-        if ($acknowledgedAt === null) {
+        if (! $acknowledgedAt instanceof CarbonImmutable) {
             return 'rejected';
         }
 

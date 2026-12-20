@@ -929,7 +929,7 @@ class ToursTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        $url = ViewBooking::getUrl(panel: 'teams', tenant: $team, parameters: ['record' => $booking]);
+        $url = ViewBooking::getUrl(parameters: ['record' => $booking], panel: 'teams', tenant: $team);
         request()->headers->set('Referer', $url);
 
         // List pages still need a booking they are on.

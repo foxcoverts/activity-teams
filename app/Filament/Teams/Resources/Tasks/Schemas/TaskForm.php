@@ -102,7 +102,7 @@ class TaskForm
 
                     $similarVenueId = $data['similar_venue_id'] ?? null;
 
-                    if (! (is_string($similarVenueId) && $similarVenueId !== '')) {
+                    if (! is_string($similarVenueId) || $similarVenueId === '') {
                         VenueLocationSchema::validateCatalogName($data);
                     }
 

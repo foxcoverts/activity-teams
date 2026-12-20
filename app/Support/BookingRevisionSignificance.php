@@ -75,9 +75,7 @@ final class BookingRevisionSignificance
             $current[$attribute] = $booking->getAttribute($attribute);
 
             if (array_key_exists($attribute, $changes)) {
-                $previous[$attribute] = array_key_exists($attribute, $previousSnapshot)
-                    ? $previousSnapshot[$attribute]
-                    : null;
+                $previous[$attribute] = $previousSnapshot[$attribute] ?? null;
             } else {
                 $previous[$attribute] = $current[$attribute];
             }

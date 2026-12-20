@@ -339,11 +339,11 @@ class LogbookEntryAction
         return Action::make('copyFromDebrief')
             ->label(__('Copy from debrief'))
             ->color(Palette::neutral())
-            ->visible(fn (): bool => self::debriefFor($parent->getRecord()) !== null)
+            ->visible(fn (): bool => self::debriefFor($parent->getRecord()) instanceof BookingDebrief)
             ->action(function () use ($parent): void {
                 $debrief = self::debriefFor($parent->getRecord());
 
-                if ($debrief === null) {
+                if (! $debrief instanceof BookingDebrief) {
                     Notification::make()
                         ->danger()
                         ->title(__('This booking has no debrief to copy from.'))

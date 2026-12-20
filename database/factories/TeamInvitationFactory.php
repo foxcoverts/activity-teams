@@ -27,17 +27,17 @@ class TeamInvitationFactory extends Factory
 
     public function expired(): static
     {
-        return $this->state(fn () => ['expires_at' => now()->subDay()]);
+        return $this->state(fn (): array => ['expires_at' => now()->subDay()]);
     }
 
     public function declined(): static
     {
-        return $this->state(fn () => ['declined_at' => now()]);
+        return $this->state(fn (): array => ['declined_at' => now()]);
     }
 
     public function revoked(): static
     {
-        return $this->state(fn () => ['revoked_at' => now()]);
+        return $this->state(fn (): array => ['revoked_at' => now()]);
     }
 
     public function siteAccess(bool $oversight = false, bool $systemAdmin = true): static

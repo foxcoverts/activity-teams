@@ -80,7 +80,7 @@ class RespondToBookingAction
 
             if ($clearLead) {
                 activity()->withoutLogging(
-                    fn () => (new ClearLeadInstructorAction)($this->booking, $author),
+                    fn (): bool => (new ClearLeadInstructorAction)($this->booking, $author),
                 );
 
                 $this->booking->refresh();

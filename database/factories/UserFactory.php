@@ -37,29 +37,29 @@ class UserFactory extends Factory
      */
     public function withApostropheInName(?string $name = null): static
     {
-        return $this->state(fn () => [
+        return $this->state(fn (): array => [
             'name' => $name ?? "Alex O'Brien",
         ]);
     }
 
     public function unverified(): static
     {
-        return $this->state(fn () => ['email_verified_at' => null]);
+        return $this->state(fn (): array => ['email_verified_at' => null]);
     }
 
     public function inactive(): static
     {
-        return $this->state(fn () => ['password' => null]);
+        return $this->state(fn (): array => ['password' => null]);
     }
 
     public function underEighteen(): static
     {
-        return $this->state(fn () => ['under_18' => true]);
+        return $this->state(fn (): array => ['under_18' => true]);
     }
 
     public function placeholder(): static
     {
-        return $this->state(fn () => [
+        return $this->state(fn (): array => [
             'email' => null,
             'email_verified_at' => null,
             'password' => null,
@@ -103,7 +103,7 @@ class UserFactory extends Factory
 
     public function suspended(): static
     {
-        return $this->state(fn () => ['suspended' => true])
+        return $this->state(fn (): array => ['suspended' => true])
             ->afterCreating(function (User $user): void {
                 $team = Team::query()->orderByDesc('id')->first() ?? Team::factory()->create();
                 $team->grant($user, MembershipRole::Member);
@@ -112,11 +112,11 @@ class UserFactory extends Factory
 
     public function oversight(): static
     {
-        return $this->state(fn () => ['oversight' => true]);
+        return $this->state(fn (): array => ['oversight' => true]);
     }
 
     public function systemAdmin(): static
     {
-        return $this->state(fn () => ['is_system_admin' => true]);
+        return $this->state(fn (): array => ['is_system_admin' => true]);
     }
 }

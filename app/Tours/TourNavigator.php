@@ -277,7 +277,7 @@ final class TourNavigator
             mb_strtolower($tour->label()),
             ...array_map(
                 mb_strtolower(...),
-                array_filter($tour->keywords(), self::isSearchableKeyword(...)),
+                array_filter($tour->keywords(), $this->isSearchableKeyword(...)),
             ),
         ];
 
@@ -290,7 +290,7 @@ final class TourNavigator
         return false;
     }
 
-    private static function isSearchableKeyword(mixed $keyword): bool
+    private function isSearchableKeyword(mixed $keyword): bool
     {
         return is_string($keyword) && $keyword !== '';
     }

@@ -41,8 +41,8 @@ class TaskInviteMail extends Mailable
     {
         $operational = MailReplyTo::task($this->task);
         $envelope = new Envelope(
-            subject: TaskMailThread::subject($this->task, __('Assignment')),
             replyTo: [$operational],
+            subject: TaskMailThread::subject($this->task, __('Assignment')),
             using: [
                 $this->attachCalendarData(...),
             ],

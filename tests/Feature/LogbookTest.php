@@ -905,7 +905,7 @@ class LogbookTest extends TestCase
 
     private function pastBooking(?Team $team = null): Booking
     {
-        if ($team === null) {
+        if (! $team instanceof Team) {
             $manager = User::factory()->teamManager()->create();
             $team = $manager->teams()->first();
             assert($team !== null);
@@ -920,7 +920,7 @@ class LogbookTest extends TestCase
 
     private function cancelledBooking(?Team $team = null): Booking
     {
-        if ($team === null) {
+        if (! $team instanceof Team) {
             $manager = User::factory()->teamManager()->create();
             $team = $manager->teams()->first();
             assert($team !== null);

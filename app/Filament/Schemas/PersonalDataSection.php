@@ -50,12 +50,12 @@ class PersonalDataSection
      */
     public static function form(Section $section, array $fields): SectionComponent
     {
-        $isAcknowledged = fn (?User $record): bool => $record === null
+        $isAcknowledged = fn (?User $record): bool => ! $record instanceof User
             || (auth()->user()?->hasAcknowledgedPersonalData($record, $section) ?? false);
 
         return SectionComponent::make($section->getLabel())
             ->collapsible()
-            ->collapsed(fn (?User $record): bool => $record !== null)
+            ->collapsed(fn (?User $record): bool => $record instanceof User)
             ->afterHeader($section === Section::ContactDetails ? [static::contactDetailsBadge()] : null)
             ->schema([
                 View::make('filament.bookings.personal-data-acknowledgement')
@@ -78,7 +78,7 @@ class PersonalDataSection
                 ->label($accountLabel ?? __('Email'))
                 ->email()
                 ->required()
-                ->visible(fn (?User $record): bool => $record === null || ! $record->isPlaceholder()),
+                ->visible(fn (?User $record): bool => ! $record instanceof User || ! $record->isPlaceholder()),
             Placeholder::make('invited_email')
                 ->label(__('Invited email'))
                 ->content(fn (?User $record): ?string => $record?->invitation?->email)
@@ -109,7 +109,7 @@ class PersonalDataSection
     protected static function contactDetailsBadge(): Text
     {
         return Text::make(fn (?User $record): string => match (true) {
-            $record === null => '',
+            ! $record instanceof User => '',
             $record->isPlaceholder() && $record->invitation === null => __('No invitation'),
             $record->isPlaceholder() => $record->invitationStatus()->getLabel(),
             $record->hasBouncedEmail() => __('Email bounced'),
@@ -118,9 +118,9 @@ class PersonalDataSection
         })
             ->badge()
             ->size(Size::Small)
-            ->visible(fn (?User $record): bool => $record !== null)
+            ->visible(fn (?User $record): bool => $record instanceof User)
             ->icon(fn (?User $record): Heroicon => match (true) {
-                $record === null => Heroicon::ExclamationCircle,
+                ! $record instanceof User => Heroicon::ExclamationCircle,
                 $record->isPlaceholder() && $record->invitation === null => Heroicon::ExclamationTriangle,
                 $record->isPlaceholder() => $record->invitationStatus()->getIcon(),
                 $record->hasBouncedEmail() => Heroicon::ExclamationTriangle,
@@ -128,7 +128,7 @@ class PersonalDataSection
                 default => Heroicon::ExclamationCircle,
             })
             ->color(fn (?User $record): array => match (true) {
-                $record === null => Palette::uncertain(),
+                ! $record instanceof User => Palette::uncertain(),
                 $record->isPlaceholder() && $record->invitation === null => Palette::uncertain(),
                 $record->isPlaceholder() => $record->invitationStatus()->getColor(),
                 $record->hasBouncedEmail() => Palette::destructive(),

@@ -40,7 +40,7 @@ class BookingTimeline
                 static::entry($audience)->hiddenLabel(),
             ]);
 
-        if ($showAudienceToggle && $livewire !== null) {
+        if ($showAudienceToggle && $livewire instanceof ViewBooking) {
             $section->headerActions([
                 Action::make('viewTimelineAsMember')
                     ->label(fn (): string => $livewire->timelineAsMember

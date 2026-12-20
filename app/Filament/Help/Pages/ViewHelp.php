@@ -5,6 +5,7 @@ namespace App\Filament\Help\Pages;
 use App\Filament\Help\Concerns\StartsHelpTours;
 use App\Filament\Help\HelpResource;
 use App\Models\HelpTopic;
+use App\Models\User;
 use App\Tours\Contracts\Tour;
 use App\Tours\HelpCatalogue;
 use App\Tours\TourCompletions;
@@ -77,11 +78,11 @@ class ViewHelp extends ViewRecord
     {
         $tour = $this->tour();
         $user = $this->helpUser();
-        $availabilityPage = $user !== null ? $this->helpAvailabilityPageClass($tour) : null;
-        $available = $user !== null && $tour->isAvailable($user, $availabilityPage);
-        $finished = $user !== null && app(TourCompletions::class)->hasFinished($user, $tour->key());
+        $availabilityPage = $user instanceof User ? $this->helpAvailabilityPageClass($tour) : null;
+        $available = $user instanceof User && $tour->isAvailable($user, $availabilityPage);
+        $finished = $user instanceof User && app(TourCompletions::class)->hasFinished($user, $tour->key());
         $navigator = app(TourNavigator::class);
-        $recoveryUrl = $user !== null
+        $recoveryUrl = $user instanceof User
             ? $navigator->recoveryUrl($tour, $user, $availabilityPage)
             : null;
 
@@ -119,7 +120,7 @@ class ViewHelp extends ViewRecord
         $user = $this->helpUser();
         $navigator = app(TourNavigator::class);
 
-        if ($user === null) {
+        if (! $user instanceof User) {
             return [
                 'label' => $tour->label(),
                 'available' => false,

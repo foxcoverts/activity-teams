@@ -145,7 +145,7 @@ class AttendeesRelationManager extends RelationManager
                             $response = $this->responseFrom($data);
                             $attendee = User::query()->find($data['user_id'] ?? null);
 
-                            if (! $manager instanceof User || ! $attendee instanceof User || $response === null) {
+                            if (! $manager instanceof User || ! $attendee instanceof User || ! $response instanceof BookingAttendeeResponse) {
                                 return;
                             }
 
@@ -266,7 +266,7 @@ class AttendeesRelationManager extends RelationManager
                         $manager = auth()->user();
                         $response = $this->responseFrom($data);
 
-                        if (! $manager instanceof User || $response === null) {
+                        if (! $manager instanceof User || ! $response instanceof BookingAttendeeResponse) {
                             return;
                         }
 
@@ -524,7 +524,7 @@ class AttendeesRelationManager extends RelationManager
                         $person['can_remove'] = $canManageBooking
                             && $attendee instanceof User
                             && $attendance instanceof BookingAttendance
-                            && ! ($booking->isLead($attendee) && $attendance->isAccepted());
+                            && (! $booking->isLead($attendee) || ! $attendance->isAccepted());
                         $person['can_phone'] = $this->canViewContact($attendee, 'viewPhone');
                         $person['can_emergency'] = $this->canViewContact($attendee, 'viewEmergencyContact');
                         $person['has_contact_details'] = $this->hasSharedContactDetails($attendee);

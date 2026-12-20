@@ -16,6 +16,7 @@ use App\Support\InboundMailAddress;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 class InboundMailReplyTest extends TestCase
@@ -154,7 +155,7 @@ class InboundMailReplyTest extends TestCase
         string $method,
         string $partstat,
         int $sequence,
-    ) {
+    ): TestResponse {
         $ics = $this->ics($booking, $member->email, $method, $partstat, $sequence);
 
         return $this->postMailWebhook($this->payload($booking, $member->email, $ics));

@@ -32,7 +32,7 @@ class PostInboundCommentCommand extends Command
             return self::FAILURE;
         }
 
-        if ($mail->linkedComment() !== null) {
+        if ($mail->linkedComment() instanceof Comment) {
             $this->error('This inbound mail already has a comment.');
 
             return self::FAILURE;
