@@ -25,10 +25,12 @@ use App\Support\MailPreference;
 use App\Support\MemberDashboard;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
+use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Mail\Factory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Mail\Transport\ArrayTransport;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Livewire\Livewire;
@@ -371,8 +373,8 @@ class NewsPostsTest extends TestCase
             ->callAction('republish', ['send_update' => false]);
 
         $this->assertSame($originalIds, $member->notifications()->pluck('id')->all());
-        $this->assertNotNull($post->fresh()->published_at);
-        $this->assertNotNull($post->fresh()->notified_at);
+        $this->assertInstanceOf(Carbon::class, $post->fresh()->published_at);
+        $this->assertInstanceOf(Carbon::class, $post->fresh()->notified_at);
     }
 
     public function test_republish_with_send_update_writes_a_new_inbox_row(): void
@@ -455,7 +457,7 @@ class NewsPostsTest extends TestCase
             ->assertOk()
             ->assertSee('Later news');
         $this->assertSame(1, $member->notifications()->count());
-        $this->assertNotNull($post->fresh()->notified_at);
+        $this->assertInstanceOf(Carbon::class, $post->fresh()->notified_at);
     }
 
     public function test_members_see_an_article_feed_isolated_by_team(): void
@@ -761,7 +763,7 @@ class NewsPostsTest extends TestCase
         $this->assertStringContainsString('Digest news', $message->getSubject());
         $row = $member->notifications()->first();
         $this->assertNull($row->read_at);
-        $this->assertNotNull($row->digest_notified_at);
+        $this->assertInstanceOf(Carbon::class, $row->digest_notified_at);
     }
 
     public function test_news_mail_has_list_unsubscribe_and_signed_post_mutes_news_mail(): void
@@ -863,7 +865,7 @@ class NewsPostsTest extends TestCase
         $event = collect(resolve(Schedule::class)->events())
             ->first(fn (object $event): bool => str_contains((string) $event->description, 'NotifyDueNewsPosts'));
 
-        $this->assertNotNull($event);
+        $this->assertInstanceOf(Event::class, $event);
         $this->assertSame('* * * * *', $event->expression);
         $this->assertTrue($event->withoutOverlapping);
     }

@@ -30,6 +30,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
+use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Models\Activity as ActivityLog;
 use Tests\TestCase;
 
@@ -92,7 +93,7 @@ class OverrideAttendanceTest extends TestCase
         $this->assertSame('Said yes in person', $booking->attendees()->findOrFail($member->id)->attendance->comment);
 
         $activity = ActivityLog::query()->where('event', 'attendance_updated')->first();
-        $this->assertNotNull($activity);
+        $this->assertInstanceOf(Activity::class, $activity);
         $this->assertSame($manager->id, $activity->causer_id);
         $this->assertSame('Recorded Can help for Casey.', $activity->description);
         $this->assertSame('manager', $activity->properties['via']);

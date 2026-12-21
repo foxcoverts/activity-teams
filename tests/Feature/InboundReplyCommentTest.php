@@ -44,7 +44,7 @@ class InboundReplyCommentTest extends TestCase
 
         $comment = Comment::query()->first();
 
-        $this->assertNotNull($comment);
+        $this->assertInstanceOf(Comment::class, $comment);
         $this->assertSame('See you at the gate.', $comment->body);
         $this->assertSame(CommentVia::Imip, $comment->via);
         $this->assertSame(EmailReplyParser::VERSION, $comment->parser_version);
@@ -121,7 +121,7 @@ class InboundReplyCommentTest extends TestCase
         $comment = Comment::query()->first();
         $mail = InboundMail::query()->first();
 
-        $this->assertNotNull($comment);
+        $this->assertInstanceOf(Comment::class, $comment);
         $this->assertSame(CommentVia::Email, $comment->via);
         $this->assertStringContainsString("Sorry I can't attend", $comment->body);
         $this->assertStringNotContainsString('You have been invited', $comment->body);

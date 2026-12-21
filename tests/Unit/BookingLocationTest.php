@@ -4,6 +4,7 @@ namespace Tests\Unit;
 
 use App\Models\Booking;
 use App\Models\Venue;
+use App\Support\Coords;
 use App\Support\Location;
 use PHPUnit\Framework\TestCase;
 
@@ -36,7 +37,7 @@ class BookingLocationTest extends TestCase
             'street' => '123 Test Street',
             'country_name' => 'United Kingdom',
         ], $booking->location->addressArray());
-        $this->assertNotNull($booking->coords);
+        $this->assertInstanceOf(Coords::class, $booking->coords);
         $this->assertEqualsWithDelta(51.5074, $booking->coords->latitude, 0.0001);
         $this->assertEqualsWithDelta(-0.1278, $booking->coords->longitude, 0.0001);
     }

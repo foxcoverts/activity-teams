@@ -53,7 +53,7 @@ class EquipmentSetTest extends TestCase
             ->assertHasNoActionErrors();
 
         $set = EquipmentSet::query()->where('team_id', $team->id)->where('name', 'Belay kit')->first();
-        $this->assertNotNull($set);
+        $this->assertInstanceOf(EquipmentSet::class, $set);
         $this->assertTrue($set->activities->contains($activity));
         $this->assertSame((string) $defaultGroup->id, (string) $set->equipment_set_group_id);
     }

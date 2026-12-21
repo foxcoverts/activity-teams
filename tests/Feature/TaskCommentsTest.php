@@ -13,6 +13,7 @@ use App\Filament\Teams\Resources\Tasks\Pages\ViewTask as TeamsViewTask;
 use App\Livewire\Comments;
 use App\Mail\CommentMail;
 use App\Models\Comment;
+use App\Models\InboxNotification;
 use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
@@ -20,6 +21,7 @@ use App\Notifications\CommentNotification;
 use App\Support\TaskMailThread;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -177,12 +179,12 @@ class TaskCommentsTest extends TestCase
             $row = $recipient->notifications()->get()->first(
                 fn ($notification): bool => ($notification->data['rebuild']['comment_id'] ?? null) === $comment->id,
             );
-            $this->assertNotNull($row);
+            $this->assertInstanceOf(InboxNotification::class, $row);
             $this->assertSame(CommentNotification::class, $row->type);
             $this->assertSame(MailChannel::TasksComments->value, $row->data['mail_channel']);
             $this->assertStringContainsString('comment='.$comment->id, $row->data['url']);
             $this->assertNull($row->read_at);
-            $this->assertNotNull($row->digest_notified_at);
+            $this->assertInstanceOf(Carbon::class, $row->digest_notified_at);
         }
 
         Mail::fake();
@@ -196,7 +198,8 @@ class TaskCommentsTest extends TestCase
                 fn ($notification): bool => ($notification->data['rebuild']['comment_id'] ?? null) === $second->id,
             ),
         );
-        $this->assertNotNull(
+        $this->assertInstanceOf(
+            InboxNotification::class,
             $manager->fresh()->notifications()->get()->first(
                 fn ($notification): bool => ($notification->data['rebuild']['comment_id'] ?? null) === $second->id,
             ),
@@ -249,7 +252,7 @@ class TaskCommentsTest extends TestCase
         $row = $manager->notifications()->get()->first(
             fn ($notification): bool => ($notification->data['rebuild']['comment_id'] ?? null) === $quiet->id,
         );
-        $this->assertNotNull($row);
+        $this->assertInstanceOf(InboxNotification::class, $row);
         $this->assertNull($row->read_at);
 
         $this->actingAs($manager);

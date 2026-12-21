@@ -76,7 +76,7 @@ class AddBookingTest extends TestCase
             ->assertHasNoFormErrors();
 
         $booking = Booking::query()->first();
-        $this->assertNotNull($booking);
+        $this->assertInstanceOf(Booking::class, $booking);
         $this->assertSame(BookingStatus::Tentative, $booking->status);
         $this->assertSame('1st Anytown Scouts', $booking->group_name);
         $this->assertTrue($booking->activity->is($activity));
@@ -751,7 +751,7 @@ class AddBookingTest extends TestCase
             ->assertHasNoFormErrors();
 
         $booking = Booking::query()->first();
-        $this->assertNotNull($booking);
+        $this->assertInstanceOf(Booking::class, $booking);
         $this->assertSame('2026-10-17 14:00', $booking->start_at->utc()->format('Y-m-d H:i'));
         $this->assertSame('2026-10-17 16:00', $booking->end_at->utc()->format('Y-m-d H:i'));
         $this->assertSame('America/New_York', $booking->timezone->getName());
@@ -1161,7 +1161,7 @@ class AddBookingTest extends TestCase
             ->assertHasNoFormErrors();
 
         $booking = Booking::query()->first();
-        $this->assertNotNull($booking);
+        $this->assertInstanceOf(Booking::class, $booking);
         $this->assertSame('2026-10-24 08:30', $booking->start_at->utc()->format('Y-m-d H:i'));
     }
 

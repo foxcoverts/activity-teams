@@ -133,7 +133,7 @@ class MerchandiseShopTest extends TestCase
             ->assertHasNoFormErrors();
 
         $item = MerchandiseItem::query()->where('title', 'Necker')->first();
-        $this->assertNotNull($item);
+        $this->assertInstanceOf(MerchandiseItem::class, $item);
         $this->assertSame($team->id, $item->team_id);
         $this->assertSame(MerchandiseAvailability::Available, $item->availability);
         $this->assertCount(1, $item->variants);
@@ -237,7 +237,7 @@ class MerchandiseShopTest extends TestCase
             ->where('merchandise_item_variant_id', $variant->id)
             ->first();
 
-        $this->assertNotNull($issued);
+        $this->assertInstanceOf(IssuedMerchandise::class, $issued);
         $this->assertSame($team->id, $issued->team_id);
         $this->assertSame(IssuedMerchandiseSource::Gift, $issued->source);
         $this->assertSame('Historic necker', $issued->note);

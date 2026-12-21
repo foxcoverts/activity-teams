@@ -14,6 +14,7 @@ use App\Mail\BookingSessionReminderMail;
 use App\Mail\CombinedDigestMail;
 use App\Models\Booking;
 use App\Models\BookingAttendance;
+use App\Models\InboxNotification;
 use App\Models\ManagerAttentionNotification;
 use App\Models\User;
 use App\Notifications\BookingInvitationNotification;
@@ -24,6 +25,7 @@ use App\Support\BookingMailThread;
 use App\Support\CombinedDigest;
 use App\Support\MailPreference;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
@@ -71,7 +73,7 @@ class BookingCatchUpDigestTest extends TestCase
         );
 
         $invite = $member->notifications()->where('type', BookingInvitationNotification::class)->first();
-        $this->assertNotNull($invite);
+        $this->assertInstanceOf(InboxNotification::class, $invite);
         $this->assertNull($invite->read_at);
         $this->assertNull($invite->digest_notified_at);
         $this->assertSame(1, $member->notifications()->where('type', BookingInvitationNotification::class)->count());
@@ -129,11 +131,11 @@ class BookingCatchUpDigestTest extends TestCase
         $row = $member->notifications()
             ->where('type', BookingSessionReminderNotification::class)
             ->first();
-        $this->assertNotNull($row);
+        $this->assertInstanceOf(InboxNotification::class, $row);
         $this->assertNull($row->read_at);
-        $this->assertNotNull($row->digest_notified_at);
+        $this->assertInstanceOf(Carbon::class, $row->digest_notified_at);
 
-        $this->assertNotNull($this->attendance($booking, $member)->session_reminded_at);
+        $this->assertInstanceOf(Carbon::class, $this->attendance($booking, $member)->session_reminded_at);
 
         Mail::fake();
         resolve(CombinedDigest::class)->send($member->fresh());

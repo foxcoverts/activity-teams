@@ -21,6 +21,7 @@ use App\Notifications\NewsPublishedNotification;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -75,8 +76,8 @@ class InboxTest extends TestCase
             ->assertRedirect($second->data['url']);
 
         $second = $second->fresh();
-        $this->assertNotNull($second->read_at);
-        $this->assertNotNull($second->digest_notified_at);
+        $this->assertInstanceOf(Carbon::class, $second->read_at);
+        $this->assertInstanceOf(Carbon::class, $second->digest_notified_at);
     }
 
     public function test_the_top_bar_shows_a_notification_bell_panel(): void
@@ -215,7 +216,7 @@ class InboxTest extends TestCase
             ->assertDontSeeHtml('>'.e(__('Mark read')).'</')
             ->call('markRead', $row->id);
 
-        $this->assertNotNull($row->fresh()->read_at);
+        $this->assertInstanceOf(Carbon::class, $row->fresh()->read_at);
 
         Livewire::test(ListNotifications::class)
             ->assertSuccessful();
@@ -226,7 +227,7 @@ class InboxTest extends TestCase
         Livewire::test(ListNotifications::class)
             ->call('markRead', $again->id);
 
-        $this->assertNotNull($again->fresh()->read_at);
+        $this->assertInstanceOf(Carbon::class, $again->fresh()->read_at);
     }
 
     public function test_the_inbox_when_column_shows_how_long_ago_with_a_datetime_tooltip(): void
@@ -357,8 +358,8 @@ class InboxTest extends TestCase
             ->assertDispatched('refresh-sidebar')
             ->assertDispatched('refresh-topbar');
 
-        $this->assertNotNull($selected->fresh()->read_at);
-        $this->assertNotNull($selected->fresh()->digest_notified_at);
+        $this->assertInstanceOf(Carbon::class, $selected->fresh()->read_at);
+        $this->assertInstanceOf(Carbon::class, $selected->fresh()->digest_notified_at);
         $this->assertNull($other->fresh()->read_at);
     }
 
@@ -406,8 +407,8 @@ class InboxTest extends TestCase
             ->assertActionHidden(TestAction::make('markAllRead')->table());
 
         foreach ($rows as $row) {
-            $this->assertNotNull($row->fresh()->read_at);
-            $this->assertNotNull($row->fresh()->digest_notified_at);
+            $this->assertInstanceOf(Carbon::class, $row->fresh()->read_at);
+            $this->assertInstanceOf(Carbon::class, $row->fresh()->digest_notified_at);
         }
     }
 

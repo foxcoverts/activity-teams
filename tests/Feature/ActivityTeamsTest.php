@@ -373,7 +373,7 @@ class ActivityTeamsTest extends TestCase
 
         $team = Team::query()->where('name', 'Archery')->first();
 
-        $this->assertNotNull($team);
+        $this->assertInstanceOf(Team::class, $team);
         $this->assertSame('archery', $team->slug);
         $this->assertTrue($manager->fresh()->manages($team));
     }

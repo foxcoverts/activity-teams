@@ -452,7 +452,7 @@ class BookingStatusTest extends TestCase
             ->where('description', 'Weather')
             ->first();
 
-        $this->assertNotNull($activity);
+        $this->assertInstanceOf(ActivityLog::class, $activity);
         $this->assertSame('tentative', $activity->attribute_changes['old']['status'] ?? null);
         $this->assertSame('cancelled', $activity->attribute_changes['attributes']['status'] ?? null);
 

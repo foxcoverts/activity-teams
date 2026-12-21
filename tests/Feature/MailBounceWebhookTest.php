@@ -18,6 +18,7 @@ use App\Support\BounceReport;
 use App\Support\CombinedDigest;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
@@ -89,7 +90,7 @@ class MailBounceWebhookTest extends TestCase
         $member->refresh();
         $outbound->refresh();
 
-        $this->assertNotNull($member->email_bounced_at);
+        $this->assertInstanceOf(Carbon::class, $member->email_bounced_at);
         $this->assertSame('recipient', $member->email_bounce_category);
         $this->assertSame(OutboundMailStatus::Bounced, $outbound->status);
         $this->assertDatabaseHas('mail_bounces', [
@@ -199,7 +200,7 @@ class MailBounceWebhookTest extends TestCase
 
         $outbound = OutboundMail::query()->where('recipient', strtolower((string) $member->email))->first();
 
-        $this->assertNotNull($outbound);
+        $this->assertInstanceOf(OutboundMail::class, $outbound);
         $this->assertSame(OutboundMailStatus::Sent, $outbound->status);
         $this->assertNotEmpty($outbound->message_id);
         $this->assertSame(LeadNeededMail::class, $outbound->mailable);

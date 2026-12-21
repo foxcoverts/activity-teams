@@ -19,6 +19,7 @@ use App\Notifications\TaskInvitationNotification;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -83,8 +84,8 @@ class InboxInvitationCentreTest extends TestCase
             BookingAttendeeStatus::Accepted,
         );
 
-        $this->assertNotNull($row->fresh()->read_at);
-        $this->assertNotNull($row->fresh()->digest_notified_at);
+        $this->assertInstanceOf(Carbon::class, $row->fresh()->read_at);
+        $this->assertInstanceOf(Carbon::class, $row->fresh()->digest_notified_at);
 
         Livewire::test(NotificationCentre::class)
             ->call('toggle')
@@ -127,7 +128,7 @@ class InboxInvitationCentreTest extends TestCase
             BookingAttendeeStatus::Accepted,
             $booking->fresh()->attendees()->findOrFail($attendee->id)->attendance->status,
         );
-        $this->assertNotNull($row->fresh()->read_at);
+        $this->assertInstanceOf(Carbon::class, $row->fresh()->read_at);
 
         Livewire::test(ListNotifications::class)
             ->assertSee($row->title())
@@ -160,8 +161,8 @@ class InboxInvitationCentreTest extends TestCase
         $booking->attendees()->detach($attendee->id);
 
         $row->refresh();
-        $this->assertNotNull($row->read_at);
-        $this->assertNotNull($row->digest_notified_at);
+        $this->assertInstanceOf(Carbon::class, $row->read_at);
+        $this->assertInstanceOf(Carbon::class, $row->digest_notified_at);
         $this->assertNull($booking->fresh()->attendees()->find($attendee->id));
 
         Filament::setCurrentPanel('member');
@@ -217,7 +218,7 @@ class InboxInvitationCentreTest extends TestCase
             TaskAttendeeStatus::Accepted,
             $task->fresh()->attendance?->status,
         );
-        $this->assertNotNull($row->fresh()->read_at);
+        $this->assertInstanceOf(Carbon::class, $row->fresh()->read_at);
 
         Livewire::test(ListNotifications::class)
             ->assertSee($row->title())

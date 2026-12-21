@@ -54,7 +54,7 @@ class TeamBrandColorTest extends TestCase
 
         $team = Team::query()->where('name', 'Archery')->first();
 
-        $this->assertNotNull($team);
+        $this->assertInstanceOf(Team::class, $team);
         $this->assertNull($team->color);
         $this->assertSame(BrandColor::fromSeed('Archery'), $team->brandColor());
         $this->assertStringContainsString('ui-avatars.com/api/', (string) $team->getFilamentAvatarUrl());

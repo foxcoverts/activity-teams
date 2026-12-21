@@ -15,6 +15,7 @@ use App\Support\Avatars;
 use App\Support\PasswordPolicy;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\Rules\Password;
@@ -53,7 +54,7 @@ class MemberProfileTest extends TestCase
         $this->assertSame('+447700900111', $user->phone);
         $this->assertSame('Pat', $user->emergency_name);
         $this->assertSame('Europe/Paris', $user->timezoneName());
-        $this->assertNotNull($user->profile_confirmed_at);
+        $this->assertInstanceOf(Carbon::class, $user->profile_confirmed_at);
     }
 
     public function test_changing_email_on_the_profile_clears_verification(): void

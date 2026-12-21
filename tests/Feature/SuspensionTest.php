@@ -21,6 +21,7 @@ use App\Notifications\LeadNeededNotification;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
@@ -312,7 +313,7 @@ class SuspensionTest extends TestCase
         $this->team->recordLeft($this->member);
 
         $this->assertFalse($booking->attendees()->whereKey($this->member->id)->exists());
-        $this->assertNotNull($this->member->memberships()->first()->left_at);
+        $this->assertInstanceOf(Carbon::class, $this->member->memberships()->first()->left_at);
         Mail::assertNothingSent();
         Mail::assertNothingQueued();
         Notification::assertNothingSent();

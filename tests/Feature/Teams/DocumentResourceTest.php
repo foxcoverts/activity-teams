@@ -139,7 +139,7 @@ class DocumentResourceTest extends TestCase
 
         $document = Document::query()->where('title', 'Risk assessment')->first();
 
-        $this->assertNotNull($document);
+        $this->assertInstanceOf(Document::class, $document);
         $this->assertSame($team->id, $document->team_id);
         $this->assertSame($manager->id, $document->uploader_id);
         $this->assertSame('risk-assessment.pdf', $document->file_name);

@@ -194,7 +194,7 @@ class TeamResourceTest extends TestCase
 
         $team = Team::query()->where('name', 'Testing')->first();
 
-        $this->assertNotNull($team);
+        $this->assertInstanceOf(Team::class, $team);
         $this->assertSame('Fox Coverts Testing', $team->mail_from_name);
         $this->assertFalse($team->mailFromNameIsThin());
     }

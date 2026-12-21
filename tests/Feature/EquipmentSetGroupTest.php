@@ -42,7 +42,7 @@ class EquipmentSetGroupTest extends TestCase
         $team->save();
 
         $group = $team->fresh()->equipmentSetGroups()->first();
-        $this->assertNotNull($group);
+        $this->assertInstanceOf(EquipmentSetGroup::class, $group);
         $this->assertSame(EquipmentSetGroup::DEFAULT_LABEL, $group->label);
         $this->assertSame(1, $group->rank);
     }
@@ -66,7 +66,7 @@ class EquipmentSetGroupTest extends TestCase
             ->where('team_id', $team->id)
             ->where('label', 'Ropes')
             ->first();
-        $this->assertNotNull($ropes);
+        $this->assertInstanceOf(EquipmentSetGroup::class, $ropes);
         $this->assertSame(2, $ropes->rank);
 
         Livewire::test(ManageEquipmentSets::class)
@@ -152,7 +152,7 @@ class EquipmentSetGroupTest extends TestCase
             ->assertHasNoActionErrors();
 
         $set = EquipmentSet::query()->where('name', 'Belay kit')->first();
-        $this->assertNotNull($set);
+        $this->assertInstanceOf(EquipmentSet::class, $set);
         $this->assertSame((string) $default->id, (string) $set->equipment_set_group_id);
     }
 

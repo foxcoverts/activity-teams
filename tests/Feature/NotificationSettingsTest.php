@@ -79,7 +79,7 @@ class NotificationSettingsTest extends TestCase
 
         $setting = NotificationSetting::query()->where('user_id', $user->id)->first();
 
-        $this->assertNotNull($setting);
+        $this->assertInstanceOf(NotificationSetting::class, $setting);
         $this->assertTrue($setting->preference(MailChannel::BookingsUpdates));
         $this->assertFalse(MailPreference::allows($user->fresh(), MailChannel::BookingsUpdates, $booking));
     }
@@ -104,7 +104,7 @@ class NotificationSettingsTest extends TestCase
 
         $setting = NotificationSetting::query()->where('user_id', $attendee->id)->first();
 
-        $this->assertNotNull($setting);
+        $this->assertInstanceOf(NotificationSetting::class, $setting);
         $this->assertFalse($setting->preference(MailChannel::BookingsMail));
         $this->assertTrue($setting->preference(MailChannel::BookingsComments));
         $this->assertFalse(MailPreference::allows($attendee->fresh(), MailChannel::BookingsComments, $booking));

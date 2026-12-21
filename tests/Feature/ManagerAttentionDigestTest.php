@@ -12,6 +12,7 @@ use App\Mail\CombinedDigestMail;
 use App\Mail\LeadNeededMail;
 use App\Mail\ManagerAttentionNudgeMail;
 use App\Models\Booking;
+use App\Models\InboxNotification;
 use App\Models\ManagerAttentionNotification;
 use App\Models\Team;
 use App\Models\User;
@@ -253,7 +254,7 @@ class ManagerAttentionDigestTest extends TestCase
             && $mail->triage === TentativeTriage::NeedsLead);
 
         $row = $manager->notifications()->where('type', LeadNeededNotification::class)->first();
-        $this->assertNotNull($row);
+        $this->assertInstanceOf(InboxNotification::class, $row);
         $this->assertNull($row->read_at);
         $this->assertNull($row->digest_notified_at);
     }

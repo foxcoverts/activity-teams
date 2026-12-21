@@ -70,7 +70,7 @@ class LegacyImportTest extends TestCase
         $this->artisan('legacy:import')->assertSuccessful();
 
         $team = Team::query()->where('slug', 'climbing')->first();
-        $this->assertNotNull($team);
+        $this->assertInstanceOf(Team::class, $team);
 
         $leader = User::query()->find($this->leaderId);
         $this->assertTrue($leader->is_system_admin);
@@ -101,7 +101,7 @@ class LegacyImportTest extends TestCase
         $this->assertDatabaseMissing('bookings', ['id' => $this->droppedBookingId]);
 
         $key = Key::query()->where('name', "Phill's Key")->first();
-        $this->assertNotNull($key);
+        $this->assertInstanceOf(Key::class, $key);
         $this->assertTrue($key->locks->pluck('name')->contains('Campsite Climbing'));
 
         $warden = Key::query()->where('name', "Phil's Warden Key")->first();
@@ -132,7 +132,7 @@ class LegacyImportTest extends TestCase
             ->where('subject_id', $this->bookingId)
             ->where('event', 'updated')
             ->first();
-        $this->assertNotNull($updated);
+        $this->assertInstanceOf(\stdClass::class, $updated);
         $this->assertSame(
             'confirmed',
             data_get(json_decode($updated->attribute_changes, true), 'attributes.status'),
@@ -169,7 +169,7 @@ class LegacyImportTest extends TestCase
         ]);
 
         $team = Team::query()->where('slug', 'climbing')->first();
-        $this->assertNotNull($team);
+        $this->assertInstanceOf(Team::class, $team);
         $this->assertTrue($team->featureEnabled(TeamFeature::Tasks));
     }
 
@@ -191,7 +191,7 @@ class LegacyImportTest extends TestCase
         ])->assertSuccessful();
 
         $document = DB::table('documents')->first();
-        $this->assertNotNull($document);
+        $this->assertInstanceOf(\stdClass::class, $document);
         Storage::disk('local')->assertExists($document->file_path);
     }
 

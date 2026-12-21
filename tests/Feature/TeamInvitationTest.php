@@ -25,6 +25,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
@@ -618,7 +619,7 @@ class TeamInvitationTest extends TestCase
             ->callAction('leave')
             ->assertRedirect(MemberResource::getUrl('index'));
 
-        $this->assertNotNull($this->team->memberships()->where('user_id', $member->id)->firstOrFail()->left_at);
+        $this->assertInstanceOf(Carbon::class, $this->team->memberships()->where('user_id', $member->id)->firstOrFail()->left_at);
     }
 
     public function test_placeholder_rows_offer_invitation_actions_and_active_members_do_not(): void

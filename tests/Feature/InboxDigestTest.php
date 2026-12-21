@@ -23,6 +23,7 @@ use App\Mail\CombinedDigestMail;
 use App\Models\Booking;
 use App\Models\BookingAttendance;
 use App\Models\InboundMail;
+use App\Models\InboxNotification;
 use App\Models\Key;
 use App\Models\RotaSnapshot;
 use App\Models\Team;
@@ -40,10 +41,12 @@ use App\Notifications\TeamInvitationNotification;
 use App\Support\CombinedDigest;
 use App\Support\InboundReviewNudge;
 use App\Support\MailPreference;
+use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Mail\Factory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Mail\Transport\ArrayTransport;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
@@ -57,7 +60,7 @@ class InboxDigestTest extends TestCase
         $event = collect(resolve(Schedule::class)->events())
             ->first(fn (object $event): bool => str_contains((string) $event->description, 'SendCombinedDigest'));
 
-        $this->assertNotNull($event);
+        $this->assertInstanceOf(Event::class, $event);
         $this->assertSame('0 0 * * *', $event->expression);
         $this->assertTrue($event->withoutOverlapping);
     }
@@ -83,7 +86,7 @@ class InboxDigestTest extends TestCase
 
         $row = $manager->notifications()->first();
         $this->assertNull($row->read_at);
-        $this->assertNotNull($row->digest_notified_at);
+        $this->assertInstanceOf(Carbon::class, $row->digest_notified_at);
         $this->assertNotNull($row->outbound_message_id);
     }
 
@@ -310,7 +313,7 @@ class InboxDigestTest extends TestCase
         $receiver->notify(new KeyPassedToNotification($ring, $holder));
 
         $row = $receiver->notifications()->first();
-        $this->assertNotNull($row);
+        $this->assertInstanceOf(InboxNotification::class, $row);
 
         resolve(CombinedDigest::class)->send($receiver);
 
@@ -339,7 +342,7 @@ class InboxDigestTest extends TestCase
         Mail::assertNotSent(BookingInviteMail::class);
 
         $row = $attendee->notifications()->where('type', BookingInvitationNotification::class)->first();
-        $this->assertNotNull($row);
+        $this->assertInstanceOf(InboxNotification::class, $row);
         $this->assertTrue($row->data['in_app_only']);
         $this->assertStringContainsString($booking->activity->name, $row->data['title']);
         $this->assertStringStartsWith('You’re invited to ', $row->data['title']);
@@ -400,9 +403,9 @@ class InboxDigestTest extends TestCase
         Mail::assertSent(BookingInviteMail::class, fn (BookingInviteMail $mail): bool => $mail->hasTo($attendee->email));
         $this->assertFalse($attendee->notifications()->where('type', BookingHeldNotification::class)->exists());
         $invite = $attendee->notifications()->where('type', BookingInvitationNotification::class)->first();
-        $this->assertNotNull($invite);
+        $this->assertInstanceOf(InboxNotification::class, $invite);
         $this->assertNull($invite->read_at);
-        $this->assertNotNull($invite->digest_notified_at);
+        $this->assertInstanceOf(Carbon::class, $invite->digest_notified_at);
     }
 
     public function test_booking_updates_collapse_to_one_unread_inbox_row(): void
@@ -435,7 +438,7 @@ class InboxDigestTest extends TestCase
         );
         $row = $attendee->notifications()->where('type', BookingHeldNotification::class)->first();
         $this->assertNull($row->read_at);
-        $this->assertNotNull($row->digest_notified_at);
+        $this->assertInstanceOf(Carbon::class, $row->digest_notified_at);
     }
 
     public function test_an_invitation_stays_on_immediate_mail(): void
@@ -458,7 +461,7 @@ class InboxDigestTest extends TestCase
 
         $row = $manager->notifications()->first();
         $this->assertNull($row->read_at);
-        $this->assertNotNull($row->digest_notified_at);
+        $this->assertInstanceOf(Carbon::class, $row->digest_notified_at);
         $row->releaseAfterBounce();
         $row->refresh();
 
@@ -476,7 +479,7 @@ class InboxDigestTest extends TestCase
 
         $row = $admin->notifications()->where('type', LastManagerLeavingNotification::class)->first();
 
-        $this->assertNotNull($row);
+        $this->assertInstanceOf(InboxNotification::class, $row);
         $this->assertStringContainsString('Last Manager', $row->data['title']);
         $this->assertStringContainsString($team->name, $row->data['title']);
         $this->assertSame(TeamResource::getUrl('index', [
@@ -575,7 +578,7 @@ class InboxDigestTest extends TestCase
 
         $afterDigest = $admin->notifications()->first();
         $this->assertNull($afterDigest->read_at);
-        $this->assertNotNull($afterDigest->digest_notified_at);
+        $this->assertInstanceOf(Carbon::class, $afterDigest->digest_notified_at);
 
         resolve(InboundReviewNudge::class)->record();
         $this->assertSame(1, $admin->notifications()->count());

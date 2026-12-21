@@ -15,12 +15,14 @@ use App\Models\User;
 use App\Notifications\AttendanceRecordedNotification;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use ReflectionClass;
 use ReflectionMethod;
+use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Models\Activity as ActivityLog;
 use Tests\TestCase;
 
@@ -215,7 +217,7 @@ class ConfirmAttendanceTest extends TestCase
 
         $attendance = $booking->fresh()->attendees()->findOrFail($member->id)->attendance;
         $this->assertTrue($attendance->isAccepted());
-        $this->assertNotNull($attendance->attendance_confirmed_at);
+        $this->assertInstanceOf(Carbon::class, $attendance->attendance_confirmed_at);
 
         $form = $this->guests($booking)->mountTableAction('confirmAttendees');
         $confirmedRows = $form->get('mountedActions.0.data.confirmed') ?? [];
@@ -285,7 +287,7 @@ class ConfirmAttendanceTest extends TestCase
                 'confirmed' => [],
             ]);
 
-        $this->assertNotNull($booking->fresh()->attendees()->findOrFail($member->id)->attendance->attendance_confirmed_at);
+        $this->assertInstanceOf(Carbon::class, $booking->fresh()->attendees()->findOrFail($member->id)->attendance->attendance_confirmed_at);
     }
 
     public function test_confirming_accepted_attendance_does_not_write_an_activity_row(): void
@@ -304,7 +306,7 @@ class ConfirmAttendanceTest extends TestCase
             (string) $member->id => ConfirmAttendanceAction::MARK_CONFIRM,
         ]);
 
-        $this->assertNotNull($booking->fresh()->attendees()->findOrFail($member->id)->attendance->attendance_confirmed_at);
+        $this->assertInstanceOf(Carbon::class, $booking->fresh()->attendees()->findOrFail($member->id)->attendance->attendance_confirmed_at);
         $this->assertNull(ActivityLog::query()->where('event', 'attendance_confirmed')->first());
     }
 
@@ -325,7 +327,7 @@ class ConfirmAttendanceTest extends TestCase
         ]);
 
         $activity = ActivityLog::query()->where('event', 'attendance_confirmed')->first();
-        $this->assertNotNull($activity);
+        $this->assertInstanceOf(Activity::class, $activity);
         $this->assertSame('Confirmed Helped for Casey.', $activity->description);
         $this->assertSame(BookingAttendeeStatus::Accepted->value, $activity->properties['status']);
         $this->assertSame('rollcall', $activity->properties['via']);

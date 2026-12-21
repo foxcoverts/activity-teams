@@ -8,6 +8,7 @@ use App\Livewire\ConfirmProfile;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -51,7 +52,7 @@ class ProfileConfirmationTest extends TestCase
 
         $user->refresh();
 
-        $this->assertNotNull($user->profile_confirmed_at);
+        $this->assertInstanceOf(Carbon::class, $user->profile_confirmed_at);
         $this->assertSame('+447700900111', $user->phone);
 
         $this->get('/bookings')->assertOk();
