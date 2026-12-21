@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Tours\RegisteredTours;
 use Illuminate\Console\GeneratorCommand;
 use Illuminate\Support\Str;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -112,7 +113,7 @@ class MakeTourCommand extends GeneratorCommand
         $result = parent::handle();
 
         if ($result !== false) {
-            $this->components->info('Register the tour in App\\Tours\\RegisteredTours::all().');
+            $this->components->info('Register the tour in '.RegisteredTours::class.'::all().');
         }
 
         return $result;
