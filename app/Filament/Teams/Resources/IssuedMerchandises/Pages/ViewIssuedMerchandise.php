@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Teams\Resources\IssuedMerchandises\Pages;
 
 use App\Filament\Teams\Resources\IssuedMerchandises\IssuedMerchandiseResource;

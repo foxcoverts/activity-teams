@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Http\Controllers\Mobile\AcknowledgeBookingPersonContactController;
 use App\Http\Controllers\Mobile\BookingController;
 use App\Http\Controllers\Mobile\BookingPersonController;

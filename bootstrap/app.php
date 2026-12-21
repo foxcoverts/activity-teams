@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Http\Middleware\ShowPublicBookingSummary;
 use App\Support\RecoverTeamScopedRecordUrl;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;

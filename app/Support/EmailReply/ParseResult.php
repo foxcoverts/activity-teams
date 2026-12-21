@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Support\EmailReply;
 
 final readonly class ParseResult

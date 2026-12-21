@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Support;
 
 use App\Filament\Admin\Resources\Keys\KeyResource as AdminKeyResource;

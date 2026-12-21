@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Filament\Support\Forms;
 
 use App\Filament\Support\Forms\GroupedEnumOptions;
