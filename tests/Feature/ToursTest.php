@@ -64,6 +64,7 @@ use App\Tours\User\InboxTour;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\File;
 use Livewire\Livewire;
 use ReflectionMethod;
 use Tests\TestCase;
@@ -480,7 +481,7 @@ class ToursTest extends TestCase
         $path = app_path('Tours/Member/ExampleTour.php');
 
         if (file_exists($path)) {
-            unlink($path);
+            File::delete($path);
         }
 
         $this->artisan('make:tour', [
@@ -500,7 +501,7 @@ class ToursTest extends TestCase
         $this->assertStringContainsString('use App\\Tours\\TourOverlayClickBehavior;', $contents);
         $this->assertStringContainsString('function overlayClickBehavior(): TourOverlayClickBehavior', $contents);
 
-        unlink($path);
+        File::delete($path);
     }
 
     public function test_respond_tour_is_unavailable_without_an_outstanding_invite(): void

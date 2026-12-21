@@ -2,6 +2,7 @@
 
 namespace App\Qualifications;
 
+use Illuminate\Support\Facades\File;
 use Symfony\Component\Yaml\Yaml;
 
 /**
@@ -53,7 +54,7 @@ class CatalogueCompiler
     public function clear(): void
     {
         if (is_file($this->cachePath)) {
-            unlink($this->cachePath);
+            File::delete($this->cachePath);
         }
     }
 

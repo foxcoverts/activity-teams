@@ -13,6 +13,7 @@ use App\Models\Team;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -46,7 +47,7 @@ class LegacyImportTest extends TestCase
             mkdir(dirname($legacyPath), 0777, true);
         }
         if (is_file($legacyPath)) {
-            unlink($legacyPath);
+            File::delete($legacyPath);
         }
         touch($legacyPath);
 
