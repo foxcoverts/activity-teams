@@ -30,7 +30,7 @@ class BookingDebriefResourceTest extends TestCase
     {
         $manager = User::factory()->teamManager()->create();
         $team = $manager->teams()->first();
-        assert($team instanceof Team);
+        $this->assertInstanceOf(Team::class, $team);
 
         $this->actingAs($manager);
         Filament::setTenant($team);

@@ -910,7 +910,7 @@ class LogbookTest extends TestCase
         if (! $team instanceof Team) {
             $manager = User::factory()->teamManager()->create();
             $team = $manager->teams()->first();
-            assert($team !== null);
+            $this->assertNotNull($team);
         }
 
         return Booking::factory()->confirmed()->create([
@@ -925,7 +925,7 @@ class LogbookTest extends TestCase
         if (! $team instanceof Team) {
             $manager = User::factory()->teamManager()->create();
             $team = $manager->teams()->first();
-            assert($team !== null);
+            $this->assertNotNull($team);
         }
 
         return Booking::factory()->confirmed()->create([
@@ -940,7 +940,7 @@ class LogbookTest extends TestCase
     {
         $manager = User::factory()->teamManager()->create();
         $team = $manager->teams()->first();
-        assert($team !== null);
+        $this->assertNotNull($team);
 
         return Booking::factory()->confirmed()->create([
             'team_id' => $team->id,

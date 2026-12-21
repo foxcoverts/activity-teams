@@ -30,7 +30,7 @@ class EquipmentSetTest extends TestCase
     {
         $manager = User::factory()->teamManager()->create();
         $team = $manager->teams()->first();
-        assert($team instanceof Team);
+        $this->assertInstanceOf(Team::class, $team);
         $team->enableFeature(TeamFeature::Debrief, now()->subDay());
         $team->save();
 
@@ -62,7 +62,7 @@ class EquipmentSetTest extends TestCase
     {
         $manager = User::factory()->teamManager()->create();
         $team = $manager->teams()->first();
-        assert($team instanceof Team);
+        $this->assertInstanceOf(Team::class, $team);
 
         $this->actingAs($manager);
         Filament::setTenant($team);
@@ -76,7 +76,7 @@ class EquipmentSetTest extends TestCase
         $admin = User::factory()->systemAdmin()->create();
         $manager = User::factory()->teamManager()->create();
         $team = $manager->teams()->first();
-        assert($team instanceof Team);
+        $this->assertInstanceOf(Team::class, $team);
         $team->enableFeature(TeamFeature::Debrief, now()->subDay());
         $team->save();
 
@@ -95,7 +95,7 @@ class EquipmentSetTest extends TestCase
     {
         $manager = User::factory()->teamManager()->create();
         $team = $manager->teams()->first();
-        assert($team instanceof Team);
+        $this->assertInstanceOf(Team::class, $team);
         $team->enableFeature(TeamFeature::Debrief, now()->subDay());
         $team->save();
 

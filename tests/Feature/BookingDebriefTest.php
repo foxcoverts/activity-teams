@@ -616,7 +616,7 @@ class BookingDebriefTest extends TestCase
         $member = User::factory()->teamMember()->create();
         $manager = User::factory()->teamManager()->create();
         $team = $manager->teams()->first();
-        assert($team !== null);
+        $this->assertNotNull($team);
 
         $booking = Booking::factory()->confirmed()->create([
             'team_id' => $team->id,
@@ -683,7 +683,7 @@ class BookingDebriefTest extends TestCase
     ): Booking {
         $manager = User::factory()->teamManager()->create();
         $team = $manager->teams()->first();
-        assert($team !== null);
+        $this->assertNotNull($team);
 
         if ($debrief) {
             $team->enableFeature(TeamFeature::Debrief, now()->subMonths(2));

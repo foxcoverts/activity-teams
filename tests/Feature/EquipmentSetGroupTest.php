@@ -226,7 +226,7 @@ class EquipmentSetGroupTest extends TestCase
     {
         $manager = User::factory()->teamManager()->create();
         $team = $manager->teams()->first();
-        assert($team instanceof Team);
+        $this->assertInstanceOf(Team::class, $team);
         $team->enableFeature(TeamFeature::Debrief, now()->subDay());
         $team->save();
 
