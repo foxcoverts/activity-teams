@@ -253,7 +253,7 @@ class Booking extends Model implements Commentable
             if ($venueAssignmentChanging && filled($booking->venue_id)) {
                 $hasCatalogVenue = $team->venues()->whereKey($booking->venue_id)->exists();
                 $hasPrivateVenue = $booking->exists
-                    && Venue::onlyPrivate()
+                    && Venue::query()->onlyPrivate()
                         ->whereKey($booking->venue_id)
                         ->where('booking_id', $booking->getKey())
                         ->exists();
@@ -268,7 +268,7 @@ class Booking extends Model implements Commentable
 
         static::deleting(function (Booking $booking): void {
             if (
-                Venue::onlyPrivate()
+                Venue::query()->onlyPrivate()
                     ->whereKey($booking->venue_id)
                     ->where('booking_id', $booking->getKey())
                     ->exists()
@@ -287,7 +287,7 @@ class Booking extends Model implements Commentable
 
         static::deleted(function (Booking $booking): void {
             if ($booking->privateVenueIdForDeletion !== null) {
-                Venue::withPrivate()->find($booking->privateVenueIdForDeletion)?->delete();
+                Venue::query()->withPrivate()->find($booking->privateVenueIdForDeletion)?->delete();
             }
         });
     }

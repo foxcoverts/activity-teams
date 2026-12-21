@@ -26,6 +26,7 @@ use App\Support\MemberDashboard;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Mail\Factory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Support\Facades\Mail;
@@ -754,7 +755,7 @@ class NewsPostsTest extends TestCase
         app(CombinedDigest::class)->send($member);
 
         /** @var ArrayTransport $transport */
-        $transport = app('mail.manager')->mailer()->getSymfonyTransport();
+        $transport = app(Factory::class)->mailer()->getSymfonyTransport();
 
         $sent = $transport->messages();
         $this->assertCount(1, $sent);

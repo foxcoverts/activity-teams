@@ -37,7 +37,7 @@ class RespondToBookingAction
             throw new InvalidArgumentException('You cannot return to awaiting response.');
         }
 
-        $author = $this->user ?? (is_string($attendee) ? User::findOrFail($attendee) : $attendee);
+        $author = $this->user ?? (is_string($attendee) ? User::query()->findOrFail($attendee) : $attendee);
 
         $attendance = $this->booking->attendees()->find($attendeeId)?->attendance;
 

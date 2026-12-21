@@ -73,7 +73,7 @@ class CreateVenue extends CreateRecord
             return Venue::query()->findOrFail($similarVenueId);
         }
 
-        return Venue::create(Arr::only($data, VenueLocationSchema::venueAttributes(
+        return Venue::query()->create(Arr::only($data, VenueLocationSchema::venueAttributes(
             includeNotes: true,
             includeCentreQualifications: true,
         )));

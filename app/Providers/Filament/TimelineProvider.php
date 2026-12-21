@@ -86,7 +86,7 @@ class TimelineProvider extends ServiceProvider
             ], Task::class)
             ->attributeValue('activity_id', fn (mixed $value): ?string => filled($value) ? Activity::query()->find($value)?->name : null, Booking::class)
             ->attributeValue('audience_id', fn (mixed $value): ?string => filled($value) ? Audience::query()->find($value)?->name : null, Booking::class)
-            ->attributeValue('venue_id', fn (mixed $value): ?string => filled($value) ? Venue::withPrivate()->find($value)?->name : null, Booking::class)
+            ->attributeValue('venue_id', fn (mixed $value): ?string => filled($value) ? Venue::query()->withPrivate()->find($value)?->name : null, Booking::class)
             ->attributeValue('lead_instructor_id', fn (mixed $value, ActivityLog $activity, Timeline $timeline): ?string => static::linkedUser($timeline, $activity, $value, escape: false), Booking::class)
             ->attributeValue('team_id', fn (mixed $value): ?string => filled($value) ? Team::query()->find($value)?->name : null, Booking::class)
             ->attributeValue('timezone', function (mixed $value): ?string {
@@ -96,7 +96,7 @@ class TimelineProvider extends ServiceProvider
 
                 return is_string($value) ? $value : null;
             }, Booking::class)
-            ->attributeValue('venue_id', fn (mixed $value): ?string => filled($value) ? Venue::withPrivate()->find($value)?->name : null, Task::class)
+            ->attributeValue('venue_id', fn (mixed $value): ?string => filled($value) ? Venue::query()->withPrivate()->find($value)?->name : null, Task::class)
             ->attributeValue('team_id', fn (mixed $value): ?string => filled($value) ? Team::query()->find($value)?->name : null, Task::class)
             ->attributeValue('status', fn (mixed $value): ?string => static::taskStatusLabel($value), Task::class)
             ->attributeValue('priority', fn (mixed $value): ?string => static::taskPriorityLabel($value), Task::class)

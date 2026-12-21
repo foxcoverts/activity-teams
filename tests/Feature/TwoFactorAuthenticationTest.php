@@ -9,6 +9,7 @@ use App\Notifications\EmailAuthenticationCodeNotification;
 use App\Support\OtpTokenHeader;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Facades\Filament;
+use Illuminate\Contracts\Mail\Factory;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Mail\Transport\ArrayTransport;
@@ -90,7 +91,7 @@ class TwoFactorAuthenticationTest extends TestCase
         $user->notify(new EmailAuthenticationCodeNotification('146084', 4));
 
         /** @var ArrayTransport $transport */
-        $transport = app('mail.manager')->mailer()->getSymfonyTransport();
+        $transport = app(Factory::class)->mailer()->getSymfonyTransport();
         $sent = $transport->messages()->last()->getOriginalMessage();
 
         $this->assertSame('"146084"; origin="https://example.com"', $sent->getHeaders()->getHeaderBody(OtpTokenHeader::NAME));

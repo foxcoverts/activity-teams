@@ -134,7 +134,7 @@ final class BookingsImporter implements Importer
 
     private function attachPrivateVenue(string $bookingId, string $name): void
     {
-        $existing = Venue::withoutGlobalScopes()
+        $existing = Venue::query()->withoutGlobalScopes()
             ->where('booking_id', $bookingId)
             ->first();
 

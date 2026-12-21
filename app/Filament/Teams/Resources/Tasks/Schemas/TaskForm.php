@@ -108,7 +108,7 @@ class TaskForm
 
                     $venue = is_string($similarVenueId) && $similarVenueId !== ''
                         ? Venue::query()->findOrFail($similarVenueId)
-                        : Venue::create(Arr::only($data, VenueLocationSchema::venueAttributes(
+                        : Venue::query()->create(Arr::only($data, VenueLocationSchema::venueAttributes(
                             includeCentreQualifications: true,
                         )));
 
@@ -230,7 +230,7 @@ class TaskForm
         $data['assignee_id'] = $task->attendance?->user_id;
         $data['invite'] = $task->attendance?->status === TaskAttendeeStatus::NeedsAction;
 
-        $privateVenue = Venue::onlyPrivate()
+        $privateVenue = Venue::query()->onlyPrivate()
             ->where('task_id', $task->getKey())
             ->whereKey($task->venue_id)
             ->first();

@@ -10,6 +10,7 @@ use Filament\Support\Contracts\HasColor;
 use Filament\Support\Contracts\HasIcon;
 use Filament\Support\Contracts\HasLabel;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Support\HtmlString;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
@@ -19,7 +20,7 @@ class EnumSelectTest extends TestCase
 {
     public function test_static_options_render_translated_labels_and_decorative_icons_with_enum_colors(): void
     {
-        app('translator')->addLines(['select.ready' => 'Ready & waiting'], app()->getLocale());
+        app(Translator::class)->addLines(['select.ready' => 'Ready & waiting'], app()->getLocale());
         $field = EnumSelect::make('status')->options(ExampleStatus::class);
 
         $this->assertFalse($field->hasDynamicOptions());

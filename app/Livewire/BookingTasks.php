@@ -148,7 +148,7 @@ class BookingTasks extends Component implements HasActions, HasSchemas
                     'venue_id' => $booking->venue_id,
                 ];
 
-                $privateVenue = Venue::onlyPrivate()
+                $privateVenue = Venue::query()->onlyPrivate()
                     ->where('booking_id', $booking->getKey())
                     ->whereKey($booking->venue_id)
                     ->first();

@@ -50,7 +50,7 @@ abstract class TestCase extends BaseTestCase
             $team ??= $user->teams()->first();
 
             if ($team === null && $user->isSystemAdmin()) {
-                $team = Team::first();
+                $team = Team::query()->first();
             }
 
             Filament::setTenant($team instanceof Team ? $team : null);

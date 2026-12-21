@@ -59,7 +59,7 @@ class SaveTaskDetailsAction
             $privateVenueData = $data['private_venue'] ?? null;
             unset($data['private_venue']);
 
-            $previousPrivateVenue = Venue::onlyPrivate()
+            $previousPrivateVenue = Venue::query()->onlyPrivate()
                 ->where('task_id', $task->getKey())
                 ->first();
 

@@ -781,8 +781,8 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
      */
     public function teamsLeftWithoutActiveManager(): EloquentCollection
     {
-        return $this->managedTeams()->get()->filter(
-            fn (Team $team): bool => ! $team->managers()
+        return $this->managedTeams()->get()->reject(
+            fn (Team $team): bool => $team->managers()
                 ->where('users.id', '!=', $this->getKey())
                 ->where('users.suspended', false)
                 ->exists()

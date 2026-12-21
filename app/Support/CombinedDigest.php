@@ -158,9 +158,9 @@ final readonly class CombinedDigest
                     $teamInboxCount === 0
                     && ! $teamRotaChanged
                     && $teamCatchUpCount === 0
-                    && $teamAttentionNew->count() === 0
+                    && $teamAttentionNew->isEmpty()
                     && $teamDebriefFocused->count() === 1
-                    && $teamLogbookFocused->count() === 0
+                    && $teamLogbookFocused->isEmpty()
                 ) {
                     $item = $teamDebriefFocused->first();
                     $this->debriefs->sendFocused($user, $item['booking'], $item['week']);
@@ -173,8 +173,8 @@ final readonly class CombinedDigest
                     $teamInboxCount === 0
                     && ! $teamRotaChanged
                     && $teamCatchUpCount === 0
-                    && $teamAttentionNew->count() === 0
-                    && $teamDebriefFocused->count() === 0
+                    && $teamAttentionNew->isEmpty()
+                    && $teamDebriefFocused->isEmpty()
                     && $teamLogbookFocused->count() === 1
                 ) {
                     $item = $teamLogbookFocused->first();
@@ -188,9 +188,9 @@ final readonly class CombinedDigest
                     $teamInboxCount === 0
                     && ! $teamRotaChanged
                     && $teamCatchUpCount === 1
-                    && $teamAttentionNew->count() === 0
-                    && $teamDebriefFocused->count() === 0
-                    && $teamLogbookFocused->count() === 0
+                    && $teamAttentionNew->isEmpty()
+                    && $teamDebriefFocused->isEmpty()
+                    && $teamLogbookFocused->isEmpty()
                 ) {
                     $this->sendFocusedCatchUp($user, $teamNudges, $teamReminders);
                     $sentTeamDigest = true;
@@ -204,8 +204,8 @@ final readonly class CombinedDigest
                     && $teamCatchUpCount === 0
                     && $teamAttentionNew->count() === 1
                     && $teamAttentionOutstanding->isEmpty()
-                    && $teamDebriefFocused->count() === 0
-                    && $teamLogbookFocused->count() === 0
+                    && $teamDebriefFocused->isEmpty()
+                    && $teamLogbookFocused->isEmpty()
                 ) {
                     $this->sendFocusedAttention($user, $teamAttentionNew);
                     $sentTeamDigest = true;

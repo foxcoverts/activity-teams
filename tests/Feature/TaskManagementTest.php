@@ -231,7 +231,7 @@ class TaskManagementTest extends TestCase
         $task = Task::query()->where('summary', 'Private venue task')->first();
         $this->assertNotNull($task);
 
-        $privateVenue = Venue::onlyPrivate()
+        $privateVenue = Venue::query()->onlyPrivate()
             ->where('task_id', $task->id)
             ->whereKey($task->venue_id)
             ->first();
@@ -394,7 +394,7 @@ class TaskManagementTest extends TestCase
             ->assertHasNoFormErrors();
 
         $this->assertNull($task->fresh()->venue_id);
-        $this->assertNull(Venue::withPrivate()->find($privateVenueId));
+        $this->assertNull(Venue::query()->withPrivate()->find($privateVenueId));
     }
 
     public function test_complete_and_cancel_actions_drive_task_status(): void

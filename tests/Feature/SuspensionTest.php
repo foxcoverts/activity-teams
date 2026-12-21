@@ -111,7 +111,7 @@ class SuspensionTest extends TestCase
         Livewire::test(EditMember::class, ['record' => $this->member->id])
             ->callAction(TestAction::make('suspend'));
 
-        $entry = Activity::forSubject($this->member)->latest('id')->firstOrFail();
+        $entry = Activity::query()->forSubject($this->member)->latest('id')->firstOrFail();
 
         $this->assertTrue($entry->causer->is($this->manager));
         $this->assertTrue($entry->attribute_changes['attributes']['suspended']);

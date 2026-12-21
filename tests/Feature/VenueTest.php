@@ -389,7 +389,7 @@ class VenueTest extends TestCase
     {
         Venue::factory()->create(['name' => 'Fox Hall']);
 
-        $venue = Venue::create([
+        $venue = Venue::query()->create([
             'name' => 'Fox Hall',
             'postcode' => 'AB1 2CD',
         ]);
@@ -423,7 +423,7 @@ class VenueTest extends TestCase
         Venue::factory()->create(['name' => 'Fox Hall']);
 
         try {
-            Venue::create(['name' => ' fOX hALL ']);
+            Venue::query()->create(['name' => ' fOX hALL ']);
             $this->fail('A duplicate blank catalog venue name was accepted.');
         } catch (ValidationException $validationException) {
             $this->assertSame(

@@ -15,6 +15,7 @@ use App\Tours\TourOverlayClickBehavior;
 use App\Tours\TourStep;
 use Filament\Facades\Filament;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Collection;
 
 class CompleteDebriefTour implements Tour
@@ -270,7 +271,7 @@ class CompleteDebriefTour implements Tour
         }
 
         try {
-            $route = app('router')->getRoutes()->match(Request::create($path, 'GET'));
+            $route = app(Router::class)->getRoutes()->match(Request::create($path, 'GET'));
         } catch (\Throwable) {
             return null;
         }

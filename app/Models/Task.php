@@ -144,7 +144,7 @@ class Task extends Model implements Commentable
             if ($venueAssignmentChanging && filled($task->venue_id)) {
                 $hasCatalogVenue = $team->venues()->whereKey($task->venue_id)->exists();
                 $hasPrivateVenue = $task->exists
-                    && Venue::onlyPrivate()
+                    && Venue::query()->onlyPrivate()
                         ->whereKey($task->venue_id)
                         ->where('task_id', $task->getKey())
                         ->exists();
@@ -161,7 +161,7 @@ class Task extends Model implements Commentable
 
         static::deleting(function (Task $task): void {
             if (
-                Venue::onlyPrivate()
+                Venue::query()->onlyPrivate()
                     ->whereKey($task->venue_id)
                     ->where('task_id', $task->getKey())
                     ->exists()
@@ -172,7 +172,7 @@ class Task extends Model implements Commentable
 
         static::deleted(function (Task $task): void {
             if ($task->privateVenueIdForDeletion !== null) {
-                Venue::withPrivate()->find($task->privateVenueIdForDeletion)?->delete();
+                Venue::query()->withPrivate()->find($task->privateVenueIdForDeletion)?->delete();
             }
         });
     }
