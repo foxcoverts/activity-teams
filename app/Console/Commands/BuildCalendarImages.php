@@ -3,15 +3,15 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Imagick;
 use ImagickPixel;
 
 #[Description('Generates calendar images for each day of the month.')]
+#[Signature('app:build-calendar-images')]
 class BuildCalendarImages extends Command
 {
-    protected $signature = 'app:build-calendar-images';
-
     public function handle(): void
     {
         $progress = $this->output->createProgressBar(366);
