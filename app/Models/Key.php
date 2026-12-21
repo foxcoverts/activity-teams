@@ -40,8 +40,13 @@ use Spatie\Activitylog\Support\LogOptions;
  */
 class Key extends Model
 {
+    use Concerns\PrunesInboxOnDelete;
+
     /** @use HasFactory<KeyFactory> */
-    use Concerns\PrunesInboxOnDelete, HasFactory, HasUlids, LogsActivity;
+    use HasFactory;
+
+    use HasUlids;
+    use LogsActivity;
 
     public const CUPBOARD = 'cupboard';
 

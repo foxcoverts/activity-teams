@@ -35,7 +35,10 @@ use Spatie\Activitylog\Support\LogOptions;
 class ActivityAudienceCentreRequirement extends Model
 {
     /** @use HasFactory<ActivityAudienceCentreRequirementFactory> */
-    use HasFactory, HasUlids, LogsActivity;
+    use HasFactory;
+
+    use HasUlids;
+    use LogsActivity;
 
     protected $fillable = [
         'activity_audience_id',

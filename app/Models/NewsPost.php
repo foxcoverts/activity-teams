@@ -59,8 +59,14 @@ use Spatie\Activitylog\Support\LogOptions;
  */
 class NewsPost extends Model
 {
+    use Concerns\PrunesInboxOnDelete;
+
     /** @use HasFactory<NewsPostFactory> */
-    use Concerns\PrunesInboxOnDelete, HasFactory, HasUlids, LogsActivity, SoftDeletes;
+    use HasFactory;
+
+    use HasUlids;
+    use LogsActivity;
+    use SoftDeletes;
 
     protected $fillable = [
         'title',

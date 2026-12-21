@@ -25,7 +25,8 @@ use Illuminate\Queue\SerializesModels;
 class TaskInviteMail extends Mailable
 {
     use AttachesTaskCalendar;
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
     public ?TaskAttendance $attendance = null;
 

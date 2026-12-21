@@ -16,7 +16,8 @@ use Illuminate\Queue\SerializesModels;
 
 class BookingDebriefNudgeMail extends Mailable implements ShouldQueue
 {
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
     public bool $deleteWhenMissingModels = true;
 

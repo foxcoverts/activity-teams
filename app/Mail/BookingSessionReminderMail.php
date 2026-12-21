@@ -25,7 +25,8 @@ use Illuminate\Queue\SerializesModels;
 class BookingSessionReminderMail extends Mailable
 {
     use AttachesBookingCalendar;
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
     public ?BookingAttendance $attendance = null;
 

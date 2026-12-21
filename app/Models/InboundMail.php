@@ -51,7 +51,9 @@ use InvalidArgumentException;
 class InboundMail extends Model
 {
     /** @use HasFactory<InboundMailFactory> */
-    use HasFactory, HasUlids;
+    use HasFactory;
+
+    use HasUlids;
 
     protected $fillable = [
         'body',
