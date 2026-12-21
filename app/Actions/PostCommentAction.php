@@ -21,6 +21,7 @@ use Illuminate\Validation\ValidationException;
 class PostCommentAction
 {
     /**
+     * @param Commentable<*>  $commentable
      * @param  array{
      *     via?: CommentVia,
      *     inbound_mail_id?: string|null,

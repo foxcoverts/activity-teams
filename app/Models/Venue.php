@@ -410,6 +410,9 @@ class Venue extends Model
         return preg_replace('/\s+/', '', Str::upper($value)) ?? '';
     }
 
+    /**
+     * @return Attribute<Location, never>
+     */
     protected function location(): Attribute
     {
         return Attribute::make(
@@ -425,10 +428,13 @@ class Venue extends Model
         );
     }
 
+    /**
+     * @return Attribute<?Coords, ?Coords>
+     */
     protected function coords(): Attribute
     {
         return Attribute::make(
-            get: fn (mixed $value, array $attributes): ?\App\Support\Coords => Coords::tryFrom(
+            get: fn (mixed $value, array $attributes): ?Coords => Coords::tryFrom(
                 $attributes['latitude'] ?? null,
                 $attributes['longitude'] ?? null,
             ),

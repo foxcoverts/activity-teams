@@ -6,11 +6,15 @@ use App\Models\Booking;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Sabre\VObject\Component\VEvent;
+use Sabre\VObject\Node;
 
 class InboundCalendarEvent
 {
     use Concerns\ReadsVObjectProperties;
 
+    /**
+     * @param  VEvent&iterable<Node>  $vevent
+     */
     public function __construct(protected VEvent $vevent) {}
 
     public function uid(): string

@@ -8,6 +8,9 @@ use PHPUnit\Framework\TestCase;
 
 class VenueOptionLabelTest extends TestCase
 {
+    /**
+     * @param  array<string, string>  $attributes
+     */
     #[DataProvider('optionLabelCases')]
     public function test_option_label_uses_the_best_available_place_hint(
         array $attributes,

@@ -89,8 +89,8 @@ class ConfirmAttendeesAction
                                         return;
                                     }
 
-                                    $needs = collect($get('needs_confirming') ?? []);
-                                    $confirmed = collect($get('confirmed') ?? []);
+                                    $needs = collect($get->array('needs_confirming'));
+                                    $confirmed = collect($get->array('confirmed'));
 
                                     if (
                                         $needs->contains(fn (array $row): bool => (string) ($row['user_id'] ?? '') === (string) $state)

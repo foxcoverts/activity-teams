@@ -82,9 +82,9 @@ class MobileBookingPersonSnapshotTest extends TestCase
         $this->travelTo(Carbon::parse('2026-11-09 20:00:00', 'Europe/London'));
         $this->actingAs($this->lead);
 
-        $row = collect($this->getJson(route('mobile.data.booking', $this->booking))
+        $row = $this->getJson(route('mobile.data.booking', $this->booking))
             ->assertOk()
-            ->json('booking.guest_list.groups'))
+            ->collect('booking.guest_list.groups')
             ->flatMap(fn (array $group): array => $group['people'])
             ->firstWhere('id', (string) $this->attendee->getKey());
 
@@ -243,7 +243,7 @@ class MobileBookingPersonSnapshotTest extends TestCase
         $this->travelTo(Carbon::parse('2026-11-11 01:00:00', 'UTC'));
         $this->actingAs($this->attendee);
 
-        $ids = collect($this->getJson(route('mobile.data.bookings'))->assertOk()->json('bookings'))->pluck('id');
+        $ids = $this->getJson(route('mobile.data.bookings'))->assertOk()->collect('bookings')->pluck('id');
 
         $this->assertContains($booking->getKey(), $ids);
     }

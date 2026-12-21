@@ -164,6 +164,9 @@ class Qualification extends Model
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * @return Attribute<string, never>
+     */
     protected function typeLabel(): Attribute
     {
         return Attribute::get(function (): string {
@@ -175,11 +178,17 @@ class Qualification extends Model
         });
     }
 
+    /**
+     * @return Attribute<string, never>
+     */
     protected function summary(): Attribute
     {
         return Attribute::get(fn (): string => implode(' — ', array_filter($this->summaryParts())));
     }
 
+    /**
+     * @return Attribute<?string, never>
+     */
     protected function restrictionNote(): Attribute
     {
         return Attribute::get(function (): ?string {
@@ -206,8 +215,8 @@ class Qualification extends Model
             $parts[] = (string) $payload[$family['group_key']];
         }
 
-        if (is_string($family['node_key'] ?? null) && filled($payload[$family['node_key']] ?? null)) {
-            $group = is_string($family['group_key'] ?? null) ? ($payload[$family['group_key']] ?? null) : null;
+        if (filled($payload[$family['node_key']] ?? null)) {
+            $group = $family['group_key'] !== null ? ($payload[$family['group_key']] ?? null) : null;
             $parts[] = app(QualificationCatalogue::class)->nodeLabel(
                 (string) $this->kind,
                 is_string($group) ? $group : null,
@@ -242,7 +251,7 @@ class Qualification extends Model
             ];
         }
 
-        if (is_string($family['node_key'] ?? null) && filled($payload[$family['node_key']] ?? null)) {
+        if (filled($payload[$family['node_key']] ?? null)) {
             $fields[] = [
                 'label' => match ($family['node_key']) {
                     'award' => __('Award'),

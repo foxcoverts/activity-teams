@@ -148,6 +148,9 @@ class ActivityQualificationRequirement extends Model
         return filled($heldNode);
     }
 
+    /**
+     * @return Attribute<string, never>
+     */
     protected function summary(): Attribute
     {
         return Attribute::get(function (): string {
@@ -163,8 +166,8 @@ class ActivityQualificationRequirement extends Model
                 $parts[] = (string) $criteria[$family['group_key']];
             }
 
-            if (is_string($family['node_key'] ?? null) && filled($criteria[$family['node_key']] ?? null)) {
-                $group = is_string($family['group_key'] ?? null) ? ($criteria[$family['group_key']] ?? null) : null;
+            if (filled($criteria[$family['node_key']] ?? null)) {
+                $group = $family['group_key'] !== null ? ($criteria[$family['group_key']] ?? null) : null;
                 $parts[] = app(QualificationCatalogue::class)->nodeLabel(
                     $this->kind,
                     is_string($group) ? $group : null,

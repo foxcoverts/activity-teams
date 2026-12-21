@@ -343,6 +343,9 @@ class ManageEquipmentSets extends Page
         ];
     }
 
+    /**
+     * @return list<array{label: string, color: string|array<int, string>}>
+     */
     public function activityBadges(EquipmentSet $set): array
     {
         $names = $set->activities->pluck('name')->filter()->values()->all();

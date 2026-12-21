@@ -28,6 +28,8 @@ trait SearchesBookingsGlobally
 
     /**
      * Upcoming bookings first (soonest first), then past bookings (most recent first).
+     *
+     * @param  Builder<Model>  $query
      */
     public static function modifyGlobalSearchQuery(Builder $query, string $search): void
     {

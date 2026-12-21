@@ -19,6 +19,9 @@ class Location
         public readonly ?string $country,
     ) {}
 
+    /**
+     * @return array<string, string>
+     */
     public function addressArray(): array
     {
         return array_filter([

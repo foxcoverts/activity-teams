@@ -15,6 +15,7 @@ use JsonException;
 use Livewire\Component;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
+use Symfony\Component\HttpFoundation\Response;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -106,6 +107,7 @@ abstract class TestCase extends BaseTestCase
      * POST a ForwardEmail-style signed inbound mail webhook payload.
      *
      * @param  array<string, mixed>  $payload
+     * @return TestResponse<Response>
      *
      * @throws JsonException
      */

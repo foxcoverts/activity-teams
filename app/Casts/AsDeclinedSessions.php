@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;
 
 /**
- * @implements CastsAttributes<DeclinedSessions, DeclinedSessions|array|string|null>
+ * @implements CastsAttributes<DeclinedSessions, DeclinedSessions|array<array-key, mixed>|string|null>
  */
 class AsDeclinedSessions implements CastsAttributes
 {

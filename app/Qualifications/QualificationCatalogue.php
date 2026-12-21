@@ -2,6 +2,9 @@
 
 namespace App\Qualifications;
 
+/**
+ * @phpstan-import-type CompiledFamily from CatalogueCompiler
+ */
 class QualificationCatalogue
 {
     /**
@@ -25,7 +28,7 @@ class QualificationCatalogue
     }
 
     /**
-     * @return array<string, array<string, mixed>>
+     * @return array<string, CompiledFamily>
      */
     public function families(): array
     {
@@ -48,11 +51,11 @@ class QualificationCatalogue
     {
         $family = $this->family($kind);
 
-        return __($family['short_label'] ?? $family['label']);
+        return __($family['short_label']);
     }
 
     /**
-     * @return array<string, mixed>
+     * @return CompiledFamily
      */
     public function family(string $kind): array
     {
@@ -115,10 +118,6 @@ class QualificationCatalogue
         }
 
         $categories = $this->family($kind)['groups'][$resolved]['categories'] ?? [];
-
-        if (! is_array($categories)) {
-            return [];
-        }
 
         $grouped = [];
         $flat = [];
@@ -212,7 +211,7 @@ class QualificationCatalogue
             return $label;
         }
 
-        if (($this->family($kind)['node_key'] ?? null) === 'level') {
+        if ($this->family($kind)['node_key'] === 'level') {
             return __('Level :level', ['level' => $node]);
         }
 

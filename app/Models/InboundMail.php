@@ -77,6 +77,9 @@ class InboundMail extends Model
         ];
     }
 
+    /**
+     * @return MorphTo<Model, $this>
+     */
     public function resource(): MorphTo
     {
         return $this->morphTo();
@@ -113,6 +116,9 @@ class InboundMail extends Model
         $this->attributes['body'] = $value;
     }
 
+    /**
+     * @return Attribute<object, never>
+     */
     protected function payload(): Attribute
     {
         return Attribute::make(
@@ -127,6 +133,9 @@ class InboundMail extends Model
         return $raw === null ? null : InboundCalendar::loadData($raw);
     }
 
+    /**
+     * @return Attribute<?string, never>
+     */
     protected function rawCalendar(): Attribute
     {
         return Attribute::make(

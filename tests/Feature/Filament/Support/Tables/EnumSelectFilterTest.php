@@ -92,8 +92,12 @@ class EnumSelectFilterTest extends TestCase
     {
         $filter = new class('status') extends EnumSelectFilter
         {
+            /** @var array<string, mixed> */
             public array $state;
 
+            /**
+             * @return array<string, mixed>
+             */
             public function getState(): array
             {
                 return $this->state;

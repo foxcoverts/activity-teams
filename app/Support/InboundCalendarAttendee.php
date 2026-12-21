@@ -5,12 +5,16 @@ namespace App\Support;
 use App\Enums\BookingAttendeeStatus;
 use App\Enums\TaskAttendeeStatus;
 use App\Models\User;
+use Sabre\VObject\Node;
 use Sabre\VObject\Property;
 
 class InboundCalendarAttendee
 {
     use Concerns\ReadsVObjectProperties;
 
+    /**
+     * @param  Property&iterable<Node>  $vattendee
+     */
     public function __construct(protected Property $vattendee) {}
 
     public function email(): string

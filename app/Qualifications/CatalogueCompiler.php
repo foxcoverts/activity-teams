@@ -4,6 +4,10 @@ namespace App\Qualifications;
 
 use Symfony\Component\Yaml\Yaml;
 
+/**
+ * @phpstan-type CompiledGroup array{name: string, categories: array<string, array<string, mixed>>}
+ * @phpstan-type CompiledFamily array{id: string, label: string, short_label: string, expires: bool, restrictions: bool, unique: bool, type_dimension: bool, group_key: string|null, node_key: string, groups: array<string, CompiledGroup>}
+ */
 class CatalogueCompiler
 {
     public function __construct(
@@ -15,7 +19,7 @@ class CatalogueCompiler
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array{permit_types: array<string, array{covers: list<string>}>, families: array<string, CompiledFamily>}
      */
     public function compile(): array
     {
@@ -94,7 +98,7 @@ class CatalogueCompiler
     /**
      * @param  array<string, mixed>  $family
      * @param  list<string>  $permitTypeIds
-     * @return array<string, mixed>
+     * @return CompiledFamily
      */
     private function compileFamily(array $family, array $permitTypeIds): array
     {
@@ -133,7 +137,7 @@ class CatalogueCompiler
     /**
      * @param  list<mixed>  $categories
      * @param  list<string>  $permitTypeIds
-     * @return array{name: string, categories: array<string, array<string, mixed>>}
+     * @return CompiledGroup
      */
     private function compileGroup(string $familyId, string $groupName, array $categories, array $permitTypeIds): array
     {

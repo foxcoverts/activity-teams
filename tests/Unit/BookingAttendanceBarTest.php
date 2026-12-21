@@ -9,6 +9,9 @@ use PHPUnit\Framework\TestCase;
 
 class BookingAttendanceBarTest extends TestCase
 {
+    /**
+     * @param  list<string>  $expected
+     */
     #[DataProvider('statuses')]
     public function test_record_classes_match_filament_attendance_language(
         ?BookingAttendeeStatus $status,

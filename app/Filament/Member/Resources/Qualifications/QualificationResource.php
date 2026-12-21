@@ -67,6 +67,8 @@ class QualificationResource extends Resource
 
     /**
      * Current qualifications first (never-expiring after dated current), then expired (most recent first).
+     *
+     * @param  Builder<Model>  $query
      */
     public static function modifyGlobalSearchQuery(Builder $query, string $search): void
     {

@@ -5,10 +5,14 @@ namespace App\Support;
 use App\Enums\CalendarMethod;
 use Illuminate\Support\Collection;
 use Sabre\VObject\Document;
+use Sabre\VObject\Node;
 use Sabre\VObject\Reader;
 
 class InboundCalendar
 {
+    /**
+     * @param  Document&iterable<Node>  $vcalendar
+     */
     final public function __construct(protected Document $vcalendar) {}
 
     public static function loadData(string $raw, string $charset = 'UTF-8'): static

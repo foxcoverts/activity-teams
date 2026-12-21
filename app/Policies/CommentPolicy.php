@@ -26,6 +26,9 @@ class CommentPolicy
         return $this->isAuthor($user, $comment) || $this->managesTeam($user, $commentable);
     }
 
+    /**
+     * @param Commentable<*>  $commentable
+     */
     public function create(User $user, Commentable $commentable): bool
     {
         if ($commentable instanceof Booking) {
@@ -86,6 +89,9 @@ class CommentPolicy
         return filled($comment->author_id) && (string) $comment->author_id === (string) $user->getKey();
     }
 
+    /**
+     * @param Commentable<*>  $commentable
+     */
     private function managesTeam(User $user, Commentable $commentable): bool
     {
         $team = $commentable->commentTeam();

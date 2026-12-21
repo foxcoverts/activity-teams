@@ -86,6 +86,9 @@ class HelpResource extends Resource
         return ['label'];
     }
 
+    /**
+     * @return Collection<int, GlobalSearchResult>
+     */
     public static function getGlobalSearchResults(string $search): Collection
     {
         $user = auth()->user();

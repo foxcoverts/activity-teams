@@ -167,6 +167,7 @@ class EnumSelectTest extends TestCase
         {
             use InteractsWithSchemas;
 
+            /** @var array<string, mixed> */
             public array $data = [];
         };
 

@@ -12,7 +12,6 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\Relation;
 
 class KeysRelationManager extends RelationManager
 {
@@ -41,7 +40,10 @@ class KeysRelationManager extends RelationManager
         return true;
     }
 
-    public function getRelationship(): Relation|Builder
+    /**
+     * @return Builder<Key>
+     */
+    public function getRelationship(): Builder
     {
         return $this->heldKeysQuery();
     }
