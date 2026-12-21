@@ -252,27 +252,7 @@ return new class extends Migration
      */
     private function requirementRows(string $kind, stdClass $requirement): array
     {
-        $lists = match ($kind) {
-            'scout_permit' => [
-                'activity' => $this->decodeList($requirement->permit_activity),
-                'category' => $this->decodeList($requirement->category),
-                'permit_type' => $this->decodeList($requirement->permit_type),
-            ],
-            'mountain_training' => [
-                'award' => array_map(
-                    fn (string $award): string => $this->mountainTrainingNames[$award] ?? $award,
-                    $this->decodeList($requirement->award),
-                ),
-            ],
-            'girlguiding' => [
-                'scheme' => array_map(
-                    fn (string $scheme): string => $scheme === 'climbing' ? 'Climbing' : $scheme,
-                    $this->decodeList($requirement->scheme),
-                ),
-                'level' => $this->decodeList($requirement->level),
-            ],
-            default => [],
-        };
+        $lists = $this->criteriaLists($kind, $requirement);
 
         $keys = array_keys(array_filter($lists, fn (array $values): bool => $values !== []));
 
@@ -295,6 +275,34 @@ return new class extends Migration
         }
 
         return $rows;
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    private function criteriaLists(string $kind, stdClass $requirement): array
+    {
+        return match ($kind) {
+            'scout_permit' => [
+                'activity' => $this->decodeList($requirement->permit_activity),
+                'category' => $this->decodeList($requirement->category),
+                'permit_type' => $this->decodeList($requirement->permit_type),
+            ],
+            'mountain_training' => [
+                'award' => array_map(
+                    fn (string $award): string => $this->mountainTrainingNames[$award] ?? $award,
+                    $this->decodeList($requirement->award),
+                ),
+            ],
+            'girlguiding' => [
+                'scheme' => array_map(
+                    fn (string $scheme): string => $scheme === 'climbing' ? 'Climbing' : $scheme,
+                    $this->decodeList($requirement->scheme),
+                ),
+                'level' => $this->decodeList($requirement->level),
+            ],
+            default => [],
+        };
     }
 
     /**

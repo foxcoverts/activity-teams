@@ -44,12 +44,14 @@ class ViewLock extends ViewRecord
             $class = $this->normalizeRelationManagerClass($manager);
 
             if ($record->{$class::getRelationshipName()}()->exists()) {
-                $this->activeRelationManager = $key;
+                $this->activeRelationManager = (string) $key;
 
                 return;
             }
         }
 
-        $this->activeRelationManager = array_key_first($managers);
+        $first = array_key_first($managers);
+
+        $this->activeRelationManager = $first === null ? null : (string) $first;
     }
 }

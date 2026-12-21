@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Models\Team;
 use App\Models\Venue;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 /**
@@ -14,10 +15,10 @@ class VenueFactory extends Factory
 {
     public function definition(): array
     {
-        $name = fake()->unique()->words(3, true);
+        $name = fake()->unique()->words(3);
 
         return [
-            'name' => Str::title($name),
+            'name' => Str::title(implode(' ', Arr::wrap($name))),
             'country' => 'GB',
             'notes' => fake()->optional()->sentence(),
         ];

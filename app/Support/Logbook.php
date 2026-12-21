@@ -193,7 +193,7 @@ final class Logbook
             throw ValidationException::withMessages($errors);
         }
 
-        $occurredOn = Date::parse($data['occurred_on'])->toDateString();
+        $occurredOn = Date::parse($data['occurred_on'] ?? null)->toDateString();
         $startTime = $this->normaliseStartTime($data['start_time'] ?? null);
 
         $entry = new LogbookEntry([
@@ -280,7 +280,7 @@ final class Logbook
             }
 
             $entry->fill([
-                'occurred_on' => Date::parse($data['occurred_on'])->toDateString(),
+                'occurred_on' => Date::parse($data['occurred_on'] ?? null)->toDateString(),
                 'start_time' => $this->normaliseStartTime($data['start_time'] ?? null),
                 'activity_label' => $activityLabel,
                 'venue_name' => $venueName,

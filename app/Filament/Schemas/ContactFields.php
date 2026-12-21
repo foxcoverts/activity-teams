@@ -79,7 +79,7 @@ class ContactFields
     }
 
     /**
-     * @return array<string, mixed[]|Heroicon::ExclamationCircle|string>
+     * @return array{icon: Heroicon, color: array<int, string>, hint: string}
      */
     public static function emailVerifiedHint(User $user): array
     {

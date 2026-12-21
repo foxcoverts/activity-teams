@@ -205,7 +205,7 @@ class ActivityAudience extends Model
     public function metBy(User $user, Booking|CarbonInterface|null $asOf = null): bool
     {
         $booking = $asOf instanceof Booking ? $asOf : null;
-        $date = $booking?->qualificationAsOf() ?? $asOf;
+        $date = $asOf instanceof Booking ? $asOf->qualificationAsOf() : $asOf;
 
         if (! $this->meetsRequirementSet($this->defaultRequirementCollection(), $user, $date)) {
             return false;

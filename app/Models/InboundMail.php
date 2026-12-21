@@ -161,7 +161,7 @@ class InboundMail extends Model
                         $data = '';
 
                         foreach ($content->data as $byte) {
-                            $data .= chr((int) $byte);
+                            $data .= chr(((int) $byte) & 0xFF);
                         }
 
                         return $data;

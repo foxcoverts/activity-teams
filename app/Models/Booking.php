@@ -386,7 +386,7 @@ class Booking extends Model implements Commentable
         }
 
         $timezone = $this->timezone;
-        $sessionDay = $this->start_at->copy()->timezone($timezone)->startOfDay();
+        $sessionDay = $this->start_at->copy()->setTimezone($timezone)->startOfDay();
 
         return ! today($timezone)->lt($sessionDay);
     }
@@ -458,7 +458,7 @@ class Booking extends Model implements Commentable
 
     public function qualificationAsOf(): CarbonInterface
     {
-        return $this->end_at->copy()->timezone($this->timezone)->startOfDay();
+        return $this->end_at->copy()->setTimezone($this->timezone)->startOfDay();
     }
 
     /**
@@ -672,9 +672,8 @@ class Booking extends Model implements Commentable
 
     public function relatedLabel(): string
     {
-        $start = $this->start_at->copy()
-            ->timezone($this->timezone)
-            ->locale(config('app.locale'));
+        $start = $this->start_at->copy()->setTimezone($this->timezone);
+        $start->locale(app()->getLocale());
 
         return collect([
             $start->isoFormat('ddd D MMM YYYY HH:mm'),
@@ -691,8 +690,7 @@ class Booking extends Model implements Commentable
 
         if ($this->start_at !== null) {
             $parts[] = $this->start_at->copy()
-                ->timezone($this->timezone)
-                ->locale(config('app.locale'))
+                ->setTimezone($this->timezone)
                 ->format('j M Y, H:i');
         }
 

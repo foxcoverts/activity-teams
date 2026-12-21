@@ -36,6 +36,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class Logbook extends Page implements HasTable
@@ -454,6 +455,11 @@ class Logbook extends Page implements HasTable
 
         return response()->streamDownload(function () use ($logbook, $entries, $headers): void {
             $handle = fopen('php://output', 'w');
+
+            if ($handle === false) {
+                throw new RuntimeException('Unable to open the output stream for the logbook export.');
+            }
+
             fputcsv($handle, $headers);
 
             foreach ($entries as $entry) {

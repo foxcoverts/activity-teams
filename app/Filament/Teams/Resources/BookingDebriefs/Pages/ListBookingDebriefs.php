@@ -7,13 +7,14 @@ namespace App\Filament\Teams\Resources\BookingDebriefs\Pages;
 use App\Filament\Teams\Resources\BookingDebriefs\BookingDebriefResource;
 use App\Filament\Teams\Resources\Bookings\BookingResource;
 use Filament\Resources\Pages\ListRecords;
+use Illuminate\Contracts\Support\Htmlable;
 
 class ListBookingDebriefs extends ListRecords
 {
     protected static string $resource = BookingDebriefResource::class;
 
     /**
-     * @return array<string, string|null>
+     * @return array<int|string, Htmlable|string>
      */
     public function getBreadcrumbs(): array
     {

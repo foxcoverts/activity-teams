@@ -36,7 +36,7 @@ class BookingInvitationNotification extends Notification implements ClearsWhenSu
         $this->booking->loadMissing('venue');
 
         return collect([
-            $this->booking->start_at?->copy()->timezone($this->booking->timezone)->locale(config('app.locale'))->format('j M Y, H:i'),
+            $this->booking->start_at?->copy()->setTimezone($this->booking->timezone)->format('j M Y, H:i'),
             $this->booking->venue?->name,
         ])->filter()->implode(' · ');
     }

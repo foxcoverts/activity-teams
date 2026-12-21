@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Support\MarkSubjectInboxRead;
 use Filament\Actions\EditAction;
 use Filament\Resources\Pages\ViewRecord;
+use Illuminate\Contracts\Support\Htmlable;
 
 class ViewNewsPost extends ViewRecord
 {
@@ -29,7 +30,7 @@ class ViewNewsPost extends ViewRecord
         }
     }
 
-    public function getTitle(): string
+    public function getTitle(): Htmlable|string
     {
         return $this->getRecordTitle();
     }

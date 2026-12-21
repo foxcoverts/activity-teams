@@ -28,7 +28,7 @@ enum InvitationStatus: string implements HasColor, HasIcon, HasLabel
     }
 
     /**
-     * @return array<int|string, string>
+     * @return array<int, string>
      */
     public function getColor(): array
     {

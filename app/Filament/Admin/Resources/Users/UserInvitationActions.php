@@ -100,7 +100,7 @@ class UserInvitationActions
             });
     }
 
-    public static function reportOnField(ValidationException $exception, Schema $schema, string $field): never
+    public static function reportOnField(ValidationException $exception, Schema $schema, int|string $field): never
     {
         $component = $schema->getFlatComponents(withHidden: true)[$field] ?? null;
         $path = $component instanceof Component ? $component->getStatePath() : $field;

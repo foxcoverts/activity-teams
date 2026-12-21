@@ -74,7 +74,7 @@ class ListUsers extends ListRecords
                             (bool) ($data['under_18'] ?? false),
                         );
                     } catch (ValidationException $validationException) {
-                        UserInvitationActions::reportOnField($validationException, $schema, collect($validationException->errors())->keys()->first() ?? 'email');
+                        UserInvitationActions::reportOnField($validationException, $schema, array_key_first($validationException->errors()) ?? 'email');
                     }
 
                     Notification::make()->success()->title(__('Person added and invitation sent'))->send();

@@ -51,7 +51,7 @@ enum ScheduleNudgeTier: string
     {
         $ladder = self::ladder();
 
-        return $ladder[array_key_last($ladder)];
+        return $ladder[count($ladder) - 1];
     }
 
     public function days(): int

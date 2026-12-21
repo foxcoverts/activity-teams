@@ -23,6 +23,9 @@ class NewsFeedController extends Controller
         return $this->feed($request, $user, 'feeds.news-rss', 'application/rss+xml');
     }
 
+    /**
+     * @param  view-string  $view
+     */
     private function feed(Request $request, User $user, string $view, string $contentType): Response
     {
         $posts = NewsPost::query()

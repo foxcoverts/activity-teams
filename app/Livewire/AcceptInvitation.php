@@ -260,7 +260,15 @@ class AcceptInvitation extends SimplePage
     {
         $data = $this->form->getState();
 
-        $user = $accept->createAccount($this->invitation(), $data);
+        $user = $accept->createAccount($this->invitation(), [
+            'name' => $data['name'] ?? null,
+            'email' => $data['email'],
+            'password' => $data['password'],
+            'timezone' => $data['timezone'],
+            'phone' => $data['phone'] ?? null,
+            'emergency_name' => $data['emergency_name'] ?? null,
+            'emergency_phone' => $data['emergency_phone'] ?? null,
+        ]);
 
         Auth::login($user);
 

@@ -3,6 +3,7 @@
 namespace App\Filament\Bookings;
 
 use App\Enums\BookingAttendeeStatus;
+use App\Enums\PastBookingAttendeeStatus;
 use App\Models\Booking;
 use App\Tours\TourTarget;
 use Filament\Actions\ActionGroup;
@@ -21,7 +22,7 @@ class BookingViewRespondActions
             ->extraDropdownAttributes(TourTarget::attributes('member.booking.respond-choice'));
     }
 
-    private static function status(mixed $livewire): BookingAttendeeStatus
+    private static function status(mixed $livewire): BookingAttendeeStatus|PastBookingAttendeeStatus
     {
         $record = is_object($livewire) && method_exists($livewire, 'getRecord')
             ? $livewire->getRecord()

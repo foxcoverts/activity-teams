@@ -47,7 +47,7 @@ class BookingDebriefsTable
                             ->select('start_at')
                             ->whereColumn('bookings.id', 'booking_debriefs.booking_id')
                             ->limit(1),
-                        $direction,
+                        $direction === 'desc' ? 'desc' : 'asc',
                     )),
                 TextColumn::make('hours')
                     ->label(__('Hours'))
