@@ -459,13 +459,12 @@ class AddBookingTest extends TestCase
         $privateVenue->refresh();
         $this->assertSame('Updated private room', $privateVenue->name);
         $this->assertSame($originalSequence + 2, $booking->sequence);
-        $this->assertSame(
+        $this->assertCount(
             0,
             $booking->activities()
                 ->where('event', 'updated')
                 ->get()
-                ->filter(fn ($activity): bool => collect(ActivityChanges::attributes($activity))->isEmpty())
-                ->count(),
+                ->filter(fn ($activity): bool => collect(ActivityChanges::attributes($activity))->isEmpty()),
             'Sequence-only private venue edits must not leave a blank booking activity.',
         );
 

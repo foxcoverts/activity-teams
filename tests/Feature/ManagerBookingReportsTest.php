@@ -191,8 +191,8 @@ class ManagerBookingReportsTest extends TestCase
         $year = (int) now()->year;
 
         $this->assertSame(1, $this->reports->pastTentativeLiveCount($this->team));
-        $this->assertSame(1, $this->reports->pastTentativeBookings($this->team, $year)->count());
-        $this->assertSame(0, $this->reports->pastTentativeBookings($this->team, $year - 1)->count());
+        $this->assertCount(1, $this->reports->pastTentativeBookings($this->team, $year));
+        $this->assertCount(0, $this->reports->pastTentativeBookings($this->team, $year - 1));
 
         $byActivity = $this->reports->breakdownByActivity($this->team, $year);
         $this->assertTrue($byActivity->contains(fn (array $row): bool => $row['label'] === 'Top rope' && $row['confirmed']['current'] === 1));
