@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\EquipmentSetGroupFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -31,6 +32,11 @@ use Illuminate\Validation\ValidationException;
  *
  * @mixin \Eloquent
  */
+#[Fillable([
+    'team_id',
+    'label',
+    'rank',
+])]
 class EquipmentSetGroup extends Model
 {
     /** @use HasFactory<EquipmentSetGroupFactory> */
@@ -39,12 +45,6 @@ class EquipmentSetGroup extends Model
     use HasUlids;
 
     public const DEFAULT_LABEL = 'Equipment';
-
-    protected $fillable = [
-        'team_id',
-        'label',
-        'rank',
-    ];
 
     /**
      * @return array<string, string>

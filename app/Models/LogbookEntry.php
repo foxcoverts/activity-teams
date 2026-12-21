@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Casts\AsTimezone;
 use Carbon\CarbonTimeZone;
 use Database\Factories\LogbookEntryFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -38,27 +39,26 @@ use Illuminate\Support\Carbon;
  *
  * @mixin \Eloquent
  */
+#[Fillable([
+    'user_id',
+    'booking_id',
+    'occurred_on',
+    'start_time',
+    'timezone',
+    'activity_label',
+    'venue_name',
+    'role',
+    'hours',
+    'participant_count',
+    'weather',
+    'notes',
+])]
 class LogbookEntry extends Model
 {
     /** @use HasFactory<LogbookEntryFactory> */
     use HasFactory;
 
     use HasUlids;
-
-    protected $fillable = [
-        'user_id',
-        'booking_id',
-        'occurred_on',
-        'start_time',
-        'timezone',
-        'activity_label',
-        'venue_name',
-        'role',
-        'hours',
-        'participant_count',
-        'weather',
-        'notes',
-    ];
 
     protected function casts(): array
     {

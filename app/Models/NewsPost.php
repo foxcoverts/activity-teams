@@ -8,6 +8,7 @@ use App\Jobs\NotifyDueNewsPosts;
 use App\Notifications\NewsPublishedNotification;
 use App\Support\Slug;
 use Database\Factories\NewsPostFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -57,6 +58,15 @@ use Spatie\Activitylog\Support\LogOptions;
  *
  * @mixin \Eloquent
  */
+#[Fillable([
+    'title',
+    'slug',
+    'body',
+    'team_id',
+    'author_id',
+    'published_at',
+    'notified_at',
+])]
 class NewsPost extends Model
 {
     use Concerns\PrunesInboxOnDelete;
@@ -67,16 +77,6 @@ class NewsPost extends Model
     use HasUlids;
     use LogsActivity;
     use SoftDeletes;
-
-    protected $fillable = [
-        'title',
-        'slug',
-        'body',
-        'team_id',
-        'author_id',
-        'published_at',
-        'notified_at',
-    ];
 
     /**
      * @return array<string, string>

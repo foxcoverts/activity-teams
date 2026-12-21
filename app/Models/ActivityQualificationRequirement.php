@@ -6,6 +6,7 @@ use App\Qualifications\PermitType;
 use App\Qualifications\QualificationCatalogue;
 use Carbon\CarbonInterface;
 use Database\Factories\ActivityQualificationRequirementFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -39,6 +40,16 @@ use Spatie\Activitylog\Support\LogOptions;
  *
  * @mixin \Eloquent
  */
+#[Fillable([
+    'id',
+    'activity_audience_id',
+    'activity_audience_centre_requirement_id',
+    'created_at',
+    'updated_at',
+    'kind',
+    'criteria',
+    'sort',
+])]
 class ActivityQualificationRequirement extends Model
 {
     /** @use HasFactory<ActivityQualificationRequirementFactory> */
@@ -46,17 +57,6 @@ class ActivityQualificationRequirement extends Model
 
     use HasUlids;
     use LogsActivity;
-
-    protected $fillable = [
-        'id',
-        'activity_audience_id',
-        'activity_audience_centre_requirement_id',
-        'created_at',
-        'updated_at',
-        'kind',
-        'criteria',
-        'sort',
-    ];
 
     protected function casts(): array
     {

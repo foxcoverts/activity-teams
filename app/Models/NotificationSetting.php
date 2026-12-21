@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\MailChannel;
 use App\Enums\MailGroup;
 use Database\Factories\NotificationSettingFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -30,19 +31,18 @@ use Illuminate\Support\Carbon;
  *
  * @mixin \Eloquent
  */
+#[Fillable([
+    'user_id',
+    'subject_type',
+    'subject_id',
+    'preferences',
+])]
 class NotificationSetting extends Model
 {
     /** @use HasFactory<NotificationSettingFactory> */
     use HasFactory;
 
     use HasUlids;
-
-    protected $fillable = [
-        'user_id',
-        'subject_type',
-        'subject_id',
-        'preferences',
-    ];
 
     /**
      * @return array<string, string>

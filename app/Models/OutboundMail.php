@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\OutboundMailStatus;
 use Database\Factories\OutboundMailFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -32,20 +33,19 @@ use Illuminate\Support\Carbon;
  *
  * @mixin \Eloquent
  */
+#[Fillable([
+    'message_id',
+    'recipient',
+    'user_id',
+    'status',
+    'mailable',
+])]
 class OutboundMail extends Model
 {
     /** @use HasFactory<OutboundMailFactory> */
     use HasFactory;
 
     use HasUlids;
-
-    protected $fillable = [
-        'message_id',
-        'recipient',
-        'user_id',
-        'status',
-        'mailable',
-    ];
 
     protected function casts(): array
     {

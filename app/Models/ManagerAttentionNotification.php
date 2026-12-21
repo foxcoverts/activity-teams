@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ScheduleNudgeTier;
 use App\Enums\TentativeTriage;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -27,17 +28,16 @@ use Illuminate\Support\Carbon;
  *
  * @mixin \Eloquent
  */
+#[Fillable([
+    'user_id',
+    'booking_id',
+    'triage',
+    'nudge_tier',
+    'notified_at',
+])]
 class ManagerAttentionNotification extends Model
 {
     use HasUlids;
-
-    protected $fillable = [
-        'user_id',
-        'booking_id',
-        'triage',
-        'nudge_tier',
-        'notified_at',
-    ];
 
     protected function casts(): array
     {

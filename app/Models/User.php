@@ -25,6 +25,7 @@ use Filament\Models\Contracts\HasDefaultTenant;
 use Filament\Models\Contracts\HasTenants;
 use Filament\Panel;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -119,6 +120,24 @@ use Spatie\Activitylog\Support\LogOptions;
  *
  * @phpstan-consistent-constructor
  */
+#[Fillable([
+    'name',
+    'email',
+    'phone',
+    'emergency_name',
+    'emergency_phone',
+    'password',
+    'timezone',
+    'under_18',
+    'suspended',
+    'oversight',
+    'is_system_admin',
+    'feed_token',
+    'mail_preferences',
+    'privacy_notice_accepted_at',
+    'profile_confirmed_at',
+    'tours_auto_start',
+])]
 class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery, HasAvatar, HasDefaultTenant, HasEmailAuthentication, HasTenants, MustVerifyEmail
 {
     use Concerns\HasUid;
@@ -130,25 +149,6 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     use LogsActivity;
     use Notifiable;
     use SoftDeletes;
-
-    protected $fillable = [
-        'name',
-        'email',
-        'phone',
-        'emergency_name',
-        'emergency_phone',
-        'password',
-        'timezone',
-        'under_18',
-        'suspended',
-        'oversight',
-        'is_system_admin',
-        'feed_token',
-        'mail_preferences',
-        'privacy_notice_accepted_at',
-        'profile_confirmed_at',
-        'tours_auto_start',
-    ];
 
     protected $hidden = [
         'password',

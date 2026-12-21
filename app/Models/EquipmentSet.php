@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\EquipmentSetFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -31,18 +32,17 @@ use Illuminate\Support\Carbon;
  *
  * @mixin \Eloquent
  */
+#[Fillable([
+    'team_id',
+    'equipment_set_group_id',
+    'name',
+])]
 class EquipmentSet extends Model
 {
     /** @use HasFactory<EquipmentSetFactory> */
     use HasFactory;
 
     use HasUlids;
-
-    protected $fillable = [
-        'team_id',
-        'equipment_set_group_id',
-        'name',
-    ];
 
     /**
      * @return BelongsTo<Team, $this>

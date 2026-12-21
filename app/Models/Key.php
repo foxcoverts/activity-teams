@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Filament\Support\Person;
 use Database\Factories\KeyFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -38,6 +39,10 @@ use Spatie\Activitylog\Support\LogOptions;
  *
  * @mixin \Eloquent
  */
+#[Fillable([
+    'name',
+    'holder_id',
+])]
 class Key extends Model
 {
     use Concerns\PrunesInboxOnDelete;
@@ -49,11 +54,6 @@ class Key extends Model
     use LogsActivity;
 
     public const CUPBOARD = 'cupboard';
-
-    protected $fillable = [
-        'name',
-        'holder_id',
-    ];
 
     public function getActivitylogOptions(): LogOptions
     {

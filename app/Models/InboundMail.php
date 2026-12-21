@@ -6,6 +6,7 @@ use App\Enums\CalendarMethod;
 use App\Enums\InboundMailOutcome;
 use App\Support\InboundCalendar;
 use Database\Factories\InboundMailFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
@@ -48,26 +49,25 @@ use InvalidArgumentException;
  *
  * @mixin \Eloquent
  */
+#[Fillable([
+    'body',
+    'from_address',
+    'to_address',
+    'subject',
+    'calendar_method',
+    'outcome',
+    'outcome_detail',
+    'resource_type',
+    'resource_id',
+    'handled_at',
+    'reviewed_at',
+])]
 class InboundMail extends Model
 {
     /** @use HasFactory<InboundMailFactory> */
     use HasFactory;
 
     use HasUlids;
-
-    protected $fillable = [
-        'body',
-        'from_address',
-        'to_address',
-        'subject',
-        'calendar_method',
-        'outcome',
-        'outcome_detail',
-        'resource_type',
-        'resource_id',
-        'handled_at',
-        'reviewed_at',
-    ];
 
     protected function casts(): array
     {

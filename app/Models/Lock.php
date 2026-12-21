@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\LockFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -42,6 +43,9 @@ use Spatie\Activitylog\Support\LogOptions;
  *
  * @mixin \Eloquent
  */
+#[Fillable([
+    'name',
+])]
 class Lock extends Model
 {
     /** @use HasFactory<LockFactory> */
@@ -49,10 +53,6 @@ class Lock extends Model
 
     use HasUlids;
     use LogsActivity;
-
-    protected $fillable = [
-        'name',
-    ];
 
     public function getActivitylogOptions(): LogOptions
     {

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\WeatherCondition;
 use Database\Factories\BookingDebriefFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -36,22 +37,21 @@ use Illuminate\Support\Carbon;
  *
  * @mixin \Eloquent
  */
+#[Fillable([
+    'booking_id',
+    'hours',
+    'participant_count',
+    'weather',
+    'notes',
+    'completed_at',
+    'completed_by_id',
+])]
 class BookingDebrief extends Model
 {
     /** @use HasFactory<BookingDebriefFactory> */
     use HasFactory;
 
     use HasUlids;
-
-    protected $fillable = [
-        'booking_id',
-        'hours',
-        'participant_count',
-        'weather',
-        'notes',
-        'completed_at',
-        'completed_by_id',
-    ];
 
     protected function casts(): array
     {

@@ -10,6 +10,7 @@ use App\Enums\ScheduleNudgeTier;
 use App\Support\DeclinedSessions;
 use App\Support\ManagerAttention;
 use App\Support\ResolveBookingInvitationInbox;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Carbon;
@@ -41,24 +42,23 @@ use Illuminate\Support\Str;
  *
  * @phpstan-consistent-constructor
  */
+#[Fillable([
+    'status',
+    'comment',
+    'token',
+    'calendar_imip_at',
+    'invitation_nudge_tier',
+    'session_reminded_at',
+    'attendance_confirmed_at',
+    'logbook_ignored_at',
+    'logbook_nudged_at',
+    'declined_sessions',
+])]
 class BookingAttendance extends Pivot
 {
     protected $table = 'booking_user';
 
     public $incrementing = false;
-
-    protected $fillable = [
-        'status',
-        'comment',
-        'token',
-        'calendar_imip_at',
-        'invitation_nudge_tier',
-        'session_reminded_at',
-        'attendance_confirmed_at',
-        'logbook_ignored_at',
-        'logbook_nudged_at',
-        'declined_sessions',
-    ];
 
     protected $attributes = [
         'status' => BookingAttendeeStatus::NeedsAction->value,

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\MailBounceFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -30,23 +31,22 @@ use Illuminate\Support\Carbon;
  *
  * @mixin \Eloquent
  */
+#[Fillable([
+    'outbound_mail_id',
+    'provider',
+    'provider_message_id',
+    'category',
+    'action',
+    'message',
+    'hard',
+    'bounced_at',
+])]
 class MailBounce extends Model
 {
     /** @use HasFactory<MailBounceFactory> */
     use HasFactory;
 
     use HasUlids;
-
-    protected $fillable = [
-        'outbound_mail_id',
-        'provider',
-        'provider_message_id',
-        'category',
-        'action',
-        'message',
-        'hard',
-        'bounced_at',
-    ];
 
     protected function casts(): array
     {

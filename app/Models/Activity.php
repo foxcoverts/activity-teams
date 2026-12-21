@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\ActivityFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -44,6 +45,11 @@ use Spatie\Activitylog\Support\LogOptions;
  *
  * @mixin \Eloquent
  */
+#[Fillable([
+    'name',
+    'description',
+    'requires_activity_label',
+])]
 class Activity extends Model
 {
     /** @use HasFactory<ActivityFactory> */
@@ -51,12 +57,6 @@ class Activity extends Model
 
     use HasUlids;
     use LogsActivity;
-
-    protected $fillable = [
-        'name',
-        'description',
-        'requires_activity_label',
-    ];
 
     protected $attributes = [
         'requires_activity_label' => false,

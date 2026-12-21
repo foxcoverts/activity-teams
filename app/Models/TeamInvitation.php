@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\TeamInvitationFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -33,6 +34,16 @@ use Illuminate\Support\Carbon;
  * @mixin \Eloquent
  */
 #[UseFactory(TeamInvitationFactory::class)]
+#[Fillable([
+    'team_id',
+    'user_id',
+    'email',
+    'token',
+    'sent_at',
+    'expires_at',
+    'declined_at',
+    'revoked_at',
+])]
 class TeamInvitation extends Model
 {
     /** @use HasFactory<TeamInvitationFactory> */
@@ -41,17 +52,6 @@ class TeamInvitation extends Model
     use HasUlids;
 
     public const VALID_DAYS = 14;
-
-    protected $fillable = [
-        'team_id',
-        'user_id',
-        'email',
-        'token',
-        'sent_at',
-        'expires_at',
-        'declined_at',
-        'revoked_at',
-    ];
 
     protected $hidden = [
         'token',

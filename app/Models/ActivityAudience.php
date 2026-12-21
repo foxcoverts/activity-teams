@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Carbon\CarbonInterface;
 use Database\Factories\ActivityAudienceFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -41,6 +42,10 @@ use Spatie\Activitylog\Support\LogOptions;
  *
  * @mixin \Eloquent
  */
+#[Fillable([
+    'activity_id',
+    'audience_id',
+])]
 class ActivityAudience extends Model
 {
     /** @use HasFactory<ActivityAudienceFactory> */
@@ -48,11 +53,6 @@ class ActivityAudience extends Model
 
     use HasUlids;
     use LogsActivity;
-
-    protected $fillable = [
-        'activity_id',
-        'audience_id',
-    ];
 
     protected static function booted(): void
     {
