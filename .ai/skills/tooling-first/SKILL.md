@@ -48,6 +48,7 @@ Use Rector when the same edit applies in more than one place.
 - Raise one step at a time. Each step that changes code gets its own commit, named after the rule that changed it. Steps that propose no changes may be bundled into the next commit. One PR may carry several steps.
 - Never raise a Rector level in the same PR as a PHPStan level change.
 - `--unsigned` commits stay local. Run `--resign` before any push, then `--check-signatures`.
+- When a level belongs in its own PR, end the run there with `--to=LEVEL` and start the next branch from it. If a run was split across branches afterwards, run `--resign` on the branch with the newest commits. The other branches move with it.
 
 ## PHPStan
 
