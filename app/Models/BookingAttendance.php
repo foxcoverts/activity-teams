@@ -12,6 +12,7 @@ use App\Support\ManagerAttention;
 use App\Support\ResolveBookingInvitationInbox;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Attributes\WithoutIncrementing;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Carbon;
@@ -56,10 +57,9 @@ use Illuminate\Support\Str;
     'declined_sessions',
 ])]
 #[Table(name: 'booking_user')]
+#[WithoutIncrementing]
 class BookingAttendance extends Pivot
 {
-    public $incrementing = false;
-
     protected $attributes = [
         'status' => BookingAttendeeStatus::NeedsAction->value,
         'comment' => null,
