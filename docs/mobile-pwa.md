@@ -1,6 +1,6 @@
 # Mobile / PWA — dedicated member phone client
 
-Priorities and design for a **dedicated mobile PWA** at `/m`, separate from the Filament desktop site. Not a relaunch blocker, not a native app commitment, and not a formal user story yet — this note is the holding place (same role as [merchandise-stash-domain](stories/merchandise-stash-domain.md)).
+Design reference for the **dedicated mobile PWA** at `/m`, separate from the Filament desktop site. The MVP is [US-98 Mobile Phone App (PWA)](stories/US-98-mobile-phone-app.md). Engineering rules and shipped UI patterns for agents live in the `mobile-pwa` skill (`.ai/skills/mobile-pwa/SKILL.md`); this doc holds the product decisions, design and roadmap.
 
 **Direction:** `/m` is the primary member phone experience over time (browser and installed). Filament remains desktop / full site / admin density. Install is optional progressive enhancement, not a feature gate.
 
@@ -8,12 +8,9 @@ Priorities and design for a **dedicated mobile PWA** at `/m`, separate from the 
 
 | Piece | Status |
 | --- | --- |
-| **Early installable shell** | Done — `public/site.webmanifest` (`start_url` `/m`, `scope` `/m`), [`public/sw.js`](../public/sw.js) + offline fallback. |
-| **Dedicated `/m` client (MVP)** | Slices 0–5 done (shell, bookings, inbox, person/contact/roster, offline read, Home triage) and the auto-switch is built. Next: rollout — set `MOBILE_AUTO_SWITCH=true` in production. |
-| **Offline read — today and tomorrow (MVP Slice 4)** | Done — product owner verified offline reads locally. Rota, booking details and permitted guest-list people (contacts, quals, keys) warm into IndexedDB; local US-58 with audit sync. |
-| **Whole-team directory / rollcall + write outbox** | Beyond MVP — design kept below. |
-
-Phase 0 must not be described as “offline ready” or as the finished mobile product. Auto-switch Filament → `/m` stays **off** until MVP slices pass.
+| **MVP** (shell, Bookings, Inbox, person / contact / roster, offline read, Home) | Done — product owner verified offline reads locally. |
+| **Auto-switch** (phones on Filament → `/m`) | Built, off. Turning on `MOBILE_AUTO_SWITCH=true` in production is the release. |
+| **After MVP** (agenda filter, comments, tasks, calendar, profile, team directory, rollcall / debrief) | Not started — see [After MVP](#after-mvp) and [Beyond MVP](#beyond-mvp--tiered-cache-and-write-outbox). |
 
 ## Product decision
 
@@ -84,7 +81,7 @@ Stay inside Laravel, Vite 8, Tailwind 4, session auth. Do **not** introduce Iner
 | **Offline** | [`public/sw.js`](../public/sw.js) precaches the `/m/offline` shell and its build assets; navigate miss → shell or fallback; IndexedDB (`resources/js/mobile/cache/*`) for booking and person snapshots | See Slice 4 |
 | **Not for `/m`** | Filament panels, Livewire as the offline path, a separate Node BFF | Offline Livewire is the trap already rejected |
 
-**Shell shape:** prefer a mobile app shell (Blade layout + client-side screen swaps for hub → booking → person) so offline navigation does not depend on fetching new Livewire HTML. Multi-page Blade is fine for early spikes.
+**Shell shape:** online screens are multi-page Blade; the offline shell swaps booking and person screens client-side so offline navigation never depends on fetching new HTML.
 
 **Manifest:** `start_url` → `/m`; `scope: "/m"` so View full site opens Filament in the **browser** (intentional).
 
@@ -96,11 +93,11 @@ Stay inside Laravel, Vite 8, Tailwind 4, session auth. Do **not** introduce Iner
 
 ## Equivalence map and routing
 
-**Equivalence map (from day one):** one shared resolver (e.g. `MobileUrl` / `FilamentMobileEquivalent`) maps Filament (and other internal) URLs ↔ `/m` routes. Expand as each screen ships. Same map for inbound redirects, outbound links, markdown rewrite, and later mail/inbox deep links. Do not invent one-off redirects per feature.
+**Equivalence map:** one shared resolver, `App\Support\Mobile\MobileUrl`, maps Filament (and other internal) URLs ↔ `/m` routes. Expand as each screen ships. Same map for inbound redirects, outbound links, markdown rewrite, and later mail/inbox deep links. Do not invent one-off redirects per feature.
 
 ### Phone browser (map + sticky full-site)
 
-Behind config flag `mobile.auto_switch` (or env) — **off until MVP**:
+Behind config flag `mobile.auto_switch` (`MOBILE_AUTO_SWITCH`) — **off until rollout**:
 
 1. On a phone Filament request, if **not** sticky: resolve `/m` equivalent. Mapped → redirect. Unmapped → stay on Filament.
 2. **View full site** → Filament + session sticky flag.
@@ -130,11 +127,9 @@ Rectangle = phone. **end-on = into**; **start-on = out**:
 
 Also on More stubs / unmapped “open on full site”. Pure `/m` destinations use neither. Copy: British/member-safe (do not mention system admin on member surfaces).
 
-## Revised MVP (member phone core)
+## MVP (member phone core)
 
-Earlier “on-the-day read only” assumed layering PWA onto Filament. With `/m` as primary phone UX, that bar is too low.
-
-**MVP test:** a member can land on `/m`, see what’s relevant, open a booking, respond to an invite, dig into on-the-day people/contacts when online — and, after one online visit to Bookings, still read today’s and tomorrow’s bookings, guest lists and permitted people (contacts behind local US-58, quals, keys) when offline — without needing Filament for that loop. Everything else → **View full site**.
+**MVP test (met):** a member can land on `/m`, see what’s relevant, open a booking, respond to an invite, dig into on-the-day people/contacts when online — and, after one online visit to Bookings, still read today’s and tomorrow’s bookings, guest lists and permitted people (contacts behind local US-58, quals, keys) when offline — without needing Filament for that loop. Everything else → **View full site**.
 
 ### In MVP
 
@@ -151,10 +146,6 @@ Today-anchored Bookings agenda with a my-rota / all filter (sticky app preferenc
 **Merchandise:** not part of `/m` MVP. After this MVP lands, merch on `/m` is a separate product call; if pursued, build it in the **merch feature area**, not as an ad-hoc More stub here.
 
 Admin density, kit ops, documents setup — **View full site**.
-
-### Steal Filament UX that already fits a phone
-
-Before inventing `/m` patterns, **reuse Member (and other) Filament UI that already works in a narrow viewport**: attendance colour bars, booking-row chips (time, venue, team brand, response, lead), status colours from `Palette` / enums, icons, British copy, and similar list density. Prefer shared Support helpers, Blade partials, or CSS classes over a parallel visual language. Skip dense desktop-only chrome (multi-column forms, tenant switcher). **Tables are unlikely to be the right `/m` view** — prefer stacked rows, push screens, and chips (dashboard widget rows are the better inheritance than Filament resource tables). When something is almost right, adapt it rather than redesigning from scratch.
 
 ### UI patterns (shipped)
 
@@ -250,7 +241,7 @@ Target IA once the action map is largely on `/m` — detect nav behaviour now, b
 - **Motion:** soft page enter + View Transitions between `/m` screens (push/back/tab). Honour `prefers-reduced-motion`. Filament exits stay hard navigations (no fake slide).
 - **Pull-to-refresh:** shell-wide. Default reloads the page; **Bookings** soft-refreshes via `GET /m/data/bookings` and re-renders the list. Extend the same pattern as other `/m/data/*` reads land.
 - **`/m/data/*`:** light read contracts for the phone client (session auth). Start with bookings rota; expand per screen rather than inventing parallel Blade-only shapes.
-- **Settings (`/m/settings`):** More → Settings — phone-client prefs, future appearance toggle, and any app diagnostics/stats discovered along the way. Not a Filament surface; no out icon.
+- **Settings (`/m/settings`):** More → Settings — appearance and other phone-client prefs, offline warm status, and app diagnostics. Not a Filament surface; no out icon.
 - **Top bar:** Back (when stack depth > 0), title; quiet **Offline** pill when disconnected / serving cache. Prefer **pull-to-refresh** over a Reload button. Explicit retry only on dead-end offline fallback if pull isn’t available.
 - **Offline fallback:** listen for `online` / `visibilitychange`, and/or periodically probe **`/m/api/ok`** (or `/up`-style); on success, auto-navigate back to `/m` (or last intended URL). Prefer a real request over `navigator.onLine` alone. `/m/api/ok` returns the signed-in viewer id (and a CSRF token for audit sync) so a reconnect can confirm it is still the same person.
 - **Bottom tabs (≤4):** Home · **Bookings** · Inbox · More.
@@ -344,15 +335,15 @@ Single column, same online/offline:
 - **Don’t make tab roots Filament hops** — Home / Bookings / Inbox / More stay on `/m`.
 - Offline: keep tab bar; dead-end only for uncacheable routes → fallback with Home.
 
-## Member panel → first-draft `/m` nav
+## Member panel → `/m` nav
 
-Rule: anything in today’s Member panel nav (or Account user-menu cluster) appears in the first-draft `/m` IA. **Tab roots are always `/m` screens** — empty/incomplete landings that fill in before ship; a landing may offer a link to the matching Filament area (out icon), but the tab itself never redirects there. **More menu rows** (and nested Account/Teams rows) may Filament-exit until native. Only omit when **explicitly justified**. No silent drops.
+Rule: anything in today’s Member panel nav (or Account user-menu cluster) appears in the `/m` IA. **Tab roots are always `/m` screens**; a landing may offer a link to the matching Filament area (out icon), but the tab itself never redirects there. **More menu rows** (and nested Account/Teams rows) may Filament-exit until native. Only omit when **explicitly justified**. No silent drops.
 
-| Member surface | Today | First-draft `/m` | Notes |
+| Member surface | Filament | `/m` | Notes |
 | --- | --- | --- | --- |
 | **Home** | Sidebar | Home tab root — member dashboard sections (Slice 5) | Never a Filament tab hop |
 | **Calendar** | Sidebar | Under Bookings (agenda first; month later) | Not a fifth tab |
-| **Bookings** | Sidebar | Bookings tab root → agenda as Slice 1 fills in | Stay on `/m` |
+| **Bookings** | Sidebar | Bookings tab root → rota list (agenda later) | Stay on `/m` |
 | **News** | Sidebar | More → News; inbox deep links when mapped | At least as early as Qualifications; stub → full site OK |
 | **Tasks** | Sidebar | More → Tasks; also on booking when linked | Not a primary tab |
 | **Inbox** | Personal | Inbox tab root only | Optional Filament link on landing |
@@ -363,48 +354,25 @@ Rule: anything in today’s Member panel nav (or Account user-menu cluster) appe
 | **Account (cluster)** | User menu / `/account/` | More → Account → option list | App cluster even when rows Filament-exit. Later: avatar/name summary header |
 | **Help** | Resource + user menu | **Omit** unless app-only tours exist | Filament tours don’t help from `/m` |
 | **Teams** (cross-panel) | Sidebar | More → Teams → light team menu | Not a Filament panel hop. Later: team switcher + Everything |
-| **Settings** (app-only) | — | More → Settings (`/m/settings`) | In-app only: appearance prefs later, device/app stats; never Filament-exit |
+| **Settings** (app-only) | — | More → Settings (`/m/settings`) | In-app only: appearance, offline status, device/app stats; never Filament-exit |
 | **Admin** (cross-panel) | Sidebar | More → View full site / Admin (out icon) | Filament-only by design |
 
-**First-draft chrome:** tabs Home · Bookings · Inbox · More — each tab root is an in-app `/m` screen from Slice 0. Complete More roster (Filament links OK on rows).
+**Chrome:** tabs Home · Bookings · Inbox · More, each an in-app `/m` screen. More lists every row above; rows may exit to Filament until native.
 
-## Build sequence
+## MVP slices (shipped)
 
-Shell first, then modules until the MVP test passes. Prefer vertical value over long empty chrome.
+| Slice | What shipped | Done when |
+| --- | --- | --- |
+| 0 — Shell | Top bar, pull-to-refresh, tabs Home · Bookings · Inbox · More; manifest `start_url` and scope `/m`; offline page with `/m/api/ok` probe | Phone lands in `/m`; all four tab roots are `/m`; can hop to Filament and back |
+| 1 — Bookings | Rota list (`GET /m/data/bookings`), booking detail (`GET /m/data/bookings/{id}`), respond online with lead step-down confirm, first `MobileUrl` mappings | Bookings → booking → respond without Filament |
+| 2 — Inbox | `/m/inbox` list and open via `MobileUrl::preferMobile()`; cog to notification settings | Notification → `/m` booking (or explicit full site if unmapped) |
+| 3 — Person / contact / roster | `/m/bookings/{booking}/people/{user}`; US-18/19 contact behind US-58; lead/manager quals and keys | On-the-day contact and roster work online |
+| 4 — Offline read | See [Offline read design](#offline-read-design-today-and-tomorrow) | After one online warm, Bookings → booking → permitted person → Back works offline; a booking warmed tonight is readable tomorrow |
+| 5 — Home | Member dashboard sections via `MobileHomePresenter`; non-`/m` destinations exit through `MobileUrl::fullSite()` | Home is useful triage |
 
-### Slice 0 — `/m` shell ✅
+**Deferred from the slices:** today-anchored continuous agenda and the my-rota / all filter (Slice 1).
 
-- Layout: top bar, pull-to-refresh, tabs Home · Bookings · Inbox · More
-- **Tab roots stay on `/m`** (incomplete landings + optional “Open on full site” OK)
-- More: Member checklist including Account + Teams push clusters; Report an incident always; Open app on Filament (in icon)
-- Equivalence map + sticky full-site (auto-switch still off)
-- Manifest `start_url` `/m`, scope `/m`
-- Offline page: `online` + `/m/api/ok` probe → reload the intended URL (fall back to `/m` only if the document is `/offline.html`)
-- **Done when:** phone lands in `/m`, all four tabs open `/m` roots, can hop to Filament from landings/More and back
-
-### Slice 1 — Bookings spine ✅
-
-- **List:** rota-style Bookings tab with attendance bars; soft PTR via `GET /m/data/bookings`. Rows push `/m/bookings/{id}` (not Filament).
-- **Detail:** facts + collapsible guest list (Filament visibility) + respond online (`POST /m/bookings/{id}/respond`, lead step-down confirm) + full-site exit; `GET /m/data/bookings/{id}` for the read payload.
-- **Equivalence map:** `App\Support\Mobile\MobileUrl` maps Teams booking view/list ↔ `/m/bookings/{id}` / `/m/bookings` (edit/create stay Filament). Notes HTML rewrites mapped hrefs. `config/mobile.php` `auto_switch` stays **off**. Visiting `/m` clears sticky full-site.
-- **Deferred:** today-anchored continuous agenda; my/rota vs all sticky filter (rota list is enough for now). Home → booking → Slice 5.
-- **Done when:** Bookings → booking → respond without Filament
-
-### Slice 2 — Inbox ✅
-
-- **List:** `/m/inbox` with unread affordance; soft PTR via `GET /m/data/inbox`. Rows open `/m/inbox/{id}` (mark-read + redirect).
-- **Open:** `MobileUrl::preferMobile()` on `destinationUrl()` — booking invites land on `/m/bookings/{id}`; unmapped destinations exit to Filament with sticky full-site + exit icon.
-- **Cog:** Notification settings (Filament Account) from the header.
-- **Done when:** notification → `/m` booking (or explicit full site if unmapped)
-
-### Slice 3 — Person / contact / roster ✅
-
-- **Person push:** guest list rows that Filament would open → `/m/bookings/{booking}/people/{user}`
-- **Contact:** US-18/19 via `BookingAttendancePolicy`; US-58 ack through `AcknowledgePersonalDataAction` (server 30‑minute rows; not local-only yet)
-- **Roster:** lead/manager quals + held keys via `BookingPeople::panel()` when those tabs would show on Filament
-- **Done when:** on-the-day contact/roster works online in `/m`
-
-### Slice 4 — Offline read (today and tomorrow) ✅
+## Offline read design (today and tomorrow)
 
 - **Shell:** `GET /m/offline` is a non-personalised document (chrome, empty mount, copy, production Vite entries; no session, CSRF or user data). The service worker is registered as `sw.js?v={manifest hash}`, precaches that document plus the `mobile.css` / `shell.js` asset graph from `build/manifest.json`, and keeps a runtime cache of `/build/*` files. Same-origin navigations go to the network first; only a **transport failure** on `/m`, `/m/bookings`, a booking or a booking person serves the shell (`/m` opens the cached agenda). Everything else falls back to `offline.html`. HTTP responses (login, 401/403/404/5xx) are never replaced. `/m/data/*`, `/m/api/ok`, authenticated HTML and avatars are never cached.
 - **Horizon:** a booking is warmed while its local start date ≤ tomorrow and its local end date ≥ today, in the booking’s timezone. The agenda row carries server-computed `warm_from` (local midnight the day before it starts) and `retain_until` (local midnight after the last day); the client compares instants only and rechecks on every read.
@@ -414,27 +382,12 @@ Shell first, then modules until the MVP test passes. Prefer vertical value over 
 - **Viewer isolation:** every page stamps the signed-in viewer into `localStorage` (`mobile.viewer`, blank when signed out) via `partials.browser-icons`. A change — including signing out on the full site or losing the session — clears private snapshots and grants and tells other tabs. Unsent audit events survive and flush only when the same person signs in again on this device.
 - **Writes:** none offline. Respond and acknowledgement forms are disabled when an online screen loses its connection; on reconnect a real `/m/api/ok` probe for the same viewer reconciles data and reloads the screen before actions return.
 - **Limits:** a safeguard against accidental early or late viewing, not a GDPR guarantee. Anyone with access to browser storage can read warmed values, and an offline device clock is not authoritative. Remote revocation is only seen on reconnect.
-- **Done when:** after one online warm from Bookings, close the app, disconnect and reopen `/m`: Bookings → booking → permitted person → Back works without having opened those pages online, with a quiet Offline pill and no writes. A booking warmed tonight is still readable tomorrow.
 
-### Slice 5 — Home attention ✅
+## Rollout
 
-- **Sections:** the Filament member dashboard in the same order and with the same rules — Debriefs due, This week, Needs your response (awaiting, maybe, task invites), Your tasks (overdue, assigned), Next booking you lead (with the lead warning), All caught up, My Teams, Latest news. Each hides when empty. `App\Support\Mobile\MobileHomePresenter` adapts `MemberDashboard` and `DebriefCatchUp`; no new queries.
-- **Links:** booking rows push `/m/bookings/{id}` and respond there (no inline buttons). Debriefs, tasks, news, teams and "see all" exits go through `MobileUrl::fullSite()` → `/m/full-site?to=` (same-origin paths only), which sets sticky full site; they show the exit icon. "See all on your rota" stays on the Bookings tab.
-- **Inbox only:** when the only thing outstanding is unread inbox notices, Home points to the Inbox instead of showing All caught up.
-- The temporary "in development" notice is gone. Offline `/m` still opens the cached agenda (Slice 4).
-- **Done when:** Home is useful triage
+Auto-switch is built behind `mobile.auto_switch` and stays off until the product owner releases it with `MOBILE_AUTO_SWITCH=true` in production. Until then members reach `/m` deliberately (URL, bookmark, Open app). The equivalence map, Open on mobile site and More full-site exits work either way.
 
-**Discipline:** don’t block Slice 1 on offline or person PII; don’t block shell on JSON snapshots. Expand the equivalence map with every native screen.
-
-### Rollout: manual `/m` until MVP, then auto-switch
-
-1. Ship `/m` with auto-switching **OFF**.
-2. Reach `/m` only deliberately (URL, bookmark, Open app for testers, allowlist).
-3. Flag gates sticky-aware Filament → `/m` redirects and default phone post-login → `/m`.
-4. When slices 0–5 pass: turn flag **ON** in production (`MOBILE_AUTO_SWITCH=true`). Slices 0–5 and the redirect are built; this step is the release.
-5. Equivalence map and More Filament exits work the whole time — only automatic steering waits.
-
-### Local phone testing
+## Local phone testing
 
 | Approach | When it works | Limits |
 | --- | --- | --- |
@@ -442,23 +395,7 @@ Shell first, then modules until the MVP test passes. Prefer vertical value over 
 | **HTTPS tunnel** (e.g. cloudflared) | Full PWA: SW, install, offline slice | Point `APP_URL` / trust proxies / Vite at the public URL when assets break |
 | **mkcert + LAN HTTPS** | Same as tunnel without Cloudflare | Local CA on the phone is fiddly |
 
-**Practical split:** en0 for shell + bookings + inbox while auto-switch is off; cloudflared (or equivalent) for Slice 4 / Add to Home Screen / SW. Production deploy is optional for product-owner iteration.
-
-## Gap from today
-
-| Piece | Gap |
-| --- | --- |
-| Doc + architecture framing | This pass |
-| Mobile shell + `start_url` `/m` + View full site | Built (Slice 0) |
-| Equivalence map + sticky routing + markdown rewrite | Built; grows with each screen |
-| Home | Built (Slice 5) |
-| Booking + person screens (online) | Built (Slices 1 and 3) |
-| Respond online (Action JSON) | Built (Slice 1) |
-| Snapshot APIs + offline cache (today and tomorrow) | Built (Slice 4) |
-| Contact PII + local US-58 in PWA | Built (Slice 4) |
-| Account / logbook / … migration | Large — after MVP |
-| Offline outbox | Later |
-| Offline Filament | Skip |
+**Practical split:** en0 for online screens; cloudflared (or equivalent) for offline, Add to Home Screen and the service worker. Production deploy is optional for product-owner iteration.
 
 ## Beyond MVP — tiered cache and write outbox
 
@@ -490,11 +427,11 @@ Rollcall can pull in **any non-suspended team member**, not only the guest list.
 
 **Non-team-member invitees:** no separate offline path. Same attendee read + Contact PII rules. [US-50](stories/US-50-invite-non-members.md) remains deferred for inviting.
 
-**US-58 offline:** built in Slice 4 for guest-list people — see Slice 4 above. Do **not** prefetch acknowledgement rows. Record acknowledgements **locally** (per-person / per-section / 30 minutes), gate Contact PII on that local record, and **sync acknowledgements out** when signal returns. If offline with no local ack (or expired), acknowledge again.
+**US-58 offline:** built for guest-list people — see [Offline read design](#offline-read-design-today-and-tomorrow). Do **not** prefetch acknowledgement rows. Record acknowledgements **locally** (per-person / per-section / 30 minutes), gate Contact PII on that local record, and **sync acknowledgements out** when signal returns. If offline with no local ack (or expired), acknowledge again.
 
 ### Snapshot retention
 
-- Slice 4 warms guest-list people for bookings in the **today and tomorrow** horizon (booking timezone), and holds values back until each section’s display window opens. The whole-team directory below still waits for a booking **spanning today**.
+- Offline read warms guest-list people for bookings in the **today and tomorrow** horizon (booking timezone), and holds values back until each section’s display window opens. The whole-team directory below still waits for a booking **spanning today**.
 - Pending outbox ≠ directory: keep queued write payloads; directory and Contact PII can be wiped.
 - No overnight offline debrief for now — completing debrief after the day is an **online** action.
 - Later (parked): light next-day warm (ulid + name + attendance awaiting debrief) without Contact PII.
@@ -531,14 +468,6 @@ Use during normal feature work (Filament and `/m`):
 - When changing rollcall “add person” search or team-member listing, prefer shapes that could back a prefetchable directory snapshot (stable ids, name, avatar, team scope).
 - Prefer snapshot-friendly Support builders; expect ongoing domain extraction so Filament and `/m` stay thin over shared domain.
 
-## Current anchors
-
-- Write logic already lives in invokable Actions used by Filament modals.
-- UI already uses `modal-mobile-full` in several booking panels; responsive affordances are not the same as offline/PWA.
-- No general member API yet (`routes/api.php` is webhooks-only) — `/m` needs stable, authorisation-aware read/write contracts.
-- GDPR / contact windows are calendar-day based in the booking timezone — offline caches must respect expiry.
-- Install shell: `public/site.webmanifest` (`start_url` `/m`, `scope` `/m`), service worker with the `/m/offline` shell, offline fallback, and IndexedDB snapshots for the today-and-tomorrow horizon.
-
 ## Formal stories
 
-The MVP is [US-98 Mobile Phone App (PWA)](stories/US-98-mobile-phone-app.md). Add new stories for After MVP work as it is scheduled.
+The MVP is [US-98 Mobile Phone App (PWA)](stories/US-98-mobile-phone-app.md) (done). Add new stories for After MVP work as it is scheduled.
