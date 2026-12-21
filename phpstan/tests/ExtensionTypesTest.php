@@ -7,13 +7,14 @@ namespace App\PHPStan\Tests;
 use PHPStan\Testing\TypeInferenceTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-final class TranslationReturnTypeExtensionTest extends TypeInferenceTestCase
+final class ExtensionTypesTest extends TypeInferenceTestCase
 {
     /**
      * @return iterable<mixed>
      */
     public static function dataFileAsserts(): iterable
     {
+        yield from self::gatherAssertTypes(__DIR__.'/data/collection-values.php');
         yield from self::gatherAssertTypes(__DIR__.'/data/translation.php');
     }
 

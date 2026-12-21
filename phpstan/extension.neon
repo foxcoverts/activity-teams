@@ -1,5 +1,9 @@
 services:
     -
+        class: App\PHPStan\CollectionValuesListExtension
+        tags:
+            - phpstan.broker.expressionTypeResolverExtension
+    -
         class: App\PHPStan\TranslationReturnTypeExtension
         arguments:
             langPaths:
