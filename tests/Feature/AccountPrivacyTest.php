@@ -221,7 +221,7 @@ final class AccountPrivacyTest extends TestCase
         resolve(DeleteUserAction::class)->delete($user, $user, 'password');
 
         $this->travel(31)->days();
-        $this->artisan('users:purge-deleted')->assertSuccessful();
+        $this->mockArtisan('users:purge-deleted')->assertSuccessful();
 
         $user = User::withTrashed()->findOrFail($user->id);
 

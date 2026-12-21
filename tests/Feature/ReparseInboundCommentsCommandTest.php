@@ -28,7 +28,7 @@ final class ReparseInboundCommentsCommandTest extends TestCase
             parserVersion: '0',
         );
 
-        $this->artisan('comments:reparse-inbound', ['--dry-run' => true])
+        $this->mockArtisan('comments:reparse-inbound', ['--dry-run' => true])
             ->assertSuccessful();
 
         $this->assertSame("Hello\n\nOn Mon someone wrote:\n\n> quoted", $comment->fresh()->body);
@@ -50,7 +50,7 @@ final class ReparseInboundCommentsCommandTest extends TestCase
         $created = $comment->created_at?->toDateTimeString();
         $updated = $comment->updated_at?->toDateTimeString();
 
-        $this->artisan('comments:reparse-inbound')->assertSuccessful();
+        $this->mockArtisan('comments:reparse-inbound')->assertSuccessful();
 
         $comment->refresh();
 
@@ -73,7 +73,7 @@ final class ReparseInboundCommentsCommandTest extends TestCase
         $comment->update(['body' => 'Keep my edit']);
         $this->assertTrue($comment->fresh()->wasManuallyEdited());
 
-        $this->artisan('comments:reparse-inbound')->assertSuccessful();
+        $this->mockArtisan('comments:reparse-inbound')->assertSuccessful();
 
         $this->assertSame('Keep my edit', $comment->fresh()->body);
     }

@@ -69,7 +69,7 @@ final class LegacyImportTest extends TestCase
 
     public function test_core_import_maps_users_bookings_quals_and_keys(): void
     {
-        $this->artisan('legacy:import')->assertSuccessful();
+        $this->mockArtisan('legacy:import')->assertSuccessful();
 
         $team = Team::query()->where('slug', 'climbing')->first();
         $this->assertInstanceOf(Team::class, $team);
@@ -157,13 +157,13 @@ final class LegacyImportTest extends TestCase
 
     public function test_deferred_importers_refuse_until_stories_ship(): void
     {
-        $this->artisan('legacy:import', ['--only' => ['kit_checks']])
+        $this->mockArtisan('legacy:import', ['--only' => ['kit_checks']])
             ->assertFailed();
     }
 
     public function test_todos_import_as_tasks_and_enable_the_team_feature(): void
     {
-        $this->artisan('legacy:import', ['--only' => ['catalog', 'todos']])->assertSuccessful();
+        $this->mockArtisan('legacy:import', ['--only' => ['catalog', 'todos']])->assertSuccessful();
 
         $this->assertDatabaseHas('tasks', [
             'summary' => 'Signage',
@@ -178,8 +178,8 @@ final class LegacyImportTest extends TestCase
 
     public function test_verify_passes_after_import(): void
     {
-        $this->artisan('legacy:import')->assertSuccessful();
-        $this->artisan('legacy:verify')->assertSuccessful();
+        $this->mockArtisan('legacy:import')->assertSuccessful();
+        $this->mockArtisan('legacy:verify')->assertSuccessful();
     }
 
     public function test_documents_copy_from_source_path(): void
@@ -189,7 +189,7 @@ final class LegacyImportTest extends TestCase
         @mkdir($sourceRoot.'/upload/document', 0777, true);
         file_put_contents($sourceRoot.'/upload/document/risk.pdf', 'pdf-bytes');
 
-        $this->artisan('legacy:import', [
+        $this->mockArtisan('legacy:import', [
             '--documents-path' => $sourceRoot,
         ])->assertSuccessful();
 

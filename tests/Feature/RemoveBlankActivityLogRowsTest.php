@@ -91,7 +91,7 @@ final class RemoveBlankActivityLogRowsTest extends TestCase
             'updated_at' => now(),
         ]);
 
-        $this->artisan('activitylog:remove-blank')
+        $this->mockArtisan('activitylog:remove-blank')
             ->expectsOutputToContain('Removed 1 blank activity row')
             ->assertSuccessful();
 

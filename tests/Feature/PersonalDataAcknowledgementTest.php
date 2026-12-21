@@ -451,7 +451,7 @@ final class PersonalDataAcknowledgementTest extends TestCase
 
         $this->travel(6)->months();
         $this->travel(1)->days();
-        $this->artisan('model:prune', ['--model' => PersonalDataAcknowledgement::class])->assertSuccessful();
+        $this->mockArtisan('model:prune', ['--model' => PersonalDataAcknowledgement::class])->assertSuccessful();
 
         $this->assertDatabaseCount('personal_data_acknowledgements', 0);
     }
