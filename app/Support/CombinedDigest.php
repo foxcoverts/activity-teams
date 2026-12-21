@@ -258,12 +258,12 @@ final readonly class CombinedDigest
                 outstanding: $teamInboxCount === 0 ? null : $teamInboxCount,
                 unreadRemainder: $unreadRemainder,
                 rota: $rotaPayload,
-                invitationNudges: $teamNudges->isEmpty() ? null : $teamNudges->pluck('label')->all(),
-                sessionReminders: $teamReminders->isEmpty() ? null : $teamReminders->pluck('label')->all(),
-                attentionNew: $teamAttentionNew->isEmpty() ? null : $teamAttentionNew->pluck('label')->all(),
-                attentionOutstanding: $teamAttentionOutstanding->isEmpty() ? null : $teamAttentionOutstanding->pluck('label')->all(),
-                debriefsDue: $includeDebriefSummary ? $teamDebriefSummary->pluck('label')->all() : null,
-                logbookDue: $includeLogbookSummary ? $teamLogbookSummary->pluck('label')->all() : null,
+                invitationNudges: $teamNudges->isEmpty() ? null : $this->labels($teamNudges),
+                sessionReminders: $teamReminders->isEmpty() ? null : $this->labels($teamReminders),
+                attentionNew: $teamAttentionNew->isEmpty() ? null : $this->labels($teamAttentionNew),
+                attentionOutstanding: $teamAttentionOutstanding->isEmpty() ? null : $this->labels($teamAttentionOutstanding),
+                debriefsDue: $includeDebriefSummary ? $this->labels($teamDebriefSummary) : null,
+                logbookDue: $includeLogbookSummary ? $this->labels($teamLogbookSummary) : null,
                 inboxUrl: InboxResource::getUrl(panel: 'member'),
                 dashboardUrl: Dashboard::getUrl(panel: 'member'),
                 managerUrl: $this->managerUrl($teamAttentionNew->merge($teamAttentionOutstanding)),
@@ -406,6 +406,17 @@ final readonly class CombinedDigest
     private function forBookingTeam(Collection $items, string $teamId): Collection
     {
         return $items->whereStrict('booking.team_id', $teamId)->values();
+    }
+
+    /**
+     * @template TItem of array{label: string, ...}
+     *
+     * @param  Collection<int, TItem>  $items
+     * @return list<string>
+     */
+    private function labels(Collection $items): array
+    {
+        return $items->map(fn (array $item): string => $item['label'])->values()->all();
     }
 
     private function bookingTeamId(Booking $booking): ?string

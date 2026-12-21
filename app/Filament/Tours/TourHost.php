@@ -38,12 +38,10 @@ class TourHost extends Component implements HasActions, HasSchemas
     /**
      * Filament page class for the browser URL. Kept across Livewire updates because
      * Help opens on the livewire.update route, which is not the page itself.
-     *
-     * @var class-string|null
      */
     public ?string $pageClass = null;
 
-    /** @var class-string|null Override for tests when no HTTP route is bound. */
+    /** Override for tests when no HTTP route is bound. */
     public ?string $pageClassOverride = null;
 
     public function mount(TourCompletions $completions, TourRegistry $registry): void

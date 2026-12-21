@@ -138,7 +138,7 @@ class BookingIcsFactory
                                 : RoleType::REQ_PARTICIPANT()
                         );
 
-                    $status = $booking->attendees->find($forAttendee->getKey())?->attendance?->status;
+                    $status = $booking->attendees->find($forAttendee->id)?->attendance?->status;
 
                     $participation = match ($status) {
                         BookingAttendeeStatus::Accepted => ParticipationStatus::ACCEPTED(),
@@ -166,6 +166,7 @@ class BookingIcsFactory
             $metaByUid[$booking->uid] = [
                 'related' => $booking->related
                     ->map(fn (Booking $related): string => $related->uid)
+                    ->values()
                     ->all(),
                 'sequence' => (int) $booking->sequence,
                 'location' => $booking->location,

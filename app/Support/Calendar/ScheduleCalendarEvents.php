@@ -68,6 +68,7 @@ class ScheduleCalendarEvents
 
         return $query->get()
             ->map(fn (Booking $booking): EventData => $this->bookingEvent($booking))
+            ->values()
             ->all();
     }
 
@@ -100,6 +101,7 @@ class ScheduleCalendarEvents
 
         return $query->get()
             ->map(fn (Task $task): EventData => $this->taskEvent($task))
+            ->values()
             ->all();
     }
 

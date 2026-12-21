@@ -57,8 +57,8 @@ final class UserResourceTest extends TestCase
                 $options = $filter->getFormField()->getOptions();
 
                 return $options['__empty'] === 'None'
-                    && array_keys($options['Team']) === ['manager', 'member', 'parent']
-                    && array_keys($options['System']) === ['oversight', 'system-admin'];
+                    && array_keys($this->optionGroup($options, 'Team')) === ['manager', 'member', 'parent']
+                    && array_keys($this->optionGroup($options, 'System')) === ['oversight', 'system-admin'];
             })
             ->filterTable('roles', [MembershipRole::Manager->value])
             ->assertCanSeeTableRecords([$manager])
@@ -94,7 +94,7 @@ final class UserResourceTest extends TestCase
 
         $indicators = $list->instance()->getTable()->getFilterIndicators();
         $this->assertCount(1, $indicators);
-        $label = (string) $indicators[0]->getLabel();
+        $label = $this->renderedText($indicators[0]->getLabel());
         $this->assertSame(2, substr_count($label, '<svg'));
         $this->assertSame('Roles: Manager & System admin', Str::squish(html_entity_decode(strip_tags($label))));
 

@@ -37,7 +37,7 @@ final class QualificationMapping
     /**
      * @return array{kind: string, payload: array<string, mixed>, expires_on: mixed}|null
      */
-    public static function fromDetail(string $detailType, object $detail, mixed $expiresOn): ?array
+    public static function fromDetail(string $detailType, \stdClass $detail, mixed $expiresOn): ?array
     {
         $kind = self::kind($detailType);
 

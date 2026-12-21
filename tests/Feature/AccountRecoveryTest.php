@@ -130,7 +130,7 @@ final class AccountRecoveryTest extends TestCase
         $admin = User::factory()->systemAdmin()->create(['email' => 'admin@example.test']);
         $admin->saveAppAuthenticationSecret('SECRETVALUE');
 
-        $this->artisan('users:reset-two-factor', ['email' => 'admin@example.test'])
+        $this->mockArtisan('users:reset-two-factor', ['email' => 'admin@example.test'])
             ->assertSuccessful();
 
         $this->assertFalse($admin->fresh()->hasTwoFactor());
@@ -139,7 +139,7 @@ final class AccountRecoveryTest extends TestCase
 
     public function test_the_command_fails_for_an_unknown_email(): void
     {
-        $this->artisan('users:reset-two-factor', ['email' => 'nobody@example.test'])
+        $this->mockArtisan('users:reset-two-factor', ['email' => 'nobody@example.test'])
             ->assertFailed();
     }
 

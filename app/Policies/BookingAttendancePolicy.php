@@ -209,7 +209,7 @@ class BookingAttendancePolicy
     {
         $booking->loadMissing('attendees');
 
-        $attendance = $booking->attendees->find($user->getKey())?->attendance;
+        $attendance = $booking->attendees->find($user->id)?->attendance;
 
         return $attendance !== null
             && ($attendance->isAccepted() || $attendance->isTentative());

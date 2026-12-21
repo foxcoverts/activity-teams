@@ -23,7 +23,7 @@ class TaskFactory extends Factory
                 ?? Team::factory()->create()->getKey(),
             'venue_id' => function (array $attributes): string {
                 $venue = Venue::factory()->create();
-                Team::query()->findOrFail($attributes['team_id'])->addVenue($venue);
+                Team::query()->whereKey($attributes['team_id'])->firstOrFail()->addVenue($venue);
 
                 return (string) $venue->getKey();
             },

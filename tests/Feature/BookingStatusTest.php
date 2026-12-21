@@ -877,7 +877,7 @@ final class BookingStatusTest extends TestCase
 
         return collect($page->getCachedHeaderActions())
             ->filter(fn (Action|ActionGroup $action): bool => $action->isVisible())
-            ->map(fn (Action|ActionGroup $action): string => (string) $action->getLabel())
+            ->map(fn (Action|ActionGroup $action): string => $this->renderedText($action->getLabel()))
             ->values()
             ->all();
     }

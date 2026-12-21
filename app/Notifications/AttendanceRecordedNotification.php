@@ -41,7 +41,7 @@ class AttendanceRecordedNotification extends Notification implements ClearsWhenS
         $this->booking->loadMissing('venue');
 
         return collect([
-            $this->booking->start_at?->copy()->timezone($this->booking->timezone)->locale(config('app.locale'))->format('j M Y, H:i'),
+            $this->booking->start_at?->copy()->setTimezone($this->booking->timezone)->format('j M Y, H:i'),
             $this->booking->venue?->name,
         ])->filter()->implode(' · ');
     }
@@ -80,8 +80,8 @@ class AttendanceRecordedNotification extends Notification implements ClearsWhenS
         $rebuild = $data['rebuild'];
 
         return new self(
-            Booking::query()->findOrFail($rebuild['booking_id']),
-            User::query()->findOrFail($rebuild['attendee_id']),
+            Booking::query()->whereKey($rebuild['booking_id'])->firstOrFail(),
+            User::query()->whereKey($rebuild['attendee_id'])->firstOrFail(),
         );
     }
 

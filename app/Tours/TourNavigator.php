@@ -51,7 +51,7 @@ final class TourNavigator
      * Resolve a start URL and the page class that URL actually serves (keeps
      * handoff expectedPage aligned with the destination).
      *
-     * @return array{url: string, pageClass: class-string}|null
+     * @return array{url: string, pageClass: string}|null
      */
     public function tourEntry(Tour $tour, User $user, ?string $pageClass): ?array
     {
@@ -104,7 +104,7 @@ final class TourNavigator
      * Start destination from Help: Referer page when it belongs to the tour,
      * otherwise the usual tour entry.
      *
-     * @return array{url: string, pageClass: class-string}|null
+     * @return array{url: string, pageClass: string}|null
      */
     public function startEntryFromContext(Tour $tour, User $user, ?string $contextPageClass, ?string $contextUrl = null): ?array
     {
@@ -177,12 +177,9 @@ final class TourNavigator
         return __('Not available on this page');
     }
 
-    /**
-     * @param  class-string|null  $pageClass
-     */
     public function urlForPage(?string $pageClass): ?string
     {
-        if ($pageClass === null || ! method_exists($pageClass, 'getUrl')) {
+        if ($pageClass === null || ! class_exists($pageClass) || ! method_exists($pageClass, 'getUrl')) {
             return null;
         }
 
@@ -207,7 +204,6 @@ final class TourNavigator
      * Prefer the panel that owns the page class. Asking Member\ListKeys for a
      * teams-panel URL wrongly yields /teams/{tenant}/keys (403 for non-managers).
      *
-     * @param  class-string  $pageClass
      * @return list<string>
      */
     public function panelOrderForPage(string $pageClass): array
@@ -224,6 +220,9 @@ final class TourNavigator
         return array_values(array_unique([$home, $current, 'member', 'teams', 'admin']));
     }
 
+    /**
+     * @return class-string<Page>|null
+     */
     public function pageClassFromRoute(?Route $route): ?string
     {
         $controller = $route?->getControllerClass();
@@ -235,6 +234,9 @@ final class TourNavigator
         return $controller;
     }
 
+    /**
+     * @return class-string<Page>|null
+     */
     public function pageClassFromUrl(?string $url): ?string
     {
         if ($url === null || $url === '') {

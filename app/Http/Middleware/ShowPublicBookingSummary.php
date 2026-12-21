@@ -21,7 +21,7 @@ class ShowPublicBookingSummary
             return $next($request);
         }
 
-        $booking = Booking::query()->findOrFail($request->route('record'));
+        $booking = Booking::query()->whereKey($request->route('record'))->firstOrFail();
         $booking->loadMissing('team');
 
         $tenant = $request->route('tenant');

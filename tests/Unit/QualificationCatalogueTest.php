@@ -138,6 +138,8 @@ final class QualificationCatalogueTest extends TestCase
         $this->assertSame('NSRA', $this->catalogue->familyOptions(short: true)['nsra']);
 
         $options = $this->catalogue->categoryOptions('nsra', null);
+        $this->assertIsArray($options['Coaching and Instructing']);
+        $this->assertIsArray($options['Range Management']);
         $this->assertSame('Club Instructor', $options['Coaching and Instructing']['Club Instructor']);
         $this->assertSame('Range Conducting Officer', $options['Range Management']['Range Conducting Officer']);
         $this->assertArrayNotHasKey('Officiating', $options);
@@ -158,6 +160,8 @@ final class QualificationCatalogueTest extends TestCase
         $this->assertSame('Archery GB', $this->catalogue->familySummaryLabel($kind));
 
         $options = $this->catalogue->categoryOptions($kind, null);
+        $this->assertIsArray($options['Instructor']);
+        $this->assertIsArray($options['Coaching']);
         $this->assertSame('Instructor Award', $options['Instructor']['Instructor Award']);
         $this->assertSame('Session Coach', $options['Coaching']['Session Coach']);
 

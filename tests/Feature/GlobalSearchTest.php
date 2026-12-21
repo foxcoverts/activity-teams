@@ -293,7 +293,7 @@ final class GlobalSearchTest extends TestCase
         $items = $categories->get($resource::getPluralModelLabel()) ?? [];
 
         return collect($items)
-            ->map(fn (GlobalSearchResult $result): string => (string) $result->title)
+            ->map(fn (GlobalSearchResult $result): string => $this->renderedText($result->title))
             ->values()
             ->all();
     }

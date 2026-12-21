@@ -4,18 +4,19 @@ namespace App\Qualifications;
 
 /**
  * @phpstan-import-type CompiledFamily from CatalogueCompiler
+ * @phpstan-import-type CompiledSnapshot from CatalogueCompiler
  */
 class QualificationCatalogue
 {
     /**
-     * @var array<string, mixed>|null
+     * @var CompiledSnapshot|null
      */
     private ?array $snapshot = null;
 
     public function __construct(private readonly CatalogueCompiler $compiler) {}
 
     /**
-     * @return array<string, mixed>
+     * @return CompiledSnapshot
      */
     public function snapshot(): array
     {
@@ -258,14 +259,14 @@ class QualificationCatalogue
     }
 
     /**
-     * @return array<string, mixed>
+     * @return CompiledSnapshot
      */
     private function load(): array
     {
         $cached = \base_path('bootstrap/cache/qualifications.php');
 
         if (is_file($cached)) {
-            /** @var array<string, mixed> $snapshot */
+            /** @var CompiledSnapshot $snapshot */
             $snapshot = require $cached;
 
             return $snapshot;

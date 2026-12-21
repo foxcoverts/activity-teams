@@ -12,7 +12,7 @@ class BookingWhen
         $end = localDate($booking->end_at, $booking->timezone);
         $duration = $booking->start_at
             ->diffAsCarbonInterval($booking->end_at)
-            ->locale(config('app.locale'))
+            ->locale(app()->getLocale())
             ->forHumans();
 
         if ($start->isSameDay($end)) {

@@ -7,6 +7,7 @@ use App\Models\ActivityAudience;
 use App\Models\Audience;
 use App\Models\Team;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 /**
@@ -16,10 +17,10 @@ class ActivityFactory extends Factory
 {
     public function definition(): array
     {
-        $name = fake()->unique()->words(2, true);
+        $name = fake()->unique()->words(2);
 
         return [
-            'name' => Str::title($name),
+            'name' => Str::title(implode(' ', Arr::wrap($name))),
             'description' => fake()->optional()->sentence(),
             'requires_activity_label' => false,
         ];

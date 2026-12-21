@@ -4,6 +4,26 @@ declare(strict_types=1);
 
 namespace App\LegacyImport\Mapping;
 
+/**
+ * @phpstan-type CatalogMapping array{
+ *     mode: 'catalog',
+ *     activity: string,
+ *     audience: string,
+ *     activity_label: string|null,
+ *     requires_lead_instructor: bool,
+ *     venue: string|null,
+ *     private_venue: bool,
+ *     private_venue_name?: string|null
+ * }
+ * @phpstan-type OtherMapping array{
+ *     mode: 'other',
+ *     activity_label: string,
+ *     requires_lead_instructor: bool,
+ *     venue: string|null,
+ *     private_venue: bool,
+ *     private_venue_name?: string|null
+ * }
+ */
 final class ActivityMapping
 {
     public const string DROP = 'drop';
@@ -21,16 +41,7 @@ final class ActivityMapping
     public const string AUDIENCE_TEAM = 'Team';
 
     /**
-     * @return array{
-     *     mode: string,
-     *     activity?: string,
-     *     audience?: string,
-     *     activity_label?: string|null,
-     *     requires_lead_instructor?: bool,
-     *     venue?: string,
-     *     private_venue?: bool,
-     *     private_venue_name?: string|null
-     * }|null
+     * @return array{mode: 'drop'}|CatalogMapping|OtherMapping|null
      */
     public static function for(string $legacyActivity, ?string $groupName = null, ?string $location = null): ?array
     {

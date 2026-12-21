@@ -160,14 +160,14 @@ final class AddGenericReturnTypeToAttributesRector extends AbstractRector
     }
 
     /**
-     * @param  list<Arg>  $args
+     * @param  array<Arg>  $args
      * @param  list<'get'|'set'>  $positions
      * @return array{get: Expr|null, set: Expr|null}|null
      */
     private function matchArgs(array $args, array $positions): ?array
     {
         $closures = ['get' => null, 'set' => null];
-        foreach ($args as $index => $arg) {
+        foreach (array_values($args) as $index => $arg) {
             $name = $arg->name instanceof Node ? $arg->name->toString() : ($positions[$index] ?? null);
             if (! in_array($name, $positions, true)) {
                 return null;

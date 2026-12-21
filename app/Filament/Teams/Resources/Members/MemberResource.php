@@ -235,6 +235,7 @@ class MemberResource extends Resource
                 'unlocks' => $key->lockNames(),
                 'required_for' => $key->requirementSummariesFor($team),
             ])
+            ->values()
             ->all();
     }
 

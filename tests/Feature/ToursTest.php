@@ -484,7 +484,7 @@ final class ToursTest extends TestCase
             File::delete($path);
         }
 
-        $this->artisan('make:tour', [
+        $this->mockArtisan('make:tour', [
             'name' => 'Example',
             '--role' => 'Member',
             '--no-interaction' => true,

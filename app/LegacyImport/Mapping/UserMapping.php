@@ -8,12 +8,6 @@ use Illuminate\Database\Connection;
 final class UserMapping
 {
     /**
-     * @param  object{
-     *     role?: string|null,
-     *     accreditations?: string|null,
-     *     password?: string|null,
-     *     section?: string|null
-     * }  $legacyUser
      * @return array{
      *     suspended: bool,
      *     oversight: bool,
@@ -23,7 +17,7 @@ final class UserMapping
      *     password: string|null
      * }
      */
-    public static function attributes(object $legacyUser): array
+    public static function attributes(\stdClass $legacyUser): array
     {
         $role = (string) ($legacyUser->role ?? 'guest');
         $accreditations = self::accreditations($legacyUser->accreditations ?? '');
@@ -50,7 +44,7 @@ final class UserMapping
      * Suspended accounts with no accepted/tentative/declined attendance are
      * omitted. Qualifications alone do not keep them.
      */
-    public static function shouldImport(object $legacyUser, Connection $legacy): bool
+    public static function shouldImport(\stdClass $legacyUser, Connection $legacy): bool
     {
         if ((string) ($legacyUser->role ?? '') !== 'suspended') {
             return true;
@@ -65,7 +59,7 @@ final class UserMapping
     /**
      * Legacy suspended accounts that are imported stay people but are not joined to Climbing.
      */
-    public static function shouldJoinTeam(object $legacyUser): bool
+    public static function shouldJoinTeam(\stdClass $legacyUser): bool
     {
         return (string) ($legacyUser->role ?? '') !== 'suspended';
     }

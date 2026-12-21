@@ -92,7 +92,7 @@ class TeamsRelationManager extends RelationManager
                             return;
                         }
 
-                        $team = Team::query()->findOrFail($data['team_id']);
+                        $team = Team::query()->whereKey($data['team_id'])->firstOrFail();
                         $hadDefault = $team->default_venue_id !== null;
 
                         $team->addVenue($venue);

@@ -184,7 +184,7 @@ final class InboxDigestTest extends TestCase
         Mail::assertQueued(CombinedDigestMail::class, fn (CombinedDigestMail $mail): bool => $mail->outstanding === null
             && $mail->unreadRemainder === 0
             && $mail->team?->is($added->team)
-            && $mail->envelope()->from->address === $added->team->mailFromAddress()
+            && $mail->envelope()->isFrom($added->team->mailFromAddress())
             && str_contains($mail->envelope()->subject, 'Your rota')
             && is_array($mail->rota)
             && in_array($added->scheduleLabel(), $mail->rota['additions'], true)

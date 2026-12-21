@@ -12,6 +12,7 @@ use App\Support\LeadAttendanceWarning;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use InvalidArgumentException;
+use Livewire\Component;
 
 class BookingResponseChoices
 {
@@ -64,7 +65,11 @@ class BookingResponseChoices
                 Notification::make()->success()->title(__('Attendance updated'))->send();
 
                 $record->refresh()->unsetRelation('attendees');
-                $action->getLivewire()->dispatch('booking-attendance-updated');
+                $livewire = $action->getLivewire();
+
+                if ($livewire instanceof Component) {
+                    $livewire->dispatch('booking-attendance-updated');
+                }
             });
     }
 

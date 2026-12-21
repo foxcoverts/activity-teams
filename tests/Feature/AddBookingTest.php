@@ -1009,8 +1009,8 @@ final class AddBookingTest extends TestCase
         $this->assertSame(__('Private address'), $options[BookingForm::OTHER_VENUE]);
         $this->assertArrayHasKey(__('This team'), $options);
         $this->assertArrayHasKey(__('Other teams'), $options);
-        $this->assertSame($teamVenue->optionLabel(), $options[__('This team')][(string) $teamVenue->id]);
-        $this->assertArrayHasKey((string) $otherVenue->id, $options[__('Other teams')]);
+        $this->assertSame($teamVenue->optionLabel(), $this->optionGroup($options, __('This team'))[(string) $teamVenue->id]);
+        $this->assertArrayHasKey((string) $otherVenue->id, $this->optionGroup($options, __('Other teams')));
     }
 
     public function test_editing_keeps_an_activity_that_lost_its_audiences(): void

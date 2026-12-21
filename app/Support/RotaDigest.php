@@ -131,7 +131,7 @@ final class RotaDigest
      */
     private function persistSnapshot(User $user, array $current): ?array
     {
-        $snapshot = RotaSnapshot::query()->find($user->getKey());
+        $snapshot = RotaSnapshot::query()->find($user->id);
         $previous = is_array($snapshot?->entries) ? $snapshot->entries : null;
 
         RotaSnapshot::query()->updateOrCreate(

@@ -88,10 +88,10 @@ class MakeTourCommand extends GeneratorCommand
 
         $chosen = select(
             label: 'Who is this tour for?',
-            options: array_keys(self::ROLES),
+            options: array_flip(self::ROLES),
         );
 
-        $input->setOption('role', self::ROLES[$chosen]);
+        $input->setOption('role', $chosen);
     }
 
     public function handle()

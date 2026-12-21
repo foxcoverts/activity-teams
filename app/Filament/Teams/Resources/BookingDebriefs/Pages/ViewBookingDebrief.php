@@ -9,13 +9,14 @@ use App\Models\BookingDebrief;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Support\Htmlable;
 
 class ViewBookingDebrief extends ViewRecord
 {
     protected static string $resource = BookingDebriefResource::class;
 
     /**
-     * @return array<string, string|null>
+     * @return array<int|string, Htmlable|string>
      */
     public function getBreadcrumbs(): array
     {

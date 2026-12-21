@@ -8,7 +8,7 @@ use Livewire\Component;
 
 final class RefreshesNavigationChrome
 {
-    public static function dispatch(?Component $livewire): void
+    public static function dispatch(?object $livewire): void
     {
         if (! $livewire instanceof Component) {
             return;

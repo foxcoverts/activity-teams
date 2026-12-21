@@ -40,7 +40,7 @@ class ResendBookingIcsAction
             ? CalendarMethod::Cancel
             : CalendarMethod::Request;
 
-        $unanswered = $booking->attendees->find($attendee->getKey())?->attendance?->status === BookingAttendeeStatus::NeedsAction;
+        $unanswered = $booking->attendees->find($attendee->id)?->attendance?->status === BookingAttendeeStatus::NeedsAction;
 
         if ($inviteWhenUnanswered && $method === CalendarMethod::Request && $unanswered) {
             Mail::to($attendee)->queue((new BookingInviteMail($booking, $attendee))->afterCommit());

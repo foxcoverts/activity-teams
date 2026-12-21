@@ -75,7 +75,7 @@ class GiveActivityAction extends Action
                 $activity = Activity::query()
                     ->withAudiences()
                     ->whereDoesntHave('teams', fn (Builder $teams) => $teams->whereKey($team->getKey()))
-                    ->findOrFail($data['activity_id']);
+                    ->whereKey($data['activity_id'])->firstOrFail();
 
                 $team->addActivity($activity);
 
@@ -86,7 +86,7 @@ class GiveActivityAction extends Action
                 $audienceId = $data['default_audience_id'] ?? null;
 
                 if (filled($audienceId)) {
-                    $audience = Audience::query()->find($audienceId);
+                    $audience = Audience::query()->whereKey($audienceId)->first();
                     $team->setDefaultAudience($activity, $audience instanceof Audience ? $audience : null);
                 }
 

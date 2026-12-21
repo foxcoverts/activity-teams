@@ -18,7 +18,7 @@ final class WeatherEntry
     /** @var WeakMap<Booking, BookingForecast|null>|null */
     private static ?WeakMap $resolved = null;
 
-    /** @return array<string, string|int> */
+    /** @return array<string, string|int|float> */
     public static function sectionAttributes(Booking $record): array
     {
         $forecast = self::forecast($record);

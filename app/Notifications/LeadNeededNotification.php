@@ -37,7 +37,7 @@ class LeadNeededNotification extends Notification
         $this->booking->loadMissing('venue');
 
         $schedule = collect([
-            $this->booking->start_at?->copy()->timezone($this->booking->timezone)->locale(config('app.locale'))->format('j M Y, H:i'),
+            $this->booking->start_at?->copy()->setTimezone($this->booking->timezone)->format('j M Y, H:i'),
             $this->booking->venue?->name,
         ])->filter()->implode(' · ');
 
@@ -100,9 +100,9 @@ class LeadNeededNotification extends Notification
     public static function fromInbox(array $data): self
     {
         $rebuild = $data['rebuild'];
-        $booking = Booking::query()->findOrFail($rebuild['booking_id']);
+        $booking = Booking::query()->whereKey($rebuild['booking_id'])->firstOrFail();
         $previous = filled($rebuild['previous_lead_id'] ?? null)
-            ? User::withTrashed()->find($rebuild['previous_lead_id'])
+            ? User::withTrashed()->whereKey($rebuild['previous_lead_id'])->first()
             : null;
 
         return new self($booking, $previous);

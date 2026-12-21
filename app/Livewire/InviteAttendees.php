@@ -20,6 +20,9 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Livewire\Component;
 
+/**
+ * @phpstan-type RosterPerson array{id: string, name: string, avatar_url: string, under_18: bool, is_parent: bool, qualified: bool, key_badge: ?string, mail_off: bool, status: BookingAttendeeStatus|PastBookingAttendeeStatus|null, can_add: bool}
+ */
 class InviteAttendees extends Component
 {
     use InteractsWithPersonAccess;
@@ -141,7 +144,7 @@ class InviteAttendees extends Component
     }
 
     /**
-     * @return list<array{id: string, name: string, under_18: bool, is_parent: bool, qualified: bool, key_badge: ?string, mail_off: bool, status: ?BookingAttendeeStatus, can_add: bool}>
+     * @return list<RosterPerson>
      */
     public function queuedPeople(): array
     {
@@ -155,7 +158,7 @@ class InviteAttendees extends Component
     }
 
     /**
-     * @return list<array{id: string, name: string, under_18: bool, is_parent: bool, qualified: bool, key_badge: ?string, mail_off: bool, status: ?BookingAttendeeStatus, can_add: bool}>
+     * @return list<RosterPerson>
      */
     public function pickerPeople(): array
     {
@@ -246,7 +249,7 @@ class InviteAttendees extends Component
     }
 
     /**
-     * @return Collection<int, array{id: string, name: string, avatar_url: string, under_18: bool, is_parent: bool, qualified: bool, key_badge: ?string, mail_off: bool, status: BookingAttendeeStatus|PastBookingAttendeeStatus|null, can_add: bool}>
+     * @return Collection<int, RosterPerson>
      */
     private function roster(): Collection
     {

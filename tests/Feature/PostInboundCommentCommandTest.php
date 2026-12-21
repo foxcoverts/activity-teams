@@ -33,7 +33,7 @@ final class PostInboundCommentCommandTest extends TestCase
 
         User::factory()->teamManager($booking->team)->create();
 
-        $this->artisan('comments:post-from-inbound', ['mail' => $mail->id])
+        $this->mockArtisan('comments:post-from-inbound', ['mail' => $mail->id])
             ->assertSuccessful();
 
         $comment = Comment::query()->first();
@@ -69,7 +69,7 @@ final class PostInboundCommentCommandTest extends TestCase
             createdAt: now()->subDay(),
         );
 
-        $this->artisan('comments:post-from-inbound', [
+        $this->mockArtisan('comments:post-from-inbound', [
             'mail' => $mail->id,
             '--dry-run' => true,
         ])->assertSuccessful();
@@ -94,7 +94,7 @@ final class PostInboundCommentCommandTest extends TestCase
             'parser_version' => EmailReplyParser::VERSION,
         ]);
 
-        $this->artisan('comments:post-from-inbound', ['mail' => $mail->id])
+        $this->mockArtisan('comments:post-from-inbound', ['mail' => $mail->id])
             ->assertFailed();
 
         $this->assertSame(1, Comment::query()->count());

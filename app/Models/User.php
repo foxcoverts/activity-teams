@@ -558,8 +558,8 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return $wanted
             ->filter(fn (Lock $key): bool => $this->opensLoadedKey($key))
             ->sortBy(fn (Lock $key): string => $key->name)
-            ->values()
             ->map(fn (Lock $key): string => $key->name)
+            ->values()
             ->all();
     }
 
@@ -800,7 +800,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
 
     public function roleOn(Team|string $team): ?MembershipRole
     {
-        $teamId = $team instanceof Team ? $team->getKey() : $team;
+        $teamId = $team instanceof Team ? $team->id : $team;
 
         $role = $this->relationLoaded('teams')
             ? $this->teams->find($teamId)?->pivot?->role

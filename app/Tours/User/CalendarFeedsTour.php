@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Tours\User;
 
 use App\Filament\Member\Pages\Feeds;

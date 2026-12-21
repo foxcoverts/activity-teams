@@ -51,7 +51,7 @@ final class BookingChangesImporter implements Importer
             return $result;
         }
 
-        $existingBookingIds = DB::table('bookings')->pluck('id')->all();
+        $existingBookingIds = DB::table('bookings')->pluck('id')->map(fn (mixed $id): string => (string) $id)->values()->all();
         $existingBookingIdSet = array_fill_keys($existingBookingIds, true);
         $existingUserIds = array_fill_keys(User::query()->pluck('id')->all(), true);
 

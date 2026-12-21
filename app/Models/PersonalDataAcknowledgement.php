@@ -78,6 +78,6 @@ class PersonalDataAcknowledgement extends Model
      */
     public function prunable(): Builder
     {
-        return static::query()->where('acknowledged_at', '<', now()->subMonths(self::RETENTION_MONTHS));
+        return $this->newQueryWithoutRelationships()->where('acknowledged_at', '<', now()->subMonths(self::RETENTION_MONTHS));
     }
 }

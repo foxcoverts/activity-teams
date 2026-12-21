@@ -61,7 +61,7 @@ class InboxDatabaseChannel extends DatabaseChannel
      */
     private function findCollapsible($notifiable, Notification $notification): ?InboxNotification
     {
-        if (! method_exists($notifiable, 'notifications')) {
+        if (! is_object($notifiable) || ! method_exists($notifiable, 'notifications')) {
             return null;
         }
 
@@ -120,7 +120,7 @@ class InboxDatabaseChannel extends DatabaseChannel
      */
     private function pruneSiblings($notifiable, Notification $notification, InboxNotification $keep): void
     {
-        if (! method_exists($notifiable, 'notifications')) {
+        if (! is_object($notifiable) || ! method_exists($notifiable, 'notifications')) {
             return;
         }
 

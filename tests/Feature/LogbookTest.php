@@ -463,11 +463,11 @@ final class LogbookTest extends TestCase
             ->first(fn (mixed $action): bool => $action instanceof ActionGroup
                 && $action->getLabel() === __('Export'));
 
-        $this->assertNotNull($export);
+        $this->assertInstanceOf(ActionGroup::class, $export);
         $this->assertSame(
             [__('CSV'), __('PDF')],
             collect($export->getActions())
-                ->map(fn (Action|ActionGroup $action): string => (string) $action->getLabel())
+                ->map(fn (Action|ActionGroup $action): string => $this->renderedText($action->getLabel()))
                 ->all(),
         );
     }
@@ -554,8 +554,10 @@ final class LogbookTest extends TestCase
         $schema = LogbookEntryAction::schema($booking);
 
         $this->assertSame(__('Session'), $summary->getHeading());
-        $this->assertSame(__('View booking'), $summary->getHeaderActions()[0]->getLabel());
-        $this->assertNotEmpty($summary->getHeaderActions()[0]->getUrl());
+        $viewBooking = $summary->getHeaderActions()[0];
+        $this->assertInstanceOf(Action::class, $viewBooking);
+        $this->assertSame(__('View booking'), $viewBooking->getLabel());
+        $this->assertNotEmpty($viewBooking->getUrl());
         $this->assertCount(2, $schema);
         $this->assertSame(__('Session'), $schema[0]->getHeading());
         $this->assertSame(__('Details'), $schema[1]->getHeading());

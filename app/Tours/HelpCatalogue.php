@@ -28,10 +28,12 @@ final readonly class HelpCatalogue
             'unplayed' => $this->registry->unfinishedForPage($user, $pageClass, $this->completions)
                 ->filter(fn (Tour $tour): bool => $tour->isOffered($user))
                 ->map(fn (Tour $tour): array => $this->tourRow($tour, $user, $pageClass))
+                ->values()
                 ->all(),
             'played' => $this->registry->playedForPage($user, $pageClass, $this->completions)
                 ->filter(fn (Tour $tour): bool => $tour->isOffered($user))
                 ->map(fn (Tour $tour): array => $this->tourRow($tour, $user, $pageClass))
+                ->values()
                 ->all(),
             'other' => $this->registry->otherTours($user, $pageClass)
                 ->map(fn (Tour $tour): array => [
@@ -39,6 +41,7 @@ final readonly class HelpCatalogue
                     'url' => $this->navigator->tourUrl($tour, $user, $pageClass),
                     'finished' => in_array($tour->key(), $finishedKeys, true),
                 ])
+                ->values()
                 ->all(),
         ];
     }

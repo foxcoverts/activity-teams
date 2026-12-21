@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Member\Clusters;
 
 use App\Filament\Auth\EditProfile;

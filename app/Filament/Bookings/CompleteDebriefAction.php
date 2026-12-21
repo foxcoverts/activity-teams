@@ -220,7 +220,11 @@ class CompleteDebriefAction
 
                 $record->refresh()->unsetRelation('attendees')->unsetRelation('debrief');
                 $livewire = $action->getLivewire();
-                $livewire->dispatch('booking-attendance-updated');
+
+                if ($livewire instanceof \Livewire\Component) {
+                    $livewire->dispatch('booking-attendance-updated');
+                }
+
                 RefreshesNavigationChrome::dispatch($livewire);
             });
     }

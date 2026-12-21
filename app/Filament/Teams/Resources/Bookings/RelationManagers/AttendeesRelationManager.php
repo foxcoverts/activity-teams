@@ -385,6 +385,7 @@ class AttendeesRelationManager extends RelationManager
             )
             ->ordered()
             ->get()
+            ->values()
             ->all();
     }
 
@@ -606,7 +607,7 @@ class AttendeesRelationManager extends RelationManager
     {
         return array_map(function (array $group) use ($booking): array {
             $group['people'] = array_map(function (array $person) use ($booking): array {
-                $subject = $booking->attendees->find($person['id']);
+                $subject = $booking->attendees->firstWhere('id', $person['id']);
 
                 return $person + [
                     'can_phone' => $this->canViewContact($subject, 'viewPhone'),

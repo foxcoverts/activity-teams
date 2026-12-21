@@ -298,7 +298,7 @@ final class InboxTest extends TestCase
                 $options = $filter->getFormField()->getOptions();
 
                 return ! isset($options[MailGroup::Account->value])
-                    && str_contains($options[MailGroup::Bookings->value], '<svg');
+                    && str_contains($this->optionLabel($options, MailGroup::Bookings->value), '<svg');
             })
             ->filterTable('group', MailGroup::Bookings)
             ->assertCanSeeTableRecords([$notice])
@@ -330,8 +330,8 @@ final class InboxTest extends TestCase
                 $options = $filter->getFormField()->getOptions();
 
                 return array_keys($options) === ['unread', 'read']
-                    && str_contains($options['unread'], '<svg')
-                    && str_contains($options['read'], '<svg');
+                    && str_contains($this->optionLabel($options, 'unread'), '<svg')
+                    && str_contains($this->optionLabel($options, 'read'), '<svg');
             })
             ->filterTable('read_state', InboxReadState::Unread)
             ->assertCanSeeTableRecords([$unread])

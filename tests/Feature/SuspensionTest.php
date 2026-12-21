@@ -137,7 +137,7 @@ final class SuspensionTest extends TestCase
 
         $this->assertStringContainsString(
             'lead instructor for 1 upcoming booking',
-            SuspensionActions::suspend($this->member)->getModalDescription(),
+            $this->renderedText(SuspensionActions::suspend($this->member)->getModalDescription()),
         );
 
         $this->actingAs($this->manager);
@@ -160,7 +160,7 @@ final class SuspensionTest extends TestCase
     {
         $this->assertStringNotContainsString(
             'lead instructor',
-            SuspensionActions::suspend($this->member)->getModalDescription(),
+            $this->renderedText(SuspensionActions::suspend($this->member)->getModalDescription()),
         );
     }
 
@@ -258,11 +258,11 @@ final class SuspensionTest extends TestCase
 
         $this->assertStringContainsString(
             'would have no active manager',
-            SuspensionActions::suspend($this->manager)->getModalDescription(),
+            $this->renderedText(SuspensionActions::suspend($this->manager)->getModalDescription()),
         );
         $this->assertStringNotContainsString(
             'would have no active manager',
-            SuspensionActions::suspend($this->member)->getModalDescription(),
+            $this->renderedText(SuspensionActions::suspend($this->member)->getModalDescription()),
         );
     }
 

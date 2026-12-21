@@ -33,13 +33,12 @@ trait SearchesBookingsGlobally
      */
     public static function modifyGlobalSearchQuery(Builder $query, string $search): void
     {
-        $column = $query->getModel()->qualifyColumn('start_at');
         $now = now()->toDateTimeString();
 
         $query->reorder()
-            ->orderByRaw("case when {$column} >= ? then 0 else 1 end", [$now])
-            ->orderByRaw("case when {$column} >= ? then {$column} end asc", [$now])
-            ->orderByRaw("case when {$column} < ? then {$column} end desc", [$now]);
+            ->orderByRaw('case when bookings.start_at >= ? then 0 else 1 end', [$now])
+            ->orderByRaw('case when bookings.start_at >= ? then bookings.start_at end asc', [$now])
+            ->orderByRaw('case when bookings.start_at < ? then bookings.start_at end desc', [$now]);
     }
 
     /**

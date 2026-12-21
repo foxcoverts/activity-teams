@@ -14,6 +14,7 @@ use App\Models\Qualification;
 use App\Models\Team;
 use App\Models\User;
 use App\Support\Palette;
+use Filament\Actions\Action;
 use Filament\Auth\Pages\EditProfile;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -197,7 +198,8 @@ final class QualificationTest extends TestCase
             ->assertDontSee('New qualification');
 
         $create = collect($relationManager->instance()->getTable()->getHeaderActions())
-            ->first(fn ($action): bool => $action->getName() === 'create');
+            ->first(fn ($action): bool => $action instanceof Action && $action->getName() === 'create');
+        $this->assertInstanceOf(Action::class, $create);
         $this->assertSame('Add Qualification', $create->getModalHeading());
 
         $relationManager->callTableAction('create', data: [

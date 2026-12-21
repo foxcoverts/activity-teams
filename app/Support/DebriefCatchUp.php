@@ -218,7 +218,7 @@ final class DebriefCatchUp
             ->all();
 
         if ($labels === []) {
-            $labels = $items->pluck('label')->values()->all();
+            $labels = $items->map(fn (array $item): string => $item['label'])->values()->all();
         }
 
         foreach ($items as $item) {

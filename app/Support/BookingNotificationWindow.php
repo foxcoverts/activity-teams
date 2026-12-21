@@ -158,7 +158,7 @@ class BookingNotificationWindow
     }
 
     /**
-     * @return array{token: string, kinds: array<int, string>, cancel_reason: ?string, invite_user_ids: array<int, string>, changes: array<int, string>, previous_schedule: array{start_at: mixed, end_at: mixed, timezone: mixed}|null, recipient_user_ids?: array<int, string>, actor_user_id?: ?string}|null
+     * @return array{token: string, kinds: array<int, string>, cancel_reason: ?string, invite_user_ids: array<int, string>, changes: list<string>, previous_schedule: array{start_at: mixed, end_at: mixed, timezone: mixed}|null, recipient_user_ids?: list<string>, actor_user_id?: ?string}|null
      */
     public static function claim(Booking $booking, string $token): ?array
     {

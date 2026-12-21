@@ -1,0 +1,13 @@
+services:
+    -
+        class: App\PHPStan\CollectionValuesListExtension
+        tags:
+            - phpstan.broker.expressionTypeResolverExtension
+    -
+        class: App\PHPStan\TranslationReturnTypeExtension
+        arguments:
+            langPaths:
+                - %rootDir%/../../../lang
+                - %rootDir%/../../laravel/framework/src/Illuminate/Translation/lang
+        tags:
+            - phpstan.broker.expressionTypeResolverExtension

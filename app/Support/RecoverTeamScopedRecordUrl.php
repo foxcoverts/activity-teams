@@ -78,9 +78,11 @@ final class RecoverTeamScopedRecordUrl
             return null;
         }
 
-        $urlSlug = $tenantParameter instanceof Team
-            ? (string) $tenantParameter->slug
-            : (string) $tenantParameter;
+        $urlSlug = $tenantParameter instanceof Team ? $tenantParameter->slug : $tenantParameter;
+
+        if (! is_string($urlSlug)) {
+            return null;
+        }
 
         $recordKey = $recordParameter instanceof Model
             ? $recordParameter->getRouteKey()

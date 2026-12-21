@@ -11,6 +11,7 @@ use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Support\Icons\Heroicon;
+use Livewire\Component;
 
 class TaskStatusActions
 {
@@ -102,7 +103,11 @@ class TaskStatusActions
 
     private static function dispatchStatusChanged(Action $action, Task $record): void
     {
-        $action->getLivewire()?->dispatch('task-status-changed', taskId: (string) $record->getKey());
+        $livewire = $action->getLivewire();
+
+        if ($livewire instanceof Component) {
+            $livewire->dispatch('task-status-changed', taskId: (string) $record->getKey());
+        }
     }
 
     private static function canUpdate(Task $record): bool

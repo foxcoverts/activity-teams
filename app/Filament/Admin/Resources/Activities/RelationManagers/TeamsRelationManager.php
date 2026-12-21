@@ -115,7 +115,7 @@ class TeamsRelationManager extends RelationManager
                             return;
                         }
 
-                        $team = Team::query()->findOrFail($data['team_id']);
+                        $team = Team::query()->whereKey($data['team_id'])->firstOrFail();
                         $hadDefault = $team->default_activity_id !== null;
 
                         $team->addActivity($activity);
@@ -127,7 +127,7 @@ class TeamsRelationManager extends RelationManager
                         $audienceId = $data['default_audience_id'] ?? null;
 
                         if (filled($audienceId)) {
-                            $audience = Audience::query()->find($audienceId);
+                            $audience = Audience::query()->whereKey($audienceId)->first();
                             $team->setDefaultAudience($activity, $audience instanceof Audience ? $audience : null);
                         }
 

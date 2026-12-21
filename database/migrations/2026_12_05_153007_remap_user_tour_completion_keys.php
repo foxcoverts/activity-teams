@@ -87,11 +87,7 @@ return new class extends Migration
             ->update(['tour_key' => $to]);
     }
 
-    /**
-     * @param  object{completed_at: mixed, skipped_at: mixed, updated_at: mixed}  $old
-     * @param  object{completed_at: mixed, skipped_at: mixed, updated_at: mixed}  $existing
-     */
-    private function preferOldRow(object $old, object $existing): bool
+    private function preferOldRow(stdClass $old, stdClass $existing): bool
     {
         $oldFinished = filled($old->completed_at) || filled($old->skipped_at);
         $existingFinished = filled($existing->completed_at) || filled($existing->skipped_at);
