@@ -21,6 +21,10 @@
         "tailwindcss-development",
         "filament-development",
         "filament-activitylog-pro",
-        "activitylog-development"
+        "activitylog-development",
+        "browser-checks",
+        "in-app-tours",
+        "mail-and-notifications",
+        "tooling-first"
     ]
 }

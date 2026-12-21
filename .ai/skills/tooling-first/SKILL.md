@@ -1,0 +1,80 @@
+---
+name: tooling-first
+description:
+  Lets Pint, Rector and PHPStan do mechanical PHP work instead of hand-editing.
+  Use before tidying imports or formatting, repeating an edit across files,
+  fixing a batch of PHPStan findings, adding types or docblocks, or raising a
+  Rector or PHPStan level (including with rector-step.sh).
+---
+
+# Tooling first
+
+Pint, Rector and PHPStan are here so agents spend credits on judgement, not on edits a tool can make. Before making a mechanical edit by hand, check whether one of them does it.
+
+Commands below run from outside Sail. Inside the Sail container, drop `vendor/bin/sail` (and `bin`).
+
+## Order of work
+
+1. Make the change that needs judgement.
+2. `vendor/bin/sail bin pint --dirty --format agent` to settle formatting and imports.
+3. Rector, scoped to the paths you touched, when an edit repeats.
+4. PHPStan, grouped by identifier.
+5. Focused tests, then the full sign-off checks in "Static analysis and Rector".
+
+Each tool's output feeds the next, so fix in that order rather than looping back and forth.
+
+## Pint
+
+Pint fixes more than whitespace. Rely on it for:
+
+- **Imports.** Write fully qualified names in code and docblocks (`\Illuminate\Support\Collection<int, \App\Models\User>`). Pint adds the `use` statement, shortens the name, sorts imports and removes unused ones. Do not add, sort or delete imports by hand.
+- **Docblock alignment**, spacing, trailing commas, operator spacing and similar style.
+
+Run it once after a batch of edits, not after each file. Its JSON output lists the fixers it applied.
+
+## Rector
+
+Use Rector when the same edit applies in more than one place.
+
+- Search the configured rules first: `vendor/bin/sail bin rector list-rules`.
+- Preview one rule on the relevant paths: `vendor/bin/sail bin rector process <paths> --dry-run --only='<fully qualified rule class>'`. Review the diff, then drop `--dry-run` to apply.
+- Handle exceptions and behaviour changes individually. A scoped run does not replace the full dry run at sign-off.
+- Propose a custom Rector rule only when a recurring project-specific edit justifies maintaining one. Keep a new rule separate from the refactor that uses it.
+
+### Raising a Rector level
+
+`rector-step.sh` in the repository root walks a level track one step at a time: `php`, `type-coverage`, `docblock-types`, `dead-code`, `code-quality` or `coding-style`. Run `bash rector-step.sh --help` for options. It checks each level, applies the first one with changes, runs the checks, and with `--commit` makes one signed commit per step named after the rule. When a track is finished, it switches the level call to the matching `withPreparedSets(...)` flag. It stops before applying rules listed as needing care.
+
+- Raise one step at a time. Each step that changes code gets its own commit, named after the rule that changed it. Steps that propose no changes may be bundled into the next commit. One PR may carry several steps.
+- Never raise a Rector level in the same PR as a PHPStan level change.
+- `--unsigned` commits stay local. Run `--resign` before any push, then `--check-signatures`.
+
+## PHPStan
+
+- For many findings, get the full list as JSON rather than reading the summary: `vendor/bin/sail bin phpstan analyse --no-progress --memory-limit=1G --error-format=json -v`, then group `.error_details` by identifier with `jq`.
+- Fix shared causes at the source. A shape or generic on the method being called clears every caller at once. Use `@phpstan-type` and `@phpstan-import-type` for shapes used in more than one place.
+- Measure a higher level without changing config by adding `--level=N`.
+
+Common fixes:
+
+| Finding | Fix |
+| --- | --- |
+| Accessor `Attribute` missing generics | `@return Attribute<TGet, never>` for getter-only accessors |
+| Relation missing generics | `@return MorphTo<Model, $this>` (and the other relation types) |
+| Scope `Builder` missing generics | `@param Builder<static> $query` |
+| Factory trait | `/** @use HasFactory<XFactory> */` |
+| Custom cast | `@implements CastsAttributes<TGet, TSet>` |
+| Test helper returning a response | `@return TestResponse<\Symfony\Component\HttpFoundation\Response>` |
+| Livewire test helper | `@return Testable<SomeComponent>` |
+| Generic interface where any type will do | `SomeInterface<*>` |
+| Filament form state from `$get` | `$get->array('key')` |
+| JSON from a test response | `$response->collect('key')` |
+| Mixed value in a test | `assertIsArray()` / `assertInstanceOf()` before use |
+
+When a finding shows the code is wrong, not just under-typed, fix the code. Do not silence PHPStan with ignores, baselines, inline `@var`, `assert()` or casts, and do not widen a type to make an error pass.
+
+## What stays manual
+
+- Domain decisions and behaviour changes.
+- Choosing a better shape when the types reveal awkward code. For example, a test helper returning a positional tuple becomes a keyed array.
+- Reviewing every Rector diff before applying it.

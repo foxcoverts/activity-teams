@@ -7,7 +7,7 @@ After modifying PHP files, run both CI checks before sign-off alongside Pint and
 
 Review Rector's proposed changes before applying them. Limit writes to the affected files, then rerun the full dry run. It must report no errors or proposed changes. Do not disable rules or exclude files without approval.
 
-Raise `withTypeCoverageLevel` / `withCodeQualityLevel` one step at a time. Each step that changes code gets its own commit, named after the rule that changed it. Steps that propose no changes may be bundled into the next commit. One PR may carry several steps. Never raise a Rector level in the same PR as a PHPStan level change.
+Never raise a Rector level in the same PR as a PHPStan level change. Read the `tooling-first` skill before raising either level; Rector levels go one step at a time with `rector-step.sh`.
 
 - Keep PHPStan clean at the level configured in `phpstan.neon`. Do not lower the level or add suppressions, exclusions, or baselines without approval.
 - Fix the underlying issue. Prefer accurate native types, relationship generics, and PHPDoc. Do not weaken assertions or misrepresent types to satisfy PHPStan.
