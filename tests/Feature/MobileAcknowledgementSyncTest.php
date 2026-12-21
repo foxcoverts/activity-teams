@@ -118,7 +118,7 @@ class MobileAcknowledgementSyncTest extends TestCase
             'viewer_id' => (string) $this->subject->getKey(),
             'device_now' => now()->toIso8601String(),
             'events' => [$this->event(now()->toIso8601String())],
-        ])->assertStatus(409);
+        ])->assertConflict();
 
         $this->assertSame(0, PersonalDataAcknowledgement::query()->count());
     }

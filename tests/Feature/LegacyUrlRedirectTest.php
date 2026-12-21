@@ -31,7 +31,7 @@ class LegacyUrlRedirectTest extends TestCase
                 panel: 'teams',
                 tenant: $team,
             ))
-            ->assertStatus(301);
+            ->assertMovedPermanently();
     }
 
     public function test_booking_preview_redirects_to_teams_booking_view(): void
@@ -46,7 +46,7 @@ class LegacyUrlRedirectTest extends TestCase
                 panel: 'teams',
                 tenant: $team,
             ))
-            ->assertStatus(301);
+            ->assertMovedPermanently();
     }
 
     public function test_booking_share_redirects_to_teams_booking_view(): void
@@ -61,7 +61,7 @@ class LegacyUrlRedirectTest extends TestCase
                 panel: 'teams',
                 tenant: $team,
             ))
-            ->assertStatus(301);
+            ->assertMovedPermanently();
     }
 
     public function test_news_redirects_to_teams_news_view(): void
@@ -78,7 +78,7 @@ class LegacyUrlRedirectTest extends TestCase
                 panel: 'teams',
                 tenant: $team,
             ))
-            ->assertStatus(301);
+            ->assertMovedPermanently();
     }
 
     public function test_todo_redirects_to_teams_task_view(): void
@@ -93,7 +93,7 @@ class LegacyUrlRedirectTest extends TestCase
                 panel: 'teams',
                 tenant: $team,
             ))
-            ->assertStatus(301);
+            ->assertMovedPermanently();
     }
 
     public function test_key_redirects_to_member_key_view(): void
@@ -102,7 +102,7 @@ class LegacyUrlRedirectTest extends TestCase
 
         $this->get('/key/'.$key->getRouteKey())
             ->assertRedirect(KeyResource::getUrl('view', ['record' => $key], panel: 'member'))
-            ->assertStatus(301);
+            ->assertMovedPermanently();
     }
 
     public function test_singular_booking_ics_redirects_to_plural_path(): void
@@ -111,7 +111,7 @@ class LegacyUrlRedirectTest extends TestCase
 
         $this->get('/booking/'.$booking->getRouteKey().'.ics')
             ->assertRedirect(route('booking.show.ics', $booking))
-            ->assertStatus(301);
+            ->assertMovedPermanently();
     }
 
     public function test_singular_ical_feed_redirects_to_plural_bookings_feed(): void
@@ -122,14 +122,14 @@ class LegacyUrlRedirectTest extends TestCase
 
         $this->get('/ical/'.$user->feed_token.'/booking.ics')
             ->assertRedirect(route('booking.ics', $user))
-            ->assertStatus(301);
+            ->assertMovedPermanently();
     }
 
     public function test_privacy_policy_redirects_to_privacy(): void
     {
         $this->get('/privacy-policy')
             ->assertRedirect('/privacy')
-            ->assertStatus(301);
+            ->assertMovedPermanently();
     }
 
     public function test_unknown_booking_returns_404(): void
