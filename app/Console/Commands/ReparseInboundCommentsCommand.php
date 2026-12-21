@@ -12,6 +12,7 @@ use App\Support\EmailReply\InboundReplySource;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Str;
 
 #[Description('Silently re-parse inbound-sourced comments with the current reply parser')]
@@ -32,7 +33,7 @@ class ReparseInboundCommentsCommand extends Command
         }
 
         if (filled($this->option('before-version'))) {
-            $query->where(function ($q): void {
+            $query->where(function (Builder $q): void {
                 $q->whereNull('parser_version')
                     ->orWhere('parser_version', '<', (string) $this->option('before-version'));
             });

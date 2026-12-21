@@ -121,14 +121,14 @@ final class DebriefCatchUp
                 'team',
                 fn (Builder $query) => $query->whereFeatureIsEnabled(TeamFeature::Debrief),
             )
-            ->where(function ($query): void {
+            ->where(function (Builder $query): void {
                 $query
-                    ->where(function ($initial): void {
+                    ->where(function (Builder $initial): void {
                         $initial
                             ->whereNull('debrief_nudged_at')
                             ->where('end_at', '<=', now()->subHour());
                     })
-                    ->orWhere(function ($week): void {
+                    ->orWhere(function (Builder $week): void {
                         $week
                             ->whereNull('debrief_week_nudged_at')
                             ->where('end_at', '<=', now()->subWeek());

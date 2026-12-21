@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +22,7 @@ return new class extends Migration
         $teamIds = DB::table('equipment_sets')->distinct()->pluck('team_id');
 
         $debriefTeamIds = DB::table('teams')
-            ->where(function ($query): void {
+            ->where(function (Builder $query): void {
                 $query
                     ->where('features->debrief', true)
                     ->orWhere('features->debrief->enabled', true);

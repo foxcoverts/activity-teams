@@ -222,7 +222,7 @@ class BookingViewTour implements Tour
         return Booking::query()
             ->todayOrFuture()
             ->where('status', '!=', BookingStatus::Cancelled)
-            ->where(function ($query) use ($user): void {
+            ->where(function (Builder $query) use ($user): void {
                 $query->whereHas(
                     'attendees',
                     fn (Builder $attendees) => $attendees->whereKey($user->getKey()),
