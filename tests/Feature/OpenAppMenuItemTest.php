@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Filament\Member\Pages\Dashboard;
@@ -10,7 +12,7 @@ use Filament\Support\Icons\Heroicon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class OpenAppMenuItemTest extends TestCase
+final class OpenAppMenuItemTest extends TestCase
 {
     use RefreshDatabase;
 

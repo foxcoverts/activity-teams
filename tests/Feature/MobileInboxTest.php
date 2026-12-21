@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Filament\Member\Pages\NotificationSettings;
@@ -10,9 +12,10 @@ use App\Notifications\BookingInvitationNotification;
 use App\Notifications\NewsPublishedNotification;
 use App\Support\Mobile\StickyFullSite;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
-class MobileInboxTest extends TestCase
+final class MobileInboxTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -53,8 +56,8 @@ class MobileInboxTest extends TestCase
             ->assertRedirect(route('mobile.booking', $booking));
 
         $row->refresh();
-        $this->assertNotNull($row->read_at);
-        $this->assertNotNull($row->digest_notified_at);
+        $this->assertInstanceOf(Carbon::class, $row->read_at);
+        $this->assertInstanceOf(Carbon::class, $row->digest_notified_at);
         $this->assertFalse(StickyFullSite::enabled());
     }
 
@@ -78,7 +81,7 @@ class MobileInboxTest extends TestCase
             ->assertRedirect($destination);
 
         $this->assertTrue(StickyFullSite::enabled());
-        $this->assertNotNull($row->fresh()->read_at);
+        $this->assertInstanceOf(Carbon::class, $row->fresh()->read_at);
     }
 
     public function test_another_members_notice_is_not_found(): void

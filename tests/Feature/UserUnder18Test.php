@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Enums\MembershipRole;
@@ -12,7 +14,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class UserUnder18Test extends TestCase
+final class UserUnder18Test extends TestCase
 {
     use RefreshDatabase;
 
@@ -21,7 +23,7 @@ class UserUnder18Test extends TestCase
         $user = User::factory()->create();
 
         $this->assertFalse($user->isUnder18());
-        $this->assertSame(false, $user->under_18);
+        $this->assertFalse($user->under_18);
         $this->assertTrue(User::factory()->underEighteen()->create()->isUnder18());
     }
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Filament\Admin\Resources\Venues\Pages\CreateVenue;
@@ -20,7 +22,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class VenueTest extends TestCase
+final class VenueTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -136,7 +138,7 @@ class VenueTest extends TestCase
 
         $venue = Venue::query()->where('name', 'Unlocated Hall')->first();
 
-        $this->assertNotNull($venue);
+        $this->assertInstanceOf(Venue::class, $venue);
         $this->assertSame('GB', $venue->country);
         $this->assertNull($venue->latitude);
         $this->assertNull($venue->longitude);
@@ -471,7 +473,7 @@ class VenueTest extends TestCase
 
         $venue = Venue::query()->where('name', 'Postal Hall')->first();
 
-        $this->assertNotNull($venue);
+        $this->assertInstanceOf(Venue::class, $venue);
         $this->assertSame('Newbold Road', $venue->street);
         $this->assertSame('Rear of hall', $venue->street2);
         $this->assertSame('Kirkby Mallory', $venue->city);
@@ -502,10 +504,10 @@ class VenueTest extends TestCase
 
         $venue = Venue::query()->where('name', 'Located Hall')->first();
 
-        $this->assertNotNull($venue);
+        $this->assertInstanceOf(Venue::class, $venue);
         $this->assertEqualsWithDelta(51.5074, (float) $venue->latitude, 0.0001);
         $this->assertEqualsWithDelta(-0.1278, (float) $venue->longitude, 0.0001);
-        $this->assertNotNull($venue->coords);
+        $this->assertInstanceOf(Coords::class, $venue->coords);
     }
 
     public function test_admin_create_map_pin_toggle_stores_the_default_coordinates(): void
@@ -525,7 +527,7 @@ class VenueTest extends TestCase
 
         $venue = Venue::query()->where('name', 'Default Pin Hall')->first();
 
-        $this->assertNotNull($venue);
+        $this->assertInstanceOf(Venue::class, $venue);
         $this->assertEqualsWithDelta(Coords::DEFAULT_MAP_LATITUDE, (float) $venue->latitude, 0.0001);
         $this->assertEqualsWithDelta(Coords::DEFAULT_MAP_LONGITUDE, (float) $venue->longitude, 0.0001);
     }

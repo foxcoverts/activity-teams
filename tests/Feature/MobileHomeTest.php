@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Enums\BookingAttendeeStatus;
@@ -24,7 +26,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
-class MobileHomeTest extends TestCase
+final class MobileHomeTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -192,16 +194,14 @@ class MobileHomeTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * @return \Iterator<string, array{string}>
      */
-    public static function externalTargets(): array
+    public static function externalTargets(): \Iterator
     {
-        return [
-            'other host' => ['https://evil.example/member'],
-            'protocol relative' => ['//evil.example/member'],
-            'backslash' => ['/\\evil.example'],
-            'javascript' => ['javascript:alert(1)'],
-            'relative path' => ['member/bookings'],
-        ];
+        yield 'other host' => ['https://evil.example/member'];
+        yield 'protocol relative' => ['//evil.example/member'];
+        yield 'backslash' => ['/\\evil.example'];
+        yield 'javascript' => ['javascript:alert(1)'];
+        yield 'relative path' => ['member/bookings'];
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Filament\Support\Forms;
 
 use App\Filament\Support\Forms\EnumSelect;
@@ -16,7 +18,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use Tests\TestCase;
 
-class EnumSelectTest extends TestCase
+final class EnumSelectTest extends TestCase
 {
     public function test_static_options_render_translated_labels_and_decorative_icons_with_enum_colors(): void
     {

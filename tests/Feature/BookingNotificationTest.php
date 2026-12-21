@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Actions\UpdateBookingStatusAction;
@@ -31,7 +33,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
-class BookingNotificationTest extends TestCase
+final class BookingNotificationTest extends TestCase
 {
     use RefreshDatabase;
 

@@ -7,7 +7,7 @@ namespace Tests\Unit\Support;
 use App\Support\InboundCalendar;
 use PHPUnit\Framework\TestCase;
 
-class InboundCalendarTest extends TestCase
+final class InboundCalendarTest extends TestCase
 {
     public function test_attendee_response_comments_are_read_from_calendar_parameters(): void
     {

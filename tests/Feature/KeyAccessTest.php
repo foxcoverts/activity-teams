@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Enums\BookingAttendeeResponse;
@@ -44,7 +46,7 @@ use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class KeyAccessTest extends TestCase
+final class KeyAccessTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -152,7 +154,7 @@ class KeyAccessTest extends TestCase
             ->assertHasNoFormErrors();
 
         $store = Lock::query()->where('name', 'Climbing store')->first();
-        $this->assertNotNull($store);
+        $this->assertInstanceOf(Lock::class, $store);
         $this->assertSame('Scout climbing at Campsite', $store->requirements()->first()?->summary());
         $this->assertTrue($store->covers()->whereKey($archery->id)->exists());
 
@@ -168,7 +170,7 @@ class KeyAccessTest extends TestCase
             ->assertHasNoFormErrors();
 
         $ring = Key::query()->where('name', 'Shared climbing')->first();
-        $this->assertNotNull($ring);
+        $this->assertInstanceOf(Key::class, $ring);
         $this->assertSame($holder->id, $ring->holder_id);
         $this->assertTrue($ring->locks()->whereKey($store->id)->exists());
 

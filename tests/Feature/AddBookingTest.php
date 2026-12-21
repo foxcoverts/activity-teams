@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Enums\BookingAttendeeStatus;
@@ -39,7 +41,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class AddBookingTest extends TestCase
+final class AddBookingTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -76,7 +78,7 @@ class AddBookingTest extends TestCase
             ->assertHasNoFormErrors();
 
         $booking = Booking::query()->first();
-        $this->assertNotNull($booking);
+        $this->assertInstanceOf(Booking::class, $booking);
         $this->assertSame(BookingStatus::Tentative, $booking->status);
         $this->assertSame('1st Anytown Scouts', $booking->group_name);
         $this->assertTrue($booking->activity->is($activity));
@@ -459,13 +461,12 @@ class AddBookingTest extends TestCase
         $privateVenue->refresh();
         $this->assertSame('Updated private room', $privateVenue->name);
         $this->assertSame($originalSequence + 2, $booking->sequence);
-        $this->assertSame(
+        $this->assertCount(
             0,
             $booking->activities()
                 ->where('event', 'updated')
                 ->get()
-                ->filter(fn ($activity): bool => collect(ActivityChanges::attributes($activity))->isEmpty())
-                ->count(),
+                ->filter(fn ($activity): bool => collect(ActivityChanges::attributes($activity))->isEmpty()),
             'Sequence-only private venue edits must not leave a blank booking activity.',
         );
 
@@ -751,7 +752,7 @@ class AddBookingTest extends TestCase
             ->assertHasNoFormErrors();
 
         $booking = Booking::query()->first();
-        $this->assertNotNull($booking);
+        $this->assertInstanceOf(Booking::class, $booking);
         $this->assertSame('2026-10-17 14:00', $booking->start_at->utc()->format('Y-m-d H:i'));
         $this->assertSame('2026-10-17 16:00', $booking->end_at->utc()->format('Y-m-d H:i'));
         $this->assertSame('America/New_York', $booking->timezone->getName());
@@ -1161,7 +1162,7 @@ class AddBookingTest extends TestCase
             ->assertHasNoFormErrors();
 
         $booking = Booking::query()->first();
-        $this->assertNotNull($booking);
+        $this->assertInstanceOf(Booking::class, $booking);
         $this->assertSame('2026-10-24 08:30', $booking->start_at->utc()->format('Y-m-d H:i'));
     }
 

@@ -9,7 +9,7 @@ use Carbon\CarbonImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class BookingScheduleTest extends TestCase
+final class BookingScheduleTest extends TestCase
 {
     private function wednesdayNoon(): CarbonImmutable
     {
@@ -61,17 +61,15 @@ class BookingScheduleTest extends TestCase
     }
 
     /**
-     * @return array<string, array{?string}>
+     * @return \Iterator<string, array{string|null}>
      */
-    public static function unusableStarts(): array
+    public static function unusableStarts(): \Iterator
     {
-        return [
-            'missing' => [null],
-            'blank' => ['  '],
-            'garbage' => ['banana'],
-            'in the past' => ['yesterday 10:00'],
-            'too far ahead' => ['+5 years'],
-        ];
+        yield 'missing' => [null];
+        yield 'blank' => ['  '];
+        yield 'garbage' => ['banana'];
+        yield 'in the past' => ['yesterday 10:00'];
+        yield 'too far ahead' => ['+5 years'];
     }
 
     #[DataProvider('unusableStarts')]
@@ -83,16 +81,14 @@ class BookingScheduleTest extends TestCase
     }
 
     /**
-     * @return array<string, array{?int}>
+     * @return \Iterator<string, array{int|null}>
      */
-    public static function unusableDurations(): array
+    public static function unusableDurations(): \Iterator
     {
-        return [
-            'missing' => [null],
-            'zero' => [0],
-            'too short' => [5],
-            'too long' => [5000],
-        ];
+        yield 'missing' => [null];
+        yield 'zero' => [0];
+        yield 'too short' => [5];
+        yield 'too long' => [5000];
     }
 
     #[DataProvider('unusableDurations')]

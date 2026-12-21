@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Enums\MembershipRole;
@@ -13,7 +15,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class TeamScopedUrlRecoveryTest extends TestCase
+final class TeamScopedUrlRecoveryTest extends TestCase
 {
     use RefreshDatabase;
 

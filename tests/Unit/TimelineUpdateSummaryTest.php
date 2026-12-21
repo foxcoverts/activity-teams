@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit;
 
 use App\Enums\BookingStatus;
@@ -11,7 +13,7 @@ use App\Support\TimelineUpdateSummary;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class TimelineUpdateSummaryTest extends TestCase
+final class TimelineUpdateSummaryTest extends TestCase
 {
     /**
      * @param  list<string>  $expectedIgnored
@@ -31,123 +33,121 @@ class TimelineUpdateSummaryTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: ?string, 1: mixed, 2: mixed, 3: ?string, 4: list<string>}>
+     * @return \Iterator<string, array{string|null, mixed, mixed, string|null, list<string>}>
      */
-    public static function transitionProvider(): array
+    public static function transitionProvider(): \Iterator
     {
-        return [
-            'booking confirmed' => [
-                Booking::class,
-                BookingStatus::Tentative->value,
-                BookingStatus::Confirmed->value,
-                'confirmed the booking',
-                ['status'],
-            ],
-            'booking cancelled from tentative' => [
-                Booking::class,
-                BookingStatus::Tentative->value,
-                BookingStatus::Cancelled->value,
-                'cancelled the booking',
-                ['status'],
-            ],
-            'booking cancelled from confirmed' => [
-                Booking::class,
-                BookingStatus::Confirmed->value,
-                BookingStatus::Cancelled->value,
-                'cancelled the booking',
-                ['status'],
-            ],
-            'booking restored from cancelled' => [
-                Booking::class,
-                BookingStatus::Cancelled->value,
-                BookingStatus::Tentative->value,
-                'restored the booking',
-                ['status'],
-            ],
-            'booking returned to tentative from confirmed' => [
-                Booking::class,
-                BookingStatus::Confirmed->value,
-                BookingStatus::Tentative->value,
-                'returned the booking to tentative',
-                ['status'],
-            ],
-            'booking tentative with unknown old status' => [
-                Booking::class,
-                null,
-                BookingStatus::Tentative->value,
-                null,
-                [],
-            ],
-            'booking unchanged status' => [
-                Booking::class,
-                BookingStatus::Confirmed->value,
-                BookingStatus::Confirmed->value,
-                null,
-                [],
-            ],
-            'booking enum instances' => [
-                Booking::class,
-                BookingStatus::Tentative,
-                BookingStatus::Confirmed,
-                'confirmed the booking',
-                ['status'],
-            ],
-            'task started' => [
-                Task::class,
-                TaskStatus::NeedsAction->value,
-                TaskStatus::InProcess->value,
-                'started the task',
-                ['status', 'started_at', 'completed_at'],
-            ],
-            'task completed' => [
-                Task::class,
-                TaskStatus::InProcess->value,
-                TaskStatus::Completed->value,
-                'completed the task',
-                ['status', 'completed_at', 'started_at'],
-            ],
-            'task cancelled' => [
-                Task::class,
-                TaskStatus::NeedsAction->value,
-                TaskStatus::Cancelled->value,
-                'cancelled the task',
-                ['status'],
-            ],
-            'task reopened from completed' => [
-                Task::class,
-                TaskStatus::Completed->value,
-                TaskStatus::NeedsAction->value,
-                'reopened the task',
-                ['status', 'completed_at'],
-            ],
-            'task reopened from cancelled' => [
-                Task::class,
-                TaskStatus::Cancelled->value,
-                TaskStatus::NeedsAction->value,
-                'reopened the task',
-                ['status', 'completed_at'],
-            ],
-            'task unchanged status' => [
-                Task::class,
-                TaskStatus::InProcess->value,
-                TaskStatus::InProcess->value,
-                null,
-                [],
-            ],
-            'unrelated subject' => [
-                Venue::class,
-                'tentative',
-                'confirmed',
-                null,
-                [],
-            ],
-            'null subject' => [
-                null,
-                'tentative',
-                'confirmed',
-                null,
-                [],
-            ],
+        yield 'booking confirmed' => [
+            Booking::class,
+            BookingStatus::Tentative->value,
+            BookingStatus::Confirmed->value,
+            'confirmed the booking',
+            ['status'],
+        ];
+        yield 'booking cancelled from tentative' => [
+            Booking::class,
+            BookingStatus::Tentative->value,
+            BookingStatus::Cancelled->value,
+            'cancelled the booking',
+            ['status'],
+        ];
+        yield 'booking cancelled from confirmed' => [
+            Booking::class,
+            BookingStatus::Confirmed->value,
+            BookingStatus::Cancelled->value,
+            'cancelled the booking',
+            ['status'],
+        ];
+        yield 'booking restored from cancelled' => [
+            Booking::class,
+            BookingStatus::Cancelled->value,
+            BookingStatus::Tentative->value,
+            'restored the booking',
+            ['status'],
+        ];
+        yield 'booking returned to tentative from confirmed' => [
+            Booking::class,
+            BookingStatus::Confirmed->value,
+            BookingStatus::Tentative->value,
+            'returned the booking to tentative',
+            ['status'],
+        ];
+        yield 'booking tentative with unknown old status' => [
+            Booking::class,
+            null,
+            BookingStatus::Tentative->value,
+            null,
+            [],
+        ];
+        yield 'booking unchanged status' => [
+            Booking::class,
+            BookingStatus::Confirmed->value,
+            BookingStatus::Confirmed->value,
+            null,
+            [],
+        ];
+        yield 'booking enum instances' => [
+            Booking::class,
+            BookingStatus::Tentative,
+            BookingStatus::Confirmed,
+            'confirmed the booking',
+            ['status'],
+        ];
+        yield 'task started' => [
+            Task::class,
+            TaskStatus::NeedsAction->value,
+            TaskStatus::InProcess->value,
+            'started the task',
+            ['status', 'started_at', 'completed_at'],
+        ];
+        yield 'task completed' => [
+            Task::class,
+            TaskStatus::InProcess->value,
+            TaskStatus::Completed->value,
+            'completed the task',
+            ['status', 'completed_at', 'started_at'],
+        ];
+        yield 'task cancelled' => [
+            Task::class,
+            TaskStatus::NeedsAction->value,
+            TaskStatus::Cancelled->value,
+            'cancelled the task',
+            ['status'],
+        ];
+        yield 'task reopened from completed' => [
+            Task::class,
+            TaskStatus::Completed->value,
+            TaskStatus::NeedsAction->value,
+            'reopened the task',
+            ['status', 'completed_at'],
+        ];
+        yield 'task reopened from cancelled' => [
+            Task::class,
+            TaskStatus::Cancelled->value,
+            TaskStatus::NeedsAction->value,
+            'reopened the task',
+            ['status', 'completed_at'],
+        ];
+        yield 'task unchanged status' => [
+            Task::class,
+            TaskStatus::InProcess->value,
+            TaskStatus::InProcess->value,
+            null,
+            [],
+        ];
+        yield 'unrelated subject' => [
+            Venue::class,
+            'tentative',
+            'confirmed',
+            null,
+            [],
+        ];
+        yield 'null subject' => [
+            null,
+            'tentative',
+            'confirmed',
+            null,
+            [],
         ];
     }
 
@@ -167,60 +167,58 @@ class TimelineUpdateSummaryTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: ?string, 1: list<string>, 2: array{leadIn: string, listItems: list<string>, escapeLeadIn: bool}|null}>
+     * @return \Iterator<string, array{string|null, list<string>, array{leadIn: string, listItems: list<string>, escapeLeadIn: bool}|null}>
      */
-    public static function summarizeProvider(): array
+    public static function summarizeProvider(): \Iterator
     {
-        return [
-            'status only' => [
-                'confirmed the booking',
-                [],
-                [
-                    'leadIn' => 'confirmed the booking.',
-                    'listItems' => [],
-                    'escapeLeadIn' => true,
-                ],
+        yield 'status only' => [
+            'confirmed the booking',
+            [],
+            [
+                'leadIn' => 'confirmed the booking.',
+                'listItems' => [],
+                'escapeLeadIn' => true,
             ],
-            'status with one additional clause' => [
-                'confirmed the booking',
-                ['set the **lead instructor** to **Phill Sparks**'],
-                [
-                    'leadIn' => 'confirmed the booking, and',
-                    'listItems' => ['set the **lead instructor** to **Phill Sparks**'],
-                    'escapeLeadIn' => true,
-                ],
+        ];
+        yield 'status with one additional clause' => [
+            'confirmed the booking',
+            ['set the **lead instructor** to **Phill Sparks**'],
+            [
+                'leadIn' => 'confirmed the booking, and',
+                'listItems' => ['set the **lead instructor** to **Phill Sparks**'],
+                'escapeLeadIn' => true,
             ],
-            'status with multiple additional clauses' => [
-                'restored the booking',
-                ['changed the **start**', 'updated the **team notes**'],
-                [
-                    'leadIn' => 'restored the booking, and',
-                    'listItems' => ['changed the **start**', 'updated the **team notes**'],
-                    'escapeLeadIn' => true,
-                ],
+        ];
+        yield 'status with multiple additional clauses' => [
+            'restored the booking',
+            ['changed the **start**', 'updated the **team notes**'],
+            [
+                'leadIn' => 'restored the booking, and',
+                'listItems' => ['changed the **start**', 'updated the **team notes**'],
+                'escapeLeadIn' => true,
             ],
-            'no status and no clauses' => [
-                null,
-                [],
-                null,
+        ];
+        yield 'no status and no clauses' => [
+            null,
+            [],
+            null,
+        ];
+        yield 'no status with single clause' => [
+            null,
+            ['set the **audience** to **Scouts**'],
+            [
+                'leadIn' => 'set the **audience** to **Scouts**.',
+                'listItems' => [],
+                'escapeLeadIn' => false,
             ],
-            'no status with single clause' => [
-                null,
-                ['set the **audience** to **Scouts**'],
-                [
-                    'leadIn' => 'set the **audience** to **Scouts**.',
-                    'listItems' => [],
-                    'escapeLeadIn' => false,
-                ],
-            ],
-            'no status with multiple clauses' => [
-                null,
-                ['changed the **start**', 'changed the **end**'],
-                [
-                    'leadIn' => 'made some changes:',
-                    'listItems' => ['changed the **start**', 'changed the **end**'],
-                    'escapeLeadIn' => true,
-                ],
+        ];
+        yield 'no status with multiple clauses' => [
+            null,
+            ['changed the **start**', 'changed the **end**'],
+            [
+                'leadIn' => 'made some changes:',
+                'listItems' => ['changed the **start**', 'changed the **end**'],
+                'escapeLeadIn' => true,
             ],
         ];
     }

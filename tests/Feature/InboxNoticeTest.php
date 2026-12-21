@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Filament\Member\Resources\Inbox\InboxResource;
@@ -20,10 +22,11 @@ use App\Notifications\NewsPublishedNotification;
 use App\Notifications\TaskInvitationNotification;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class InboxNoticeTest extends TestCase
+final class InboxNoticeTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -138,7 +141,7 @@ class InboxNoticeTest extends TestCase
         $this->get(InboxResource::getUrl('view', ['record' => $row], panel: 'member'))
             ->assertRedirect($row->data['url']);
 
-        $this->assertNotNull($row->fresh()->read_at);
+        $this->assertInstanceOf(Carbon::class, $row->fresh()->read_at);
     }
 
     public function test_deleting_a_news_post_removes_its_notice(): void

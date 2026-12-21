@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Enums\BookingAttendeeStatus;
@@ -21,7 +23,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class ActivityQualificationRequirementTest extends TestCase
+final class ActivityQualificationRequirementTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -323,7 +325,7 @@ class ActivityQualificationRequirementTest extends TestCase
             ->assertHasNoFormErrors();
 
         $activity = Activity::query()->where('name', 'Scout climbing')->first();
-        $this->assertNotNull($activity);
+        $this->assertInstanceOf(Activity::class, $activity);
 
         $pairing = $activity->activityAudiences()->first();
         $this->assertInstanceOf(ActivityAudience::class, $pairing);
@@ -387,7 +389,7 @@ class ActivityQualificationRequirementTest extends TestCase
             ->assertHasNoFormErrors();
 
         $activity = Activity::query()->where('name', 'Canoeing')->first();
-        $this->assertNotNull($activity);
+        $this->assertInstanceOf(Activity::class, $activity);
 
         $this->assertSame(2, $activity->activityAudiences()->first()?->qualificationRequirements()->count());
         $this->assertSame(

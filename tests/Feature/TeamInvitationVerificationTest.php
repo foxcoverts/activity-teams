@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Actions\AcceptTeamInvitationAction;
@@ -12,7 +14,7 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class TeamInvitationVerificationTest extends TestCase
+final class TeamInvitationVerificationTest extends TestCase
 {
     use RefreshDatabase;
 

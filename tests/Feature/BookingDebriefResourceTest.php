@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Enums\WeatherCondition;
@@ -15,7 +17,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class BookingDebriefResourceTest extends TestCase
+final class BookingDebriefResourceTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -30,7 +32,7 @@ class BookingDebriefResourceTest extends TestCase
     {
         $manager = User::factory()->teamManager()->create();
         $team = $manager->teams()->first();
-        assert($team instanceof Team);
+        $this->assertInstanceOf(Team::class, $team);
 
         $this->actingAs($manager);
         Filament::setTenant($team);

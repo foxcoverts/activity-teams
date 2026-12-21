@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Enums\MembershipRole;
@@ -21,7 +23,7 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class NavigationIaTest extends TestCase
+final class NavigationIaTest extends TestCase
 {
     use RefreshDatabase;
 

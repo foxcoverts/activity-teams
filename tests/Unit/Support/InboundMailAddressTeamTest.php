@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Support;
 
 use App\Models\Team;
@@ -7,7 +9,7 @@ use App\Support\InboundMailAddress;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class InboundMailAddressTeamTest extends TestCase
+final class InboundMailAddressTeamTest extends TestCase
 {
     use RefreshDatabase;
 

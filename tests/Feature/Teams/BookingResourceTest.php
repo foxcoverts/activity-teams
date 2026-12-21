@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Teams;
 
 use App\Filament\Member\Resources\Bookings\BookingResource as MemberBookingResource;
@@ -18,7 +20,7 @@ use Illuminate\Support\Facades\Date;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class BookingResourceTest extends TestCase
+final class BookingResourceTest extends TestCase
 {
     use RefreshDatabase;
 

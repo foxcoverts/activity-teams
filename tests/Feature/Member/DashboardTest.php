@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Member;
 
 use App\Enums\BookingAttendeeStatus;
@@ -37,7 +39,7 @@ use Livewire\Livewire;
 use RuntimeException;
 use Tests\TestCase;
 
-class DashboardTest extends TestCase
+final class DashboardTest extends TestCase
 {
     use RefreshDatabase;
 

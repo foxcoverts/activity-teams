@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Actions\AcceptTeamInvitationAction;
@@ -31,7 +33,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class AccountPrivacyTest extends TestCase
+final class AccountPrivacyTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -47,7 +49,7 @@ class AccountPrivacyTest extends TestCase
 
         $this->assertSame('alex@example.com', $payload['email']);
         $this->assertSame('+447700900111', $payload['phone']);
-        $this->assertSame(true, $payload['under_18']);
+        $this->assertTrue($payload['under_18']);
         $this->assertArrayNotHasKey('section', $payload);
         $this->assertNotEmpty($payload['memberships']);
         $this->assertNotEmpty($payload['qualifications']);

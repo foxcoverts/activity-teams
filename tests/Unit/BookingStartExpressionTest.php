@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit;
 
 use App\Enums\BookingStartProblem;
@@ -8,7 +10,7 @@ use Carbon\CarbonImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class BookingStartExpressionTest extends TestCase
+final class BookingStartExpressionTest extends TestCase
 {
     private function wednesdayNoon(): CarbonImmutable
     {
@@ -16,17 +18,15 @@ class BookingStartExpressionTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string}>
+     * @return \Iterator<string, array{string}>
      */
-    public static function safeExpressions(): array
+    public static function safeExpressions(): \Iterator
     {
-        return [
-            'next Saturday' => ['next Saturday 10:00'],
-            'next Monday evening' => ['next Monday 18:00'],
-            'first Saturday of next month' => ['first Saturday of next month 10:00'],
-            'tomorrow' => ['tomorrow 10:00'],
-            'padded with spaces' => ['  next Saturday 10:00  '],
-        ];
+        yield 'next Saturday' => ['next Saturday 10:00'];
+        yield 'next Monday evening' => ['next Monday 18:00'];
+        yield 'first Saturday of next month' => ['first Saturday of next month 10:00'];
+        yield 'tomorrow' => ['tomorrow 10:00'];
+        yield 'padded with spaces' => ['  next Saturday 10:00  '];
     }
 
     #[DataProvider('safeExpressions')]
@@ -36,24 +36,22 @@ class BookingStartExpressionTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string, BookingStartProblem}>
+     * @return \Iterator<string, array{string, BookingStartProblem}>
      */
-    public static function unsafeExpressions(): array
+    public static function unsafeExpressions(): \Iterator
     {
-        return [
-            'blank' => ['', BookingStartProblem::Blank],
-            'only spaces' => ['   ', BookingStartProblem::Blank],
-            'too long' => [str_repeat('next Saturday 10:00 ', 6), BookingStartProblem::TooLong],
-            'not a date' => ['banana', BookingStartProblem::Malformed],
-            'impossible time' => ['next Saturday 25:00', BookingStartProblem::Malformed],
-            'now' => ['now', BookingStartProblem::NotInFuture],
-            'yesterday' => ['yesterday 10:00', BookingStartProblem::NotInFuture],
-            'today passes during the day' => ['today 10:00', BookingStartProblem::NotInFuture],
-            'this Saturday passes on Saturday' => ['saturday 10:00', BookingStartProblem::NotInFuture],
-            'month end passes late in the month' => ['last day of this month 10:00', BookingStartProblem::NotInFuture],
-            'fixed date goes stale' => ['2027-01-01 10:00', BookingStartProblem::NotInFuture],
-            'years ahead' => ['+5 years', BookingStartProblem::TooFarAhead],
-        ];
+        yield 'blank' => ['', BookingStartProblem::Blank];
+        yield 'only spaces' => ['   ', BookingStartProblem::Blank];
+        yield 'too long' => [str_repeat('next Saturday 10:00 ', 6), BookingStartProblem::TooLong];
+        yield 'not a date' => ['banana', BookingStartProblem::Malformed];
+        yield 'impossible time' => ['next Saturday 25:00', BookingStartProblem::Malformed];
+        yield 'now' => ['now', BookingStartProblem::NotInFuture];
+        yield 'yesterday' => ['yesterday 10:00', BookingStartProblem::NotInFuture];
+        yield 'today passes during the day' => ['today 10:00', BookingStartProblem::NotInFuture];
+        yield 'this Saturday passes on Saturday' => ['saturday 10:00', BookingStartProblem::NotInFuture];
+        yield 'month end passes late in the month' => ['last day of this month 10:00', BookingStartProblem::NotInFuture];
+        yield 'fixed date goes stale' => ['2027-01-01 10:00', BookingStartProblem::NotInFuture];
+        yield 'years ahead' => ['+5 years', BookingStartProblem::TooFarAhead];
     }
 
     #[DataProvider('unsafeExpressions')]

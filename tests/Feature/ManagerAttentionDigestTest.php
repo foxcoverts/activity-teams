@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Enums\MailChannel;
@@ -12,6 +14,7 @@ use App\Mail\CombinedDigestMail;
 use App\Mail\LeadNeededMail;
 use App\Mail\ManagerAttentionNudgeMail;
 use App\Models\Booking;
+use App\Models\InboxNotification;
 use App\Models\ManagerAttentionNotification;
 use App\Models\Team;
 use App\Models\User;
@@ -23,7 +26,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
-class ManagerAttentionDigestTest extends TestCase
+final class ManagerAttentionDigestTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -253,7 +256,7 @@ class ManagerAttentionDigestTest extends TestCase
             && $mail->triage === TentativeTriage::NeedsLead);
 
         $row = $manager->notifications()->where('type', LeadNeededNotification::class)->first();
-        $this->assertNotNull($row);
+        $this->assertInstanceOf(InboxNotification::class, $row);
         $this->assertNull($row->read_at);
         $this->assertNull($row->digest_notified_at);
     }

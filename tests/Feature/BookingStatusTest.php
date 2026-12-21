@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Actions\RespondToBookingAction;
@@ -43,7 +45,7 @@ use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity as ActivityLog;
 use Tests\TestCase;
 
-class BookingStatusTest extends TestCase
+final class BookingStatusTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -452,7 +454,7 @@ class BookingStatusTest extends TestCase
             ->where('description', 'Weather')
             ->first();
 
-        $this->assertNotNull($activity);
+        $this->assertInstanceOf(ActivityLog::class, $activity);
         $this->assertSame('tentative', $activity->attribute_changes['old']['status'] ?? null);
         $this->assertSame('cancelled', $activity->attribute_changes['attributes']['status'] ?? null);
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Actions\ClearLeadInstructorAction;
@@ -26,11 +28,12 @@ use App\Notifications\LeadNeededNotification;
 use App\Support\ManagerAttention;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class ManagerAttentionDashboardTest extends TestCase
+final class ManagerAttentionDashboardTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -146,7 +149,7 @@ class ManagerAttentionDashboardTest extends TestCase
 
         $booking->refresh();
         $this->assertSame(BookingStatus::Tentative, $booking->status);
-        $this->assertNotNull($booking->lead_needed_at);
+        $this->assertInstanceOf(Carbon::class, $booking->lead_needed_at);
         $this->assertSame(TentativeTriage::NeedsLead, ManagerAttention::for($this->team)->classify($booking));
 
         $this->assertNull($this->manager->notifications()->first()->read_at);
@@ -156,8 +159,8 @@ class ManagerAttentionDashboardTest extends TestCase
 
         $booking->refresh();
         $this->assertNull($booking->lead_needed_at);
-        $this->assertNotNull($this->manager->notifications()->first()->fresh()->read_at);
-        $this->assertNotNull($otherManager->notifications()->first()->fresh()->read_at);
+        $this->assertInstanceOf(Carbon::class, $this->manager->notifications()->first()->fresh()->read_at);
+        $this->assertInstanceOf(Carbon::class, $otherManager->notifications()->first()->fresh()->read_at);
     }
 
     public function test_confirming_clears_lead_needed(): void

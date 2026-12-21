@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit;
 
 use App\Enums\BookingAttendeeStatus;
@@ -7,7 +9,7 @@ use App\Support\BookingAttendanceBar;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class BookingAttendanceBarTest extends TestCase
+final class BookingAttendanceBarTest extends TestCase
 {
     /**
      * @param  list<string>  $expected
@@ -21,16 +23,14 @@ class BookingAttendanceBarTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: ?BookingAttendeeStatus, 1: list<string>}>
+     * @return \Iterator<string, array{BookingAttendeeStatus|null, list<string>}>
      */
-    public static function statuses(): array
+    public static function statuses(): \Iterator
     {
-        return [
-            'accepted' => [BookingAttendeeStatus::Accepted, ['booking-row--attendance-accepted']],
-            'tentative' => [BookingAttendeeStatus::Tentative, ['booking-row--attendance-tentative']],
-            'needs action' => [BookingAttendeeStatus::NeedsAction, ['booking-row--attendance-needs-action']],
-            'declined' => [BookingAttendeeStatus::Declined, ['booking-row--attendance-declined']],
-            'missing' => [null, []],
-        ];
+        yield 'accepted' => [BookingAttendeeStatus::Accepted, ['booking-row--attendance-accepted']];
+        yield 'tentative' => [BookingAttendeeStatus::Tentative, ['booking-row--attendance-tentative']];
+        yield 'needs action' => [BookingAttendeeStatus::NeedsAction, ['booking-row--attendance-needs-action']];
+        yield 'declined' => [BookingAttendeeStatus::Declined, ['booking-row--attendance-declined']];
+        yield 'missing' => [null, []];
     }
 }

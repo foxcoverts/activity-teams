@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Filament\Support\Tables;
 
 use App\Filament\Support\Tables\EnumSelectFilter;
@@ -11,7 +13,7 @@ use Filament\Tables\Filters\Indicator;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
-class EnumSelectFilterTest extends TestCase
+final class EnumSelectFilterTest extends TestCase
 {
     public function test_search_and_options_respect_the_subset_and_keep_numeric_keys(): void
     {

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Admin;
 
 use App\Filament\Admin\Resources\Teams\Pages\CreateTeam;
@@ -17,7 +19,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class TeamResourceTest extends TestCase
+final class TeamResourceTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -194,7 +196,7 @@ class TeamResourceTest extends TestCase
 
         $team = Team::query()->where('name', 'Testing')->first();
 
-        $this->assertNotNull($team);
+        $this->assertInstanceOf(Team::class, $team);
         $this->assertSame('Fox Coverts Testing', $team->mail_from_name);
         $this->assertFalse($team->mailFromNameIsThin());
     }

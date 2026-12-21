@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Actions\AssignTaskAction;
@@ -12,7 +14,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class RespondToTaskTest extends TestCase
+final class RespondToTaskTest extends TestCase
 {
     use RefreshDatabase;
 

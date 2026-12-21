@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Support;
 
 use App\Models\User;
@@ -7,7 +9,7 @@ use App\Support\MailPreference;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class MailPreferenceTest extends TestCase
+final class MailPreferenceTest extends TestCase
 {
     use RefreshDatabase;
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Actions\RemoveBlankActivityLogRowsAction;
@@ -10,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\Models\Activity as ActivityLog;
 use Tests\TestCase;
 
-class RemoveBlankActivityLogRowsTest extends TestCase
+final class RemoveBlankActivityLogRowsTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -93,11 +95,10 @@ class RemoveBlankActivityLogRowsTest extends TestCase
             ->expectsOutputToContain('Removed 1 blank activity row')
             ->assertSuccessful();
 
-        $this->assertSame(0, ActivityLog::query()
+        $this->assertCount(0, ActivityLog::query()
             ->where('event', 'updated')
             ->where('description', 'updated')
             ->get()
-            ->filter(fn (ActivityLog $activity): bool => collect(ActivityChanges::attributes($activity))->isEmpty())
-            ->count());
+            ->filter(fn (ActivityLog $activity): bool => collect(ActivityChanges::attributes($activity))->isEmpty()));
     }
 }

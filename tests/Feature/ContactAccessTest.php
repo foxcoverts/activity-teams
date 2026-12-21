@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Enums\BookingAttendeeStatus;
@@ -19,7 +21,7 @@ use Illuminate\Support\Facades\Date;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class ContactAccessTest extends TestCase
+final class ContactAccessTest extends TestCase
 {
     use RefreshDatabase;
 

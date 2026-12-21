@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Enums\BookingAttendeeStatus;
@@ -20,7 +22,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class ManagerBookingReportsTest extends TestCase
+final class ManagerBookingReportsTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -191,8 +193,8 @@ class ManagerBookingReportsTest extends TestCase
         $year = (int) now()->year;
 
         $this->assertSame(1, $this->reports->pastTentativeLiveCount($this->team));
-        $this->assertSame(1, $this->reports->pastTentativeBookings($this->team, $year)->count());
-        $this->assertSame(0, $this->reports->pastTentativeBookings($this->team, $year - 1)->count());
+        $this->assertCount(1, $this->reports->pastTentativeBookings($this->team, $year));
+        $this->assertCount(0, $this->reports->pastTentativeBookings($this->team, $year - 1));
 
         $byActivity = $this->reports->breakdownByActivity($this->team, $year);
         $this->assertTrue($byActivity->contains(fn (array $row): bool => $row['label'] === 'Top rope' && $row['confirmed']['current'] === 1));

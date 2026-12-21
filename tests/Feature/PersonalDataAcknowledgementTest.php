@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Actions\AcknowledgePersonalDataAction;
@@ -23,7 +25,7 @@ use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;
 
-class PersonalDataAcknowledgementTest extends TestCase
+final class PersonalDataAcknowledgementTest extends TestCase
 {
     use RefreshDatabase;
 

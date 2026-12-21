@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Enums\BookingAttendeeStatus;
@@ -20,7 +22,7 @@ use Tests\TestCase;
 /**
  * Regression coverage for US-47 through the panels. Model-level rules live in ActivityTeamsTest.
  */
-class TeamIsolationTest extends TestCase
+final class TeamIsolationTest extends TestCase
 {
     use RefreshDatabase;
 

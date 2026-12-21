@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Actions\CompleteDebriefAction;
@@ -21,7 +23,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class EquipmentSetGroupTest extends TestCase
+final class EquipmentSetGroupTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -42,7 +44,7 @@ class EquipmentSetGroupTest extends TestCase
         $team->save();
 
         $group = $team->fresh()->equipmentSetGroups()->first();
-        $this->assertNotNull($group);
+        $this->assertInstanceOf(EquipmentSetGroup::class, $group);
         $this->assertSame(EquipmentSetGroup::DEFAULT_LABEL, $group->label);
         $this->assertSame(1, $group->rank);
     }
@@ -66,7 +68,7 @@ class EquipmentSetGroupTest extends TestCase
             ->where('team_id', $team->id)
             ->where('label', 'Ropes')
             ->first();
-        $this->assertNotNull($ropes);
+        $this->assertInstanceOf(EquipmentSetGroup::class, $ropes);
         $this->assertSame(2, $ropes->rank);
 
         Livewire::test(ManageEquipmentSets::class)
@@ -152,7 +154,7 @@ class EquipmentSetGroupTest extends TestCase
             ->assertHasNoActionErrors();
 
         $set = EquipmentSet::query()->where('name', 'Belay kit')->first();
-        $this->assertNotNull($set);
+        $this->assertInstanceOf(EquipmentSet::class, $set);
         $this->assertSame((string) $default->id, (string) $set->equipment_set_group_id);
     }
 
@@ -226,7 +228,7 @@ class EquipmentSetGroupTest extends TestCase
     {
         $manager = User::factory()->teamManager()->create();
         $team = $manager->teams()->first();
-        assert($team instanceof Team);
+        $this->assertInstanceOf(Team::class, $team);
         $team->enableFeature(TeamFeature::Debrief, now()->subDay());
         $team->save();
 

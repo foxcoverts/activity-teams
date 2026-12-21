@@ -9,7 +9,7 @@ use App\Support\Palette;
 use Filament\Support\Colors\Color;
 use PHPUnit\Framework\TestCase;
 
-class PaletteTest extends TestCase
+final class PaletteTest extends TestCase
 {
     public function test_meanings_use_one_shade_each(): void
     {

@@ -1,12 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\EmailReply;
 
 use App\Support\EmailReply\ParseResult;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class ParseResultTest extends TestCase
+final class ParseResultTest extends TestCase
 {
     /**
      * @param  list<string>  $flags
@@ -20,18 +22,16 @@ class ParseResultTest extends TestCase
     }
 
     /**
-     * @return array<string, array{list<string>, bool}>
+     * @return \Iterator<string, array{list<string>, bool}>
      */
-    public static function needsReviewCases(): array
+    public static function needsReviewCases(): \Iterator
     {
-        return [
-            'no flags' => [[], false],
-            'calendar notification only' => [['calendar_notification'], false],
-            'empty after strip only' => [['empty_after_strip'], false],
-            'both benign flags' => [['calendar_notification', 'empty_after_strip'], false],
-            'over trimmed' => [['over_trimmed'], true],
-            'benign plus review' => [['empty_after_strip', 'multiple_candidates'], true],
-        ];
+        yield 'no flags' => [[], false];
+        yield 'calendar notification only' => [['calendar_notification'], false];
+        yield 'empty after strip only' => [['empty_after_strip'], false];
+        yield 'both benign flags' => [['calendar_notification', 'empty_after_strip'], false];
+        yield 'over trimmed' => [['over_trimmed'], true];
+        yield 'benign plus review' => [['empty_after_strip', 'multiple_candidates'], true];
     }
 
     public function test_is_empty_trims_whitespace(): void

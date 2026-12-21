@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Actions\RespondToBookingAction;
@@ -16,7 +18,7 @@ use InvalidArgumentException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class ViewBookingResponseTest extends TestCase
+final class ViewBookingResponseTest extends TestCase
 {
     use RefreshDatabase;
 

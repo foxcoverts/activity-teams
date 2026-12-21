@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Enums\BookingAttendeeStatus;
@@ -13,7 +15,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Date;
 use Tests\TestCase;
 
-class MobileBookingPersonSnapshotTest extends TestCase
+final class MobileBookingPersonSnapshotTest extends TestCase
 {
     use RefreshDatabase;
 

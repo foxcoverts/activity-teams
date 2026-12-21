@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Teams;
 
 use App\Filament\Teams\Resources\Activities\Pages\ListActivities;
@@ -13,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class ActivityResourceTest extends TestCase
+final class ActivityResourceTest extends TestCase
 {
     use RefreshDatabase;
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Filament\Member\Resources\Bookings\BookingResource as MemberBookingResource;
@@ -21,7 +23,7 @@ use Livewire\Livewire;
 use Tests\TestCase;
 use Throwable;
 
-class AudienceQualificationTest extends TestCase
+final class AudienceQualificationTest extends TestCase
 {
     use RefreshDatabase;
 

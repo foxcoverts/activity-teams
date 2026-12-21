@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Enums\BookingAttendeeStatus;
@@ -23,7 +25,7 @@ use Livewire\Livewire;
 use Saade\FilamentFullCalendar\Data\FetchInfo;
 use Tests\TestCase;
 
-class CalendarPageTest extends TestCase
+final class CalendarPageTest extends TestCase
 {
     use RefreshDatabase;
 

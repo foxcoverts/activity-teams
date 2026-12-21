@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Enums\BookingAttendeeStatus;
@@ -31,7 +33,7 @@ use Illuminate\Support\Facades\Date;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class TeamBrandColorTest extends TestCase
+final class TeamBrandColorTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -54,7 +56,7 @@ class TeamBrandColorTest extends TestCase
 
         $team = Team::query()->where('name', 'Archery')->first();
 
-        $this->assertNotNull($team);
+        $this->assertInstanceOf(Team::class, $team);
         $this->assertNull($team->color);
         $this->assertSame(BrandColor::fromSeed('Archery'), $team->brandColor());
         $this->assertStringContainsString('ui-avatars.com/api/', (string) $team->getFilamentAvatarUrl());

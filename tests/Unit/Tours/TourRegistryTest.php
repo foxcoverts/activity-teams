@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Tours;
 
 use App\Filament\Member\Pages\Dashboard;
@@ -32,7 +34,7 @@ use Tests\Unit\Tours\Fixtures\EarlyTour;
 use Tests\Unit\Tours\Fixtures\LateAlphaTour;
 use Tests\Unit\Tours\Fixtures\LateBetaTour;
 
-class TourRegistryTest extends TestCase
+final class TourRegistryTest extends TestCase
 {
     public function test_all_orders_tours_by_rank_then_key(): void
     {

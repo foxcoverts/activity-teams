@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Enums\TaskPriority;
@@ -24,10 +26,11 @@ use App\Support\TaskIcsFactory;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class TaskManagementTest extends TestCase
+final class TaskManagementTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -123,7 +126,7 @@ class TaskManagementTest extends TestCase
             ->assertHasNoFormErrors();
 
         $task = Task::query()->where('summary', 'Check bolts')->first();
-        $this->assertNotNull($task);
+        $this->assertInstanceOf(Task::class, $task);
         $this->assertSame($team->id, $task->team_id);
         $this->assertSame($venue->id, $task->venue_id);
         $this->assertSame(TaskStatus::NeedsAction, $task->status);
@@ -167,7 +170,7 @@ class TaskManagementTest extends TestCase
             ->assertNotified();
 
         $created = Task::query()->where('summary', 'Brand new task')->first();
-        $this->assertNotNull($created);
+        $this->assertInstanceOf(Task::class, $created);
         $this->assertSame($booking->venue_id, $created->venue_id);
         $this->assertTrue($booking->fresh()->tasks()->whereKey($created)->exists());
 
@@ -229,14 +232,14 @@ class TaskManagementTest extends TestCase
             ->assertHasNoFormErrors();
 
         $task = Task::query()->where('summary', 'Private venue task')->first();
-        $this->assertNotNull($task);
+        $this->assertInstanceOf(Task::class, $task);
 
         $privateVenue = Venue::query()->onlyPrivate()
             ->where('task_id', $task->id)
             ->whereKey($task->venue_id)
             ->first();
 
-        $this->assertNotNull($privateVenue);
+        $this->assertInstanceOf(Venue::class, $privateVenue);
         $this->assertSame('Temporary store cupboard', $privateVenue->name);
         $this->assertFalse($team->venues()->whereKey($privateVenue->id)->exists());
     }
@@ -259,7 +262,7 @@ class TaskManagementTest extends TestCase
             ->assertHasNoFormErrors();
 
         $task = Task::query()->where('summary', 'No venue task')->first();
-        $this->assertNotNull($task);
+        $this->assertInstanceOf(Task::class, $task);
         $this->assertNull($task->venue_id);
 
         Livewire::test(ViewTask::class, ['record' => $task->getRouteKey()])
@@ -382,7 +385,7 @@ class TaskManagementTest extends TestCase
             ->assertHasNoFormErrors();
 
         $task = Task::query()->where('summary', 'Clear private venue')->first();
-        $this->assertNotNull($task);
+        $this->assertInstanceOf(Task::class, $task);
         $privateVenueId = $task->venue_id;
         $this->assertNotNull($privateVenueId);
 
@@ -411,14 +414,14 @@ class TaskManagementTest extends TestCase
             ->callAction('startTask');
 
         $this->assertSame(TaskStatus::InProcess, $task->fresh()->status);
-        $this->assertNotNull($task->fresh()->started_at);
+        $this->assertInstanceOf(Carbon::class, $task->fresh()->started_at);
 
         Livewire::test(ViewTask::class, ['record' => $task->getRouteKey()])
             ->assertActionHidden('startTask')
             ->callAction('completeTask');
 
         $this->assertSame(TaskStatus::Completed, $task->fresh()->status);
-        $this->assertNotNull($task->fresh()->completed_at);
+        $this->assertInstanceOf(Carbon::class, $task->fresh()->completed_at);
 
         Livewire::test(ViewTask::class, ['record' => $task->getRouteKey()])
             ->callAction('reopenTask');

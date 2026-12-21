@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Teams;
 
 use App\Filament\Teams\Resources\Venues\Pages\CreateVenue;
@@ -18,7 +20,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class VenueResourceTest extends TestCase
+final class VenueResourceTest extends TestCase
 {
     use RefreshDatabase;
 

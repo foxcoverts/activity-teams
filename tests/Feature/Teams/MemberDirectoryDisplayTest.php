@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Teams;
 
 use App\Enums\AccountStatus;
@@ -15,7 +17,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class MemberDirectoryDisplayTest extends TestCase
+final class MemberDirectoryDisplayTest extends TestCase
 {
     use RefreshDatabase;
 

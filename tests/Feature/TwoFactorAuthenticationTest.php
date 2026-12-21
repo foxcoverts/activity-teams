@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Filament\Auth\Login;
@@ -17,7 +19,7 @@ use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class TwoFactorAuthenticationTest extends TestCase
+final class TwoFactorAuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 

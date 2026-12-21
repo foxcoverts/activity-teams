@@ -16,7 +16,7 @@ use App\Support\Calendar\ScheduleCalendarEvents;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
-class ScheduleCalendarEventsTest extends TestCase
+final class ScheduleCalendarEventsTest extends TestCase
 {
     public function test_tentative_bookings_get_a_stripe_class(): void
     {
@@ -77,14 +77,12 @@ class ScheduleCalendarEventsTest extends TestCase
     }
 
     /**
-     * @return array<string, array{PastBookingAttendeeStatus, BookingAttendeeStatus}>
+     * @return \Iterator<string, array{PastBookingAttendeeStatus, BookingAttendeeStatus}>
      */
-    public static function pastAttendeeStatusCases(): array
+    public static function pastAttendeeStatusCases(): \Iterator
     {
-        return [
-            'accepted' => [PastBookingAttendeeStatus::Accepted, BookingAttendeeStatus::Accepted],
-            'tentative' => [PastBookingAttendeeStatus::Tentative, BookingAttendeeStatus::Tentative],
-        ];
+        yield 'accepted' => [PastBookingAttendeeStatus::Accepted, BookingAttendeeStatus::Accepted];
+        yield 'tentative' => [PastBookingAttendeeStatus::Tentative, BookingAttendeeStatus::Tentative];
     }
 
     public function test_accepted_tasks_do_not_use_a_completed_tick_icon(): void

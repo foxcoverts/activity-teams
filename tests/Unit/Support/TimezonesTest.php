@@ -1,12 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Support;
 
 use App\Support\Timezones;
 use Illuminate\Support\Facades\Date;
 use Tests\TestCase;
 
-class TimezonesTest extends TestCase
+final class TimezonesTest extends TestCase
 {
     protected function tearDown(): void
     {
@@ -54,8 +56,9 @@ class TimezonesTest extends TestCase
 
         foreach ($groups as $timezones) {
             foreach ($timezones as $identifier => $label) {
-                $this->assertTrue(
-                    in_array($identifier, \DateTimeZone::listIdentifiers()),
+                $this->assertContains(
+                    $identifier,
+                    \DateTimeZone::listIdentifiers(),
                     "Identifier {$identifier} is not valid"
                 );
             }

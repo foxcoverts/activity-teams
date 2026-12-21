@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Support;
 
 use App\Enums\BookingStatus;
@@ -9,7 +11,7 @@ use App\Support\BookingChangeSummary;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
-class BookingChangeSummaryTest extends TestCase
+final class BookingChangeSummaryTest extends TestCase
 {
     public function test_venue_and_same_day_start_time_change_labels_time_not_date(): void
     {
@@ -117,15 +119,13 @@ class BookingChangeSummaryTest extends TestCase
     }
 
     /**
-     * @return array<string, array{BookingStatus, string}>
+     * @return \Iterator<string, array{BookingStatus, string}>
      */
-    public static function statusLabelCases(): array
+    public static function statusLabelCases(): \Iterator
     {
-        return [
-            'confirmed' => [BookingStatus::Confirmed, 'Confirmed'],
-            'tentative' => [BookingStatus::Tentative, 'Tentative'],
-            'cancelled' => [BookingStatus::Cancelled, 'Cancelled'],
-        ];
+        yield 'confirmed' => [BookingStatus::Confirmed, 'Confirmed'];
+        yield 'tentative' => [BookingStatus::Tentative, 'Tentative'];
+        yield 'cancelled' => [BookingStatus::Cancelled, 'Cancelled'];
     }
 
     public function test_lead_instructor_name_from_relation(): void

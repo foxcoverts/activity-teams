@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Member;
 
 use App\Enums\Incident\Gender;
@@ -26,7 +28,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Tests\TestCase;
 
-class ReportIncidentTest extends TestCase
+final class ReportIncidentTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -431,7 +433,7 @@ class ReportIncidentTest extends TestCase
             'SMTP unavailable',
         );
         $message = $notification->toMail($admin);
-        $content = $message->render();
+        $content = (string) $message->render();
 
         $this->assertStringContainsString($team->name, $content);
         $this->assertStringContainsString('Report Author', $content);
@@ -501,13 +503,11 @@ class ReportIncidentTest extends TestCase
         $this->assertTrue($nonMinorInjury->isRIDDOR());
     }
 
-    /** @return array<string, array{string, string}> */
-    public static function malformedDates(): array
+    /** @return \Iterator<string, array{string, string}> */
+    public static function malformedDates(): \Iterator
     {
-        return [
-            'incident' => ['date', 'The incident date and time could not be parsed.'],
-            'birth' => ['injured_dob', 'The injured person date of birth could not be parsed.'],
-        ];
+        yield 'incident' => ['date', 'The incident date and time could not be parsed.'];
+        yield 'birth' => ['injured_dob', 'The injured person date of birth could not be parsed.'];
     }
 
     #[DataProvider('malformedDates')]

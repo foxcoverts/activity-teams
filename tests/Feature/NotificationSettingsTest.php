@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Actions\OverrideAttendanceAction;
@@ -41,7 +43,7 @@ use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class NotificationSettingsTest extends TestCase
+final class NotificationSettingsTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -80,7 +82,7 @@ class NotificationSettingsTest extends TestCase
 
         $setting = NotificationSetting::query()->where('user_id', $user->id)->first();
 
-        $this->assertNotNull($setting);
+        $this->assertInstanceOf(NotificationSetting::class, $setting);
         $this->assertTrue($setting->preference(MailChannel::BookingsUpdates));
         $this->assertFalse(MailPreference::allows($user->fresh(), MailChannel::BookingsUpdates, $booking));
     }
@@ -105,7 +107,7 @@ class NotificationSettingsTest extends TestCase
 
         $setting = NotificationSetting::query()->where('user_id', $attendee->id)->first();
 
-        $this->assertNotNull($setting);
+        $this->assertInstanceOf(NotificationSetting::class, $setting);
         $this->assertFalse($setting->preference(MailChannel::BookingsMail));
         $this->assertTrue($setting->preference(MailChannel::BookingsComments));
         $this->assertFalse(MailPreference::allows($attendee->fresh(), MailChannel::BookingsComments, $booking));
@@ -397,6 +399,7 @@ class NotificationSettingsTest extends TestCase
         $this->actingAs($attendee);
 
         $setting = NotificationSetting::query()->where('user_id', $attendee->id)->first();
+        $this->assertInstanceOf(NotificationSetting::class, $setting);
 
         Livewire::test(NotificationSettings::class)
             ->assertSee('Overrides')

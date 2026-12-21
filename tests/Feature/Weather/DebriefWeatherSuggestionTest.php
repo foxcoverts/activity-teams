@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Weather;
 
 use App\Enums\WeatherCondition;
@@ -18,7 +20,7 @@ use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class DebriefWeatherSuggestionTest extends TestCase
+final class DebriefWeatherSuggestionTest extends TestCase
 {
     use RefreshDatabase;
 

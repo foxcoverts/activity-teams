@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Enums\BookingAttendeeStatus;
@@ -28,12 +30,13 @@ use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class LogbookTest extends TestCase
+final class LogbookTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -184,7 +187,7 @@ class LogbookTest extends TestCase
 
         $attendance = $booking->fresh()->attendees()->findOrFail($member->id)->attendance;
         $this->assertTrue($attendance->isAccepted());
-        $this->assertNotNull($attendance->logbook_ignored_at);
+        $this->assertInstanceOf(Carbon::class, $attendance->logbook_ignored_at);
         $this->assertTrue(resolve(Logbook::class)->outstanding($member)->isEmpty());
         $this->assertTrue(resolve(Logbook::class)->canAdd($member, $booking->fresh()));
     }
@@ -234,7 +237,7 @@ class LogbookTest extends TestCase
 
         $attendance = $booking->fresh()->attendees()->findOrFail($member->id)->attendance;
         $this->assertTrue($attendance->isAccepted());
-        $this->assertNotNull($attendance->logbook_ignored_at);
+        $this->assertInstanceOf(Carbon::class, $attendance->logbook_ignored_at);
         $this->assertTrue(resolve(Logbook::class)->outstanding($member)->isEmpty());
         $this->assertTrue(resolve(Logbook::class)->canAdd($member, $booking->fresh()));
     }
@@ -398,7 +401,8 @@ class LogbookTest extends TestCase
         resolve(CombinedDigest::class)->send($member);
 
         Mail::assertQueued(BookingLogbookNudgeMail::class, fn (BookingLogbookNudgeMail $mail): bool => $mail->booking->is($booking) && $mail->member->is($member));
-        $this->assertNotNull(
+        $this->assertInstanceOf(
+            Carbon::class,
             $booking->fresh()->attendees()->findOrFail($member->id)->attendance->logbook_nudged_at,
         );
     }
@@ -755,7 +759,7 @@ class LogbookTest extends TestCase
         ], prefillFromDebrief: false);
 
         $this->assertSame('Assistant', $entry->role);
-        $this->assertNotNull($entry->occurred_on);
+        $this->assertInstanceOf(Carbon::class, $entry->occurred_on);
         $this->assertNotNull($entry->start_time);
         $this->assertSame($booking->activityTitle(), $entry->activity_label);
         $this->assertSame($booking->venue?->name, $entry->venue_name);
@@ -908,7 +912,7 @@ class LogbookTest extends TestCase
         if (! $team instanceof Team) {
             $manager = User::factory()->teamManager()->create();
             $team = $manager->teams()->first();
-            assert($team !== null);
+            $this->assertNotNull($team);
         }
 
         return Booking::factory()->confirmed()->create([
@@ -923,7 +927,7 @@ class LogbookTest extends TestCase
         if (! $team instanceof Team) {
             $manager = User::factory()->teamManager()->create();
             $team = $manager->teams()->first();
-            assert($team !== null);
+            $this->assertNotNull($team);
         }
 
         return Booking::factory()->confirmed()->create([
@@ -938,7 +942,7 @@ class LogbookTest extends TestCase
     {
         $manager = User::factory()->teamManager()->create();
         $team = $manager->teams()->first();
-        assert($team !== null);
+        $this->assertNotNull($team);
 
         return Booking::factory()->confirmed()->create([
             'team_id' => $team->id,

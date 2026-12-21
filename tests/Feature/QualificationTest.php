@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Enums\MembershipRole;
@@ -20,7 +22,7 @@ use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity as ActivityLog;
 use Tests\TestCase;
 
-class QualificationTest extends TestCase
+final class QualificationTest extends TestCase
 {
     use RefreshDatabase;
 

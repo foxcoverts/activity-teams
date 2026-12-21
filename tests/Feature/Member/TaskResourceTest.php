@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Member;
 
 use App\Enums\MembershipRole;
@@ -17,7 +19,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class TaskResourceTest extends TestCase
+final class TaskResourceTest extends TestCase
 {
     use RefreshDatabase;
 

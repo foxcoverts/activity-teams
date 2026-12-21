@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Actions\AddAttendeeAction;
@@ -41,7 +43,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class ActivityTeamsTest extends TestCase
+final class ActivityTeamsTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -373,7 +375,7 @@ class ActivityTeamsTest extends TestCase
 
         $team = Team::query()->where('name', 'Archery')->first();
 
-        $this->assertNotNull($team);
+        $this->assertInstanceOf(Team::class, $team);
         $this->assertSame('archery', $team->slug);
         $this->assertTrue($manager->fresh()->manages($team));
     }

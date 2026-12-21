@@ -9,7 +9,7 @@ use Carbon\CarbonImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class BookingDayWindowTest extends TestCase
+final class BookingDayWindowTest extends TestCase
 {
     public function test_bounds_are_local_midnights_in_the_booking_timezone(): void
     {
@@ -51,19 +51,17 @@ class BookingDayWindowTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string, bool}>
+     * @return \Iterator<string, array{string, bool}>
      */
-    public static function horizonMoments(): array
+    public static function horizonMoments(): \Iterator
     {
-        return [
-            'two days before' => ['2026-11-08 23:59:59', false],
-            'midnight the day before' => ['2026-11-09 00:00:00', true],
-            'the evening before' => ['2026-11-09 20:00:00', true],
-            'on the first day' => ['2026-11-10 09:00:00', true],
-            'during a multi-day booking' => ['2026-11-11 12:00:00', true],
-            'last moment of the last day' => ['2026-11-12 23:59:59', true],
-            'midnight after the last day' => ['2026-11-13 00:00:00', false],
-        ];
+        yield 'two days before' => ['2026-11-08 23:59:59', false];
+        yield 'midnight the day before' => ['2026-11-09 00:00:00', true];
+        yield 'the evening before' => ['2026-11-09 20:00:00', true];
+        yield 'on the first day' => ['2026-11-10 09:00:00', true];
+        yield 'during a multi-day booking' => ['2026-11-11 12:00:00', true];
+        yield 'last moment of the last day' => ['2026-11-12 23:59:59', true];
+        yield 'midnight after the last day' => ['2026-11-13 00:00:00', false];
     }
 
     #[DataProvider('horizonMoments')]

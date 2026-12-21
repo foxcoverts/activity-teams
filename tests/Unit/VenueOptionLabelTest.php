@@ -8,7 +8,7 @@ use App\Models\Venue;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class VenueOptionLabelTest extends TestCase
+final class VenueOptionLabelTest extends TestCase
 {
     /**
      * @param  array<string, string>  $attributes
@@ -24,71 +24,69 @@ class VenueOptionLabelTest extends TestCase
     }
 
     /**
-     * @return array<string, array{array<string, string|null>, string}>
+     * @return \Iterator<string, array{array<string, string|null>, string}>
      */
-    public static function optionLabelCases(): array
+    public static function optionLabelCases(): \Iterator
     {
-        return [
-            'city and postcode' => [
-                [
-                    'name' => 'Fox Hall',
-                    'street' => '1 Example Road',
-                    'city' => 'Anytown',
-                    'region' => 'Kent',
-                    'postcode' => 'AB1 2CD',
-                ],
-                'Fox Hall (Anytown, AB1 2CD)',
+        yield 'city and postcode' => [
+            [
+                'name' => 'Fox Hall',
+                'street' => '1 Example Road',
+                'city' => 'Anytown',
+                'region' => 'Kent',
+                'postcode' => 'AB1 2CD',
             ],
-            'region and postcode without city' => [
-                [
-                    'name' => 'Fox Hall',
-                    'street' => '1 Example Road',
-                    'city' => null,
-                    'region' => 'Kent',
-                    'postcode' => 'AB1 2CD',
-                ],
-                'Fox Hall (Kent, AB1 2CD)',
+            'Fox Hall (Anytown, AB1 2CD)',
+        ];
+        yield 'region and postcode without city' => [
+            [
+                'name' => 'Fox Hall',
+                'street' => '1 Example Road',
+                'city' => null,
+                'region' => 'Kent',
+                'postcode' => 'AB1 2CD',
             ],
-            'postcode only' => [
-                [
-                    'name' => 'Fox Hall',
-                    'street' => '1 Example Road',
-                    'city' => null,
-                    'region' => null,
-                    'postcode' => 'AB1 2CD',
-                ],
-                'Fox Hall (AB1 2CD)',
+            'Fox Hall (Kent, AB1 2CD)',
+        ];
+        yield 'postcode only' => [
+            [
+                'name' => 'Fox Hall',
+                'street' => '1 Example Road',
+                'city' => null,
+                'region' => null,
+                'postcode' => 'AB1 2CD',
             ],
-            'street when no place fields' => [
-                [
-                    'name' => 'Fox Hall',
-                    'street' => '1 Example Road',
-                    'city' => null,
-                    'region' => null,
-                    'postcode' => null,
-                ],
-                'Fox Hall (1 Example Road)',
+            'Fox Hall (AB1 2CD)',
+        ];
+        yield 'street when no place fields' => [
+            [
+                'name' => 'Fox Hall',
+                'street' => '1 Example Road',
+                'city' => null,
+                'region' => null,
+                'postcode' => null,
             ],
-            'name alone' => [
-                [
-                    'name' => 'Fox Hall',
-                    'street' => null,
-                    'city' => null,
-                    'region' => null,
-                    'postcode' => null,
-                ],
-                'Fox Hall',
+            'Fox Hall (1 Example Road)',
+        ];
+        yield 'name alone' => [
+            [
+                'name' => 'Fox Hall',
+                'street' => null,
+                'city' => null,
+                'region' => null,
+                'postcode' => null,
             ],
-            'whitespace city and postcode trim' => [
-                [
-                    'name' => 'Fox Hall',
-                    'street' => null,
-                    'city' => '  Anytown  ',
-                    'region' => null,
-                    'postcode' => '  AB1 2CD  ',
-                ],
-                'Fox Hall (Anytown, AB1 2CD)',
+            'Fox Hall',
+        ];
+        yield 'whitespace city and postcode trim' => [
+            [
+                'name' => 'Fox Hall',
+                'street' => null,
+                'city' => '  Anytown  ',
+                'region' => null,
+                'postcode' => '  AB1 2CD  ',
             ],
+            'Fox Hall (Anytown, AB1 2CD)',
         ];
     }
 }

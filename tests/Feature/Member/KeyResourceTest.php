@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Member;
 
 use App\Filament\Member\Resources\Keys\KeyResource;
@@ -11,7 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class KeyResourceTest extends TestCase
+final class KeyResourceTest extends TestCase
 {
     use RefreshDatabase;
 

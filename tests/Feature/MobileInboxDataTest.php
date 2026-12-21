@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Models\Booking;
@@ -8,7 +10,7 @@ use App\Notifications\BookingInvitationNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class MobileInboxDataTest extends TestCase
+final class MobileInboxDataTest extends TestCase
 {
     use RefreshDatabase;
 

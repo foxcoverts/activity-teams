@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Enums\InboundMailOutcome;
@@ -11,10 +13,11 @@ use App\Notifications\InboundReviewNotification;
 use App\Support\InboundReviewNudge;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class InboundMailWebhookTest extends TestCase
+final class InboundMailWebhookTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -48,7 +51,7 @@ class InboundMailWebhookTest extends TestCase
 
         $mail = InboundMail::query()->first();
 
-        $this->assertNotNull($mail);
+        $this->assertInstanceOf(InboundMail::class, $mail);
         $this->assertSame('member@example.com', $mail->from_address);
         $this->assertSame('booking+abc@climbfoxcoverts.co.uk', $mail->to_address);
         $this->assertSame(InboundMailOutcome::Queued, $mail->outcome);
@@ -77,7 +80,7 @@ class InboundMailWebhookTest extends TestCase
             ->assertDispatched('refresh-sidebar')
             ->assertDispatched('refresh-topbar');
 
-        $this->assertNotNull($mail->fresh()->reviewed_at);
+        $this->assertInstanceOf(Carbon::class, $mail->fresh()->reviewed_at);
     }
 
     public function test_marking_inbound_mail_reviewed_marks_review_inbox_rows_read(): void
@@ -95,9 +98,9 @@ class InboundMailWebhookTest extends TestCase
             ->test(ViewInboundMail::class, ['record' => $mail->id])
             ->callAction('markReviewed');
 
-        $this->assertNotNull($mail->fresh()->reviewed_at);
+        $this->assertInstanceOf(Carbon::class, $mail->fresh()->reviewed_at);
         $this->assertSame(0, $admin->unreadNotifications()->where('type', InboundReviewNotification::class)->count());
-        $this->assertNotNull($admin->notifications()->where('type', InboundReviewNotification::class)->first()?->read_at);
+        $this->assertInstanceOf(Carbon::class, $admin->notifications()->where('type', InboundReviewNotification::class)->first()?->read_at);
     }
 
     public function test_inbound_review_nudge_ignores_reviewed_mail(): void

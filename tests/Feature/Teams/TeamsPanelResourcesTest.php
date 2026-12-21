@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Teams;
 
 use App\Enums\BookingAttendeeStatus;
@@ -26,7 +28,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class TeamsPanelResourcesTest extends TestCase
+final class TeamsPanelResourcesTest extends TestCase
 {
     use RefreshDatabase;
 

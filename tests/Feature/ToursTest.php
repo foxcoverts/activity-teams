@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Enums\BookingAttendeeStatus;
@@ -69,7 +71,7 @@ use Livewire\Livewire;
 use ReflectionMethod;
 use Tests\TestCase;
 
-class ToursTest extends TestCase
+final class ToursTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -167,9 +169,7 @@ class ToursTest extends TestCase
             ->test(TourHost::class, ['pageClassOverride' => Dashboard::class])
             ->assertOk();
 
-        $this->assertTrue(
-            resolve(TourRegistry::class)->nextAutoStart($user, Dashboard::class, resolve(TourCompletions::class)) instanceof DashboardTour,
-        );
+        $this->assertInstanceOf(DashboardTour::class, resolve(TourRegistry::class)->nextAutoStart($user, Dashboard::class, resolve(TourCompletions::class)));
     }
 
     public function test_help_modal_keeps_page_tours_when_opened_without_a_page_route(): void

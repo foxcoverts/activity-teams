@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Enums\CommentVia;
@@ -15,7 +17,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
-class PostInboundCommentCommandTest extends TestCase
+final class PostInboundCommentCommandTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -36,7 +38,7 @@ class PostInboundCommentCommandTest extends TestCase
 
         $comment = Comment::query()->first();
 
-        $this->assertNotNull($comment);
+        $this->assertInstanceOf(Comment::class, $comment);
         $this->assertSame($mail->id, $comment->inbound_mail_id);
         $this->assertSame($member->id, $comment->author_id);
         $this->assertSame(CommentVia::Email, $comment->via);

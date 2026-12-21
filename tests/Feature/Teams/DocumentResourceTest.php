@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Teams;
 
 use App\Filament\Teams\Resources\Documents\DocumentResource;
@@ -20,7 +22,7 @@ use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class DocumentResourceTest extends TestCase
+final class DocumentResourceTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -139,7 +141,7 @@ class DocumentResourceTest extends TestCase
 
         $document = Document::query()->where('title', 'Risk assessment')->first();
 
-        $this->assertNotNull($document);
+        $this->assertInstanceOf(Document::class, $document);
         $this->assertSame($team->id, $document->team_id);
         $this->assertSame($manager->id, $document->uploader_id);
         $this->assertSame('risk-assessment.pdf', $document->file_name);

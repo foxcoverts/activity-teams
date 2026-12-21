@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Admin;
 
 use App\Enums\AttentionSeverity;
@@ -38,7 +40,7 @@ use Livewire\Livewire;
 use ReflectionMethod;
 use Tests\TestCase;
 
-class AdminDashboardTest extends TestCase
+final class AdminDashboardTest extends TestCase
 {
     use RefreshDatabase;
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Filament\Teams\Resources\Activities\Pages\ListActivities;
@@ -15,7 +17,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class TeamCatalogDefaultsTest extends TestCase
+final class TeamCatalogDefaultsTest extends TestCase
 {
     use RefreshDatabase;
 

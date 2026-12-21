@@ -9,7 +9,7 @@ use App\Support\Weather\DailyForecast;
 use Illuminate\Support\Facades\Date;
 use PHPUnit\Framework\TestCase;
 
-class DailyForecastTest extends TestCase
+final class DailyForecastTest extends TestCase
 {
     protected function tearDown(): void
     {

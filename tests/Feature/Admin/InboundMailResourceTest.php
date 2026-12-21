@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Admin;
 
 use App\Enums\MembershipRole;
@@ -21,7 +23,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class InboundMailResourceTest extends TestCase
+final class InboundMailResourceTest extends TestCase
 {
     use RefreshDatabase;
 

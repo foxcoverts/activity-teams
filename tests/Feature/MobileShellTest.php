@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Filament\Member\Pages\Dashboard;
@@ -12,7 +14,7 @@ use App\Support\Mobile\StickyFullSite;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class MobileShellTest extends TestCase
+final class MobileShellTest extends TestCase
 {
     use RefreshDatabase;
 

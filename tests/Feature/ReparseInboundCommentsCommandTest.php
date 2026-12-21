@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Enums\CommentVia;
@@ -14,7 +16,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
-class ReparseInboundCommentsCommandTest extends TestCase
+final class ReparseInboundCommentsCommandTest extends TestCase
 {
     use RefreshDatabase;
 

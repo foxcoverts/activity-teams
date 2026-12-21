@@ -7,7 +7,7 @@ namespace Tests\Unit\Support;
 use App\Support\Coords;
 use PHPUnit\Framework\TestCase;
 
-class CoordsTest extends TestCase
+final class CoordsTest extends TestCase
 {
     public function test_try_from_returns_null_unless_both_coordinates_are_present(): void
     {
@@ -20,7 +20,7 @@ class CoordsTest extends TestCase
     {
         $coords = Coords::tryFrom(51.5074, -0.1278);
 
-        $this->assertNotNull($coords);
+        $this->assertInstanceOf(Coords::class, $coords);
         $this->assertEqualsWithDelta(51.5074, $coords->latitude, 0.0001);
         $this->assertEqualsWithDelta(-0.1278, $coords->longitude, 0.0001);
     }

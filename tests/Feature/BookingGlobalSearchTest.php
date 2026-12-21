@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Filament\Member\Resources\Bookings\BookingResource as MemberBookingResource;
@@ -13,7 +15,7 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class BookingGlobalSearchTest extends TestCase
+final class BookingGlobalSearchTest extends TestCase
 {
     use RefreshDatabase;
 

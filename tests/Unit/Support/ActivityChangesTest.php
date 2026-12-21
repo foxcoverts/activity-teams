@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Support;
 
 use App\Support\ActivityChanges;
@@ -7,23 +9,21 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Spatie\Activitylog\Models\Activity;
 
-class ActivityChangesTest extends TestCase
+final class ActivityChangesTest extends TestCase
 {
     /**
-     * @return array<string, array{array<string, mixed>|null, array<string, mixed>, array<string, mixed>}>
+     * @return \Iterator<string, array{array<string, mixed>|null, array<string, mixed>, array<string, mixed>}>
      */
-    public static function changes(): array
+    public static function changes(): \Iterator
     {
-        return [
-            'both sections' => [
-                ['attributes' => ['status' => 'cancelled'], 'old' => ['status' => 'tentative']],
-                ['status' => 'cancelled'],
-                ['status' => 'tentative'],
-            ],
-            'no changes recorded' => [null, [], []],
-            'missing old section' => [['attributes' => ['name' => 'Crag day']], ['name' => 'Crag day'], []],
-            'section that is not an array' => [['attributes' => 'status', 'old' => 3], [], []],
+        yield 'both sections' => [
+            ['attributes' => ['status' => 'cancelled'], 'old' => ['status' => 'tentative']],
+            ['status' => 'cancelled'],
+            ['status' => 'tentative'],
         ];
+        yield 'no changes recorded' => [null, [], []];
+        yield 'missing old section' => [['attributes' => ['name' => 'Crag day']], ['name' => 'Crag day'], []];
+        yield 'section that is not an array' => [['attributes' => 'status', 'old' => 3], [], []];
     }
 
     /**

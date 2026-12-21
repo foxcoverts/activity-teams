@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Filament\Admin\Resources\Activities\Pages\EditActivity;
@@ -18,7 +20,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class VenueCentreQualificationsTest extends TestCase
+final class VenueCentreQualificationsTest extends TestCase
 {
     use RefreshDatabase;
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Filament\Member\Resources\Keys\KeyResource;
@@ -15,7 +17,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class LegacyUrlRedirectTest extends TestCase
+final class LegacyUrlRedirectTest extends TestCase
 {
     use RefreshDatabase;
 

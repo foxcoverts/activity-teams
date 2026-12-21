@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Enums\BookingAttendeeStatus;
@@ -20,7 +22,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class FilamentDisplayPreferencesTest extends TestCase
+final class FilamentDisplayPreferencesTest extends TestCase
 {
     use RefreshDatabase;
 

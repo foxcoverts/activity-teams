@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Actions\CompleteDebriefAction;
@@ -32,7 +34,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class SystemAdminTeamPermissionsTest extends TestCase
+final class SystemAdminTeamPermissionsTest extends TestCase
 {
     use RefreshDatabase;
 

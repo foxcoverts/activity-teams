@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Tours;
 
 use App\Tours\TourEnsure;
@@ -7,21 +9,19 @@ use App\Tours\TourStep;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class TourStepTest extends TestCase
+final class TourStepTest extends TestCase
 {
     /**
-     * @return array<string, array{?string, ?string}>
+     * @return \Iterator<string, array{string|null, string|null}>
      */
-    public static function elements(): array
+    public static function elements(): \Iterator
     {
-        return [
-            'data-tour key' => ['member.example', '[data-tour="member.example"]'],
-            'class selector' => ['.fi-example', '.fi-example'],
-            'id selector' => ['#example', '#example'],
-            'attribute selector' => ['[data-example]', '[data-example]'],
-            'no element' => [null, null],
-            'empty element' => ['', null],
-        ];
+        yield 'data-tour key' => ['member.example', '[data-tour="member.example"]'];
+        yield 'class selector' => ['.fi-example', '.fi-example'];
+        yield 'id selector' => ['#example', '#example'];
+        yield 'attribute selector' => ['[data-example]', '[data-example]'];
+        yield 'no element' => [null, null];
+        yield 'empty element' => ['', null];
     }
 
     #[DataProvider('elements')]

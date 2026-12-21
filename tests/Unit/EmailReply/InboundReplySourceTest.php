@@ -1,12 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\EmailReply;
 
 use App\Models\InboundMail;
 use App\Support\EmailReply\InboundReplySource;
 use PHPUnit\Framework\TestCase;
 
-class InboundReplySourceTest extends TestCase
+final class InboundReplySourceTest extends TestCase
 {
     public function test_reply_with_comment_prefers_imip_over_email_body(): void
     {

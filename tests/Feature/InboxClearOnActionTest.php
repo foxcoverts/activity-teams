@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Actions\DeleteUserAction;
@@ -29,10 +31,11 @@ use App\Notifications\NewsPublishedNotification;
 use App\Notifications\TaskHeldNotification;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class InboxClearOnActionTest extends TestCase
+final class InboxClearOnActionTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -54,9 +57,9 @@ class InboxClearOnActionTest extends TestCase
 
         Livewire::test(ViewBooking::class, ['record' => $booking->getRouteKey()]);
 
-        $this->assertNotNull($manager->notifications()->where('type', AttendanceRecordedNotification::class)->first()?->read_at);
-        $this->assertNotNull($manager->notifications()->where('type', BookingHeldNotification::class)->first()?->read_at);
-        $this->assertNotNull($manager->notifications()->where('type', CommentNotification::class)->first()?->read_at);
+        $this->assertInstanceOf(Carbon::class, $manager->notifications()->where('type', AttendanceRecordedNotification::class)->first()?->read_at);
+        $this->assertInstanceOf(Carbon::class, $manager->notifications()->where('type', BookingHeldNotification::class)->first()?->read_at);
+        $this->assertInstanceOf(Carbon::class, $manager->notifications()->where('type', CommentNotification::class)->first()?->read_at);
         $this->assertNull($manager->notifications()->where('type', LeadNeededNotification::class)->first()?->read_at);
     }
 
@@ -77,8 +80,8 @@ class InboxClearOnActionTest extends TestCase
         Livewire::test(ViewTask::class, ['record' => $task->getRouteKey()])
             ->assertSuccessful();
 
-        $this->assertNotNull($manager->notifications()->where('type', TaskHeldNotification::class)->first()?->read_at);
-        $this->assertNotNull($manager->notifications()->where('type', CommentNotification::class)->first()?->read_at);
+        $this->assertInstanceOf(Carbon::class, $manager->notifications()->where('type', TaskHeldNotification::class)->first()?->read_at);
+        $this->assertInstanceOf(Carbon::class, $manager->notifications()->where('type', CommentNotification::class)->first()?->read_at);
     }
 
     public function test_viewing_news_still_marks_the_published_notice_read(): void
@@ -95,7 +98,7 @@ class InboxClearOnActionTest extends TestCase
 
         Livewire::test(ViewNewsPost::class, ['record' => $post->slug]);
 
-        $this->assertNotNull($member->notifications()->where('type', NewsPublishedNotification::class)->first()?->read_at);
+        $this->assertInstanceOf(Carbon::class, $member->notifications()->where('type', NewsPublishedNotification::class)->first()?->read_at);
     }
 
     public function test_updating_a_bounced_members_email_marks_bounce_inbox_rows_read(): void
@@ -114,7 +117,7 @@ class InboxClearOnActionTest extends TestCase
         $member->forceFill(['email' => 'new@example.com'])->save();
 
         $this->assertNull($member->fresh()->email_bounced_at);
-        $this->assertNotNull($manager->notifications()->where('type', EmailBouncedNotification::class)->first()?->read_at);
+        $this->assertInstanceOf(Carbon::class, $manager->notifications()->where('type', EmailBouncedNotification::class)->first()?->read_at);
     }
 
     public function test_reassigning_keys_from_a_deleted_holder_marks_leaving_notices_read(): void
@@ -131,7 +134,7 @@ class InboxClearOnActionTest extends TestCase
         (new PassKeyAction)($manager, $ring->fresh(), null);
 
         $this->assertNull($ring->fresh()->holder_id);
-        $this->assertNotNull($manager->notifications()->where('type', KeyHolderLeavingNotification::class)->first()?->read_at);
+        $this->assertInstanceOf(Carbon::class, $manager->notifications()->where('type', KeyHolderLeavingNotification::class)->first()?->read_at);
     }
 
     public function test_partial_key_reassignment_leaves_holder_leaving_notice_unread(): void
@@ -186,6 +189,6 @@ class InboxClearOnActionTest extends TestCase
 
         $team->grant($replacement, MembershipRole::Manager);
 
-        $this->assertNotNull($admin->notifications()->where('type', LastManagerLeavingNotification::class)->first()?->read_at);
+        $this->assertInstanceOf(Carbon::class, $admin->notifications()->where('type', LastManagerLeavingNotification::class)->first()?->read_at);
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Actions\ProcessMailBounceAction;
@@ -9,6 +11,7 @@ use App\Filament\Teams\Resources\Members\MemberResource;
 use App\Filament\Teams\Resources\Members\Pages\ViewMember;
 use App\Mail\LeadNeededMail;
 use App\Models\Booking;
+use App\Models\InboxNotification;
 use App\Models\MailBounce;
 use App\Models\OutboundMail;
 use App\Models\User;
@@ -18,6 +21,7 @@ use App\Support\BounceReport;
 use App\Support\CombinedDigest;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
@@ -26,7 +30,7 @@ use Livewire\Livewire;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
-class MailBounceWebhookTest extends TestCase
+final class MailBounceWebhookTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -89,7 +93,7 @@ class MailBounceWebhookTest extends TestCase
         $member->refresh();
         $outbound->refresh();
 
-        $this->assertNotNull($member->email_bounced_at);
+        $this->assertInstanceOf(Carbon::class, $member->email_bounced_at);
         $this->assertSame('recipient', $member->email_bounce_category);
         $this->assertSame(OutboundMailStatus::Bounced, $outbound->status);
         $this->assertDatabaseHas('mail_bounces', [
@@ -155,6 +159,7 @@ class MailBounceWebhookTest extends TestCase
         $outbound = OutboundMail::factory()->forUser($manager)->create([
             'mailable' => LeadNeededMail::class,
         ]);
+        $this->assertInstanceOf(InboxNotification::class, $row);
         $row->forceFill(['outbound_message_id' => $outbound->message_id])->save();
 
         resolve(ProcessMailBounceAction::class)->handle(BounceReport::fromNormalized(
@@ -199,7 +204,7 @@ class MailBounceWebhookTest extends TestCase
 
         $outbound = OutboundMail::query()->where('recipient', strtolower((string) $member->email))->first();
 
-        $this->assertNotNull($outbound);
+        $this->assertInstanceOf(OutboundMail::class, $outbound);
         $this->assertSame(OutboundMailStatus::Sent, $outbound->status);
         $this->assertNotEmpty($outbound->message_id);
         $this->assertSame(LeadNeededMail::class, $outbound->mailable);

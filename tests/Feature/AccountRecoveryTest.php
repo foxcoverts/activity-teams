@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Filament\Admin\Resources\Users\Pages\ViewUser;
@@ -18,7 +20,7 @@ use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;
 
-class AccountRecoveryTest extends TestCase
+final class AccountRecoveryTest extends TestCase
 {
     use RefreshDatabase;
 

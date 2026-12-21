@@ -12,7 +12,7 @@ use App\LegacyImport\Mapping\UserMapping;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class ActivityMappingTest extends TestCase
+final class ActivityMappingTest extends TestCase
 {
     public function test_testing_bookings_are_dropped(): void
     {
@@ -70,14 +70,12 @@ class ActivityMappingTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: string, 1: string}>
+     * @return \Iterator<string, array{string, string}>
      */
-    public static function wardenKeyProvider(): array
+    public static function wardenKeyProvider(): \Iterator
     {
-        return [
-            'warden' => ['Phil’s Warden Key', 'Campsite Warden'],
-            'climbing' => ["Phill's Key", 'Campsite Climbing'],
-        ];
+        yield 'warden' => ['Phil’s Warden Key', 'Campsite Warden'];
+        yield 'climbing' => ["Phill's Key", 'Campsite Climbing'];
     }
 
     public function test_team_leader_becomes_system_admin_and_manager(): void

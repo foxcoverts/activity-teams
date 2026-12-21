@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit;
 
 use App\Enums\BrandColor;
@@ -7,7 +9,7 @@ use App\Models\Team;
 use Filament\Support\Colors\Color;
 use PHPUnit\Framework\TestCase;
 
-class BrandColorTest extends TestCase
+final class BrandColorTest extends TestCase
 {
     public function test_from_seed_is_deterministic(): void
     {

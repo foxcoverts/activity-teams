@@ -7,7 +7,7 @@ namespace Tests\Feature;
 use App\Filament\Schemas\ContactFields;
 use Tests\TestCase;
 
-class PrivacyPolicyTest extends TestCase
+final class PrivacyPolicyTest extends TestCase
 {
     public function test_the_privacy_notice_is_public_and_rendered_from_markdown(): void
     {

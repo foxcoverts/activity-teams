@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Filament\Member\Pages\Dashboard;
@@ -8,7 +10,7 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class WelcomeTest extends TestCase
+final class WelcomeTest extends TestCase
 {
     use RefreshDatabase;
 

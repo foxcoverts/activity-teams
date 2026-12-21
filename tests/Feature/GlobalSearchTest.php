@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Enums\TaskAttendeeStatus;
@@ -48,7 +50,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Tests\TestCase;
 
-class GlobalSearchTest extends TestCase
+final class GlobalSearchTest extends TestCase
 {
     use RefreshDatabase;
 

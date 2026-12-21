@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\EmailReply;
 
 use App\Support\EmailReply\EmailReplyParser;
@@ -9,7 +11,7 @@ use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
 
-class EmailReplyFixtureTest extends TestCase
+final class EmailReplyFixtureTest extends TestCase
 {
     #[DataProvider('fixtureProvider')]
     public function test_fixture_parses_to_expected_body(string $directory): void

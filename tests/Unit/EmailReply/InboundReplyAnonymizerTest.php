@@ -1,11 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\EmailReply;
 
 use App\Support\EmailReply\InboundReplyAnonymizer;
 use PHPUnit\Framework\TestCase;
 
-class InboundReplyAnonymizerTest extends TestCase
+final class InboundReplyAnonymizerTest extends TestCase
 {
     public function test_scrubs_live_forwardemail_payload_secrets(): void
     {

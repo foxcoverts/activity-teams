@@ -9,7 +9,7 @@ use App\Support\Weather\BookingDebriefWeatherMapper;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class BookingDebriefWeatherMapperTest extends TestCase
+final class BookingDebriefWeatherMapperTest extends TestCase
 {
     #[DataProvider('legacyWeatherProvider')]
     public function test_maps_legacy_free_text(?string $legacy, ?WeatherCondition $expected): void
@@ -18,23 +18,21 @@ class BookingDebriefWeatherMapperTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: ?string, 1: ?WeatherCondition}>
+     * @return \Iterator<string, array{string|null, WeatherCondition|null}>
      */
-    public static function legacyWeatherProvider(): array
+    public static function legacyWeatherProvider(): \Iterator
     {
-        return [
-            'null' => [null, null],
-            'blank' => ['', null],
-            'indoors' => ['Indoors', null],
-            'dash' => ['-', null],
-            'unknown' => ['Unknown', null],
-            'overcast' => ['Overcast', WeatherCondition::Cloudy],
-            'clear' => ['Clear', WeatherCondition::ClearSky],
-            'dry' => ['Dry', WeatherCondition::ClearSky],
-            'wet' => ['Wet', WeatherCondition::Rain],
-            'windy' => ['Windy', WeatherCondition::Cloudy],
-            'enum value' => ['light_rain', WeatherCondition::LightRain],
-            'unmatched' => ['Hailstones', null],
-        ];
+        yield 'null' => [null, null];
+        yield 'blank' => ['', null];
+        yield 'indoors' => ['Indoors', null];
+        yield 'dash' => ['-', null];
+        yield 'unknown' => ['Unknown', null];
+        yield 'overcast' => ['Overcast', WeatherCondition::Cloudy];
+        yield 'clear' => ['Clear', WeatherCondition::ClearSky];
+        yield 'dry' => ['Dry', WeatherCondition::ClearSky];
+        yield 'wet' => ['Wet', WeatherCondition::Rain];
+        yield 'windy' => ['Windy', WeatherCondition::Cloudy];
+        yield 'enum value' => ['light_rain', WeatherCondition::LightRain];
+        yield 'unmatched' => ['Hailstones', null];
     }
 }

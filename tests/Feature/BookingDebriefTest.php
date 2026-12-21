@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Actions\CompleteDebriefAction;
@@ -21,15 +23,18 @@ use App\Models\Team;
 use App\Models\User;
 use App\Support\CombinedDigest;
 use App\Support\DebriefCatchUp;
+use Carbon\CarbonInterface;
 use Filament\Facades\Filament;
+use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class BookingDebriefTest extends TestCase
+final class BookingDebriefTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -231,7 +236,7 @@ class BookingDebriefTest extends TestCase
             ->assertDispatched('refresh-sidebar')
             ->assertDispatched('refresh-topbar');
 
-        $this->assertNotNull($booking->fresh()->debrief);
+        $this->assertInstanceOf(BookingDebrief::class, $booking->fresh()->debrief);
         $this->assertSame(4, $booking->fresh()->debrief->participant_count);
     }
 
@@ -380,8 +385,8 @@ class BookingDebriefTest extends TestCase
 
         $attendance = $booking->fresh()->attendees()->findOrFail($walkIn->id)->attendance;
         $this->assertTrue($attendance->isAccepted());
-        $this->assertNotNull($attendance->attendance_confirmed_at);
-        $this->assertNotNull($booking->fresh()->debrief);
+        $this->assertInstanceOf(Carbon::class, $attendance->attendance_confirmed_at);
+        $this->assertInstanceOf(BookingDebrief::class, $booking->fresh()->debrief);
     }
 
     public function test_complete_debrief_preconfirms_people_added_from_search(): void
@@ -442,7 +447,7 @@ class BookingDebriefTest extends TestCase
                 'confirmed' => [],
             ]);
 
-        $this->assertNotNull($booking->fresh()->debrief);
+        $this->assertInstanceOf(BookingDebrief::class, $booking->fresh()->debrief);
         $attendance = $booking->fresh()->attendees()->findOrFail($member->id)->attendance;
         $this->assertTrue($attendance->isTentative());
         $this->assertNull($attendance->attendance_confirmed_at);
@@ -453,7 +458,7 @@ class BookingDebriefTest extends TestCase
         $event = collect(resolve(Schedule::class)->events())
             ->first(fn (object $event): bool => str_contains((string) $event->description, 'SendDebriefCatchUp'));
 
-        $this->assertNotNull($event);
+        $this->assertInstanceOf(Event::class, $event);
         $this->assertSame('*/15 * * * *', $event->expression);
         $this->assertTrue($event->withoutOverlapping);
     }
@@ -470,7 +475,7 @@ class BookingDebriefTest extends TestCase
         Mail::assertQueued(BookingDebriefNudgeMail::class, fn (BookingDebriefNudgeMail $mail): bool => $mail->booking->is($booking)
             && $mail->lead->is($lead)
             && $mail->week === false);
-        $this->assertNotNull($booking->fresh()->debrief_nudged_at);
+        $this->assertInstanceOf(Carbon::class, $booking->fresh()->debrief_nudged_at);
     }
 
     public function test_debrief_catch_up_job_sends_focused_nudge(): void
@@ -483,7 +488,7 @@ class BookingDebriefTest extends TestCase
         resolve(SendDebriefCatchUp::class)->handle(resolve(DebriefCatchUp::class));
 
         Mail::assertQueued(BookingDebriefNudgeMail::class, fn (BookingDebriefNudgeMail $mail): bool => $mail->booking->is($booking) && $mail->week === false);
-        $this->assertNotNull($booking->fresh()->debrief_nudged_at);
+        $this->assertInstanceOf(Carbon::class, $booking->fresh()->debrief_nudged_at);
     }
 
     public function test_debriefs_due_lists_ended_sessions_before_mail_grace(): void
@@ -522,7 +527,7 @@ class BookingDebriefTest extends TestCase
         resolve(DebriefCatchUp::class)->sendAll();
 
         Mail::assertQueued(BookingDebriefNudgeMail::class, fn (BookingDebriefNudgeMail $mail): bool => $mail->week);
-        $this->assertNotNull($booking->fresh()->debrief_week_nudged_at);
+        $this->assertInstanceOf(Carbon::class, $booking->fresh()->debrief_week_nudged_at);
     }
 
     public function test_multiple_due_debriefs_send_combined_catch_up_mail(): void
@@ -541,8 +546,8 @@ class BookingDebriefTest extends TestCase
             && in_array($booking->display_name, $mail->debriefsDue, true)
             && in_array($other->display_name, $mail->debriefsDue, true));
         Mail::assertNotQueued(BookingDebriefNudgeMail::class);
-        $this->assertNotNull($booking->fresh()->debrief_nudged_at);
-        $this->assertNotNull($other->fresh()->debrief_nudged_at);
+        $this->assertInstanceOf(Carbon::class, $booking->fresh()->debrief_nudged_at);
+        $this->assertInstanceOf(Carbon::class, $other->fresh()->debrief_nudged_at);
     }
 
     public function test_combined_digest_does_not_resend_after_debrief_catch_up(): void
@@ -559,7 +564,7 @@ class BookingDebriefTest extends TestCase
         resolve(CombinedDigest::class)->send($lead);
 
         Mail::assertNothingQueued();
-        $this->assertNotNull($booking->fresh()->debrief_nudged_at);
+        $this->assertInstanceOf(Carbon::class, $booking->fresh()->debrief_nudged_at);
     }
 
     public function test_debrief_summary_appears_in_combined_digest_when_other_content_sends(): void
@@ -613,7 +618,7 @@ class BookingDebriefTest extends TestCase
         $member = User::factory()->teamMember()->create();
         $manager = User::factory()->teamManager()->create();
         $team = $manager->teams()->first();
-        assert($team !== null);
+        $this->assertNotNull($team);
 
         $booking = Booking::factory()->confirmed()->create([
             'team_id' => $team->id,
@@ -663,11 +668,12 @@ class BookingDebriefTest extends TestCase
 
         $this->travel(1)->day();
         $team = $team->fresh();
+        $this->assertInstanceOf(Team::class, $team);
         $team->enableFeature(TeamFeature::Debrief);
         $team->save();
 
         $activatedAt = $team->fresh()->featureActivatedAt(TeamFeature::Debrief);
-        $this->assertNotNull($activatedAt);
+        $this->assertInstanceOf(CarbonInterface::class, $activatedAt);
         $this->assertTrue($activatedAt->greaterThan($first));
     }
 
@@ -679,7 +685,7 @@ class BookingDebriefTest extends TestCase
     ): Booking {
         $manager = User::factory()->teamManager()->create();
         $team = $manager->teams()->first();
-        assert($team !== null);
+        $this->assertNotNull($team);
 
         if ($debrief) {
             $team->enableFeature(TeamFeature::Debrief, now()->subMonths(2));

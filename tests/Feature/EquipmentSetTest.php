@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Enums\TeamFeature;
@@ -15,7 +17,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class EquipmentSetTest extends TestCase
+final class EquipmentSetTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -30,7 +32,7 @@ class EquipmentSetTest extends TestCase
     {
         $manager = User::factory()->teamManager()->create();
         $team = $manager->teams()->first();
-        assert($team instanceof Team);
+        $this->assertInstanceOf(Team::class, $team);
         $team->enableFeature(TeamFeature::Debrief, now()->subDay());
         $team->save();
 
@@ -53,7 +55,7 @@ class EquipmentSetTest extends TestCase
             ->assertHasNoActionErrors();
 
         $set = EquipmentSet::query()->where('team_id', $team->id)->where('name', 'Belay kit')->first();
-        $this->assertNotNull($set);
+        $this->assertInstanceOf(EquipmentSet::class, $set);
         $this->assertTrue($set->activities->contains($activity));
         $this->assertSame((string) $defaultGroup->id, (string) $set->equipment_set_group_id);
     }
@@ -62,7 +64,7 @@ class EquipmentSetTest extends TestCase
     {
         $manager = User::factory()->teamManager()->create();
         $team = $manager->teams()->first();
-        assert($team instanceof Team);
+        $this->assertInstanceOf(Team::class, $team);
 
         $this->actingAs($manager);
         Filament::setTenant($team);
@@ -76,7 +78,7 @@ class EquipmentSetTest extends TestCase
         $admin = User::factory()->systemAdmin()->create();
         $manager = User::factory()->teamManager()->create();
         $team = $manager->teams()->first();
-        assert($team instanceof Team);
+        $this->assertInstanceOf(Team::class, $team);
         $team->enableFeature(TeamFeature::Debrief, now()->subDay());
         $team->save();
 
@@ -95,7 +97,7 @@ class EquipmentSetTest extends TestCase
     {
         $manager = User::factory()->teamManager()->create();
         $team = $manager->teams()->first();
-        assert($team instanceof Team);
+        $this->assertInstanceOf(Team::class, $team);
         $team->enableFeature(TeamFeature::Debrief, now()->subDay());
         $team->save();
 

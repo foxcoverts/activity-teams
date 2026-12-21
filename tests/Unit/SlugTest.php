@@ -8,19 +8,17 @@ use App\Support\Slug;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class SlugTest extends TestCase
+final class SlugTest extends TestCase
 {
     /**
-     * @return array<string, array{string, string}>
+     * @return \Iterator<string, array{string, string}>
      */
-    public static function titles(): array
+    public static function titles(): \Iterator
     {
-        return [
-            'ampersand emails' => ['Emails & Digests', 'emails-and-digests'],
-            'ampersand permits' => ['Permits & Keys', 'permits-and-keys'],
-            'ampersand documents' => ['Documents & Incident Reporting', 'documents-and-incident-reporting'],
-            'at sign' => ['Support @ Home', 'support-at-home'],
-        ];
+        yield 'ampersand emails' => ['Emails & Digests', 'emails-and-digests'];
+        yield 'ampersand permits' => ['Permits & Keys', 'permits-and-keys'];
+        yield 'ampersand documents' => ['Documents & Incident Reporting', 'documents-and-incident-reporting'];
+        yield 'at sign' => ['Support @ Home', 'support-at-home'];
     }
 
     #[DataProvider('titles')]

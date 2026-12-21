@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Support;
 
 use App\Models\Activity;
@@ -9,7 +11,7 @@ use App\Support\BookingMailThread;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
-class BookingMailThreadTest extends TestCase
+final class BookingMailThreadTest extends TestCase
 {
     public function test_subject_uses_kind_activity_venue_and_start_without_end_time(): void
     {

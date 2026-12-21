@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Member;
 
 use App\Filament\Member\Resources\Qualifications\Pages\ListQualifications;
@@ -11,7 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class QualificationResourceTest extends TestCase
+final class QualificationResourceTest extends TestCase
 {
     use RefreshDatabase;
 

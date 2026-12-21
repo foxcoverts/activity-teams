@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Actions\ResendBookingIcsAction;
@@ -35,7 +37,7 @@ use Livewire\Livewire;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
-class BookingCalendarChannelTest extends TestCase
+final class BookingCalendarChannelTest extends TestCase
 {
     use RefreshDatabase;
 

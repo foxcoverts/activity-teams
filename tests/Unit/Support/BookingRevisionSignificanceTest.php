@@ -1,12 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Support;
 
 use App\Support\BookingRevisionSignificance;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class BookingRevisionSignificanceTest extends TestCase
+final class BookingRevisionSignificanceTest extends TestCase
 {
     /**
      * @param  array<string, mixed>  $overrides
@@ -130,18 +132,16 @@ class BookingRevisionSignificanceTest extends TestCase
     }
 
     /**
-     * @return array<string, array{array<string, mixed>}>
+     * @return \Iterator<string, array{array<string, mixed>}>
      */
-    public static function calendarAttributeChanges(): array
+    public static function calendarAttributeChanges(): \Iterator
     {
-        return [
-            'start' => [['start_at' => '2026-12-02 09:00:00']],
-            'end' => [['end_at' => '2026-12-01 12:00:00']],
-            'venue' => [['venue_id' => 'ven-2']],
-            'status' => [['status' => 'confirmed']],
-            'timezone' => [['timezone' => 'Europe/Paris']],
-            'group' => [['group_name' => '1st Anywhere']],
-        ];
+        yield 'start' => [['start_at' => '2026-12-02 09:00:00']];
+        yield 'end' => [['end_at' => '2026-12-01 12:00:00']];
+        yield 'venue' => [['venue_id' => 'ven-2']];
+        yield 'status' => [['status' => 'confirmed']];
+        yield 'timezone' => [['timezone' => 'Europe/Paris']];
+        yield 'group' => [['group_name' => '1st Anywhere']];
     }
 
     /**

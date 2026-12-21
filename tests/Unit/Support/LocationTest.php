@@ -7,7 +7,7 @@ namespace Tests\Unit\Support;
 use App\Support\Location;
 use PHPUnit\Framework\TestCase;
 
-class LocationTest extends TestCase
+final class LocationTest extends TestCase
 {
     public function test_address_array_omits_blank_parts_and_names_the_country(): void
     {

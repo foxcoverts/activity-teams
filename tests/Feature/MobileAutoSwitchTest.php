@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
 use App\Filament\Member\Pages\Dashboard;
@@ -10,7 +12,7 @@ use App\Support\Mobile\MobileUrl;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class MobileAutoSwitchTest extends TestCase
+final class MobileAutoSwitchTest extends TestCase
 {
     use RefreshDatabase;
 
