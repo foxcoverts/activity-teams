@@ -256,7 +256,7 @@ class NotificationCentre extends Component implements HasActions, HasSchemas
 
         return $query
             ->orderByRaw('read_at is null desc')
-            ->orderByDesc('created_at');
+            ->latest();
     }
 
     /**
@@ -270,7 +270,7 @@ class NotificationCentre extends Component implements HasActions, HasSchemas
 
         return $user->notifications()
             ->reorder()
-            ->orderByDesc('created_at')
+            ->latest()
             ->limit(100)
             ->get()
             ->map(fn (InboxNotification $notification): ?MailGroup => $notification->group())

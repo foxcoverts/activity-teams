@@ -143,7 +143,7 @@ class InboxDigestTest extends TestCase
             $manager->notify(new EmailBouncedNotification($member));
         }
 
-        $manager->notifications()->reorder()->orderBy('created_at')->first()->forceFill(['digest_notified_at' => now()])->save();
+        $manager->notifications()->reorder()->oldest()->first()->forceFill(['digest_notified_at' => now()])->save();
 
         app(CombinedDigest::class)->send($manager);
 

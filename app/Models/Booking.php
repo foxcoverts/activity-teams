@@ -619,8 +619,8 @@ class Booking extends Model implements Commentable
     {
         return $this->belongsToMany(self::class, 'booking_related', 'booking_id', 'related_id')
             ->with('activity')
-            ->orderBy('bookings.start_at')
-            ->orderBy('bookings.end_at');
+            ->oldest('bookings.start_at')
+            ->oldest('bookings.end_at');
     }
 
     public function relate(Booking $other): void
@@ -793,7 +793,7 @@ class Booking extends Model implements Commentable
      */
     public function scopeOrdered(Builder $bookings): void
     {
-        $bookings->orderBy('start_at')->orderBy('end_at');
+        $bookings->oldest('start_at')->oldest('end_at');
     }
 
     /**

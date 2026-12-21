@@ -64,7 +64,7 @@ class Lock extends Model
      */
     public function requirements(): HasMany
     {
-        return $this->hasMany(LockRequirement::class)->orderBy('created_at');
+        return $this->hasMany(LockRequirement::class)->oldest();
     }
 
     /**

@@ -28,7 +28,7 @@ class NotificationsTable
             ->emptyStateHeading(__('No notifications'))
             ->defaultSort(fn (Builder $query): Builder => $query
                 ->orderByRaw('read_at is null desc')
-                ->orderByDesc('created_at'))
+                ->latest())
             ->recordUrl(null)
             ->recordClasses(fn (InboxNotification $record): array => $record->read_at === null ? [] : [
                 'inbox-notification--read',

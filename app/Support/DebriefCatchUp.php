@@ -166,7 +166,7 @@ final class DebriefCatchUp
                 'team',
                 fn (Builder $query) => $query->whereFeatureIsEnabled(TeamFeature::Debrief),
             )
-            ->orderBy('end_at')
+            ->oldest('end_at')
             ->get()
             ->filter(fn (Booking $booking): bool => $booking->needsDebrief());
     }

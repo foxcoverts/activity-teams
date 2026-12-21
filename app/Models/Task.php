@@ -493,7 +493,7 @@ class Task extends Model implements Commentable
             ->orderByRaw('CASE WHEN completed_at IS NULL THEN 0 ELSE 1 END')
             ->orderBy('priority')
             ->orderByRaw('CASE WHEN due_at IS NULL THEN 1 ELSE 0 END')
-            ->orderBy('due_at');
+            ->oldest('due_at');
     }
 
     /**

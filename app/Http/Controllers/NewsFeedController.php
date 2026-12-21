@@ -29,7 +29,7 @@ class NewsFeedController extends Controller
             ->with(['team', 'author'])
             ->forUser($user)
             ->live()
-            ->orderByDesc('published_at')
+            ->latest('published_at')
             ->get();
 
         $body = view($view, [

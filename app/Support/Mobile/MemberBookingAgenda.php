@@ -40,8 +40,8 @@ final class MemberBookingAgenda
                 BookingAttendeeStatus::Accepted,
                 BookingAttendeeStatus::Tentative,
             ])
-            ->orderBy('start_at')
-            ->orderBy('end_at')
+            ->oldest('start_at')
+            ->oldest('end_at')
             ->get()
             ->filter(fn (Booking $booking): bool => BookingDayWindow::forBooking($booking)?->lastDayEnd->greaterThan($now) === true)
             ->values();

@@ -187,7 +187,7 @@ class TaskRelatedBookings extends Component implements HasActions, HasSchemas
     {
         return $this->candidateQuery($task)
             ->with(['activity', 'audience'])
-            ->orderBy('start_at')
+            ->oldest('start_at')
             ->get();
     }
 

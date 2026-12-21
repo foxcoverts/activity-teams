@@ -72,7 +72,7 @@ final class Logbook
                 fn (Builder $query) => $query->where('user_id', $user->getKey()),
             )
             ->whereNotNull('end_at')
-            ->orderByDesc('end_at');
+            ->latest('end_at');
     }
 
     /**

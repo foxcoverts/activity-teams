@@ -245,7 +245,7 @@ class ManageBookingAttendanceTour implements Tour
                 $excludeCurrent && $current instanceof Booking,
                 fn ($bookings) => $bookings->whereKeyNot($current->getKey()),
             )
-            ->orderByDesc('start_at')
+            ->latest('start_at')
             ->first();
     }
 

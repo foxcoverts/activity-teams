@@ -149,7 +149,7 @@ class MemberDashboard
         $overdueAll = (clone $base)
             ->whereNotNull('due_at')
             ->where('due_at', '<', now())
-            ->orderBy('due_at')
+            ->oldest('due_at')
             ->get();
 
         $overdueIds = $overdueAll->modelKeys();
@@ -201,7 +201,7 @@ class MemberDashboard
             ->forUser($this->user)->live()
             ->when($this->team instanceof Team, fn (Builder $query) => $query->forTeam($this->team))
             ->where('published_at', '>=', now()->subDays(self::NEWS_MAX_AGE_DAYS))
-            ->orderByDesc('published_at')
+            ->latest('published_at')
             ->first();
     }
 
