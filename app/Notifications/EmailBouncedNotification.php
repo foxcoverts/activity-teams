@@ -81,7 +81,7 @@ class EmailBouncedNotification extends Notification
         return new self(User::withTrashed()->whereKey($rebuild['member_id'])->firstOrFail());
     }
 
-    public function toMail(object $notifiable): MailMessage
+    public function toMail(User $notifiable): MailMessage
     {
         $url = $this->inboxUrl($notifiable);
 

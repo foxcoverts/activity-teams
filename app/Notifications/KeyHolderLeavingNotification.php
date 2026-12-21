@@ -94,7 +94,7 @@ class KeyHolderLeavingNotification extends Notification
         );
     }
 
-    public function toMail(object $notifiable): MailMessage
+    public function toMail(User $notifiable): MailMessage
     {
         $mail = (new MailMessage)
             ->subject(__('Keys still assigned'))

@@ -250,7 +250,7 @@ return new class extends Migration
     /**
      * @return list<array<string, string>>
      */
-    private function requirementRows(string $kind, object $requirement): array
+    private function requirementRows(string $kind, stdClass $requirement): array
     {
         $lists = match ($kind) {
             'scout_permit' => [

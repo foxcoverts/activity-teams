@@ -6,6 +6,7 @@ use App\Filament\Admin\Resources\Users\UserResource;
 use App\Filament\Teams\Resources\Members\MemberResource;
 use App\Models\Team;
 use App\Models\TeamInvitation;
+use App\Models\User;
 use App\Notifications\Concerns\RecordsInbox;
 use App\Notifications\Messages\MailMessage;
 use App\Support\TeamMailIdentity;
@@ -87,7 +88,7 @@ class TeamInvitationDeclinedNotification extends Notification
         return new self(TeamInvitation::query()->whereKey($data['rebuild']['invitation_id'])->firstOrFail());
     }
 
-    public function toMail(object $notifiable): MailMessage
+    public function toMail(User $notifiable): MailMessage
     {
         $invitation = $this->invitation->loadMissing(['team', 'user']);
 

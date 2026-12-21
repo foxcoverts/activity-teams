@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Filament\Admin\Resources\InboundMails\InboundMailResource;
+use App\Models\User;
 use App\Notifications\Concerns\RecordsInbox;
 use App\Notifications\Messages\MailMessage;
 use Illuminate\Bus\Queueable;
@@ -71,7 +72,7 @@ class InboundReviewNotification extends Notification
         ]);
     }
 
-    public function toMail(object $notifiable): MailMessage
+    public function toMail(User $notifiable): MailMessage
     {
         return (new MailMessage)
             ->subject(self::sentence($this->count))

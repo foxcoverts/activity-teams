@@ -23,6 +23,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Validation\ValidationException;
+use Livewire\Component;
 
 class BookingStatusActions
 {
@@ -294,7 +295,7 @@ class BookingStatusActions
 
         RefreshesNavigationChrome::dispatch($livewire);
 
-        if ($livewire instanceof ListRecords || ! method_exists($livewire, 'getResource')) {
+        if (! $livewire instanceof Component || $livewire instanceof ListRecords || ! method_exists($livewire, 'getResource')) {
             return;
         }
 

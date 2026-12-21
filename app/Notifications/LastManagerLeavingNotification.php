@@ -82,7 +82,7 @@ class LastManagerLeavingNotification extends Notification
         );
     }
 
-    public function toMail(object $notifiable): MailMessage
+    public function toMail(User $notifiable): MailMessage
     {
         $names = $this->teams->pluck('name')->join(', ');
 

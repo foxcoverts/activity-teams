@@ -103,7 +103,7 @@ class KeyReturnedToCupboardNotification extends Notification
         );
     }
 
-    public function toMail(object $notifiable): MailMessage
+    public function toMail(User $notifiable): MailMessage
     {
         $mail = (new MailMessage)
             ->subject(__(':ring is in the cupboard', ['ring' => $this->ring->name]))

@@ -23,6 +23,7 @@ use Filament\Support\Enums\Size;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\HtmlString;
+use Livewire\Component;
 
 class ConfirmAttendeesAction
 {
@@ -144,7 +145,11 @@ class ConfirmAttendeesAction
                     ->send();
 
                 $record->refresh()->unsetRelation('attendees');
-                $action->getLivewire()->dispatch('booking-attendance-updated');
+                $livewire = $action->getLivewire();
+
+                if ($livewire instanceof Component) {
+                    $livewire->dispatch('booking-attendance-updated');
+                }
             });
     }
 
