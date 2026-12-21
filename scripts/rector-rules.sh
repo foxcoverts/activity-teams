@@ -174,8 +174,9 @@ commit_paths() {
 }
 
 # rector.php gains the set only at the end, so the second pass below runs every other configured
-# rule over each rule's output without pulling in the rest of the set.
-while IFS= read -r rule; do
+# rule over each rule's output without pulling in the rest of the set. The rules come in on fd 3
+# because Sail's docker exec reads stdin.
+while IFS= read -r rule <&3; do
     [[ -n $rule ]] || continue
     short=${rule##*\\}
     echo "Applying $short..."
@@ -196,7 +197,7 @@ while IFS= read -r rule; do
     commit_paths "(chore) Apply $short" "Rector composer-based set: $set_name
 
 - $rule" "${paths[@]}"
-done <<< "$rules"
+done 3<<< "$rules"
 
 echo "Enabling the $set_name set in rector.php..."
 settled --config="$probe"
