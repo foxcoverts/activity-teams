@@ -29,7 +29,7 @@ class TaskTimeline
         ?Task $task = null,
         ?User $viewer = null,
     ): Section {
-        TimelineView::set($audience, $viewer, booking: null, task: $task);
+        TimelineView::set($audience, $viewer, task: $task);
 
         $section = Section::make(__('Recent activity'))
             ->key('task-recent-activity-'.$audience->value)
