@@ -396,6 +396,7 @@ class NotificationSettingsTest extends TestCase
         $this->actingAs($attendee);
 
         $setting = NotificationSetting::query()->where('user_id', $attendee->id)->first();
+        $this->assertInstanceOf(NotificationSetting::class, $setting);
 
         Livewire::test(NotificationSettings::class)
             ->assertSee('Overrides')
