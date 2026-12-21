@@ -15,9 +15,9 @@ class ForwardEmailInboundController extends Controller
     {
         try {
             $accept->handle($request);
-        } catch (InvalidArgumentException $e) {
+        } catch (InvalidArgumentException $invalidArgumentException) {
             return response()->json([
-                'error' => $e->getMessage(),
+                'error' => $invalidArgumentException->getMessage(),
             ], Response::HTTP_BAD_REQUEST);
         }
 

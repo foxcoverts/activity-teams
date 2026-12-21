@@ -69,8 +69,8 @@ class RespondToBooking extends Component
                 $this->attendee,
                 BookingAttendeeStatus::from($status),
             );
-        } catch (InvalidArgumentException $e) {
-            $this->addError('status', $e->getMessage());
+        } catch (InvalidArgumentException $invalidArgumentException) {
+            $this->addError('status', $invalidArgumentException->getMessage());
 
             return;
         }

@@ -41,10 +41,10 @@ class RespondToBookingController extends Controller
                 $response->toStatus(),
                 via: 'mobile',
             );
-        } catch (InvalidArgumentException $exception) {
+        } catch (InvalidArgumentException $invalidArgumentException) {
             return redirect()
                 ->route('mobile.booking', $booking)
-                ->withErrors(['response' => $exception->getMessage()]);
+                ->withErrors(['response' => $invalidArgumentException->getMessage()]);
         }
 
         return redirect()

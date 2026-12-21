@@ -84,8 +84,8 @@ class RespondToTask extends Component
                 $choice,
                 via: 'token',
             );
-        } catch (ValidationException $e) {
-            $this->addError('status', collect($e->errors())->flatten()->first() ?? $e->getMessage());
+        } catch (ValidationException $validationException) {
+            $this->addError('status', collect($validationException->errors())->flatten()->first() ?? $validationException->getMessage());
 
             return;
         }

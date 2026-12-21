@@ -179,10 +179,10 @@ class ManageEquipmentSets extends Page
 
                 try {
                     $group->deleteAndReassign();
-                } catch (ValidationException $exception) {
+                } catch (ValidationException $validationException) {
                     Notification::make()
                         ->danger()
-                        ->title(collect($exception->errors())->flatten()->first() ?: __('Unable to delete group.'))
+                        ->title(collect($validationException->errors())->flatten()->first() ?: __('Unable to delete group.'))
                         ->send();
 
                     return;

@@ -38,8 +38,8 @@ abstract class DashboardSection extends Widget implements HasActions, HasSchemas
     {
         try {
             return ['failed' => false, ...$this->sectionData()];
-        } catch (Throwable $e) {
-            report($e);
+        } catch (Throwable $throwable) {
+            report($throwable);
 
             return ['failed' => true];
         }

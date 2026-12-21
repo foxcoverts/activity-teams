@@ -215,12 +215,12 @@ class VenueLocationSchema
                         static::validateCatalogName(
                             static::catalogIdentityFromWizardStep($component),
                         );
-                    } catch (ValidationException $exception) {
+                    } catch (ValidationException $validationException) {
                         static::goToFirstWizardStep(
                             $component->getContainer()->getParentComponent(),
                         );
 
-                        throw $exception;
+                        throw $validationException;
                     }
                 }),
             Step::make(__('Confirm venue'))
@@ -378,9 +378,9 @@ class VenueLocationSchema
     {
         try {
             static::validateCatalogName($page->data);
-        } catch (ValidationException $exception) {
+        } catch (ValidationException $validationException) {
             static::goToDetailsStep($page->form);
-            throw $exception;
+            throw $validationException;
         }
     }
 

@@ -351,9 +351,9 @@ final class Logbook
                 $user,
                 BookingAttendeeStatus::Declined,
             );
-        } catch (InvalidArgumentException $exception) {
+        } catch (InvalidArgumentException $invalidArgumentException) {
             throw ValidationException::withMessages([
-                'booking' => $exception->getMessage(),
+                'booking' => $invalidArgumentException->getMessage(),
             ]);
         }
     }

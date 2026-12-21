@@ -49,9 +49,9 @@ class ProcessInboundMailAction
             }
 
             return $this->queueForReview($mail, __('This message could not be processed automatically.'));
-        } catch (Throwable $e) {
+        } catch (Throwable $throwable) {
             $mail->outcome = InboundMailOutcome::Failed;
-            $mail->outcome_detail = $e->getMessage();
+            $mail->outcome_detail = $throwable->getMessage();
             $mail->save();
 
             return $mail;

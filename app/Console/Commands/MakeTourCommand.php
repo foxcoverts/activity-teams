@@ -103,8 +103,8 @@ class MakeTourCommand extends GeneratorCommand
 
         try {
             $this->roleFolder();
-        } catch (\InvalidArgumentException $exception) {
-            $this->components->error($exception->getMessage());
+        } catch (\InvalidArgumentException $invalidArgumentException) {
+            $this->components->error($invalidArgumentException->getMessage());
 
             return static::FAILURE;
         }

@@ -213,10 +213,10 @@ class Logbook extends Page implements HasTable
                         ->action(function (LogbookEntry $record): void {
                             try {
                                 app(LogbookSupport::class)->remove($this->actor(), $record);
-                            } catch (ValidationException $exception) {
+                            } catch (ValidationException $validationException) {
                                 Notification::make()
                                     ->danger()
-                                    ->title(collect($exception->errors())->flatten()->first() ?: __('Unable to remove.'))
+                                    ->title(collect($validationException->errors())->flatten()->first() ?: __('Unable to remove.'))
                                     ->send();
                             }
                         }),
@@ -247,10 +247,10 @@ class Logbook extends Page implements HasTable
             ->action(function (LogbookEntry $record, array $data): void {
                 try {
                     app(LogbookSupport::class)->update($this->actor(), $record, $data);
-                } catch (ValidationException $exception) {
+                } catch (ValidationException $validationException) {
                     Notification::make()
                         ->danger()
-                        ->title(collect($exception->errors())->flatten()->first() ?: __('Unable to save.'))
+                        ->title(collect($validationException->errors())->flatten()->first() ?: __('Unable to save.'))
                         ->send();
 
                     return;
@@ -283,10 +283,10 @@ class Logbook extends Page implements HasTable
                 ->action(function (array $data): void {
                     try {
                         app(LogbookSupport::class)->addExternal($this->actor(), $data);
-                    } catch (ValidationException $exception) {
+                    } catch (ValidationException $validationException) {
                         Notification::make()
                             ->danger()
-                            ->title(collect($exception->errors())->flatten()->first() ?: __('Unable to add this session.'))
+                            ->title(collect($validationException->errors())->flatten()->first() ?: __('Unable to add this session.'))
                             ->send();
 
                         return;
@@ -353,10 +353,10 @@ class Logbook extends Page implements HasTable
 
                 try {
                     app(LogbookSupport::class)->add($this->actor(), $booking, $data, prefillFromDebrief: false);
-                } catch (ValidationException $exception) {
+                } catch (ValidationException $validationException) {
                     Notification::make()
                         ->danger()
-                        ->title(collect($exception->errors())->flatten()->first() ?: __('Unable to add this session.'))
+                        ->title(collect($validationException->errors())->flatten()->first() ?: __('Unable to add this session.'))
                         ->send();
 
                     return;
@@ -385,10 +385,10 @@ class Logbook extends Page implements HasTable
 
                 try {
                     app(LogbookSupport::class)->ignore($this->actor(), $booking);
-                } catch (ValidationException $exception) {
+                } catch (ValidationException $validationException) {
                     Notification::make()
                         ->danger()
-                        ->title(collect($exception->errors())->flatten()->first() ?: __('Unable to ignore this session.'))
+                        ->title(collect($validationException->errors())->flatten()->first() ?: __('Unable to ignore this session.'))
                         ->send();
 
                     return;

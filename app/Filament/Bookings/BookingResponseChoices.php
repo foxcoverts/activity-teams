@@ -55,8 +55,8 @@ class BookingResponseChoices
                         $user,
                         $response->toStatus(),
                     );
-                } catch (InvalidArgumentException $e) {
-                    Notification::make()->danger()->title($e->getMessage())->send();
+                } catch (InvalidArgumentException $invalidArgumentException) {
+                    Notification::make()->danger()->title($invalidArgumentException->getMessage())->send();
 
                     return;
                 }

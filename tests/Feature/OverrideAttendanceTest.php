@@ -281,8 +281,8 @@ class OverrideAttendanceTest extends TestCase
         try {
             app(OverrideAttendanceAction::class)($booking, $member, $manager, BookingAttendeeStatus::Accepted);
             $this->fail('Attendance on a cancelled booking was saved.');
-        } catch (ValidationException $exception) {
-            $this->assertArrayHasKey('status', $exception->errors());
+        } catch (ValidationException $validationException) {
+            $this->assertArrayHasKey('status', $validationException->errors());
         }
 
         $this->assertSame(
@@ -392,8 +392,8 @@ class OverrideAttendanceTest extends TestCase
         try {
             app(AddAttendeeAction::class)($booking, $member, $manager, BookingAttendeeStatus::Accepted);
             $this->fail('An attendee was added to a cancelled booking.');
-        } catch (ValidationException $exception) {
-            $this->assertArrayHasKey('user_id', $exception->errors());
+        } catch (ValidationException $validationException) {
+            $this->assertArrayHasKey('user_id', $validationException->errors());
         }
 
         $this->assertNull($booking->attendees()->find($member->id));

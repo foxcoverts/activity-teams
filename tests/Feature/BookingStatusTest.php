@@ -116,8 +116,8 @@ class BookingStatusTest extends TestCase
                 'group_name' => $booking->group_name,
             ]);
             $this->fail('A lead who is not attending was accepted.');
-        } catch (ValidationException $exception) {
-            $this->assertArrayHasKey('lead_instructor_id', $exception->errors());
+        } catch (ValidationException $validationException) {
+            $this->assertArrayHasKey('lead_instructor_id', $validationException->errors());
         }
     }
 
@@ -226,10 +226,10 @@ class BookingStatusTest extends TestCase
                 'group_name' => $booking->group_name,
             ]);
             $this->fail('An unqualified lead was accepted.');
-        } catch (ValidationException $exception) {
+        } catch (ValidationException $validationException) {
             $this->assertSame(
                 ['The lead instructor must be qualified for this activity.'],
-                $exception->errors()['lead_instructor_id'],
+                $validationException->errors()['lead_instructor_id'],
             );
         }
 
@@ -425,8 +425,8 @@ class BookingStatusTest extends TestCase
         try {
             app(UpdateBookingStatusAction::class)->cancel($booking, $manager, '   ');
             $this->fail('A blank reason was accepted.');
-        } catch (ValidationException $exception) {
-            $this->assertArrayHasKey('reason', $exception->errors());
+        } catch (ValidationException $validationException) {
+            $this->assertArrayHasKey('reason', $validationException->errors());
         }
 
         $this->assertSame(BookingStatus::Tentative, $booking->fresh()->status);
@@ -694,8 +694,8 @@ class BookingStatusTest extends TestCase
         try {
             app(UpdateBookingStatusAction::class)->changeLead($booking->fresh(), $manager, $maybe->id);
             $this->fail('A lead who is not attending was saved.');
-        } catch (ValidationException $exception) {
-            $this->assertArrayHasKey('lead_instructor_id', $exception->errors());
+        } catch (ValidationException $validationException) {
+            $this->assertArrayHasKey('lead_instructor_id', $validationException->errors());
         }
 
         $booking->refresh();

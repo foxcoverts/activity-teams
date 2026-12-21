@@ -84,10 +84,10 @@ class LogbookEntryAction
                     } else {
                         app(Logbook::class)->add($user, $record, $data, prefillFromDebrief: false);
                     }
-                } catch (ValidationException $exception) {
+                } catch (ValidationException $validationException) {
                     Notification::make()
                         ->danger()
-                        ->title(collect($exception->errors())->flatten()->first() ?: __('Unable to save.'))
+                        ->title(collect($validationException->errors())->flatten()->first() ?: __('Unable to save.'))
                         ->send();
 
                     return;

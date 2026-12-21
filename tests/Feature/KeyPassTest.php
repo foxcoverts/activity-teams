@@ -141,10 +141,10 @@ class KeyPassTest extends TestCase
         try {
             (new PassKeyAction)($holder, $ring, $outsider->id);
             $this->fail('Passed the ring to a member of an unrelated team.');
-        } catch (ValidationException $exception) {
+        } catch (ValidationException $validationException) {
             $this->assertSame(
                 __('Choose a member who can hold this key.'),
-                $exception->validator->errors()->first('holder_id'),
+                $validationException->validator->errors()->first('holder_id'),
             );
         }
 
@@ -210,10 +210,10 @@ class KeyPassTest extends TestCase
         try {
             (new PassKeyAction)($holder, $ring, $suspended->id);
             $this->fail('Passed the ring to a suspended member.');
-        } catch (ValidationException $exception) {
+        } catch (ValidationException $validationException) {
             $this->assertSame(
                 __('Choose a member who can hold this key.'),
-                $exception->validator->errors()->first('holder_id'),
+                $validationException->validator->errors()->first('holder_id'),
             );
         }
     }

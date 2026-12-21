@@ -105,8 +105,8 @@ class MembershipsRelationManager extends RelationManager
 
                         try {
                             $record->team->grant($record->user, $role);
-                        } catch (ValidationException $exception) {
-                            MemberResource::reportOnRole($exception, $schema);
+                        } catch (ValidationException $validationException) {
+                            MemberResource::reportOnRole($validationException, $schema);
                         }
 
                         RefreshesNavigationChrome::dispatch($livewire);
@@ -123,8 +123,8 @@ class MembershipsRelationManager extends RelationManager
 
                         try {
                             $record->team->recordLeft($record->user);
-                        } catch (ValidationException $exception) {
-                            MemberResource::reportAsNotification($exception);
+                        } catch (ValidationException $validationException) {
+                            MemberResource::reportAsNotification($validationException);
 
                             return;
                         }

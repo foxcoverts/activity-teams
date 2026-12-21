@@ -44,8 +44,8 @@ class AudienceQualificationTest extends TestCase
         try {
             $booking->save();
             $this->fail('A booking saved an audience the activity does not offer.');
-        } catch (ValidationException $exception) {
-            $this->assertArrayHasKey('audience_id', $exception->errors());
+        } catch (ValidationException $validationException) {
+            $this->assertArrayHasKey('audience_id', $validationException->errors());
         }
     }
 
@@ -165,8 +165,8 @@ class AudienceQualificationTest extends TestCase
         try {
             $booking->save();
             $this->fail('The lead stayed assigned for an audience they do not meet.');
-        } catch (ValidationException $exception) {
-            $this->assertArrayHasKey('audience_id', $exception->errors());
+        } catch (ValidationException $validationException) {
+            $this->assertArrayHasKey('audience_id', $validationException->errors());
         }
 
         $booking->audience_id = $scouts->id;
