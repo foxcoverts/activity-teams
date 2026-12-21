@@ -151,7 +151,6 @@ class DocumentResourceTest extends TestCase
     public function test_choosing_a_file_fills_sanitised_filename_and_title(): void
     {
         $manager = User::factory()->teamManager()->create();
-        $manager->managedTeams()->first();
 
         $this->actingAs($manager);
 
@@ -322,7 +321,6 @@ class DocumentResourceTest extends TestCase
     public function test_pdf_validation_rejects_non_pdf_and_oversize_files(): void
     {
         $manager = User::factory()->teamManager()->create();
-        $manager->managedTeams()->first();
 
         $this->actingAs($manager);
 

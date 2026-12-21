@@ -202,7 +202,6 @@ class AddBookingTest extends TestCase
     public function test_private_venue_names_can_repeat_across_bookings(): void
     {
         $manager = User::factory()->teamManager()->create();
-        $manager->managedTeams()->firstOrFail();
         Activity::factory()->create();
 
         $this->actingAs($manager);
@@ -425,7 +424,6 @@ class AddBookingTest extends TestCase
     public function test_editing_a_private_venue_updates_booking_sequence_and_notifies_attendees(): void
     {
         $manager = User::factory()->teamManager()->create();
-        $manager->managedTeams()->firstOrFail();
         $booking = Booking::factory()->create();
         $catalogVenueId = (string) $booking->venue_id;
         $originalSequence = $booking->sequence;
