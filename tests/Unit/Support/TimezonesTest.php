@@ -54,8 +54,9 @@ class TimezonesTest extends TestCase
 
         foreach ($groups as $timezones) {
             foreach ($timezones as $identifier => $label) {
-                $this->assertTrue(
-                    in_array($identifier, \DateTimeZone::listIdentifiers()),
+                $this->assertContains(
+                    $identifier,
+                    \DateTimeZone::listIdentifiers(),
                     "Identifier {$identifier} is not valid"
                 );
             }
