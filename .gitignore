@@ -33,3 +33,4 @@ Homestead.yaml
 Thumbs.db
 import
 /.rector-step.*
+/.rector-rules.*
