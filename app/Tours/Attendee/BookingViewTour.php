@@ -12,6 +12,7 @@ use App\Tours\Contracts\Tour;
 use App\Tours\TourEnsure;
 use App\Tours\TourOverlayClickBehavior;
 use App\Tours\TourStep;
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\Request;
 
 class BookingViewTour implements Tour
@@ -221,10 +222,10 @@ class BookingViewTour implements Tour
         return Booking::query()
             ->todayOrFuture()
             ->where('status', '!=', BookingStatus::Cancelled)
-            ->where(function ($query) use ($user): void {
+            ->where(function (Builder $query) use ($user): void {
                 $query->whereHas(
                     'attendees',
-                    fn ($attendees) => $attendees->whereKey($user->getKey()),
+                    fn (Builder $attendees) => $attendees->whereKey($user->getKey()),
                 )->orWhere('lead_instructor_id', $user->getKey());
             })
             ->exists();

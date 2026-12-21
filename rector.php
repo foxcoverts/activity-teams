@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Rector\AddGenericReturnTypeToAttributesRector;
 use Rector\Config\RectorConfig;
-use RectorLaravel\Rector\ClassMethod\AddGenericReturnTypeToRelationsRector;
+use RectorLaravel\Set\LaravelSetList;
 
 return RectorConfig::configure()
     ->withPaths([
@@ -23,7 +23,7 @@ return RectorConfig::configure()
     ->withPreparedSets(deadCode: true, codeQuality: true, codingStyle: true, typeDeclarations: true, typeDeclarationDocblocks: true)
     ->withPhpSets()
     ->withComposerBased()
+    ->withSets([LaravelSetList::LARAVEL_TYPE_DECLARATIONS])
     ->withRules([
         AddGenericReturnTypeToAttributesRector::class,
-        AddGenericReturnTypeToRelationsRector::class,
     ]);

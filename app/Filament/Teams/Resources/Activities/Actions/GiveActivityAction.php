@@ -13,6 +13,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Database\Query\Builder;
 
 class GiveActivityAction extends Action
 {
@@ -45,7 +46,7 @@ class GiveActivityAction extends Action
 
                         return Activity::query()
                             ->withAudiences()
-                            ->whereDoesntHave('teams', fn ($teams) => $teams->whereKey($team->getKey()))
+                            ->whereDoesntHave('teams', fn (Builder $teams) => $teams->whereKey($team->getKey()))
                             ->orderBy('name')
                             ->pluck('name', 'id')
                             ->all();
@@ -73,7 +74,7 @@ class GiveActivityAction extends Action
 
                 $activity = Activity::query()
                     ->withAudiences()
-                    ->whereDoesntHave('teams', fn ($teams) => $teams->whereKey($team->getKey()))
+                    ->whereDoesntHave('teams', fn (Builder $teams) => $teams->whereKey($team->getKey()))
                     ->findOrFail($data['activity_id']);
 
                 $team->addActivity($activity);

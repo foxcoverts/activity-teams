@@ -9,6 +9,7 @@ use App\Enums\ScheduleNudgeTier;
 use App\Models\Booking;
 use App\Models\BookingAttendance;
 use App\Models\User;
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -57,7 +58,7 @@ final class BookingCatchUp
             ->where('user_id', $user->getKey())
             ->where('status', BookingAttendeeStatus::Accepted->value)
             ->whereNull('session_reminded_at')
-            ->whereHas('booking', function ($query): void {
+            ->whereHas('booking', function (Builder $query): void {
                 $query->where('status', '!=', BookingStatus::Cancelled->value)
                     ->where('start_at', '>', now())
                     ->where('start_at', '<=', now()->addDays(7));
@@ -171,7 +172,7 @@ final class BookingCatchUp
                 fn (BookingAttendeeStatus $status): string => $status->value,
                 BookingAttendeeStatus::outstanding(),
             ))
-            ->whereHas('booking', function ($query): void {
+            ->whereHas('booking', function (Builder $query): void {
                 $query->where('status', '!=', BookingStatus::Cancelled->value)
                     ->where('start_at', '>', now())
                     ->where('start_at', '<=', now()->addDays(ScheduleNudgeTier::first()->days()));

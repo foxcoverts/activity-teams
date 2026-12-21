@@ -12,6 +12,7 @@ use App\Models\Booking;
 use App\Models\Team;
 use App\Models\User;
 use App\Notifications\BookingDebriefNudgeNotification;
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Mail;
 
@@ -118,16 +119,16 @@ final class DebriefCatchUp
             ->whereDoesntHave('debrief')
             ->whereHas(
                 'team',
-                fn ($query) => $query->whereFeatureIsEnabled(TeamFeature::Debrief),
+                fn (Builder $query) => $query->whereFeatureIsEnabled(TeamFeature::Debrief),
             )
-            ->where(function ($query): void {
+            ->where(function (Builder $query): void {
                 $query
-                    ->where(function ($initial): void {
+                    ->where(function (Builder $initial): void {
                         $initial
                             ->whereNull('debrief_nudged_at')
                             ->where('end_at', '<=', now()->subHour());
                     })
-                    ->orWhere(function ($week): void {
+                    ->orWhere(function (Builder $week): void {
                         $week
                             ->whereNull('debrief_week_nudged_at')
                             ->where('end_at', '<=', now()->subWeek());
@@ -163,7 +164,7 @@ final class DebriefCatchUp
             ->where('end_at', '<=', now())
             ->whereHas(
                 'team',
-                fn ($query) => $query->whereFeatureIsEnabled(TeamFeature::Debrief),
+                fn (Builder $query) => $query->whereFeatureIsEnabled(TeamFeature::Debrief),
             )
             ->orderBy('end_at')
             ->get()

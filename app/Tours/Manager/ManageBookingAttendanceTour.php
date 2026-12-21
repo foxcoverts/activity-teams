@@ -11,6 +11,7 @@ use App\Tours\TourEnsure;
 use App\Tours\TourOverlayClickBehavior;
 use App\Tours\TourStep;
 use Filament\Facades\Filament;
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\Request;
 
 class ManageBookingAttendanceTour implements Tour
@@ -237,7 +238,7 @@ class ManageBookingAttendanceTour implements Tour
             ->notCancelled()
             ->whereHas(
                 'attendees',
-                fn ($attendees) => $attendees->where('users.id', '!=', $user->getKey()),
+                fn (Builder $attendees) => $attendees->where('users.id', '!=', $user->getKey()),
             )
             ->when(
                 $excludeCurrent && $current instanceof Booking,

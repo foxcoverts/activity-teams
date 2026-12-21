@@ -12,6 +12,7 @@ use App\Models\Booking;
 use App\Models\Team;
 use App\Models\User;
 use Carbon\CarbonInterface;
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
@@ -145,10 +146,10 @@ final readonly class ManagerAttention
             ->whereDoesntHave('debrief')
             ->whereNotNull('end_at')
             ->where('end_at', '<=', now())
-            ->where(function ($query): void {
+            ->where(function (Builder $query): void {
                 $query
                     ->where('status', BookingStatus::Confirmed->value)
-                    ->orWhere(function ($tentative): void {
+                    ->orWhere(function (Builder $tentative): void {
                         $tentative
                             ->where('status', BookingStatus::Tentative->value)
                             ->whereNotNull('lead_instructor_id');

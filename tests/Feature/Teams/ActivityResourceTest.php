@@ -7,6 +7,7 @@ use App\Models\Activity;
 use App\Models\Team;
 use App\Models\User;
 use Filament\Facades\Filament;
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
@@ -68,7 +69,7 @@ class ActivityResourceTest extends TestCase
 
         $options = Activity::query()
             ->withAudiences()
-            ->whereDoesntHave('teams', fn ($teams) => $teams->whereKey($team->id))
+            ->whereDoesntHave('teams', fn (Builder $teams) => $teams->whereKey($team->id))
             ->orderBy('name')
             ->pluck('name', 'id');
 

@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Support\BookingIcsFactory;
 use App\Support\CombinedCalendarIcs;
 use DateInterval;
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
@@ -47,7 +48,7 @@ class BookingIcsController extends Controller
             ->get();
 
         $tasks = Task::query()
-            ->whereHas('attendance', function ($query) use ($viewer): void {
+            ->whereHas('attendance', function (Builder $query) use ($viewer): void {
                 $query->where('user_id', $viewer->getKey())
                     ->whereIn('status', array_map(
                         fn (TaskAttendeeStatus $status): string => $status->value,
