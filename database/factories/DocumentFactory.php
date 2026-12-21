@@ -20,8 +20,8 @@ class DocumentFactory extends Factory
     public function definition(): array
     {
         return [
-            'title' => $this->faker->sentence(3),
-            'notes' => $this->faker->optional()->paragraph(),
+            'title' => fake()->sentence(3),
+            'notes' => fake()->optional()->paragraph(),
             'team_id' => fn (): string => Team::query()->orderByDesc('id')->value('id')
                 ?? Team::factory()->create()->getKey(),
             'uploader_id' => function (array $attributes) {
@@ -56,7 +56,7 @@ class DocumentFactory extends Factory
     public function trashed(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'deleted_at' => $this->faker->dateTime(),
+            'deleted_at' => fake()->dateTime(),
         ]);
     }
 }
