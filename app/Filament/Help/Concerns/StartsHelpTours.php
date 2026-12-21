@@ -177,8 +177,6 @@ trait StartsHelpTours
     /**
      * Availability / hints for Help pages use Referer when present, else the
      * tour’s intended entry page — never the Help resource page class.
-     *
-     * @return class-string|null
      */
     protected function helpAvailabilityPageClass(Tour $tour): ?string
     {
