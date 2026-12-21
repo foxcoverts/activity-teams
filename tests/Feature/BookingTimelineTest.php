@@ -225,6 +225,7 @@ class BookingTimelineTest extends TestCase
         $booking->start_at = $booking->start_at->copy()->addHour();
         $booking->end_at = $booking->end_at->copy()->addHour();
         $booking->save();
+
         $nextStart = $booking->start_at->copy()->timezone(config('app.timezone'))->format('j M Y, H:i');
         $nextEnd = $booking->end_at->copy()->timezone(config('app.timezone'))->format('j M Y, H:i');
 

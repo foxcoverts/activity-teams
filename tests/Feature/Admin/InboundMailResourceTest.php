@@ -137,6 +137,7 @@ class InboundMailResourceTest extends TestCase
         $team->enableFeature(TeamFeature::Tasks);
         $team->save();
         $team->grant($admin, MembershipRole::Member);
+
         $task = Task::factory()->forTeam($team)->create(['summary' => 'Restock chalk']);
 
         $mail = InboundMail::factory()->create();

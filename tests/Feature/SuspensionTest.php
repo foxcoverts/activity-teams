@@ -239,6 +239,7 @@ class SuspensionTest extends TestCase
         $other = Team::factory()->create(['name' => 'Archery']);
         $other->grant($this->manager, MembershipRole::Manager);
         $other->grant($backup, MembershipRole::Manager);
+
         $admin = User::factory()->systemAdmin()->create();
 
         $this->assertSame(['Climbing'], $this->manager->teamsLeftWithoutActiveManager()->pluck('name')->all());

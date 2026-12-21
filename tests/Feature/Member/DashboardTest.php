@@ -163,6 +163,7 @@ class DashboardTest extends TestCase
         $declinedLead = $this->booking('2026-11-04 11:00:00', BookingAttendeeStatus::Declined, ['lead_instructor_id' => $this->member->id]);
         $cancelled = $this->booking('2026-11-04 12:00:00', BookingAttendeeStatus::Accepted);
         $cancelled->update(['status' => 'cancelled']);
+
         $later = $this->booking('2026-11-20 12:00:00', BookingAttendeeStatus::Accepted);
 
         $widget = Livewire::test(ThisWeekWidget::class)

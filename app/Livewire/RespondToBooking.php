@@ -77,6 +77,7 @@ class RespondToBooking extends Component
 
         $this->booking->unsetRelation('attendees');
         $this->booking->load('attendees');
+
         $this->response = $this->booking->attendees->find($this->attendee)->attendance->status;
         $this->changing = false;
         $this->pendingChoice = null;

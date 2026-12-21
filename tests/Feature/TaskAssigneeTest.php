@@ -406,6 +406,7 @@ class TaskAssigneeTest extends TestCase
             ->get(route('booking.rota.ics', $member));
 
         $response->assertOk();
+
         $body = $response->getContent();
 
         $this->assertStringContainsString('BEGIN:VEVENT', $body);

@@ -520,6 +520,7 @@ class BookingStatusTest extends TestCase
         $lead = User::factory()->create();
         $booking->lead_instructor_id = $lead->id;
         $booking->save();
+
         $token = BookingAttendance::generateToken();
         $booking->attendees()->attach($lead->id, [
             'status' => BookingAttendeeStatus::Accepted->value,

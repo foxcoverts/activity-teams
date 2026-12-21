@@ -287,6 +287,7 @@ final class RotaDigest
             ->all();
 
         $reportable = array_flip($reportable);
+
         $removals = [];
 
         foreach ($previousEntries as $id => $entry) {

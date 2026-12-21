@@ -92,6 +92,7 @@ class RespondToTask extends Component
 
         $this->task->unsetRelation('attendance');
         $this->task->load('attendance');
+
         $this->response = $this->task->attendance->status;
         $this->changing = false;
         $this->pendingChoice = null;

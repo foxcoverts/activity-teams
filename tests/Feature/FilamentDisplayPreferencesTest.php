@@ -124,6 +124,7 @@ class FilamentDisplayPreferencesTest extends TestCase
         $member = User::factory()->create();
         $team->grant($lead, MembershipRole::Member);
         $team->grant($member, MembershipRole::Member);
+
         $booking = Booking::factory()->confirmed()->create([
             'team_id' => $team->id,
             'lead_instructor_id' => $lead->id,

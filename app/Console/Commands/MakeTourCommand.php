@@ -140,6 +140,7 @@ class MakeTourCommand extends GeneratorCommand
     {
         $relative = str_replace($this->getDefaultNamespace(trim($this->rootNamespace(), '\\')).'\\', '', $qualifiedClass);
         $relative = preg_replace('/Tour$/', '', $relative) ?? $relative;
+
         $feature = Str::kebab($relative);
         $role = Str::kebab($this->roleFolder());
 

@@ -152,6 +152,7 @@ final class EmailReplyParser
 
         $body = implode("\n", $visible);
         $body = $this->stripPoliteWrappers($body);
+
         $preQuoteLength = $this->meaningfulLength(implode("\n", $preQuote));
 
         if ($sawQuoteHeader && $this->meaningfulLength($body) === 0) {

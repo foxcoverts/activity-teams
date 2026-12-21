@@ -68,6 +68,7 @@ class TeamsPanelResourcesTest extends TestCase
     {
         $this->climbing->enableFeature(TeamFeature::Tasks);
         $this->climbing->save();
+
         $this->archery->enableFeature(TeamFeature::Tasks);
         $this->archery->save();
 
@@ -174,6 +175,7 @@ class TeamsPanelResourcesTest extends TestCase
         $archeryLeader = User::factory()->create(['name' => 'Archery Leader']);
         $this->climbing->grant($zara, MembershipRole::Manager);
         $this->climbing->grant($abe, MembershipRole::Manager);
+
         $this->archery->grant($archeryLeader, MembershipRole::Manager);
 
         $this->get(Leaders::getUrl(tenant: $this->climbing))

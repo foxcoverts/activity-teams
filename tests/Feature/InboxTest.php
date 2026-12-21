@@ -344,6 +344,7 @@ class InboxTest extends TestCase
         $secondBooking = Booking::factory()->create(['team_id' => $teamId]);
         $manager->notify(new LeadNeededNotification($firstBooking, null));
         $manager->notify(new LeadNeededNotification($secondBooking, null));
+
         $selected = $manager->notifications()->oldest()->first();
         $other = $manager->notifications()->whereKeyNot($selected->id)->first();
 
@@ -369,6 +370,7 @@ class InboxTest extends TestCase
         $secondBooking = Booking::factory()->create(['team_id' => $teamId]);
         $manager->notify(new LeadNeededNotification($firstBooking, null));
         $manager->notify(new LeadNeededNotification($secondBooking, null));
+
         $selected = $manager->notifications()->oldest()->first();
         $other = $manager->notifications()->whereKeyNot($selected->id)->first();
 
@@ -391,6 +393,7 @@ class InboxTest extends TestCase
         $secondBooking = Booking::factory()->create(['team_id' => $teamId]);
         $manager->notify(new LeadNeededNotification($firstBooking, null));
         $manager->notify(new LeadNeededNotification($secondBooking, null));
+
         $rows = $manager->notifications()->get();
 
         Filament::setCurrentPanel('member');

@@ -131,6 +131,7 @@ class MobileAcknowledgementSyncTest extends TestCase
         $attendee = User::factory()->create();
         $team->grant($lead, MembershipRole::Member);
         $team->grant($attendee, MembershipRole::Member);
+
         $booking = Booking::factory()->forTeam($team)->confirmed()->create([
             'start_at' => '2026-11-10 14:00:00',
             'end_at' => '2026-11-10 18:00:00',
