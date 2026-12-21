@@ -100,6 +100,8 @@ class NewsPostsTest extends TestCase
     #[DataProvider('provideNewsPostStatuses')]
     public function test_news_posts_list_shows_fields(string $status, string $label): void
     {
+        $this->freezeTime();
+
         $manager = User::factory()->teamManager()->create([
             'name' => 'John Smith',
         ]);
