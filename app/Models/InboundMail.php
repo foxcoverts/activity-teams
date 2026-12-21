@@ -271,6 +271,9 @@ class InboundMail extends Model
         return is_string($value) && $value !== '' ? strtolower($value) : null;
     }
 
+    /**
+     * @return array<string, string|null>
+     */
     public static function summarizeFromPayload(object $payload): array
     {
         return [
