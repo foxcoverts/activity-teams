@@ -47,7 +47,7 @@ class AccountPrivacyTest extends TestCase
 
         $this->assertSame('alex@example.com', $payload['email']);
         $this->assertSame('+447700900111', $payload['phone']);
-        $this->assertSame(true, $payload['under_18']);
+        $this->assertTrue($payload['under_18']);
         $this->assertArrayNotHasKey('section', $payload);
         $this->assertNotEmpty($payload['memberships']);
         $this->assertNotEmpty($payload['qualifications']);

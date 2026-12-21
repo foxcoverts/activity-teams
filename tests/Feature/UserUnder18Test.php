@@ -21,7 +21,7 @@ class UserUnder18Test extends TestCase
         $user = User::factory()->create();
 
         $this->assertFalse($user->isUnder18());
-        $this->assertSame(false, $user->under_18);
+        $this->assertFalse($user->under_18);
         $this->assertTrue(User::factory()->underEighteen()->create()->isUnder18());
     }
 
