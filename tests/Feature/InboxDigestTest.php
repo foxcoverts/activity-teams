@@ -41,6 +41,7 @@ use App\Support\CombinedDigest;
 use App\Support\InboundReviewNudge;
 use App\Support\MailPreference;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Mail\Factory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Support\Facades\Mail;
@@ -72,7 +73,7 @@ class InboxDigestTest extends TestCase
         app(CombinedDigest::class)->send($manager);
 
         /** @var ArrayTransport $transport */
-        $transport = app('mail.manager')->mailer()->getSymfonyTransport();
+        $transport = app(Factory::class)->mailer()->getSymfonyTransport();
 
         $sent = $transport->messages();
         $this->assertCount(1, $sent);

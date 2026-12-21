@@ -8,6 +8,7 @@ use Filament\Facades\Filament;
 use Filament\Pages\Page;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
+use Illuminate\Routing\Router;
 
 final class TourNavigator
 {
@@ -247,7 +248,7 @@ final class TourNavigator
         }
 
         try {
-            $route = app('router')->getRoutes()->match(Request::create($path, 'GET'));
+            $route = app(Router::class)->getRoutes()->match(Request::create($path, 'GET'));
         } catch (\Throwable) {
             return null;
         }

@@ -14,6 +14,7 @@ use App\Tours\TourOverlayClickBehavior;
 use App\Tours\TourStep;
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Router;
 
 class BookingViewTour implements Tour
 {
@@ -256,7 +257,7 @@ class BookingViewTour implements Tour
         }
 
         try {
-            $route = app('router')->getRoutes()->match(Request::create($path, 'GET'));
+            $route = app(Router::class)->getRoutes()->match(Request::create($path, 'GET'));
         } catch (\Throwable) {
             return null;
         }
