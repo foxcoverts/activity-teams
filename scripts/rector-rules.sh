@@ -6,14 +6,16 @@ usage() {
 Usage: bash scripts/rector-rules.sh --set=SET [--dry-run | --commit [--unsigned]] [--allow=RULES]
   --set       Composer-based set to enable: twig, doctrine, phpunit, symfony, laravel, drupal or pest.
   --dry-run   List the rules the set would apply, with their diffs. Changes nothing.
-  --commit    Sign a local commit for each rule, including rector.php on the first.
+  --commit    Sign a local commit for each rule, then one adding the set to rector.php.
   --unsigned  With --commit only: defer signing. Re-sign with bash scripts/rector-step.sh --resign.
   --allow     Comma-separated short rule names to apply even though they need review.
 
-Adds the set to ->withComposerBased(...) in rector.php, finds the rules it applies with one dry
-run, then applies them one at a time with --only. Each rule runs Pint, a Rector dry run, PHPStan
-and the full suite before its commit. Stops on the first failure and leaves the tree for
-inspection; rerun after fixing to continue with the remaining rules. Never pushes.
+Finds the rules the set applies with one dry run, then applies them one at a time with --only.
+After each rule, a normal pass of rector.php lets the other configured rules finish its output.
+Each rule runs Pint, Rector dry runs, PHPStan and the full suite before its commit. A final
+commit adds the set to ->withComposerBased(...) in rector.php once it proposes no more changes.
+Stops on the first failure and leaves the tree for inspection; rerun after fixing to continue
+with the remaining rules. Never pushes.
 USAGE
 }
 
@@ -122,15 +124,22 @@ dry_run() {
     ' "$probe.json" >/dev/null || { cat "$probe.json" >&2; fail "Rector dry run failed (exit $status)."; }
 }
 
+settled() {
+    dry_run "$@"
+    jq -e '.totals.changed_files == 0' "$probe.json" >/dev/null ||
+        { jq -r '.file_diffs[] | .file, .diff' "$probe.json" >&2; fail "Rector still proposes changes ($*). Inspect the working tree."; }
+}
+
 echo "Checking the $set_name composer-based set..."
 dry_run --config="$probe"
 rules=$(jq -r '[.file_diffs[]?.applied_rectors[]?] | unique[]' "$probe.json")
 if [[ -z $rules ]]; then
     echo "The $set_name set proposes no changes."
-    exit 0
+    if [[ $mode == --dry-run ]] || cmp -s "$probe" rector.php; then exit 0; fi
+else
+    echo "Rules with changes:"
+    sed 's/^/ - /' <<< "$rules"
 fi
-echo "Rules with changes:"
-sed 's/^/ - /' <<< "$rules"
 if [[ $mode == --dry-run ]]; then
     jq -r '.file_diffs[] | .file, .diff' "$probe.json"
     exit 0
@@ -145,38 +154,53 @@ if [[ -n $review ]]; then
     exit 3
 fi
 
-cmp -s "$probe" rector.php || cp "$probe" rector.php
-first=true
+apply() {
+    run "${rector[@]}" "$@" --output-format=json </dev/null > "$probe.json" ||
+        { cat "$probe.json" >&2; fail "Rector failed. Inspect the working tree."; }
+    jq -e '.totals.errors == 0' "$probe.json" >/dev/null ||
+        { cat "$probe.json" >&2; fail "Rector reported errors. Inspect the working tree."; }
+    jq -r '.changed_files[]?' "$probe.json"
+}
+
+commit_paths() {
+    if ! $commit; then return; fi
+    git --literal-pathspecs commit --only "$signing" -m "$1" -m "$2" -- "${@:3}"
+    head=$(git rev-parse HEAD)
+    if [[ $signing == --no-gpg-sign ]]; then
+        mkdir -p "$(dirname "$record")"
+        printf '%s %s\n' "$base" "$head" > "$record"
+        echo "Unsigned $base..$head. Before sharing: bash scripts/rector-step.sh --resign"
+    fi
+}
+
+# rector.php gains the set only at the end, so the second pass below runs every other configured
+# rule over each rule's output without pulling in the rest of the set.
 while IFS= read -r rule; do
+    [[ -n $rule ]] || continue
     short=${rule##*\\}
     echo "Applying $short..."
-    run "${rector[@]}" --only="$rule" --output-format=json </dev/null > "$probe.json" ||
-        { cat "$probe.json" >&2; fail "Rector failed on $short. Inspect the working tree."; }
-    jq -e '.totals.errors == 0' "$probe.json" >/dev/null ||
-        { cat "$probe.json" >&2; fail "Rector reported errors on $short. Inspect the working tree."; }
     paths=()
-    if $first; then paths+=(rector.php); fi
-    while IFS= read -r path; do paths+=("$path"); done < <(jq -r '.changed_files[]?' "$probe.json")
+    while IFS= read -r path; do paths+=("$path"); done < <(apply --config="$probe" --only="$rule")
     if (( ${#paths[@]} == 0 )); then
         echo "$short changed nothing after earlier rules. Skipping."
         continue
     fi
+    while IFS= read -r path; do
+        if [[ " ${paths[*]} " != *" $path "* ]]; then paths+=("$path"); fi
+    done < <(apply)
     run bin pint --dirty --format agent
-    dry_run --only="$rule"
+    settled --config="$probe" --only="$rule"
+    settled
     run bin phpstan analyse --no-progress --memory-limit=1G
     run artisan test --compact </dev/null
-    if $commit; then
-        git --literal-pathspecs commit --only "$signing" -m "(chore) Apply $short" \
-            -m "Rector composer-based set: $set_name
+    commit_paths "(chore) Apply $short" "Rector composer-based set: $set_name
 
-- $rule" -- "${paths[@]}"
-        head=$(git rev-parse HEAD)
-        if [[ $signing == --no-gpg-sign ]]; then
-            mkdir -p "$(dirname "$record")"
-            printf '%s %s\n' "$base" "$head" > "$record"
-            echo "Unsigned $base..$head. Before sharing: bash scripts/rector-step.sh --resign"
-        fi
-    fi
-    first=false
+- $rule" "${paths[@]}"
 done <<< "$rules"
+
+echo "Enabling the $set_name set in rector.php..."
+settled --config="$probe"
+cp "$probe" rector.php
+commit_paths "(chore) Enable Rector's $set_name composer-based set" \
+    "All of its rules are applied in the commits before this one." rector.php
 echo "Applied the $set_name composer-based set."
