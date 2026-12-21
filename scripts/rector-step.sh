@@ -3,9 +3,9 @@ set -euo pipefail
 
 usage() {
     cat <<'USAGE'
-Usage: bash rector-step.sh [--with=TRACK] [--all] [--commit [--unsigned]] [--allow=RULES]
-       bash rector-step.sh [--with=TRACK] --dry-run
-       bash rector-step.sh --resign | --check-signatures
+Usage: bash scripts/rector-step.sh [--with=TRACK] [--all] [--commit [--unsigned]] [--allow=RULES]
+       bash scripts/rector-step.sh [--with=TRACK] --dry-run
+       bash scripts/rector-step.sh --resign | --check-signatures
   --with     Level to raise: php (default), type-coverage, docblock-types, dead-code,
              code-quality or coding-style.
   default    Check levels in order, skipping empty ones. Apply the first with changes.
@@ -106,7 +106,7 @@ case "$with" in
     *) fail "Unknown --with track: $with. Use php, type-coverage, docblock-types, dead-code, code-quality or coding-style." ;;
 esac
 
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/.."
 if [[ $OSTYPE == darwin* ]]; then
     /usr/bin/caffeinate -i -w "$$" &
 fi
@@ -154,7 +154,7 @@ if $commit || [[ $mode == --resign ]]; then
             mv "$record.tmp" "$record"
         fi
         if [[ $mode != --resign && $signing == -S ]]; then
-            fail "Run bash rector-step.sh --resign before adding signed commits."
+            fail "Run bash scripts/rector-step.sh --resign before adding signed commits."
         fi
     elif [[ $mode == --resign ]]; then
         fail "No temporary commits recorded for $branch."
@@ -224,7 +224,7 @@ if $commit; then
         fail "Review and commit unrelated rector.php changes first."
     if [[ $signing == --no-gpg-sign ]]; then
         mkdir -p "$(dirname "$record")"
-        echo "Temporary unsigned commits after $base. Run bash rector-step.sh --resign before sharing."
+        echo "Temporary unsigned commits after $base. Run bash scripts/rector-step.sh --resign before sharing."
     fi
 fi
 
@@ -421,7 +421,7 @@ commit_step() {
     if [[ $signing == --no-gpg-sign ]]; then
         printf '%s %s\n' "$base" "$head" > "$record.tmp"
         mv "$record.tmp" "$record"
-        echo "Unsigned $base..$head. Before sharing: bash rector-step.sh --resign"
+        echo "Unsigned $base..$head. Before sharing: bash scripts/rector-step.sh --resign"
     fi
 }
 

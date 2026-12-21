@@ -43,7 +43,7 @@ Use Rector when the same edit applies in more than one place.
 
 ### Raising a Rector level
 
-`rector-step.sh` in the repository root walks a level track one step at a time: `php`, `type-coverage`, `docblock-types`, `dead-code`, `code-quality` or `coding-style`. Run `bash rector-step.sh --help` for options. It checks each level, applies the first one with changes, runs the checks, and with `--commit` makes one signed commit per step named after the rule. When a track is finished, it switches the level call to the matching `withPreparedSets(...)` flag. It stops before applying rules listed as needing care.
+`scripts/rector-step.sh` walks a level track one step at a time: `php`, `type-coverage`, `docblock-types`, `dead-code`, `code-quality` or `coding-style`. Run `bash scripts/rector-step.sh --help` for options. It checks each level, applies the first one with changes, runs the checks, and with `--commit` makes one signed commit per step named after the rule. When a track is finished, it switches the level call to the matching `withPreparedSets(...)` flag. It stops before applying rules listed as needing care.
 
 - Raise one step at a time. Each step that changes code gets its own commit, named after the rule that changed it. Steps that propose no changes may be bundled into the next commit. One PR may carry several steps.
 - Never raise a Rector level in the same PR as a PHPStan level change.
