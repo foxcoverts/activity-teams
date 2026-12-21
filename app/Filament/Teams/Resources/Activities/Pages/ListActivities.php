@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Teams\Resources\Activities\Pages;
 
 use App\Filament\Teams\Resources\Activities\Actions\GiveActivityAction;

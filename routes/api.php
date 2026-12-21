@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Http\Controllers\Api\ForwardEmail\ForwardEmailBounceController;
 use App\Http\Controllers\Api\ForwardEmail\ForwardEmailInboundController;
 use App\Http\Middleware\VerifyMailWebhook;

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Member\Resources\Tasks\Pages;
 
 use App\Filament\Member\Resources\Tasks\TaskResource;

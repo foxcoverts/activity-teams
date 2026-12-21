@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Teams\Widgets;
 
 use App\Filament\Member\Widgets\LatestNewsWidget as MemberLatestNewsWidget;

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Http\Controllers\BookingIcsController;
 use App\Http\Controllers\LogbookExportController;
 use App\Http\Controllers\NewsFeedController;
