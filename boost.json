@@ -20,6 +20,7 @@
         "testing-best-practices",
         "tailwindcss-development",
         "filament-development",
-        "filament-activitylog-pro"
+        "filament-activitylog-pro",
+        "activitylog-development"
     ]
 }
