@@ -544,7 +544,7 @@ class ActivityTeamsTest extends TestCase
             ->requiredFor($activity, $venue)
             ->create();
 
-        $keyRing = Key::factory()->unlocks($key)->create(['name' => 'Climbing keys']);
+        Key::factory()->unlocks($key)->create(['name' => 'Climbing keys']);
 
         $this->get(KeyResource::getUrl('index'))
             ->assertOk()

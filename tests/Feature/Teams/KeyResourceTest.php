@@ -70,7 +70,7 @@ class KeyResourceTest extends TestCase
             ->requiredFor($activity, $venue)
             ->create();
 
-        $otherTeam = Team::factory()->create();
+        Team::factory()->create();
         $otherActivity = Activity::factory()->create();
         $otherVenue = Venue::factory()->create();
         $otherLock = Lock::factory()
@@ -84,9 +84,9 @@ class KeyResourceTest extends TestCase
             'suspended' => true,
         ]);
 
-        $teamKey = Key::factory()->heldBy($holder)->unlocks($lock)->create();
-        $otherKey = Key::factory()->heldBy($memberElsewhere)->unlocks($otherLock)->create();
-        $suspendedKey = Key::factory()->heldBy($suspended)->unlocks($lock)->create();
+        Key::factory()->heldBy($holder)->unlocks($lock)->create();
+        Key::factory()->heldBy($memberElsewhere)->unlocks($otherLock)->create();
+        Key::factory()->heldBy($suspended)->unlocks($lock)->create();
 
         $this->actingAs($manager);
 

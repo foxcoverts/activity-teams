@@ -221,7 +221,7 @@ class InvitePickerTest extends TestCase
         $key = Lock::factory()
             ->requiredFor($booking->activity_id, $booking->venue_id)
             ->create(['name' => 'Climbing store']);
-        $ring = Key::factory()->heldBy($holder)->unlocks($key)->create(['name' => 'Shared climbing']);
+        Key::factory()->heldBy($holder)->unlocks($key)->create(['name' => 'Shared climbing']);
         $spare = Lock::factory()->create(['name' => 'Front door']);
         Key::factory()->heldBy($other)->unlocks($spare)->create(['name' => 'Spare door']);
 

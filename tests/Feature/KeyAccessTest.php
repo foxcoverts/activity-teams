@@ -317,7 +317,7 @@ class KeyAccessTest extends TestCase
         $store = Lock::factory()
             ->requiredFor($booking->activity_id, $booking->venue_id)
             ->create(['name' => 'Climbing store']);
-        $shared = Key::factory()->heldBy($holder)->unlocks($store)->create(['name' => 'Shared climbing']);
+        Key::factory()->heldBy($holder)->unlocks($store)->create(['name' => 'Shared climbing']);
         Key::factory()->unlocks($store)->create(['name' => 'Spare climbing']);
         $door = Lock::factory()->create(['name' => 'Front door']);
         Key::factory()->heldBy($other)->unlocks($door)->create(['name' => 'Door ring']);
@@ -388,7 +388,7 @@ class KeyAccessTest extends TestCase
             'activity_id' => $activity->id,
             'lead_instructor_id' => $lead->id,
         ]);
-        $permit = Qualification::factory()->forMember($holder)->scoutPermit([
+        Qualification::factory()->forMember($holder)->scoutPermit([
             'restrictions' => 'No night climbing',
         ])->create(['expires_on' => now()->addYear()->toDateString()]);
         Qualification::factory()->forMember($holder)->mountainTraining()->create();

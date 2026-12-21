@@ -109,7 +109,7 @@ class RelatedBookingTest extends TestCase
     {
         [$manager, $saturday] = $this->weekend();
         $otherTeam = Team::factory()->create();
-        $otherManager = User::factory()->teamManager($otherTeam)->create();
+        User::factory()->teamManager($otherTeam)->create();
         $foreign = Booking::factory()->confirmed()->create([
             'team_id' => $otherTeam->id,
             'start_at' => '2026-12-13 09:00:00',

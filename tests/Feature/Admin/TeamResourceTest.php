@@ -95,8 +95,8 @@ class TeamResourceTest extends TestCase
         $admin = User::factory()->systemAdmin()->create();
         $team = Team::factory()->create(['name' => 'Climbing']);
         $first = User::factory()->teamManager($team)->create(['name' => 'Alex Manager']);
-        $second = User::factory()->teamManager($team)->create(['name' => 'Blake Manager']);
-        $third = User::factory()->teamManager($team)->create(['name' => 'Casey Manager']);
+        User::factory()->teamManager($team)->create(['name' => 'Blake Manager']);
+        User::factory()->teamManager($team)->create(['name' => 'Casey Manager']);
         $fourth = User::factory()->teamManager($team)->create(['name' => 'Drew Manager']);
 
         $this->actingAs($admin);

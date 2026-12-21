@@ -381,14 +381,14 @@ class ManagerAttentionDashboardTest extends TestCase
         ]);
         $ready->attendees()->attach($this->member->id, ['status' => BookingAttendeeStatus::Accepted->value]);
 
-        $unstaffed = Booking::factory()->forTeam($this->team)->create([
+        Booking::factory()->forTeam($this->team)->create([
             'activity_label' => 'Unstaffed climb',
             'requires_lead_instructor' => false,
             'start_at' => now()->addDays(3),
             'end_at' => now()->addDays(3)->addHours(2),
         ]);
 
-        $needsLead = Booking::factory()->forTeam($this->team)->create([
+        Booking::factory()->forTeam($this->team)->create([
             'activity_label' => 'Needs lead climb',
             'lead_needed_at' => now(),
             'start_at' => now()->addDays(2),
