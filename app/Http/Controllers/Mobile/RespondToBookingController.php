@@ -20,8 +20,7 @@ class RespondToBookingController extends Controller
         $response = BookingAttendeeResponse::from($request->validated('response'));
 
         if (! $booking->acceptsInvites()) {
-            return redirect()
-                ->route('mobile.booking', $booking)
+            return to_route('mobile.booking', $booking)
                 ->withErrors(['response' => __('You cannot change attendance on this booking.')]);
         }
 
@@ -29,8 +28,7 @@ class RespondToBookingController extends Controller
             && $response->toStatus() !== BookingAttendeeStatus::Accepted;
 
         if ($needsLeadConfirmation && ! $request->boolean('confirmed')) {
-            return redirect()
-                ->route('mobile.booking', $booking)
+            return to_route('mobile.booking', $booking)
                 ->with('mobile_respond_confirm', $response->value)
                 ->with('mobile_respond_confirm_message', LeadAttendanceWarning::message($booking, $response->toStatus()));
         }
@@ -42,13 +40,11 @@ class RespondToBookingController extends Controller
                 via: 'mobile',
             );
         } catch (InvalidArgumentException $invalidArgumentException) {
-            return redirect()
-                ->route('mobile.booking', $booking)
+            return to_route('mobile.booking', $booking)
                 ->withErrors(['response' => $invalidArgumentException->getMessage()]);
         }
 
-        return redirect()
-            ->route('mobile.booking', $booking)
+        return to_route('mobile.booking', $booking)
             ->with('status', __('Attendance updated'));
     }
 }

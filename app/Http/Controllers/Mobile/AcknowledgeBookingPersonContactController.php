@@ -45,8 +45,7 @@ class AcknowledgeBookingPersonContactController extends Controller
             ]);
         }
 
-        return redirect()
-            ->route('mobile.booking.person', [$booking, $user])
+        return to_route('mobile.booking.person', [$booking, $user])
             ->withFragment($section === PersonalDataSection::ContactDetails ? 'phone' : 'emergency');
     }
 
