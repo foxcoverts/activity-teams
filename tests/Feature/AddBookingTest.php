@@ -140,7 +140,7 @@ class AddBookingTest extends TestCase
             ->assertHasNoFormErrors();
 
         $booking = Booking::query()->firstOrFail();
-        $privateVenue = Venue::onlyPrivate()
+        $privateVenue = Venue::query()->onlyPrivate()
             ->where('booking_id', $booking->id)
             ->firstOrFail();
 
@@ -222,7 +222,7 @@ class AddBookingTest extends TestCase
                 ->assertHasNoFormErrors();
         }
 
-        $this->assertSame(2, Venue::onlyPrivate()->where('name', 'Home')->count());
+        $this->assertSame(2, Venue::query()->onlyPrivate()->where('name', 'Home')->count());
         $this->assertSame(0, Venue::query()->where('name', 'Home')->count());
     }
 
@@ -442,7 +442,7 @@ class AddBookingTest extends TestCase
             ->assertHasNoFormErrors();
 
         $booking->refresh();
-        $privateVenue = Venue::onlyPrivate()
+        $privateVenue = Venue::query()->onlyPrivate()
             ->where('booking_id', $booking->id)
             ->firstOrFail();
 
@@ -591,7 +591,7 @@ class AddBookingTest extends TestCase
         $this->assertNull($booking->audience_id);
         $this->assertSame('Planning meeting', $booking->activityTitle());
         $this->assertSame('Home', $booking->venue->name);
-        $this->assertTrue(Venue::onlyPrivate()->whereKey($booking->venue_id)->exists());
+        $this->assertTrue(Venue::query()->onlyPrivate()->whereKey($booking->venue_id)->exists());
     }
 
     public function test_the_booking_form_keeps_activities_catalog_only_and_allows_adding_venues(): void

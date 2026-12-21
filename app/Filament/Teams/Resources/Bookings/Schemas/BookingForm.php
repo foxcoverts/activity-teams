@@ -333,7 +333,7 @@ class BookingForm
 
                     $venue = is_string($similarVenueId) && $similarVenueId !== ''
                         ? Venue::query()->findOrFail($similarVenueId)
-                        : Venue::create(Arr::only($data, VenueLocationSchema::venueAttributes(
+                        : Venue::query()->create(Arr::only($data, VenueLocationSchema::venueAttributes(
                             includeCentreQualifications: true,
                         )));
 
@@ -554,7 +554,7 @@ class BookingForm
         $data['show_activity_label'] = $data['activity_id'] !== self::OTHER_ACTIVITY
             && filled($data['activity_label'] ?? null);
 
-        $privateVenue = Venue::onlyPrivate()
+        $privateVenue = Venue::query()->onlyPrivate()
             ->where('booking_id', $booking->getKey())
             ->whereKey($booking->venue_id)
             ->first();

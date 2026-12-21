@@ -28,7 +28,7 @@ class AcknowledgePersonalDataAction
             ->latest('acknowledged_at')
             ->first();
 
-        return $current ?? PersonalDataAcknowledgement::create([
+        return $current ?? PersonalDataAcknowledgement::query()->create([
             'viewer_id' => $viewer->getKey(),
             'viewer_name' => $viewer->name,
             'subject_id' => $subject->getKey(),
@@ -61,7 +61,7 @@ class AcknowledgePersonalDataAction
         }
 
         try {
-            PersonalDataAcknowledgement::create([
+            PersonalDataAcknowledgement::query()->create([
                 'viewer_id' => $viewer->getKey(),
                 'viewer_name' => $viewer->name,
                 'subject_id' => $subject->getKey(),

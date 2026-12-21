@@ -56,7 +56,7 @@ class SaveBookingDetailsAction
             $privateVenueData = $data['private_venue'] ?? null;
             unset($data['private_venue']);
 
-            $previousPrivateVenue = Venue::onlyPrivate()
+            $previousPrivateVenue = Venue::query()->onlyPrivate()
                 ->where('booking_id', $booking->getKey())
                 ->first();
             $privateVenueChanged = false;
