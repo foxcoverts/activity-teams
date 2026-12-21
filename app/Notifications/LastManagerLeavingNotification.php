@@ -77,7 +77,7 @@ class LastManagerLeavingNotification extends Notification
         $rebuild = $data['rebuild'];
 
         return new self(
-            User::withTrashed()->findOrFail($rebuild['member_id']),
+            User::withTrashed()->whereKey($rebuild['member_id'])->firstOrFail(),
             Team::query()->whereKey($rebuild['team_ids'])->get(),
         );
     }

@@ -25,13 +25,13 @@ class BookingFactory extends Factory
                 ?? Team::factory()->create()->getKey(),
             'activity_id' => function (array $attributes): string {
                 $activity = Activity::factory()->create();
-                Team::query()->findOrFail($attributes['team_id'])->addActivity($activity);
+                Team::query()->whereKey($attributes['team_id'])->firstOrFail()->addActivity($activity);
 
                 return (string) $activity->getKey();
             },
             'venue_id' => function (array $attributes): string {
                 $venue = Venue::factory()->create();
-                Team::query()->findOrFail($attributes['team_id'])->addVenue($venue);
+                Team::query()->whereKey($attributes['team_id'])->firstOrFail()->addVenue($venue);
 
                 return (string) $venue->getKey();
             },

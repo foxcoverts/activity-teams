@@ -32,7 +32,7 @@ class OverrideAttendanceAction
             ]);
         }
 
-        $existing = $booking->attendees()->find($attendee->getKey())?->attendance;
+        $existing = $booking->attendees()->find($attendee->id)?->attendance;
 
         if ($existing === null) {
             throw ValidationException::withMessages([

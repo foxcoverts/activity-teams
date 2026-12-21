@@ -99,7 +99,7 @@ class CommentNotification extends Notification implements ClearsWhenSubjectViewe
     {
         $rebuild = $data['rebuild'];
 
-        return new self(Comment::query()->findOrFail($rebuild['comment_id']));
+        return new self(Comment::query()->whereKey($rebuild['comment_id'])->firstOrFail());
     }
 
     public function toMail(object $notifiable): Mailable

@@ -84,7 +84,7 @@ class TeamInvitationDeclinedNotification extends Notification
      */
     public static function fromInbox(array $data): self
     {
-        return new self(TeamInvitation::query()->findOrFail($data['rebuild']['invitation_id']));
+        return new self(TeamInvitation::query()->whereKey($data['rebuild']['invitation_id'])->firstOrFail());
     }
 
     public function toMail(object $notifiable): MailMessage

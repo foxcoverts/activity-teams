@@ -70,7 +70,7 @@ class MembershipsRelationManager extends RelationManager
                             return;
                         }
 
-                        $team = Team::query()->findOrFail($data['team_id']);
+                        $team = Team::query()->whereKey($data['team_id'])->firstOrFail();
                         $role = $data['role'] instanceof MembershipRole
                             ? $data['role']
                             : MembershipRole::from((string) $data['role']);

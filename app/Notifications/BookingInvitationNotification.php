@@ -96,6 +96,6 @@ class BookingInvitationNotification extends Notification implements ClearsWhenSu
     {
         $rebuild = $data['rebuild'];
 
-        return new self(Booking::query()->findOrFail($rebuild['booking_id']));
+        return new self(Booking::query()->whereKey($rebuild['booking_id'])->firstOrFail());
     }
 }

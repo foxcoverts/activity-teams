@@ -88,9 +88,9 @@ class KeyHolderLeavingNotification extends Notification
         $rebuild = $data['rebuild'];
 
         return new self(
-            User::withTrashed()->findOrFail($rebuild['member_id']),
+            User::withTrashed()->whereKey($rebuild['member_id'])->firstOrFail(),
             Key::query()->whereKey($rebuild['key_ids'])->get(),
-            filled($rebuild['team_id'] ?? null) ? Team::query()->find($rebuild['team_id']) : null,
+            filled($rebuild['team_id'] ?? null) ? Team::query()->whereKey($rebuild['team_id'])->first() : null,
         );
     }
 

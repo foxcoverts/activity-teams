@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Validation\ValidationException;
@@ -42,9 +43,9 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property string|null $audience_id
  * @property string|null $activity_label
  * @property string $venue_id
- * @property-read \Illuminate\Support\Carbon|null $start_at
+ * @property-read Carbon|null $start_at
  * @property-write \DateTimeInterface|string $start_at
- * @property-read \Illuminate\Support\Carbon|null $end_at
+ * @property-read Carbon|null $end_at
  * @property-write \DateTimeInterface|string $end_at
  * @property-read CarbonTimeZone|null $timezone
  * @property-write \DateTimeZone|string $timezone
@@ -53,13 +54,13 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property string|null $notes
  * @property string|null $lead_instructor_id
  * @property string|null $lead_instructor_notes
- * @property \Illuminate\Support\Carbon|null $lead_needed_at
+ * @property Carbon|null $lead_needed_at
  * @property bool $requires_lead_instructor
  * @property int $sequence
- * @property \Illuminate\Support\Carbon|null $debrief_nudged_at
- * @property \Illuminate\Support\Carbon|null $debrief_week_nudged_at
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
+ * @property Carbon|null $debrief_nudged_at
+ * @property Carbon|null $debrief_week_nudged_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  * @property-read EloquentCollection<int, ActivityLog> $activities
  * @property-read int|null $activities_count
  * @property-read EloquentCollection<int, ActivityLog> $activitiesAsSubject
@@ -578,7 +579,7 @@ class Booking extends Model implements Commentable
     public function attendeeHasCalendarChannel(User $attendee): bool
     {
         $loaded = $this->relationLoaded('attendees')
-            ? $this->attendees->find($attendee->getKey())
+            ? $this->attendees->find($attendee->id)
             : null;
 
         if ($loaded?->attendance instanceof BookingAttendance) {

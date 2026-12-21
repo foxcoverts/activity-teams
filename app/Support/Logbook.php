@@ -370,7 +370,7 @@ final class Logbook
             return false;
         }
 
-        $attendance = $booking->attendees()->find($user->getKey())?->attendance;
+        $attendance = $booking->attendees()->find($user->id)?->attendance;
 
         if (! $attendance instanceof BookingAttendance || ! $attendance->isAccepted()) {
             return false;
@@ -696,7 +696,7 @@ final class Logbook
 
     private function acceptedAttendance(User $user, Booking $booking): BookingAttendance
     {
-        $attendance = $booking->attendees()->find($user->getKey())?->attendance;
+        $attendance = $booking->attendees()->find($user->id)?->attendance;
 
         if (! $attendance instanceof BookingAttendance || ! $attendance->isAccepted()) {
             throw ValidationException::withMessages([

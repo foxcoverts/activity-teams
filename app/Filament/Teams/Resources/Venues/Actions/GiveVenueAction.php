@@ -64,7 +64,7 @@ class GiveVenueAction extends Action
 
                 $venue = Venue::query()
                     ->whereDoesntHave('teams', fn ($teams) => $teams->whereKey($team->getKey()))
-                    ->findOrFail($data['venue_id']);
+                    ->whereKey($data['venue_id'])->firstOrFail();
 
                 $team->addVenue($venue);
 

@@ -271,7 +271,7 @@ class InboxNotification extends DatabaseNotification
             return null;
         }
 
-        return User::query()->find($id);
+        return User::query()->whereKey($id)->first();
     }
 
     /**
@@ -312,7 +312,7 @@ class InboxNotification extends DatabaseNotification
             return null;
         }
 
-        return Booking::query()->find($id);
+        return Booking::query()->whereKey($id)->first();
     }
 
     public function subjectType(): ?string

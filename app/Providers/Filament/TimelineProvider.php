@@ -84,11 +84,11 @@ class TimelineProvider extends ServiceProvider
                 'started_at' => __('started'),
                 'completed_at' => __('completed'),
             ], Task::class)
-            ->attributeValue('activity_id', fn (mixed $value): ?string => filled($value) ? Activity::query()->find($value)?->name : null, Booking::class)
-            ->attributeValue('audience_id', fn (mixed $value): ?string => filled($value) ? Audience::query()->find($value)?->name : null, Booking::class)
-            ->attributeValue('venue_id', fn (mixed $value): ?string => filled($value) ? Venue::query()->withPrivate()->find($value)?->name : null, Booking::class)
+            ->attributeValue('activity_id', fn (mixed $value): ?string => filled($value) ? Activity::query()->whereKey($value)->first()?->name : null, Booking::class)
+            ->attributeValue('audience_id', fn (mixed $value): ?string => filled($value) ? Audience::query()->whereKey($value)->first()?->name : null, Booking::class)
+            ->attributeValue('venue_id', fn (mixed $value): ?string => filled($value) ? Venue::query()->withPrivate()->whereKey($value)->first()?->name : null, Booking::class)
             ->attributeValue('lead_instructor_id', fn (mixed $value, ActivityLog $activity, Timeline $timeline): ?string => static::linkedUser($timeline, $activity, $value, escape: false), Booking::class)
-            ->attributeValue('team_id', fn (mixed $value): ?string => filled($value) ? Team::query()->find($value)?->name : null, Booking::class)
+            ->attributeValue('team_id', fn (mixed $value): ?string => filled($value) ? Team::query()->whereKey($value)->first()?->name : null, Booking::class)
             ->attributeValue('timezone', function (mixed $value): ?string {
                 if ($value instanceof \DateTimeZone) {
                     return $value->getName();
@@ -96,8 +96,8 @@ class TimelineProvider extends ServiceProvider
 
                 return is_string($value) ? $value : null;
             }, Booking::class)
-            ->attributeValue('venue_id', fn (mixed $value): ?string => filled($value) ? Venue::query()->withPrivate()->find($value)?->name : null, Task::class)
-            ->attributeValue('team_id', fn (mixed $value): ?string => filled($value) ? Team::query()->find($value)?->name : null, Task::class)
+            ->attributeValue('venue_id', fn (mixed $value): ?string => filled($value) ? Venue::query()->withPrivate()->whereKey($value)->first()?->name : null, Task::class)
+            ->attributeValue('team_id', fn (mixed $value): ?string => filled($value) ? Team::query()->whereKey($value)->first()?->name : null, Task::class)
             ->attributeValue('status', fn (mixed $value): ?string => static::taskStatusLabel($value), Task::class)
             ->attributeValue('priority', fn (mixed $value): ?string => static::taskPriorityLabel($value), Task::class)
             // Own created/deleted/restored so we return HtmlString and avoid the package
@@ -505,7 +505,7 @@ class TimelineProvider extends ServiceProvider
             return null;
         }
 
-        $user = User::query()->find($id);
+        $user = User::query()->whereKey($id)->first();
 
         if (! $user instanceof User) {
             return null;

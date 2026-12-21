@@ -70,7 +70,7 @@ final class BookingPersonAccess
             return false;
         }
 
-        $own = $this->booking->attendees->find($this->viewer->getKey())?->attendance;
+        $own = $this->booking->attendees->find($this->viewer->id)?->attendance;
 
         if (! $own instanceof BookingAttendance || ! $own->isAccepted() && ! $own->isTentative()) {
             return false;

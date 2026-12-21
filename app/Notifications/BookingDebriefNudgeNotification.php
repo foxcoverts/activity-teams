@@ -93,7 +93,7 @@ class BookingDebriefNudgeNotification extends Notification implements ClearsWhen
         $rebuild = $data['rebuild'];
 
         return new self(
-            Booking::query()->findOrFail($rebuild['booking_id']),
+            Booking::query()->whereKey($rebuild['booking_id'])->firstOrFail(),
             (bool) ($rebuild['week'] ?? false),
         );
     }

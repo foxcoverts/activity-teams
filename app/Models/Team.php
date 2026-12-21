@@ -399,7 +399,7 @@ class Team extends Model implements HasAvatar
             return null;
         }
 
-        return Audience::query()->find($audienceId);
+        return Audience::query()->whereKey($audienceId)->first();
     }
 
     public function setDefaultAudience(Activity $activity, ?Audience $audience): void

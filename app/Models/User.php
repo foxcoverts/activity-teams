@@ -800,7 +800,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
 
     public function roleOn(Team|string $team): ?MembershipRole
     {
-        $teamId = $team instanceof Team ? $team->getKey() : $team;
+        $teamId = $team instanceof Team ? $team->id : $team;
 
         $role = $this->relationLoaded('teams')
             ? $this->teams->find($teamId)?->pivot?->role

@@ -40,7 +40,7 @@ final class Person
             return null;
         }
 
-        return User::query()->find($id);
+        return User::query()->whereKey($id)->first();
     }
 
     public static function optionLabel(User $person): string

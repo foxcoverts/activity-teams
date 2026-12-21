@@ -91,6 +91,6 @@ class TaskInvitationNotification extends Notification implements ClearsWhenSubje
     {
         $rebuild = $data['rebuild'];
 
-        return new self(Task::query()->findOrFail($rebuild['task_id']));
+        return new self(Task::query()->whereKey($rebuild['task_id'])->firstOrFail());
     }
 }

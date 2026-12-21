@@ -76,7 +76,7 @@ class BookingHeldNotification extends Notification implements ClearsWhenSubjectV
         $rebuild = $data['rebuild'];
 
         return new self(
-            Booking::query()->findOrFail($rebuild['booking_id']),
+            Booking::query()->whereKey($rebuild['booking_id'])->firstOrFail(),
             (string) $rebuild['body'],
         );
     }

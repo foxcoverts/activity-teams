@@ -96,9 +96,9 @@ class KeyReturnedToCupboardNotification extends Notification
         $rebuild = $data['rebuild'];
 
         return new self(
-            Key::query()->findOrFail($rebuild['key_id']),
+            Key::query()->whereKey($rebuild['key_id'])->firstOrFail(),
             filled($rebuild['previous_holder_id'] ?? null)
-                ? User::withTrashed()->find($rebuild['previous_holder_id'])
+                ? User::withTrashed()->whereKey($rebuild['previous_holder_id'])->first()
                 : null,
         );
     }

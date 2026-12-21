@@ -78,6 +78,6 @@ class BookingLogbookNudgeNotification extends Notification implements ClearsWhen
      */
     public static function fromInbox(array $data): self
     {
-        return new self(Booking::query()->findOrFail($data['rebuild']['booking_id']));
+        return new self(Booking::query()->whereKey($data['rebuild']['booking_id'])->firstOrFail());
     }
 }

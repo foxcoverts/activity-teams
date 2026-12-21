@@ -86,9 +86,9 @@ class ManagerAttentionNudgeNotification extends Notification implements ClearsWh
         $rebuild = $data['rebuild'];
 
         return new self(
-            Booking::query()->findOrFail($rebuild['booking_id']),
+            Booking::query()->whereKey($rebuild['booking_id'])->firstOrFail(),
             TentativeTriage::from($rebuild['triage']),
-            Team::query()->findOrFail($rebuild['team_id']),
+            Team::query()->whereKey($rebuild['team_id'])->firstOrFail(),
         );
     }
 }

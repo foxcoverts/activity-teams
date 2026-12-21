@@ -27,7 +27,7 @@ class NewsPostFactory extends Factory
             'team_id' => fn (): string => Team::query()->orderByDesc('id')->value('id')
                 ?? Team::factory()->create()->getKey(),
             'author_id' => function (array $attributes) {
-                $team = Team::query()->findOrFail($attributes['team_id']);
+                $team = Team::query()->whereKey($attributes['team_id'])->firstOrFail();
 
                 $manager = $team->managers()->first();
                 if (! $manager) {

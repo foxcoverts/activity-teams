@@ -77,7 +77,7 @@ class NewsPublishedNotification extends Notification implements ClearsWhenSubjec
     {
         $rebuild = $data['rebuild'];
 
-        return new self(NewsPost::query()->findOrFail($rebuild['news_post_id']));
+        return new self(NewsPost::query()->whereKey($rebuild['news_post_id'])->firstOrFail());
     }
 
     public function toMail(object $notifiable): Mailable

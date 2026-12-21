@@ -76,7 +76,7 @@ class TaskHeldNotification extends Notification implements ClearsWhenSubjectView
         $rebuild = $data['rebuild'];
 
         return new self(
-            Task::query()->findOrFail($rebuild['task_id']),
+            Task::query()->whereKey($rebuild['task_id'])->firstOrFail(),
             (string) $rebuild['body'],
         );
     }

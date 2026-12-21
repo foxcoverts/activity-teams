@@ -80,8 +80,8 @@ class AttendanceRecordedNotification extends Notification implements ClearsWhenS
         $rebuild = $data['rebuild'];
 
         return new self(
-            Booking::query()->findOrFail($rebuild['booking_id']),
-            User::query()->findOrFail($rebuild['attendee_id']),
+            Booking::query()->whereKey($rebuild['booking_id'])->firstOrFail(),
+            User::query()->whereKey($rebuild['attendee_id'])->firstOrFail(),
         );
     }
 

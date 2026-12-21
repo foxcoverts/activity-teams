@@ -83,8 +83,8 @@ class KeyPassedToNotification extends Notification
         $rebuild = $data['rebuild'];
 
         return new self(
-            Key::query()->findOrFail($rebuild['key_id']),
-            filled($rebuild['from_id'] ?? null) ? User::withTrashed()->find($rebuild['from_id']) : null,
+            Key::query()->whereKey($rebuild['key_id'])->firstOrFail(),
+            filled($rebuild['from_id'] ?? null) ? User::withTrashed()->whereKey($rebuild['from_id'])->first() : null,
         );
     }
 
