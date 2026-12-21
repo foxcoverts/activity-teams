@@ -59,7 +59,7 @@ class TaskNotificationWindow
 
         self::recordInbox($task, $kind, $assigneeUserId);
 
-        SendTaskNotification::dispatch($task, $token)
+        dispatch(new SendTaskNotification($task, $token))
             ->delay(now()->addMinute());
     }
 

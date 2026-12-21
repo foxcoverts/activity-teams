@@ -219,7 +219,7 @@ class NewsPost extends Model
     {
         $this->forceFill(['published_at' => now()])->save();
 
-        NotifyDueNewsPosts::dispatch();
+        dispatch(new NotifyDueNewsPosts);
     }
 
     public function scheduleAt(Carbon $publishedAt, bool $confirmPast = false): void
@@ -239,7 +239,7 @@ class NewsPost extends Model
         $this->forceFill($values)->save();
 
         if ($this->notified_at === null) {
-            NotifyDueNewsPosts::dispatch();
+            dispatch(new NotifyDueNewsPosts);
         }
     }
 

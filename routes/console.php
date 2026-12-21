@@ -13,7 +13,7 @@ Artisan::command('inspire', function (): void {
 })->purpose('Display an inspiring quote');
 
 Artisan::command('news:notify-due', function (): void {
-    NotifyDueNewsPosts::dispatchSync();
+    dispatch_sync(new NotifyDueNewsPosts);
 })->purpose('Notify members of due news posts');
 
 Schedule::job(new SendCombinedDigest)->daily()->withoutOverlapping();
