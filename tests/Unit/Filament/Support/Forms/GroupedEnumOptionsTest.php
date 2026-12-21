@@ -13,7 +13,7 @@ class GroupedEnumOptionsTest extends TestCase
     public function test_int_and_string_values_that_would_be_identical_in_the_select_are_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Duplicate grouped option value [0]');
+        $this->expectExceptionMessageIsOrContains('Duplicate grouped option value [0]');
 
         new GroupedEnumOptions(['First' => Numbered::class, 'Second' => Named::class]);
     }
@@ -21,7 +21,7 @@ class GroupedEnumOptionsTest extends TestCase
     public function test_a_standalone_value_cannot_shadow_an_enum_option(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Duplicate grouped option value [0]');
+        $this->expectExceptionMessageIsOrContains('Duplicate grouped option value [0]');
 
         new GroupedEnumOptions(['First' => Numbered::class, 0 => 'None']);
     }
@@ -29,7 +29,7 @@ class GroupedEnumOptionsTest extends TestCase
     public function test_unbacked_enum_groups_are_rejected(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('must be backed');
+        $this->expectExceptionMessageIsOrContains('must be backed');
 
         new GroupedEnumOptions(['First' => Unbacked::class]);
     }

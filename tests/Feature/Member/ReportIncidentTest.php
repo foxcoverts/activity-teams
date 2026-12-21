@@ -519,7 +519,7 @@ class ReportIncidentTest extends TestCase
 
         try {
             $this->expectException(InvalidArgumentException::class);
-            $this->expectExceptionMessage($message);
+            $this->expectExceptionMessageIsOrContains($message);
 
             IncidentReportData::from($data, 'Fox Coverts');
         } finally {

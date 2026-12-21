@@ -90,7 +90,7 @@ class ActivityResourceTest extends TestCase
         $team = Team::factory()->create();
 
         $this->expectException(ValidationException::class);
-        $this->expectExceptionMessage(__('Choose an activity that has an audience.'));
+        $this->expectExceptionMessageIsOrContains(__('Choose an activity that has an audience.'));
 
         $team->addActivity($broken);
     }

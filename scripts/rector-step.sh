@@ -309,7 +309,7 @@ probe="$tmp.php"
 trap 'rm -f "$probe" "$tmp/base" "$tmp/result" "$tmp/applied"; rmdir "$tmp"' EXIT
 cp -p rector.php "$tmp/base"
 # A cached clean file at one level can hide changes from the next rule.
-rector=(bin rector process --clear-cache --no-progress-bar --memory-limit=1G --no-ansi)
+rector=(bin rector process --clear-cache --no-progress-bar --memory-limit=2G --no-ansi)
 
 set_order=
 switch_subject=
