@@ -55,7 +55,7 @@ class EditTask extends EditRecord
     {
         abort_unless($record instanceof Task, 404);
 
-        return app(SaveTaskDetailsAction::class)->update(
+        return resolve(SaveTaskDetailsAction::class)->update(
             $record,
             $data,
             $this->assigneeIdForSave,

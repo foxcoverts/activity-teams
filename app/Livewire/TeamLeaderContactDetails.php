@@ -28,7 +28,7 @@ class TeamLeaderContactDetails extends Component
     {
         abort_unless($this->allowed(), 403);
 
-        app(AcknowledgePersonalDataAction::class)(auth()->user(), $this->person, PersonalDataSection::ContactDetails);
+        resolve(AcknowledgePersonalDataAction::class)(auth()->user(), $this->person, PersonalDataSection::ContactDetails);
     }
 
     public function render(): View

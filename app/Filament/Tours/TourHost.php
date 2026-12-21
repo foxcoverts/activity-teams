@@ -98,8 +98,8 @@ class TourHost extends Component implements HasActions, HasSchemas
             return false;
         }
 
-        return app(TourRegistry::class)
-            ->unplayedForPage($user, $this->currentPageClass(), app(TourCompletions::class))
+        return resolve(TourRegistry::class)
+            ->unplayedForPage($user, $this->currentPageClass(), resolve(TourCompletions::class))
             ->isNotEmpty();
     }
 
@@ -143,7 +143,7 @@ class TourHost extends Component implements HasActions, HasSchemas
         }
 
         return [
-            ...app(HelpCatalogue::class)->viewData($user, $pageClass),
+            ...resolve(HelpCatalogue::class)->viewData($user, $pageClass),
             'dormantTourKey' => $this->dormantTourKey,
         ];
     }
@@ -151,9 +151,9 @@ class TourHost extends Component implements HasActions, HasSchemas
     public function startTour(string $key): void
     {
         $user = $this->user();
-        $tour = app(TourRegistry::class)->find($key);
+        $tour = resolve(TourRegistry::class)->find($key);
         $pageClass = $this->currentPageClass();
-        $navigator = app(TourNavigator::class);
+        $navigator = resolve(TourNavigator::class);
 
         if (! $user instanceof User || $tour === null) {
             return;
@@ -163,7 +163,7 @@ class TourHost extends Component implements HasActions, HasSchemas
             return;
         }
 
-        app(TourCompletions::class)->forget($user, $key);
+        resolve(TourCompletions::class)->forget($user, $key);
         $this->clearDormantProgress();
         $this->closeHelpModal();
 
@@ -201,7 +201,7 @@ class TourHost extends Component implements HasActions, HasSchemas
     public function resumeTour(string $key, int $stepIndex = 0, ?string $clientPageClass = null): void
     {
         $user = $this->user();
-        $tour = app(TourRegistry::class)->find($key);
+        $tour = resolve(TourRegistry::class)->find($key);
 
         // Livewire update requests are not the Filament page route — trust the
         // browser page class from bootstrap / Help when provided.
@@ -218,7 +218,7 @@ class TourHost extends Component implements HasActions, HasSchemas
             return;
         }
 
-        if (! app(TourNavigator::class)->matchesPage($tour, $pageClass) || ! $tour->isAvailable($user, $pageClass)) {
+        if (! resolve(TourNavigator::class)->matchesPage($tour, $pageClass) || ! $tour->isAvailable($user, $pageClass)) {
             $this->js('window.clearAppTourProgress()');
             $this->clearDormantProgress();
 
@@ -233,13 +233,13 @@ class TourHost extends Component implements HasActions, HasSchemas
     public function dismissTour(string $key): void
     {
         $user = $this->user();
-        $tour = app(TourRegistry::class)->find($key);
+        $tour = resolve(TourRegistry::class)->find($key);
 
         if (! $user instanceof User || $tour === null) {
             return;
         }
 
-        app(TourCompletions::class)->skip($user, $key);
+        resolve(TourCompletions::class)->skip($user, $key);
         $this->clearActiveTour($key);
         $this->clearDormantProgress();
         $this->js('window.clearAppTourProgress()');
@@ -271,7 +271,7 @@ class TourHost extends Component implements HasActions, HasSchemas
             return;
         }
 
-        app(TourCompletions::class)->complete($user, $key);
+        resolve(TourCompletions::class)->complete($user, $key);
         $this->clearActiveTour($key);
         $this->clearDormantProgress();
         $this->js('window.clearAppTourProgress()');
@@ -285,7 +285,7 @@ class TourHost extends Component implements HasActions, HasSchemas
             return;
         }
 
-        app(TourCompletions::class)->skip($user, $key);
+        resolve(TourCompletions::class)->skip($user, $key);
         $this->clearActiveTour($key);
         $this->clearDormantProgress();
         $this->js('window.clearAppTourProgress()');
@@ -365,7 +365,7 @@ class TourHost extends Component implements HasActions, HasSchemas
             return;
         }
 
-        $navigator = app(TourNavigator::class);
+        $navigator = resolve(TourNavigator::class);
 
         $detected = $navigator->pageClassFromRoute(request()->route())
             ?? $navigator->pageClassFromUrl(request()->headers->get('Referer'));

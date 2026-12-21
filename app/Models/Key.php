@@ -157,7 +157,7 @@ class Key extends Model
     /**
      * @param  Builder<static>  $keys
      */
-    public function scopeRelevantTo(Builder $keys, Team $team): void
+    protected function scopeRelevantTo(Builder $keys, Team $team): void
     {
         $keys->where(function (Builder $keys) use ($team): void {
             $keys->whereHas('locks', fn (Builder $locks) => $locks->relevantTo($team))

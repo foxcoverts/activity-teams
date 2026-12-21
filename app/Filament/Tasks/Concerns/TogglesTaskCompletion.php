@@ -21,7 +21,7 @@ trait TogglesTaskCompletion
         $task->toggleCompletion();
 
         if (! $wasCompleteOrCancelled && $task->fresh()->isComplete()) {
-            app(MarkSubjectInboxRead::class)($user, $task);
+            resolve(MarkSubjectInboxRead::class)($user, $task);
         }
 
         if (method_exists($this, 'flushCachedTableRecords')) {

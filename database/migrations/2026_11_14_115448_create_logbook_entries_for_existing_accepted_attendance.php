@@ -2,7 +2,7 @@
 
 use App\Enums\BookingAttendeeStatus;
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -34,11 +34,11 @@ return new class extends Migration
             ->cursor()
             ->each(function (object $row) use ($appTimezone): void {
                 $timezone = filled($row->timezone) ? (string) $row->timezone : $appTimezone;
-                $sessionDay = Carbon::parse($row->end_at)
+                $sessionDay = Date::parse($row->end_at)
                     ->timezone($timezone)
                     ->startOfDay();
 
-                if ($sessionDay->gt(now($timezone)->startOfDay())) {
+                if ($sessionDay->gt(today($timezone))) {
                     return;
                 }
 

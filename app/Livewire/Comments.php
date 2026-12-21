@@ -199,7 +199,7 @@ class Comments extends Component
         return $commentable->comments()
             ->withTrashed()
             ->with(['author.teams'])
-            ->orderBy('created_at')
+            ->oldest()
             ->orderBy('id')
             ->get()
             ->each(fn (Comment $comment) => $comment->setRelation('commentable', $commentable))

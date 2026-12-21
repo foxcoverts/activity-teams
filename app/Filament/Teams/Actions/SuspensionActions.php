@@ -38,7 +38,7 @@ class SuspensionActions
             ->modalDescription(fn (): string => static::suspendWarning($member))
             ->modalSubmitActionLabel(__('Suspend'))
             ->action(function () use ($member): void {
-                app(SetSuspensionAction::class)(auth()->user(), $member, true);
+                resolve(SetSuspensionAction::class)(auth()->user(), $member, true);
 
                 Notification::make()->success()->title(__('Suspended'))->send();
             });
@@ -55,7 +55,7 @@ class SuspensionActions
             ->modalDescription(__('They will regain access to their existing account, teams and bookings.'))
             ->modalSubmitActionLabel(__('Restore'))
             ->action(function () use ($member): void {
-                app(SetSuspensionAction::class)(auth()->user(), $member, false);
+                resolve(SetSuspensionAction::class)(auth()->user(), $member, false);
 
                 Notification::make()->success()->title(__('Restored'))->send();
             });

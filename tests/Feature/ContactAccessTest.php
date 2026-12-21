@@ -15,6 +15,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Date;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -51,8 +52,8 @@ class ContactAccessTest extends TestCase
         $this->silent = $this->person('Sam Silent');
 
         $this->booking = $this->makeBooking(
-            Carbon::parse('2026-11-10 14:00', 'Europe/London'),
-            Carbon::parse('2026-11-10 18:00', 'Europe/London'),
+            Date::parse('2026-11-10 14:00', 'Europe/London'),
+            Date::parse('2026-11-10 18:00', 'Europe/London'),
         );
         $this->attend($this->booking, $this->lead, BookingAttendeeStatus::Accepted);
         $this->attend($this->booking, $this->attendee, BookingAttendeeStatus::Accepted);
@@ -64,7 +65,7 @@ class ContactAccessTest extends TestCase
 
     protected function tearDown(): void
     {
-        Carbon::setTestNow();
+        Date::setTestNow();
 
         parent::tearDown();
     }
@@ -106,7 +107,7 @@ class ContactAccessTest extends TestCase
 
     public function test_the_lead_and_attendees_can_reach_each_other_by_phone(): void
     {
-        Carbon::setTestNow('2026-11-10 12:00:00');
+        Date::setTestNow('2026-11-10 12:00:00');
 
         $this->assertTrue($this->can($this->lead, 'viewPhone', $this->attendee));
         $this->assertTrue($this->can($this->lead, 'viewPhone', $this->maybe));
@@ -116,7 +117,7 @@ class ContactAccessTest extends TestCase
 
     public function test_attendees_cannot_see_each_others_phones(): void
     {
-        Carbon::setTestNow('2026-11-10 12:00:00');
+        Date::setTestNow('2026-11-10 12:00:00');
 
         $this->assertFalse($this->can($this->attendee, 'viewPhone', $this->maybe));
         $this->assertFalse($this->can($this->maybe, 'viewPhone', $this->attendee));
@@ -125,7 +126,7 @@ class ContactAccessTest extends TestCase
 
     public function test_people_who_are_not_attending_are_never_shown_or_shown_to(): void
     {
-        Carbon::setTestNow('2026-11-10 12:00:00');
+        Date::setTestNow('2026-11-10 12:00:00');
         $admin = User::factory()->systemAdmin()->create();
         $outsider = $this->person('Olive Outsider');
 
@@ -143,7 +144,7 @@ class ContactAccessTest extends TestCase
 
     public function test_a_team_manager_who_is_attending_has_a_phone_but_no_emergency_details_for_attendees(): void
     {
-        Carbon::setTestNow('2026-11-10 12:00:00');
+        Date::setTestNow('2026-11-10 12:00:00');
 
         $this->assertFalse($this->can($this->attendee, 'viewPhone', $this->manager));
 
@@ -156,7 +157,7 @@ class ContactAccessTest extends TestCase
 
     public function test_a_team_manager_can_view_contact_without_attending_or_a_time_window(): void
     {
-        Carbon::setTestNow('2026-10-01 12:00:00');
+        Date::setTestNow('2026-10-01 12:00:00');
 
         foreach (['viewPhone', 'viewEmergencyContact'] as $ability) {
             $this->assertTrue($this->can($this->manager, $ability, $this->lead));
@@ -176,45 +177,45 @@ class ContactAccessTest extends TestCase
     public function test_the_phone_is_open_until_the_end_of_the_last_day_in_the_booking_timezone(): void
     {
         $booking = $this->makeBooking(
-            Carbon::parse('2026-11-10 14:00', 'America/New_York'),
-            Carbon::parse('2026-11-10 20:00', 'America/New_York'),
+            Date::parse('2026-11-10 14:00', 'America/New_York'),
+            Date::parse('2026-11-10 20:00', 'America/New_York'),
         );
         $this->attend($booking, $this->lead, BookingAttendeeStatus::Accepted);
         $this->attend($booking, $this->attendee, BookingAttendeeStatus::Accepted);
         $booking->forceFill(['lead_instructor_id' => $this->lead->id])->save();
 
-        Carbon::setTestNow('2026-11-01 00:00:00');
+        Date::setTestNow('2026-11-01 00:00:00');
         $this->assertTrue($this->can($this->attendee, 'viewPhone', $this->lead, $booking), 'no start window');
 
         // 23:59:59 on 10 Nov in New York is 04:59:59 UTC the next day.
-        Carbon::setTestNow('2026-11-11 04:59:59');
+        Date::setTestNow('2026-11-11 04:59:59');
         $this->assertTrue($this->can($this->attendee, 'viewPhone', $this->lead, $booking));
 
-        Carbon::setTestNow('2026-11-11 05:00:00');
+        Date::setTestNow('2026-11-11 05:00:00');
         $this->assertFalse($this->can($this->attendee, 'viewPhone', $this->lead, $booking));
     }
 
     public function test_emergency_details_are_open_only_on_the_booking_dates_in_the_booking_timezone(): void
     {
         $booking = $this->makeBooking(
-            Carbon::parse('2026-11-10 14:00', 'America/New_York'),
-            Carbon::parse('2026-11-10 20:00', 'America/New_York'),
+            Date::parse('2026-11-10 14:00', 'America/New_York'),
+            Date::parse('2026-11-10 20:00', 'America/New_York'),
         );
         $this->attend($booking, $this->lead, BookingAttendeeStatus::Accepted);
         $this->attend($booking, $this->attendee, BookingAttendeeStatus::Accepted);
         $booking->forceFill(['lead_instructor_id' => $this->lead->id])->save();
 
-        Carbon::setTestNow('2026-11-10 04:59:59');
+        Date::setTestNow('2026-11-10 04:59:59');
         $this->assertFalse($this->can($this->attendee, 'viewEmergencyContact', $this->lead, $booking));
 
-        Carbon::setTestNow('2026-11-10 05:00:00');
+        Date::setTestNow('2026-11-10 05:00:00');
         $this->assertTrue($this->can($this->attendee, 'viewEmergencyContact', $this->lead, $booking));
         $this->assertTrue($this->can($this->lead, 'viewEmergencyContact', $this->attendee, $booking));
 
-        Carbon::setTestNow('2026-11-11 04:59:59');
+        Date::setTestNow('2026-11-11 04:59:59');
         $this->assertTrue($this->can($this->attendee, 'viewEmergencyContact', $this->lead, $booking));
 
-        Carbon::setTestNow('2026-11-11 05:00:00');
+        Date::setTestNow('2026-11-11 05:00:00');
         $this->assertFalse($this->can($this->attendee, 'viewEmergencyContact', $this->lead, $booking));
     }
 
@@ -222,49 +223,49 @@ class ContactAccessTest extends TestCase
     {
         // London clocks go back on 25 Oct 2026: midnight that day is 23:00 UTC on the 24th.
         $booking = $this->makeBooking(
-            Carbon::parse('2026-10-25 09:00', 'Europe/London'),
-            Carbon::parse('2026-10-25 17:00', 'Europe/London'),
+            Date::parse('2026-10-25 09:00', 'Europe/London'),
+            Date::parse('2026-10-25 17:00', 'Europe/London'),
         );
         $this->attend($booking, $this->lead, BookingAttendeeStatus::Accepted);
         $this->attend($booking, $this->attendee, BookingAttendeeStatus::Accepted);
         $booking->forceFill(['lead_instructor_id' => $this->lead->id])->save();
 
-        Carbon::setTestNow('2026-10-24 22:59:59');
+        Date::setTestNow('2026-10-24 22:59:59');
         $this->assertFalse($this->can($this->attendee, 'viewEmergencyContact', $this->lead, $booking));
 
-        Carbon::setTestNow('2026-10-24 23:00:00');
+        Date::setTestNow('2026-10-24 23:00:00');
         $this->assertTrue($this->can($this->attendee, 'viewEmergencyContact', $this->lead, $booking));
 
-        Carbon::setTestNow('2026-10-25 23:59:59');
+        Date::setTestNow('2026-10-25 23:59:59');
         $this->assertTrue($this->can($this->attendee, 'viewEmergencyContact', $this->lead, $booking));
 
-        Carbon::setTestNow('2026-10-26 00:00:00');
+        Date::setTestNow('2026-10-26 00:00:00');
         $this->assertFalse($this->can($this->attendee, 'viewEmergencyContact', $this->lead, $booking));
     }
 
     public function test_a_booking_that_crosses_midnight_has_one_window_from_its_first_to_its_last_date(): void
     {
         $booking = $this->makeBooking(
-            Carbon::parse('2026-11-10 22:00', 'Europe/London'),
-            Carbon::parse('2026-11-11 02:00', 'Europe/London'),
+            Date::parse('2026-11-10 22:00', 'Europe/London'),
+            Date::parse('2026-11-11 02:00', 'Europe/London'),
         );
         $this->attend($booking, $this->lead, BookingAttendeeStatus::Accepted);
         $this->attend($booking, $this->attendee, BookingAttendeeStatus::Accepted);
         $booking->forceFill(['lead_instructor_id' => $this->lead->id])->save();
 
-        Carbon::setTestNow('2026-11-10 00:00:00');
+        Date::setTestNow('2026-11-10 00:00:00');
         $this->assertTrue($this->can($this->attendee, 'viewEmergencyContact', $this->lead, $booking));
 
-        Carbon::setTestNow('2026-11-11 23:59:59');
+        Date::setTestNow('2026-11-11 23:59:59');
         $this->assertTrue($this->can($this->attendee, 'viewEmergencyContact', $this->lead, $booking));
 
-        Carbon::setTestNow('2026-11-12 00:00:00');
+        Date::setTestNow('2026-11-12 00:00:00');
         $this->assertFalse($this->can($this->attendee, 'viewEmergencyContact', $this->lead, $booking));
     }
 
     public function test_nothing_is_shown_for_a_cancelled_booking_or_to_or_from_a_suspended_person(): void
     {
-        Carbon::setTestNow('2026-11-10 12:00:00');
+        Date::setTestNow('2026-11-10 12:00:00');
 
         foreach (['viewPhone', 'viewEmergencyContact'] as $ability) {
             $this->assertTrue($this->can($this->attendee, $ability, $this->lead));
@@ -287,7 +288,7 @@ class ContactAccessTest extends TestCase
 
     public function test_the_viewer_must_acknowledge_each_section_before_details_are_shown(): void
     {
-        Carbon::setTestNow('2026-11-10 12:00:00');
+        Date::setTestNow('2026-11-10 12:00:00');
         $this->actingAs($this->attendee);
 
         $component = Livewire::test(BookingContactDetails::class, ['booking' => $this->booking, 'person' => $this->lead])
@@ -315,7 +316,7 @@ class ContactAccessTest extends TestCase
 
     public function test_blank_or_name_only_emergency_skips_the_gate_and_points_attendees_to_a_manager(): void
     {
-        Carbon::setTestNow('2026-11-10 12:00:00');
+        Date::setTestNow('2026-11-10 12:00:00');
         $this->lead->forceFill([
             'phone' => null,
             'emergency_name' => 'Only A Name',
@@ -340,7 +341,7 @@ class ContactAccessTest extends TestCase
 
     public function test_the_details_component_refuses_people_who_may_not_view_them(): void
     {
-        Carbon::setTestNow('2026-11-10 12:00:00');
+        Date::setTestNow('2026-11-10 12:00:00');
         $this->actingAs($this->declined);
 
         Livewire::test(BookingContactDetails::class, ['booking' => $this->booking, 'person' => $this->lead])
@@ -354,7 +355,7 @@ class ContactAccessTest extends TestCase
 
     public function test_the_guest_list_offers_contact_only_where_it_may_be_viewed(): void
     {
-        Carbon::setTestNow('2026-11-10 12:00:00');
+        Date::setTestNow('2026-11-10 12:00:00');
 
         Filament::setCurrentPanel('teams');
         $this->actingAs($this->attendee);
@@ -373,7 +374,7 @@ class ContactAccessTest extends TestCase
 
     public function test_contact_stays_available_when_details_are_blank_so_the_emergency_tip_can_show(): void
     {
-        Carbon::setTestNow('2026-11-10 12:00:00');
+        Date::setTestNow('2026-11-10 12:00:00');
         Filament::setCurrentPanel('teams');
         $this->lead->forceFill(['phone' => null, 'emergency_phone' => null])->save();
         $this->actingAs($this->attendee);
@@ -388,7 +389,7 @@ class ContactAccessTest extends TestCase
 
     public function test_managers_get_contact_from_the_guest_list_with_edit_and_remove_in_a_menu(): void
     {
-        Carbon::setTestNow('2026-10-01 12:00:00');
+        Date::setTestNow('2026-10-01 12:00:00');
         $this->actingAs($this->manager);
         Filament::setCurrentPanel('teams');
         Filament::setTenant($this->team);
@@ -409,7 +410,7 @@ class ContactAccessTest extends TestCase
 
     public function test_attendees_do_not_get_a_view_member_link_in_the_contact_modal(): void
     {
-        Carbon::setTestNow('2026-11-10 12:00:00');
+        Date::setTestNow('2026-11-10 12:00:00');
         $this->actingAs($this->attendee);
         Filament::setCurrentPanel('teams');
         Filament::setTenant($this->team);

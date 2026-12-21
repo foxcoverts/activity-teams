@@ -219,7 +219,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
                 ManagerAttention::flushForUser($user);
 
                 if (! $user->hasBouncedEmail()) {
-                    app(ResolveEmailBouncedInbox::class)($user);
+                    resolve(ResolveEmailBouncedInbox::class)($user);
                 }
             }
         });
@@ -530,7 +530,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     /**
      * @param  Builder<static>  $users
      */
-    public function scopeHolding(Builder $users, Lock $key): void
+    protected function scopeHolding(Builder $users, Lock $key): void
     {
         $users->whereHas(
             'keys',
@@ -740,7 +740,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
      */
     public function teams(): BelongsToMany
     {
-        return $this->belongsToMany(Team::class, 'team_user')
+        return $this->belongsToMany(Team::class, TeamMembership::class)
             ->withPivot(['id', 'role', 'left_at'])
             ->withTimestamps()
             ->wherePivotNull('left_at')
@@ -836,7 +836,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     /**
      * @param  Builder<static>  $query
      */
-    public function scopeOrdered(Builder $query): void
+    protected function scopeOrdered(Builder $query): void
     {
         $query->orderBy('name');
     }

@@ -8,7 +8,7 @@ use App\Models\Booking;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Tests\TestCase;
 
 class MobileBookingDataTest extends TestCase
@@ -25,7 +25,7 @@ class MobileBookingDataTest extends TestCase
 
     public function test_attendee_receives_booking_detail_json(): void
     {
-        $this->travelTo(Carbon::parse('2026-11-15 12:00:00', 'Europe/London'));
+        $this->travelTo(Date::parse('2026-11-15 12:00:00', 'Europe/London'));
 
         $member = User::factory()->teamMember()->create();
         $team = $member->teams()->firstOrFail();

@@ -56,7 +56,7 @@ class QualificationsRelationManager extends RelationManager
                     ),
                 SelectFilter::make('kind')
                     ->label(__('Type'))
-                    ->options(fn (): array => app(QualificationCatalogue::class)->familyOptions(short: true)),
+                    ->options(fn (): array => resolve(QualificationCatalogue::class)->familyOptions(short: true)),
             ])
             ->columns([
                 TextColumn::make('type_label')

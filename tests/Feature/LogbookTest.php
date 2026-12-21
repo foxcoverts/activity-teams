@@ -70,7 +70,7 @@ class LogbookTest extends TestCase
             'booking_id' => $withEntry->id,
         ]);
 
-        $outstanding = app(Logbook::class)->outstanding($member);
+        $outstanding = resolve(Logbook::class)->outstanding($member);
 
         $this->assertTrue($outstanding->contains(fn (Booking $booking): bool => $booking->is($accepted)));
         $this->assertFalse($outstanding->contains(fn (Booking $booking): bool => $booking->is($tentative)));
@@ -86,7 +86,7 @@ class LogbookTest extends TestCase
         $booking = $this->pastBooking();
         $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
 
-        $this->assertTrue(app(Logbook::class)->outstanding($member)->contains(
+        $this->assertTrue(resolve(Logbook::class)->outstanding($member)->contains(
             fn (Booking $candidate): bool => $candidate->is($booking),
         ));
 
@@ -99,7 +99,7 @@ class LogbookTest extends TestCase
             'hours' => null,
             'notes' => null,
         ]);
-        $this->assertTrue(app(Logbook::class)->outstanding($member)->isEmpty());
+        $this->assertTrue(resolve(Logbook::class)->outstanding($member)->isEmpty());
     }
 
     public function test_add_prefills_from_debrief_without_notes(): void
@@ -117,7 +117,7 @@ class LogbookTest extends TestCase
             'completed_by_id' => $member->id,
         ]);
 
-        $entry = app(Logbook::class)->add($member, $booking);
+        $entry = resolve(Logbook::class)->add($member, $booking);
 
         $this->assertSame('3.50', (string) $entry->hours);
         $this->assertSame(12, $entry->participant_count);
@@ -131,7 +131,7 @@ class LogbookTest extends TestCase
         $booking = $this->pastBooking();
         $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
 
-        $entry = app(Logbook::class)->add($member, $booking);
+        $entry = resolve(Logbook::class)->add($member, $booking);
 
         $this->assertEqualsWithDelta(2.0, (float) $entry->hours, 0.001);
         $this->assertSame('Instructor', LogbookEntryAction::externalFormState()['role']);
@@ -165,7 +165,7 @@ class LogbookTest extends TestCase
             'notes' => 'My personal notes',
         ]);
 
-        app(Logbook::class)->copyFromDebrief($member, $entry->fresh());
+        resolve(Logbook::class)->copyFromDebrief($member, $entry->fresh());
 
         $entry->refresh();
         $this->assertSame('4.00', (string) $entry->hours);
@@ -180,13 +180,13 @@ class LogbookTest extends TestCase
         $booking = $this->pastBooking();
         $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
 
-        app(Logbook::class)->ignore($member, $booking);
+        resolve(Logbook::class)->ignore($member, $booking);
 
         $attendance = $booking->fresh()->attendees()->findOrFail($member->id)->attendance;
         $this->assertTrue($attendance->isAccepted());
         $this->assertNotNull($attendance->logbook_ignored_at);
-        $this->assertTrue(app(Logbook::class)->outstanding($member)->isEmpty());
-        $this->assertTrue(app(Logbook::class)->canAdd($member, $booking->fresh()));
+        $this->assertTrue(resolve(Logbook::class)->outstanding($member)->isEmpty());
+        $this->assertTrue(resolve(Logbook::class)->canAdd($member, $booking->fresh()));
     }
 
     public function test_ignoring_an_outstanding_session_refreshes_the_nav_badge(): void
@@ -235,8 +235,8 @@ class LogbookTest extends TestCase
         $attendance = $booking->fresh()->attendees()->findOrFail($member->id)->attendance;
         $this->assertTrue($attendance->isAccepted());
         $this->assertNotNull($attendance->logbook_ignored_at);
-        $this->assertTrue(app(Logbook::class)->outstanding($member)->isEmpty());
-        $this->assertTrue(app(Logbook::class)->canAdd($member, $booking->fresh()));
+        $this->assertTrue(resolve(Logbook::class)->outstanding($member)->isEmpty());
+        $this->assertTrue(resolve(Logbook::class)->canAdd($member, $booking->fresh()));
     }
 
     public function test_decline_from_candidate_updates_attendance_when_booking_accepts_invites(): void
@@ -249,14 +249,14 @@ class LogbookTest extends TestCase
         ])->save();
         $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
 
-        $this->assertTrue(app(Logbook::class)->canDecline($booking->fresh()));
+        $this->assertTrue(resolve(Logbook::class)->canDecline($booking->fresh()));
 
-        app(Logbook::class)->decline($member, $booking->fresh());
+        resolve(Logbook::class)->decline($member, $booking->fresh());
 
         $this->assertTrue(
             $booking->fresh()->attendees()->findOrFail($member->id)->attendance->isDeclined(),
         );
-        $this->assertTrue(app(Logbook::class)->outstanding($member)->isEmpty());
+        $this->assertTrue(resolve(Logbook::class)->outstanding($member)->isEmpty());
     }
 
     public function test_pdf_export_is_print_friendly(): void
@@ -375,7 +375,7 @@ class LogbookTest extends TestCase
 
         $this->assertFalse(MailPreference::allows($member, MailChannel::BookingsLogbook));
 
-        app(CombinedDigest::class)->send($member);
+        resolve(CombinedDigest::class)->send($member);
 
         Mail::assertNothingQueued();
         $this->assertNull(
@@ -395,7 +395,7 @@ class LogbookTest extends TestCase
         $booking = $this->pastBooking();
         $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
 
-        app(CombinedDigest::class)->send($member);
+        resolve(CombinedDigest::class)->send($member);
 
         Mail::assertQueued(BookingLogbookNudgeMail::class, fn (BookingLogbookNudgeMail $mail): bool => $mail->booking->is($booking) && $mail->member->is($member));
         $this->assertNotNull(
@@ -417,7 +417,7 @@ class LogbookTest extends TestCase
         $this->attend($first, $member, BookingAttendeeStatus::Accepted);
         $this->attend($second, $member, BookingAttendeeStatus::Accepted);
 
-        app(CombinedDigest::class)->send($member);
+        resolve(CombinedDigest::class)->send($member);
 
         Mail::assertQueued(CombinedDigestMail::class, fn (CombinedDigestMail $mail): bool => is_array($mail->logbookDue)
             && count($mail->logbookDue) === 2
@@ -704,7 +704,7 @@ class LogbookTest extends TestCase
         $this->assertSame('Supervisor', $entry->role);
         $this->assertSame('Updated external', $entry->notes);
 
-        $row = app(Logbook::class)->exportRow($entry);
+        $row = resolve(Logbook::class)->exportRow($entry);
         $this->assertSame('External Sport', $row[3]);
         $this->assertSame('Stanage Popular', $row[4]);
         $this->assertSame('Supervisor', $row[5]);
@@ -727,7 +727,7 @@ class LogbookTest extends TestCase
         $member = User::factory()->teamMember()->create();
 
         try {
-            app(Logbook::class)->addExternal($member, [
+            resolve(Logbook::class)->addExternal($member, [
                 'occurred_on' => now()->addDay()->toDateString(),
                 'activity_label' => 'Trad Climbing',
                 'venue_name' => 'Stanage',
@@ -749,7 +749,7 @@ class LogbookTest extends TestCase
         $booking = $this->pastBooking();
         $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
 
-        $entry = app(Logbook::class)->add($member, $booking, [
+        $entry = resolve(Logbook::class)->add($member, $booking, [
             'role' => 'Assistant',
             'hours' => 2,
         ], prefillFromDebrief: false);
@@ -810,7 +810,7 @@ class LogbookTest extends TestCase
             ->assertSee($expectedActivity)
             ->assertSee($expectedVenue, false);
 
-        $row = app(Logbook::class)->exportRow($entry);
+        $row = resolve(Logbook::class)->exportRow($entry);
         $this->assertSame($expectedActivity, $row[3]);
         $this->assertSame($expectedVenue, $row[4]);
         $this->assertSame('Instructor', $row[5]);

@@ -168,8 +168,8 @@ class SuspensionTest extends TestCase
         $activeLed = Booking::factory()->cancelled()->create(['team_id' => $this->team->id, 'lead_instructor_id' => $this->manager->id]);
         $this->member->forceFill(['suspended' => true])->save();
 
-        app(UpdateBookingStatusAction::class)->restore($suspendedLed->fresh(), $this->manager);
-        app(UpdateBookingStatusAction::class)->restore($activeLed->fresh(), $this->manager);
+        resolve(UpdateBookingStatusAction::class)->restore($suspendedLed->fresh(), $this->manager);
+        resolve(UpdateBookingStatusAction::class)->restore($activeLed->fresh(), $this->manager);
 
         $this->assertNull($suspendedLed->fresh()->lead_instructor_id);
         $this->assertTrue($suspendedLed->fresh()->isTentative());

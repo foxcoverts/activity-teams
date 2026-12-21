@@ -80,8 +80,8 @@ class ViewHelp extends ViewRecord
         $user = $this->helpUser();
         $availabilityPage = $user instanceof User ? $this->helpAvailabilityPageClass($tour) : null;
         $available = $user instanceof User && $tour->isAvailable($user, $availabilityPage);
-        $finished = $user instanceof User && app(TourCompletions::class)->hasFinished($user, $tour->key());
-        $navigator = app(TourNavigator::class);
+        $finished = $user instanceof User && resolve(TourCompletions::class)->hasFinished($user, $tour->key());
+        $navigator = resolve(TourNavigator::class);
         $recoveryUrl = $user instanceof User
             ? $navigator->recoveryUrl($tour, $user, $availabilityPage)
             : null;
@@ -118,7 +118,7 @@ class ViewHelp extends ViewRecord
     {
         $tour = $this->tour();
         $user = $this->helpUser();
-        $navigator = app(TourNavigator::class);
+        $navigator = resolve(TourNavigator::class);
 
         if (! $user instanceof User) {
             return [
@@ -132,18 +132,18 @@ class ViewHelp extends ViewRecord
         }
 
         $pageClass = $this->helpAvailabilityPageClass($tour);
-        $row = app(HelpCatalogue::class)->tourRow($tour, $user, $pageClass);
+        $row = resolve(HelpCatalogue::class)->tourRow($tour, $user, $pageClass);
 
         return [
             ...$row,
-            'finished' => app(TourCompletions::class)->hasFinished($user, $tour->key()),
+            'finished' => resolve(TourCompletions::class)->hasFinished($user, $tour->key()),
             'openUrl' => $navigator->tourUrl($tour, $user, $pageClass),
         ];
     }
 
     private function tour(): Tour
     {
-        $tour = app(TourRegistry::class)->find((string) $this->getRecord()->getKey());
+        $tour = resolve(TourRegistry::class)->find((string) $this->getRecord()->getKey());
 
         if (! $tour instanceof Tour) {
             abort(404);

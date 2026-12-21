@@ -12,7 +12,6 @@ use App\Filament\Support\Person;
 use App\Support\BookingRevisionSignificance;
 use App\Support\Coords;
 use App\Support\Location;
-use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Carbon\CarbonTimeZone;
 use Database\Factories\BookingFactory;
@@ -30,6 +29,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Validation\ValidationException;
 use Spatie\Activitylog\Models\Activity as ActivityLog;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
@@ -387,7 +387,7 @@ class Booking extends Model implements Commentable
         $timezone = $this->timezone;
         $sessionDay = $this->start_at->copy()->timezone($timezone)->startOfDay();
 
-        return ! now($timezone)->startOfDay()->lt($sessionDay);
+        return ! today($timezone)->lt($sessionDay);
     }
 
     /**
@@ -619,8 +619,8 @@ class Booking extends Model implements Commentable
     {
         return $this->belongsToMany(self::class, 'booking_related', 'booking_id', 'related_id')
             ->with('activity')
-            ->orderBy('bookings.start_at')
-            ->orderBy('bookings.end_at');
+            ->oldest('bookings.start_at')
+            ->oldest('bookings.end_at');
     }
 
     public function relate(Booking $other): void
@@ -706,7 +706,7 @@ class Booking extends Model implements Commentable
     /**
      * @return Attribute<string, never>
      */
-    public function displayName(): Attribute
+    protected function displayName(): Attribute
     {
         return Attribute::get(fn (): string => collect($this->titleParts())->implode(' · '));
     }
@@ -791,15 +791,15 @@ class Booking extends Model implements Commentable
     /**
      * @param  Builder<static>  $bookings
      */
-    public function scopeOrdered(Builder $bookings): void
+    protected function scopeOrdered(Builder $bookings): void
     {
-        $bookings->orderBy('start_at')->orderBy('end_at');
+        $bookings->oldest('start_at')->oldest('end_at');
     }
 
     /**
      * @param  Builder<static>  $bookings
      */
-    public function scopeNotCancelled(Builder $bookings): void
+    protected function scopeNotCancelled(Builder $bookings): void
     {
         $bookings->whereNot('bookings.status', BookingStatus::Cancelled);
     }
@@ -807,17 +807,17 @@ class Booking extends Model implements Commentable
     /**
      * @param  Builder<static>  $bookings
      */
-    public function scopeTodayOrFuture(Builder $bookings): void
+    protected function scopeTodayOrFuture(Builder $bookings): void
     {
-        $bookings->whereDate('end_at', '>=', Carbon::now());
+        $bookings->whereDate('end_at', '>=', Date::now());
     }
 
     /**
      * @param  Builder<static>  $bookings
      */
-    public function scopeBeforeToday(Builder $bookings): void
+    protected function scopeBeforeToday(Builder $bookings): void
     {
-        $bookings->whereDate('end_at', '<', Carbon::now());
+        $bookings->whereDate('end_at', '<', Date::now());
     }
 
     /**
@@ -825,7 +825,7 @@ class Booking extends Model implements Commentable
      *
      * @param  Builder<static>  $bookings
      */
-    public function scopeOverlapping(Builder $bookings, CarbonInterface $from, CarbonInterface $to): void
+    protected function scopeOverlapping(Builder $bookings, CarbonInterface $from, CarbonInterface $to): void
     {
         $bookings
             ->where($bookings->getModel()->qualifyColumn('end_at'), '>=', $from)
@@ -836,7 +836,7 @@ class Booking extends Model implements Commentable
      * @param  Builder<static>  $bookings
      * @param  BookingAttendeeStatus[]  $status
      */
-    public function scopeAttendeeStatus(Builder $bookings, User $attendee, array $status = []): void
+    protected function scopeAttendeeStatus(Builder $bookings, User $attendee, array $status = []): void
     {
         $bookings->whereHas('attendees', function (Builder $query) use ($attendee, $status): void {
             $query->where('user_id', $attendee->id);
@@ -868,7 +868,7 @@ class Booking extends Model implements Commentable
      *
      * @return Attribute<?Location, never>
      */
-    public function location(): Attribute
+    protected function location(): Attribute
     {
         return Attribute::make(
             get: fn (): ?Location => $this->venue?->location
@@ -878,7 +878,7 @@ class Booking extends Model implements Commentable
     /**
      * @return Attribute<?Coords, never>
      */
-    public function coords(): Attribute
+    protected function coords(): Attribute
     {
         return Attribute::make(
             get: fn (): ?Coords => $this->venue?->coords
@@ -888,7 +888,7 @@ class Booking extends Model implements Commentable
     /**
      * @param  Builder<static>  $bookings
      */
-    public function scopeForUser(Builder $bookings, User $user): void
+    protected function scopeForUser(Builder $bookings, User $user): void
     {
         if ($user->isSuspended()) {
             $bookings->whereRaw('0 = 1');

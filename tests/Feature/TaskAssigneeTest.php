@@ -95,7 +95,7 @@ class TaskAssigneeTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        app(AssignTaskAction::class)($task, $member, $manager);
+        resolve(AssignTaskAction::class)($task, $member, $manager);
 
         $task->refresh();
         $this->assertTrue($task->isAssignedTo($member));
@@ -111,7 +111,7 @@ class TaskAssigneeTest extends TestCase
             }
 
             $html = $mail->render();
-            $ics = app(TaskIcsFactory::class)->make(
+            $ics = resolve(TaskIcsFactory::class)->make(
                 [$task->fresh(['attendance', 'bookings', 'venue'])],
                 $task->summary,
                 method: CalendarMethod::Request,
@@ -139,7 +139,7 @@ class TaskAssigneeTest extends TestCase
 
         ['manager' => $manager, 'member' => $member, 'task' => $task] = $this->taskContext();
 
-        app(AssignTaskAction::class)($task, $member, $manager, invite: false);
+        resolve(AssignTaskAction::class)($task, $member, $manager, invite: false);
         $task->refresh();
 
         // Force an invite-style send against an already-accepted row (e.g. refresh).
@@ -169,7 +169,7 @@ class TaskAssigneeTest extends TestCase
 
         ['manager' => $manager, 'member' => $member, 'task' => $task] = $this->taskContext();
 
-        app(AssignTaskAction::class)($task, $member, $manager, invite: false);
+        resolve(AssignTaskAction::class)($task, $member, $manager, invite: false);
         Queue::fake();
 
         $task->summary = 'Replace crash pads';
@@ -202,7 +202,7 @@ class TaskAssigneeTest extends TestCase
 
         ['manager' => $manager, 'member' => $member, 'task' => $task] = $this->taskContext();
 
-        app(AssignTaskAction::class)($task, $member, $manager, invite: false);
+        resolve(AssignTaskAction::class)($task, $member, $manager, invite: false);
         Queue::fake();
 
         $this->actingAs($member);
@@ -226,7 +226,7 @@ class TaskAssigneeTest extends TestCase
 
         ['manager' => $manager, 'member' => $member, 'task' => $task] = $this->taskContext();
 
-        app(AssignTaskAction::class)($task, $member, $manager, invite: false);
+        resolve(AssignTaskAction::class)($task, $member, $manager, invite: false);
         $task->refresh()->markCalendarChannel($member);
         Queue::fake();
 
@@ -253,7 +253,7 @@ class TaskAssigneeTest extends TestCase
 
         ['manager' => $manager, 'member' => $member, 'task' => $task] = $this->taskContext();
 
-        app(AssignTaskAction::class)($task, $member, $manager, invite: false);
+        resolve(AssignTaskAction::class)($task, $member, $manager, invite: false);
         Queue::fake();
 
         $this->actingAs($manager);
@@ -278,7 +278,7 @@ class TaskAssigneeTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        app(AssignTaskAction::class)($task, $member, $manager, invite: false);
+        resolve(AssignTaskAction::class)($task, $member, $manager, invite: false);
 
         $task->refresh();
         $this->assertTrue($task->isAssignedTo($member));
@@ -292,7 +292,7 @@ class TaskAssigneeTest extends TestCase
         ['team' => $team, 'manager' => $manager, 'member' => $assignee, 'task' => $task] = $this->taskContext();
         $other = User::factory()->teamMember($team)->create();
 
-        app(AssignTaskAction::class)($task, $assignee, $manager);
+        resolve(AssignTaskAction::class)($task, $assignee, $manager);
 
         $this->assertTrue($assignee->can('complete', $task->fresh()));
         $this->assertTrue($manager->can('complete', $task->fresh()));
@@ -350,7 +350,7 @@ class TaskAssigneeTest extends TestCase
         Mail::fake();
 
         ['manager' => $manager, 'member' => $member, 'task' => $task] = $this->taskContext();
-        app(AssignTaskAction::class)($task, $member, $manager);
+        resolve(AssignTaskAction::class)($task, $member, $manager);
         $task->refresh();
 
         $this->postTaskCalendar($task, $member, 'REPLY', 'COMPLETED', (int) $task->sequence)
@@ -370,7 +370,7 @@ class TaskAssigneeTest extends TestCase
     public function test_inbound_accepted_reply_only_updates_partstat(): void
     {
         ['manager' => $manager, 'member' => $member, 'task' => $task] = $this->taskContext();
-        app(AssignTaskAction::class)($task, $member, $manager);
+        resolve(AssignTaskAction::class)($task, $member, $manager);
         $task->refresh();
 
         $this->postTaskCalendar($task, $member, 'REPLY', 'ACCEPTED', (int) $task->sequence)
@@ -386,8 +386,8 @@ class TaskAssigneeTest extends TestCase
         ['team' => $team, 'manager' => $manager, 'member' => $member, 'task' => $task] = $this->taskContext();
         $member->forceFill(['feed_token' => User::generateToken()])->save();
 
-        app(AssignTaskAction::class)($task, $member, $manager);
-        app(RespondToTaskAssigneeAction::class)(
+        resolve(AssignTaskAction::class)($task, $member, $manager);
+        resolve(RespondToTaskAssigneeAction::class)(
             $task->fresh(),
             $member,
             TaskAttendeeStatus::Accepted,
@@ -395,7 +395,7 @@ class TaskAssigneeTest extends TestCase
         );
 
         $needsAction = Task::factory()->forTeam($team)->create(['summary' => 'Pending invite']);
-        app(AssignTaskAction::class)($needsAction, $member, $manager);
+        resolve(AssignTaskAction::class)($needsAction, $member, $manager);
 
         $booking = Booking::factory()->forTeam($team)->create();
         $booking->attendees()->attach($member->id, [
@@ -425,7 +425,7 @@ class TaskAssigneeTest extends TestCase
             MailChannel::TasksMail->value => '0',
         ]);
 
-        app(AssignTaskAction::class)($task, $member, $manager);
+        resolve(AssignTaskAction::class)($task, $member, $manager);
 
         foreach (Queue::pushed(SendTaskNotification::class) as $job) {
             $job->handle();
@@ -442,8 +442,8 @@ class TaskAssigneeTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        app(AssignTaskAction::class)($task, $member, $manager);
-        app(RespondToTaskAssigneeAction::class)(
+        resolve(AssignTaskAction::class)($task, $member, $manager);
+        resolve(RespondToTaskAssigneeAction::class)(
             $task->fresh(),
             $member,
             TaskAttendeeStatus::Accepted,
@@ -456,7 +456,7 @@ class TaskAssigneeTest extends TestCase
             ->assertSee('recorded')
             ->assertSee('Accepted');
 
-        app(RespondToTaskAssigneeAction::class)(
+        resolve(RespondToTaskAssigneeAction::class)(
             $task->fresh(),
             $member,
             TaskAttendeeStatus::Declined,
@@ -476,8 +476,8 @@ class TaskAssigneeTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        app(AssignTaskAction::class)($task, $member, $manager);
-        app(RespondToTaskAssigneeAction::class)(
+        resolve(AssignTaskAction::class)($task, $member, $manager);
+        resolve(RespondToTaskAssigneeAction::class)(
             $task->fresh(),
             $member,
             TaskAttendeeStatus::Accepted,
@@ -515,7 +515,7 @@ class TaskAssigneeTest extends TestCase
         $this->assertFalse(TaskAssigneePanel::shouldShowPanel($task, $member));
         $this->assertTrue(TaskAssigneePanel::shouldShowPanel($task, $manager));
 
-        app(AssignTaskAction::class)($task, $member, $manager, invite: false);
+        resolve(AssignTaskAction::class)($task, $member, $manager, invite: false);
 
         $this->assertTrue(TaskAssigneePanel::shouldShowPanel($task->fresh(), $member));
         $this->assertTrue(TaskAssigneePanel::shouldShowPanel($task->fresh(), $manager));
@@ -525,7 +525,7 @@ class TaskAssigneeTest extends TestCase
     {
         ['team' => $team, 'manager' => $manager, 'member' => $member, 'task' => $task] = $this->taskContext();
         $replacement = User::factory()->teamMember($team)->create();
-        app(AssignTaskAction::class)($task, $member, $manager, invite: false);
+        resolve(AssignTaskAction::class)($task, $member, $manager, invite: false);
 
         $this->actingAs($manager);
         Filament::setCurrentPanel('teams');
@@ -644,7 +644,7 @@ class TaskAssigneeTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        app(AssignTaskAction::class)($task, $member, $manager);
+        resolve(AssignTaskAction::class)($task, $member, $manager);
 
         $memberUrl = MemberResource::getUrl('view', ['record' => $member], panel: 'teams', tenant: $team);
         $avatarUrl = (string) $member->fresh()->getFilamentAvatarUrl();

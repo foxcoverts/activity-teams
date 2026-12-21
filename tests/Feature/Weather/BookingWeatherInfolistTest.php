@@ -9,10 +9,10 @@ use App\Models\Team;
 use App\Models\User;
 use App\Models\Venue;
 use App\Services\OpenMeteoWeatherService;
-use Carbon\Carbon;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Http;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
@@ -27,13 +27,13 @@ class BookingWeatherInfolistTest extends TestCase
         parent::setUp();
 
         Cache::flush();
-        Carbon::setTestNow(Carbon::parse('2026-06-10 10:00:00', 'Europe/London'));
+        Date::setTestNow(Date::parse('2026-06-10 10:00:00', 'Europe/London'));
         Filament::setCurrentPanel('teams');
     }
 
     protected function tearDown(): void
     {
-        Carbon::setTestNow();
+        Date::setTestNow();
         parent::tearDown();
     }
 
@@ -76,7 +76,7 @@ class BookingWeatherInfolistTest extends TestCase
                 ->push(['hourly' => ['time' => ['2026-06-12T09:00'], 'weather_code' => [61], 'temperature_2m' => [10]]]),
         ]);
         $booking = $this->upcomingBooking();
-        $service = app(OpenMeteoWeatherService::class);
+        $service = resolve(OpenMeteoWeatherService::class);
         $service->forecastsForBooking($booking);
         $this->travel(61)->minutes();
 
@@ -106,7 +106,7 @@ class BookingWeatherInfolistTest extends TestCase
         ]);
 
         $booking = $this->upcomingBooking('2026-06-12 22:00', '2026-06-13 02:00');
-        app(OpenMeteoWeatherService::class)->forecastsForBooking($booking);
+        resolve(OpenMeteoWeatherService::class)->forecastsForBooking($booking);
 
         $forecast = [
             'Fri 12 Jun: Partly sunny · 7–16 °C · 20% rain',
@@ -146,8 +146,8 @@ class BookingWeatherInfolistTest extends TestCase
         ]);
         $booking = Booking::factory()->confirmed()->forTeam($team)->create([
             'venue_id' => $venue->id,
-            'start_at' => Carbon::parse($start, 'Europe/London')->utc(),
-            'end_at' => Carbon::parse($end, 'Europe/London')->utc(),
+            'start_at' => Date::parse($start, 'Europe/London')->utc(),
+            'end_at' => Date::parse($end, 'Europe/London')->utc(),
             'timezone' => 'Europe/London',
         ]);
 

@@ -339,7 +339,7 @@ class ProcessInboundMailAction
 
     protected function resourceFromAddress(?string $address): Booking|Key|Task|Team|null
     {
-        if (! filled($address)) {
+        if (blank($address)) {
             return null;
         }
 

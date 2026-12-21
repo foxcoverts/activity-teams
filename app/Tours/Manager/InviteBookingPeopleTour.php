@@ -82,7 +82,7 @@ class InviteBookingPeopleTour implements Tour
         $booking = Booking::query()
             ->where('team_id', $tenant->getKey())
             ->notCancelled()
-            ->orderByDesc('start_at')
+            ->latest('start_at')
             ->first();
 
         if (! $booking instanceof Booking) {

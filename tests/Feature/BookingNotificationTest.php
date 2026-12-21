@@ -25,7 +25,7 @@ use App\Models\User;
 use App\Models\Venue;
 use App\Support\BookingMailThread;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
@@ -39,7 +39,7 @@ class BookingNotificationTest extends TestCase
     {
         // Keep the fixed subject date in the future so accepted copy stays
         // "You said you can help." rather than the past "You said you helped."
-        $this->travelTo(Carbon::parse('2026-11-15 12:00:00', 'Europe/London'));
+        $this->travelTo(Date::parse('2026-11-15 12:00:00', 'Europe/London'));
 
         [$booking, $attendee] = $this->bookingWithAttendee(BookingAttendeeStatus::Accepted, [
             'start_at' => '2026-12-01 09:00:00',
@@ -339,7 +339,7 @@ class BookingNotificationTest extends TestCase
         Queue::fake();
         Mail::fake();
 
-        app(UpdateBookingStatusAction::class)($booking->refresh(), $actor);
+        resolve(UpdateBookingStatusAction::class)($booking->refresh(), $actor);
 
         foreach (Queue::pushed(SendBookingNotification::class) as $job) {
             $job->handle();
@@ -399,7 +399,7 @@ class BookingNotificationTest extends TestCase
         Queue::fake();
         Mail::fake();
 
-        app(UpdateBookingStatusAction::class)->confirm($booking->fresh(), $actor, $lead->id, []);
+        resolve(UpdateBookingStatusAction::class)->confirm($booking->fresh(), $actor, $lead->id, []);
 
         foreach (Queue::pushed(SendBookingNotification::class) as $job) {
             $job->handle();
@@ -445,7 +445,7 @@ class BookingNotificationTest extends TestCase
         Queue::fake();
         Mail::fake();
 
-        app(UpdateBookingStatusAction::class)->changeLead($booking->fresh(), $actor, $next->id);
+        resolve(UpdateBookingStatusAction::class)->changeLead($booking->fresh(), $actor, $next->id);
 
         foreach (Queue::pushed(SendBookingNotification::class) as $job) {
             $job->handle();
@@ -489,7 +489,7 @@ class BookingNotificationTest extends TestCase
         Queue::fake();
         Mail::fake();
 
-        app(UpdateBookingStatusAction::class)($booking->refresh(), $actor);
+        resolve(UpdateBookingStatusAction::class)($booking->refresh(), $actor);
 
         foreach (Queue::pushed(SendBookingNotification::class) as $job) {
             $job->handle();
@@ -521,7 +521,7 @@ class BookingNotificationTest extends TestCase
         Queue::fake();
         Mail::fake();
 
-        app(UpdateBookingStatusAction::class)($booking->refresh(), $actor);
+        resolve(UpdateBookingStatusAction::class)($booking->refresh(), $actor);
 
         foreach (Queue::pushed(SendBookingNotification::class) as $job) {
             $job->handle();
@@ -555,7 +555,7 @@ class BookingNotificationTest extends TestCase
 
         $this->assertSame($sequence, $booking->sequence);
 
-        app(UpdateBookingStatusAction::class)($booking->refresh(), $actor);
+        resolve(UpdateBookingStatusAction::class)($booking->refresh(), $actor);
 
         $this->assertCount(0, Queue::pushed(SendBookingNotification::class));
         Mail::assertNothingSent();
@@ -583,7 +583,7 @@ class BookingNotificationTest extends TestCase
 
         $this->assertSame($sequence, $booking->sequence);
 
-        app(UpdateBookingStatusAction::class)($booking->refresh(), $actor);
+        resolve(UpdateBookingStatusAction::class)($booking->refresh(), $actor);
 
         $this->assertCount(0, Queue::pushed(SendBookingNotification::class));
         Mail::assertNothingSent();
@@ -603,7 +603,7 @@ class BookingNotificationTest extends TestCase
 
         $this->assertSame(1, $booking->sequence);
 
-        app(UpdateBookingStatusAction::class)($booking->refresh(), $actor);
+        resolve(UpdateBookingStatusAction::class)($booking->refresh(), $actor);
 
         foreach (Queue::pushed(SendBookingNotification::class) as $job) {
             $job->handle();
@@ -629,7 +629,7 @@ class BookingNotificationTest extends TestCase
         Queue::fake();
         Mail::fake();
 
-        app(UpdateBookingStatusAction::class)($booking->refresh(), $actor);
+        resolve(UpdateBookingStatusAction::class)($booking->refresh(), $actor);
 
         foreach (Queue::pushed(SendBookingNotification::class) as $job) {
             $job->handle();

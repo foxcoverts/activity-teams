@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
  */
 trait HasUid
 {
-    public function getUidAttribute(): string
+    protected function getUidAttribute(): string
     {
         return sprintf('%s+%s@%s', Str::singular($this->getTable()), $this->id, InboundMailAddress::domain());
     }

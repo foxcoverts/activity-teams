@@ -121,7 +121,7 @@ class Document extends Model
     /**
      * @param  Builder<static>  $query
      */
-    public function scopeForTeam(Builder $query, Team $team): void
+    protected function scopeForTeam(Builder $query, Team $team): void
     {
         $query->whereBelongsTo($team);
     }
@@ -129,7 +129,7 @@ class Document extends Model
     /**
      * @param  Builder<static>  $query
      */
-    public function scopeForUser(Builder $query, User $user): void
+    protected function scopeForUser(Builder $query, User $user): void
     {
         $teamIds = $user->teams()->pluck('teams.id');
 

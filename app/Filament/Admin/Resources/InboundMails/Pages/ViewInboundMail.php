@@ -16,6 +16,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Support\Components\ViewComponent;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\File;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -92,7 +93,7 @@ class ViewInboundMail extends ViewRecord
                     return response()->streamDownload(
                         function () use ($export): void {
                             echo (string) file_get_contents($export['path']);
-                            @unlink($export['path']);
+                            File::delete($export['path']);
                         },
                         $export['slug'].'.zip',
                         ['Content-Type' => 'application/zip'],

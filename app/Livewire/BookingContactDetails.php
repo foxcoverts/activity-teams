@@ -39,7 +39,7 @@ class BookingContactDetails extends Component
             403,
         );
 
-        app(AcknowledgePersonalDataAction::class)(auth()->user(), $this->person, $section);
+        resolve(AcknowledgePersonalDataAction::class)(auth()->user(), $this->person, $section);
     }
 
     public function render(): View

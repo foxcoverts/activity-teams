@@ -149,7 +149,7 @@ class Qualification extends Model
     /**
      * @param  Builder<static>  $query
      */
-    public function scopeInDate(Builder $query, ?CarbonInterface $asOf = null): void
+    protected function scopeInDate(Builder $query, ?CarbonInterface $asOf = null): void
     {
         $date = ($asOf ?? now())->toDateString();
 
@@ -173,11 +173,11 @@ class Qualification extends Model
     protected function typeLabel(): Attribute
     {
         return Attribute::get(function (): string {
-            if (! app(QualificationCatalogue::class)->hasFamily((string) $this->kind)) {
+            if (! resolve(QualificationCatalogue::class)->hasFamily((string) $this->kind)) {
                 return '';
             }
 
-            return app(QualificationCatalogue::class)->familySummaryLabel((string) $this->kind);
+            return resolve(QualificationCatalogue::class)->familySummaryLabel((string) $this->kind);
         });
     }
 
@@ -206,11 +206,11 @@ class Qualification extends Model
      */
     public function summaryParts(): array
     {
-        if (! app(QualificationCatalogue::class)->hasFamily((string) $this->kind)) {
+        if (! resolve(QualificationCatalogue::class)->hasFamily((string) $this->kind)) {
             return [];
         }
 
-        $family = app(QualificationCatalogue::class)->family((string) $this->kind);
+        $family = resolve(QualificationCatalogue::class)->family((string) $this->kind);
         $payload = $this->payload ?? [];
         $parts = [];
 
@@ -220,7 +220,7 @@ class Qualification extends Model
 
         if (filled($payload[$family['node_key']] ?? null)) {
             $group = $family['group_key'] !== null ? ($payload[$family['group_key']] ?? null) : null;
-            $parts[] = app(QualificationCatalogue::class)->nodeLabel(
+            $parts[] = resolve(QualificationCatalogue::class)->nodeLabel(
                 (string) $this->kind,
                 is_string($group) ? $group : null,
                 (string) $payload[$family['node_key']],
@@ -239,11 +239,11 @@ class Qualification extends Model
      */
     public function detailFields(): array
     {
-        if (! app(QualificationCatalogue::class)->hasFamily((string) $this->kind)) {
+        if (! resolve(QualificationCatalogue::class)->hasFamily((string) $this->kind)) {
             return [];
         }
 
-        $family = app(QualificationCatalogue::class)->family((string) $this->kind);
+        $family = resolve(QualificationCatalogue::class)->family((string) $this->kind);
         $payload = $this->payload ?? [];
         $fields = [];
 
@@ -261,7 +261,7 @@ class Qualification extends Model
                     'level' => __('Level'),
                     default => __('Category'),
                 },
-                'value' => app(QualificationCatalogue::class)->nodeLabel(
+                'value' => resolve(QualificationCatalogue::class)->nodeLabel(
                     (string) $this->kind,
                     is_string($family['group_key'] ?? null) && is_string($payload[$family['group_key']] ?? null)
                         ? $payload[$family['group_key']]
@@ -290,7 +290,7 @@ class Qualification extends Model
 
     private function normalize(): void
     {
-        $catalogue = app(QualificationCatalogue::class);
+        $catalogue = resolve(QualificationCatalogue::class);
 
         if (! is_string($this->kind) || ! $catalogue->hasFamily($this->kind)) {
             return;
@@ -320,7 +320,7 @@ class Qualification extends Model
 
     private function assertValid(): void
     {
-        $catalogue = app(QualificationCatalogue::class);
+        $catalogue = resolve(QualificationCatalogue::class);
 
         if (! is_string($this->kind) || ! $catalogue->hasFamily($this->kind)) {
             throw ValidationException::withMessages([

@@ -37,6 +37,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Js;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component as LivewireComponent;
@@ -712,7 +713,7 @@ class BookingForm
 
     public static function changeScheduleTimezone(mixed $state, mixed $old, Set $set, Get $get): void
     {
-        if (! filled($state) || ! filled($old) || $state === $old) {
+        if (blank($state) || blank($old) || $state === $old) {
             return;
         }
 
@@ -747,7 +748,7 @@ class BookingForm
                 continue;
             }
 
-            $dateTime = Carbon::parse($data[$key])->setTimezone($timezone);
+            $dateTime = Date::parse($data[$key])->setTimezone($timezone);
             $data["{$prefix}_date"] = $dateTime->toDateString();
             $data["{$prefix}_time"] = $dateTime->format('H:i');
         }
@@ -792,7 +793,7 @@ class BookingForm
             $data['audience_id'] = null;
         } elseif (! static::teamHasCatalogActivities()) {
             // Free-text mode, unless an orphan catalog activity is still selected on edit.
-            if (! filled($selectedActivityId) || ! Activity::query()->whereKey($selectedActivityId)->exists()) {
+            if (blank($selectedActivityId) || ! Activity::query()->whereKey($selectedActivityId)->exists()) {
                 $data['activity_id'] = null;
                 $data['audience_id'] = null;
             }
@@ -834,7 +835,7 @@ class BookingForm
             return null;
         }
 
-        return Carbon::createFromFormat('!Y-m-d H:i', "{$date} {$time}", $timezone) ?: null;
+        return Date::createFromFormat('!Y-m-d H:i', "{$date} {$time}", $timezone) ?: null;
     }
 
     private static function dateValue(mixed $value): ?string
@@ -843,7 +844,7 @@ class BookingForm
             return null;
         }
 
-        return Carbon::parse($value, config('app.timezone'))->toDateString();
+        return Date::parse($value, config('app.timezone'))->toDateString();
     }
 
     private static function timeValue(mixed $value): ?string
@@ -860,7 +861,7 @@ class BookingForm
             return substr((string) $value, 0, 5);
         }
 
-        return Carbon::parse($value, config('app.timezone'))->format('H:i');
+        return Date::parse($value, config('app.timezone'))->format('H:i');
     }
 
     private static function setEndSchedule(Carbon $end, Set $set): void

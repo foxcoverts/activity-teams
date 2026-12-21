@@ -107,7 +107,7 @@ class RespondToBookingAction
         $responder = User::query()->find($attendeeId);
 
         if ($responder instanceof User) {
-            app(ResolveBookingInvitationInbox::class)($this->booking, $responder);
+            resolve(ResolveBookingInvitationInbox::class)($this->booking, $responder);
         }
     }
 }

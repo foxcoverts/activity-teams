@@ -104,7 +104,7 @@ class TaskAssigneePanel extends Component implements HasActions, HasSchemas
                     return;
                 }
 
-                app(AssignTaskAction::class)(
+                resolve(AssignTaskAction::class)(
                     $task,
                     $assignee,
                     $actor,
@@ -136,7 +136,7 @@ class TaskAssigneePanel extends Component implements HasActions, HasSchemas
                     return;
                 }
 
-                app(ClearTaskAssigneeAction::class)($this->task($this->record->getKey()), $actor);
+                resolve(ClearTaskAssigneeAction::class)($this->task($this->record->getKey()), $actor);
                 $this->refreshRecord();
 
                 Notification::make()->success()->title(__('Assignee cleared'))->send();
@@ -173,7 +173,7 @@ class TaskAssigneePanel extends Component implements HasActions, HasSchemas
                     return;
                 }
 
-                app(RespondToTaskAssigneeAction::class)(
+                resolve(RespondToTaskAssigneeAction::class)(
                     $task,
                     $assignee,
                     $status,
@@ -210,7 +210,7 @@ class TaskAssigneePanel extends Component implements HasActions, HasSchemas
                     return;
                 }
 
-                app(ResendTaskIcsAction::class)($task, $actor, force: true);
+                resolve(ResendTaskIcsAction::class)($task, $actor, force: true);
 
                 Notification::make()->success()->title(__('Calendar invite sent'))->send();
             });

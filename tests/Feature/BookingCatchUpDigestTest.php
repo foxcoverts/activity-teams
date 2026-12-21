@@ -41,7 +41,7 @@ class BookingCatchUpDigestTest extends TestCase
 
         $this->travel(1)->days();
 
-        app(CombinedDigest::class)->send($member);
+        resolve(CombinedDigest::class)->send($member);
 
         Mail::assertNothingOutgoing();
         $this->assertNull($this->attendance($booking, $member)->invitation_nudge_tier);
@@ -58,7 +58,7 @@ class BookingCatchUpDigestTest extends TestCase
         $member->notify(new BookingInvitationNotification($booking));
         $member->notifications()->first()->markReadForDelivery();
 
-        app(CombinedDigest::class)->send($member);
+        resolve(CombinedDigest::class)->send($member);
 
         Mail::assertSent(BookingInvitationNudgeMail::class, fn (BookingInvitationNudgeMail $mail): bool => $mail->booking->is($booking)
             && $mail->attendee->is($member)
@@ -85,13 +85,13 @@ class BookingCatchUpDigestTest extends TestCase
         $booking = $this->futureBooking(10);
         $this->invite($booking, $member, ageDays: 4);
 
-        app(CombinedDigest::class)->send($member);
+        resolve(CombinedDigest::class)->send($member);
 
         Mail::assertNothingOutgoing();
 
         $this->travel(4)->days();
         Mail::fake();
-        app(CombinedDigest::class)->send($member->fresh());
+        resolve(CombinedDigest::class)->send($member->fresh());
 
         Mail::assertSent(BookingInvitationNudgeMail::class);
         $this->assertSame(
@@ -108,7 +108,7 @@ class BookingCatchUpDigestTest extends TestCase
         $booking = $this->futureBooking(5);
         $this->invite($booking, $member, ageDays: 10, tier: ScheduleNudgeTier::Week);
 
-        app(CombinedDigest::class)->send($member);
+        resolve(CombinedDigest::class)->send($member);
 
         Mail::assertNothingOutgoing();
     }
@@ -121,7 +121,7 @@ class BookingCatchUpDigestTest extends TestCase
         $booking = $this->futureBooking(5);
         $this->accept($booking, $member);
 
-        app(CombinedDigest::class)->send($member);
+        resolve(CombinedDigest::class)->send($member);
 
         Mail::assertSent(BookingSessionReminderMail::class, fn (BookingSessionReminderMail $mail): bool => $mail->booking->is($booking)
             && str_contains($mail->render(), 'You said you can help with this booking'));
@@ -136,7 +136,7 @@ class BookingCatchUpDigestTest extends TestCase
         $this->assertNotNull($this->attendance($booking, $member)->session_reminded_at);
 
         Mail::fake();
-        app(CombinedDigest::class)->send($member->fresh());
+        resolve(CombinedDigest::class)->send($member->fresh());
         Mail::assertNothingOutgoing();
     }
 
@@ -152,7 +152,7 @@ class BookingCatchUpDigestTest extends TestCase
         $booking = $this->futureBooking(20);
         $this->invite($booking, $member, ageDays: 15);
 
-        app(CombinedDigest::class)->send($member->fresh());
+        resolve(CombinedDigest::class)->send($member->fresh());
 
         Mail::assertNothingOutgoing();
         $this->assertNull($this->attendance($booking, $member)->invitation_nudge_tier);
@@ -169,12 +169,12 @@ class BookingCatchUpDigestTest extends TestCase
 
         $seed = $this->futureBooking(40);
         $this->accept($seed, $member);
-        app(CombinedDigest::class)->send($member);
+        resolve(CombinedDigest::class)->send($member);
         Mail::fake();
 
         $reminderBooking = $this->futureBooking(5);
         $this->accept($reminderBooking, $member);
-        app(CombinedDigest::class)->send($member->fresh());
+        resolve(CombinedDigest::class)->send($member->fresh());
 
         Mail::assertNotSent(BookingSessionReminderMail::class);
         $this->assertNull($this->attendance($reminderBooking, $member)->session_reminded_at);
@@ -201,7 +201,7 @@ class BookingCatchUpDigestTest extends TestCase
             'notified_at' => now()->subDay(),
         ]);
 
-        app(CombinedDigest::class)->send($member);
+        resolve(CombinedDigest::class)->send($member);
 
         Mail::assertQueued(CombinedDigestMail::class, fn (CombinedDigestMail $mail): bool => $mail->outstanding === 1
             && is_array($mail->invitationNudges)
@@ -225,7 +225,7 @@ class BookingCatchUpDigestTest extends TestCase
         $booking = $this->futureBooking(20);
         $this->invite($booking, $member, ageDays: 15);
 
-        app(CombinedDigest::class)->sendAll();
+        resolve(CombinedDigest::class)->sendAll();
 
         Mail::assertSent(BookingInvitationNudgeMail::class);
     }
@@ -237,14 +237,14 @@ class BookingCatchUpDigestTest extends TestCase
         $this->invite($booking, $member, ageDays: 1);
         $attendance = $this->attendance($booking, $member);
 
-        $this->assertNull(app(BookingCatchUp::class)->dueInvitationTier($attendance, $booking));
+        $this->assertNull(resolve(BookingCatchUp::class)->dueInvitationTier($attendance, $booking));
 
         $this->ageAttendance($booking, $member, 30);
         $attendance = $this->attendance($booking, $member);
 
         $this->assertSame(
             ScheduleNudgeTier::TwoMonths,
-            app(BookingCatchUp::class)->dueInvitationTier($attendance, $booking),
+            resolve(BookingCatchUp::class)->dueInvitationTier($attendance, $booking),
         );
     }
 
@@ -264,7 +264,7 @@ class BookingCatchUpDigestTest extends TestCase
                 'updated_at' => now(),
             ]);
 
-        app(CombinedDigest::class)->send($member);
+        resolve(CombinedDigest::class)->send($member);
 
         Mail::assertNothingOutgoing();
         $this->assertNull($this->attendance($booking, $member)->invitation_nudge_tier);

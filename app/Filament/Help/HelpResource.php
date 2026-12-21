@@ -76,7 +76,7 @@ class HelpResource extends Resource
             return false;
         }
 
-        $tour = app(TourRegistry::class)->find((string) $record->getKey());
+        $tour = resolve(TourRegistry::class)->find((string) $record->getKey());
 
         return $tour instanceof Tour && $tour->isOffered($user);
     }
@@ -97,10 +97,10 @@ class HelpResource extends Resource
             return collect();
         }
 
-        $navigator = app(TourNavigator::class);
+        $navigator = resolve(TourNavigator::class);
         $limit = static::getGlobalSearchResultsLimit();
 
-        return app(TourRegistry::class)
+        return resolve(TourRegistry::class)
             ->all()
             ->filter(fn (Tour $tour): bool => $tour->isOffered($user) && $navigator->matchesSearch($tour, $search))
             ->take($limit)
@@ -128,7 +128,7 @@ class HelpResource extends Resource
 
     public static function resolveRecordRouteBinding(int|string $key, ?Closure $modifyQuery = null): ?Model
     {
-        $tour = app(TourRegistry::class)->find((string) $key);
+        $tour = resolve(TourRegistry::class)->find((string) $key);
 
         if ($tour === null) {
             return null;

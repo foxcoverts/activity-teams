@@ -100,7 +100,7 @@ class AdminInvitationTest extends TestCase
 
         $this->expectException(AuthorizationException::class);
 
-        app(SendTeamInvitationAction::class)->addAdmin($oversight, 'Sam', 'x@example.com', true, false);
+        resolve(SendTeamInvitationAction::class)->addAdmin($oversight, 'Sam', 'x@example.com', true, false);
     }
 
     public function test_a_team_manager_cannot_send_a_site_access_invitation(): void
@@ -110,7 +110,7 @@ class AdminInvitationTest extends TestCase
 
         $this->expectException(AuthorizationException::class);
 
-        app(SendTeamInvitationAction::class)->addAdmin($manager, 'Sam', 'x@example.com', false, true);
+        resolve(SendTeamInvitationAction::class)->addAdmin($manager, 'Sam', 'x@example.com', false, true);
     }
 
     public function test_a_suspended_email_is_refused_and_named_as_suspended(): void
@@ -152,7 +152,7 @@ class AdminInvitationTest extends TestCase
         $manager = User::factory()->create();
         $this->team->grant($manager, MembershipRole::Manager);
 
-        app(AcceptTeamInvitationAction::class)->decline($placeholder->invitation);
+        resolve(AcceptTeamInvitationAction::class)->decline($placeholder->invitation);
 
         Notification::assertSentTo($this->admin, TeamInvitationDeclinedNotification::class);
         Notification::assertSentTo($anotherAdmin, TeamInvitationDeclinedNotification::class);
@@ -174,9 +174,9 @@ class AdminInvitationTest extends TestCase
     {
         $manager = User::factory()->create();
         $this->team->grant($manager, MembershipRole::Manager);
-        $placeholder = app(SendTeamInvitationAction::class)->add($manager, $this->team, 'Sam Placeholder', 'new@example.com', MembershipRole::Member);
+        $placeholder = resolve(SendTeamInvitationAction::class)->add($manager, $this->team, 'Sam Placeholder', 'new@example.com', MembershipRole::Member);
 
-        app(AcceptTeamInvitationAction::class)->decline($placeholder->invitation);
+        resolve(AcceptTeamInvitationAction::class)->decline($placeholder->invitation);
 
         Notification::assertSentTo($manager, TeamInvitationDeclinedNotification::class);
         Notification::assertNotSentTo($this->admin, TeamInvitationDeclinedNotification::class);
@@ -186,7 +186,7 @@ class AdminInvitationTest extends TestCase
     {
         $placeholder = $this->inviteAdmin('new@example.com', true, true);
 
-        $user = app(AcceptTeamInvitationAction::class)->createAccount($placeholder->invitation, [
+        $user = resolve(AcceptTeamInvitationAction::class)->createAccount($placeholder->invitation, [
             'email' => 'new@example.com',
             'password' => 'secret-pass-1',
             'timezone' => 'Europe/London',
@@ -205,7 +205,7 @@ class AdminInvitationTest extends TestCase
         $account = User::factory()->create(['oversight' => false, 'is_system_admin' => false]);
         $this->team->grant($account, MembershipRole::Member);
 
-        app(AcceptTeamInvitationAction::class)->claimWith($placeholder->invitation, $account);
+        resolve(AcceptTeamInvitationAction::class)->claimWith($placeholder->invitation, $account);
 
         $this->assertNull(User::query()->find($placeholder->id));
         $this->assertTrue($account->fresh()->hasOversight());
@@ -311,7 +311,7 @@ class AdminInvitationTest extends TestCase
         $placeholder->forceFill(['suspended' => true])->save();
 
         try {
-            app(SendTeamInvitationAction::class)->sendAdmin($this->admin, $placeholder, 'new@example.com');
+            resolve(SendTeamInvitationAction::class)->sendAdmin($this->admin, $placeholder, 'new@example.com');
             $this->fail('Expected a validation error.');
         } catch (ValidationException $validationException) {
             $this->assertStringContainsString('suspended', $validationException->errors()['email'][0]);
@@ -339,7 +339,7 @@ class AdminInvitationTest extends TestCase
         $manager = User::factory()->create();
         $this->team->grant($manager, MembershipRole::Manager);
 
-        $placeholder = app(SendTeamInvitationAction::class)->add($manager, $this->team, 'Sam Placeholder', 'new@example.com', MembershipRole::Member);
+        $placeholder = resolve(SendTeamInvitationAction::class)->add($manager, $this->team, 'Sam Placeholder', 'new@example.com', MembershipRole::Member);
 
         $this->assertFalse($placeholder->oversight);
         $this->assertFalse($placeholder->is_system_admin);
@@ -392,7 +392,7 @@ class AdminInvitationTest extends TestCase
 
     private function inviteAdmin(string $email = 'new@example.com', bool $oversight = false, bool $systemAdmin = true): User
     {
-        return app(SendTeamInvitationAction::class)->addAdmin($this->admin, 'Sam Placeholder', $email, $oversight, $systemAdmin);
+        return resolve(SendTeamInvitationAction::class)->addAdmin($this->admin, 'Sam Placeholder', $email, $oversight, $systemAdmin);
     }
 
     private function acceptUrl(TeamInvitation $invitation): string

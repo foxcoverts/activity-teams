@@ -10,10 +10,10 @@ use App\Models\Team;
 use App\Models\User;
 use App\Models\Venue;
 use App\Services\OpenMeteoWeatherService;
-use Carbon\Carbon;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -27,13 +27,13 @@ class DebriefWeatherSuggestionTest extends TestCase
         parent::setUp();
 
         Cache::flush();
-        Carbon::setTestNow(Carbon::parse('2026-06-15 10:00:00', 'Europe/London'));
+        Date::setTestNow(Date::parse('2026-06-15 10:00:00', 'Europe/London'));
         Filament::setCurrentPanel('teams');
     }
 
     protected function tearDown(): void
     {
-        Carbon::setTestNow();
+        Date::setTestNow();
         parent::tearDown();
     }
 
@@ -67,12 +67,12 @@ class DebriefWeatherSuggestionTest extends TestCase
         ]);
         $booking = Booking::factory()->create([
             'venue_id' => $venue->id,
-            'start_at' => Carbon::parse('2026-06-01 10:00:00', 'Europe/London')->utc(),
-            'end_at' => Carbon::parse('2026-06-01 13:00:00', 'Europe/London')->utc(),
+            'start_at' => Date::parse('2026-06-01 10:00:00', 'Europe/London')->utc(),
+            'end_at' => Date::parse('2026-06-01 13:00:00', 'Europe/London')->utc(),
             'timezone' => 'Europe/London',
         ]);
 
-        $condition = app(OpenMeteoWeatherService::class)->conditionForBooking($booking);
+        $condition = resolve(OpenMeteoWeatherService::class)->conditionForBooking($booking);
 
         $this->assertSame(WeatherCondition::Rain, $condition);
         Http::assertSent(fn ($request): bool => str_starts_with($request->url(), 'https://archive-api.open-meteo.com/v1/archive'));
@@ -91,12 +91,12 @@ class DebriefWeatherSuggestionTest extends TestCase
         ]);
         $booking = Booking::factory()->create([
             'venue_id' => $venue->id,
-            'start_at' => Carbon::parse('2026-06-01 10:00:00', 'Europe/London')->utc(),
-            'end_at' => Carbon::parse('2026-06-01 12:00:00', 'Europe/London')->utc(),
+            'start_at' => Date::parse('2026-06-01 10:00:00', 'Europe/London')->utc(),
+            'end_at' => Date::parse('2026-06-01 12:00:00', 'Europe/London')->utc(),
             'timezone' => 'Europe/London',
         ]);
 
-        $this->assertNull(app(OpenMeteoWeatherService::class)->conditionForBooking($booking));
+        $this->assertNull(resolve(OpenMeteoWeatherService::class)->conditionForBooking($booking));
     }
 
     public function test_an_empty_weather_lookup_clears_the_hint_and_keeps_the_empty_placeholder(): void
@@ -187,8 +187,8 @@ class DebriefWeatherSuggestionTest extends TestCase
         $booking = Booking::factory()->forTeam($team)->confirmed()->create([
             'venue_id' => $venue->id,
             'lead_instructor_id' => $lead->id,
-            'start_at' => Carbon::parse('2026-06-01 10:00:00', 'Europe/London')->utc(),
-            'end_at' => Carbon::parse('2026-06-01 12:00:00', 'Europe/London')->utc(),
+            'start_at' => Date::parse('2026-06-01 10:00:00', 'Europe/London')->utc(),
+            'end_at' => Date::parse('2026-06-01 12:00:00', 'Europe/London')->utc(),
             'timezone' => 'Europe/London',
         ]);
 

@@ -267,7 +267,7 @@ class TaskManagementTest extends TestCase
             ->assertDontSee(__('Location'))
             ->assertDontSee('View Map');
 
-        $ics = app(TaskIcsFactory::class)->make([$task->fresh(['venue', 'bookings', 'attendance'])], 'Tasks');
+        $ics = resolve(TaskIcsFactory::class)->make([$task->fresh(['venue', 'bookings', 'attendance'])], 'Tasks');
         $this->assertStringContainsString('BEGIN:VTODO', $ics);
         $this->assertStringNotContainsString('LOCATION', $ics);
 

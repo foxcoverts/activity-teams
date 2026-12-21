@@ -726,7 +726,7 @@ class NewsPostsTest extends TestCase
         $this->assertNotNull($row->data['url']);
 
         Mail::fake();
-        app(CombinedDigest::class)->send($member);
+        resolve(CombinedDigest::class)->send($member);
         Mail::assertNothingOutgoing();
 
         Filament::setCurrentPanel('member');
@@ -752,10 +752,10 @@ class NewsPostsTest extends TestCase
         Livewire::test(ViewNewsPost::class, ['record' => $post->slug])
             ->callAction('publish');
 
-        app(CombinedDigest::class)->send($member);
+        resolve(CombinedDigest::class)->send($member);
 
         /** @var ArrayTransport $transport */
-        $transport = app(Factory::class)->mailer()->getSymfonyTransport();
+        $transport = resolve(Factory::class)->mailer()->getSymfonyTransport();
 
         $sent = $transport->messages();
         $this->assertCount(1, $sent);
@@ -862,7 +862,7 @@ class NewsPostsTest extends TestCase
 
     public function test_due_news_job_is_scheduled_every_minute_without_overlapping(): void
     {
-        $event = collect(app(Schedule::class)->events())
+        $event = collect(resolve(Schedule::class)->events())
             ->first(fn (object $event): bool => str_contains((string) $event->description, 'NotifyDueNewsPosts'));
 
         $this->assertNotNull($event);

@@ -187,7 +187,7 @@ class TaskRelatedBookings extends Component implements HasActions, HasSchemas
     {
         return $this->candidateQuery($task)
             ->with(['activity', 'audience'])
-            ->orderBy('start_at')
+            ->oldest('start_at')
             ->get();
     }
 
@@ -221,7 +221,7 @@ class TaskRelatedBookings extends Component implements HasActions, HasSchemas
             return false;
         }
 
-        return $booking->end_at !== null && $booking->end_at->greaterThanOrEqualTo(now()->startOfDay());
+        return $booking->end_at !== null && $booking->end_at->greaterThanOrEqualTo(today());
     }
 
     private function urlFor(Booking $booking, Task $task): string

@@ -46,7 +46,7 @@ class CreateTask extends CreateRecord
         $team = Filament::getTenant();
         abort_unless($team instanceof Team, 404);
 
-        return app(SaveTaskDetailsAction::class)->create(
+        return resolve(SaveTaskDetailsAction::class)->create(
             $data,
             $team,
             $this->assigneeIdForCreate,

@@ -245,7 +245,7 @@ class ManageBookingAttendanceTour implements Tour
                 $excludeCurrent && $current instanceof Booking,
                 fn ($bookings) => $bookings->whereKeyNot($current->getKey()),
             )
-            ->orderByDesc('start_at')
+            ->latest('start_at')
             ->first();
     }
 
@@ -274,7 +274,7 @@ class ManageBookingAttendanceTour implements Tour
         }
 
         try {
-            $route = app(Router::class)->getRoutes()->match(Request::create($path, 'GET'));
+            $route = resolve(Router::class)->getRoutes()->match(Request::create($path, 'GET'));
         } catch (\Throwable) {
             return null;
         }

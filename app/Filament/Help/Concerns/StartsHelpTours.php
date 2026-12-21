@@ -39,8 +39,8 @@ trait StartsHelpTours
     public function resumeTour(string $key, int $stepIndex = 0, ?string $clientPageClass = null): void
     {
         $user = $this->helpUser();
-        $tour = app(TourRegistry::class)->find($key);
-        $navigator = app(TourNavigator::class);
+        $tour = resolve(TourRegistry::class)->find($key);
+        $navigator = resolve(TourNavigator::class);
 
         if ($user === null || $tour === null) {
             return;
@@ -61,7 +61,7 @@ trait StartsHelpTours
             return;
         }
 
-        app(TourCompletions::class)->forget($user, $key);
+        resolve(TourCompletions::class)->forget($user, $key);
 
         $this->js(
             '(function(payload){var run=function(){window.beginAppTourHandoff(payload)};'
@@ -82,13 +82,13 @@ trait StartsHelpTours
     public function dismissTour(string $key): void
     {
         $user = $this->helpUser();
-        $tour = app(TourRegistry::class)->find($key);
+        $tour = resolve(TourRegistry::class)->find($key);
 
         if ($user === null || $tour === null) {
             return;
         }
 
-        app(TourCompletions::class)->skip($user, $key);
+        resolve(TourCompletions::class)->skip($user, $key);
         $this->dormantTourKey = null;
         $this->dormantStepIndex = null;
         $this->js('window.clearAppTourProgress()');
@@ -113,8 +113,8 @@ trait StartsHelpTours
     private function beginTour(string $key): void
     {
         $user = $this->helpUser();
-        $tour = app(TourRegistry::class)->find($key);
-        $navigator = app(TourNavigator::class);
+        $tour = resolve(TourRegistry::class)->find($key);
+        $navigator = resolve(TourNavigator::class);
 
         if ($user === null || $tour === null) {
             return;
@@ -132,7 +132,7 @@ trait StartsHelpTours
             return;
         }
 
-        app(TourCompletions::class)->forget($user, $key);
+        resolve(TourCompletions::class)->forget($user, $key);
         $this->dormantTourKey = null;
         $this->dormantStepIndex = null;
 
@@ -164,7 +164,7 @@ trait StartsHelpTours
      */
     protected function helpContextPageClass(): ?string
     {
-        return app(TourNavigator::class)->contextPageClassFromReferer();
+        return resolve(TourNavigator::class)->contextPageClassFromReferer();
     }
 
     protected function helpContextUrl(): ?string
@@ -183,7 +183,7 @@ trait StartsHelpTours
     protected function helpAvailabilityPageClass(Tour $tour): ?string
     {
         $context = $this->helpContextPageClass();
-        $navigator = app(TourNavigator::class);
+        $navigator = resolve(TourNavigator::class);
 
         if ($navigator->matchesPage($tour, $context)) {
             return $context;

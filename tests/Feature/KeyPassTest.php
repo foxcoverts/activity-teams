@@ -262,7 +262,7 @@ class KeyPassTest extends TestCase
         $ring = $this->heldRing($placeholder, $key);
         $account = User::factory()->create();
 
-        app(AcceptTeamInvitationAction::class)->claimWith($invitation, $account);
+        resolve(AcceptTeamInvitationAction::class)->claimWith($invitation, $account);
 
         $this->assertSame($account->id, $ring->fresh()->holder_id);
         Notification::assertNothingSent();

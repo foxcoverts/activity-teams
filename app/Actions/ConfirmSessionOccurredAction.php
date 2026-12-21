@@ -32,7 +32,7 @@ class ConfirmSessionOccurredAction
         $booking->status = BookingStatus::Confirmed;
         $booking->save();
 
-        app(ClearLeadNeeded::class)($booking->fresh());
+        resolve(ClearLeadNeeded::class)($booking->fresh());
         ManagerAttention::flush($booking->team_id);
 
         event(new BookingConfirmed(

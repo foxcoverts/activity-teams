@@ -24,7 +24,7 @@ trait AttachesTaskCalendar
         $assignee = $this->assignee();
         $method = $this->calendarMethod();
 
-        $ics = app(TaskIcsFactory::class)->make(
+        $ics = resolve(TaskIcsFactory::class)->make(
             [$task],
             $task->summary,
             method: $method,

@@ -145,7 +145,7 @@ class Activity extends Model
     /**
      * @param  Builder<static>  $query
      */
-    public function scopeWithAudiences(Builder $query): void
+    protected function scopeWithAudiences(Builder $query): void
     {
         $query->whereHas('activityAudiences');
     }

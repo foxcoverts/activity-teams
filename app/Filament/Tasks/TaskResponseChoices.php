@@ -48,7 +48,7 @@ class TaskResponseChoices
                 $via = $livewire instanceof DashboardSection ? 'dashboard' : 'view';
 
                 try {
-                    app(RespondToTaskAssigneeAction::class)(
+                    resolve(RespondToTaskAssigneeAction::class)(
                         $record,
                         $user,
                         $status,

@@ -10,7 +10,7 @@ use App\Models\Booking;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Tests\TestCase;
 
 class MobileBookingPersonSnapshotTest extends TestCase
@@ -45,7 +45,7 @@ class MobileBookingPersonSnapshotTest extends TestCase
 
     public function test_attendee_warms_the_leads_emergency_contact_the_evening_before_without_online_access(): void
     {
-        $this->travelTo(Carbon::parse('2026-11-09 20:00:00', 'Europe/London'));
+        $this->travelTo(Date::parse('2026-11-09 20:00:00', 'Europe/London'));
         $this->actingAs($this->attendee);
 
         $this->getJson(route('mobile.data.booking.person', [$this->booking, $this->lead]))
@@ -79,7 +79,7 @@ class MobileBookingPersonSnapshotTest extends TestCase
     public function test_lead_warms_an_emergency_only_attendee_who_cannot_be_opened_tonight(): void
     {
         $this->attendee->forceFill(['phone' => null])->save();
-        $this->travelTo(Carbon::parse('2026-11-09 20:00:00', 'Europe/London'));
+        $this->travelTo(Date::parse('2026-11-09 20:00:00', 'Europe/London'));
         $this->actingAs($this->lead);
 
         $row = $this->getJson(route('mobile.data.booking', $this->booking))
@@ -107,7 +107,7 @@ class MobileBookingPersonSnapshotTest extends TestCase
     {
         $manager = $this->person('Morgan Manager', '07000555666', '07111555666', MembershipRole::Manager);
         $this->attend($manager);
-        $this->travelTo(Carbon::parse('2026-11-10 09:00:00', 'Europe/London'));
+        $this->travelTo(Date::parse('2026-11-10 09:00:00', 'Europe/London'));
         $this->actingAs($this->attendee);
 
         $this->getJson(route('mobile.data.booking.person', [$this->booking, $manager]))
@@ -120,7 +120,7 @@ class MobileBookingPersonSnapshotTest extends TestCase
     {
         $manager = $this->person('Morgan Manager', '07000555666', '07111555666', MembershipRole::Manager);
         $this->attend($manager);
-        $this->travelTo(Carbon::parse('2026-11-09 20:00:00', 'Europe/London'));
+        $this->travelTo(Date::parse('2026-11-09 20:00:00', 'Europe/London'));
         $this->actingAs($manager);
 
         $this->getJson(route('mobile.data.booking.person', [$this->booking, $this->attendee]))
@@ -132,7 +132,7 @@ class MobileBookingPersonSnapshotTest extends TestCase
 
     public function test_bookings_beyond_tomorrow_cannot_be_warmed(): void
     {
-        $this->travelTo(Carbon::parse('2026-11-08 23:59:00', 'Europe/London'));
+        $this->travelTo(Date::parse('2026-11-08 23:59:00', 'Europe/London'));
         $this->actingAs($this->attendee);
 
         $this->getJson(route('mobile.data.booking.person', [$this->booking, $this->lead]))
@@ -141,7 +141,7 @@ class MobileBookingPersonSnapshotTest extends TestCase
 
     public function test_bookings_that_have_ended_cannot_be_warmed(): void
     {
-        $this->travelTo(Carbon::parse('2026-11-11 00:00:00', 'Europe/London'));
+        $this->travelTo(Date::parse('2026-11-11 00:00:00', 'Europe/London'));
         $this->actingAs($this->attendee);
 
         $this->getJson(route('mobile.data.booking.person', [$this->booking, $this->lead]))
@@ -151,7 +151,7 @@ class MobileBookingPersonSnapshotTest extends TestCase
     public function test_cancelled_bookings_cannot_be_warmed(): void
     {
         $this->booking->forceFill(['status' => BookingStatus::Cancelled])->save();
-        $this->travelTo(Carbon::parse('2026-11-10 09:00:00', 'Europe/London'));
+        $this->travelTo(Date::parse('2026-11-10 09:00:00', 'Europe/London'));
         $this->actingAs($this->attendee);
 
         $this->getJson(route('mobile.data.booking.person', [$this->booking, $this->lead]))
@@ -163,7 +163,7 @@ class MobileBookingPersonSnapshotTest extends TestCase
         $this->booking->attendees()->updateExistingPivot($this->attendee->getKey(), [
             'status' => BookingAttendeeStatus::Declined->value,
         ]);
-        $this->travelTo(Carbon::parse('2026-11-10 09:00:00', 'Europe/London'));
+        $this->travelTo(Date::parse('2026-11-10 09:00:00', 'Europe/London'));
         $this->actingAs($this->attendee);
 
         $this->getJson(route('mobile.data.booking.person', [$this->booking, $this->lead]))
@@ -173,7 +173,7 @@ class MobileBookingPersonSnapshotTest extends TestCase
     public function test_suspended_people_cannot_be_warmed(): void
     {
         $this->lead->forceFill(['suspended' => true])->save();
-        $this->travelTo(Carbon::parse('2026-11-10 09:00:00', 'Europe/London'));
+        $this->travelTo(Date::parse('2026-11-10 09:00:00', 'Europe/London'));
         $this->actingAs($this->attendee);
 
         $this->getJson(route('mobile.data.booking.person', [$this->booking, $this->lead]))
@@ -184,7 +184,7 @@ class MobileBookingPersonSnapshotTest extends TestCase
     {
         $other = $this->person('Other Attendee', '07000999888', '07111999888');
         $this->attend($other);
-        $this->travelTo(Carbon::parse('2026-11-10 09:00:00', 'Europe/London'));
+        $this->travelTo(Date::parse('2026-11-10 09:00:00', 'Europe/London'));
         $this->actingAs($this->attendee);
 
         $this->getJson(route('mobile.data.booking.person', [$this->booking, $other]))
@@ -196,7 +196,7 @@ class MobileBookingPersonSnapshotTest extends TestCase
         $declined = $this->person('Dee Declined', '07000777888', '07111777888');
         $this->attend($declined, BookingAttendeeStatus::Declined);
         $stranger = $this->person('Sam Stranger', '07000000001', '07111000001');
-        $this->travelTo(Carbon::parse('2026-11-10 09:00:00', 'Europe/London'));
+        $this->travelTo(Date::parse('2026-11-10 09:00:00', 'Europe/London'));
         $this->actingAs($this->attendee);
 
         $this->getJson(route('mobile.data.booking.person', [$this->booking, $declined]))
@@ -208,7 +208,7 @@ class MobileBookingPersonSnapshotTest extends TestCase
     public function test_outsiders_cannot_read_snapshots(): void
     {
         $outsider = User::factory()->teamMember(Team::factory()->create())->create();
-        $this->travelTo(Carbon::parse('2026-11-10 09:00:00', 'Europe/London'));
+        $this->travelTo(Date::parse('2026-11-10 09:00:00', 'Europe/London'));
         $this->actingAs($outsider);
 
         $this->getJson(route('mobile.data.booking.person', [$this->booking, $this->lead]))
@@ -217,7 +217,7 @@ class MobileBookingPersonSnapshotTest extends TestCase
 
     public function test_agenda_rows_carry_the_warm_horizon_and_viewer(): void
     {
-        $this->travelTo(Carbon::parse('2026-11-09 20:00:00', 'Europe/London'));
+        $this->travelTo(Date::parse('2026-11-09 20:00:00', 'Europe/London'));
         $this->actingAs($this->attendee);
 
         $this->getJson(route('mobile.data.bookings'))
@@ -233,14 +233,14 @@ class MobileBookingPersonSnapshotTest extends TestCase
     public function test_agenda_keeps_a_booking_still_current_in_its_own_timezone(): void
     {
         $booking = Booking::factory()->forTeam($this->team)->confirmed()->create([
-            'start_at' => Carbon::parse('2026-11-10 13:00', 'America/Los_Angeles'),
-            'end_at' => Carbon::parse('2026-11-10 15:30', 'America/Los_Angeles'),
+            'start_at' => Date::parse('2026-11-10 13:00', 'America/Los_Angeles'),
+            'end_at' => Date::parse('2026-11-10 15:30', 'America/Los_Angeles'),
             'timezone' => 'America/Los_Angeles',
         ]);
         $booking->attendees()->attach($this->attendee->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
 
         // 01:00 UTC on 11 November is still the afternoon of 10 November in Los Angeles.
-        $this->travelTo(Carbon::parse('2026-11-11 01:00:00', 'UTC'));
+        $this->travelTo(Date::parse('2026-11-11 01:00:00', 'UTC'));
         $this->actingAs($this->attendee);
 
         $ids = $this->getJson(route('mobile.data.bookings'))->assertOk()->collect('bookings')->pluck('id');

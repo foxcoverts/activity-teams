@@ -48,7 +48,7 @@ final class ToursPlugin implements Plugin
 
     public function boot(Panel $panel): void
     {
-        app(TourRegistry::class)->registerTours($this->tours);
+        resolve(TourRegistry::class)->registerTours($this->tours);
 
         if (self::$hooksRegistered) {
             return;

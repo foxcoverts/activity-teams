@@ -39,6 +39,6 @@ class DebriefsDueWidget extends DashboardSection
      */
     protected function outstanding(User $user): Collection
     {
-        return app(DebriefCatchUp::class)->outstandingLedBy($user);
+        return resolve(DebriefCatchUp::class)->outstandingLedBy($user);
     }
 }

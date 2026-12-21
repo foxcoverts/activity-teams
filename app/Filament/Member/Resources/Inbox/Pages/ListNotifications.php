@@ -37,7 +37,7 @@ class ListNotifications extends ListRecords
             return;
         }
 
-        app(MemberDashboard::class, ['user' => $user])->markRead([$id]);
+        resolve(MemberDashboard::class, ['user' => $user])->markRead([$id]);
         RefreshesNavigationChrome::dispatch($this);
         $this->dispatch('inbox-updated');
     }

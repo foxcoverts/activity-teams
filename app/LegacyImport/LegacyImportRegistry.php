@@ -57,7 +57,7 @@ final class LegacyImportRegistry
 
             /** @var class-string<Importer> $class */
             $class = $definitions[$key]['class'];
-            $importers[] = app($class);
+            $importers[] = resolve($class);
         }
 
         return $importers;

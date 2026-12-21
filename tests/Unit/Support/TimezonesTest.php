@@ -3,14 +3,14 @@
 namespace Tests\Unit\Support;
 
 use App\Support\Timezones;
-use Carbon\Carbon;
+use Illuminate\Support\Facades\Date;
 use Tests\TestCase;
 
 class TimezonesTest extends TestCase
 {
     protected function tearDown(): void
     {
-        Carbon::setTestNow();
+        Date::setTestNow();
 
         parent::tearDown();
     }
@@ -41,10 +41,10 @@ class TimezonesTest extends TestCase
 
     public function test_the_offset_follows_daylight_saving(): void
     {
-        Carbon::setTestNow('2026-01-15');
+        Date::setTestNow('2026-01-15');
         $this->assertStringEndsWith('(+00:00)', Timezones::groups()['Europe']['Europe/London']);
 
-        Carbon::setTestNow('2026-07-15');
+        Date::setTestNow('2026-07-15');
         $this->assertStringEndsWith('(+01:00)', Timezones::groups()['Europe']['Europe/London']);
     }
 

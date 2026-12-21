@@ -30,7 +30,7 @@ final class BookingsImporter implements Importer
         $team = $context->dryRun ? null : $context->team();
         $importedBookingIds = [];
 
-        foreach ($context->legacy()->table('bookings')->orderBy('start_at')->get() as $legacyBooking) {
+        foreach ($context->legacy()->table('bookings')->oldest('start_at')->get() as $legacyBooking) {
             $mapping = ActivityMapping::for(
                 $legacyBooking->activity,
                 $legacyBooking->group_name,

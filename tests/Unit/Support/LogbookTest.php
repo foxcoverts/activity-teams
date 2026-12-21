@@ -11,7 +11,7 @@ use App\Models\User;
 use App\Models\Venue;
 use App\Support\Logbook;
 use App\Support\MailPreference;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -28,7 +28,7 @@ class LogbookTest extends TestCase
 
     protected function tearDown(): void
     {
-        Carbon::setTestNow();
+        Date::setTestNow();
 
         parent::tearDown();
     }
@@ -60,7 +60,7 @@ class LogbookTest extends TestCase
         string $timezone,
         bool $expected,
     ): void {
-        Carbon::setTestNow($now);
+        Date::setTestNow($now);
 
         $booking = new Booking([
             'end_at' => $endAt,

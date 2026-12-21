@@ -91,7 +91,7 @@ class TwoFactorAuthenticationTest extends TestCase
         $user->notify(new EmailAuthenticationCodeNotification('146084', 4));
 
         /** @var ArrayTransport $transport */
-        $transport = app(Factory::class)->mailer()->getSymfonyTransport();
+        $transport = resolve(Factory::class)->mailer()->getSymfonyTransport();
         $sent = $transport->messages()->last()->getOriginalMessage();
 
         $this->assertSame('"146084"; origin="https://example.com"', $sent->getHeaders()->getHeaderBody(OtpTokenHeader::NAME));
@@ -113,7 +113,7 @@ class TwoFactorAuthenticationTest extends TestCase
         config(['auth.admin_requires_two_factor' => true]);
 
         $admin = User::factory()->systemAdmin()->create();
-        $admin->saveAppAuthenticationSecret(app(AppAuthentication::class)->generateSecret());
+        $admin->saveAppAuthenticationSecret(resolve(AppAuthentication::class)->generateSecret());
 
         $this->actingAs($admin)
             ->get('/admin')

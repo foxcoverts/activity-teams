@@ -50,6 +50,6 @@ abstract class DashboardSection extends Widget implements HasActions, HasSchemas
         $user = auth()->user();
         assert($user instanceof User);
 
-        return app(MemberDashboard::class, ['user' => $user]);
+        return resolve(MemberDashboard::class, ['user' => $user]);
     }
 }

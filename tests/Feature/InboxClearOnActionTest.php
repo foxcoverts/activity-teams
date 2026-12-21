@@ -124,7 +124,7 @@ class InboxClearOnActionTest extends TestCase
         $holder = User::factory()->teamMember($team)->create();
         $ring = Key::factory()->unlocks($lock)->heldBy($holder)->create();
 
-        app(DeleteUserAction::class)->delete($holder, $holder, 'password');
+        resolve(DeleteUserAction::class)->delete($holder, $holder, 'password');
 
         $this->assertSame(1, $manager->unreadNotifications()->where('type', KeyHolderLeavingNotification::class)->count());
 
@@ -142,7 +142,7 @@ class InboxClearOnActionTest extends TestCase
         $first = Key::factory()->unlocks($lock)->heldBy($holder)->create(['name' => 'First']);
         $second = Key::factory()->unlocks($lock)->heldBy($holder)->create(['name' => 'Second']);
 
-        app(DeleteUserAction::class)->delete($holder, $holder, 'password');
+        resolve(DeleteUserAction::class)->delete($holder, $holder, 'password');
 
         $this->assertSame(1, $manager->unreadNotifications()->where('type', KeyHolderLeavingNotification::class)->count());
 
@@ -180,7 +180,7 @@ class InboxClearOnActionTest extends TestCase
         $team = $manager->managedTeams()->firstOrFail();
         $replacement = User::factory()->teamMember($team)->create();
 
-        app(DeleteUserAction::class)->delete($manager, $manager, 'password');
+        resolve(DeleteUserAction::class)->delete($manager, $manager, 'password');
 
         $this->assertSame(1, $admin->unreadNotifications()->where('type', LastManagerLeavingNotification::class)->count());
 

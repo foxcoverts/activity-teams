@@ -95,7 +95,7 @@ class SystemAdminTeamPermissionsTest extends TestCase
         $this->assertFalse(CompleteDebriefFilamentAction::isAvailable($booking, $this->admin));
 
         try {
-            app(ConfirmAttendanceAction::class)($booking, $this->admin, [
+            resolve(ConfirmAttendanceAction::class)($booking, $this->admin, [
                 (string) $member->id => ConfirmAttendanceAction::MARK_CONFIRM,
             ]);
             $this->fail('System admin confirmed attendance without managing the team.');
@@ -104,7 +104,7 @@ class SystemAdminTeamPermissionsTest extends TestCase
         }
 
         try {
-            app(CompleteDebriefAction::class)($booking, $this->admin, [
+            resolve(CompleteDebriefAction::class)($booking, $this->admin, [
                 'hours' => 2,
                 'participant_count' => 4,
                 'weather' => WeatherCondition::ClearSky,

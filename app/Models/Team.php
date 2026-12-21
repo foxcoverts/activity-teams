@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -150,7 +151,7 @@ class Team extends Model implements HasAvatar
             return null;
         }
 
-        return Carbon::parse($value['activated_at']);
+        return Date::parse($value['activated_at']);
     }
 
     public function enableFeature(TeamFeature $feature, ?CarbonInterface $activatedAt = null): void
@@ -282,7 +283,7 @@ class Team extends Model implements HasAvatar
      */
     public function members(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'team_user')
+        return $this->belongsToMany(User::class, TeamMembership::class)
             ->withPivot(['id', 'role', 'left_at'])
             ->withTimestamps()
             ->wherePivotNull('left_at')
@@ -604,7 +605,7 @@ class Team extends Model implements HasAvatar
         $membership->save();
 
         if ($role === MembershipRole::Manager) {
-            app(ResolveLastManagerLeavingInbox::class)($this);
+            resolve(ResolveLastManagerLeavingInbox::class)($this);
         }
 
         return $membership;

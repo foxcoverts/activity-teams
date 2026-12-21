@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 
 /**
  * @property string $id
@@ -164,7 +165,7 @@ class LogbookEntry extends Model
             ? substr((string) $this->start_time, 0, 8)
             : '00:00:00';
 
-        return Carbon::parse($date.' '.$time, $this->sessionTimezone());
+        return Date::parse($date.' '.$time, $this->sessionTimezone());
     }
 
     public function hasStartTime(): bool

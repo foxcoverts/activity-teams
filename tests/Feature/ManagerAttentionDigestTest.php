@@ -35,7 +35,7 @@ class ManagerAttentionDigestTest extends TestCase
         $team = $manager->managedTeams()->first();
         $booking = $this->unstaffedBooking($team, days: 20);
 
-        app(CombinedDigest::class)->send($manager);
+        resolve(CombinedDigest::class)->send($manager);
 
         Mail::assertQueued(ManagerAttentionNudgeMail::class, fn (ManagerAttentionNudgeMail $mail): bool => $mail->booking->is($booking)
             && $mail->triage === TentativeTriage::Unstaffed
@@ -66,7 +66,7 @@ class ManagerAttentionDigestTest extends TestCase
         $this->unstaffedBooking($firstTeam, days: 20, label: 'Alpha session');
         $this->unstaffedBooking($secondTeam, days: 21, label: 'Bravo session');
 
-        app(CombinedDigest::class)->send($manager);
+        resolve(CombinedDigest::class)->send($manager);
 
         Mail::assertQueued(CombinedDigestMail::class, 2);
         Mail::assertQueued(CombinedDigestMail::class, fn (CombinedDigestMail $mail): bool => $mail->team?->is($firstTeam)
@@ -96,7 +96,7 @@ class ManagerAttentionDigestTest extends TestCase
             'notified_at' => now()->subDay(),
         ]);
 
-        app(CombinedDigest::class)->send($manager);
+        resolve(CombinedDigest::class)->send($manager);
 
         Mail::assertQueued(CombinedDigestMail::class, function (CombinedDigestMail $mail): bool {
             $html = $mail->render();
@@ -140,7 +140,7 @@ class ManagerAttentionDigestTest extends TestCase
             'notified_at' => now()->subDay(),
         ]);
 
-        app(CombinedDigest::class)->send($manager);
+        resolve(CombinedDigest::class)->send($manager);
 
         Mail::assertNothingOutgoing();
     }
@@ -153,7 +153,7 @@ class ManagerAttentionDigestTest extends TestCase
         $team = $manager->managedTeams()->first();
         $this->unstaffedBooking($team, days: 120, ageDays: 60);
 
-        app(CombinedDigest::class)->send($manager);
+        resolve(CombinedDigest::class)->send($manager);
 
         Mail::assertNothingOutgoing();
     }
@@ -166,7 +166,7 @@ class ManagerAttentionDigestTest extends TestCase
         $team = $manager->managedTeams()->first();
         $this->unstaffedBooking($team, days: 20, ageDays: 0);
 
-        app(CombinedDigest::class)->send($manager);
+        resolve(CombinedDigest::class)->send($manager);
 
         Mail::assertNothingOutgoing();
     }
@@ -187,7 +187,7 @@ class ManagerAttentionDigestTest extends TestCase
             'notified_at' => now()->subDays(30),
         ]);
 
-        app(CombinedDigest::class)->send($manager);
+        resolve(CombinedDigest::class)->send($manager);
 
         Mail::assertNothingOutgoing();
     }
@@ -200,7 +200,7 @@ class ManagerAttentionDigestTest extends TestCase
         $team = $manager->managedTeams()->first();
         $booking = $this->unstaffedBooking($team, days: 16);
 
-        app(CombinedDigest::class)->send($manager);
+        resolve(CombinedDigest::class)->send($manager);
 
         Mail::assertQueued(ManagerAttentionNudgeMail::class, fn (ManagerAttentionNudgeMail $mail): bool => $mail->triage === TentativeTriage::Unstaffed);
 
@@ -212,7 +212,7 @@ class ManagerAttentionDigestTest extends TestCase
         Mail::fake();
         $this->travel(3)->days();
 
-        app(CombinedDigest::class)->send($manager->fresh());
+        resolve(CombinedDigest::class)->send($manager->fresh());
 
         Mail::assertQueued(ManagerAttentionNudgeMail::class, fn (ManagerAttentionNudgeMail $mail): bool => $mail->booking->is($booking)
             && $mail->triage === TentativeTriage::AtRisk
@@ -246,7 +246,7 @@ class ManagerAttentionDigestTest extends TestCase
 
         $manager->notify(new LeadNeededNotification($booking, null));
 
-        app(CombinedDigest::class)->send($manager);
+        resolve(CombinedDigest::class)->send($manager);
 
         Mail::assertNotQueued(LeadNeededMail::class);
         Mail::assertQueued(ManagerAttentionNudgeMail::class, fn (ManagerAttentionNudgeMail $mail): bool => $mail->booking->is($booking)
@@ -270,7 +270,7 @@ class ManagerAttentionDigestTest extends TestCase
 
         $booking = $this->unstaffedBooking($team, days: 20);
 
-        app(CombinedDigest::class)->send($first);
+        resolve(CombinedDigest::class)->send($first);
 
         Mail::assertQueued(ManagerAttentionNudgeMail::class);
         $this->assertTrue(
@@ -286,7 +286,7 @@ class ManagerAttentionDigestTest extends TestCase
         );
 
         Mail::fake();
-        app(CombinedDigest::class)->send($second);
+        resolve(CombinedDigest::class)->send($second);
 
         Mail::assertQueued(ManagerAttentionNudgeMail::class, fn (ManagerAttentionNudgeMail $mail): bool => $mail->booking->is($booking));
     }
@@ -305,7 +305,7 @@ class ManagerAttentionDigestTest extends TestCase
             MailChannel::BookingsDigest->value => '0',
         ]);
 
-        app(CombinedDigest::class)->send($manager->fresh());
+        resolve(CombinedDigest::class)->send($manager->fresh());
 
         Mail::assertQueued(ManagerAttentionNudgeMail::class);
     }
@@ -318,7 +318,7 @@ class ManagerAttentionDigestTest extends TestCase
         $team = $manager->managedTeams()->first();
         $this->unstaffedBooking($team, days: 20);
 
-        app(CombinedDigest::class)->sendAll();
+        resolve(CombinedDigest::class)->sendAll();
 
         Mail::assertQueued(ManagerAttentionNudgeMail::class);
     }

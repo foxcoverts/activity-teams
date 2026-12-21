@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\Booking;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Date;
 use Sabre\VObject\Component\VEvent;
 use Sabre\VObject\Node;
 
@@ -38,7 +39,7 @@ class InboundCalendarEvent
     {
         $dtstamp = $this->stringProperty($this->vevent, 'DTSTAMP');
 
-        return $dtstamp !== null ? Carbon::parse($dtstamp) : null;
+        return $dtstamp !== null ? Date::parse($dtstamp) : null;
     }
 
     /**

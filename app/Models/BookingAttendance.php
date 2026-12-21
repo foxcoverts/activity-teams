@@ -88,7 +88,7 @@ class BookingAttendance extends Pivot
             $attendee = $attendance->user ?? User::query()->find($attendance->user_id);
 
             if ($booking instanceof Booking && $attendee instanceof User) {
-                app(ResolveBookingInvitationInbox::class)($booking, $attendee);
+                resolve(ResolveBookingInvitationInbox::class)($booking, $attendee);
             }
         });
     }

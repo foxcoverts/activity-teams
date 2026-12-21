@@ -60,7 +60,7 @@ final class EmailReplyParser
             return $result;
         }
 
-        if (! filled($emailBodyFallback)) {
+        if (blank($emailBodyFallback)) {
             return $result;
         }
 

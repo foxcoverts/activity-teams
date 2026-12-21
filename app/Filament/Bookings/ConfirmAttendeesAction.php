@@ -79,7 +79,7 @@ class ConfirmAttendeesAction
                                 ->visible(fn (Get $get): bool => (bool) $get('show_add_person'))
                                 ->live()
                                 ->afterStateUpdated(function (?string $state, Get $get, Set $set): void {
-                                    if (! filled($state)) {
+                                    if (blank($state)) {
                                         return;
                                     }
 
@@ -136,7 +136,7 @@ class ConfirmAttendeesAction
                     ...self::marksFromRows($data['confirmed'] ?? [], ConfirmAttendanceAction::MARK_CONFIRM),
                 ];
 
-                app(ConfirmAttendanceAction::class)($record, $actor, $marks);
+                resolve(ConfirmAttendanceAction::class)($record, $actor, $marks);
 
                 Notification::make()
                     ->success()

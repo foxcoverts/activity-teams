@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\Task;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Date;
 use Sabre\VObject\Component\VTodo;
 use Sabre\VObject\Node;
 
@@ -38,7 +39,7 @@ class InboundCalendarTodo
     {
         $dtstamp = $this->stringProperty($this->vtodo, 'DTSTAMP');
 
-        return $dtstamp !== null ? Carbon::parse($dtstamp) : null;
+        return $dtstamp !== null ? Date::parse($dtstamp) : null;
     }
 
     /**

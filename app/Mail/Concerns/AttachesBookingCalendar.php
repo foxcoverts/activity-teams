@@ -24,7 +24,7 @@ trait AttachesBookingCalendar
         $attendee = $this->attendee();
         $method = $this->calendarMethod();
 
-        $ics = app(BookingIcsFactory::class)->make(
+        $ics = resolve(BookingIcsFactory::class)->make(
             [$booking],
             $booking->activityTitle(),
             method: $method,

@@ -93,7 +93,7 @@ final class WeatherEntry
 
     public static function refresh(Booking $record): void
     {
-        app(OpenMeteoWeatherService::class)->forecastsForBooking($record);
+        resolve(OpenMeteoWeatherService::class)->forecastsForBooking($record);
         self::$resolved?->offsetUnset($record);
     }
 
@@ -102,7 +102,7 @@ final class WeatherEntry
         self::$resolved ??= new WeakMap;
 
         if (! self::$resolved->offsetExists($record)) {
-            self::$resolved[$record] = app(OpenMeteoWeatherService::class)->cachedForecastForBooking($record);
+            self::$resolved[$record] = resolve(OpenMeteoWeatherService::class)->cachedForecastForBooking($record);
         }
 
         return self::$resolved[$record];

@@ -52,7 +52,7 @@ class ListHelp extends Page
     protected function helpViewData(): array
     {
         $user = $this->helpUser();
-        $pageClass = app(TourNavigator::class)->contextPageClassFromReferer();
+        $pageClass = resolve(TourNavigator::class)->contextPageClassFromReferer();
 
         if (! $user instanceof User) {
             return [
@@ -64,7 +64,7 @@ class ListHelp extends Page
         }
 
         return [
-            ...app(HelpCatalogue::class)->viewData($user, $pageClass),
+            ...resolve(HelpCatalogue::class)->viewData($user, $pageClass),
             'dormantTourKey' => $this->dormantTourKey,
         ];
     }

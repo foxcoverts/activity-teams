@@ -145,7 +145,7 @@ final readonly class AdminAttention
 
         return InboundMail::query()
             ->needsReview()
-            ->orderByDesc('created_at')
+            ->latest()
             ->get();
     }
 

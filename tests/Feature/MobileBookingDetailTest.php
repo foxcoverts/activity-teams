@@ -9,7 +9,7 @@ use App\Models\Team;
 use App\Models\User;
 use App\Support\Mobile\MobileUrl;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Tests\TestCase;
 
 class MobileBookingDetailTest extends TestCase
@@ -18,7 +18,7 @@ class MobileBookingDetailTest extends TestCase
 
     public function test_attendee_can_open_mobile_booking_detail(): void
     {
-        $this->travelTo(Carbon::parse('2026-11-15 12:00:00', 'Europe/London'));
+        $this->travelTo(Date::parse('2026-11-15 12:00:00', 'Europe/London'));
 
         $member = User::factory()->teamMember()->create();
         $team = $member->teams()->firstOrFail();
@@ -58,7 +58,7 @@ class MobileBookingDetailTest extends TestCase
 
     public function test_bookings_list_links_to_mobile_detail(): void
     {
-        $this->travelTo(Carbon::parse('2026-11-15 12:00:00', 'Europe/London'));
+        $this->travelTo(Date::parse('2026-11-15 12:00:00', 'Europe/London'));
 
         $member = User::factory()->teamMember()->create();
         $team = $member->teams()->firstOrFail();

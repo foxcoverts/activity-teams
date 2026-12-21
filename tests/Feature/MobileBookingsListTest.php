@@ -6,7 +6,7 @@ use App\Enums\BookingAttendeeStatus;
 use App\Models\Booking;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Tests\TestCase;
 
 class MobileBookingsListTest extends TestCase
@@ -15,7 +15,7 @@ class MobileBookingsListTest extends TestCase
 
     public function test_rota_bookings_appear_on_the_mobile_bookings_tab(): void
     {
-        $this->travelTo(Carbon::parse('2026-11-15 12:00:00', 'Europe/London'));
+        $this->travelTo(Date::parse('2026-11-15 12:00:00', 'Europe/London'));
 
         $member = User::factory()->teamMember()->create();
         $team = $member->teams()->firstOrFail();
@@ -37,7 +37,7 @@ class MobileBookingsListTest extends TestCase
 
     public function test_declined_and_past_bookings_are_not_listed_on_rota(): void
     {
-        $this->travelTo(Carbon::parse('2026-11-15 12:00:00', 'Europe/London'));
+        $this->travelTo(Date::parse('2026-11-15 12:00:00', 'Europe/London'));
 
         $member = User::factory()->teamMember()->create();
         $team = $member->teams()->firstOrFail();

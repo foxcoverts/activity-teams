@@ -143,7 +143,7 @@ class NewsPost extends Model
     /**
      * @param  Builder<static>  $query
      */
-    public function scopeForTeam(Builder $query, Team $team): void
+    protected function scopeForTeam(Builder $query, Team $team): void
     {
         $query->whereBelongsTo($team);
     }
@@ -151,7 +151,7 @@ class NewsPost extends Model
     /**
      * @param  Builder<static>  $query
      */
-    public function scopeLive(Builder $query): void
+    protected function scopeLive(Builder $query): void
     {
         $query->whereNowOrPast('published_at');
     }
@@ -159,7 +159,7 @@ class NewsPost extends Model
     /**
      * @param  Builder<static>  $query
      */
-    public function scopeForUser(Builder $query, User $user): void
+    protected function scopeForUser(Builder $query, User $user): void
     {
         $query->whereHas('members', function (Builder $query) use ($user): void {
             $query->whereKey($user->getKey());
@@ -169,7 +169,7 @@ class NewsPost extends Model
     /**
      * @param  Builder<static>  $query
      */
-    public function scopeDueForNotification(Builder $query): void
+    protected function scopeDueForNotification(Builder $query): void
     {
         $query->whereNotNull('published_at')
             ->where('published_at', '<=', now())
@@ -219,7 +219,7 @@ class NewsPost extends Model
     {
         $this->forceFill(['published_at' => now()])->save();
 
-        NotifyDueNewsPosts::dispatch();
+        dispatch(new NotifyDueNewsPosts);
     }
 
     public function scheduleAt(Carbon $publishedAt, bool $confirmPast = false): void
@@ -239,7 +239,7 @@ class NewsPost extends Model
         $this->forceFill($values)->save();
 
         if ($this->notified_at === null) {
-            NotifyDueNewsPosts::dispatch();
+            dispatch(new NotifyDueNewsPosts);
         }
     }
 

@@ -64,7 +64,7 @@ final class TourRegistry
             return collect();
         }
 
-        $navigator = app(TourNavigator::class);
+        $navigator = resolve(TourNavigator::class);
 
         return $this->all()
             ->filter(fn (Tour $tour): bool => $navigator->matchesPage($tour, $pageClass))
@@ -133,7 +133,7 @@ final class TourRegistry
      */
     private function resolve(string $class): Tour
     {
-        $tour = app($class);
+        $tour = resolve($class);
 
         if (! $tour instanceof Tour) {
             throw new LogicException("{$class} must implement ".Tour::class);

@@ -261,7 +261,7 @@ class InboundMail extends Model
     /**
      * @param  Builder<static>  $query
      */
-    public function scopeNeedsReview(Builder $query): void
+    protected function scopeNeedsReview(Builder $query): void
     {
         $query->whereNull('reviewed_at')
             ->where(function (Builder $query): void {

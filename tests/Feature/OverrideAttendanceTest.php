@@ -158,7 +158,7 @@ class OverrideAttendanceTest extends TestCase
         $booking = Booking::factory()->create();
         $this->attend($booking, $manager, BookingAttendeeStatus::NeedsAction);
 
-        app(OverrideAttendanceAction::class)(
+        resolve(OverrideAttendanceAction::class)(
             $booking,
             $manager,
             $manager,
@@ -186,7 +186,7 @@ class OverrideAttendanceTest extends TestCase
         $booking = Booking::factory()->create();
         $this->attend($booking, $member, BookingAttendeeStatus::NeedsAction);
 
-        app(OverrideAttendanceAction::class)($booking, $member, $manager, BookingAttendeeStatus::Tentative);
+        resolve(OverrideAttendanceAction::class)($booking, $member, $manager, BookingAttendeeStatus::Tentative);
 
         $this->assertTrue($member->notifications()->where('type', AttendanceRecordedNotification::class)->exists());
 
@@ -224,7 +224,7 @@ class OverrideAttendanceTest extends TestCase
             'pageClass' => ViewBooking::class,
         ])->assertTableActionVisible('editAttendance', $lead);
 
-        app(OverrideAttendanceAction::class)($booking, $lead, $manager, BookingAttendeeStatus::Declined);
+        resolve(OverrideAttendanceAction::class)($booking, $lead, $manager, BookingAttendeeStatus::Declined);
 
         $booking->refresh();
         $this->assertSame(BookingStatus::Confirmed, $booking->status);
@@ -249,7 +249,7 @@ class OverrideAttendanceTest extends TestCase
         ]);
         $this->attend($booking, $lead, BookingAttendeeStatus::Accepted);
 
-        app(OverrideAttendanceAction::class)($booking, $lead, $manager, BookingAttendeeStatus::Tentative);
+        resolve(OverrideAttendanceAction::class)($booking, $lead, $manager, BookingAttendeeStatus::Tentative);
 
         $booking->refresh();
         $this->assertSame(BookingStatus::Tentative, $booking->status);
@@ -279,7 +279,7 @@ class OverrideAttendanceTest extends TestCase
         ])->assertTableActionHidden('editAttendance', $member);
 
         try {
-            app(OverrideAttendanceAction::class)($booking, $member, $manager, BookingAttendeeStatus::Accepted);
+            resolve(OverrideAttendanceAction::class)($booking, $member, $manager, BookingAttendeeStatus::Accepted);
             $this->fail('Attendance on a cancelled booking was saved.');
         } catch (ValidationException $validationException) {
             $this->assertArrayHasKey('status', $validationException->errors());
@@ -390,7 +390,7 @@ class OverrideAttendanceTest extends TestCase
         ])->assertTableActionHidden('add');
 
         try {
-            app(AddAttendeeAction::class)($booking, $member, $manager, BookingAttendeeStatus::Accepted);
+            resolve(AddAttendeeAction::class)($booking, $member, $manager, BookingAttendeeStatus::Accepted);
             $this->fail('An attendee was added to a cancelled booking.');
         } catch (ValidationException $validationException) {
             $this->assertArrayHasKey('user_id', $validationException->errors());

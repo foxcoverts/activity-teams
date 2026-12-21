@@ -302,7 +302,7 @@ class TaskCommentsTest extends TestCase
         ]);
 
         if ($assigned) {
-            app(AssignTaskAction::class)($task, $member, $manager, invite: false);
+            resolve(AssignTaskAction::class)($task, $member, $manager, invite: false);
             $task->refresh();
         }
 

@@ -149,7 +149,7 @@ class CompleteDebriefAction
                             ->visible(fn (Get $get): bool => (bool) $get('show_add_person'))
                             ->live()
                             ->afterStateUpdated(function (?string $state, Get $get, Set $set): void {
-                                if (! filled($state)) {
+                                if (blank($state)) {
                                     return;
                                 }
 
@@ -204,7 +204,7 @@ class CompleteDebriefAction
                     ...self::marksFromRows($data['confirmed'] ?? [], ConfirmAttendanceAction::MARK_CONFIRM),
                 ];
 
-                app(CompleteDebrief::class)($record, $actor, [
+                resolve(CompleteDebrief::class)($record, $actor, [
                     'hours' => $data['hours'] ?? null,
                     'participant_count' => $data['participant_count'] ?? null,
                     'weather' => $data['weather'] ?? null,

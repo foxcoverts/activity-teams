@@ -85,7 +85,7 @@ class BookingNotificationWindow
 
         self::recordInbox($booking, $kind, $inviteUserId, $recipientUserIds, $actor);
 
-        SendBookingNotification::dispatch($booking, $token)
+        dispatch(new SendBookingNotification($booking, $token))
             ->delay(now()->addMinute());
     }
 

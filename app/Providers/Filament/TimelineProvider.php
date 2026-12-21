@@ -22,8 +22,8 @@ use App\Support\TimelineView;
 use Carbon\CarbonInterface;
 use DateTimeInterface;
 use Filament\Support\Icons\Heroicon;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\ServiceProvider;
 use RalphJSmit\Filament\Activitylog\Filament\Infolists\Components\Timeline;
@@ -361,7 +361,7 @@ class TimelineProvider extends ServiceProvider
         }
 
         if ($value instanceof DateTimeInterface) {
-            return Carbon::instance($value)
+            return Date::instance($value)
                 ->timezone(config('app.timezone'))
                 ->format('j M Y, H:i');
         }
@@ -652,7 +652,7 @@ class TimelineProvider extends ServiceProvider
             return static::plainDescription(__('Someone was assigned.'));
         }
 
-        if (! filled($name)) {
+        if (blank($name)) {
             return static::withActor(
                 $timeline,
                 $activity,

@@ -63,7 +63,7 @@ class PersonalDataAcknowledgement extends Model
     /**
      * @param  Builder<static>  $query
      */
-    public function scopeCurrent(Builder $query): void
+    protected function scopeCurrent(Builder $query): void
     {
         $query->where('acknowledged_at', '>', now()->subMinutes(self::VALIDITY_MINUTES));
     }

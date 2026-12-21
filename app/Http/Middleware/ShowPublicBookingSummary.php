@@ -35,6 +35,6 @@ class ShowPublicBookingSummary
 
         $request->route()->setParameter('booking', $booking);
 
-        return app()->call([app(BookingPreview::class), '__invoke']);
+        return app()->call([resolve(BookingPreview::class), '__invoke']);
     }
 }

@@ -101,7 +101,7 @@ class InboxNotification extends DatabaseNotification
     /**
      * @param  Builder<static>  $query
      */
-    public function scopeOutstanding(Builder $query): void
+    protected function scopeOutstanding(Builder $query): void
     {
         $query->whereNull('read_at')->whereNull('digest_notified_at');
     }
@@ -308,7 +308,7 @@ class InboxNotification extends DatabaseNotification
         $type = $this->data['subject_type'] ?? null;
         $id = $this->data['subject_id'] ?? null;
 
-        if ($type !== Booking::class || ! filled($id)) {
+        if ($type !== Booking::class || blank($id)) {
             return null;
         }
 

@@ -189,7 +189,7 @@ class EquipmentSetGroupTest extends TestCase
             $member->id => ['status' => BookingAttendeeStatus::Accepted],
         ]);
 
-        $debrief = app(CompleteDebriefAction::class)($booking, $lead, [
+        $debrief = resolve(CompleteDebriefAction::class)($booking, $lead, [
             'hours' => 2,
             'participant_count' => 4,
             'weather' => WeatherCondition::ClearSky,

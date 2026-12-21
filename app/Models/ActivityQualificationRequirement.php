@@ -110,7 +110,7 @@ class ActivityQualificationRequirement extends Model
             return false;
         }
 
-        $catalogue = app(QualificationCatalogue::class);
+        $catalogue = resolve(QualificationCatalogue::class);
 
         if (! is_string($this->kind) || ! $catalogue->hasFamily($this->kind)) {
             return false;
@@ -157,13 +157,13 @@ class ActivityQualificationRequirement extends Model
     protected function summary(): Attribute
     {
         return Attribute::get(function (): string {
-            if (! is_string($this->kind) || ! app(QualificationCatalogue::class)->hasFamily($this->kind)) {
+            if (! is_string($this->kind) || ! resolve(QualificationCatalogue::class)->hasFamily($this->kind)) {
                 return '';
             }
 
-            $family = app(QualificationCatalogue::class)->family($this->kind);
+            $family = resolve(QualificationCatalogue::class)->family($this->kind);
             $criteria = $this->criteria ?? [];
-            $parts = [app(QualificationCatalogue::class)->familySummaryLabel($this->kind)];
+            $parts = [resolve(QualificationCatalogue::class)->familySummaryLabel($this->kind)];
 
             if (is_string($family['group_key'] ?? null) && filled($criteria[$family['group_key']] ?? null)) {
                 $parts[] = (string) $criteria[$family['group_key']];
@@ -171,7 +171,7 @@ class ActivityQualificationRequirement extends Model
 
             if (filled($criteria[$family['node_key']] ?? null)) {
                 $group = $family['group_key'] !== null ? ($criteria[$family['group_key']] ?? null) : null;
-                $parts[] = app(QualificationCatalogue::class)->nodeLabel(
+                $parts[] = resolve(QualificationCatalogue::class)->nodeLabel(
                     $this->kind,
                     is_string($group) ? $group : null,
                     (string) $criteria[$family['node_key']],
@@ -191,7 +191,7 @@ class ActivityQualificationRequirement extends Model
      */
     private function normalizedCriteria(): array
     {
-        $catalogue = app(QualificationCatalogue::class);
+        $catalogue = resolve(QualificationCatalogue::class);
 
         if (! is_string($this->kind) || ! $catalogue->hasFamily($this->kind)) {
             return [];

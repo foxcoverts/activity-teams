@@ -33,7 +33,7 @@ class ManagerBookingReportsTest extends TestCase
         parent::setUp();
 
         $this->team = Team::factory()->create(['name' => 'Climbing']);
-        $this->reports = app(ManagerBookingReports::class);
+        $this->reports = resolve(ManagerBookingReports::class);
     }
 
     public function test_summary_counts_confirmed_cancelled_and_year_on_year(): void

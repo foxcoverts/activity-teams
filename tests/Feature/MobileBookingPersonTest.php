@@ -10,7 +10,7 @@ use App\Models\PersonalDataAcknowledgement;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Tests\TestCase;
 
 class MobileBookingPersonTest extends TestCase
@@ -19,7 +19,7 @@ class MobileBookingPersonTest extends TestCase
 
     public function test_attendee_can_open_lead_contact_and_must_acknowledge_before_phone_shows(): void
     {
-        $this->travelTo(Carbon::parse('2026-11-10 12:00:00', 'Europe/London'));
+        $this->travelTo(Date::parse('2026-11-10 12:00:00', 'Europe/London'));
 
         [$team, $lead, $attendee, $booking] = $this->sessionParty();
 
@@ -56,7 +56,7 @@ class MobileBookingPersonTest extends TestCase
 
     public function test_attendee_cannot_open_another_attendee_person_page(): void
     {
-        $this->travelTo(Carbon::parse('2026-11-10 12:00:00', 'Europe/London'));
+        $this->travelTo(Date::parse('2026-11-10 12:00:00', 'Europe/London'));
 
         [$team, $lead, $attendee, $booking] = $this->sessionParty();
         $other = User::factory()->create([
@@ -76,7 +76,7 @@ class MobileBookingPersonTest extends TestCase
 
     public function test_lead_sees_qualification_section_when_person_is_qualified(): void
     {
-        $this->travelTo(Carbon::parse('2026-11-10 12:00:00', 'Europe/London'));
+        $this->travelTo(Date::parse('2026-11-10 12:00:00', 'Europe/London'));
 
         [$team, $lead, $attendee, $booking] = $this->sessionParty();
 
@@ -93,7 +93,7 @@ class MobileBookingPersonTest extends TestCase
 
     public function test_person_chips_use_soft_semantic_tones(): void
     {
-        $this->travelTo(Carbon::parse('2026-11-10 12:00:00', 'Europe/London'));
+        $this->travelTo(Date::parse('2026-11-10 12:00:00', 'Europe/London'));
 
         [, $lead, $attendee, $booking] = $this->sessionParty();
 

@@ -18,7 +18,7 @@ use App\Notifications\LeadNeededNotification;
 use App\Support\Mobile\MobileUrl;
 use App\Support\Mobile\StickyFullSite;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;
@@ -36,7 +36,7 @@ class MobileHomeTest extends TestCase
     {
         parent::setUp();
 
-        Carbon::setTestNow('2026-11-03 12:00:00');
+        Date::setTestNow('2026-11-03 12:00:00');
 
         $this->member = User::factory()->teamMember()->create();
         $this->team = $this->member->teams()->firstOrFail();
@@ -53,7 +53,7 @@ class MobileHomeTest extends TestCase
             ->confirmed()
             ->create([
                 'start_at' => $start,
-                'end_at' => Carbon::parse($start)->addHours(2),
+                'end_at' => Date::parse($start)->addHours(2),
                 'group_name' => null,
                 ...$attributes,
             ]);

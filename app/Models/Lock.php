@@ -64,7 +64,7 @@ class Lock extends Model
      */
     public function requirements(): HasMany
     {
-        return $this->hasMany(LockRequirement::class)->orderBy('created_at');
+        return $this->hasMany(LockRequirement::class)->oldest();
     }
 
     /**
@@ -72,7 +72,7 @@ class Lock extends Model
      */
     public function covers(): BelongsToMany
     {
-        return $this->belongsToMany(Lock::class, 'lock_covers', 'lock_id', 'covered_lock_id')
+        return $this->belongsToMany(Lock::class, LockCover::class, 'lock_id', 'covered_lock_id')
             ->using(LockCover::class)
             ->orderBy('locks.name');
     }
@@ -82,7 +82,7 @@ class Lock extends Model
      */
     public function coveredBy(): BelongsToMany
     {
-        return $this->belongsToMany(Lock::class, 'lock_covers', 'covered_lock_id', 'lock_id')
+        return $this->belongsToMany(Lock::class, LockCover::class, 'covered_lock_id', 'lock_id')
             ->using(LockCover::class)
             ->orderBy('locks.name');
     }
@@ -98,7 +98,7 @@ class Lock extends Model
     /**
      * @param  Builder<static>  $locks
      */
-    public function scopeRelevantTo(Builder $locks, Team $team): void
+    protected function scopeRelevantTo(Builder $locks, Team $team): void
     {
         $locks->whereHas('requirements', function (Builder $requirements) use ($team): void {
             $requirements
@@ -110,7 +110,7 @@ class Lock extends Model
     /**
      * @param  Builder<static>  $locks
      */
-    public function scopeOpenedBy(Builder $locks, User $user): void
+    protected function scopeOpenedBy(Builder $locks, User $user): void
     {
         $id = $user->getKey();
 

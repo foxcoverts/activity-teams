@@ -114,7 +114,7 @@ final class RotaDigest
                     ->where('booking_user.status', BookingAttendeeStatus::Accepted->value);
             })
             ->with(['activity', 'audience'])
-            ->orderBy('start_at')
+            ->oldest('start_at')
             ->get()
             ->mapWithKeys(fn (Booking $booking): array => [
                 (string) $booking->getKey() => [

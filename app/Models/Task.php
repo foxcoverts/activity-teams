@@ -353,7 +353,7 @@ class Task extends Model implements Commentable
      */
     public function plainNotes(?int $limit = null): ?string
     {
-        if (! filled($this->description)) {
+        if (blank($this->description)) {
             return null;
         }
 
@@ -474,7 +474,7 @@ class Task extends Model implements Commentable
     /**
      * @param  Builder<static>  $query
      */
-    public function scopeOpen(Builder $query): void
+    protected function scopeOpen(Builder $query): void
     {
         $query->whereIn('status', [
             TaskStatus::NeedsAction,
@@ -487,19 +487,19 @@ class Task extends Model implements Commentable
      *
      * @param  Builder<static>  $query
      */
-    public function scopeOrderedForList(Builder $query): void
+    protected function scopeOrderedForList(Builder $query): void
     {
         $query
             ->orderByRaw('CASE WHEN completed_at IS NULL THEN 0 ELSE 1 END')
             ->orderBy('priority')
             ->orderByRaw('CASE WHEN due_at IS NULL THEN 1 ELSE 0 END')
-            ->orderBy('due_at');
+            ->oldest('due_at');
     }
 
     /**
      * @param  Builder<static>  $query
      */
-    public function scopeForTeam(Builder $query, Team $team): void
+    protected function scopeForTeam(Builder $query, Team $team): void
     {
         $query->where('team_id', $team->getKey());
     }
@@ -509,7 +509,7 @@ class Task extends Model implements Commentable
      *
      * @param  Builder<static>  $query
      */
-    public function scopeVisibleTo(Builder $query, User $user): void
+    protected function scopeVisibleTo(Builder $query, User $user): void
     {
         $query->whereHas('team', function (Builder $teams) use ($user): void {
             $teams

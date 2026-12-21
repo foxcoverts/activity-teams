@@ -7,7 +7,7 @@ namespace Tests\Unit\Support;
 use App\Models\Booking;
 use App\Models\User;
 use App\Support\MemberDashboard;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -15,14 +15,14 @@ class MemberDashboardTest extends TestCase
 {
     protected function tearDown(): void
     {
-        Carbon::setTestNow();
+        Date::setTestNow();
 
         parent::tearDown();
     }
 
     public function test_window_start_is_midnight_in_the_bookings_timezone(): void
     {
-        Carbon::setTestNow('2026-11-03 23:30:00');
+        Date::setTestNow('2026-11-03 23:30:00');
 
         $booking = $this->booking('2026-11-10 14:00:00', 'Asia/Tokyo');
         $start = (new MemberDashboard(new User))->windowStart($booking);
@@ -38,7 +38,7 @@ class MemberDashboardTest extends TestCase
         string $timezone,
         bool $expected,
     ): void {
-        Carbon::setTestNow($nowUtc);
+        Date::setTestNow($nowUtc);
 
         $booking = $this->booking($startAt, $timezone);
         $dashboard = new MemberDashboard(new User);
@@ -89,7 +89,7 @@ class MemberDashboardTest extends TestCase
 
     private function booking(string $startAt, string $timezone): Booking
     {
-        $start = Carbon::parse($startAt, $timezone)->utc();
+        $start = Date::parse($startAt, $timezone)->utc();
 
         return new Booking([
             'timezone' => $timezone,

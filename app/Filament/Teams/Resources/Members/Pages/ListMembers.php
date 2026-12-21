@@ -53,7 +53,7 @@ class ListMembers extends ListRecords
                 ])
                 ->action(function (array $data, Schema $schema): void {
                     try {
-                        app(SendTeamInvitationAction::class)->add(
+                        resolve(SendTeamInvitationAction::class)->add(
                             auth()->user(),
                             MemberResource::currentTeam(),
                             $data['name'],

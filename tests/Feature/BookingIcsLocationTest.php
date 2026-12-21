@@ -36,7 +36,7 @@ class BookingIcsLocationTest extends TestCase
             'venue_id' => $venue->id,
         ]);
 
-        $ics = str_replace("\r\n ", '', app(BookingIcsFactory::class)->make([$booking], 'Test'));
+        $ics = str_replace("\r\n ", '', resolve(BookingIcsFactory::class)->make([$booking], 'Test'));
 
         $this->assertValidIcs($ics);
         $unfolded = str_replace("\r\n ", '', $ics);
@@ -68,7 +68,7 @@ class BookingIcsLocationTest extends TestCase
         ]);
         $booking->unsetRelation('attendees');
 
-        $ics = app(BookingIcsFactory::class)->make(
+        $ics = resolve(BookingIcsFactory::class)->make(
             [$booking->fresh(['activity', 'venue', 'attendees', 'related'])],
             'Invite',
             method: CalendarMethod::Request,
@@ -95,7 +95,7 @@ class BookingIcsLocationTest extends TestCase
             'end_at' => '2026-11-14 11:30:00',
         ]);
 
-        $ics = str_replace("\r\n ", '', app(BookingIcsFactory::class)->make([$booking], 'Test'));
+        $ics = str_replace("\r\n ", '', resolve(BookingIcsFactory::class)->make([$booking], 'Test'));
 
         $this->assertValidIcs($ics);
         $this->assertStringContainsString('DTSTART;TZID=Europe/London:20261114T093000', $ics);
@@ -116,7 +116,7 @@ class BookingIcsLocationTest extends TestCase
             'end_at' => '2026-11-14 11:30:00',
         ]);
 
-        $ics = str_replace("\r\n ", '', app(BookingIcsFactory::class)->make([$booking], 'Test'));
+        $ics = str_replace("\r\n ", '', resolve(BookingIcsFactory::class)->make([$booking], 'Test'));
 
         $this->assertValidIcs($ics);
         $this->assertStringContainsString('DTSTART:20261114T093000Z', $ics);
@@ -135,7 +135,7 @@ class BookingIcsLocationTest extends TestCase
             'end_at' => '2026-11-14 11:30:00',
         ]);
 
-        $ics = str_replace("\r\n ", '', app(BookingIcsFactory::class)->make([$booking], 'Test'));
+        $ics = str_replace("\r\n ", '', resolve(BookingIcsFactory::class)->make([$booking], 'Test'));
 
         $this->assertValidIcs($ics);
         $this->assertStringContainsString('URL:'.BookingResource::viewUrl($booking), $ics);
@@ -161,7 +161,7 @@ class BookingIcsLocationTest extends TestCase
         ]);
         $booking->unsetRelation('attendees');
 
-        $ics = str_replace("\r\n ", '', app(BookingIcsFactory::class)->make(
+        $ics = str_replace("\r\n ", '', resolve(BookingIcsFactory::class)->make(
             [$booking->fresh(['activity', 'venue', 'attendees', 'related'])],
             'Invite',
             method: CalendarMethod::Request,
@@ -188,7 +188,7 @@ class BookingIcsLocationTest extends TestCase
         ]);
         $booking->unsetRelation('attendees');
 
-        $ics = app(BookingIcsFactory::class)->make(
+        $ics = resolve(BookingIcsFactory::class)->make(
             [$booking->fresh(['activity', 'venue', 'attendees', 'related'])],
             'Invite',
             method: CalendarMethod::Request,
@@ -207,7 +207,7 @@ class BookingIcsLocationTest extends TestCase
             'timezone' => 'Europe/London',
         ]);
 
-        $ics = app(BookingIcsFactory::class)->make(
+        $ics = resolve(BookingIcsFactory::class)->make(
             [$booking],
             'Feed',
             publishedTtl: DateInterval::createFromDateString('7 days'),
@@ -229,7 +229,7 @@ class BookingIcsLocationTest extends TestCase
         ]);
         $booking = Booking::factory()->create(['venue_id' => $venue->id]);
 
-        $ics = app(BookingIcsFactory::class)->make([$booking], 'Test');
+        $ics = resolve(BookingIcsFactory::class)->make([$booking], 'Test');
 
         $this->assertValidIcs($ics);
         $this->assertStringContainsString('LOCATION:Somewhere', $ics);

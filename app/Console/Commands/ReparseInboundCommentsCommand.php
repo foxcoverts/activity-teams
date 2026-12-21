@@ -131,7 +131,7 @@ class ReparseInboundCommentsCommand extends Command
 
         InboxNotification::query()
             ->where('type', CommentNotification::class)
-            ->orderByDesc('created_at')
+            ->latest()
             ->limit(200)
             ->get()
             ->each(function (InboxNotification $notification) use ($comment, $snippet): void {
@@ -150,7 +150,7 @@ class ReparseInboundCommentsCommand extends Command
     {
         InboxNotification::query()
             ->where('type', CommentNotification::class)
-            ->orderByDesc('created_at')
+            ->latest()
             ->limit(200)
             ->get()
             ->each(function (InboxNotification $notification) use ($comment): void {

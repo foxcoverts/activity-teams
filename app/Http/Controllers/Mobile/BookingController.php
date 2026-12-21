@@ -17,7 +17,7 @@ class BookingController extends Controller
         Gate::authorize('view', $booking);
 
         $user = $request->user();
-        app(MarkSubjectInboxRead::class)($user, $booking);
+        resolve(MarkSubjectInboxRead::class)($user, $booking);
 
         $booking->loadMissing([
             'activity',

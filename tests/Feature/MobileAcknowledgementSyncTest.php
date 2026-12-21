@@ -10,7 +10,7 @@ use App\Models\PersonalDataAcknowledgement;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -39,7 +39,7 @@ class MobileAcknowledgementSyncTest extends TestCase
 
     public function test_offline_acknowledgement_is_stored_once_at_its_original_time(): void
     {
-        $this->travelTo(Carbon::parse('2026-11-10 12:00:00', 'UTC'));
+        $this->travelTo(Date::parse('2026-11-10 12:00:00', 'UTC'));
         $this->actingAs($this->viewer);
         $event = $this->event('2026-11-10T11:50:00Z');
 
@@ -56,12 +56,12 @@ class MobileAcknowledgementSyncTest extends TestCase
         $this->assertSame($event['id'], $row->client_event_id);
         $this->assertSame('Lee Lead', $row->subject_name);
         $this->assertSame(PersonalDataSection::EmergencyContact, $row->section);
-        $this->assertTrue($row->acknowledged_at->equalTo(Carbon::parse('2026-11-10 11:50:00', 'UTC')));
+        $this->assertTrue($row->acknowledged_at->equalTo(Date::parse('2026-11-10 11:50:00', 'UTC')));
     }
 
     public function test_a_late_sync_does_not_become_a_fresh_grant(): void
     {
-        $this->travelTo(Carbon::parse('2026-11-10 12:00:00', 'UTC'));
+        $this->travelTo(Date::parse('2026-11-10 12:00:00', 'UTC'));
         $this->actingAs($this->viewer);
 
         $this->sync([$this->event('2026-11-10T10:00:00Z')], '2026-11-10T12:00:00Z')
@@ -72,7 +72,7 @@ class MobileAcknowledgementSyncTest extends TestCase
 
     public function test_a_second_genuine_acknowledgement_is_a_separate_event(): void
     {
-        $this->travelTo(Carbon::parse('2026-11-10 12:00:00', 'UTC'));
+        $this->travelTo(Date::parse('2026-11-10 12:00:00', 'UTC'));
         $this->actingAs($this->viewer);
 
         $this->sync([
@@ -85,19 +85,19 @@ class MobileAcknowledgementSyncTest extends TestCase
 
     public function test_device_clock_drift_is_corrected(): void
     {
-        $this->travelTo(Carbon::parse('2026-11-10 12:00:00', 'UTC'));
+        $this->travelTo(Date::parse('2026-11-10 12:00:00', 'UTC'));
         $this->actingAs($this->viewer);
 
         // The phone is an hour slow.
         $this->sync([$this->event('2026-11-10T10:55:00Z')], '2026-11-10T11:00:00Z')->assertOk();
 
         $this->assertTrue(PersonalDataAcknowledgement::query()->sole()->acknowledged_at
-            ->equalTo(Carbon::parse('2026-11-10 11:55:00', 'UTC')));
+            ->equalTo(Date::parse('2026-11-10 11:55:00', 'UTC')));
     }
 
     public function test_impossible_or_self_events_are_rejected_without_blocking_others(): void
     {
-        $this->travelTo(Carbon::parse('2026-11-10 12:00:00', 'UTC'));
+        $this->travelTo(Date::parse('2026-11-10 12:00:00', 'UTC'));
         $this->actingAs($this->viewer);
         $future = $this->event('2026-11-10T13:00:00Z');
         $self = [...$this->event('2026-11-10T11:00:00Z'), 'subject_id' => (string) $this->viewer->getKey()];
@@ -125,7 +125,7 @@ class MobileAcknowledgementSyncTest extends TestCase
 
     public function test_online_acknowledgement_is_mirrored_with_its_real_expiry(): void
     {
-        $this->travelTo(Carbon::parse('2026-11-10 12:00:00', 'Europe/London'));
+        $this->travelTo(Date::parse('2026-11-10 12:00:00', 'Europe/London'));
         $team = Team::factory()->create();
         $lead = User::factory()->create(['phone' => '07000111222']);
         $attendee = User::factory()->create();

@@ -10,6 +10,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Utilities\Get;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 
 class ScheduleAction
 {
@@ -35,11 +36,11 @@ class ScheduleAction
                     ->label(__('This date is in the past'))
                     ->helperText(__('The post will appear in the feed without notifying members.'))
                     ->visible(fn (Get $get): bool => filled($get('published_at'))
-                        && Carbon::parse($get('published_at'))->lt(now())),
+                        && Date::parse($get('published_at'))->lt(now())),
             ])
             ->modalSubmitActionLabel(__('Schedule'))
             ->action(function (NewsPost $record, array $data, Action $action): void {
-                $publishedAt = Carbon::parse($data['published_at'])->seconds(0);
+                $publishedAt = Date::parse($data['published_at'])->seconds(0);
                 $confirmPast = (bool) ($data['confirm_past'] ?? false);
 
                 if ($publishedAt->lt(now()) && ! $confirmPast) {

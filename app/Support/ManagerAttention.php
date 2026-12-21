@@ -155,7 +155,7 @@ final readonly class ManagerAttention
                             ->whereNotNull('lead_instructor_id');
                     });
             })
-            ->orderBy('end_at')
+            ->oldest('end_at')
             ->get()
             ->filter(fn (Booking $booking): bool => $booking->needsDebrief())
             ->values();
@@ -342,7 +342,7 @@ final readonly class ManagerAttention
                 'team',
                 'attendees' => fn ($query) => $query->wherePivot('status', BookingAttendeeStatus::Accepted->value),
             ])
-            ->orderBy('start_at')
+            ->oldest('start_at')
             ->get();
     }
 }

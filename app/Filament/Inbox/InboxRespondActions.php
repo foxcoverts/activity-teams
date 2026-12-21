@@ -538,7 +538,7 @@ final class InboxRespondActions
         }
 
         try {
-            app(RespondToTaskAssigneeAction::class)(
+            resolve(RespondToTaskAssigneeAction::class)(
                 $task,
                 $user,
                 $status,
@@ -579,7 +579,7 @@ final class InboxRespondActions
         $id = $arguments['notification'] ?? null;
         $user = auth()->user();
 
-        if (! filled($id) || ! $user instanceof User) {
+        if (blank($id) || ! $user instanceof User) {
             return null;
         }
 
@@ -591,7 +591,7 @@ final class InboxRespondActions
 
     private static function bookingFor(InboxNotification $notification): ?Booking
     {
-        if ($notification->subjectType() !== Booking::class || ! filled($notification->subjectId())) {
+        if ($notification->subjectType() !== Booking::class || blank($notification->subjectId())) {
             return null;
         }
 
@@ -600,7 +600,7 @@ final class InboxRespondActions
 
     private static function taskFor(InboxNotification $notification): ?Task
     {
-        if ($notification->subjectType() !== Task::class || ! filled($notification->subjectId())) {
+        if ($notification->subjectType() !== Task::class || blank($notification->subjectId())) {
             return null;
         }
 

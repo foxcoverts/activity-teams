@@ -58,7 +58,7 @@ final class BookingChangesImporter implements Importer
         $changes = $context->legacy()
             ->table('changes')
             ->where('changeable_type', Booking::class)
-            ->orderBy('created_at')
+            ->oldest()
             ->get();
 
         $changeIds = $changes->pluck('id')->all();

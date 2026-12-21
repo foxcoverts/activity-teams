@@ -170,7 +170,7 @@ class ManagerBookingReports
         return $this->pastTentativeQuery($team)
             ->tap(fn (Builder $query) => $this->constrainToYear($query, $year))
             ->with(['activity', 'audience', 'venue'])
-            ->orderByDesc('start_at')
+            ->latest('start_at')
             ->limit($limit)
             ->get();
     }

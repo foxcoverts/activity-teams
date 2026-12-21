@@ -20,8 +20,7 @@ class InboxNotificationController extends Controller
         $this->ensureOwner($user, $notification);
 
         if (PruneUnreachableInbox::prune(collect([$notification]))->isEmpty()) {
-            return redirect()
-                ->route('mobile.inbox')
+            return to_route('mobile.inbox')
                 ->with('status', __('No longer available'));
         }
 
@@ -32,8 +31,7 @@ class InboxNotificationController extends Controller
         $destination = MobileUrl::preferMobile($original);
 
         if ($destination === null) {
-            return redirect()
-                ->route('mobile.inbox')
+            return to_route('mobile.inbox')
                 ->with('status', __('No longer available'));
         }
 

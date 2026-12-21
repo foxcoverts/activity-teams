@@ -6,11 +6,11 @@ use App\Enums\WeatherCondition;
 use App\Models\Booking;
 use App\Models\Venue;
 use App\Services\OpenMeteoWeatherService;
-use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -23,12 +23,12 @@ class OpenMeteoWeatherServiceTest extends TestCase
         parent::setUp();
 
         Cache::flush();
-        Carbon::setTestNow(Carbon::parse('2026-06-10 10:00:00', 'Europe/London'));
+        Date::setTestNow(Date::parse('2026-06-10 10:00:00', 'Europe/London'));
     }
 
     protected function tearDown(): void
     {
-        Carbon::setTestNow();
+        Date::setTestNow();
         parent::tearDown();
     }
 
@@ -65,18 +65,18 @@ class OpenMeteoWeatherServiceTest extends TestCase
 
         $singleDay = Booking::factory()->create([
             'venue_id' => $venueA->id,
-            'start_at' => Carbon::parse('2026-06-11 10:00:00', 'Europe/London')->utc(),
-            'end_at' => Carbon::parse('2026-06-11 13:00:00', 'Europe/London')->utc(),
+            'start_at' => Date::parse('2026-06-11 10:00:00', 'Europe/London')->utc(),
+            'end_at' => Date::parse('2026-06-11 13:00:00', 'Europe/London')->utc(),
             'timezone' => 'Europe/London',
         ]);
         $multiDay = Booking::factory()->create([
             'venue_id' => $venueB->id,
-            'start_at' => Carbon::parse('2026-06-11 22:00:00', 'Europe/London')->utc(),
-            'end_at' => Carbon::parse('2026-06-12 02:00:00', 'Europe/London')->utc(),
+            'start_at' => Date::parse('2026-06-11 22:00:00', 'Europe/London')->utc(),
+            'end_at' => Date::parse('2026-06-12 02:00:00', 'Europe/London')->utc(),
             'timezone' => 'Europe/London',
         ]);
 
-        $service = app(OpenMeteoWeatherService::class);
+        $service = resolve(OpenMeteoWeatherService::class);
 
         $first = $service->forecastsForBooking($singleDay);
         $second = $service->forecastsForBooking($multiDay);
@@ -119,16 +119,16 @@ class OpenMeteoWeatherServiceTest extends TestCase
 
         $noCoordsBooking = Booking::factory()->create([
             'venue_id' => $noCoordsVenue->id,
-            'start_at' => Carbon::parse('2026-06-11 10:00:00', 'Europe/London'),
-            'end_at' => Carbon::parse('2026-06-11 12:00:00', 'Europe/London'),
+            'start_at' => Date::parse('2026-06-11 10:00:00', 'Europe/London'),
+            'end_at' => Date::parse('2026-06-11 12:00:00', 'Europe/London'),
         ]);
         $farFutureBooking = Booking::factory()->create([
             'venue_id' => $coordsVenue->id,
-            'start_at' => Carbon::parse('2026-06-25 10:00:00', 'Europe/London'),
-            'end_at' => Carbon::parse('2026-06-25 12:00:00', 'Europe/London'),
+            'start_at' => Date::parse('2026-06-25 10:00:00', 'Europe/London'),
+            'end_at' => Date::parse('2026-06-25 12:00:00', 'Europe/London'),
         ]);
 
-        $service = app(OpenMeteoWeatherService::class);
+        $service = resolve(OpenMeteoWeatherService::class);
 
         $this->assertSame([], $service->forecastsForBooking($noCoordsBooking));
         $this->assertSame([], $service->forecastsForBooking($farFutureBooking));
@@ -155,11 +155,11 @@ class OpenMeteoWeatherServiceTest extends TestCase
         $booking = Booking::factory()->for(Venue::factory()->state([
             'latitude' => 52.64, 'longitude' => -1.13,
         ]))->create([
-            'start_at' => Carbon::parse('2026-06-11 10:00', 'Europe/London')->utc(),
-            'end_at' => Carbon::parse('2026-06-11 11:00', 'Europe/London')->utc(),
+            'start_at' => Date::parse('2026-06-11 10:00', 'Europe/London')->utc(),
+            'end_at' => Date::parse('2026-06-11 11:00', 'Europe/London')->utc(),
             'timezone' => 'Europe/London',
         ]);
-        $service = app(OpenMeteoWeatherService::class);
+        $service = resolve(OpenMeteoWeatherService::class);
         $start = now();
 
         $this->assertSame([], $service->cachedForecastForBooking($booking)?->days);
@@ -200,12 +200,12 @@ class OpenMeteoWeatherServiceTest extends TestCase
         ]);
         $booking = Booking::factory()->create([
             'venue_id' => $venue->id,
-            'start_at' => Carbon::parse('2026-06-11 10:00:00', 'Europe/London'),
-            'end_at' => Carbon::parse('2026-06-11 12:00:00', 'Europe/London'),
+            'start_at' => Date::parse('2026-06-11 10:00:00', 'Europe/London'),
+            'end_at' => Date::parse('2026-06-11 12:00:00', 'Europe/London'),
             'timezone' => 'Europe/London',
         ]);
 
-        $service = app(OpenMeteoWeatherService::class);
+        $service = resolve(OpenMeteoWeatherService::class);
 
         $this->assertSame([], $service->forecastsForBooking($booking));
         $this->assertSame([], $service->forecastsForBooking($booking));

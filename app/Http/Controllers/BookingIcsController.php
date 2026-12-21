@@ -89,7 +89,7 @@ class BookingIcsController extends Controller
      */
     protected function download(iterable $bookings, string $title, string $filename): Response
     {
-        $body = app(BookingIcsFactory::class)->make(
+        $body = resolve(BookingIcsFactory::class)->make(
             $bookings,
             $title,
             publishedTtl: DateInterval::createFromDateString('7 days'),

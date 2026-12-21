@@ -90,7 +90,7 @@ class AttendeesRelationManager extends RelationManager
                                 return;
                             }
 
-                            app(ResendBookingIcsAction::class)($this->booking(), $user, force: true, inviteWhenUnanswered: true);
+                            resolve(ResendBookingIcsAction::class)($this->booking(), $user, force: true, inviteWhenUnanswered: true);
 
                             Notification::make()
                                 ->success()
@@ -149,7 +149,7 @@ class AttendeesRelationManager extends RelationManager
                                 return;
                             }
 
-                            app(AddAttendeeAction::class)(
+                            resolve(AddAttendeeAction::class)(
                                 $this->booking(),
                                 $attendee,
                                 $manager,
@@ -270,7 +270,7 @@ class AttendeesRelationManager extends RelationManager
                             return;
                         }
 
-                        app(OverrideAttendanceAction::class)(
+                        resolve(OverrideAttendanceAction::class)(
                             $this->booking(),
                             $record,
                             $manager,

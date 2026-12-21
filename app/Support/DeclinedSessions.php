@@ -5,7 +5,7 @@ namespace App\Support;
 use App\Models\Booking;
 use Carbon\CarbonInterface;
 use DateTimeInterface;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 
 /**
  * Set of declined booking sessions. Each entry is unique by start_at, end_at, and venue_id.
@@ -139,11 +139,11 @@ final readonly class DeclinedSessions
         }
 
         if ($value instanceof DateTimeInterface) {
-            return Carbon::instance($value)->utc()->format('Y-m-d H:i:s');
+            return Date::instance($value)->utc()->format('Y-m-d H:i:s');
         }
 
         if (is_string($value)) {
-            return Carbon::parse($value)->utc()->format('Y-m-d H:i:s');
+            return Date::parse($value)->utc()->format('Y-m-d H:i:s');
         }
 
         return null;

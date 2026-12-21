@@ -209,7 +209,7 @@ class NotificationSettingsTest extends TestCase
         Mail::assertNotSent(BookingInviteMail::class);
         Mail::assertNotSent(BookingChangedMail::class);
 
-        app(OverrideAttendanceAction::class)(
+        resolve(OverrideAttendanceAction::class)(
             $booking,
             $attendee,
             $actor,

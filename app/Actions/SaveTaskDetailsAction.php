@@ -115,7 +115,7 @@ class SaveTaskDetailsAction
 
         if ($assigneeId === null || $assigneeId === '') {
             if ($currentId !== null) {
-                app(ClearTaskAssigneeAction::class)($task, $actor);
+                resolve(ClearTaskAssigneeAction::class)($task, $actor);
             }
 
             return;
@@ -133,7 +133,7 @@ class SaveTaskDetailsAction
             ]);
         }
 
-        app(AssignTaskAction::class)($task, $assignee, $actor, invite: $invite);
+        resolve(AssignTaskAction::class)($task, $assignee, $actor, invite: $invite);
     }
 
     /**

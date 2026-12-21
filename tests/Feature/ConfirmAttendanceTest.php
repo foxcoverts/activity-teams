@@ -245,7 +245,7 @@ class ConfirmAttendanceTest extends TestCase
 
         $this->actingAs($manager);
 
-        app(ConfirmAttendanceAction::class)($booking, $manager, [
+        resolve(ConfirmAttendanceAction::class)($booking, $manager, [
             (string) $accepted->id => ConfirmAttendanceAction::MARK_DECLINE,
         ]);
 
@@ -300,7 +300,7 @@ class ConfirmAttendanceTest extends TestCase
 
         $this->actingAs($manager);
 
-        app(ConfirmAttendanceAction::class)($booking, $manager, [
+        resolve(ConfirmAttendanceAction::class)($booking, $manager, [
             (string) $member->id => ConfirmAttendanceAction::MARK_CONFIRM,
         ]);
 
@@ -320,7 +320,7 @@ class ConfirmAttendanceTest extends TestCase
 
         $this->actingAs($manager);
 
-        app(ConfirmAttendanceAction::class)($booking, $manager, [
+        resolve(ConfirmAttendanceAction::class)($booking, $manager, [
             (string) $member->id => ConfirmAttendanceAction::MARK_CONFIRM,
         ]);
 

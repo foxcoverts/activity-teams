@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::permanentRedirect('privacy-policy', '/privacy');
 
-Route::get('booking/{booking}.ics', fn (Booking $booking) => redirect()->route('booking.show.ics', $booking, 301));
+Route::get('booking/{booking}.ics', fn (Booking $booking) => to_route('booking.show.ics', $booking, 301));
 
 Route::get('booking/{booking}/preview', function (Booking $booking): RedirectResponse {
     $booking->loadMissing('team');
@@ -66,4 +66,4 @@ Route::get('key/{key}', fn (Key $key): RedirectResponse => redirect(
     301,
 ));
 
-Route::get('ical/{user:feed_token}/booking.ics', fn (User $user) => redirect()->route('booking.ics', $user, 301))->missing(fn (): never => abort(401));
+Route::get('ical/{user:feed_token}/booking.ics', fn (User $user) => to_route('booking.ics', $user, 301))->missing(fn (): never => abort(401));

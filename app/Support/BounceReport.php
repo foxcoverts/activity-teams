@@ -3,7 +3,7 @@
 namespace App\Support;
 
 use Carbon\CarbonInterface;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 
 final readonly class BounceReport
 {
@@ -47,7 +47,7 @@ final readonly class BounceReport
             providerMessageId: filled($providerMessageId) ? $providerMessageId : null,
             bouncedAt: $bouncedAt instanceof CarbonInterface
                 ? $bouncedAt
-                : (filled($bouncedAt) ? Carbon::parse($bouncedAt) : now()),
+                : (filled($bouncedAt) ? Date::parse($bouncedAt) : now()),
         );
     }
 }

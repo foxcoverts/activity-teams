@@ -24,7 +24,7 @@ trait AcknowledgesPersonalData
 
         Gate::authorize('view', $record);
 
-        app(AcknowledgePersonalDataAction::class)($viewer, $record, $section);
+        resolve(AcknowledgePersonalDataAction::class)($viewer, $record, $section);
 
         if ($this instanceof EditRecord) {
             $this->data = array_merge($this->data, Arr::only($record->attributesToArray(), $section->attributes()));

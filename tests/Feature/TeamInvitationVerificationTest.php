@@ -23,7 +23,7 @@ class TeamInvitationVerificationTest extends TestCase
         $team = Team::factory()->create();
         $manager = User::factory()->create();
         $team->grant($manager, MembershipRole::Manager);
-        $placeholder = app(SendTeamInvitationAction::class)->add(
+        $placeholder = resolve(SendTeamInvitationAction::class)->add(
             $manager,
             $team,
             'Sam Placeholder',
@@ -31,7 +31,7 @@ class TeamInvitationVerificationTest extends TestCase
             MembershipRole::Member,
         );
 
-        $user = app(AcceptTeamInvitationAction::class)->createAccount($placeholder->invitation, [
+        $user = resolve(AcceptTeamInvitationAction::class)->createAccount($placeholder->invitation, [
             'email' => 'new-address@example.com',
             'password' => 'secret-pass-1',
             'timezone' => 'Europe/London',

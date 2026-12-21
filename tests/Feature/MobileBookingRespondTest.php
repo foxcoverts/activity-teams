@@ -8,7 +8,7 @@ use App\Models\Booking;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Tests\TestCase;
 
 class MobileBookingRespondTest extends TestCase
@@ -17,7 +17,7 @@ class MobileBookingRespondTest extends TestCase
 
     public function test_attendee_can_accept_from_mobile_booking_detail(): void
     {
-        $this->travelTo(Carbon::parse('2026-11-15 12:00:00', 'Europe/London'));
+        $this->travelTo(Date::parse('2026-11-15 12:00:00', 'Europe/London'));
 
         $member = User::factory()->teamMember()->create();
         $team = $member->teams()->firstOrFail();
@@ -57,7 +57,7 @@ class MobileBookingRespondTest extends TestCase
 
     public function test_lead_must_confirm_before_stepping_down(): void
     {
-        $this->travelTo(Carbon::parse('2026-11-15 12:00:00', 'Europe/London'));
+        $this->travelTo(Date::parse('2026-11-15 12:00:00', 'Europe/London'));
 
         $lead = User::factory()->teamMember()->create();
         $team = $lead->teams()->firstOrFail();
