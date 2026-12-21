@@ -521,7 +521,7 @@ class BookingDebriefTest extends TestCase
 
         app(DebriefCatchUp::class)->sendAll();
 
-        Mail::assertQueued(BookingDebriefNudgeMail::class, fn (BookingDebriefNudgeMail $mail): bool => $mail->week === true);
+        Mail::assertQueued(BookingDebriefNudgeMail::class, fn (BookingDebriefNudgeMail $mail): bool => $mail->week);
         $this->assertNotNull($booking->fresh()->debrief_week_nudged_at);
     }
 
