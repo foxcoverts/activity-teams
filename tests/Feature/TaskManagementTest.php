@@ -30,7 +30,7 @@ use Illuminate\Support\Carbon;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class TaskManagementTest extends TestCase
+final class TaskManagementTest extends TestCase
 {
     use RefreshDatabase;
 

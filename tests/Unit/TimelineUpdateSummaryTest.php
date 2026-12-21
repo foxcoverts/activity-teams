@@ -13,7 +13,7 @@ use App\Support\TimelineUpdateSummary;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class TimelineUpdateSummaryTest extends TestCase
+final class TimelineUpdateSummaryTest extends TestCase
 {
     /**
      * @param  list<string>  $expectedIgnored

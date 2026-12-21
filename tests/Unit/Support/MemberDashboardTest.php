@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Date;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
-class MemberDashboardTest extends TestCase
+final class MemberDashboardTest extends TestCase
 {
     protected function tearDown(): void
     {

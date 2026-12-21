@@ -15,7 +15,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
-class MobileInboxTest extends TestCase
+final class MobileInboxTest extends TestCase
 {
     use RefreshDatabase;
 

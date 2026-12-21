@@ -36,7 +36,7 @@ use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Models\Activity as ActivityLog;
 use Tests\TestCase;
 
-class OverrideAttendanceTest extends TestCase
+final class OverrideAttendanceTest extends TestCase
 {
     use RefreshDatabase;
 

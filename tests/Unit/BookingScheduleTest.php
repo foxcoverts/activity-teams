@@ -9,7 +9,7 @@ use Carbon\CarbonImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class BookingScheduleTest extends TestCase
+final class BookingScheduleTest extends TestCase
 {
     private function wednesdayNoon(): CarbonImmutable
     {

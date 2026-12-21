@@ -43,7 +43,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class ActivityTeamsTest extends TestCase
+final class ActivityTeamsTest extends TestCase
 {
     use RefreshDatabase;
 

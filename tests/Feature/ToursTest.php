@@ -71,7 +71,7 @@ use Livewire\Livewire;
 use ReflectionMethod;
 use Tests\TestCase;
 
-class ToursTest extends TestCase
+final class ToursTest extends TestCase
 {
     use RefreshDatabase;
 

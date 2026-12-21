@@ -9,7 +9,7 @@ use App\Support\BookingAttendanceBar;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class BookingAttendanceBarTest extends TestCase
+final class BookingAttendanceBarTest extends TestCase
 {
     /**
      * @param  list<string>  $expected

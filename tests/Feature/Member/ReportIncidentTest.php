@@ -28,7 +28,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Tests\TestCase;
 
-class ReportIncidentTest extends TestCase
+final class ReportIncidentTest extends TestCase
 {
     use RefreshDatabase;
 

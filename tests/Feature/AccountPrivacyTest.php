@@ -33,7 +33,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class AccountPrivacyTest extends TestCase
+final class AccountPrivacyTest extends TestCase
 {
     use RefreshDatabase;
 

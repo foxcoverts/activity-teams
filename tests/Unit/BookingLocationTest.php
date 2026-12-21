@@ -10,7 +10,7 @@ use App\Support\Coords;
 use App\Support\Location;
 use PHPUnit\Framework\TestCase;
 
-class BookingLocationTest extends TestCase
+final class BookingLocationTest extends TestCase
 {
     /**
      * When a Booking has a Venue, the venue's attributes are accessible through location* helpers.

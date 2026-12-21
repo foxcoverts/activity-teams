@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Date;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class ContactAccessTest extends TestCase
+final class ContactAccessTest extends TestCase
 {
     use RefreshDatabase;
 

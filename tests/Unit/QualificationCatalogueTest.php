@@ -8,7 +8,7 @@ use App\Qualifications\CatalogueCompiler;
 use App\Qualifications\QualificationCatalogue;
 use Tests\TestCase;
 
-class QualificationCatalogueTest extends TestCase
+final class QualificationCatalogueTest extends TestCase
 {
     private QualificationCatalogue $catalogue;
 

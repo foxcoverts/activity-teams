@@ -7,7 +7,7 @@ namespace Tests\Unit\Support;
 use App\Support\Coords;
 use PHPUnit\Framework\TestCase;
 
-class CoordsTest extends TestCase
+final class CoordsTest extends TestCase
 {
     public function test_try_from_returns_null_unless_both_coordinates_are_present(): void
     {

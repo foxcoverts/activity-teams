@@ -22,7 +22,7 @@ use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
-class InboundMailReplyTest extends TestCase
+final class InboundMailReplyTest extends TestCase
 {
     use RefreshDatabase;
 

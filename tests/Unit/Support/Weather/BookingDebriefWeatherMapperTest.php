@@ -9,7 +9,7 @@ use App\Support\Weather\BookingDebriefWeatherMapper;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class BookingDebriefWeatherMapperTest extends TestCase
+final class BookingDebriefWeatherMapperTest extends TestCase
 {
     #[DataProvider('legacyWeatherProvider')]
     public function test_maps_legacy_free_text(?string $legacy, ?WeatherCondition $expected): void

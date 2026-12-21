@@ -23,7 +23,7 @@ use Livewire\Livewire;
 use Tests\TestCase;
 use Throwable;
 
-class AudienceQualificationTest extends TestCase
+final class AudienceQualificationTest extends TestCase
 {
     use RefreshDatabase;
 

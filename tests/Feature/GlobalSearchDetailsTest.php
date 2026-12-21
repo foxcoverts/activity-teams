@@ -28,7 +28,7 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class GlobalSearchDetailsTest extends TestCase
+final class GlobalSearchDetailsTest extends TestCase
 {
     use RefreshDatabase;
 

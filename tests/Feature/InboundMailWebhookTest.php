@@ -17,7 +17,7 @@ use Illuminate\Support\Carbon;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class InboundMailWebhookTest extends TestCase
+final class InboundMailWebhookTest extends TestCase
 {
     use RefreshDatabase;
 

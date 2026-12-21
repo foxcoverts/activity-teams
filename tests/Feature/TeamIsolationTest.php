@@ -22,7 +22,7 @@ use Tests\TestCase;
 /**
  * Regression coverage for US-47 through the panels. Model-level rules live in ActivityTeamsTest.
  */
-class TeamIsolationTest extends TestCase
+final class TeamIsolationTest extends TestCase
 {
     use RefreshDatabase;
 

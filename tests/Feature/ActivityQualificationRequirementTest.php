@@ -23,7 +23,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class ActivityQualificationRequirementTest extends TestCase
+final class ActivityQualificationRequirementTest extends TestCase
 {
     use RefreshDatabase;
 

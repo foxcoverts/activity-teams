@@ -8,7 +8,7 @@ use App\Support\Mobile\PhoneUserAgent;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class PhoneUserAgentTest extends TestCase
+final class PhoneUserAgentTest extends TestCase
 {
     #[DataProvider('userAgents')]
     public function test_matches_phones_only(?string $userAgent, bool $isPhone): void

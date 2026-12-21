@@ -35,7 +35,7 @@ use Illuminate\Support\Carbon;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class InboxClearOnActionTest extends TestCase
+final class InboxClearOnActionTest extends TestCase
 {
     use RefreshDatabase;
 

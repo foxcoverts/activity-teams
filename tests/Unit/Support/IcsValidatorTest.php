@@ -7,7 +7,7 @@ namespace Tests\Unit\Support;
 use App\Support\IcsValidator;
 use PHPUnit\Framework\TestCase;
 
-class IcsValidatorTest extends TestCase
+final class IcsValidatorTest extends TestCase
 {
     public function test_accepts_a_minimal_valid_event(): void
     {

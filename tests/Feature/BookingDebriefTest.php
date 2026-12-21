@@ -34,7 +34,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class BookingDebriefTest extends TestCase
+final class BookingDebriefTest extends TestCase
 {
     use RefreshDatabase;
 

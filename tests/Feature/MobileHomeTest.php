@@ -26,7 +26,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
-class MobileHomeTest extends TestCase
+final class MobileHomeTest extends TestCase
 {
     use RefreshDatabase;
 

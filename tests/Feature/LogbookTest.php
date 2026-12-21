@@ -36,7 +36,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class LogbookTest extends TestCase
+final class LogbookTest extends TestCase
 {
     use RefreshDatabase;
 

@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class DocumentResourceTest extends TestCase
+final class DocumentResourceTest extends TestCase
 {
     use RefreshDatabase;
 

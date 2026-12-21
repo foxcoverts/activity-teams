@@ -7,7 +7,7 @@ namespace Tests\Unit;
 use App\Models\User;
 use PHPUnit\Framework\TestCase;
 
-class UserNotificationRouteTest extends TestCase
+final class UserNotificationRouteTest extends TestCase
 {
     public function test_route_notification_for_mail(): void
     {

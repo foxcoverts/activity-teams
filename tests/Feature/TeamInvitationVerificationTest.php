@@ -14,7 +14,7 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class TeamInvitationVerificationTest extends TestCase
+final class TeamInvitationVerificationTest extends TestCase
 {
     use RefreshDatabase;
 

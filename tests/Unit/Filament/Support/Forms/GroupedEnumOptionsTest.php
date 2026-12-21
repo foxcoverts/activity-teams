@@ -8,7 +8,7 @@ use App\Filament\Support\Forms\GroupedEnumOptions;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
-class GroupedEnumOptionsTest extends TestCase
+final class GroupedEnumOptionsTest extends TestCase
 {
     public function test_int_and_string_values_that_would_be_identical_in_the_select_are_rejected(): void
     {

@@ -20,7 +20,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class VenueResourceTest extends TestCase
+final class VenueResourceTest extends TestCase
 {
     use RefreshDatabase;
 

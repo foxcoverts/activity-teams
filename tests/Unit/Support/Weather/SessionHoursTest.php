@@ -9,7 +9,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use PHPUnit\Framework\TestCase;
 
-class SessionHoursTest extends TestCase
+final class SessionHoursTest extends TestCase
 {
     protected function tearDown(): void
     {

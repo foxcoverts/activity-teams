@@ -22,7 +22,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class VenueTest extends TestCase
+final class VenueTest extends TestCase
 {
     use RefreshDatabase;
 

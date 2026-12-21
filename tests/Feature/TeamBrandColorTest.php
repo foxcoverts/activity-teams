@@ -33,7 +33,7 @@ use Illuminate\Support\Facades\Date;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class TeamBrandColorTest extends TestCase
+final class TeamBrandColorTest extends TestCase
 {
     use RefreshDatabase;
 

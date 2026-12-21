@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class OutboundMailContentTest extends TestCase
+final class OutboundMailContentTest extends TestCase
 {
     use RefreshDatabase;
 

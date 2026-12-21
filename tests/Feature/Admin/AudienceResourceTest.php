@@ -14,7 +14,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class AudienceResourceTest extends TestCase
+final class AudienceResourceTest extends TestCase
 {
     use RefreshDatabase;
 

@@ -25,7 +25,7 @@ use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;
 
-class PersonalDataAcknowledgementTest extends TestCase
+final class PersonalDataAcknowledgementTest extends TestCase
 {
     use RefreshDatabase;
 

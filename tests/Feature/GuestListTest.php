@@ -18,7 +18,7 @@ use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class GuestListTest extends TestCase
+final class GuestListTest extends TestCase
 {
     use RefreshDatabase;
 

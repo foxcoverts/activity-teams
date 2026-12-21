@@ -46,7 +46,7 @@ use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class KeyAccessTest extends TestCase
+final class KeyAccessTest extends TestCase
 {
     use RefreshDatabase;
 

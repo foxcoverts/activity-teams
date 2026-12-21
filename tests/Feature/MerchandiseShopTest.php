@@ -23,7 +23,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class MerchandiseShopTest extends TestCase
+final class MerchandiseShopTest extends TestCase
 {
     use RefreshDatabase;
 

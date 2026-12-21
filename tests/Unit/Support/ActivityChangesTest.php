@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Spatie\Activitylog\Models\Activity;
 
-class ActivityChangesTest extends TestCase
+final class ActivityChangesTest extends TestCase
 {
     /**
      * @return \Iterator<string, array{array<string, mixed>|null, array<string, mixed>, array<string, mixed>}>

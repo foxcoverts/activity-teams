@@ -20,7 +20,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class BookingPreviewAndIcsTest extends TestCase
+final class BookingPreviewAndIcsTest extends TestCase
 {
     use RefreshDatabase;
 

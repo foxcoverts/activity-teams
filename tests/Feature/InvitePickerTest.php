@@ -25,7 +25,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class InvitePickerTest extends TestCase
+final class InvitePickerTest extends TestCase
 {
     use RefreshDatabase;
 

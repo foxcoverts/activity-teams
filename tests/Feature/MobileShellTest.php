@@ -14,7 +14,7 @@ use App\Support\Mobile\StickyFullSite;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class MobileShellTest extends TestCase
+final class MobileShellTest extends TestCase
 {
     use RefreshDatabase;
 

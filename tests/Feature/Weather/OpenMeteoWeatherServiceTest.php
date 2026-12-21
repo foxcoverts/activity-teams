@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
-class OpenMeteoWeatherServiceTest extends TestCase
+final class OpenMeteoWeatherServiceTest extends TestCase
 {
     use RefreshDatabase;
 

@@ -33,7 +33,7 @@ use Illuminate\Support\Facades\Cache;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class ManagerAttentionDashboardTest extends TestCase
+final class ManagerAttentionDashboardTest extends TestCase
 {
     use RefreshDatabase;
 

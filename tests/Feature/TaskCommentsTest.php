@@ -28,7 +28,7 @@ use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class TaskCommentsTest extends TestCase
+final class TaskCommentsTest extends TestCase
 {
     use RefreshDatabase;
 

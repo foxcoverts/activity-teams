@@ -18,7 +18,7 @@ use InvalidArgumentException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class ViewBookingResponseTest extends TestCase
+final class ViewBookingResponseTest extends TestCase
 {
     use RefreshDatabase;
 

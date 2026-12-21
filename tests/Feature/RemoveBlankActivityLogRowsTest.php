@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\Models\Activity as ActivityLog;
 use Tests\TestCase;
 
-class RemoveBlankActivityLogRowsTest extends TestCase
+final class RemoveBlankActivityLogRowsTest extends TestCase
 {
     use RefreshDatabase;
 

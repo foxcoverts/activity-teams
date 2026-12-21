@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class InviteAttendeesTest extends TestCase
+final class InviteAttendeesTest extends TestCase
 {
     use RefreshDatabase;
 

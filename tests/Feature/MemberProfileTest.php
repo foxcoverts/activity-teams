@@ -24,7 +24,7 @@ use Illuminate\Validation\Rules\Password;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class MemberProfileTest extends TestCase
+final class MemberProfileTest extends TestCase
 {
     use RefreshDatabase;
 

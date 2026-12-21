@@ -11,7 +11,7 @@ use App\Support\BookingChangeSummary;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
-class BookingChangeSummaryTest extends TestCase
+final class BookingChangeSummaryTest extends TestCase
 {
     public function test_venue_and_same_day_start_time_change_labels_time_not_date(): void
     {

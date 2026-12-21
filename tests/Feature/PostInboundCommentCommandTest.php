@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
-class PostInboundCommentCommandTest extends TestCase
+final class PostInboundCommentCommandTest extends TestCase
 {
     use RefreshDatabase;
 

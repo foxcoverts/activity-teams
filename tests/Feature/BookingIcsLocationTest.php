@@ -17,7 +17,7 @@ use DateInterval;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class BookingIcsLocationTest extends TestCase
+final class BookingIcsLocationTest extends TestCase
 {
     use RefreshDatabase;
 

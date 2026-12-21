@@ -13,7 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Date;
 use Tests\TestCase;
 
-class MobileBookingDataTest extends TestCase
+final class MobileBookingDataTest extends TestCase
 {
     use RefreshDatabase;
 

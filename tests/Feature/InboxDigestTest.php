@@ -53,7 +53,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
-class InboxDigestTest extends TestCase
+final class InboxDigestTest extends TestCase
 {
     use RefreshDatabase;
 

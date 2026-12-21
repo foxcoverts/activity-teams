@@ -22,7 +22,7 @@ use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity as ActivityLog;
 use Tests\TestCase;
 
-class QualificationTest extends TestCase
+final class QualificationTest extends TestCase
 {
     use RefreshDatabase;
 

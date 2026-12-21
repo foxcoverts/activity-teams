@@ -12,7 +12,7 @@ use App\LegacyImport\Mapping\UserMapping;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class ActivityMappingTest extends TestCase
+final class ActivityMappingTest extends TestCase
 {
     public function test_testing_bookings_are_dropped(): void
     {

@@ -9,7 +9,7 @@ use App\Tours\TourStep;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class TourStepTest extends TestCase
+final class TourStepTest extends TestCase
 {
     /**
      * @return \Iterator<string, array{string|null, string|null}>

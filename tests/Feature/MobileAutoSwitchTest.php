@@ -12,7 +12,7 @@ use App\Support\Mobile\MobileUrl;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class MobileAutoSwitchTest extends TestCase
+final class MobileAutoSwitchTest extends TestCase
 {
     use RefreshDatabase;
 

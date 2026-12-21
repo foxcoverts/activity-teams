@@ -8,7 +8,7 @@ use App\Support\Mobile\MobileUrl;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class MobileUrlTest extends TestCase
+final class MobileUrlTest extends TestCase
 {
     #[DataProvider('filamentBookingPaths')]
     public function test_teams_booking_view_maps_to_mobile_booking(string $filament, string $mobile): void

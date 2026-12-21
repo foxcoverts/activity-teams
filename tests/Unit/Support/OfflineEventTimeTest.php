@@ -8,7 +8,7 @@ use App\Support\OfflineEventTime;
 use Carbon\CarbonImmutable;
 use PHPUnit\Framework\TestCase;
 
-class OfflineEventTimeTest extends TestCase
+final class OfflineEventTimeTest extends TestCase
 {
     private CarbonImmutable $serverNow;
 

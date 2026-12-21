@@ -27,7 +27,7 @@ use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class InboxInvitationCentreTest extends TestCase
+final class InboxInvitationCentreTest extends TestCase
 {
     use RefreshDatabase;
 

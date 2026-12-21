@@ -15,7 +15,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class BookingTitleTest extends TestCase
+final class BookingTitleTest extends TestCase
 {
     use RefreshDatabase;
 

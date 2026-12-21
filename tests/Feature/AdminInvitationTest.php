@@ -34,7 +34,7 @@ use Tests\TestCase;
 /**
  * US-60: system admins invite oversight and system admins without a team.
  */
-class AdminInvitationTest extends TestCase
+final class AdminInvitationTest extends TestCase
 {
     use RefreshDatabase;
 

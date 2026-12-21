@@ -22,7 +22,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class ManagerBookingReportsTest extends TestCase
+final class ManagerBookingReportsTest extends TestCase
 {
     use RefreshDatabase;
 

@@ -18,7 +18,7 @@ use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
-class MobileAcknowledgementSyncTest extends TestCase
+final class MobileAcknowledgementSyncTest extends TestCase
 {
     use RefreshDatabase;
 

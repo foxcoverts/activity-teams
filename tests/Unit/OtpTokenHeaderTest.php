@@ -8,7 +8,7 @@ use App\Support\OtpTokenHeader;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class OtpTokenHeaderTest extends TestCase
+final class OtpTokenHeaderTest extends TestCase
 {
     /**
      * @return \Iterator<string, array{string, string|null}>

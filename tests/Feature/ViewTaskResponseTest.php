@@ -15,7 +15,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class ViewTaskResponseTest extends TestCase
+final class ViewTaskResponseTest extends TestCase
 {
     use RefreshDatabase;
 

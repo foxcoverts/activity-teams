@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
-class UserUnder18MigrationTest extends TestCase
+final class UserUnder18MigrationTest extends TestCase
 {
     public function test_legacy_sections_backfill_under_18_before_the_section_column_is_removed(): void
     {

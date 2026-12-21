@@ -17,7 +17,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class UserDirectoryDisplayTest extends TestCase
+final class UserDirectoryDisplayTest extends TestCase
 {
     use RefreshDatabase;
 

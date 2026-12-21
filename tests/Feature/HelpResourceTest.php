@@ -22,7 +22,7 @@ use Illuminate\Support\Collection;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class HelpResourceTest extends TestCase
+final class HelpResourceTest extends TestCase
 {
     use RefreshDatabase;
 

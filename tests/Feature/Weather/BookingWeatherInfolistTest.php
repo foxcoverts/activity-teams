@@ -20,7 +20,7 @@ use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class BookingWeatherInfolistTest extends TestCase
+final class BookingWeatherInfolistTest extends TestCase
 {
     use RefreshDatabase;
 

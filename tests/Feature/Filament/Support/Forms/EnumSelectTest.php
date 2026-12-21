@@ -18,7 +18,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use Tests\TestCase;
 
-class EnumSelectTest extends TestCase
+final class EnumSelectTest extends TestCase
 {
     public function test_static_options_render_translated_labels_and_decorative_icons_with_enum_colors(): void
     {

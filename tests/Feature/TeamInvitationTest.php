@@ -38,7 +38,7 @@ use Tests\TestCase;
 /**
  * US-59: managers add named people and invite them by email.
  */
-class TeamInvitationTest extends TestCase
+final class TeamInvitationTest extends TestCase
 {
     use RefreshDatabase;
 

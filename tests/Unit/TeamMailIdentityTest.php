@@ -9,7 +9,7 @@ use App\Support\TeamMailIdentity;
 use Illuminate\Notifications\Messages\MailMessage;
 use Tests\TestCase;
 
-class TeamMailIdentityTest extends TestCase
+final class TeamMailIdentityTest extends TestCase
 {
     public function test_team_mail_from_helpers_use_custom_values_and_defaults(): void
     {

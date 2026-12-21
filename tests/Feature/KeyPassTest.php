@@ -33,7 +33,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class KeyPassTest extends TestCase
+final class KeyPassTest extends TestCase
 {
     use RefreshDatabase;
 

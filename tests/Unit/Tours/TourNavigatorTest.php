@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Tests\Unit\Tours\Fixtures\FakeTour;
 
-class TourNavigatorTest extends TestCase
+final class TourNavigatorTest extends TestCase
 {
     private const string ListPage = ListBookings::class;
 

@@ -26,7 +26,7 @@ use Illuminate\Support\Carbon;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class InboxNoticeTest extends TestCase
+final class InboxNoticeTest extends TestCase
 {
     use RefreshDatabase;
 

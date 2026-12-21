@@ -13,7 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class QualificationResourceTest extends TestCase
+final class QualificationResourceTest extends TestCase
 {
     use RefreshDatabase;
 

@@ -23,7 +23,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class EquipmentSetGroupTest extends TestCase
+final class EquipmentSetGroupTest extends TestCase
 {
     use RefreshDatabase;
 

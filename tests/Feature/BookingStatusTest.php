@@ -45,7 +45,7 @@ use Livewire\Livewire;
 use Spatie\Activitylog\Models\Activity as ActivityLog;
 use Tests\TestCase;
 
-class BookingStatusTest extends TestCase
+final class BookingStatusTest extends TestCase
 {
     use RefreshDatabase;
 

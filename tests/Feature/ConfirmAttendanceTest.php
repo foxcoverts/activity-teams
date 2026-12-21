@@ -28,7 +28,7 @@ use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Models\Activity as ActivityLog;
 use Tests\TestCase;
 
-class ConfirmAttendanceTest extends TestCase
+final class ConfirmAttendanceTest extends TestCase
 {
     use RefreshDatabase;
 

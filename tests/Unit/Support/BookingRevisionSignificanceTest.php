@@ -8,7 +8,7 @@ use App\Support\BookingRevisionSignificance;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class BookingRevisionSignificanceTest extends TestCase
+final class BookingRevisionSignificanceTest extends TestCase
 {
     /**
      * @param  array<string, mixed>  $overrides

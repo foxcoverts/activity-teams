@@ -8,7 +8,7 @@ use App\Support\Timezones;
 use Illuminate\Support\Facades\Date;
 use Tests\TestCase;
 
-class TimezonesTest extends TestCase
+final class TimezonesTest extends TestCase
 {
     protected function tearDown(): void
     {

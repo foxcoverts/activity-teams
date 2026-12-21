@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class ActivityResourceTest extends TestCase
+final class ActivityResourceTest extends TestCase
 {
     use RefreshDatabase;
 

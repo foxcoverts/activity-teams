@@ -28,7 +28,7 @@ use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class BookingCommentsTest extends TestCase
+final class BookingCommentsTest extends TestCase
 {
     use RefreshDatabase;
 

@@ -16,7 +16,7 @@ use App\Support\Calendar\ScheduleCalendarEvents;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
-class ScheduleCalendarEventsTest extends TestCase
+final class ScheduleCalendarEventsTest extends TestCase
 {
     public function test_tentative_bookings_get_a_stripe_class(): void
     {

@@ -9,7 +9,7 @@ use App\Models\User;
 use App\Support\BookingWhen;
 use Tests\TestCase;
 
-class BookingWhenTest extends TestCase
+final class BookingWhenTest extends TestCase
 {
     public function test_same_day_booking_shows_local_times_and_duration(): void
     {

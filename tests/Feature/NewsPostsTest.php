@@ -39,7 +39,7 @@ use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
-class NewsPostsTest extends TestCase
+final class NewsPostsTest extends TestCase
 {
     use RefreshDatabase;
 

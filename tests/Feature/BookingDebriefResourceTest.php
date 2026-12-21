@@ -17,7 +17,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class BookingDebriefResourceTest extends TestCase
+final class BookingDebriefResourceTest extends TestCase
 {
     use RefreshDatabase;
 

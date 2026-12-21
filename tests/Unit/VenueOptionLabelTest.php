@@ -8,7 +8,7 @@ use App\Models\Venue;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class VenueOptionLabelTest extends TestCase
+final class VenueOptionLabelTest extends TestCase
 {
     /**
      * @param  array<string, string>  $attributes

@@ -8,7 +8,7 @@ use App\Support\EmailReply\ParseResult;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class ParseResultTest extends TestCase
+final class ParseResultTest extends TestCase
 {
     /**
      * @param  list<string>  $flags

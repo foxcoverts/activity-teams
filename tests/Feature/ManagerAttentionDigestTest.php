@@ -26,7 +26,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
-class ManagerAttentionDigestTest extends TestCase
+final class ManagerAttentionDigestTest extends TestCase
 {
     use RefreshDatabase;
 

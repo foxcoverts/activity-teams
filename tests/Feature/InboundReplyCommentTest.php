@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
-class InboundReplyCommentTest extends TestCase
+final class InboundReplyCommentTest extends TestCase
 {
     use RefreshDatabase;
 

@@ -10,7 +10,7 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class WelcomeTest extends TestCase
+final class WelcomeTest extends TestCase
 {
     use RefreshDatabase;
 

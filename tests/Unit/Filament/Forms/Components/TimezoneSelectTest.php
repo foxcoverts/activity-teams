@@ -8,7 +8,7 @@ use App\Filament\Forms\Components\TimezoneSelect;
 use App\Support\Timezones;
 use Tests\TestCase;
 
-class TimezoneSelectTest extends TestCase
+final class TimezoneSelectTest extends TestCase
 {
     public function test_options_come_from_timezones_groups(): void
     {

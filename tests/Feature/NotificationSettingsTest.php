@@ -42,7 +42,7 @@ use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class NotificationSettingsTest extends TestCase
+final class NotificationSettingsTest extends TestCase
 {
     use RefreshDatabase;
 

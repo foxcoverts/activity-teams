@@ -47,7 +47,7 @@ use Livewire\Livewire;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
-class TaskAssigneeTest extends TestCase
+final class TaskAssigneeTest extends TestCase
 {
     use RefreshDatabase;
 

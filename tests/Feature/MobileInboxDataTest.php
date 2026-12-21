@@ -10,7 +10,7 @@ use App\Notifications\BookingInvitationNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class MobileInboxDataTest extends TestCase
+final class MobileInboxDataTest extends TestCase
 {
     use RefreshDatabase;
 

@@ -50,7 +50,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Tests\TestCase;
 
-class GlobalSearchTest extends TestCase
+final class GlobalSearchTest extends TestCase
 {
     use RefreshDatabase;
 

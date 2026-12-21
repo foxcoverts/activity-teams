@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
-class LegacyImportTest extends TestCase
+final class LegacyImportTest extends TestCase
 {
     use RefreshDatabase;
 

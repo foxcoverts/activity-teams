@@ -18,7 +18,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class LockResourceTest extends TestCase
+final class LockResourceTest extends TestCase
 {
     use RefreshDatabase;
 

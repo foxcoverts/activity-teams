@@ -9,7 +9,7 @@ use App\Support\InboundMailAddress;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class InboundMailAddressTeamTest extends TestCase
+final class InboundMailAddressTeamTest extends TestCase
 {
     use RefreshDatabase;
 

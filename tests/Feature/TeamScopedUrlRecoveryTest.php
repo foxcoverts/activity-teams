@@ -15,7 +15,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class TeamScopedUrlRecoveryTest extends TestCase
+final class TeamScopedUrlRecoveryTest extends TestCase
 {
     use RefreshDatabase;
 

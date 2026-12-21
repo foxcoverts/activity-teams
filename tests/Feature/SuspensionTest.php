@@ -33,7 +33,7 @@ use Tests\TestCase;
 /**
  * US-48: suspension is system-wide, silent, and kept apart from leaving a team.
  */
-class SuspensionTest extends TestCase
+final class SuspensionTest extends TestCase
 {
     use RefreshDatabase;
 

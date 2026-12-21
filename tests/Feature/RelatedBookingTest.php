@@ -24,7 +24,7 @@ use Illuminate\Support\Facades\Date;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class RelatedBookingTest extends TestCase
+final class RelatedBookingTest extends TestCase
 {
     use RefreshDatabase;
 

@@ -11,7 +11,7 @@ use Filament\Support\Icons\Heroicon;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class BookingAttendeeStatusTest extends TestCase
+final class BookingAttendeeStatusTest extends TestCase
 {
     public function test_status_colors_and_icons_match_the_roster_badges(): void
     {

@@ -39,7 +39,7 @@ use Livewire\Livewire;
 use RuntimeException;
 use Tests\TestCase;
 
-class DashboardTest extends TestCase
+final class DashboardTest extends TestCase
 {
     use RefreshDatabase;
 

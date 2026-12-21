@@ -8,7 +8,7 @@ use App\Support\BookingDuration;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class BookingDurationTest extends TestCase
+final class BookingDurationTest extends TestCase
 {
     /**
      * @return \Iterator<string, array{int, int, int}>

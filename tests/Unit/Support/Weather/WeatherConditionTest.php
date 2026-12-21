@@ -9,7 +9,7 @@ use Filament\Support\Colors\Color;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class WeatherConditionTest extends TestCase
+final class WeatherConditionTest extends TestCase
 {
     #[DataProvider('wmoCodeProvider')]
     public function test_maps_wmo_codes_to_conditions(int $code, WeatherCondition $expected): void

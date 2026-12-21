@@ -22,7 +22,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class FilamentDisplayPreferencesTest extends TestCase
+final class FilamentDisplayPreferencesTest extends TestCase
 {
     use RefreshDatabase;
 

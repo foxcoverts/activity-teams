@@ -9,7 +9,7 @@ use App\Support\SecurityEnvironment;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class PasswordPolicyTest extends TestCase
+final class PasswordPolicyTest extends TestCase
 {
     /**
      * @return \Iterator<string, array{string, bool}>

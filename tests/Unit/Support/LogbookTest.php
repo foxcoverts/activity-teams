@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Date;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
-class LogbookTest extends TestCase
+final class LogbookTest extends TestCase
 {
     private Logbook $logbook;
 

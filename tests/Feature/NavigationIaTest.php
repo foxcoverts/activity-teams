@@ -23,7 +23,7 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-class NavigationIaTest extends TestCase
+final class NavigationIaTest extends TestCase
 {
     use RefreshDatabase;
 

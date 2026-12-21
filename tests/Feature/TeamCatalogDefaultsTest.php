@@ -17,7 +17,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class TeamCatalogDefaultsTest extends TestCase
+final class TeamCatalogDefaultsTest extends TestCase
 {
     use RefreshDatabase;
 

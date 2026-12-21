@@ -31,7 +31,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
-class BookingCatchUpDigestTest extends TestCase
+final class BookingCatchUpDigestTest extends TestCase
 {
     use RefreshDatabase;
 

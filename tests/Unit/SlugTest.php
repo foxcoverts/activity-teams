@@ -8,7 +8,7 @@ use App\Support\Slug;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class SlugTest extends TestCase
+final class SlugTest extends TestCase
 {
     /**
      * @return \Iterator<string, array{string, string}>

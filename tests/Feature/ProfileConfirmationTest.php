@@ -14,7 +14,7 @@ use Illuminate\Support\Carbon;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class ProfileConfirmationTest extends TestCase
+final class ProfileConfirmationTest extends TestCase
 {
     use RefreshDatabase;
 

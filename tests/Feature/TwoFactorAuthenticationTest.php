@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class TwoFactorAuthenticationTest extends TestCase
+final class TwoFactorAuthenticationTest extends TestCase
 {
     use RefreshDatabase;
 

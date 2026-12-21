@@ -9,7 +9,7 @@ use Carbon\CarbonImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class BookingDayWindowTest extends TestCase
+final class BookingDayWindowTest extends TestCase
 {
     public function test_bounds_are_local_midnights_in_the_booking_timezone(): void
     {

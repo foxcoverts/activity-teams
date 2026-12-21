@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class DeclinedSessionReinviteTest extends TestCase
+final class DeclinedSessionReinviteTest extends TestCase
 {
     use RefreshDatabase;
 

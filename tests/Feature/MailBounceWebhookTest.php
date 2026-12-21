@@ -30,7 +30,7 @@ use Livewire\Livewire;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
-class MailBounceWebhookTest extends TestCase
+final class MailBounceWebhookTest extends TestCase
 {
     use RefreshDatabase;
 

@@ -19,7 +19,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
 
-class MemberResourceTest extends TestCase
+final class MemberResourceTest extends TestCase
 {
     use RefreshDatabase;
 

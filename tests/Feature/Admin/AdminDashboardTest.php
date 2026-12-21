@@ -40,7 +40,7 @@ use Livewire\Livewire;
 use ReflectionMethod;
 use Tests\TestCase;
 
-class AdminDashboardTest extends TestCase
+final class AdminDashboardTest extends TestCase
 {
     use RefreshDatabase;
 
