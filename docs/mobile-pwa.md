@@ -156,54 +156,9 @@ Admin density, kit ops, documents setup — **View full site**.
 
 Before inventing `/m` patterns, **reuse Member (and other) Filament UI that already works in a narrow viewport**: attendance colour bars, booking-row chips (time, venue, team brand, response, lead), status colours from `Palette` / enums, icons, British copy, and similar list density. Prefer shared Support helpers, Blade partials, or CSS classes over a parallel visual language. Skip dense desktop-only chrome (multi-column forms, tenant switcher). **Tables are unlikely to be the right `/m` view** — prefer stacked rows, push screens, and chips (dashboard widget rows are the better inheritance than Filament resource tables). When something is almost right, adapt it rather than redesigning from scratch.
 
-### UI patterns (shipped — reuse, don’t rediscover)
+### UI patterns (shipped)
 
-Agent-facing notes for `/m` Blade + `resources/js/mobile/*`. Prefer these over rescanning sibling views. Update this list when a pattern is deliberately changed.
-
-**Surfaces / backgrounds**
-
-- **Page** (`x-mobile.layout`): `bg-zinc-50` / `dark:bg-zinc-950`. Use Tailwind Zinc to match Filament’s default grey palette.
-- **Header, tab bar and raised panels** (booking facts, person header, guest groups, More menu, key rings, qual cards): `bg-white dark:bg-zinc-900` + `border-zinc-950/5 dark:border-white/10`. Panels are usually `rounded-xl` (More list uses `rounded-2xl`).
-- **Do not** paint nested blocks `bg-zinc-50` on the page — they disappear. Softened / “already seen” surfaces use **`bg-zinc-100`** (inbox read rows). Likewise avoid `open:bg-zinc-50` on `<details>` that sit on the page.
-- **Row hover**: `hover:bg-zinc-50 dark:hover:bg-white/5` inside panels. Standalone cards (bookings, unread inbox rows) use `dark:hover:bg-zinc-800`.
-
-**Chips**
-
-- Always `<x-mobile.chip>` (Blade) or the helpers in `bookings-list.js` (agenda soft-refresh). Do **not** hand-roll `rounded-full bg-zinc-100 …` chip classes.
-- **Toned:** pass `:color="$enum->getColor()"` / `Palette::…()` / team `brandColor()->getColor()` — booking status, attendance, lead (`Palette::manager()`), team brand. Soft fill via `App\Support\Mobile\ChipTone` + `.mobile-chip--tone` in `mobile.css` (light shade 50/700; dark uses accent mix + fg-dark).
-- **Neutral** (no `:color`): time, venue, Ended, Guest, Parent, Under 18, and other labels without a `Palette` / `HasColor` meaning.
-- **`ChipTone::style()`** must return a **full CSS declaration string** (e.g. `--mobile-chip-bg: #…; …`). Laravel `Arr::toCssStyles` / `->style([...])` keeps array **keys** and drops values — `['--x' => '#fff']` renders colourless. Agenda JSON uses `ChipTone::vars()` and builds the `style=""` string in JS.
-
-**Type / chrome**
-
-- Titles: `text-base` or `text-sm font-semibold text-zinc-950 dark:text-white`.
-- Section headings: `text-sm font-semibold` (same colours).
-- Field / day labels: `text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400`.
-- Body / secondary: `text-sm text-zinc-600|700 dark:text-zinc-300|400`.
-- In-app text links: `text-sky-700 hover:text-sky-600 dark:text-sky-400 dark:hover:text-sky-300`. Primary buttons: `bg-sky-600` (respond / ack).
-- Push affordance: `heroicon-o-chevron-right` (`size-5`, zinc-400/500). Disclosure summaries: same chevron with `group-open/…:rotate-90`.
-
-**Lists & disclosure**
-
-- Stacked rows / sections: outer `space-y-6`; section blocks `space-y-3`; chip rows `flex flex-wrap gap-2`.
-- Grouped lists inside a panel: `divide-y divide-zinc-200 dark:divide-white/10`.
-- Contact / quals `<details>`: start **closed**; no open background that matches the page. Contact PII stays behind US-58 gates (copy + checkbox already on person).
-
-**Booking rows**
-
-- Class `mobile-booking-row` + attendance bar modifiers from `BookingAttendanceBar` / `mobile.css` (`booking-row--attendance-*`). Left colour bar, white card, chips as above. Keep Blade `booking-row` and `bookings-list.js` markup in sync.
-
-**Dark mode**
-
-- Pair every light surface/text with `dark:`. Appearance is `.dark` on `<html>` from Settings / system (`mobile.appearance`); review both modes when changing UI.
-
-**Components / CSS entry points**
-
-- Layout: `resources/views/components/mobile/layout.blade.php`
-- Chip: `resources/views/components/mobile/chip.blade.php` + `App\Support\Mobile\ChipTone`
-- Shell CSS: `resources/css/mobile.css` (chips, PTR, view transitions, attendance bars)
-- Soft-refresh list HTML: `resources/js/mobile/bookings-list.js`, `inbox-list.js`
-- Offline data: `resources/js/mobile/cache/` (`rules.js` pure window and grant decisions, `store.js` / `memory-store.js` guarded batches, `repository.js` owner and prune, `warm.js`, `acknowledgements.js`). Online pages wire it through `connectivity.js`; the `/m/offline` shell renders through `offline/app.js` + `offline/render.js`. Keep `offline/render.js` markup in step with the booking and person Blade views.
+Surfaces, chips, type, booking rows, dark mode and the component and CSS entry points live in the `mobile-pwa` agent skill (`.ai/skills/mobile-pwa/SKILL.md`), with the engineering rules for routing, `/m/data`, offline warming and tests. Update the skill when a pattern changes.
 
 ### Booking screen parity (data)
 
@@ -449,7 +404,7 @@ Shell first, then modules until the MVP test passes. Prefer vertical value over 
 - **Roster:** lead/manager quals + held keys via `BookingPeople::panel()` when those tabs would show on Filament
 - **Done when:** on-the-day contact/roster works online in `/m`
 
-### Slice 4 — Offline read (today and tomorrow)
+### Slice 4 — Offline read (today and tomorrow) ✅
 
 - **Shell:** `GET /m/offline` is a non-personalised document (chrome, empty mount, copy, production Vite entries; no session, CSRF or user data). The service worker is registered as `sw.js?v={manifest hash}`, precaches that document plus the `mobile.css` / `shell.js` asset graph from `build/manifest.json`, and keeps a runtime cache of `/build/*` files. Same-origin navigations go to the network first; only a **transport failure** on `/m`, `/m/bookings`, a booking or a booking person serves the shell (`/m` opens the cached agenda). Everything else falls back to `offline.html`. HTTP responses (login, 401/403/404/5xx) are never replaced. `/m/data/*`, `/m/api/ok`, authenticated HTML and avatars are never cached.
 - **Horizon:** a booking is warmed while its local start date ≤ tomorrow and its local end date ≥ today, in the booking’s timezone. The agenda row carries server-computed `warm_from` (local midnight the day before it starts) and `retain_until` (local midnight after the last day); the client compares instants only and rechecks on every read.
@@ -494,11 +449,11 @@ Shell first, then modules until the MVP test passes. Prefer vertical value over 
 | Piece | Gap |
 | --- | --- |
 | Doc + architecture framing | This pass |
-| Mobile shell + `start_url` `/m` + View full site | Medium |
-| Equivalence map + sticky routing + markdown rewrite | Medium (small core, grows) |
+| Mobile shell + `start_url` `/m` + View full site | Built (Slice 0) |
+| Equivalence map + sticky routing + markdown rewrite | Built; grows with each screen |
 | Home | Built (Slice 5) |
-| Booking + person screens (online) | Medium–large |
-| Respond online (Action JSON) | Small–medium |
+| Booking + person screens (online) | Built (Slices 1 and 3) |
+| Respond online (Action JSON) | Built (Slice 1) |
 | Snapshot APIs + offline cache (today and tomorrow) | Built (Slice 4) |
 | Contact PII + local US-58 in PWA | Built (Slice 4) |
 | Account / logbook / … migration | Large — after MVP |

@@ -67,6 +67,12 @@ Before signing into the local app in a browser, read the `browser-checks` skill 
 
 Outbound email leaves the request on the queue, except the few account emails a person is waiting for. Every inbox notice needs a destination. Read the `mail-and-notifications` skill before adding or changing a mailable, a notification, an inbox notice, or mail assertions in tests.
 
+=== .ai/mobile-pwa rules ===
+
+## Mobile client (`/m`)
+
+Members' phones use a separate client at `/m`, built on the same domain Actions and policies as Filament. Read the `mobile-pwa` skill before changing anything under `/m`, `resources/js/mobile` or `App\Support\Mobile`, and when changing a member-facing booking, inbox, person or home feature in Filament that `/m` also shows.
+
 === .ai/static-analysis-and-rector rules ===
 
 ## Static analysis and Rector
