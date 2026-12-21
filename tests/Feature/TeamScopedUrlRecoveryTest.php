@@ -25,7 +25,7 @@ class TeamScopedUrlRecoveryTest extends TestCase
 
         $this->get('/teams/'.$wrong->slug.'/bookings/'.$booking->getRouteKey())
             ->assertRedirect(MemberBookingResource::viewUrl($booking))
-            ->assertStatus(301);
+            ->assertMovedPermanently();
 
         $this->get(MemberBookingResource::viewUrl($booking))
             ->assertOk()
@@ -39,7 +39,7 @@ class TeamScopedUrlRecoveryTest extends TestCase
 
         $this->get('/teams/broken-slug/bookings/'.$booking->getRouteKey())
             ->assertRedirect(MemberBookingResource::viewUrl($booking))
-            ->assertStatus(301);
+            ->assertMovedPermanently();
     }
 
     public function test_authenticated_unknown_team_slug_redirects_to_the_booking_owner_team(): void
@@ -51,7 +51,7 @@ class TeamScopedUrlRecoveryTest extends TestCase
         $this->actingAs($manager)
             ->get('/teams/broken-slug/bookings/'.$booking->getRouteKey())
             ->assertRedirect(BookingResource::getUrl('view', ['record' => $booking], panel: 'teams', tenant: $owner))
-            ->assertStatus(301);
+            ->assertMovedPermanently();
     }
 
     public function test_authenticated_unknown_team_slug_redirects_to_the_task_owner_team(): void
@@ -63,7 +63,7 @@ class TeamScopedUrlRecoveryTest extends TestCase
         $this->actingAs($manager)
             ->get('/teams/broken-slug/tasks/'.$task->getRouteKey())
             ->assertRedirect(TaskResource::getUrl('view', ['record' => $task], panel: 'teams', tenant: $owner))
-            ->assertStatus(301);
+            ->assertMovedPermanently();
     }
 
     public function test_authenticated_wrong_but_real_team_slug_stays_not_found(): void
