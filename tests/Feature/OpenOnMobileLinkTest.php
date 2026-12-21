@@ -36,12 +36,12 @@ class OpenOnMobileLinkTest extends TestCase
             ->get(Dashboard::getUrl(panel: 'member'))
             ->assertOk()
             ->assertSee(__('Open on mobile site'))
-            ->assertSee('href="/m"', false);
+            ->assertSeeHtml('href="/m"');
 
         $this->withHeader('User-Agent', self::IPHONE)
             ->get(BookingResource::viewUrl($booking))
             ->assertOk()
-            ->assertSee('href="/m/bookings/'.$booking->getKey().'"', false);
+            ->assertSeeHtml('href="/m/bookings/'.$booking->getKey().'"');
     }
 
     public function test_no_link_on_desktop_or_on_pages_without_a_mobile_equivalent(): void
@@ -49,11 +49,11 @@ class OpenOnMobileLinkTest extends TestCase
         $this->withHeader('User-Agent', self::DESKTOP)
             ->get(Dashboard::getUrl(panel: 'member'))
             ->assertOk()
-            ->assertDontSee('data-open-on-mobile', false);
+            ->assertDontSeeHtml('data-open-on-mobile');
 
         $this->withHeader('User-Agent', self::IPHONE)
             ->get(route('filament.member.resources.help.index'))
             ->assertOk()
-            ->assertDontSee('data-open-on-mobile', false);
+            ->assertDontSeeHtml('data-open-on-mobile');
     }
 }

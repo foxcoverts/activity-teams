@@ -5,16 +5,16 @@ namespace App\Console\Commands;
 use App\Enums\BookingAttendeeStatus;
 use App\Models\Booking;
 use App\Models\User;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 
+#[Description('Create sample bookings for a member so every member dashboard section has something to show (local only)')]
+#[Signature('demo:dashboard {email : Email of the member to seed bookings for}')]
 class SeedDashboardDemoCommand extends Command
 {
-    protected $signature = 'demo:dashboard {email : Email of the member to seed bookings for}';
-
-    protected $description = 'Create sample bookings for a member so every member dashboard section has something to show (local only)';
-
     public function handle(): int
     {
         if (app()->isProduction()) {

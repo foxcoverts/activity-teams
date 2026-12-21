@@ -8,6 +8,7 @@ use App\Filament\Teams\Resources\Bookings\BookingResource;
 use App\Filament\Teams\Resources\Tasks\TaskResource;
 use App\Support\PruneUnreachableInbox;
 use Database\Factories\CommentFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -42,6 +43,13 @@ use Illuminate\Support\Carbon;
  *
  * @mixin \Eloquent
  */
+#[Fillable([
+    'author_id',
+    'via',
+    'inbound_mail_id',
+    'parser_version',
+    'body',
+])]
 class Comment extends Model
 {
     /** @use HasFactory<CommentFactory> */
@@ -51,14 +59,6 @@ class Comment extends Model
     use SoftDeletes {
         restore as restoreSoftDelete;
     }
-
-    protected $fillable = [
-        'author_id',
-        'via',
-        'inbound_mail_id',
-        'parser_version',
-        'body',
-    ];
 
     protected function casts(): array
     {

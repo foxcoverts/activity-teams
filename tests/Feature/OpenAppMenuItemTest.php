@@ -32,7 +32,7 @@ class OpenAppMenuItemTest extends TestCase
 
         $this->get(Dashboard::getUrl())
             ->assertOk()
-            ->assertSee(__('Open app'), false)
-            ->assertSee(route('mobile.home'), false);
+            ->assertSeeHtml(__('Open app'))
+            ->assertSeeHtml(route('mobile.home'));
     }
 }

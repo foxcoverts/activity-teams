@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Model;
@@ -29,19 +30,18 @@ use Spatie\Activitylog\Support\LogOptions;
  *
  * @mixin \Eloquent
  */
+#[Fillable([
+    'id',
+    'lock_id',
+    'activity_id',
+    'venue_id',
+    'created_at',
+    'updated_at',
+])]
 class LockRequirement extends Model
 {
     use HasUlids;
     use LogsActivity;
-
-    protected $fillable = [
-        'id',
-        'lock_id',
-        'activity_id',
-        'venue_id',
-        'created_at',
-        'updated_at',
-    ];
 
     public function getActivitylogOptions(): LogOptions
     {

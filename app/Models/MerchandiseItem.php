@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\MerchandiseAvailability;
 use Database\Factories\MerchandiseItemFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -38,19 +39,18 @@ use Illuminate\Support\Carbon;
  *
  * @mixin \Eloquent
  */
+#[Fillable([
+    'team_id',
+    'title',
+    'description',
+    'availability',
+])]
 class MerchandiseItem extends Model
 {
     /** @use HasFactory<MerchandiseItemFactory> */
     use HasFactory;
 
     use HasUlids;
-
-    protected $fillable = [
-        'team_id',
-        'title',
-        'description',
-        'availability',
-    ];
 
     /**
      * @return BelongsTo<Team, $this>

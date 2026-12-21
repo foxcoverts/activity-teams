@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\AudienceFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -34,6 +35,10 @@ use Spatie\Activitylog\Support\LogOptions;
  *
  * @mixin \Eloquent
  */
+#[Fillable([
+    'name',
+    'description',
+])]
 class Audience extends Model
 {
     /** @use HasFactory<AudienceFactory> */
@@ -41,11 +46,6 @@ class Audience extends Model
 
     use HasUlids;
     use LogsActivity;
-
-    protected $fillable = [
-        'name',
-        'description',
-    ];
 
     protected static function booted(): void
     {

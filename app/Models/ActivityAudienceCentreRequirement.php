@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\ActivityAudienceCentreRequirementFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -32,6 +33,9 @@ use Spatie\Activitylog\Support\LogOptions;
  *
  * @mixin \Eloquent
  */
+#[Fillable([
+    'activity_audience_id',
+])]
 class ActivityAudienceCentreRequirement extends Model
 {
     /** @use HasFactory<ActivityAudienceCentreRequirementFactory> */
@@ -39,10 +43,6 @@ class ActivityAudienceCentreRequirement extends Model
 
     use HasUlids;
     use LogsActivity;
-
-    protected $fillable = [
-        'activity_audience_id',
-    ];
 
     public function getActivitylogOptions(): LogOptions
     {

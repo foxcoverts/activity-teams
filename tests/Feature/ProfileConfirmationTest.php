@@ -96,7 +96,7 @@ class ProfileConfirmationTest extends TestCase
         $this->get('/bookings')
             ->assertOk()
             ->assertSee('Please confirm your contact and emergency details.')
-            ->assertSee(route('profile.confirm'), false);
+            ->assertSeeHtml(route('profile.confirm'));
 
         $this->travel(1)->day();
 

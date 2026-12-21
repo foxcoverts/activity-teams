@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\DocumentFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -47,6 +48,16 @@ use Spatie\Activitylog\Support\LogOptions;
  *
  * @mixin \Eloquent
  */
+#[Fillable([
+    'title',
+    'notes',
+    'team_id',
+    'uploader_id',
+    'file_path',
+    'file_name',
+    'file_size',
+    'file_type',
+])]
 class Document extends Model
 {
     /** @use HasFactory<DocumentFactory> */
@@ -55,17 +66,6 @@ class Document extends Model
     use HasUlids;
     use LogsActivity;
     use SoftDeletes;
-
-    protected $fillable = [
-        'title',
-        'notes',
-        'team_id',
-        'uploader_id',
-        'file_path',
-        'file_name',
-        'file_size',
-        'file_type',
-    ];
 
     protected static function booted(): void
     {

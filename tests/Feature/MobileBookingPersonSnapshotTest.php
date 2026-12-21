@@ -66,9 +66,9 @@ class MobileBookingPersonSnapshotTest extends TestCase
 
         $this->get(route('mobile.booking.person', [$this->booking, $this->lead]))
             ->assertOk()
-            ->assertDontSee(__('Emergency contact'), false)
-            ->assertDontSee('07111111222', false)
-            ->assertDontSee('07000111222', false);
+            ->assertDontSeeHtml(__('Emergency contact'))
+            ->assertDontSeeHtml('07111111222')
+            ->assertDontSeeHtml('07000111222');
 
         $this->post(route('mobile.booking.person.acknowledge', [$this->booking, $this->lead]), [
             'section' => PersonalDataSection::EmergencyContact->value,

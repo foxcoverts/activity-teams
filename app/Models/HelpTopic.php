@@ -3,6 +3,10 @@
 namespace App\Models;
 
 use App\Tours\Contracts\Tour;
+use Illuminate\Database\Eloquent\Attributes\RouteKey;
+use Illuminate\Database\Eloquent\Attributes\Unguarded;
+use Illuminate\Database\Eloquent\Attributes\WithoutIncrementing;
+use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -16,15 +20,13 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @mixin \Eloquent
  */
+#[Unguarded]
+#[RouteKey('id')]
+#[WithoutIncrementing]
+#[WithoutTimestamps]
 class HelpTopic extends Model
 {
-    public $incrementing = false;
-
     protected $keyType = 'string';
-
-    protected $guarded = [];
-
-    public $timestamps = false;
 
     public static function fromTour(Tour $tour): self
     {
@@ -37,10 +39,5 @@ class HelpTopic extends Model
         $topic->syncOriginal();
 
         return $topic;
-    }
-
-    public function getRouteKeyName(): string
-    {
-        return 'id';
     }
 }

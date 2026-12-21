@@ -19,9 +19,9 @@ class NewsPostFactory extends Factory
     public function definition(): array
     {
         return [
-            'title' => $this->faker->sentence(),
+            'title' => fake()->sentence(),
             'slug' => fn (array $attributes): string => Slug::make($attributes['title']),
-            'body' => $this->faker->paragraph(),
+            'body' => fake()->paragraph(),
             'published_at' => null,
             'notified_at' => null,
             'team_id' => fn (): string => Team::query()->orderByDesc('id')->value('id')
@@ -56,14 +56,14 @@ class NewsPostFactory extends Factory
     public function published(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'published_at' => $this->faker->dateTime(),
+            'published_at' => fake()->dateTime(),
         ]);
     }
 
     public function scheduled(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'published_at' => $this->faker->dateTimeBetween('tomorrow', '+1 year'),
+            'published_at' => fake()->dateTimeBetween('tomorrow', '+1 year'),
         ]);
     }
 
@@ -77,7 +77,7 @@ class NewsPostFactory extends Factory
     public function trashed(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'deleted_at' => $this->faker->dateTime(),
+            'deleted_at' => fake()->dateTime(),
         ]);
     }
 }

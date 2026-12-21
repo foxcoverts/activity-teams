@@ -17,6 +17,7 @@ use Carbon\CarbonInterface;
 use Carbon\CarbonTimeZone;
 use Database\Factories\BookingFactory;
 use Filament\Facades\Filament;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -102,6 +103,23 @@ use Spatie\Activitylog\Support\LogOptions;
  *
  * @phpstan-consistent-constructor
  */
+#[Fillable([
+    'team_id',
+    'activity_id',
+    'audience_id',
+    'activity_label',
+    'venue_id',
+    'start_at',
+    'end_at',
+    'timezone',
+    'status',
+    'group_name',
+    'notes',
+    'lead_instructor_id',
+    'lead_instructor_notes',
+    'lead_needed_at',
+    'requires_lead_instructor',
+])]
 class Booking extends Model implements Commentable
 {
     use Concerns\HasComments;
@@ -114,24 +132,6 @@ class Booking extends Model implements Commentable
 
     use HasUlids;
     use LogsActivity;
-
-    protected $fillable = [
-        'team_id',
-        'activity_id',
-        'audience_id',
-        'activity_label',
-        'venue_id',
-        'start_at',
-        'end_at',
-        'timezone',
-        'status',
-        'group_name',
-        'notes',
-        'lead_instructor_id',
-        'lead_instructor_notes',
-        'lead_needed_at',
-        'requires_lead_instructor',
-    ];
 
     protected $attributes = [
         'status' => BookingStatus::Tentative->value,

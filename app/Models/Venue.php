@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Support\Coords;
 use App\Support\Location;
 use Database\Factories\VenueFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
@@ -59,6 +60,19 @@ use Spatie\Activitylog\Support\LogOptions;
  *
  * @mixin \Eloquent
  */
+#[Fillable([
+    'name',
+    'notes',
+    'requires_centre_qualifications',
+    'street',
+    'street2',
+    'city',
+    'region',
+    'postcode',
+    'country',
+    'latitude',
+    'longitude',
+])]
 class Venue extends Model
 {
     /** @use HasFactory<VenueFactory> */
@@ -66,20 +80,6 @@ class Venue extends Model
 
     use HasUlids;
     use LogsActivity;
-
-    protected $fillable = [
-        'name',
-        'notes',
-        'requires_centre_qualifications',
-        'street',
-        'street2',
-        'city',
-        'region',
-        'postcode',
-        'country',
-        'latitude',
-        'longitude',
-    ];
 
     /**
      * @var array<string, mixed>

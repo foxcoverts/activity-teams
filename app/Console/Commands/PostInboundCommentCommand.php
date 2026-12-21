@@ -11,17 +11,17 @@ use App\Models\Task;
 use App\Models\User;
 use App\Support\EmailReply\InboundReplySource;
 use App\Support\InboundMailAddress;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 
+#[Description('Post a thread comment from an existing inbound mail, dated to when the mail arrived, without notifying anyone')]
+#[Signature('comments:post-from-inbound
+                            {mail : The inbound mail id}
+                            {--dry-run : Show the parsed comment without writing}')]
 class PostInboundCommentCommand extends Command
 {
-    protected $signature = 'comments:post-from-inbound
-                            {mail : The inbound mail id}
-                            {--dry-run : Show the parsed comment without writing}';
-
-    protected $description = 'Post a thread comment from an existing inbound mail, dated to when the mail arrived, without notifying anyone';
-
     public function handle(PostInboundReplyCommentAction $poster, InboundReplySource $source): int
     {
         $mail = InboundMail::query()->with('resource')->find($this->argument('mail'));

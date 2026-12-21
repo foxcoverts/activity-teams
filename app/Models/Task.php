@@ -12,6 +12,7 @@ use App\Support\Coords;
 use App\Support\Location;
 use Database\Factories\TaskFactory;
 use Filament\Facades\Filament;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
@@ -70,6 +71,17 @@ use Spatie\Activitylog\Support\LogOptions;
  *
  * @phpstan-consistent-constructor
  */
+#[Fillable([
+    'team_id',
+    'venue_id',
+    'summary',
+    'description',
+    'priority',
+    'status',
+    'due_at',
+    'started_at',
+    'completed_at',
+])]
 class Task extends Model implements Commentable
 {
     use Concerns\HasComments;
@@ -82,18 +94,6 @@ class Task extends Model implements Commentable
 
     use HasUlids;
     use LogsActivity;
-
-    protected $fillable = [
-        'team_id',
-        'venue_id',
-        'summary',
-        'description',
-        'priority',
-        'status',
-        'due_at',
-        'started_at',
-        'completed_at',
-    ];
 
     protected $attributes = [
         'status' => TaskStatus::NeedsAction->value,

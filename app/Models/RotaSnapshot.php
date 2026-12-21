@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\WithoutIncrementing;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -19,18 +21,16 @@ use Illuminate\Support\Carbon;
  *
  * @mixin \Eloquent
  */
+#[Fillable([
+    'user_id',
+    'entries',
+])]
+#[WithoutIncrementing]
 class RotaSnapshot extends Model
 {
     protected $primaryKey = 'user_id';
 
-    public $incrementing = false;
-
     protected $keyType = 'string';
-
-    protected $fillable = [
-        'user_id',
-        'entries',
-    ];
 
     protected function casts(): array
     {

@@ -363,7 +363,7 @@ class AdminInvitationTest extends TestCase
 
         $this->get(route('filament.member.auth.register'))
             ->assertOk()
-            ->assertSee('Intl.DateTimeFormat().resolvedOptions().timeZone', false);
+            ->assertSeeHtml('Intl.DateTimeFormat().resolvedOptions().timeZone');
 
         User::factory()->create();
 

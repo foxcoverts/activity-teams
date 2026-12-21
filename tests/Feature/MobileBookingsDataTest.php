@@ -53,7 +53,7 @@ class MobileBookingsDataTest extends TestCase
 
         $this->get(route('mobile.bookings'))
             ->assertOk()
-            ->assertSee('data-mobile-ptr-mode="bookings"', false)
-            ->assertSee('data-mobile-bookings-url="'.route('mobile.data.bookings').'"', false);
+            ->assertSeeHtml('data-mobile-ptr-mode="bookings"')
+            ->assertSeeHtml('data-mobile-bookings-url="'.route('mobile.data.bookings').'"');
     }
 }

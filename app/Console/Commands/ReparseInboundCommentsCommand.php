@@ -9,18 +9,18 @@ use App\Models\InboxNotification;
 use App\Notifications\CommentNotification;
 use App\Support\EmailReply\EmailReplyParser;
 use App\Support\EmailReply\InboundReplySource;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 
-class ReparseInboundCommentsCommand extends Command
-{
-    protected $signature = 'comments:reparse-inbound
+#[Description('Silently re-parse inbound-sourced comments with the current reply parser')]
+#[Signature('comments:reparse-inbound
                             {--dry-run : Show diffs without writing}
                             {--mail= : Limit to a single inbound mail id}
-                            {--before-version= : Only comments with an older parser_version}';
-
-    protected $description = 'Silently re-parse inbound-sourced comments with the current reply parser';
-
+                            {--before-version= : Only comments with an older parser_version}')]
+class ReparseInboundCommentsCommand extends Command
+{
     public function handle(InboundReplySource $source): int
     {
         $query = Comment::query()

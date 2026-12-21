@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Enums\PersonalDataSection;
 use Carbon\CarbonInterface;
 use Database\Factories\PersonalDataAcknowledgementFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\MassPrunable;
@@ -29,6 +31,16 @@ use Illuminate\Support\Carbon;
  *
  * @mixin \Eloquent
  */
+#[Fillable([
+    'viewer_id',
+    'viewer_name',
+    'subject_id',
+    'subject_name',
+    'section',
+    'acknowledged_at',
+    'client_event_id',
+])]
+#[WithoutTimestamps]
 class PersonalDataAcknowledgement extends Model
 {
     /** @use HasFactory<PersonalDataAcknowledgementFactory> */
@@ -39,18 +51,6 @@ class PersonalDataAcknowledgement extends Model
     public const VALIDITY_MINUTES = 30;
 
     public const RETENTION_MONTHS = 6;
-
-    public $timestamps = false;
-
-    protected $fillable = [
-        'viewer_id',
-        'viewer_name',
-        'subject_id',
-        'subject_name',
-        'section',
-        'acknowledged_at',
-        'client_event_id',
-    ];
 
     protected function casts(): array
     {

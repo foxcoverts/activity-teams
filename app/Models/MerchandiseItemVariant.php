@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\MerchandiseItemVariantFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -32,18 +33,17 @@ use Illuminate\Support\Carbon;
  *
  * @mixin \Eloquent
  */
+#[Fillable([
+    'merchandise_item_id',
+    'label',
+    'sort',
+])]
 class MerchandiseItemVariant extends Model
 {
     /** @use HasFactory<MerchandiseItemVariantFactory> */
     use HasFactory;
 
     use HasUlids;
-
-    protected $fillable = [
-        'merchandise_item_id',
-        'label',
-        'sort',
-    ];
 
     /**
      * @return BelongsTo<MerchandiseItem, $this>

@@ -8,6 +8,7 @@ use App\Support\Palette;
 use Carbon\CarbonInterface;
 use Database\Factories\QualificationFactory;
 use Filament\Facades\Filament;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
@@ -44,6 +45,11 @@ use Spatie\Activitylog\Support\LogOptions;
  *
  * @mixin \Eloquent
  */
+#[Fillable([
+    'kind',
+    'payload',
+    'expires_on',
+])]
 class Qualification extends Model
 {
     /** @use HasFactory<QualificationFactory> */
@@ -51,12 +57,6 @@ class Qualification extends Model
 
     use HasUlids;
     use LogsActivity;
-
-    protected $fillable = [
-        'kind',
-        'payload',
-        'expires_on',
-    ];
 
     protected function casts(): array
     {

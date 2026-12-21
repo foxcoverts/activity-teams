@@ -76,11 +76,11 @@ class MobileHomeTest extends TestCase
     public function test_home_is_all_caught_up_with_teams_that_open_on_the_full_site(): void
     {
         $this->home()
-            ->assertSee('data-mobile-home-section="caught-up"', false)
-            ->assertSee('data-mobile-home-section="teams"', false)
-            ->assertSee(MobileUrl::fullSite(TeamsDashboard::getUrl(panel: 'teams', tenant: $this->team)), false)
-            ->assertDontSee('data-mobile-dev-notice', false)
-            ->assertDontSee('data-mobile-home-section="this-week"', false);
+            ->assertSeeHtml('data-mobile-home-section="caught-up"')
+            ->assertSeeHtml('data-mobile-home-section="teams"')
+            ->assertSeeHtml(MobileUrl::fullSite(TeamsDashboard::getUrl(panel: 'teams', tenant: $this->team)))
+            ->assertDontSeeHtml('data-mobile-dev-notice')
+            ->assertDontSeeHtml('data-mobile-home-section="this-week"');
     }
 
     public function test_my_teams_lists_only_memberships_for_a_system_admin(): void
@@ -89,8 +89,8 @@ class MobileHomeTest extends TestCase
         $this->member->forceFill(['is_system_admin' => true])->save();
 
         $this->home()
-            ->assertSee(MobileUrl::fullSite(TeamsDashboard::getUrl(panel: 'teams', tenant: $this->team)), false)
-            ->assertDontSee(MobileUrl::fullSite(TeamsDashboard::getUrl(panel: 'teams', tenant: $otherTeam)), false);
+            ->assertSeeHtml(MobileUrl::fullSite(TeamsDashboard::getUrl(panel: 'teams', tenant: $this->team)))
+            ->assertDontSeeHtml(MobileUrl::fullSite(TeamsDashboard::getUrl(panel: 'teams', tenant: $otherTeam)));
     }
 
     public function test_this_week_and_needs_response_rows_open_the_mobile_booking(): void
@@ -99,13 +99,13 @@ class MobileHomeTest extends TestCase
         $invite = $this->booking('2026-12-10 18:00:00', BookingAttendeeStatus::NeedsAction, ['activity_label' => 'December invite']);
 
         $this->home()
-            ->assertSee('data-mobile-home-section="this-week"', false)
-            ->assertSee('data-mobile-home-section="needs-response"', false)
+            ->assertSeeHtml('data-mobile-home-section="this-week"')
+            ->assertSeeHtml('data-mobile-home-section="needs-response"')
             ->assertSee('Tomorrow session')
             ->assertSee('December invite')
-            ->assertSee(route('mobile.booking', $soon), false)
-            ->assertSee(route('mobile.booking', $invite), false)
-            ->assertDontSee('data-mobile-home-section="caught-up"', false);
+            ->assertSeeHtml(route('mobile.booking', $soon))
+            ->assertSeeHtml(route('mobile.booking', $invite))
+            ->assertDontSeeHtml('data-mobile-home-section="caught-up"');
     }
 
     public function test_debriefs_due_leave_for_the_full_site_booking(): void
@@ -119,9 +119,9 @@ class MobileHomeTest extends TestCase
         ]);
 
         $this->home()
-            ->assertSee('data-mobile-home-section="debriefs"', false)
-            ->assertSee(MobileUrl::fullSite(MobileUrl::filamentBooking($booking)), false)
-            ->assertDontSee('data-mobile-home-section="this-week"', false);
+            ->assertSeeHtml('data-mobile-home-section="debriefs"')
+            ->assertSeeHtml(MobileUrl::fullSite(MobileUrl::filamentBooking($booking)))
+            ->assertDontSeeHtml('data-mobile-home-section="this-week"');
     }
 
     public function test_next_led_booking_shows_the_lead_warning(): void
@@ -129,7 +129,7 @@ class MobileHomeTest extends TestCase
         $this->booking('2026-12-10 09:00:00', null, ['lead_instructor_id' => $this->member->id]);
 
         $this->home()
-            ->assertSee('data-mobile-home-section="next-led"', false)
+            ->assertSeeHtml('data-mobile-home-section="next-led"')
             ->assertSee('You are the lead instructor.');
     }
 
@@ -147,9 +147,9 @@ class MobileHomeTest extends TestCase
         ]);
 
         $this->home()
-            ->assertSee('data-mobile-home-section="tasks"', false)
+            ->assertSeeHtml('data-mobile-home-section="tasks"')
             ->assertSee('Overdue pad check')
-            ->assertSee(MobileUrl::fullSite(TaskResource::viewUrl($task)), false);
+            ->assertSeeHtml(MobileUrl::fullSite(TaskResource::viewUrl($task)));
     }
 
     public function test_latest_news_leaves_for_the_full_site_post(): void
@@ -160,9 +160,9 @@ class MobileHomeTest extends TestCase
         ]);
 
         $this->home()
-            ->assertSee('data-mobile-home-section="news"', false)
+            ->assertSeeHtml('data-mobile-home-section="news"')
             ->assertSee('Wall reopens')
-            ->assertSee(MobileUrl::fullSite($post->memberUrl()), false);
+            ->assertSeeHtml(MobileUrl::fullSite($post->memberUrl()));
     }
 
     public function test_unread_inbox_alone_points_to_the_inbox_instead_of_caught_up(): void
@@ -171,9 +171,9 @@ class MobileHomeTest extends TestCase
         $this->member->notify(new LeadNeededNotification($booking, null));
 
         $this->home()
-            ->assertSee('data-mobile-home-section="inbox"', false)
-            ->assertSee(route('mobile.inbox'), false)
-            ->assertDontSee('data-mobile-home-section="caught-up"', false);
+            ->assertSeeHtml('data-mobile-home-section="inbox"')
+            ->assertSeeHtml(route('mobile.inbox'))
+            ->assertDontSeeHtml('data-mobile-home-section="caught-up"');
     }
 
     public function test_full_site_exit_sets_sticky_and_opens_the_requested_page(): void

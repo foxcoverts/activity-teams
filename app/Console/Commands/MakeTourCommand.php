@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Tours\RegisteredTours;
+use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\GeneratorCommand;
 use Illuminate\Support\Str;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -14,11 +15,10 @@ use Symfony\Component\Console\Output\OutputInterface;
 use function Laravel\Prompts\select;
 
 #[AsCommand(name: 'make:tour')]
+#[Description('Create a new in-app tour class under a documented role audience')]
 class MakeTourCommand extends GeneratorCommand
 {
     protected $name = 'make:tour';
-
-    protected $description = 'Create a new in-app tour class under a documented role audience';
 
     protected $type = 'Tour';
 

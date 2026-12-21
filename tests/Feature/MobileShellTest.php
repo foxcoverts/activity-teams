@@ -31,40 +31,40 @@ class MobileShellTest extends TestCase
         $this->get(route('mobile.home'))
             ->assertOk()
             ->assertSee(__("You're all caught up"))
-            ->assertSee('data-mobile-sync', false)
-            ->assertSee('color-scheme', false)
-            ->assertSee('mobile.appearance', false)
-            ->assertSee('dark:bg-zinc-950', false)
-            ->assertSee('dark:bg-zinc-900', false)
-            ->assertSee('mobile-main', false)
-            ->assertSee('mobile-header', false)
-            ->assertSee('mobile-tab-bar', false)
-            ->assertSee('data-mobile-nav="tab"', false)
-            ->assertSee('data-mobile-ptr', false)
-            ->assertSee(__('Pull to refresh'), false);
+            ->assertSeeHtml('data-mobile-sync')
+            ->assertSeeHtml('color-scheme')
+            ->assertSeeHtml('mobile.appearance')
+            ->assertSeeHtml('dark:bg-zinc-950')
+            ->assertSeeHtml('dark:bg-zinc-900')
+            ->assertSeeHtml('mobile-main')
+            ->assertSeeHtml('mobile-header')
+            ->assertSeeHtml('mobile-tab-bar')
+            ->assertSeeHtml('data-mobile-nav="tab"')
+            ->assertSeeHtml('data-mobile-ptr')
+            ->assertSeeHtml(__('Pull to refresh'));
 
         $this->get(route('mobile.bookings'))
             ->assertOk()
-            ->assertSee(__('Nothing on your rota right now.'), false)
-            ->assertSee(__('Open on full site'), false)
-            ->assertSee(MobileUrl::fullSite(BookingResource::getUrl(panel: 'member')), false);
+            ->assertSeeHtml(__('Nothing on your rota right now.'))
+            ->assertSeeHtml(__('Open on full site'))
+            ->assertSeeHtml(MobileUrl::fullSite(BookingResource::getUrl(panel: 'member')));
 
         $this->get(route('mobile.inbox'))
             ->assertOk()
-            ->assertSee(__('Nothing in your inbox right now.'), false)
-            ->assertSee(__('Open on full site'), false)
-            ->assertSee(MobileUrl::fullSite(InboxResource::getUrl(panel: 'member')), false);
+            ->assertSeeHtml(__('Nothing in your inbox right now.'))
+            ->assertSeeHtml(__('Open on full site'))
+            ->assertSeeHtml(MobileUrl::fullSite(InboxResource::getUrl(panel: 'member')));
 
         $more = $this->get(route('mobile.more'))
             ->assertOk()
-            ->assertSee(__('Report an incident'), false)
-            ->assertSee(__('Account'), false)
-            ->assertSee(route('mobile.more.account'), false)
-            ->assertSee(__('Teams'), false)
-            ->assertSee(route('mobile.more.teams'), false)
-            ->assertSee(__('Settings'), false)
-            ->assertSee(route('mobile.settings'), false)
-            ->assertSee(__('View full site'), false);
+            ->assertSeeHtml(__('Report an incident'))
+            ->assertSeeHtml(__('Account'))
+            ->assertSeeHtml(route('mobile.more.account'))
+            ->assertSeeHtml(__('Teams'))
+            ->assertSeeHtml(route('mobile.more.teams'))
+            ->assertSeeHtml(__('Settings'))
+            ->assertSeeHtml(route('mobile.settings'))
+            ->assertSeeHtml(__('View full site'));
 
         $this->assertGreaterThanOrEqual(
             8,
@@ -74,31 +74,31 @@ class MobileShellTest extends TestCase
 
         $this->get(route('mobile.more.account'))
             ->assertOk()
-            ->assertSee(__('Details'), false)
-            ->assertSee(__('Feeds'), false)
-            ->assertSee(__('Notifications'), false)
-            ->assertSee(__('Security'), false)
-            ->assertSee(__('Your data'), false)
-            ->assertSee('data-mobile-nav="back"', false);
+            ->assertSeeHtml(__('Details'))
+            ->assertSeeHtml(__('Feeds'))
+            ->assertSeeHtml(__('Notifications'))
+            ->assertSeeHtml(__('Security'))
+            ->assertSeeHtml(__('Your data'))
+            ->assertSeeHtml('data-mobile-nav="back"');
 
         $team = $member->teams()->firstOrFail();
 
         $this->get(route('mobile.more.teams'))
             ->assertOk()
-            ->assertSee($team->name, false)
+            ->assertSeeHtml($team->name)
             ->assertSeeHtml('src="'.e(Avatars::teamUrl($team, 40)).'"')
-            ->assertDontSee('heroicon-o-user-group', false)
-            ->assertSee('data-mobile-nav="back"', false);
+            ->assertDontSeeHtml('heroicon-o-user-group')
+            ->assertSeeHtml('data-mobile-nav="back"');
 
         $this->get(route('mobile.settings'))
             ->assertOk()
-            ->assertSee(__('Appearance'), false)
-            ->assertSee(__('System'), false)
-            ->assertSee(__('Light'), false)
-            ->assertSee(__('Dark'), false)
-            ->assertSee('data-mobile-appearance', false)
-            ->assertSee('data-appearance="system"', false)
-            ->assertSee(route('mobile.more'), false);
+            ->assertSeeHtml(__('Appearance'))
+            ->assertSeeHtml(__('System'))
+            ->assertSeeHtml(__('Light'))
+            ->assertSeeHtml(__('Dark'))
+            ->assertSeeHtml('data-mobile-appearance')
+            ->assertSeeHtml('data-appearance="system"')
+            ->assertSeeHtml(route('mobile.more'));
     }
 
     public function test_tab_bar_links_stay_on_mobile_routes(): void

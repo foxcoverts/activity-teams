@@ -4,6 +4,8 @@ namespace App\Models;
 
 use App\Enums\IssuedMerchandiseSource;
 use Database\Factories\IssuedMerchandiseFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -26,23 +28,21 @@ use Illuminate\Database\Eloquent\Relations\HasOneThrough;
  *
  * @mixin \Eloquent
  */
+#[Fillable([
+    'team_id',
+    'user_id',
+    'merchandise_item_variant_id',
+    'issued_on',
+    'note',
+    'source',
+])]
+#[Table(name: 'issued_merchandise')]
 class IssuedMerchandise extends Model
 {
     /** @use HasFactory<IssuedMerchandiseFactory> */
     use HasFactory;
 
     use HasUlids;
-
-    protected $table = 'issued_merchandise';
-
-    protected $fillable = [
-        'team_id',
-        'user_id',
-        'merchandise_item_variant_id',
-        'issued_on',
-        'note',
-        'source',
-    ];
 
     /**
      * @return BelongsTo<Team, $this>

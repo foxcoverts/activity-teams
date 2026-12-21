@@ -31,7 +31,7 @@ class AuthenticationTest extends TestCase
         $this->get('/login')
             ->assertOk()
             ->assertDontSee('sign up for an account')
-            ->assertDontSee(route('filament.member.auth.register'), escape: false);
+            ->assertDontSeeHtml(route('filament.member.auth.register'));
     }
 
     public function test_team_member_can_open_bookings_list(): void
@@ -55,7 +55,7 @@ class AuthenticationTest extends TestCase
         $this->get('/bookings')
             ->assertOk()
             ->assertSeeTextInOrder(['Home', 'Bookings', 'Teams'])
-            ->assertSee('/teams/'.$managedTeam->slug.'/bookings', false);
+            ->assertSeeHtml('/teams/'.$managedTeam->slug.'/bookings');
     }
 
     public function test_team_member_does_not_see_admin_links_in_members_sidebar(): void
@@ -75,7 +75,7 @@ class AuthenticationTest extends TestCase
             ])
             ->assertDontSee('My keys')
             ->assertDontSee('Admin')
-            ->assertDontSee(Filament::getPanel('admin')->getUrl(), false);
+            ->assertDontSeeHtml(Filament::getPanel('admin')->getUrl());
     }
 
     /**
@@ -110,7 +110,7 @@ class AuthenticationTest extends TestCase
 
         $this->get('/teams/'.$team->slug)
             ->assertOk()
-            ->assertDontSee(Filament::getPanel('admin')->getUrl(), false);
+            ->assertDontSeeHtml(Filament::getPanel('admin')->getUrl());
     }
 
     public function test_oversight_can_open_admin_and_not_teams_without_a_tenant(): void
@@ -201,7 +201,7 @@ class AuthenticationTest extends TestCase
         $this->get('/dashboard')
             ->assertOk()
             ->assertSee('Admin')
-            ->assertSee(Filament::getPanel('admin')->getUrl(), false);
+            ->assertSeeHtml(Filament::getPanel('admin')->getUrl());
     }
 
     public function test_the_member_dashboard_renders_the_signed_in_users_gravatar(): void
@@ -215,10 +215,9 @@ class AuthenticationTest extends TestCase
 
         $this->get('/dashboard')
             ->assertOk()
-            ->assertSee('fi-user-avatar', false)
-            ->assertSee(
+            ->assertSeeHtml('fi-user-avatar')
+            ->assertSeeHtml(
                 str_replace('&', '&amp;', Avatars::userUrl($user)),
-                false,
             );
     }
 
@@ -233,7 +232,7 @@ class AuthenticationTest extends TestCase
             ->assertOk()
             ->assertSee('Teams')
             ->assertDontSee('Admin')
-            ->assertDontSee(Filament::getPanel('admin')->getUrl(), false);
+            ->assertDontSeeHtml(Filament::getPanel('admin')->getUrl());
     }
 
     public function test_teams_sidebar_links_to_admin_for_a_system_admin(): void
@@ -244,7 +243,7 @@ class AuthenticationTest extends TestCase
         $this->actingAs($admin)
             ->get('/teams/'.$team->slug)
             ->assertOk()
-            ->assertSee(Filament::getPanel('admin')->getUrl(), false);
+            ->assertSeeHtml(Filament::getPanel('admin')->getUrl());
     }
 
     public function test_a_system_admin_who_manages_a_team_opens_that_team_from_teams(): void
@@ -258,7 +257,7 @@ class AuthenticationTest extends TestCase
 
         $this->get('/bookings')
             ->assertOk()
-            ->assertSee('/teams/'.$zebra->slug, false);
+            ->assertSeeHtml('/teams/'.$zebra->slug);
 
         $this->get('/teams')
             ->assertRedirect('/teams/'.$zebra->slug);
@@ -281,7 +280,7 @@ class AuthenticationTest extends TestCase
 
         $this->get('/bookings')
             ->assertOk()
-            ->assertSee('/teams/'.$alpha->slug, false);
+            ->assertSeeHtml('/teams/'.$alpha->slug);
     }
 
     public function test_admin_sidebar_links_to_teams(): void
@@ -294,7 +293,7 @@ class AuthenticationTest extends TestCase
             ->get('/admin')
             ->assertOk()
             ->assertSee('Back to teams')
-            ->assertSee('/teams/'.$team->slug, false);
+            ->assertSeeHtml('/teams/'.$team->slug);
     }
 
     public function test_teams_bookings_index_loads_with_attendees(): void
@@ -338,14 +337,14 @@ class AuthenticationTest extends TestCase
             ->assertSee('Inbox')
             ->assertDontSee('My keys')
             ->assertSee('Report an incident')
-            ->assertDontSee('Admin', false)
-            ->assertSee('href="'.$membersUrl.'"', false);
+            ->assertDontSeeHtml('Admin')
+            ->assertSeeHtml('href="'.$membersUrl.'"');
 
         $this->actingAs($admin)
             ->get('/teams/'.$team->slug)
             ->assertOk()
             ->assertSeeTextInOrder(['Overview', 'Home', 'Manage', 'Setup', 'Admin', 'Personal'])
-            ->assertSee('href="'.$membersUrl.'"', false);
+            ->assertSeeHtml('href="'.$membersUrl.'"');
     }
 
     public function test_a_system_admin_without_a_team_does_not_see_teams_in_members(): void
@@ -357,7 +356,7 @@ class AuthenticationTest extends TestCase
             ->get('/dashboard')
             ->assertOk()
             ->assertSee('Admin')
-            ->assertDontSee('href="/teams', false);
+            ->assertDontSeeHtml('href="/teams');
 
         Filament::setCurrentPanel('admin');
         $this->actingAs($admin)
@@ -375,13 +374,13 @@ class AuthenticationTest extends TestCase
             ->get('/admin')
             ->assertOk()
             ->assertSeeTextInOrder(['Admin', 'Back to teams', 'Organisation', 'Teams'])
-            ->assertDontSee('>Home<', false);
+            ->assertDontSeeHtml('>Home<');
 
         $this->actingAs($oversight)
             ->get('/admin')
             ->assertOk()
             ->assertSeeTextInOrder(['Admin', 'Organisation'])
             ->assertDontSee('Back to teams')
-            ->assertDontSee('>Home<', false);
+            ->assertDontSeeHtml('>Home<');
     }
 }

@@ -33,8 +33,8 @@ class MobileBookingRespondTest extends TestCase
 
         $this->get(route('mobile.booking', $booking))
             ->assertOk()
-            ->assertSee(__('Your response'), false)
-            ->assertSee(__('Can help'), false);
+            ->assertSeeHtml(__('Your response'))
+            ->assertSeeHtml(__('Can help'));
 
         $this->from(route('mobile.booking', $booking))
             ->post(route('mobile.booking.respond', $booking), [
@@ -51,8 +51,8 @@ class MobileBookingRespondTest extends TestCase
 
         $this->get(route('mobile.booking', $booking))
             ->assertOk()
-            ->assertSee(__('You said you can help.'), false)
-            ->assertSee(__('Change'), false);
+            ->assertSeeHtml(__('You said you can help.'))
+            ->assertSeeHtml(__('Change'));
     }
 
     public function test_lead_must_confirm_before_stepping_down(): void
