@@ -328,7 +328,7 @@ class KeyPassTest extends TestCase
 
                 return ($cupboard[Key::CUPBOARD] ?? null) === __('In the cupboard')
                     && $label === Person::optionLabel($receiver)
-                    && ! str_contains((string) $label, 'alex-receiver@example.com')
+                    && ! str_contains($label, 'alex-receiver@example.com')
                     && ! isset($members[(string) $holder->id]);
             });
     }

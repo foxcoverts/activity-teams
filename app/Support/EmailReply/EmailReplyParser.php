@@ -268,7 +268,7 @@ final class EmailReplyParser
         $lines = explode("\n", $body);
 
         while ($lines !== []) {
-            $last = trim((string) end($lines));
+            $last = trim(end($lines));
 
             if ($last === '' || $this->isBareSignOff($last) || $this->isTrailingNameOnly($last, $lines)) {
                 array_pop($lines);

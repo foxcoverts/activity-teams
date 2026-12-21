@@ -121,7 +121,7 @@ class SaveTaskDetailsAction
             return;
         }
 
-        if ((string) $currentId === (string) $assigneeId) {
+        if ((string) $currentId === $assigneeId) {
             return;
         }
 

@@ -20,7 +20,7 @@ class PassKeyAction
         Gate::forUser($actor)->authorize('pass', $ring);
 
         $currentId = $ring->holder_id === null ? null : (string) $ring->holder_id;
-        $nextId = $holderId === null ? null : (string) $holderId;
+        $nextId = $holderId ?? null;
 
         if ($currentId === $nextId) {
             return;
