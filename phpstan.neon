@@ -16,4 +16,4 @@ parameters:
         - routes/
         - tests/
 
-    level: 6
+    level: 7
