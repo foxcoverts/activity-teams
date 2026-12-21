@@ -34,6 +34,7 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Support\Enums\Size;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\HtmlString;
 
@@ -575,7 +576,7 @@ class CompleteDebriefAction
         if (filled($booking->activity_id)) {
             $query->whereHas(
                 'activities',
-                fn ($activities) => $activities->whereKey($booking->activity_id),
+                fn (Builder $activities) => $activities->whereKey($booking->activity_id),
             );
         }
 

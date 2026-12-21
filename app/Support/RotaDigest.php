@@ -9,6 +9,7 @@ use App\Models\Booking;
 use App\Models\RotaSnapshot;
 use App\Models\Team;
 use App\Models\User;
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -108,7 +109,7 @@ final class RotaDigest
         return Booking::query()
             ->whereFuture('end_at')
             ->notCancelled()
-            ->whereHas('attendees', function ($query) use ($user): void {
+            ->whereHas('attendees', function (Builder $query) use ($user): void {
                 $query->whereKey($user->getKey())
                     ->where('booking_user.status', BookingAttendeeStatus::Accepted->value);
             })

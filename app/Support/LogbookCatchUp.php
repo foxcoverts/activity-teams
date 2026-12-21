@@ -9,6 +9,7 @@ use App\Models\Booking;
 use App\Models\BookingAttendance;
 use App\Models\User;
 use App\Notifications\BookingLogbookNudgeNotification;
+use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Mail;
 
@@ -69,7 +70,7 @@ final readonly class LogbookCatchUp
             ->where('status', BookingAttendeeStatus::Accepted->value)
             ->whereNull('logbook_ignored_at')
             ->whereNull('logbook_nudged_at')
-            ->whereHas('booking', fn ($query) => $query->whereNotNull('end_at'))
+            ->whereHas('booking', fn (Builder $query) => $query->whereNotNull('end_at'))
             ->whereNotExists(function ($query): void {
                 $query->selectRaw('1')
                     ->from('logbook_entries')
@@ -90,7 +91,7 @@ final readonly class LogbookCatchUp
         return $this->logbook->outstandingQuery($user)
             ->whereHas(
                 'attendees',
-                fn ($query) => $query
+                fn (Builder $query) => $query
                     ->where('users.id', $user->getKey())
                     ->whereNull('booking_user.logbook_nudged_at'),
             )
