@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Tours\Contracts\Tour;
+use Illuminate\Database\Eloquent\Attributes\RouteKey;
 use Illuminate\Database\Eloquent\Attributes\Unguarded;
 use Illuminate\Database\Eloquent\Model;
 
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\Model;
  * @mixin \Eloquent
  */
 #[Unguarded]
+#[RouteKey('id')]
 class HelpTopic extends Model
 {
     public $incrementing = false;
@@ -37,10 +39,5 @@ class HelpTopic extends Model
         $topic->syncOriginal();
 
         return $topic;
-    }
-
-    public function getRouteKeyName(): string
-    {
-        return 'id';
     }
 }

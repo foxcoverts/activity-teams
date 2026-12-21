@@ -13,6 +13,7 @@ use Carbon\CarbonInterface;
 use Database\Factories\TeamFactory;
 use Filament\Models\Contracts\HasAvatar;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\RouteKey;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -95,6 +96,7 @@ use Illuminate\Validation\ValidationException;
     'default_booking_start',
     'default_booking_duration',
 ])]
+#[RouteKey('slug')]
 class Team extends Model implements HasAvatar
 {
     /** @use HasFactory<TeamFactory> */
@@ -247,11 +249,6 @@ class Team extends Model implements HasAvatar
                 EquipmentSetGroup::ensureDefaultFor($team);
             }
         });
-    }
-
-    public function getRouteKeyName(): string
-    {
-        return 'slug';
     }
 
     public function brandColor(): BrandColor

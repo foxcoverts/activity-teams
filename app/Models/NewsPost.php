@@ -9,6 +9,7 @@ use App\Notifications\NewsPublishedNotification;
 use App\Support\Slug;
 use Database\Factories\NewsPostFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\RouteKey;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -67,6 +68,7 @@ use Spatie\Activitylog\Support\LogOptions;
     'published_at',
     'notified_at',
 ])]
+#[RouteKey('slug')]
 class NewsPost extends Model
 {
     use Concerns\PrunesInboxOnDelete;
@@ -105,11 +107,6 @@ class NewsPost extends Model
             ->logFillable()
             ->logOnlyDirty()
             ->dontLogEmptyChanges();
-    }
-
-    public function getRouteKeyName(): string
-    {
-        return 'slug';
     }
 
     /**
