@@ -10,6 +10,9 @@ class ListMerchandiseItems extends ListRecords
 {
     protected static string $resource = MerchandiseItemResource::class;
 
+    /**
+     * @return CreateAction[]
+     */
     protected function getHeaderActions(): array
     {
         return [

@@ -20,7 +20,7 @@ return RectorConfig::configure()
     ->withPHPStanConfigs([__DIR__.'/phpstan.neon'])
     ->withPreparedSets(typeDeclarations: true)
     ->withCodeQualityLevel(64)
-    ->withTypeCoverageDocblockLevel(2)
+    ->withTypeCoverageDocblockLevel(5)
     ->withPhpSets()
     ->withRules([
         AddGenericReturnTypeToRelationsRector::class,

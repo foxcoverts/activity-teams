@@ -15,6 +15,9 @@ use Filament\Support\Icons\Heroicon;
  */
 class SuspensionActions
 {
+    /**
+     * @return Action[]
+     */
     public static function list(User $member): array
     {
         return [

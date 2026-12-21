@@ -10,6 +10,9 @@ class ViewActivity extends ViewRecord
 {
     protected static string $resource = ActivityResource::class;
 
+    /**
+     * @return EditAction[]
+     */
     protected function getHeaderActions(): array
     {
         return [

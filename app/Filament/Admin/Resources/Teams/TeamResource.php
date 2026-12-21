@@ -10,6 +10,7 @@ use App\Filament\Admin\Resources\Teams\Schemas\TeamForm;
 use App\Filament\Admin\Resources\Teams\Tables\TeamsTable;
 use App\Models\Team;
 use BackedEnum;
+use Filament\Resources\Pages\PageRegistration;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -49,6 +50,9 @@ class TeamResource extends Resource
         return TeamsTable::configure($table);
     }
 
+    /**
+     * @return array<string, PageRegistration>
+     */
     public static function getPages(): array
     {
         return [

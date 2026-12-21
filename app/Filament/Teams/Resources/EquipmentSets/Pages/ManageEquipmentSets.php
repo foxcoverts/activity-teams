@@ -101,6 +101,9 @@ class ManageEquipmentSets extends Page
         $group->moveDown();
     }
 
+    /**
+     * @return CreateAction[]
+     */
     protected function getHeaderActions(): array
     {
         return [

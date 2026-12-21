@@ -14,6 +14,7 @@ use App\Models\Task;
 use App\Models\Team;
 use BackedEnum;
 use Filament\Facades\Filament;
+use Filament\Resources\Pages\PageRegistration;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -66,6 +67,9 @@ class TaskResource extends Resource
         return $query->with(['attendance.user']);
     }
 
+    /**
+     * @return array<string, PageRegistration>
+     */
     public static function getPages(): array
     {
         return [

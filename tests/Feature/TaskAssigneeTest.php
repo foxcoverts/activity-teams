@@ -668,6 +668,9 @@ class TaskAssigneeTest extends TestCase
         $this->assertSame(32, $column->getPersonSize());
     }
 
+    /**
+     * @return array{Team, User, User, Task}
+     */
     private function taskContext(): array
     {
         $team = Team::factory()->withTasks()->create();

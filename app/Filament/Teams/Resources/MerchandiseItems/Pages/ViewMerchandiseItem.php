@@ -10,6 +10,9 @@ class ViewMerchandiseItem extends ViewRecord
 {
     protected static string $resource = MerchandiseItemResource::class;
 
+    /**
+     * @return EditAction[]
+     */
     protected function getHeaderActions(): array
     {
         return [

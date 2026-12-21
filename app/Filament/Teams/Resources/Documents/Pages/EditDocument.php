@@ -3,6 +3,7 @@
 namespace App\Filament\Teams\Resources\Documents\Pages;
 
 use App\Filament\Teams\Resources\Documents\DocumentResource;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\RestoreAction;
@@ -12,6 +13,9 @@ class EditDocument extends EditRecord
 {
     protected static string $resource = DocumentResource::class;
 
+    /**
+     * @return Action[]
+     */
     protected function getHeaderActions(): array
     {
         return [

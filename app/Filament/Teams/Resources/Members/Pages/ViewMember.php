@@ -18,6 +18,9 @@ class ViewMember extends ViewRecord
 
     protected static string $resource = MemberResource::class;
 
+    /**
+     * @return ActionGroup[]
+     */
     protected function getHeaderActions(): array
     {
         $record = $this->getRecord();

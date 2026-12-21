@@ -13,6 +13,7 @@ use App\Filament\Admin\Resources\Users\Tables\UsersTable;
 use App\Filament\RelationManagers\QualificationsRelationManager;
 use App\Models\User;
 use BackedEnum;
+use Filament\Resources\Pages\PageRegistration;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -77,6 +78,9 @@ class UserResource extends Resource
         ];
     }
 
+    /**
+     * @return array<string, PageRegistration>
+     */
     public static function getPages(): array
     {
         return [

@@ -12,6 +12,7 @@ use App\Tours\TourRegistry;
 use BackedEnum;
 use Closure;
 use Filament\GlobalSearch\GlobalSearchResult;
+use Filament\Resources\Pages\PageRegistration;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Builder;
@@ -139,6 +140,9 @@ class HelpResource extends Resource
         return HelpTopic::fromTour($tour);
     }
 
+    /**
+     * @return array<string, PageRegistration>
+     */
     public static function getPages(): array
     {
         return [

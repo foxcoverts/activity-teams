@@ -10,6 +10,9 @@ class ViewAudience extends ViewRecord
 {
     protected static string $resource = AudienceResource::class;
 
+    /**
+     * @return EditAction[]
+     */
     protected function getHeaderActions(): array
     {
         return [

@@ -29,6 +29,9 @@ class BookingInfolist
         return $schema->components(static::components());
     }
 
+    /**
+     * @return Section[]
+     */
     public static function components(): array
     {
         return [

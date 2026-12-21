@@ -20,6 +20,9 @@ class ListMembers extends ListRecords
 {
     protected static string $resource = MemberResource::class;
 
+    /**
+     * @return Action[]
+     */
     protected function getHeaderActions(): array
     {
         return [

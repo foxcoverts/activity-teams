@@ -14,6 +14,7 @@ use App\Models\IssuedMerchandise;
 use App\Models\Team;
 use BackedEnum;
 use Filament\Facades\Filament;
+use Filament\Resources\Pages\PageRegistration;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -70,6 +71,9 @@ class IssuedMerchandiseResource extends Resource
         return $query;
     }
 
+    /**
+     * @return array<string, PageRegistration>
+     */
     public static function getPages(): array
     {
         return [

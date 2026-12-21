@@ -10,6 +10,9 @@ class ListTeams extends ListRecords
 {
     protected static string $resource = TeamResource::class;
 
+    /**
+     * @return CreateAction[]
+     */
     protected function getHeaderActions(): array
     {
         return [

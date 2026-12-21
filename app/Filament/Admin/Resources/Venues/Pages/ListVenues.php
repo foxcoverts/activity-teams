@@ -10,6 +10,9 @@ class ListVenues extends ListRecords
 {
     protected static string $resource = VenueResource::class;
 
+    /**
+     * @return CreateAction[]
+     */
     protected function getHeaderActions(): array
     {
         return [
