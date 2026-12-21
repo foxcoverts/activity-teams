@@ -112,7 +112,7 @@ class PersonStackedEntry extends Entry implements HasEmbeddedView
         $actionName = 'personStack_'.str($this->getName())->replace('.', '_');
 
         return Action::make($actionName)
-            ->modalHeading(fn (): string => (string) ($this->getLabel() ?? __('People')))
+            ->modalHeading(fn (): Htmlable|string => $this->getLabel() ?? __('People'))
             ->modalContent(function (Model $record): View {
                 $people = $this->resolvePeopleFrom($record);
 

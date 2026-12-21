@@ -131,7 +131,9 @@ class EnumSelectFilter extends SelectFilter
 
         $content = e($this->getLabel()).': '.Arr::join($labels, ', ', ' &amp; ');
 
+        $color = count($selected) === 1 ? $field->getColor(array_key_first($selected)) : null;
+
         return Indicator::make(new HtmlString('<span style="white-space:normal">'.$content.'</span>'))
-            ->color(count($selected) === 1 ? $field->getColor(array_key_first($selected)) : null);
+            ->color(is_array($color) ? array_map(strval(...), $color) : $color);
     }
 }

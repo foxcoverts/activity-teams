@@ -13,7 +13,10 @@ use Illuminate\Support\Enumerable;
  */
 final class Person
 {
-    public static function resolve(mixed $state, ?Model $record = null, ?Model $relatedRecord = null): ?User
+    /**
+     * @param  Model|array<string, mixed>|null  $record
+     */
+    public static function resolve(mixed $state, Model|array|null $record = null, ?Model $relatedRecord = null): ?User
     {
         if ($state instanceof User) {
             return $state;

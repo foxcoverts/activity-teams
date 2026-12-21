@@ -45,10 +45,12 @@ final readonly class GroupedEnumOptions implements Arrayable
                 throw new InvalidArgumentException("Grouped enum [{$group}] must be backed.");
             }
 
+            $groupOptions = [];
+
             foreach ($group::cases() as $case) {
                 $value = $case->value;
                 $this->registerValue($seen, $value);
-                $options[$key][$value] = $case instanceof HasLabel ? ($case->getLabel() ?? $case->name) : $case->name;
+                $groupOptions[$value] = $case instanceof HasLabel ? ($case->getLabel() ?? $case->name) : $case->name;
 
                 if ($case instanceof HasIcon && ($icon = $case->getIcon()) !== null) {
                     $icons[$value] = $icon;
@@ -57,6 +59,10 @@ final readonly class GroupedEnumOptions implements Arrayable
                 if ($case instanceof HasColor && ($color = $case->getColor()) !== null) {
                     $colors[$value] = $color;
                 }
+            }
+
+            if ($groupOptions !== []) {
+                $options[$key] = $groupOptions;
             }
         }
 

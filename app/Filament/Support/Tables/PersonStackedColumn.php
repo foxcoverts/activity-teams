@@ -104,7 +104,7 @@ class PersonStackedColumn extends Column implements HasEmbeddedView
         $actionName = 'personStack_'.str($this->getName())->replace('.', '_');
 
         return Action::make($actionName)
-            ->modalHeading(fn (): string => (string) $this->getLabel())
+            ->modalHeading(fn (): Htmlable|string => $this->getLabel())
             ->modalContent(function (Model $record): View {
                 $people = $this->resolvePeopleFrom($record);
 

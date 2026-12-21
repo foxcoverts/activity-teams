@@ -12,7 +12,6 @@ use Illuminate\Support\Str;
 use Illuminate\View\ComponentAttributeBag;
 
 use function Filament\Support\generate_icon_html;
-use function Filament\Support\get_color_css_variables;
 
 class EnumSelect extends Select
 {
@@ -56,6 +55,9 @@ class EnumSelect extends Select
         return parent::hasDynamicSearchResults() || ($this->isHtmlAllowed() && $this->isSearchable() && $this->shouldSearchLabels());
     }
 
+    /**
+     * @return array<array-key, string|array<array-key, string>>
+     */
     public function getSearchResults(string $search): array
     {
         if (parent::hasDynamicSearchResults() || ! $this->isHtmlAllowed()) {
@@ -73,12 +75,29 @@ class EnumSelect extends Select
             return null;
         }
 
-        $color = get_color_css_variables($this->getColor($value), [500]);
+        $color = $this->getColorVariable($value);
 
         return generate_icon_html($icon, attributes: new ComponentAttributeBag([
             'aria-hidden' => 'true',
-            'style' => 'flex-shrink:0;'.($color ? "{$color};color:var(--color-500)" : ''),
+            'style' => 'flex-shrink:0;'.($color !== null ? "{$color};color:var(--color-500)" : ''),
         ]), size: $size);
+    }
+
+    /**
+     * The 500 shade of the option's colour, the only one an option icon uses. Filament's
+     * get_color_css_variables() wants a full shade palette; the colours here are looser.
+     */
+    private function getColorVariable(int|string $value): ?string
+    {
+        $color = $this->getColor($value);
+
+        if (is_string($color)) {
+            return "--color-500:var(--{$color}-500)";
+        }
+
+        $shade = $color[500] ?? null;
+
+        return $shade === null ? null : "--color-500:{$shade}";
     }
 
     /**
@@ -91,7 +110,7 @@ class EnumSelect extends Select
 
         foreach ($labels as $value => $label) {
             if (is_array($label)) {
-                $group = $this->renderOptions($label, $search);
+                $group = $this->renderGroup($label, $search);
 
                 if ($group !== []) {
                     $options[$value] = $group;
@@ -100,18 +119,48 @@ class EnumSelect extends Select
                 continue;
             }
 
-            if ($search !== null && ! $this->matchesSearch($search, $value, $label)) {
-                continue;
-            }
+            $html = $this->renderOption($value, $label, $search);
 
-            $glyph = $this->getOptionIconHtml($value);
-            $options[$value] = $glyph instanceof Htmlable
-                ? '<span style="display:flex;align-items:center;gap:0.5rem">'
-                    .$glyph->toHtml().'<span>'.e($label).'</span></span>'
-                : e($label);
+            if ($html !== null) {
+                $options[$value] = $html;
+            }
         }
 
         return $options;
+    }
+
+    /**
+     * @param  array<array-key, string|Htmlable>  $labels
+     * @return array<array-key, string>
+     */
+    private function renderGroup(array $labels, ?string $search): array
+    {
+        $options = [];
+
+        foreach ($labels as $value => $label) {
+            $html = $this->renderOption($value, $label, $search);
+
+            if ($html !== null) {
+                $options[$value] = $html;
+            }
+        }
+
+        return $options;
+    }
+
+    /** Null when the option does not match the search. */
+    private function renderOption(int|string $value, string|Htmlable $label, ?string $search): ?string
+    {
+        if ($search !== null && ! $this->matchesSearch($search, $value, $label)) {
+            return null;
+        }
+
+        $glyph = $this->getOptionIconHtml($value);
+
+        return $glyph instanceof Htmlable
+            ? '<span style="display:flex;align-items:center;gap:0.5rem">'
+                .$glyph->toHtml().'<span>'.e($label).'</span></span>'
+            : e($label);
     }
 
     private function matchesSearch(string $search, int|string $value, string|Htmlable $label): bool
