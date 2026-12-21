@@ -89,7 +89,7 @@ class BookingStatusActions
                 $leadId = $requiresLead ? (string) ($data['lead_instructor_id'] ?? '') : null;
                 unset($data['lead_instructor_id']);
 
-                app(UpdateBookingStatusAction::class)->confirm(
+                resolve(UpdateBookingStatusAction::class)->confirm(
                     $record,
                     self::actor(),
                     $leadId,
@@ -116,7 +116,7 @@ class BookingStatusActions
                     ->extraAlpineAttributes(SubmitsOnModEnter::attributes()),
             ])
             ->action(function (Booking $record, array $data, Action $action): void {
-                app(UpdateBookingStatusAction::class)->cancel($record, self::actor(), (string) $data['reason']);
+                resolve(UpdateBookingStatusAction::class)->cancel($record, self::actor(), (string) $data['reason']);
                 self::redirectAfter($record, $action);
             });
     }
@@ -138,7 +138,7 @@ class BookingStatusActions
             ->fillForm(fn (Booking $record): array => self::detailDefaults($record))
             ->schema(BookingForm::detailComponents())
             ->action(function (Booking $record, array $data, Action $action): void {
-                app(UpdateBookingStatusAction::class)->restore(
+                resolve(UpdateBookingStatusAction::class)->restore(
                     $record,
                     self::actor(),
                     BookingForm::mergeScheduleData($data),
@@ -159,7 +159,7 @@ class BookingStatusActions
             ->modalHeading(__('Return to tentative'))
             ->modalDescription(__('This booking will return to tentative.'))
             ->action(function (Booking $record, Action $action): void {
-                app(UpdateBookingStatusAction::class)->returnToTentative($record, self::actor());
+                resolve(UpdateBookingStatusAction::class)->returnToTentative($record, self::actor());
                 self::redirectAfter($record, $action);
             });
     }
@@ -214,7 +214,7 @@ class BookingStatusActions
             ])
             ->action(function (Booking $record, array $data, Action $action): void {
                 $leadId = $data['lead_instructor_id'] === 'remove' ? null : (string) $data['lead_instructor_id'];
-                app(UpdateBookingStatusAction::class)->changeLead($record, self::actor(), $leadId);
+                resolve(UpdateBookingStatusAction::class)->changeLead($record, self::actor(), $leadId);
                 self::redirectAfter($record, $action);
             });
     }

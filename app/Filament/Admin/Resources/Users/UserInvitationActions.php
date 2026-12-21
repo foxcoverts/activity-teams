@@ -66,7 +66,7 @@ class UserInvitationActions
                 }
 
                 try {
-                    app(SendTeamInvitationAction::class)->sendAdmin($actor, $record, $data['email']);
+                    resolve(SendTeamInvitationAction::class)->sendAdmin($actor, $record, $data['email']);
                 } catch (ValidationException $validationException) {
                     static::reportOnField($validationException, $schema, 'email');
                 }
@@ -92,7 +92,7 @@ class UserInvitationActions
                     return;
                 }
 
-                app(SendTeamInvitationAction::class)->revokeAdmin($actor, $record);
+                resolve(SendTeamInvitationAction::class)->revokeAdmin($actor, $record);
 
                 RefreshesNavigationChrome::dispatch($livewire);
 

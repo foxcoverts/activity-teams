@@ -70,7 +70,7 @@ class Logbook extends Page implements HasTable
             return null;
         }
 
-        $count = app(LogbookSupport::class)->outstandingCount($user);
+        $count = resolve(LogbookSupport::class)->outstandingCount($user);
 
         return $count > 0 ? (string) $count : null;
     }
@@ -95,13 +95,13 @@ class Logbook extends Page implements HasTable
      */
     public function outstandingBookings(): Collection
     {
-        return app(LogbookSupport::class)->outstanding($this->actor());
+        return resolve(LogbookSupport::class)->outstanding($this->actor());
     }
 
     public function table(Table $table): Table
     {
         return $table
-            ->query(app(LogbookSupport::class)->entriesQuery($this->actor()))
+            ->query(resolve(LogbookSupport::class)->entriesQuery($this->actor()))
             ->heading(__('Saved log'))
             ->description(__('Sessions you have added to your personal experience logbook.'))
             ->extraAttributes(TourTarget::attributes('member.logbook.saved'))
@@ -148,7 +148,7 @@ class Logbook extends Page implements HasTable
                         DatePicker::make('to')
                             ->label(__('To')),
                     ])
-                    ->query(fn (Builder $query, array $data): Builder => app(LogbookSupport::class)->applyEntryFilters($query, [
+                    ->query(fn (Builder $query, array $data): Builder => resolve(LogbookSupport::class)->applyEntryFilters($query, [
                         'from' => $data['from'] ?? null,
                         'to' => $data['to'] ?? null,
                     ]))
@@ -168,14 +168,14 @@ class Logbook extends Page implements HasTable
                 SelectFilter::make('activity')
                     ->label(__('Activity'))
                     ->multiple()
-                    ->options(fn (): array => app(LogbookSupport::class)->activityFilterOptions($this->actor()))
-                    ->query(fn (Builder $query, array $data): Builder => app(LogbookSupport::class)->applyEntryFilters($query, [
+                    ->options(fn (): array => resolve(LogbookSupport::class)->activityFilterOptions($this->actor()))
+                    ->query(fn (Builder $query, array $data): Builder => resolve(LogbookSupport::class)->applyEntryFilters($query, [
                         'activity' => $data['values'] ?? [],
                     ])),
                 SelectFilter::make('team_id')
                     ->label(__('Team'))
-                    ->options(fn (): array => app(LogbookSupport::class)->teamFilterOptions($this->actor()))
-                    ->query(fn (Builder $query, array $data): Builder => app(LogbookSupport::class)->applyEntryFilters($query, [
+                    ->options(fn (): array => resolve(LogbookSupport::class)->teamFilterOptions($this->actor()))
+                    ->query(fn (Builder $query, array $data): Builder => resolve(LogbookSupport::class)->applyEntryFilters($query, [
                         'team' => $data['value'] ?? null,
                     ])),
             ])
@@ -212,7 +212,7 @@ class Logbook extends Page implements HasTable
                         ->successNotificationTitle(__('Removed'))
                         ->action(function (LogbookEntry $record): void {
                             try {
-                                app(LogbookSupport::class)->remove($this->actor(), $record);
+                                resolve(LogbookSupport::class)->remove($this->actor(), $record);
                             } catch (ValidationException $validationException) {
                                 Notification::make()
                                     ->danger()
@@ -246,7 +246,7 @@ class Logbook extends Page implements HasTable
             ])
             ->action(function (LogbookEntry $record, array $data): void {
                 try {
-                    app(LogbookSupport::class)->update($this->actor(), $record, $data);
+                    resolve(LogbookSupport::class)->update($this->actor(), $record, $data);
                 } catch (ValidationException $validationException) {
                     Notification::make()
                         ->danger()
@@ -282,7 +282,7 @@ class Logbook extends Page implements HasTable
                 ->schema(fn (): array => LogbookEntryAction::externalSchema($this->actor()))
                 ->action(function (array $data): void {
                     try {
-                        app(LogbookSupport::class)->addExternal($this->actor(), $data);
+                        resolve(LogbookSupport::class)->addExternal($this->actor(), $data);
                     } catch (ValidationException $validationException) {
                         Notification::make()
                             ->danger()
@@ -324,7 +324,7 @@ class Logbook extends Page implements HasTable
         $activity = $this->getTableFilterState('activity') ?? [];
         $team = $this->getTableFilterState('team_id') ?? [];
 
-        return app(LogbookSupport::class)->normalisedFilters([
+        return resolve(LogbookSupport::class)->normalisedFilters([
             'from' => $schedule['from'] ?? null,
             'to' => $schedule['to'] ?? null,
             'activity' => $activity['values'] ?? [],
@@ -345,14 +345,14 @@ class Logbook extends Page implements HasTable
             ->fillForm(function (array $arguments): array {
                 $booking = $this->bookingFromArguments($arguments);
 
-                return app(LogbookSupport::class)->addFormState($booking);
+                return resolve(LogbookSupport::class)->addFormState($booking);
             })
             ->schema(fn (array $arguments): array => LogbookEntryAction::schema($this->bookingFromArguments($arguments)))
             ->action(function (array $arguments, array $data): void {
                 $booking = $this->bookingFromArguments($arguments);
 
                 try {
-                    app(LogbookSupport::class)->add($this->actor(), $booking, $data, prefillFromDebrief: false);
+                    resolve(LogbookSupport::class)->add($this->actor(), $booking, $data, prefillFromDebrief: false);
                 } catch (ValidationException $validationException) {
                     Notification::make()
                         ->danger()
@@ -384,7 +384,7 @@ class Logbook extends Page implements HasTable
                 $booking = $this->bookingFromArguments($arguments);
 
                 try {
-                    app(LogbookSupport::class)->ignore($this->actor(), $booking);
+                    resolve(LogbookSupport::class)->ignore($this->actor(), $booking);
                 } catch (ValidationException $validationException) {
                     Notification::make()
                         ->danger()
@@ -412,12 +412,12 @@ class Logbook extends Page implements HasTable
             ->requiresConfirmation()
             ->modalHeading(__('Mark as did not attend?'))
             ->modalDescription(__('This updates your attendance on the booking and refreshes your calendar invite when one is open.'))
-            ->visible(fn (array $arguments): bool => app(LogbookSupport::class)->canDecline($this->bookingFromArguments($arguments)))
+            ->visible(fn (array $arguments): bool => resolve(LogbookSupport::class)->canDecline($this->bookingFromArguments($arguments)))
             ->action(function (array $arguments): void {
                 $booking = $this->bookingFromArguments($arguments);
 
                 try {
-                    app(LogbookSupport::class)->decline($this->actor(), $booking);
+                    resolve(LogbookSupport::class)->decline($this->actor(), $booking);
                 } catch (ValidationException $exception) {
                     Notification::make()
                         ->danger()
@@ -445,7 +445,7 @@ class Logbook extends Page implements HasTable
 
     private function exportCsv(): StreamedResponse
     {
-        $logbook = app(LogbookSupport::class);
+        $logbook = resolve(LogbookSupport::class);
         $entries = $this->getFilteredTableQuery()
             ->with(['booking.venue', 'booking.activity', 'booking.audience'])
             ->get()

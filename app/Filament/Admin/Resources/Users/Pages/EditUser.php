@@ -33,7 +33,7 @@ class EditUser extends EditRecord
                     $actor = auth()->user();
 
                     if ($actor instanceof User) {
-                        app(DeleteUserAction::class)->delete($actor, $record);
+                        resolve(DeleteUserAction::class)->delete($actor, $record);
                     }
                 }),
             RestoreAction::make(),

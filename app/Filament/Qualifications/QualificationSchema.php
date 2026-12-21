@@ -154,7 +154,7 @@ class QualificationSchema
     {
         $select = Select::make('kind')
             ->label(__('Type'))
-            ->options(fn (): array => app(QualificationCatalogue::class)->familyOptions())
+            ->options(fn (): array => resolve(QualificationCatalogue::class)->familyOptions())
             ->live()
             ->required()
             ->afterStateUpdated(function (Set $set): void {
@@ -179,11 +179,11 @@ class QualificationSchema
             ->options(function (Get $get): array {
                 $kind = $get('kind');
 
-                if (! is_string($kind) || ! app(QualificationCatalogue::class)->hasFamily($kind)) {
+                if (! is_string($kind) || ! resolve(QualificationCatalogue::class)->hasFamily($kind)) {
                     return [];
                 }
 
-                return app(QualificationCatalogue::class)->groupOptions($kind);
+                return resolve(QualificationCatalogue::class)->groupOptions($kind);
             })
             ->searchable()
             ->live()
@@ -191,8 +191,8 @@ class QualificationSchema
                 $kind = $get('kind');
 
                 return is_string($kind)
-                    && app(QualificationCatalogue::class)->hasFamily($kind)
-                    && app(QualificationCatalogue::class)->hasGroupSelect($kind);
+                    && resolve(QualificationCatalogue::class)->hasFamily($kind)
+                    && resolve(QualificationCatalogue::class)->hasGroupSelect($kind);
             })
             ->required(fn (Get $get): bool => $required && filled($get('kind')))
             ->afterStateUpdated(function (Set $set): void {
@@ -212,11 +212,11 @@ class QualificationSchema
             ->options(function (Get $get): array {
                 $kind = $get('kind');
 
-                if (! is_string($kind) || ! app(QualificationCatalogue::class)->hasFamily($kind)) {
+                if (! is_string($kind) || ! resolve(QualificationCatalogue::class)->hasFamily($kind)) {
                     return [];
                 }
 
-                return app(QualificationCatalogue::class)->categoryOptions($kind, $get('group'));
+                return resolve(QualificationCatalogue::class)->categoryOptions($kind, $get('group'));
             })
             ->searchable()
             ->live()
@@ -254,7 +254,7 @@ class QualificationSchema
 
                 $options = [];
 
-                foreach (app(QualificationCatalogue::class)->typesAllowed($kind, $get('group'), $get('node')) as $id) {
+                foreach (resolve(QualificationCatalogue::class)->typesAllowed($kind, $get('group'), $get('node')) as $id) {
                     $options[$id] = PermitType::label($id);
                 }
 
@@ -269,11 +269,11 @@ class QualificationSchema
     {
         $kind = $get('kind');
 
-        if (! is_string($kind) || ! app(QualificationCatalogue::class)->hasFamily($kind)) {
+        if (! is_string($kind) || ! resolve(QualificationCatalogue::class)->hasFamily($kind)) {
             return false;
         }
 
-        if (! app(QualificationCatalogue::class)->hasGroupSelect($kind)) {
+        if (! resolve(QualificationCatalogue::class)->hasGroupSelect($kind)) {
             return true;
         }
 
@@ -285,7 +285,7 @@ class QualificationSchema
      */
     private static function family(?string $kind): array
     {
-        if (! is_string($kind) || ! app(QualificationCatalogue::class)->hasFamily($kind)) {
+        if (! is_string($kind) || ! resolve(QualificationCatalogue::class)->hasFamily($kind)) {
             return [
                 'group_key' => null,
                 'node_key' => 'category',
@@ -296,7 +296,7 @@ class QualificationSchema
             ];
         }
 
-        return app(QualificationCatalogue::class)->family($kind);
+        return resolve(QualificationCatalogue::class)->family($kind);
     }
 
     private static function familyFlag(mixed $kind, string $flag): bool
@@ -312,11 +312,11 @@ class QualificationSchema
     {
         $kind = $data['kind'] ?? null;
 
-        if (! is_string($kind) || ! app(QualificationCatalogue::class)->hasFamily($kind)) {
+        if (! is_string($kind) || ! resolve(QualificationCatalogue::class)->hasFamily($kind)) {
             return [];
         }
 
-        $family = app(QualificationCatalogue::class)->family($kind);
+        $family = resolve(QualificationCatalogue::class)->family($kind);
         $payload = [];
 
         if (is_string($family['group_key']) && filled($data['group'] ?? null)) {
@@ -344,11 +344,11 @@ class QualificationSchema
      */
     private static function unpackDimensions(?string $kind, ?array $dimensions): array
     {
-        if (! is_string($kind) || ! is_array($dimensions) || ! app(QualificationCatalogue::class)->hasFamily($kind)) {
+        if (! is_string($kind) || ! is_array($dimensions) || ! resolve(QualificationCatalogue::class)->hasFamily($kind)) {
             return [];
         }
 
-        $family = app(QualificationCatalogue::class)->family($kind);
+        $family = resolve(QualificationCatalogue::class)->family($kind);
 
         return array_filter([
             'group' => is_string($family['group_key']) ? ($dimensions[$family['group_key']] ?? null) : null,

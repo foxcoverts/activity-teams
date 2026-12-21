@@ -174,7 +174,7 @@ class MemberDashboard
     {
         $needs = $this->needsResponse();
         $tasks = $this->assignedTasks();
-        $debriefsDue = app(DebriefCatchUp::class)
+        $debriefsDue = resolve(DebriefCatchUp::class)
             ->outstandingLedBy($this->user)
             ->when(
                 $this->team instanceof Team,

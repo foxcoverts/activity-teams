@@ -43,7 +43,7 @@ class AccountPrivacyTest extends TestCase
         ]);
         Qualification::factory()->create(['user_id' => $user->id]);
 
-        $payload = app(ExportPersonalDataAction::class)->export($user);
+        $payload = resolve(ExportPersonalDataAction::class)->export($user);
 
         $this->assertSame('alex@example.com', $payload['email']);
         $this->assertSame('+447700900111', $payload['phone']);
@@ -59,7 +59,7 @@ class AccountPrivacyTest extends TestCase
         $admin = User::factory()->systemAdmin()->create();
         $user = User::factory()->teamMember()->create(['email' => 'leave@example.com']);
 
-        app(DeleteUserAction::class)->delete($user, $user, 'password');
+        resolve(DeleteUserAction::class)->delete($user, $user, 'password');
 
         $this->assertTrue($user->trashed());
         $this->assertNotNull(User::withTrashed()->findOrFail($user->id)->email);
@@ -73,7 +73,7 @@ class AccountPrivacyTest extends TestCase
 
         $this->expectException(ValidationException::class);
 
-        app(DeleteUserAction::class)->delete($admin, $admin, 'password');
+        resolve(DeleteUserAction::class)->delete($admin, $admin, 'password');
     }
 
     public function test_the_last_manager_of_a_team_can_delete_and_admins_are_notified(): void
@@ -83,7 +83,7 @@ class AccountPrivacyTest extends TestCase
         User::factory()->systemAdmin()->create(['email' => 'admin@example.com']);
         $manager = User::factory()->teamManager()->create(['name' => 'Last Manager']);
 
-        app(DeleteUserAction::class)->delete($manager, $manager, 'password');
+        resolve(DeleteUserAction::class)->delete($manager, $manager, 'password');
 
         $this->assertTrue($manager->trashed());
         Notification::assertSentTo(
@@ -204,7 +204,7 @@ class AccountPrivacyTest extends TestCase
         $holder = User::factory()->teamMember($team)->create(['name' => 'Key Holder']);
         $ring = Key::factory()->heldBy($holder)->create(['name' => 'Store keys']);
 
-        app(DeleteUserAction::class)->delete($holder, $holder, 'password');
+        resolve(DeleteUserAction::class)->delete($holder, $holder, 'password');
 
         $this->assertTrue($holder->trashed());
         $this->assertSame($holder->id, $ring->fresh()->holder_id);
@@ -216,7 +216,7 @@ class AccountPrivacyTest extends TestCase
         $user = User::factory()->create(['name' => 'Kept Name', 'email' => 'gone@example.com']);
         $qualification = Qualification::factory()->create(['user_id' => $user->id]);
 
-        app(DeleteUserAction::class)->delete($user, $user, 'password');
+        resolve(DeleteUserAction::class)->delete($user, $user, 'password');
 
         $this->travel(31)->days();
         $this->artisan('users:purge-deleted')->assertSuccessful();
@@ -250,10 +250,10 @@ class AccountPrivacyTest extends TestCase
     {
         $manager = User::factory()->teamManager()->create();
         $team = $manager->managedTeams()->first();
-        $placeholder = app(SendTeamInvitationAction::class)->add($manager, $team, 'Sam', 'new@example.com', MembershipRole::Member);
+        $placeholder = resolve(SendTeamInvitationAction::class)->add($manager, $team, 'Sam', 'new@example.com', MembershipRole::Member);
         $account = User::factory()->create();
 
-        app(AcceptTeamInvitationAction::class)->claimWith($placeholder->invitation, $account);
+        resolve(AcceptTeamInvitationAction::class)->claimWith($placeholder->invitation, $account);
 
         $this->assertNull(User::withTrashed()->find($placeholder->id));
     }
@@ -262,7 +262,7 @@ class AccountPrivacyTest extends TestCase
     {
         $manager = User::factory()->teamManager()->create();
         $team = $manager->managedTeams()->first();
-        $placeholder = app(SendTeamInvitationAction::class)->add($manager, $team, 'Sam', 'new@example.com', MembershipRole::Member);
+        $placeholder = resolve(SendTeamInvitationAction::class)->add($manager, $team, 'Sam', 'new@example.com', MembershipRole::Member);
 
         Livewire::withQueryParams(['token' => $placeholder->invitation->token])
             ->test(AcceptInvitation::class, ['invitation' => $placeholder->invitation])

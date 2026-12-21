@@ -78,7 +78,7 @@ class ToursTest extends TestCase
 
         Carbon::setTestNow('2026-11-03 12:00:00');
         Filament::setCurrentPanel('member');
-        app(TourRegistry::class)->setTours(RegisteredTours::all());
+        resolve(TourRegistry::class)->setTours(RegisteredTours::all());
     }
 
     private function outstandingInvite(User $user, ?Team $team = null): Booking
@@ -167,15 +167,15 @@ class ToursTest extends TestCase
             ->assertOk();
 
         $this->assertTrue(
-            app(TourRegistry::class)->nextAutoStart($user, Dashboard::class, app(TourCompletions::class)) instanceof DashboardTour,
+            resolve(TourRegistry::class)->nextAutoStart($user, Dashboard::class, resolve(TourCompletions::class)) instanceof DashboardTour,
         );
     }
 
     public function test_help_modal_keeps_page_tours_when_opened_without_a_page_route(): void
     {
         $user = User::factory()->create(['tours_auto_start' => false]);
-        $registry = app(TourRegistry::class);
-        $completions = app(TourCompletions::class);
+        $registry = resolve(TourRegistry::class);
+        $completions = resolve(TourCompletions::class);
 
         $component = Livewire::actingAs($user)
             ->withHeaders(['Referer' => Dashboard::getUrl()])
@@ -253,7 +253,7 @@ class ToursTest extends TestCase
         $user = User::factory()->create(['tours_auto_start' => false]);
 
         $this->assertNull(
-            app(TourRegistry::class)->nextAutoStart($user, Dashboard::class, app(TourCompletions::class)),
+            resolve(TourRegistry::class)->nextAutoStart($user, Dashboard::class, resolve(TourCompletions::class)),
         );
 
         Livewire::actingAs($user)
@@ -271,7 +271,7 @@ class ToursTest extends TestCase
         ]);
 
         $this->assertNull(
-            app(TourRegistry::class)->nextAutoStart($user, Dashboard::class, app(TourCompletions::class)),
+            resolve(TourRegistry::class)->nextAutoStart($user, Dashboard::class, resolve(TourCompletions::class)),
         );
 
         Livewire::actingAs($user)
@@ -439,8 +439,8 @@ class ToursTest extends TestCase
 
     public function test_dashboard_tour_is_the_first_auto_start_for_a_new_user(): void
     {
-        $registry = app(TourRegistry::class);
-        $completions = app(TourCompletions::class);
+        $registry = resolve(TourRegistry::class);
+        $completions = resolve(TourCompletions::class);
         $user = User::factory()->create();
 
         $next = $registry->nextAutoStart($user, Dashboard::class, $completions);
@@ -507,8 +507,8 @@ class ToursTest extends TestCase
     {
         $user = User::factory()->teamMember()->create(['tours_auto_start' => true]);
         $tour = new RespondToBookingTour;
-        $registry = app(TourRegistry::class);
-        $completions = app(TourCompletions::class);
+        $registry = resolve(TourRegistry::class);
+        $completions = resolve(TourCompletions::class);
 
         $this->assertFalse($tour->isAvailable($user, Dashboard::class));
         $this->assertInstanceOf(
@@ -550,7 +550,7 @@ class ToursTest extends TestCase
 
         $this->maybeInvite($user);
 
-        $next = app(TourRegistry::class)->nextAutoStart($user, Dashboard::class, app(TourCompletions::class));
+        $next = resolve(TourRegistry::class)->nextAutoStart($user, Dashboard::class, resolve(TourCompletions::class));
 
         $this->assertInstanceOf(MaybeBookingTour::class, $next);
     }
@@ -588,7 +588,7 @@ class ToursTest extends TestCase
 
         $this->outstandingDebrief($user);
 
-        $next = app(TourRegistry::class)->nextAutoStart($user, Dashboard::class, app(TourCompletions::class));
+        $next = resolve(TourRegistry::class)->nextAutoStart($user, Dashboard::class, resolve(TourCompletions::class));
 
         $this->assertInstanceOf(CompleteDebriefTour::class, $next);
     }
@@ -652,7 +652,7 @@ class ToursTest extends TestCase
 
         $this->suitableLedBooking($lead);
 
-        $next = app(TourRegistry::class)->nextAutoStart($lead, Dashboard::class, app(TourCompletions::class));
+        $next = resolve(TourRegistry::class)->nextAutoStart($lead, Dashboard::class, resolve(TourCompletions::class));
 
         $this->assertInstanceOf(LeadInstructorTour::class, $next);
     }
@@ -702,7 +702,7 @@ class ToursTest extends TestCase
 
         $this->outstandingInvite($user);
 
-        $next = app(TourRegistry::class)->nextAutoStart($user, Dashboard::class, app(TourCompletions::class));
+        $next = resolve(TourRegistry::class)->nextAutoStart($user, Dashboard::class, resolve(TourCompletions::class));
 
         $this->assertInstanceOf(RespondToBookingTour::class, $next);
     }
@@ -848,7 +848,7 @@ class ToursTest extends TestCase
             ]);
         }
 
-        $next = app(TourRegistry::class)->nextAutoStart($user, Dashboard::class, app(TourCompletions::class));
+        $next = resolve(TourRegistry::class)->nextAutoStart($user, Dashboard::class, resolve(TourCompletions::class));
 
         $this->assertInstanceOf(InboxTour::class, $next);
         $this->assertTrue((new InboxTour)->isAvailable($user, Dashboard::class));

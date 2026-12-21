@@ -76,7 +76,7 @@ class BookingWeatherInfolistTest extends TestCase
                 ->push(['hourly' => ['time' => ['2026-06-12T09:00'], 'weather_code' => [61], 'temperature_2m' => [10]]]),
         ]);
         $booking = $this->upcomingBooking();
-        $service = app(OpenMeteoWeatherService::class);
+        $service = resolve(OpenMeteoWeatherService::class);
         $service->forecastsForBooking($booking);
         $this->travel(61)->minutes();
 
@@ -106,7 +106,7 @@ class BookingWeatherInfolistTest extends TestCase
         ]);
 
         $booking = $this->upcomingBooking('2026-06-12 22:00', '2026-06-13 02:00');
-        app(OpenMeteoWeatherService::class)->forecastsForBooking($booking);
+        resolve(OpenMeteoWeatherService::class)->forecastsForBooking($booking);
 
         $forecast = [
             'Fri 12 Jun: Partly sunny · 7–16 °C · 20% rain',

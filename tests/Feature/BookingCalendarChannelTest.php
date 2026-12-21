@@ -66,7 +66,7 @@ class BookingCalendarChannelTest extends TestCase
 
         Mail::fake();
 
-        app(ResendBookingIcsAction::class)($booking, $attendee, force: true);
+        resolve(ResendBookingIcsAction::class)($booking, $attendee, force: true);
 
         Mail::assertQueued(BookingIcsRefreshMail::class);
         $this->assertFalse($attendee->notifications()->where('type', BookingHeldNotification::class)->exists());

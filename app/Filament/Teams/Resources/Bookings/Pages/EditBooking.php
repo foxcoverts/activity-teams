@@ -62,7 +62,7 @@ class EditBooking extends EditRecord
     {
         abort_unless($record instanceof Booking, 404);
 
-        return app(SaveBookingDetailsAction::class)->update($record, $data);
+        return resolve(SaveBookingDetailsAction::class)->update($record, $data);
     }
 
     protected function afterSave(): void
@@ -76,7 +76,7 @@ class EditBooking extends EditRecord
         $booking = $this->getRecord();
         abort_unless($booking instanceof Booking, 404);
 
-        app(UpdateBookingStatusAction::class)($booking, $actor);
+        resolve(UpdateBookingStatusAction::class)($booking, $actor);
     }
 
     protected function getRedirectUrl(): string

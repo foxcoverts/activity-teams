@@ -112,7 +112,7 @@ class BookingStatusTest extends TestCase
             ->assertActionDisabled('confirmBooking');
 
         try {
-            app(UpdateBookingStatusAction::class)->confirm($booking, $manager, $waiting->id, [
+            resolve(UpdateBookingStatusAction::class)->confirm($booking, $manager, $waiting->id, [
                 'group_name' => $booking->group_name,
             ]);
             $this->fail('A lead who is not attending was accepted.');
@@ -222,7 +222,7 @@ class BookingStatusTest extends TestCase
             ->assertActionEnabled('confirmBooking');
 
         try {
-            app(UpdateBookingStatusAction::class)->confirm($booking, $manager, $attending->id, [
+            resolve(UpdateBookingStatusAction::class)->confirm($booking, $manager, $attending->id, [
                 'group_name' => $booking->group_name,
             ]);
             $this->fail('An unqualified lead was accepted.');
@@ -423,7 +423,7 @@ class BookingStatusTest extends TestCase
         $this->actingAs($manager);
 
         try {
-            app(UpdateBookingStatusAction::class)->cancel($booking, $manager, '   ');
+            resolve(UpdateBookingStatusAction::class)->cancel($booking, $manager, '   ');
             $this->fail('A blank reason was accepted.');
         } catch (ValidationException $validationException) {
             $this->assertArrayHasKey('reason', $validationException->errors());
@@ -487,7 +487,7 @@ class BookingStatusTest extends TestCase
         Queue::fake();
         Mail::fake();
 
-        app(UpdateBookingStatusAction::class)->restore($booking, $manager);
+        resolve(UpdateBookingStatusAction::class)->restore($booking, $manager);
 
         $booking->refresh();
         $this->assertSame(BookingStatus::Tentative, $booking->status);
@@ -616,7 +616,7 @@ class BookingStatusTest extends TestCase
         $this->attend($booking, $actor, BookingAttendeeStatus::Accepted);
         $this->attend($booking, $attendeeManager, BookingAttendeeStatus::Accepted);
 
-        app(UpdateBookingStatusAction::class)->changeLead($booking, $actor, null);
+        resolve(UpdateBookingStatusAction::class)->changeLead($booking, $actor, null);
 
         foreach (Queue::pushed(SendBookingNotification::class) as $job) {
             $job->handle();
@@ -693,7 +693,7 @@ class BookingStatusTest extends TestCase
             ->callMountedAction();
 
         try {
-            app(UpdateBookingStatusAction::class)->changeLead($booking->fresh(), $manager, $maybe->id);
+            resolve(UpdateBookingStatusAction::class)->changeLead($booking->fresh(), $manager, $maybe->id);
             $this->fail('A lead who is not attending was saved.');
         } catch (ValidationException $validationException) {
             $this->assertArrayHasKey('lead_instructor_id', $validationException->errors());
@@ -816,7 +816,7 @@ class BookingStatusTest extends TestCase
         Queue::fake();
         Mail::fake();
 
-        app(UpdateBookingStatusAction::class)($cancelled, $manager);
+        resolve(UpdateBookingStatusAction::class)($cancelled, $manager);
 
         $this->assertCount(0, Queue::pushed(SendBookingNotification::class));
         Mail::assertNothingSent();

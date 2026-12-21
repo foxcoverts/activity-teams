@@ -54,7 +54,7 @@ class InboxDigestTest extends TestCase
 
     public function test_the_digest_is_scheduled_daily_without_overlapping(): void
     {
-        $event = collect(app(Schedule::class)->events())
+        $event = collect(resolve(Schedule::class)->events())
             ->first(fn (object $event): bool => str_contains((string) $event->description, 'SendCombinedDigest'));
 
         $this->assertNotNull($event);
@@ -70,10 +70,10 @@ class InboxDigestTest extends TestCase
 
         $manager->notify(new EmailBouncedNotification($member));
 
-        app(CombinedDigest::class)->send($manager);
+        resolve(CombinedDigest::class)->send($manager);
 
         /** @var ArrayTransport $transport */
-        $transport = app(Factory::class)->mailer()->getSymfonyTransport();
+        $transport = resolve(Factory::class)->mailer()->getSymfonyTransport();
 
         $sent = $transport->messages();
         $this->assertCount(1, $sent);
@@ -98,7 +98,7 @@ class InboxDigestTest extends TestCase
         unset($data['in_app_only']);
         $row->forceFill(['data' => $data])->save();
 
-        app(CombinedDigest::class)->send($member);
+        resolve(CombinedDigest::class)->send($member);
 
         Mail::assertNothingOutgoing();
         $row->refresh();
@@ -116,12 +116,12 @@ class InboxDigestTest extends TestCase
         $manager->notify(new EmailBouncedNotification($member));
         $manager->notifications()->first()->markReadForDelivery();
 
-        app(CombinedDigest::class)->sendAll();
+        resolve(CombinedDigest::class)->sendAll();
 
         Mail::assertNothingOutgoing();
 
         Mail::fake();
-        app(CombinedDigest::class)->sendAll();
+        resolve(CombinedDigest::class)->sendAll();
 
         Mail::assertNothingOutgoing();
     }
@@ -145,7 +145,7 @@ class InboxDigestTest extends TestCase
 
         $manager->notifications()->reorder()->oldest()->first()->forceFill(['digest_notified_at' => now()])->save();
 
-        app(CombinedDigest::class)->send($manager);
+        resolve(CombinedDigest::class)->send($manager);
 
         Mail::assertQueued(CombinedDigestMail::class, fn (CombinedDigestMail $mail): bool => $mail->outstanding === 2
             && $mail->unreadRemainder === 1
@@ -167,14 +167,14 @@ class InboxDigestTest extends TestCase
         $booking = Booking::factory()->create();
         $this->accept($booking, $member);
 
-        app(CombinedDigest::class)->send($member);
+        resolve(CombinedDigest::class)->send($member);
         Mail::assertNothingOutgoing();
 
         $added = Booking::factory()->create(['team_id' => $booking->team_id]);
         $this->accept($added, $member);
 
         Mail::fake();
-        app(CombinedDigest::class)->send($member);
+        resolve(CombinedDigest::class)->send($member);
 
         Mail::assertQueued(CombinedDigestMail::class, fn (CombinedDigestMail $mail): bool => $mail->outstanding === null
             && $mail->unreadRemainder === 0
@@ -198,18 +198,18 @@ class InboxDigestTest extends TestCase
 
         $booking = Booking::factory()->create();
         $this->accept($booking, $member);
-        app(CombinedDigest::class)->send($member);
+        resolve(CombinedDigest::class)->send($member);
 
         $added = Booking::factory()->create(['team_id' => $booking->team_id]);
         $this->accept($added, $member);
-        app(CombinedDigest::class)->send($member);
+        resolve(CombinedDigest::class)->send($member);
 
         MailPreference::save($member->fresh(), MailGroup::Bookings, [
             MailChannel::BookingsDigest->value => '1',
         ]);
 
         Mail::fake();
-        app(CombinedDigest::class)->send($member->fresh());
+        resolve(CombinedDigest::class)->send($member->fresh());
 
         Mail::assertNothingOutgoing();
     }
@@ -222,13 +222,13 @@ class InboxDigestTest extends TestCase
         $booking = Booking::factory()->create();
         $this->accept($booking, $member);
 
-        app(CombinedDigest::class)->send($member);
+        resolve(CombinedDigest::class)->send($member);
         Mail::assertNothingOutgoing();
 
         $booking->forceFill(['status' => BookingStatus::Cancelled])->save();
 
         Mail::fake();
-        app(CombinedDigest::class)->send($member);
+        resolve(CombinedDigest::class)->send($member);
 
         Mail::assertQueued(CombinedDigestMail::class, fn (CombinedDigestMail $mail): bool => is_array($mail->rota)
             && in_array($booking->scheduleLabel(), $mail->rota['removals'], true)
@@ -250,7 +250,7 @@ class InboxDigestTest extends TestCase
         $this->accept($booking, $member);
 
         // Seed a snapshot as if the booking was still upcoming at the last digest.
-        app(CombinedDigest::class)->send($member);
+        resolve(CombinedDigest::class)->send($member);
         Mail::assertNothingOutgoing();
 
         // Force the prior snapshot to still include this now-past booking.
@@ -265,7 +265,7 @@ class InboxDigestTest extends TestCase
         );
 
         Mail::fake();
-        app(CombinedDigest::class)->send($member);
+        resolve(CombinedDigest::class)->send($member);
 
         Mail::assertNothingOutgoing();
     }
@@ -278,7 +278,7 @@ class InboxDigestTest extends TestCase
         $other = Booking::factory()->create();
         $this->accept($other, $member);
 
-        app(CombinedDigest::class)->send($member);
+        resolve(CombinedDigest::class)->send($member);
         Mail::assertNothingOutgoing();
 
         $start = now()->subHours(3);
@@ -290,7 +290,7 @@ class InboxDigestTest extends TestCase
         $this->accept($past, $member);
 
         Mail::fake();
-        app(CombinedDigest::class)->send($member);
+        resolve(CombinedDigest::class)->send($member);
 
         Mail::assertNothingOutgoing();
     }
@@ -312,7 +312,7 @@ class InboxDigestTest extends TestCase
         $row = $receiver->notifications()->first();
         $this->assertNotNull($row);
 
-        app(CombinedDigest::class)->send($receiver);
+        resolve(CombinedDigest::class)->send($receiver);
 
         Mail::assertNothingOutgoing();
         $this->assertNull($row->fresh()->read_at);
@@ -358,7 +358,7 @@ class InboxDigestTest extends TestCase
             MailChannel::BookingsMail->value => '0',
         ], $booking);
 
-        app(ResendBookingIcsAction::class)($booking, $attendee);
+        resolve(ResendBookingIcsAction::class)($booking, $attendee);
 
         Mail::assertNothingOutgoing();
         $this->assertTrue($attendee->notifications()->where('type', BookingHeldNotification::class)->exists());
@@ -376,7 +376,7 @@ class InboxDigestTest extends TestCase
             MailChannel::BookingsMail->value => '0',
         ], $booking);
 
-        app(ResendBookingIcsAction::class)($booking, $attendee, force: true);
+        resolve(ResendBookingIcsAction::class)($booking, $attendee, force: true);
 
         Mail::assertQueued(BookingIcsRefreshMail::class);
         $this->assertFalse($attendee->notifications()->where('type', BookingHeldNotification::class)->exists());
@@ -454,7 +454,7 @@ class InboxDigestTest extends TestCase
         $manager->notify(new EmailBouncedNotification($member));
 
         Mail::fake();
-        app(CombinedDigest::class)->send($manager);
+        resolve(CombinedDigest::class)->send($manager);
 
         $row = $manager->notifications()->first();
         $this->assertNull($row->read_at);
@@ -472,7 +472,7 @@ class InboxDigestTest extends TestCase
         $manager = User::factory()->teamManager()->create(['name' => 'Last Manager']);
         $team = $manager->managedTeams()->first();
 
-        app(DeleteUserAction::class)->delete($manager, $manager, 'password');
+        resolve(DeleteUserAction::class)->delete($manager, $manager, 'password');
 
         $row = $admin->notifications()->where('type', LastManagerLeavingNotification::class)->first();
 
@@ -496,7 +496,7 @@ class InboxDigestTest extends TestCase
         $second->grant($holder, MembershipRole::Member);
         Key::factory()->heldBy($holder)->create(['name' => 'Store keys']);
 
-        app(DeleteUserAction::class)->delete($holder, $holder, 'password');
+        resolve(DeleteUserAction::class)->delete($holder, $holder, 'password');
 
         $rows = $manager->notifications()->where('type', KeyHolderLeavingNotification::class)->get();
 
@@ -558,30 +558,30 @@ class InboxDigestTest extends TestCase
         $other = User::factory()->create(['is_system_admin' => true, 'suspended' => true]);
         InboundMail::factory()->create();
 
-        app(InboundReviewNudge::class)->record();
-        app(InboundReviewNudge::class)->record();
+        resolve(InboundReviewNudge::class)->record();
+        resolve(InboundReviewNudge::class)->record();
 
         $this->assertSame(1, $admin->notifications()->where('type', InboundReviewNotification::class)->count());
         $this->assertSame(0, $other->notifications()->count());
         $this->assertStringContainsString('1 message needs review', $admin->notifications()->first()->data['title']);
 
         InboundMail::factory()->create();
-        app(InboundReviewNudge::class)->record();
+        resolve(InboundReviewNudge::class)->record();
 
         $this->assertSame(1, $admin->notifications()->count());
         $this->assertStringContainsString('2 messages need review', $admin->notifications()->first()->data['title']);
 
-        app(CombinedDigest::class)->send($admin);
+        resolve(CombinedDigest::class)->send($admin);
 
         $afterDigest = $admin->notifications()->first();
         $this->assertNull($afterDigest->read_at);
         $this->assertNotNull($afterDigest->digest_notified_at);
 
-        app(InboundReviewNudge::class)->record();
+        resolve(InboundReviewNudge::class)->record();
         $this->assertSame(1, $admin->notifications()->count());
 
         InboundMail::factory()->create(['outcome' => InboundMailOutcome::Failed]);
-        app(InboundReviewNudge::class)->record();
+        resolve(InboundReviewNudge::class)->record();
 
         $this->assertSame(1, $admin->notifications()->count());
         $reopened = $admin->notifications()->first();

@@ -20,7 +20,7 @@ class EnumSelectTest extends TestCase
 {
     public function test_static_options_render_translated_labels_and_decorative_icons_with_enum_colors(): void
     {
-        app(Translator::class)->addLines(['select.ready' => 'Ready & waiting'], app()->getLocale());
+        resolve(Translator::class)->addLines(['select.ready' => 'Ready & waiting'], app()->getLocale());
         $field = EnumSelect::make('status')->options(ExampleStatus::class);
 
         $this->assertFalse($field->hasDynamicOptions());

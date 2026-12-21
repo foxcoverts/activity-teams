@@ -39,7 +39,7 @@ class UserSecurityActions
             ->visible(fn (User $record): bool => static::canManage($record) && filled($record->email) && filled($record->password))
             ->action(function (User $record): void {
                 $actor = auth()->user();
-                $sent = app(AccountRecoveryAction::class)->sendPasswordResetLink($record, $actor instanceof User ? $actor : null);
+                $sent = resolve(AccountRecoveryAction::class)->sendPasswordResetLink($record, $actor instanceof User ? $actor : null);
 
                 if (! $sent) {
                     Notification::make()
@@ -69,7 +69,7 @@ class UserSecurityActions
             ->visible(fn (User $record): bool => static::canManage($record) && $record->hasTwoFactor())
             ->action(function (User $record): void {
                 $actor = auth()->user();
-                app(AccountRecoveryAction::class)->resetTwoFactor($record, $actor instanceof User ? $actor : null);
+                resolve(AccountRecoveryAction::class)->resetTwoFactor($record, $actor instanceof User ? $actor : null);
 
                 Notification::make()->success()->title(__('Two-factor authentication reset'))->send();
             });

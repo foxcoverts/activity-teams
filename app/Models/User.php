@@ -219,7 +219,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
                 ManagerAttention::flushForUser($user);
 
                 if (! $user->hasBouncedEmail()) {
-                    app(ResolveEmailBouncedInbox::class)($user);
+                    resolve(ResolveEmailBouncedInbox::class)($user);
                 }
             }
         });

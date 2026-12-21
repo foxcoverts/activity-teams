@@ -41,7 +41,7 @@ class ViewTask extends ViewRecord
         $task = $this->getRecord();
 
         if ($user instanceof User && $task instanceof Task) {
-            app(MarkSubjectInboxRead::class)($user, $task);
+            resolve(MarkSubjectInboxRead::class)($user, $task);
         }
     }
 

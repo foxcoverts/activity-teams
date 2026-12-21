@@ -136,7 +136,7 @@ class ConfirmAttendeesAction
                     ...self::marksFromRows($data['confirmed'] ?? [], ConfirmAttendanceAction::MARK_CONFIRM),
                 ];
 
-                app(ConfirmAttendanceAction::class)($record, $actor, $marks);
+                resolve(ConfirmAttendanceAction::class)($record, $actor, $marks);
 
                 Notification::make()
                     ->success()

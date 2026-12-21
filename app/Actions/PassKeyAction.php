@@ -45,7 +45,7 @@ class PassKeyAction
         $ring->unsetRelation('holder');
 
         if ($previous instanceof User) {
-            app(ResolveKeyHolderLeavingInbox::class)($previous);
+            resolve(ResolveKeyHolderLeavingInbox::class)($previous);
         }
 
         $this->notify($actor, $ring, $previous instanceof User ? $previous : null, $next);

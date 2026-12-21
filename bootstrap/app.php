@@ -31,7 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
         );
 
         $exceptions->render(function (NotFoundHttpException $exception, Request $request) {
-            $url = app(RecoverTeamScopedRecordUrl::class)->url($request);
+            $url = resolve(RecoverTeamScopedRecordUrl::class)->url($request);
 
             if (is_string($url)) {
                 return redirect()->to($url, 301);

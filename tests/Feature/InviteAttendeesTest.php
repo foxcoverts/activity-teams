@@ -49,7 +49,7 @@ class InviteAttendeesTest extends TestCase
         $member = User::factory()->teamMember()->create();
         $booking = Booking::factory()->create();
 
-        app(InviteAttendeesAction::class)($booking, [$member->id], $manager);
+        resolve(InviteAttendeesAction::class)($booking, [$member->id], $manager);
 
         $token = $booking->attendees()->findOrFail($member->id)->attendance->token;
 
@@ -126,7 +126,7 @@ class InviteAttendeesTest extends TestCase
             'pageClass' => EditBooking::class,
         ])->assertTableActionHidden('invite');
 
-        app(InviteAttendeesAction::class)($booking, [$member->id], $manager);
+        resolve(InviteAttendeesAction::class)($booking, [$member->id], $manager);
 
         $this->assertDatabaseMissing('booking_user', [
             'booking_id' => $booking->id,
@@ -147,7 +147,7 @@ class InviteAttendeesTest extends TestCase
             'pageClass' => EditBooking::class,
         ])->assertTableActionHidden('invite');
 
-        app(InviteAttendeesAction::class)($booking, [$member->id], $manager);
+        resolve(InviteAttendeesAction::class)($booking, [$member->id], $manager);
 
         $this->assertDatabaseMissing('booking_user', [
             'booking_id' => $booking->id,

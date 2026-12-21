@@ -274,7 +274,7 @@ class ManageBookingAttendanceTour implements Tour
         }
 
         try {
-            $route = app(Router::class)->getRoutes()->match(Request::create($path, 'GET'));
+            $route = resolve(Router::class)->getRoutes()->match(Request::create($path, 'GET'));
         } catch (\Throwable) {
             return null;
         }

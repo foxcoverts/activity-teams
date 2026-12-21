@@ -92,7 +92,7 @@ class RespondToTaskTest extends TestCase
         $member = User::factory()->teamMember($team)->create();
         $task = Task::factory()->forTeam($team)->create(['summary' => 'Replace pads']);
 
-        app(AssignTaskAction::class)($task, $member, $manager);
+        resolve(AssignTaskAction::class)($task, $member, $manager);
 
         return [$team, $manager, $member, $task->fresh(['attendance', 'venue', 'team'])];
     }

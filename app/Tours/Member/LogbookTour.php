@@ -70,7 +70,7 @@ class LogbookTour implements Tour
             return false;
         }
 
-        return app(LogbookSupport::class)->outstandingCount($user) > 0;
+        return resolve(LogbookSupport::class)->outstandingCount($user) > 0;
     }
 
     public function unavailableHint(User $user, ?string $pageClass): ?string

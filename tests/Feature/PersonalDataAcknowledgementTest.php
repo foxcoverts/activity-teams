@@ -405,7 +405,7 @@ class PersonalDataAcknowledgementTest extends TestCase
     private function invitedPlaceholder(): array
     {
         $team = $this->manager->managedTeams()->first();
-        $placeholder = app(SendTeamInvitationAction::class)->add(
+        $placeholder = resolve(SendTeamInvitationAction::class)->add(
             $this->manager,
             $team,
             'Sam Placeholder',
@@ -429,15 +429,15 @@ class PersonalDataAcknowledgementTest extends TestCase
 
     public function test_repeating_a_current_acknowledgement_does_not_add_a_record(): void
     {
-        app(AcknowledgePersonalDataAction::class)($this->manager, $this->member, PersonalDataSection::ContactDetails);
-        app(AcknowledgePersonalDataAction::class)($this->manager, $this->member, PersonalDataSection::ContactDetails);
+        resolve(AcknowledgePersonalDataAction::class)($this->manager, $this->member, PersonalDataSection::ContactDetails);
+        resolve(AcknowledgePersonalDataAction::class)($this->manager, $this->member, PersonalDataSection::ContactDetails);
 
         $this->assertDatabaseCount('personal_data_acknowledgements', 1);
     }
 
     public function test_records_survive_account_deletion_and_are_pruned_after_six_months(): void
     {
-        app(AcknowledgePersonalDataAction::class)($this->manager, $this->member, PersonalDataSection::ContactDetails);
+        resolve(AcknowledgePersonalDataAction::class)($this->manager, $this->member, PersonalDataSection::ContactDetails);
 
         $this->member->delete();
         $this->manager->delete();

@@ -31,9 +31,9 @@ final readonly class MobileHomePresenter
      */
     public function sections(): array
     {
-        $dashboard = app(MemberDashboard::class, ['user' => $this->viewer]);
+        $dashboard = resolve(MemberDashboard::class, ['user' => $this->viewer]);
 
-        $debriefs = app(DebriefCatchUp::class)->outstandingLedBy($this->viewer)->values();
+        $debriefs = resolve(DebriefCatchUp::class)->outstandingLedBy($this->viewer)->values();
         $thisWeek = $dashboard->thisWeek();
         $needs = $dashboard->needsResponse();
         $assigned = $dashboard->assignedTasks();

@@ -172,7 +172,7 @@ class BookingTasks extends Component implements HasActions, HasSchemas
                 $booking->loadMissing('team');
                 abort_unless($booking->team instanceof Team, 404);
 
-                $task = app(SaveTaskDetailsAction::class)->create(
+                $task = resolve(SaveTaskDetailsAction::class)->create(
                     TaskForm::mergeVenueData($data),
                     $booking->team,
                 );

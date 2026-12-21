@@ -538,7 +538,7 @@ final class InboxRespondActions
         }
 
         try {
-            app(RespondToTaskAssigneeAction::class)(
+            resolve(RespondToTaskAssigneeAction::class)(
                 $task,
                 $user,
                 $status,

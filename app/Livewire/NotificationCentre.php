@@ -100,7 +100,7 @@ class NotificationCentre extends Component implements HasActions, HasSchemas
             return;
         }
 
-        app(MemberDashboard::class, ['user' => $this->viewer()])->markRead([$id]);
+        resolve(MemberDashboard::class, ['user' => $this->viewer()])->markRead([$id]);
         RefreshesNavigationChrome::dispatch($this);
         $this->dispatch('inbox-updated');
     }
@@ -111,7 +111,7 @@ class NotificationCentre extends Component implements HasActions, HasSchemas
             return;
         }
 
-        app(MemberDashboard::class, ['user' => $this->viewer()])->markAllRead();
+        resolve(MemberDashboard::class, ['user' => $this->viewer()])->markAllRead();
         Notification::make()->success()->title(__('Marked all as read'))->send();
         RefreshesNavigationChrome::dispatch($this);
         $this->dispatch('inbox-updated');

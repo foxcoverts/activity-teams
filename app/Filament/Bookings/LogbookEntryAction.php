@@ -62,7 +62,7 @@ class LogbookEntryAction
 
                 return $entry instanceof LogbookEntry
                     ? self::editFormState($entry)
-                    : app(Logbook::class)->addFormState($record);
+                    : resolve(Logbook::class)->addFormState($record);
             })
             ->schema(fn (Booking $record): array => self::schemaForBooking($record))
             ->extraModalFooterActions(fn (Action $action): array => [
@@ -80,9 +80,9 @@ class LogbookEntryAction
 
                 try {
                     if ($entry instanceof LogbookEntry) {
-                        app(Logbook::class)->update($user, $entry, $data);
+                        resolve(Logbook::class)->update($user, $entry, $data);
                     } else {
-                        app(Logbook::class)->add($user, $record, $data, prefillFromDebrief: false);
+                        resolve(Logbook::class)->add($user, $record, $data, prefillFromDebrief: false);
                     }
                 } catch (ValidationException $validationException) {
                     Notification::make()
@@ -111,7 +111,7 @@ class LogbookEntryAction
         }
 
         return self::entryFor($user, $booking) instanceof LogbookEntry
-            || app(Logbook::class)->canAdd($user, $booking);
+            || resolve(Logbook::class)->canAdd($user, $booking);
     }
 
     public static function entryFor(mixed $user, Booking $booking): ?LogbookEntry
@@ -263,7 +263,7 @@ class LogbookEntryAction
 
     public static function sessionSectionForExternal(User $user): Section
     {
-        $logbook = app(Logbook::class);
+        $logbook = resolve(Logbook::class);
 
         return Section::make(__('Session'))
             ->icon(Heroicon::OutlinedCalendarDays)
@@ -404,7 +404,7 @@ class LogbookEntryAction
 
     private static function roleField(?Logbook $logbook = null): TextInput
     {
-        $logbook ??= app(Logbook::class);
+        $logbook ??= resolve(Logbook::class);
 
         return TextInput::make('role')
             ->label(__('Role'))

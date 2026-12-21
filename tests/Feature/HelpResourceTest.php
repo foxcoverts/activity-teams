@@ -29,7 +29,7 @@ class HelpResourceTest extends TestCase
         parent::setUp();
 
         Filament::setCurrentPanel('member');
-        app(TourRegistry::class)->setTours(RegisteredTours::all());
+        resolve(TourRegistry::class)->setTours(RegisteredTours::all());
     }
 
     public function test_member_can_open_help_list(): void

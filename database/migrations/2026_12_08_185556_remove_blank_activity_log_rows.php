@@ -7,6 +7,6 @@ return new class extends Migration
 {
     public function up(): void
     {
-        app(RemoveBlankActivityLogRowsAction::class)();
+        resolve(RemoveBlankActivityLogRowsAction::class)();
     }
 };

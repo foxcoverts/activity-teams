@@ -604,7 +604,7 @@ class Team extends Model implements HasAvatar
         $membership->save();
 
         if ($role === MembershipRole::Manager) {
-            app(ResolveLastManagerLeavingInbox::class)($this);
+            resolve(ResolveLastManagerLeavingInbox::class)($this);
         }
 
         return $membership;

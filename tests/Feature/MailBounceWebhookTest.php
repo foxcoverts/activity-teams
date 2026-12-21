@@ -148,7 +148,7 @@ class MailBounceWebhookTest extends TestCase
         $manager->notify(new LeadNeededNotification($booking, null));
 
         Mail::fake();
-        app(CombinedDigest::class)->send($manager);
+        resolve(CombinedDigest::class)->send($manager);
 
         // Mail::fake() skips MessageSending; seed the outbound row the digest would have recorded.
         $row = $manager->notifications()->first();
@@ -157,7 +157,7 @@ class MailBounceWebhookTest extends TestCase
         ]);
         $row->forceFill(['outbound_message_id' => $outbound->message_id])->save();
 
-        app(ProcessMailBounceAction::class)->handle(BounceReport::fromNormalized(
+        resolve(ProcessMailBounceAction::class)->handle(BounceReport::fromNormalized(
             recipient: (string) $manager->email,
             messageId: $outbound->message_id,
             category: 'block',

@@ -48,6 +48,6 @@ class CreateBooking extends CreateRecord
         $team = Filament::getTenant();
         abort_unless($team instanceof Team, 404);
 
-        return app(SaveBookingDetailsAction::class)->create($data, $team);
+        return resolve(SaveBookingDetailsAction::class)->create($data, $team);
     }
 }

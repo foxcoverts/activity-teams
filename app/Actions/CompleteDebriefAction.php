@@ -80,7 +80,7 @@ class CompleteDebriefAction
         }
 
         return DB::transaction(function () use ($booking, $actor, $data, $marks, $hours, $participantCount, $weather): BookingDebrief {
-            app(ConfirmAttendanceAction::class)($booking, $actor, $marks);
+            resolve(ConfirmAttendanceAction::class)($booking, $actor, $marks);
 
             $debrief = BookingDebrief::query()->create([
                 'booking_id' => $booking->getKey(),

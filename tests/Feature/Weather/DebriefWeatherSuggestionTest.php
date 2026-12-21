@@ -72,7 +72,7 @@ class DebriefWeatherSuggestionTest extends TestCase
             'timezone' => 'Europe/London',
         ]);
 
-        $condition = app(OpenMeteoWeatherService::class)->conditionForBooking($booking);
+        $condition = resolve(OpenMeteoWeatherService::class)->conditionForBooking($booking);
 
         $this->assertSame(WeatherCondition::Rain, $condition);
         Http::assertSent(fn ($request): bool => str_starts_with($request->url(), 'https://archive-api.open-meteo.com/v1/archive'));
@@ -96,7 +96,7 @@ class DebriefWeatherSuggestionTest extends TestCase
             'timezone' => 'Europe/London',
         ]);
 
-        $this->assertNull(app(OpenMeteoWeatherService::class)->conditionForBooking($booking));
+        $this->assertNull(resolve(OpenMeteoWeatherService::class)->conditionForBooking($booking));
     }
 
     public function test_an_empty_weather_lookup_clears_the_hint_and_keeps_the_empty_placeholder(): void

@@ -15,6 +15,6 @@ trait ScopedToTeam
         $team = Filament::getTenant();
         assert($user instanceof User && $team instanceof Team);
 
-        return app(MemberDashboard::class, ['user' => $user, 'team' => $team]);
+        return resolve(MemberDashboard::class, ['user' => $user, 'team' => $team]);
     }
 }

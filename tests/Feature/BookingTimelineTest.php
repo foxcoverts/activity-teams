@@ -100,7 +100,7 @@ class BookingTimelineTest extends TestCase
 
         $this->actingAs($manager);
 
-        app(OverrideAttendanceAction::class)($booking, $member, $manager, BookingAttendeeStatus::Accepted);
+        resolve(OverrideAttendanceAction::class)($booking, $member, $manager, BookingAttendeeStatus::Accepted);
 
         Filament::setCurrentPanel('teams');
         $this->actingAs($member);
@@ -411,7 +411,7 @@ class BookingTimelineTest extends TestCase
         $this->actingAs($manager);
 
         $booking = Booking::factory()->confirmed()->forTeam($team)->create();
-        app(InviteAttendeesAction::class)($booking, [$manager->id], $manager);
+        resolve(InviteAttendeesAction::class)($booking, [$manager->id], $manager);
 
         Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
             ->assertSee('invited')
@@ -433,7 +433,7 @@ class BookingTimelineTest extends TestCase
         $this->actingAs($manager);
 
         $booking = Booking::factory()->confirmed()->forTeam($team)->create();
-        app(InviteAttendeesAction::class)($booking, [$invitee->id], $manager);
+        resolve(InviteAttendeesAction::class)($booking, [$invitee->id], $manager);
 
         Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
             ->assertSee('invited')
@@ -466,7 +466,7 @@ class BookingTimelineTest extends TestCase
         ]);
 
         $this->actingAs($manager);
-        app(ConfirmAttendanceAction::class)($booking, $manager, [
+        resolve(ConfirmAttendanceAction::class)($booking, $manager, [
             (string) $attendee->id => ConfirmAttendanceAction::MARK_CONFIRM,
         ]);
 
@@ -497,7 +497,7 @@ class BookingTimelineTest extends TestCase
         $this->actingAs($manager);
 
         $booking = Booking::factory()->confirmed()->forTeam($team)->create();
-        app(InviteAttendeesAction::class)($booking, [$invitee->id], $manager);
+        resolve(InviteAttendeesAction::class)($booking, [$invitee->id], $manager);
 
         Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
             ->assertSee('View as member')
@@ -532,7 +532,7 @@ class BookingTimelineTest extends TestCase
         ]);
 
         $this->actingAs($manager);
-        app(OverrideAttendanceAction::class)($booking, $attendee, $manager, BookingAttendeeStatus::Accepted);
+        resolve(OverrideAttendanceAction::class)($booking, $attendee, $manager, BookingAttendeeStatus::Accepted);
 
         Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
             ->assertSee('recorded')
@@ -597,7 +597,7 @@ class BookingTimelineTest extends TestCase
         $this->actingAs($manager);
 
         $booking = Booking::factory()->confirmed()->forTeam($team)->create();
-        app(SaveBookingDetailsAction::class)->update($booking, [
+        resolve(SaveBookingDetailsAction::class)->update($booking, [
             'venue_id' => 'other',
             'private_venue' => [
                 'name' => 'Private meeting room',
@@ -608,7 +608,7 @@ class BookingTimelineTest extends TestCase
 
         $before = $booking->activities()->where('event', 'updated')->count();
 
-        app(SaveBookingDetailsAction::class)->update($booking, [
+        resolve(SaveBookingDetailsAction::class)->update($booking, [
             'venue_id' => 'other',
             'private_venue' => [
                 'name' => 'Updated private room',

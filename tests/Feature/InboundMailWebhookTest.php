@@ -85,7 +85,7 @@ class InboundMailWebhookTest extends TestCase
         $admin = User::factory()->systemAdmin()->create();
         $mail = InboundMail::factory()->create();
 
-        app(InboundReviewNudge::class)->record();
+        resolve(InboundReviewNudge::class)->record();
 
         $this->assertSame(1, $admin->unreadNotifications()->where('type', InboundReviewNotification::class)->count());
 
@@ -106,7 +106,7 @@ class InboundMailWebhookTest extends TestCase
         $mail = InboundMail::factory()->create();
         $mail->markReviewed()->save();
 
-        app(InboundReviewNudge::class)->record();
+        resolve(InboundReviewNudge::class)->record();
 
         $this->assertSame(0, $admin->notifications()->where('type', InboundReviewNotification::class)->count());
     }

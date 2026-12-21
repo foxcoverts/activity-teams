@@ -532,7 +532,7 @@ final readonly class CombinedDigest
         if ($message instanceof Mailable) {
             Mail::to($user)->send($message);
         } else {
-            app(MailChannel::class)->send($user, $notification);
+            resolve(MailChannel::class)->send($user, $notification);
         }
 
         $row->forceFill([

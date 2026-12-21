@@ -192,6 +192,6 @@ class Reports extends Page
 
     private function reports(): ManagerBookingReports
     {
-        return app(ManagerBookingReports::class);
+        return resolve(ManagerBookingReports::class);
     }
 }

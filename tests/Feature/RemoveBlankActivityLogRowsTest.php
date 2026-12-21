@@ -63,12 +63,12 @@ class RemoveBlankActivityLogRowsTest extends TestCase
             'updated_at' => now(),
         ]);
 
-        $this->assertSame(1, app(RemoveBlankActivityLogRowsAction::class)());
+        $this->assertSame(1, resolve(RemoveBlankActivityLogRowsAction::class)());
 
         $this->assertDatabaseMissing('activity_log', ['id' => $blankId]);
         $this->assertDatabaseHas('activity_log', ['id' => $meaningfulId]);
         $this->assertDatabaseHas('activity_log', ['id' => $customId]);
-        $this->assertSame(0, app(RemoveBlankActivityLogRowsAction::class)());
+        $this->assertSame(0, resolve(RemoveBlankActivityLogRowsAction::class)());
     }
 
     public function test_the_artisan_command_reports_how_many_rows_were_removed(): void

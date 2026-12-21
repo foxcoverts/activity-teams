@@ -97,7 +97,7 @@ abstract class TestCase extends BaseTestCase
     private function livewireComponentMarker(string $component): string
     {
         if (is_subclass_of($component, Component::class)) {
-            $component = app('livewire.factory')->resolveComponentName($component);
+            $component = resolve('livewire.factory')->resolveComponentName($component);
         }
 
         return trim(htmlspecialchars(json_encode(['name' => $component], JSON_THROW_ON_ERROR)), '{}');

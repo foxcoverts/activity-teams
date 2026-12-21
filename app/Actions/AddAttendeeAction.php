@@ -48,7 +48,7 @@ class AddAttendeeAction
                 ]);
             }
 
-            app(OverrideAttendanceAction::class)($booking, $attendee, $manager, $status, $comment);
+            resolve(OverrideAttendanceAction::class)($booking, $attendee, $manager, $status, $comment);
 
             return;
         }
@@ -64,6 +64,6 @@ class AddAttendeeAction
 
         $booking->attendees()->attach($attendee->getKey(), $pivot);
 
-        app(OverrideAttendanceAction::class)($booking, $attendee, $manager, $status, $comment);
+        resolve(OverrideAttendanceAction::class)($booking, $attendee, $manager, $status, $comment);
     }
 }

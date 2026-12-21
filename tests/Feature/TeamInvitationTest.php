@@ -56,7 +56,7 @@ class TeamInvitationTest extends TestCase
 
     private function invite(string $email = 'new@example.com', MembershipRole $role = MembershipRole::Member, bool $under18 = false): User
     {
-        return app(SendTeamInvitationAction::class)->add($this->manager, $this->team, 'Sam Placeholder', $email, $role, $under18);
+        return resolve(SendTeamInvitationAction::class)->add($this->manager, $this->team, 'Sam Placeholder', $email, $role, $under18);
     }
 
     private function acceptUrl(TeamInvitation $invitation): string
@@ -91,7 +91,7 @@ class TeamInvitationTest extends TestCase
 
         $this->expectException(AuthorizationException::class);
 
-        app(SendTeamInvitationAction::class)->add($member, $this->team, 'Sam', 'x@example.com', MembershipRole::Member);
+        resolve(SendTeamInvitationAction::class)->add($member, $this->team, 'Sam', 'x@example.com', MembershipRole::Member);
     }
 
     public function test_a_system_admin_can_invite_without_managing_the_team(): void
@@ -148,7 +148,7 @@ class TeamInvitationTest extends TestCase
             ->assertActionHidden('add');
 
         $this->expectException(AuthorizationException::class);
-        app(SendTeamInvitationAction::class)->add($oversight, $this->team, 'Sam', 'x@example.com', MembershipRole::Member);
+        resolve(SendTeamInvitationAction::class)->add($oversight, $this->team, 'Sam', 'x@example.com', MembershipRole::Member);
     }
 
     public function test_an_email_belonging_to_a_suspended_account_is_refused_and_says_why(): void
@@ -191,7 +191,7 @@ class TeamInvitationTest extends TestCase
         $placeholder = $this->invite('typo@example.com');
         $oldToken = $placeholder->invitation->token;
 
-        app(SendTeamInvitationAction::class)->send($this->manager, $this->team, $placeholder, 'right@example.com');
+        resolve(SendTeamInvitationAction::class)->send($this->manager, $this->team, $placeholder, 'right@example.com');
 
         $invitation = $placeholder->invitation()->first();
         $this->assertNotSame($oldToken, $invitation->token);
@@ -202,10 +202,10 @@ class TeamInvitationTest extends TestCase
     public function test_a_declined_person_can_be_invited_again(): void
     {
         $placeholder = $this->invite();
-        app(AcceptTeamInvitationAction::class)->decline($placeholder->invitation);
+        resolve(AcceptTeamInvitationAction::class)->decline($placeholder->invitation);
         $this->assertSame(InvitationStatus::Declined, $placeholder->fresh()->invitationStatus());
 
-        app(SendTeamInvitationAction::class)->send($this->manager, $this->team, $placeholder->fresh(), 'other@example.com');
+        resolve(SendTeamInvitationAction::class)->send($this->manager, $this->team, $placeholder->fresh(), 'other@example.com');
 
         $this->assertSame(InvitationStatus::Invited, $placeholder->fresh()->invitationStatus());
     }
@@ -214,12 +214,12 @@ class TeamInvitationTest extends TestCase
     {
         $placeholder = $this->invite();
 
-        app(SendTeamInvitationAction::class)->revoke($this->manager, $this->team, $placeholder);
+        resolve(SendTeamInvitationAction::class)->revoke($this->manager, $this->team, $placeholder);
 
         $this->assertSame(InvitationStatus::NotInvited, $placeholder->fresh()->invitationStatus());
 
         $this->expectException(ValidationException::class);
-        app(AcceptTeamInvitationAction::class)->decline($placeholder->invitation()->first());
+        resolve(AcceptTeamInvitationAction::class)->decline($placeholder->invitation()->first());
     }
 
     public function test_an_expired_invitation_is_reported_as_expired_and_cannot_be_accepted(): void
@@ -229,7 +229,7 @@ class TeamInvitationTest extends TestCase
         $this->assertSame(InvitationStatus::Expired, $invitation->user->invitationStatus());
 
         $this->expectException(ValidationException::class);
-        app(AcceptTeamInvitationAction::class)->createAccount($invitation, ['email' => 'a@example.com', 'password' => 'secret-pass-1', 'timezone' => 'Europe/London']);
+        resolve(AcceptTeamInvitationAction::class)->createAccount($invitation, ['email' => 'a@example.com', 'password' => 'secret-pass-1', 'timezone' => 'Europe/London']);
     }
 
     public function test_a_person_without_an_email_cannot_have_a_password(): void
@@ -249,7 +249,7 @@ class TeamInvitationTest extends TestCase
         $booking = Booking::factory()->create(['team_id' => $this->team->id]);
         $booking->attendees()->attach($placeholder->id, ['status' => BookingAttendeeStatus::Accepted->value]);
 
-        $user = app(AcceptTeamInvitationAction::class)->createAccount($placeholder->invitation, [
+        $user = resolve(AcceptTeamInvitationAction::class)->createAccount($placeholder->invitation, [
             'email' => 'new@example.com',
             'password' => 'secret-pass-1',
             'timezone' => 'Europe/Paris',
@@ -271,7 +271,7 @@ class TeamInvitationTest extends TestCase
     {
         $placeholder = $this->invite('invited@example.com');
 
-        $user = app(AcceptTeamInvitationAction::class)->createAccount($placeholder->invitation, [
+        $user = resolve(AcceptTeamInvitationAction::class)->createAccount($placeholder->invitation, [
             'email' => 'mine@example.com',
             'password' => 'secret-pass-1',
             'timezone' => 'Europe/London',
@@ -288,7 +288,7 @@ class TeamInvitationTest extends TestCase
 
         $this->expectException(ValidationException::class);
 
-        app(AcceptTeamInvitationAction::class)->createAccount($placeholder->invitation, [
+        resolve(AcceptTeamInvitationAction::class)->createAccount($placeholder->invitation, [
             'email' => 'taken@example.com',
             'password' => 'secret-pass-1',
             'timezone' => 'Europe/London',
@@ -302,7 +302,7 @@ class TeamInvitationTest extends TestCase
         $booking = Booking::factory()->create(['team_id' => $this->team->id, 'lead_instructor_id' => $placeholder->id]);
         $booking->attendees()->attach($placeholder->id, ['status' => BookingAttendeeStatus::Tentative->value]);
 
-        app(AcceptTeamInvitationAction::class)->claimWith($placeholder->invitation, $account);
+        resolve(AcceptTeamInvitationAction::class)->claimWith($placeholder->invitation, $account);
 
         $this->assertNull(User::query()->find($placeholder->id));
         $this->assertSame(MembershipRole::Manager, $this->team->memberships()->where('user_id', $account->id)->first()->role);
@@ -318,7 +318,7 @@ class TeamInvitationTest extends TestCase
         $booking->attendees()->attach($placeholder->id, ['status' => 'accepted']);
         $booking->attendees()->attach($account->id, ['status' => 'declined']);
 
-        app(AcceptTeamInvitationAction::class)->claimWith($placeholder->invitation, $account);
+        resolve(AcceptTeamInvitationAction::class)->claimWith($placeholder->invitation, $account);
 
         $this->assertSame('needs-action', $booking->attendees()->findOrFail($account->id)->attendance->status->value);
         $this->assertSame(1, $booking->attendees()->count());
@@ -328,7 +328,7 @@ class TeamInvitationTest extends TestCase
     {
         $placeholder = $this->invite('invited@example.com', MembershipRole::Member);
 
-        app(AcceptTeamInvitationAction::class)->claimWith($placeholder->invitation, $this->manager);
+        resolve(AcceptTeamInvitationAction::class)->claimWith($placeholder->invitation, $this->manager);
 
         $this->assertSame(MembershipRole::Manager, $this->team->memberships()->where('user_id', $this->manager->id)->first()->role);
     }
@@ -339,7 +339,7 @@ class TeamInvitationTest extends TestCase
         $account = User::factory()->create();
         $this->team->grant($account, MembershipRole::Member);
 
-        app(AcceptTeamInvitationAction::class)->claimWith($placeholder->invitation, $account);
+        resolve(AcceptTeamInvitationAction::class)->claimWith($placeholder->invitation, $account);
 
         $this->assertSame(
             MembershipRole::Member,
@@ -352,7 +352,7 @@ class TeamInvitationTest extends TestCase
         $placeholder = $this->invite('invited@example.com', MembershipRole::Parent);
         $account = User::factory()->create();
 
-        app(AcceptTeamInvitationAction::class)->claimWith($placeholder->invitation, $account);
+        resolve(AcceptTeamInvitationAction::class)->claimWith($placeholder->invitation, $account);
 
         $this->assertSame(
             MembershipRole::Parent,
@@ -367,7 +367,7 @@ class TeamInvitationTest extends TestCase
 
         $this->expectException(ValidationException::class);
 
-        app(AcceptTeamInvitationAction::class)->claimWith($placeholder->invitation, $account);
+        resolve(AcceptTeamInvitationAction::class)->claimWith($placeholder->invitation, $account);
     }
 
     public function test_the_invitation_page_requires_a_valid_signature_and_token(): void
@@ -390,7 +390,7 @@ class TeamInvitationTest extends TestCase
         $placeholder = $this->invite();
         $oldUrl = $this->acceptUrl($placeholder->invitation);
 
-        app(SendTeamInvitationAction::class)->send($this->manager, $this->team, $placeholder, 'new@example.com');
+        resolve(SendTeamInvitationAction::class)->send($this->manager, $this->team, $placeholder, 'new@example.com');
 
         $this->get($oldUrl)->assertForbidden();
     }
@@ -444,7 +444,7 @@ class TeamInvitationTest extends TestCase
         $this->team->grant($inactiveManager, MembershipRole::Manager);
         $this->team->grant($suspendedManager, MembershipRole::Manager);
 
-        app(AcceptTeamInvitationAction::class)->decline($placeholder->invitation);
+        resolve(AcceptTeamInvitationAction::class)->decline($placeholder->invitation);
 
         Notification::assertSentTo($this->manager, TeamInvitationDeclinedNotification::class);
         Notification::assertSentTo($anotherManager, TeamInvitationDeclinedNotification::class);
@@ -657,7 +657,7 @@ class TeamInvitationTest extends TestCase
         $placeholder->forceFill(['suspended' => true])->save();
 
         try {
-            app(SendTeamInvitationAction::class)->send($this->manager, $this->team, $placeholder, 'new@example.com');
+            resolve(SendTeamInvitationAction::class)->send($this->manager, $this->team, $placeholder, 'new@example.com');
             $this->fail('Expected a validation error.');
         } catch (ValidationException $validationException) {
             $this->assertStringContainsString('suspended', $validationException->errors()['email'][0]);
@@ -670,7 +670,7 @@ class TeamInvitationTest extends TestCase
     {
         $placeholder = $this->invite('invited@example.com');
 
-        $user = app(AcceptTeamInvitationAction::class)->createAccount($placeholder->invitation, [
+        $user = resolve(AcceptTeamInvitationAction::class)->createAccount($placeholder->invitation, [
             'email' => 'mine@example.com',
             'password' => 'secret-pass-1',
             'timezone' => 'Europe/London',
@@ -683,7 +683,7 @@ class TeamInvitationTest extends TestCase
     public function test_inviting_and_revoking_are_recorded_in_the_activity_log(): void
     {
         $placeholder = $this->invite();
-        app(SendTeamInvitationAction::class)->revoke($this->manager, $this->team, $placeholder);
+        resolve(SendTeamInvitationAction::class)->revoke($this->manager, $this->team, $placeholder);
 
         $this->assertDatabaseHas('activity_log', ['description' => 'Invited Sam Placeholder', 'causer_id' => $this->manager->id]);
         $this->assertDatabaseHas('activity_log', ['description' => 'Revoked the invitation for Sam Placeholder']);

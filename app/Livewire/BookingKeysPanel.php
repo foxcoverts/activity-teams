@@ -124,7 +124,7 @@ class BookingKeysPanel extends Component implements HasActions, HasSchemas
                     return;
                 }
 
-                app(OverrideAttendanceAction::class)(
+                resolve(OverrideAttendanceAction::class)(
                     $this->booking,
                     $person,
                     $manager,
@@ -161,7 +161,7 @@ class BookingKeysPanel extends Component implements HasActions, HasSchemas
                     return;
                 }
 
-                app(InviteAttendeesAction::class)($this->booking, [$person->getKey()], $manager);
+                resolve(InviteAttendeesAction::class)($this->booking, [$person->getKey()], $manager);
 
                 Notification::make()
                     ->success()

@@ -70,7 +70,7 @@ class RespondToTaskAssigneeAction
                 ));
             }
 
-            app(ResolveTaskInvitationInbox::class)($task, $attendance->user);
+            resolve(ResolveTaskInvitationInbox::class)($task, $attendance->user);
         });
     }
 

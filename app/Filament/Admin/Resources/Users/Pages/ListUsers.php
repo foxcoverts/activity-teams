@@ -65,7 +65,7 @@ class ListUsers extends ListRecords
                     }
 
                     try {
-                        app(SendTeamInvitationAction::class)->addAdmin(
+                        resolve(SendTeamInvitationAction::class)->addAdmin(
                             $actor,
                             $data['name'],
                             $data['email'],

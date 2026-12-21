@@ -328,7 +328,7 @@ class MemberResource extends Resource
             ])
             ->action(function (User $record, array $data, Schema $schema): void {
                 try {
-                    app(SendTeamInvitationAction::class)->send(auth()->user(), static::currentTeam(), $record, $data['email']);
+                    resolve(SendTeamInvitationAction::class)->send(auth()->user(), static::currentTeam(), $record, $data['email']);
                 } catch (ValidationException $validationException) {
                     static::reportOnField($validationException, $schema, 'email');
                 }
@@ -347,7 +347,7 @@ class MemberResource extends Resource
             ->requiresConfirmation()
             ->visible(fn (User $record): bool => static::canManageInvitation($record) && $record->invitationStatus() === InvitationStatus::Invited)
             ->action(function (User $record): void {
-                app(SendTeamInvitationAction::class)->revoke(auth()->user(), static::currentTeam(), $record);
+                resolve(SendTeamInvitationAction::class)->revoke(auth()->user(), static::currentTeam(), $record);
 
                 Notification::make()->success()->title(__('Invitation revoked'))->send();
             });

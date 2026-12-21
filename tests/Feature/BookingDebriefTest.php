@@ -49,7 +49,7 @@ class BookingDebriefTest extends TestCase
         $set->activities()->attach($booking->activity_id);
         $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
 
-        $debrief = app(CompleteDebriefAction::class)($booking, $lead, [
+        $debrief = resolve(CompleteDebriefAction::class)($booking, $lead, [
             'hours' => 2.5,
             'participant_count' => 8,
             'weather' => WeatherCondition::ClearSky,
@@ -78,7 +78,7 @@ class BookingDebriefTest extends TestCase
         $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
         $this->attend($booking, $lead, BookingAttendeeStatus::Accepted);
 
-        app(CompleteDebriefAction::class)($booking, $lead, [
+        resolve(CompleteDebriefAction::class)($booking, $lead, [
             'hours' => 2,
             'participant_count' => 0,
             'weather' => WeatherCondition::ClearSky,
@@ -98,7 +98,7 @@ class BookingDebriefTest extends TestCase
 
         $this->expectException(ValidationException::class);
 
-        app(CompleteDebriefAction::class)($booking, $lead, [
+        resolve(CompleteDebriefAction::class)($booking, $lead, [
             'hours' => null,
             'participant_count' => null,
             'weather' => null,
@@ -111,7 +111,7 @@ class BookingDebriefTest extends TestCase
         $lead = User::factory()->teamMember()->create();
         $booking = $this->pastBooking(lead: $lead, debrief: true);
 
-        $debrief = app(CompleteDebriefAction::class)($booking, $lead, [
+        $debrief = resolve(CompleteDebriefAction::class)($booking, $lead, [
             'hours' => 1.5,
             'participant_count' => 0,
             'weather' => WeatherCondition::ClearSky,
@@ -128,7 +128,7 @@ class BookingDebriefTest extends TestCase
         $lead = User::factory()->teamMember()->create();
         $booking = $this->pastBooking(lead: $lead, debrief: true);
 
-        $debrief = app(CompleteDebriefAction::class)($booking, $lead, [
+        $debrief = resolve(CompleteDebriefAction::class)($booking, $lead, [
             'hours' => 2,
             'participant_count' => 4,
             'weather' => null,
@@ -145,7 +145,7 @@ class BookingDebriefTest extends TestCase
         $booking = $this->pastBooking(lead: $lead, debrief: true, confirmed: false);
         $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
 
-        app(ConfirmAttendanceAction::class)($booking, $lead, [
+        resolve(ConfirmAttendanceAction::class)($booking, $lead, [
             (string) $member->id => ConfirmAttendanceAction::MARK_CONFIRM,
         ]);
 
@@ -251,7 +251,7 @@ class BookingDebriefTest extends TestCase
             'end_at' => now()->subHours(2),
             'lead_instructor_id' => $lead->id,
         ]);
-        $leadDebrief = app(CompleteDebriefAction::class)($asLead, $lead, [
+        $leadDebrief = resolve(CompleteDebriefAction::class)($asLead, $lead, [
             'hours' => 2,
             'participant_count' => 0,
             'weather' => WeatherCondition::ClearSky,
@@ -267,7 +267,7 @@ class BookingDebriefTest extends TestCase
             'end_at' => now()->subHours(2),
             'lead_instructor_id' => $lead->id,
         ]);
-        $managerDebrief = app(CompleteDebriefAction::class)($asManager, $manager, [
+        $managerDebrief = resolve(CompleteDebriefAction::class)($asManager, $manager, [
             'hours' => 2,
             'participant_count' => 0,
             'weather' => WeatherCondition::ClearSky,
@@ -308,7 +308,7 @@ class BookingDebriefTest extends TestCase
         $booking = $this->pastBooking(lead: $lead, debrief: true);
         $this->attend($booking, $member, BookingAttendeeStatus::Tentative);
 
-        $debrief = app(CompleteDebriefAction::class)($booking, $lead, [
+        $debrief = resolve(CompleteDebriefAction::class)($booking, $lead, [
             'hours' => 2,
             'participant_count' => 0,
             'weather' => WeatherCondition::ClearSky,
@@ -450,7 +450,7 @@ class BookingDebriefTest extends TestCase
 
     public function test_debrief_catch_up_is_scheduled_every_fifteen_minutes_without_overlapping(): void
     {
-        $event = collect(app(Schedule::class)->events())
+        $event = collect(resolve(Schedule::class)->events())
             ->first(fn (object $event): bool => str_contains((string) $event->description, 'SendDebriefCatchUp'));
 
         $this->assertNotNull($event);
@@ -465,7 +465,7 @@ class BookingDebriefTest extends TestCase
         $lead = User::factory()->teamMember()->create();
         $booking = $this->pastBooking(lead: $lead, debrief: true, endedHoursAgo: 2);
 
-        app(DebriefCatchUp::class)->sendAll();
+        resolve(DebriefCatchUp::class)->sendAll();
 
         Mail::assertQueued(BookingDebriefNudgeMail::class, fn (BookingDebriefNudgeMail $mail): bool => $mail->booking->is($booking)
             && $mail->lead->is($lead)
@@ -480,7 +480,7 @@ class BookingDebriefTest extends TestCase
         $lead = User::factory()->teamMember()->create();
         $booking = $this->pastBooking(lead: $lead, debrief: true, endedHoursAgo: 2);
 
-        app(SendDebriefCatchUp::class)->handle(app(DebriefCatchUp::class));
+        resolve(SendDebriefCatchUp::class)->handle(resolve(DebriefCatchUp::class));
 
         Mail::assertQueued(BookingDebriefNudgeMail::class, fn (BookingDebriefNudgeMail $mail): bool => $mail->booking->is($booking) && $mail->week === false);
         $this->assertNotNull($booking->fresh()->debrief_nudged_at);
@@ -499,13 +499,13 @@ class BookingDebriefTest extends TestCase
 
         $this->assertTrue($booking->fresh()->needsDebrief());
         $this->assertTrue(
-            app(DebriefCatchUp::class)->outstandingLedBy($lead)->contains(
+            resolve(DebriefCatchUp::class)->outstandingLedBy($lead)->contains(
                 fn (Booking $row): bool => $row->is($booking),
             ),
         );
-        $this->assertTrue(app(DebriefCatchUp::class)->dueFocusedNudges($lead)->isEmpty());
+        $this->assertTrue(resolve(DebriefCatchUp::class)->dueFocusedNudges($lead)->isEmpty());
 
-        app(DebriefCatchUp::class)->sendAll();
+        resolve(DebriefCatchUp::class)->sendAll();
 
         Mail::assertNotQueued(BookingDebriefNudgeMail::class);
         $this->assertNull($booking->fresh()->debrief_nudged_at);
@@ -519,7 +519,7 @@ class BookingDebriefTest extends TestCase
         $booking = $this->pastBooking(lead: $lead, debrief: true, endedHoursAgo: 24 * 8);
         $booking->forceFill(['debrief_nudged_at' => now()->subWeek()])->save();
 
-        app(DebriefCatchUp::class)->sendAll();
+        resolve(DebriefCatchUp::class)->sendAll();
 
         Mail::assertQueued(BookingDebriefNudgeMail::class, fn (BookingDebriefNudgeMail $mail): bool => $mail->week);
         $this->assertNotNull($booking->fresh()->debrief_week_nudged_at);
@@ -534,7 +534,7 @@ class BookingDebriefTest extends TestCase
         $other = $this->pastBooking(lead: $lead, debrief: true, endedHoursAgo: 3);
         $other->forceFill(['team_id' => $booking->team_id])->save();
 
-        app(DebriefCatchUp::class)->sendAll();
+        resolve(DebriefCatchUp::class)->sendAll();
 
         Mail::assertQueued(CombinedDigestMail::class, fn (CombinedDigestMail $mail): bool => is_array($mail->debriefsDue)
             && count($mail->debriefsDue) === 2
@@ -552,11 +552,11 @@ class BookingDebriefTest extends TestCase
         $lead = User::factory()->teamMember()->create();
         $booking = $this->pastBooking(lead: $lead, debrief: true, endedHoursAgo: 2);
 
-        app(DebriefCatchUp::class)->sendAll();
+        resolve(DebriefCatchUp::class)->sendAll();
         Mail::assertQueued(BookingDebriefNudgeMail::class, 1);
 
         Mail::fake();
-        app(CombinedDigest::class)->send($lead);
+        resolve(CombinedDigest::class)->send($lead);
 
         Mail::assertNothingQueued();
         $this->assertNotNull($booking->fresh()->debrief_nudged_at);
@@ -570,7 +570,7 @@ class BookingDebriefTest extends TestCase
         $booking = $this->pastBooking(lead: $lead, debrief: true, endedHoursAgo: 2);
         $other = $this->pastBooking(lead: $lead, debrief: true, endedHoursAgo: 3);
 
-        app(CombinedDigest::class)->send($lead);
+        resolve(CombinedDigest::class)->send($lead);
 
         Mail::assertQueued(CombinedDigestMail::class, fn (CombinedDigestMail $mail): bool => is_array($mail->debriefsDue)
             && count($mail->debriefsDue) === 2
@@ -586,7 +586,7 @@ class BookingDebriefTest extends TestCase
         $booking = $this->pastBooking(lead: $lead, debrief: true);
         $this->attend($booking, $member, BookingAttendeeStatus::Accepted);
 
-        app(CompleteDebriefAction::class)($booking, $lead, [
+        resolve(CompleteDebriefAction::class)($booking, $lead, [
             'hours' => 2,
             'participant_count' => 1,
             'weather' => WeatherCondition::ClearSky,
@@ -597,7 +597,7 @@ class BookingDebriefTest extends TestCase
 
         $this->expectException(ValidationException::class);
 
-        app(CompleteDebriefAction::class)($booking->fresh(), $lead, [
+        resolve(CompleteDebriefAction::class)($booking->fresh(), $lead, [
             'hours' => 2,
             'participant_count' => 1,
             'weather' => WeatherCondition::ClearSky,
@@ -639,7 +639,7 @@ class BookingDebriefTest extends TestCase
         ])->assertTableActionVisible('confirmAttendees');
 
         $this->assertTrue(
-            app(DebriefCatchUp::class)->outstandingLedBy($lead)->isEmpty(),
+            resolve(DebriefCatchUp::class)->outstandingLedBy($lead)->isEmpty(),
         );
     }
 

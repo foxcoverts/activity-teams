@@ -46,7 +46,7 @@ class ViewBooking extends ViewRecord
         $booking = $this->getRecord();
 
         if ($user instanceof User && $booking instanceof Booking) {
-            app(MarkSubjectInboxRead::class)($user, $booking);
+            resolve(MarkSubjectInboxRead::class)($user, $booking);
         }
     }
 
@@ -201,7 +201,7 @@ class ViewBooking extends ViewRecord
             $booking = $this->getRecord();
 
             if ($booking instanceof Booking) {
-                $condition = app(OpenMeteoWeatherService::class)->conditionForBooking($booking);
+                $condition = resolve(OpenMeteoWeatherService::class)->conditionForBooking($booking);
 
                 if ($condition !== null) {
                     $data['weather'] = $condition->value;

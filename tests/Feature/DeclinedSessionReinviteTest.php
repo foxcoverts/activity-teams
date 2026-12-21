@@ -62,8 +62,8 @@ class DeclinedSessionReinviteTest extends TestCase
             'token' => BookingAttendance::generateToken(),
         ]);
 
-        app(OverrideAttendanceAction::class)($booking, $member, $manager, BookingAttendeeStatus::Declined);
-        app(OverrideAttendanceAction::class)(
+        resolve(OverrideAttendanceAction::class)($booking, $member, $manager, BookingAttendeeStatus::Declined);
+        resolve(OverrideAttendanceAction::class)(
             $booking,
             $member,
             $manager,
@@ -148,7 +148,7 @@ class DeclinedSessionReinviteTest extends TestCase
             'end_at' => $booking->end_at->copy()->addHours(3),
         ]);
 
-        app(InviteAttendeesAction::class)($booking->fresh(), [$member->id], $manager);
+        resolve(InviteAttendeesAction::class)($booking->fresh(), [$member->id], $manager);
         (new RespondToBookingAction($booking->fresh(), $member))($member, BookingAttendeeStatus::Declined);
 
         $attendance = $this->attendance($booking, $member);
@@ -173,7 +173,7 @@ class DeclinedSessionReinviteTest extends TestCase
             'venue_id' => Venue::factory()->create()->id,
         ]);
 
-        app(InviteAttendeesAction::class)($booking->fresh(), [$member->id], $manager);
+        resolve(InviteAttendeesAction::class)($booking->fresh(), [$member->id], $manager);
         (new RespondToBookingAction($booking->fresh(), $member))($member, BookingAttendeeStatus::Accepted);
 
         $attendance = $this->attendance($booking, $member);
@@ -186,7 +186,7 @@ class DeclinedSessionReinviteTest extends TestCase
         [$booking, $member, $manager] = $this->declinedOnCurrentSession();
 
         $booking->update(['status' => BookingStatus::Cancelled]);
-        app(UpdateBookingStatusAction::class)->restore($booking->fresh(), $manager);
+        resolve(UpdateBookingStatusAction::class)->restore($booking->fresh(), $manager);
 
         $attendance = $this->attendance($booking, $member);
         $this->assertSame(BookingAttendeeStatus::Declined, $attendance->status);

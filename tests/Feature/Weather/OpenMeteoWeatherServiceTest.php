@@ -76,7 +76,7 @@ class OpenMeteoWeatherServiceTest extends TestCase
             'timezone' => 'Europe/London',
         ]);
 
-        $service = app(OpenMeteoWeatherService::class);
+        $service = resolve(OpenMeteoWeatherService::class);
 
         $first = $service->forecastsForBooking($singleDay);
         $second = $service->forecastsForBooking($multiDay);
@@ -128,7 +128,7 @@ class OpenMeteoWeatherServiceTest extends TestCase
             'end_at' => Carbon::parse('2026-06-25 12:00:00', 'Europe/London'),
         ]);
 
-        $service = app(OpenMeteoWeatherService::class);
+        $service = resolve(OpenMeteoWeatherService::class);
 
         $this->assertSame([], $service->forecastsForBooking($noCoordsBooking));
         $this->assertSame([], $service->forecastsForBooking($farFutureBooking));
@@ -159,7 +159,7 @@ class OpenMeteoWeatherServiceTest extends TestCase
             'end_at' => Carbon::parse('2026-06-11 11:00', 'Europe/London')->utc(),
             'timezone' => 'Europe/London',
         ]);
-        $service = app(OpenMeteoWeatherService::class);
+        $service = resolve(OpenMeteoWeatherService::class);
         $start = now();
 
         $this->assertSame([], $service->cachedForecastForBooking($booking)?->days);
@@ -205,7 +205,7 @@ class OpenMeteoWeatherServiceTest extends TestCase
             'timezone' => 'Europe/London',
         ]);
 
-        $service = app(OpenMeteoWeatherService::class);
+        $service = resolve(OpenMeteoWeatherService::class);
 
         $this->assertSame([], $service->forecastsForBooking($booking));
         $this->assertSame([], $service->forecastsForBooking($booking));

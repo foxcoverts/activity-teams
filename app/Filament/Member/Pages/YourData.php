@@ -91,7 +91,7 @@ class YourData extends Page
             ->action(function (): StreamedResponse {
                 $user = Filament::auth()->user();
                 assert($user instanceof User);
-                $payload = app(ExportPersonalDataAction::class)->export($user);
+                $payload = resolve(ExportPersonalDataAction::class)->export($user);
 
                 return response()->streamDownload(function () use ($payload): void {
                     echo json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
@@ -120,7 +120,7 @@ class YourData extends Page
                 assert($user instanceof User);
 
                 try {
-                    app(DeleteUserAction::class)->delete($user, $user, $data['password'] ?? null);
+                    resolve(DeleteUserAction::class)->delete($user, $user, $data['password'] ?? null);
                 } catch (ValidationException $validationException) {
                     Notification::make()
                         ->danger()

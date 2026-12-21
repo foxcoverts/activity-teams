@@ -152,7 +152,7 @@ class ManagerAttentionDashboardTest extends TestCase
         $this->assertNull($this->manager->notifications()->first()->read_at);
         $this->assertNull($otherManager->notifications()->first()->read_at);
 
-        app(UpdateBookingStatusAction::class)->changeLead($booking->fresh(), $this->manager, $lead->id);
+        resolve(UpdateBookingStatusAction::class)->changeLead($booking->fresh(), $this->manager, $lead->id);
 
         $booking->refresh();
         $this->assertNull($booking->lead_needed_at);
@@ -175,7 +175,7 @@ class ManagerAttentionDashboardTest extends TestCase
         ]);
         $booking->attendees()->attach($lead->id, ['status' => BookingAttendeeStatus::Accepted->value]);
 
-        app(UpdateBookingStatusAction::class)->confirm(
+        resolve(UpdateBookingStatusAction::class)->confirm(
             $booking->fresh(),
             $this->manager,
             $lead->id,

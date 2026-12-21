@@ -34,7 +34,7 @@ class AcknowledgeBookingPersonContactController extends Controller
         abort_unless($this->sectionAllowed($access, $section), 403);
         abort_unless($this->sectionHasDetails($user, $section), 403);
 
-        $acknowledgement = app(AcknowledgePersonalDataAction::class)($viewer, $user, $section);
+        $acknowledgement = resolve(AcknowledgePersonalDataAction::class)($viewer, $user, $section);
 
         if ($acknowledgement !== null) {
             $request->session()->flash('mobile_acknowledged', [

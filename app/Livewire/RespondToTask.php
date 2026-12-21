@@ -78,7 +78,7 @@ class RespondToTask extends Component
         }
 
         try {
-            app(RespondToTaskAssigneeAction::class)(
+            resolve(RespondToTaskAssigneeAction::class)(
                 $this->task,
                 $this->assignee,
                 $choice,

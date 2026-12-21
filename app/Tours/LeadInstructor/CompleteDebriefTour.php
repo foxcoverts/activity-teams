@@ -236,7 +236,7 @@ class CompleteDebriefTour implements Tour
      */
     private function outstandingFor(User $user, ?Team $team): Collection
     {
-        return app(DebriefCatchUp::class)
+        return resolve(DebriefCatchUp::class)
             ->outstandingLedBy($user)
             ->when(
                 $team instanceof Team,
@@ -271,7 +271,7 @@ class CompleteDebriefTour implements Tour
         }
 
         try {
-            $route = app(Router::class)->getRoutes()->match(Request::create($path, 'GET'));
+            $route = resolve(Router::class)->getRoutes()->match(Request::create($path, 'GET'));
         } catch (\Throwable) {
             return null;
         }

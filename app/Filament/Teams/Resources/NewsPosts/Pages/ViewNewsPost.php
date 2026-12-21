@@ -25,7 +25,7 @@ class ViewNewsPost extends ViewRecord
         $post = $this->getRecord();
 
         if ($user instanceof User && $post instanceof NewsPost) {
-            app(MarkSubjectInboxRead::class)($user, $post);
+            resolve(MarkSubjectInboxRead::class)($user, $post);
         }
     }
 

@@ -92,7 +92,7 @@ class ConfirmAttendanceAction
             }
 
             if ($applied) {
-                app(ConfirmSessionOccurredAction::class)($booking->fresh(), $actor);
+                resolve(ConfirmSessionOccurredAction::class)($booking->fresh(), $actor);
             }
         });
     }
@@ -160,7 +160,7 @@ class ConfirmAttendanceAction
         }
 
         if ($statusChanged && ! $attendee->isSuspended() && $attendee->hasVerifiedEmail()) {
-            app(ResendBookingIcsAction::class)($booking, $attendee, force: true);
+            resolve(ResendBookingIcsAction::class)($booking, $attendee, force: true);
         }
     }
 }
