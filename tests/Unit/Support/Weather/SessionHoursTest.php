@@ -5,23 +5,23 @@ declare(strict_types=1);
 namespace Tests\Unit\Support\Weather;
 
 use App\Support\Weather\SessionHours;
-use Carbon\Carbon;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Date;
 use PHPUnit\Framework\TestCase;
 
 class SessionHoursTest extends TestCase
 {
     protected function tearDown(): void
     {
-        Carbon::setTestNow();
+        Date::setTestNow();
         parent::tearDown();
     }
 
     public function test_hours_by_date_covers_whole_past_session(): void
     {
         $hours = SessionHours::hoursByDate(
-            startAt: Carbon::parse('2026-06-01 10:00:00', 'Europe/London'),
-            endAt: Carbon::parse('2026-06-01 13:00:00', 'Europe/London'),
+            startAt: Date::parse('2026-06-01 10:00:00', 'Europe/London'),
+            endAt: Date::parse('2026-06-01 13:00:00', 'Europe/London'),
             timezone: 'Europe/London',
         );
 

@@ -7,7 +7,7 @@ use App\Filament\Member\Resources\Bookings\BookingResource;
 use App\Models\Booking;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Tests\TestCase;
 
 class MobileBookingsDataTest extends TestCase
@@ -22,7 +22,7 @@ class MobileBookingsDataTest extends TestCase
 
     public function test_rota_bookings_are_returned_as_json_for_soft_refresh(): void
     {
-        $this->travelTo(Carbon::parse('2026-11-15 12:00:00', 'Europe/London'));
+        $this->travelTo(Date::parse('2026-11-15 12:00:00', 'Europe/London'));
 
         $member = User::factory()->teamMember()->create();
         $team = $member->teams()->firstOrFail();

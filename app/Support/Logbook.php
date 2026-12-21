@@ -17,6 +17,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
@@ -192,7 +193,7 @@ final class Logbook
             throw ValidationException::withMessages($errors);
         }
 
-        $occurredOn = Carbon::parse($data['occurred_on'])->toDateString();
+        $occurredOn = Date::parse($data['occurred_on'])->toDateString();
         $startTime = $this->normaliseStartTime($data['start_time'] ?? null);
 
         $entry = new LogbookEntry([
@@ -279,7 +280,7 @@ final class Logbook
             }
 
             $entry->fill([
-                'occurred_on' => Carbon::parse($data['occurred_on'])->toDateString(),
+                'occurred_on' => Date::parse($data['occurred_on'])->toDateString(),
                 'start_time' => $this->normaliseStartTime($data['start_time'] ?? null),
                 'activity_label' => $activityLabel,
                 'venue_name' => $venueName,
@@ -437,8 +438,8 @@ final class Logbook
      */
     public function normalisedFilters(array $filters): array
     {
-        $from = filled($filters['from'] ?? null) ? Carbon::parse($filters['from'])->toDateString() : null;
-        $to = filled($filters['to'] ?? null) ? Carbon::parse($filters['to'])->toDateString() : null;
+        $from = filled($filters['from'] ?? null) ? Date::parse($filters['from'])->toDateString() : null;
+        $to = filled($filters['to'] ?? null) ? Date::parse($filters['to'])->toDateString() : null;
         $team = filled($filters['team'] ?? null) ? (string) $filters['team'] : null;
 
         $activity = collect(Arr::wrap($filters['activity'] ?? []))
@@ -500,7 +501,7 @@ final class Logbook
             $query->where(function (Builder $query) use ($from): void {
                 $query->where(function (Builder $linked) use ($from): void {
                     $linked->whereNotNull('logbook_entries.booking_id')
-                        ->where('bookings.start_at', '>=', Carbon::parse($from)->startOfDay());
+                        ->where('bookings.start_at', '>=', Date::parse($from)->startOfDay());
                 })->orWhere(function (Builder $external) use ($from): void {
                     $external->whereNull('logbook_entries.booking_id')
                         ->where('logbook_entries.occurred_on', '>=', $from);
@@ -513,7 +514,7 @@ final class Logbook
             $query->where(function (Builder $query) use ($to): void {
                 $query->where(function (Builder $linked) use ($to): void {
                     $linked->whereNotNull('logbook_entries.booking_id')
-                        ->where('bookings.start_at', '<=', Carbon::parse($to)->endOfDay());
+                        ->where('bookings.start_at', '<=', Date::parse($to)->endOfDay());
                 })->orWhere(function (Builder $external) use ($to): void {
                     $external->whereNull('logbook_entries.booking_id')
                         ->where('logbook_entries.occurred_on', '<=', $to);
@@ -636,7 +637,7 @@ final class Logbook
 
         if (blank($occurredOn)) {
             $errors['occurred_on'] = __('Please enter a date.');
-        } elseif (Carbon::parse($occurredOn)->startOfDay()->gt(today())) {
+        } elseif (Date::parse($occurredOn)->startOfDay()->gt(today())) {
             $errors['occurred_on'] = __('Logbook sessions cannot be dated in the future.');
         }
 
@@ -673,7 +674,7 @@ final class Logbook
             return sprintf('%02d:%02d:%02d', (int) $parts[0], (int) $parts[1], (int) ($parts[2] ?? 0));
         }
 
-        return Carbon::parse($raw)->format('H:i:s');
+        return Date::parse($raw)->format('H:i:s');
     }
 
     private function assertCanManage(User $user, Booking $booking): void

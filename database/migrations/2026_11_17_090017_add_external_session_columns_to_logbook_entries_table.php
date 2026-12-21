@@ -2,7 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -46,7 +46,7 @@ return new class extends Migration
         foreach ($entries as $entry) {
             $timezone = $entry->timezone ?: config('app.timezone');
             $start = $entry->start_at !== null
-                ? Carbon::parse($entry->start_at)->timezone($timezone)
+                ? Date::parse($entry->start_at)->timezone($timezone)
                 : null;
 
             $activityLabel = filled($entry->booking_activity_label)

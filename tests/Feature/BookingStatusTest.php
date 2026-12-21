@@ -35,7 +35,7 @@ use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
 use Filament\Pages\Page;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Validation\ValidationException;
@@ -52,7 +52,7 @@ class BookingStatusTest extends TestCase
         parent::setUp();
 
         Filament::setCurrentPanel('teams');
-        $this->travelTo(Carbon::parse('2026-10-01 12:00:00', 'UTC'));
+        $this->travelTo(Date::parse('2026-10-01 12:00:00', 'UTC'));
     }
 
     public function test_a_new_booking_is_tentative_and_cannot_be_created_confirmed(): void

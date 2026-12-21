@@ -25,7 +25,7 @@ use App\Models\User;
 use App\Models\Venue;
 use App\Support\BookingMailThread;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
@@ -39,7 +39,7 @@ class BookingNotificationTest extends TestCase
     {
         // Keep the fixed subject date in the future so accepted copy stays
         // "You said you can help." rather than the past "You said you helped."
-        $this->travelTo(Carbon::parse('2026-11-15 12:00:00', 'Europe/London'));
+        $this->travelTo(Date::parse('2026-11-15 12:00:00', 'Europe/London'));
 
         [$booking, $attendee] = $this->bookingWithAttendee(BookingAttendeeStatus::Accepted, [
             'start_at' => '2026-12-01 09:00:00',

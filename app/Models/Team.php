@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -150,7 +151,7 @@ class Team extends Model implements HasAvatar
             return null;
         }
 
-        return Carbon::parse($value['activated_at']);
+        return Date::parse($value['activated_at']);
     }
 
     public function enableFeature(TeamFeature $feature, ?CarbonInterface $activatedAt = null): void

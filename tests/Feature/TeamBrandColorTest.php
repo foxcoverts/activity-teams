@@ -27,7 +27,7 @@ use App\Support\Avatars;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -197,7 +197,7 @@ class TeamBrandColorTest extends TestCase
 
     public function test_the_dashboard_booking_row_colours_the_team_badge(): void
     {
-        Carbon::setTestNow('2026-11-03 12:00:00');
+        Date::setTestNow('2026-11-03 12:00:00');
 
         $team = Team::factory()->create([
             'name' => 'Archery',

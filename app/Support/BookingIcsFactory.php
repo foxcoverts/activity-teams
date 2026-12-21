@@ -7,7 +7,6 @@ use App\Enums\CalendarMethod;
 use App\Filament\Member\Resources\Bookings\BookingResource;
 use App\Models\Booking;
 use App\Models\User;
-use Carbon\Carbon;
 use Carbon\CarbonTimeZone;
 use DateInterval;
 use DateTimeImmutable;
@@ -40,6 +39,7 @@ use Eluceo\iCal\Presentation\Factory\CalendarFactory;
 use Eluceo\iCal\Presentation\Factory\EventFactory;
 use Eluceo\iCal\Presentation\Factory\TimeZoneFactory;
 use Generator;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
 
 class BookingIcsFactory
@@ -83,7 +83,7 @@ class BookingIcsFactory
                 $endImmutable = $booking->end_at->copy()->timezone($timeZoneId)->toDateTimeImmutable();
 
                 if (! array_key_exists($timeZoneId, $timeZones)) {
-                    $now = Carbon::now($timeZoneId)->toDateTimeImmutable();
+                    $now = Date::now($timeZoneId)->toDateTimeImmutable();
                     $timeZones[$timeZoneId] = [
                         'min' => $now,
                         'max' => $now,

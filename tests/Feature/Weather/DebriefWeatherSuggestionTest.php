@@ -10,10 +10,10 @@ use App\Models\Team;
 use App\Models\User;
 use App\Models\Venue;
 use App\Services\OpenMeteoWeatherService;
-use Carbon\Carbon;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -27,13 +27,13 @@ class DebriefWeatherSuggestionTest extends TestCase
         parent::setUp();
 
         Cache::flush();
-        Carbon::setTestNow(Carbon::parse('2026-06-15 10:00:00', 'Europe/London'));
+        Date::setTestNow(Date::parse('2026-06-15 10:00:00', 'Europe/London'));
         Filament::setCurrentPanel('teams');
     }
 
     protected function tearDown(): void
     {
-        Carbon::setTestNow();
+        Date::setTestNow();
         parent::tearDown();
     }
 
@@ -67,8 +67,8 @@ class DebriefWeatherSuggestionTest extends TestCase
         ]);
         $booking = Booking::factory()->create([
             'venue_id' => $venue->id,
-            'start_at' => Carbon::parse('2026-06-01 10:00:00', 'Europe/London')->utc(),
-            'end_at' => Carbon::parse('2026-06-01 13:00:00', 'Europe/London')->utc(),
+            'start_at' => Date::parse('2026-06-01 10:00:00', 'Europe/London')->utc(),
+            'end_at' => Date::parse('2026-06-01 13:00:00', 'Europe/London')->utc(),
             'timezone' => 'Europe/London',
         ]);
 
@@ -91,8 +91,8 @@ class DebriefWeatherSuggestionTest extends TestCase
         ]);
         $booking = Booking::factory()->create([
             'venue_id' => $venue->id,
-            'start_at' => Carbon::parse('2026-06-01 10:00:00', 'Europe/London')->utc(),
-            'end_at' => Carbon::parse('2026-06-01 12:00:00', 'Europe/London')->utc(),
+            'start_at' => Date::parse('2026-06-01 10:00:00', 'Europe/London')->utc(),
+            'end_at' => Date::parse('2026-06-01 12:00:00', 'Europe/London')->utc(),
             'timezone' => 'Europe/London',
         ]);
 
@@ -187,8 +187,8 @@ class DebriefWeatherSuggestionTest extends TestCase
         $booking = Booking::factory()->forTeam($team)->confirmed()->create([
             'venue_id' => $venue->id,
             'lead_instructor_id' => $lead->id,
-            'start_at' => Carbon::parse('2026-06-01 10:00:00', 'Europe/London')->utc(),
-            'end_at' => Carbon::parse('2026-06-01 12:00:00', 'Europe/London')->utc(),
+            'start_at' => Date::parse('2026-06-01 10:00:00', 'Europe/London')->utc(),
+            'end_at' => Date::parse('2026-06-01 12:00:00', 'Europe/London')->utc(),
             'timezone' => 'Europe/London',
         ]);
 

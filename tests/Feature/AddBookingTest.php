@@ -30,7 +30,7 @@ use Filament\Forms\Components\Select;
 use Filament\Schemas\Components\FusedGroup;
 use Filament\Schemas\Components\Grid;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
@@ -48,7 +48,7 @@ class AddBookingTest extends TestCase
         parent::setUp();
 
         Filament::setCurrentPanel('teams');
-        $this->travelTo(Carbon::parse('2026-10-01 12:00:00', 'UTC'));
+        $this->travelTo(Date::parse('2026-10-01 12:00:00', 'UTC'));
     }
 
     public function test_team_leader_can_create_a_booking(): void
@@ -722,7 +722,7 @@ class AddBookingTest extends TestCase
 
     public function test_create_booking_defaults_to_saturday_morning_in_the_users_timezone(): void
     {
-        $this->travelTo(Carbon::parse('2026-10-14 12:00:00', 'UTC'));
+        $this->travelTo(Date::parse('2026-10-14 12:00:00', 'UTC'));
 
         $user = User::factory()->teamManager()->create([
             'timezone' => 'America/New_York',
@@ -759,7 +759,7 @@ class AddBookingTest extends TestCase
 
     public function test_changing_the_start_keeps_the_booking_duration_and_earlier_end_time_rolls_over(): void
     {
-        $this->travelTo(Carbon::parse('2026-10-14 12:00:00', 'UTC'));
+        $this->travelTo(Date::parse('2026-10-14 12:00:00', 'UTC'));
 
         $user = User::factory()->teamManager()->create([
             'timezone' => 'America/New_York',
@@ -813,7 +813,7 @@ class AddBookingTest extends TestCase
 
     public function test_creating_an_overnight_booking_saves_both_instants_in_utc(): void
     {
-        $this->travelTo(Carbon::parse('2026-10-14 12:00:00', 'UTC'));
+        $this->travelTo(Date::parse('2026-10-14 12:00:00', 'UTC'));
 
         $user = User::factory()->teamManager()->create([
             'timezone' => 'America/New_York',
@@ -848,7 +848,7 @@ class AddBookingTest extends TestCase
 
     public function test_changing_timezone_preserves_the_schedule_instants(): void
     {
-        $this->travelTo(Carbon::parse('2026-10-14 12:00:00', 'UTC'));
+        $this->travelTo(Date::parse('2026-10-14 12:00:00', 'UTC'));
 
         $user = User::factory()->teamManager()->create([
             'timezone' => 'America/New_York',
@@ -933,8 +933,8 @@ class AddBookingTest extends TestCase
             'timezone' => 'America/New_York',
         ]);
         $booking = Booking::factory()->create([
-            'start_at' => Carbon::parse('2026-10-20 13:00:00', 'UTC'),
-            'end_at' => Carbon::parse('2026-10-20 16:00:00', 'UTC'),
+            'start_at' => Date::parse('2026-10-20 13:00:00', 'UTC'),
+            'end_at' => Date::parse('2026-10-20 16:00:00', 'UTC'),
             'timezone' => 'America/New_York',
         ]);
 
@@ -1117,7 +1117,7 @@ class AddBookingTest extends TestCase
         $audienceId = $this->offerAudience($activity);
 
         $this->actingAs($user);
-        $this->travelTo(Carbon::parse('2026-11-22 12:00:00', 'UTC'));
+        $this->travelTo(Date::parse('2026-11-22 12:00:00', 'UTC'));
 
         Livewire::test(CreateBooking::class)
             ->fillForm([
@@ -1144,7 +1144,7 @@ class AddBookingTest extends TestCase
         $audienceId = $this->offerAudience($activity);
 
         $this->actingAs($user);
-        $this->travelTo(Carbon::parse('2026-11-22 12:00:00', 'UTC'));
+        $this->travelTo(Date::parse('2026-11-22 12:00:00', 'UTC'));
 
         Livewire::test(CreateBooking::class)
             ->fillForm([
@@ -1193,13 +1193,13 @@ class AddBookingTest extends TestCase
     {
         $user = User::factory()->teamManager()->create();
         $booking = Booking::factory()->create([
-            'start_at' => Carbon::parse('2026-10-24 08:30:00', 'UTC'),
-            'end_at' => Carbon::parse('2026-10-24 10:30:00', 'UTC'),
+            'start_at' => Date::parse('2026-10-24 08:30:00', 'UTC'),
+            'end_at' => Date::parse('2026-10-24 10:30:00', 'UTC'),
             'timezone' => 'Europe/London',
         ]);
 
         $this->actingAs($user);
-        $this->travelTo(Carbon::parse('2026-10-20 12:00:00', 'UTC'));
+        $this->travelTo(Date::parse('2026-10-20 12:00:00', 'UTC'));
 
         Livewire::test(EditBooking::class, ['record' => $booking->getRouteKey()])
             ->fillForm([
@@ -1231,13 +1231,13 @@ class AddBookingTest extends TestCase
     {
         $user = User::factory()->teamManager()->create();
         $booking = Booking::factory()->create([
-            'start_at' => Carbon::parse('2026-10-17 08:30:00', 'UTC'),
-            'end_at' => Carbon::parse('2026-10-17 10:30:00', 'UTC'),
+            'start_at' => Date::parse('2026-10-17 08:30:00', 'UTC'),
+            'end_at' => Date::parse('2026-10-17 10:30:00', 'UTC'),
             'timezone' => 'Europe/London',
         ]);
 
         $this->actingAs($user);
-        $this->travelTo(Carbon::parse('2026-11-22 12:00:00', 'UTC'));
+        $this->travelTo(Date::parse('2026-11-22 12:00:00', 'UTC'));
 
         Livewire::test(EditBooking::class, ['record' => $booking->getRouteKey()])
             ->fillForm([

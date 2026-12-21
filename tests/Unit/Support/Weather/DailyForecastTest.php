@@ -6,24 +6,24 @@ namespace Tests\Unit\Support\Weather;
 
 use App\Enums\WeatherCondition;
 use App\Support\Weather\DailyForecast;
-use Carbon\Carbon;
+use Illuminate\Support\Facades\Date;
 use PHPUnit\Framework\TestCase;
 
 class DailyForecastTest extends TestCase
 {
     protected function tearDown(): void
     {
-        Carbon::setTestNow();
+        Date::setTestNow();
         parent::tearDown();
     }
 
     public function test_eligible_hours_returns_empty_for_past_bookings(): void
     {
-        $now = Carbon::parse('2026-06-10 12:00:00', 'Europe/London');
+        $now = Date::parse('2026-06-10 12:00:00', 'Europe/London');
 
         $hours = DailyForecast::eligibleHoursByDate(
-            startAt: Carbon::parse('2026-06-10 09:00:00', 'Europe/London'),
-            endAt: Carbon::parse('2026-06-10 11:00:00', 'Europe/London'),
+            startAt: Date::parse('2026-06-10 09:00:00', 'Europe/London'),
+            endAt: Date::parse('2026-06-10 11:00:00', 'Europe/London'),
             now: $now,
             timezone: 'Europe/London',
         );
@@ -33,11 +33,11 @@ class DailyForecastTest extends TestCase
 
     public function test_eligible_hours_slices_booking_hours_within_ten_days(): void
     {
-        $now = Carbon::parse('2026-06-10 12:00:00', 'Europe/London');
+        $now = Date::parse('2026-06-10 12:00:00', 'Europe/London');
 
         $today = DailyForecast::eligibleHoursByDate(
-            startAt: Carbon::parse('2026-06-10 14:00:00', 'Europe/London'),
-            endAt: Carbon::parse('2026-06-10 17:00:00', 'Europe/London'),
+            startAt: Date::parse('2026-06-10 14:00:00', 'Europe/London'),
+            endAt: Date::parse('2026-06-10 17:00:00', 'Europe/London'),
             now: $now,
             timezone: 'Europe/London',
         );
@@ -46,8 +46,8 @@ class DailyForecastTest extends TestCase
         ], $today);
 
         $dayTen = DailyForecast::eligibleHoursByDate(
-            startAt: Carbon::parse('2026-06-20 10:00:00', 'Europe/London'),
-            endAt: Carbon::parse('2026-06-20 12:00:00', 'Europe/London'),
+            startAt: Date::parse('2026-06-20 10:00:00', 'Europe/London'),
+            endAt: Date::parse('2026-06-20 12:00:00', 'Europe/London'),
             now: $now,
             timezone: 'Europe/London',
         );
@@ -56,8 +56,8 @@ class DailyForecastTest extends TestCase
         ], $dayTen);
 
         $dayEleven = DailyForecast::eligibleHoursByDate(
-            startAt: Carbon::parse('2026-06-21 10:00:00', 'Europe/London'),
-            endAt: Carbon::parse('2026-06-21 12:00:00', 'Europe/London'),
+            startAt: Date::parse('2026-06-21 10:00:00', 'Europe/London'),
+            endAt: Date::parse('2026-06-21 12:00:00', 'Europe/London'),
             now: $now,
             timezone: 'Europe/London',
         );
@@ -66,11 +66,11 @@ class DailyForecastTest extends TestCase
 
     public function test_eligible_hours_groups_multi_day_booking_and_clamps_to_window(): void
     {
-        $now = Carbon::parse('2026-06-10 12:00:00', 'Europe/London');
+        $now = Date::parse('2026-06-10 12:00:00', 'Europe/London');
 
         $hours = DailyForecast::eligibleHoursByDate(
-            startAt: Carbon::parse('2026-06-19 22:00:00', 'Europe/London'),
-            endAt: Carbon::parse('2026-06-20 02:00:00', 'Europe/London'),
+            startAt: Date::parse('2026-06-19 22:00:00', 'Europe/London'),
+            endAt: Date::parse('2026-06-20 02:00:00', 'Europe/London'),
             now: $now,
             timezone: 'Europe/London',
         );

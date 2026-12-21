@@ -32,7 +32,7 @@ use App\Notifications\NewsPublishedNotification;
 use App\Support\MemberDashboard;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Livewire\Livewire;
 use RuntimeException;
 use Tests\TestCase;
@@ -47,7 +47,7 @@ class DashboardTest extends TestCase
     {
         parent::setUp();
 
-        Carbon::setTestNow('2026-11-03 12:00:00');
+        Date::setTestNow('2026-11-03 12:00:00');
         Filament::setCurrentPanel('member');
 
         $this->member = User::factory()->teamMember()->create();
@@ -64,7 +64,7 @@ class DashboardTest extends TestCase
             ->confirmed()
             ->create([
                 'start_at' => $start,
-                'end_at' => Carbon::parse($start)->addHours(2),
+                'end_at' => Date::parse($start)->addHours(2),
                 'group_name' => null,
                 ...$attributes,
             ]);
@@ -366,7 +366,7 @@ class DashboardTest extends TestCase
         Livewire::test(ThisWeekWidget::class)->assertSeeHtml('opacity-60');
 
         Livewire::test(ThisWeekWidget::class)->call('$refresh');
-        $this->travelTo(Carbon::parse('2026-11-03 07:00:00'));
+        $this->travelTo(Date::parse('2026-11-03 07:00:00'));
 
         Livewire::test(ThisWeekWidget::class)->assertDontSeeHtml('opacity-60');
     }

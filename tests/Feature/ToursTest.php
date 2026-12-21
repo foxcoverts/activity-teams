@@ -63,7 +63,7 @@ use App\Tours\User\DashboardTour;
 use App\Tours\User\InboxTour;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\File;
 use Livewire\Livewire;
 use ReflectionMethod;
@@ -77,7 +77,7 @@ class ToursTest extends TestCase
     {
         parent::setUp();
 
-        Carbon::setTestNow('2026-11-03 12:00:00');
+        Date::setTestNow('2026-11-03 12:00:00');
         Filament::setCurrentPanel('member');
         resolve(TourRegistry::class)->setTours(RegisteredTours::all());
     }

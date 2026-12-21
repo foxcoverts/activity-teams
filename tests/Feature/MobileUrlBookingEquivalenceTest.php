@@ -9,7 +9,7 @@ use App\Models\User;
 use App\Support\Mobile\MobileUrl;
 use App\Support\Mobile\StickyFullSite;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Tests\TestCase;
 
 class MobileUrlBookingEquivalenceTest extends TestCase
@@ -18,7 +18,7 @@ class MobileUrlBookingEquivalenceTest extends TestCase
 
     public function test_filament_booking_view_url_maps_to_mobile_and_back(): void
     {
-        $this->travelTo(Carbon::parse('2026-11-15 12:00:00', 'Europe/London'));
+        $this->travelTo(Date::parse('2026-11-15 12:00:00', 'Europe/London'));
 
         $member = User::factory()->teamMember()->create();
         $team = $member->teams()->firstOrFail();

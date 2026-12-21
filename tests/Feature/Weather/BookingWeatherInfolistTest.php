@@ -9,10 +9,10 @@ use App\Models\Team;
 use App\Models\User;
 use App\Models\Venue;
 use App\Services\OpenMeteoWeatherService;
-use Carbon\Carbon;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Http;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
@@ -27,13 +27,13 @@ class BookingWeatherInfolistTest extends TestCase
         parent::setUp();
 
         Cache::flush();
-        Carbon::setTestNow(Carbon::parse('2026-06-10 10:00:00', 'Europe/London'));
+        Date::setTestNow(Date::parse('2026-06-10 10:00:00', 'Europe/London'));
         Filament::setCurrentPanel('teams');
     }
 
     protected function tearDown(): void
     {
-        Carbon::setTestNow();
+        Date::setTestNow();
         parent::tearDown();
     }
 
@@ -146,8 +146,8 @@ class BookingWeatherInfolistTest extends TestCase
         ]);
         $booking = Booking::factory()->confirmed()->forTeam($team)->create([
             'venue_id' => $venue->id,
-            'start_at' => Carbon::parse($start, 'Europe/London')->utc(),
-            'end_at' => Carbon::parse($end, 'Europe/London')->utc(),
+            'start_at' => Date::parse($start, 'Europe/London')->utc(),
+            'end_at' => Date::parse($end, 'Europe/London')->utc(),
             'timezone' => 'Europe/London',
         ]);
 

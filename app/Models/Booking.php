@@ -12,7 +12,6 @@ use App\Filament\Support\Person;
 use App\Support\BookingRevisionSignificance;
 use App\Support\Coords;
 use App\Support\Location;
-use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Carbon\CarbonTimeZone;
 use Database\Factories\BookingFactory;
@@ -30,6 +29,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Validation\ValidationException;
 use Spatie\Activitylog\Models\Activity as ActivityLog;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
@@ -809,7 +809,7 @@ class Booking extends Model implements Commentable
      */
     protected function scopeTodayOrFuture(Builder $bookings): void
     {
-        $bookings->whereDate('end_at', '>=', Carbon::now());
+        $bookings->whereDate('end_at', '>=', Date::now());
     }
 
     /**
@@ -817,7 +817,7 @@ class Booking extends Model implements Commentable
      */
     protected function scopeBeforeToday(Builder $bookings): void
     {
-        $bookings->whereDate('end_at', '<', Carbon::now());
+        $bookings->whereDate('end_at', '<', Date::now());
     }
 
     /**

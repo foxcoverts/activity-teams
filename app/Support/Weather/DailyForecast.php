@@ -5,6 +5,7 @@ namespace App\Support\Weather;
 use App\Enums\WeatherCondition;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\Date;
 
 final readonly class DailyForecast
 {
@@ -44,7 +45,7 @@ final readonly class DailyForecast
 
         foreach (SessionHours::hoursByDate($startAt, $endAt, $timezone) as $date => $hours) {
             foreach ($hours as $hourKey) {
-                $hour = Carbon::createFromFormat('Y-m-d\TH:00', $hourKey, $timezone);
+                $hour = Date::createFromFormat('Y-m-d\TH:00', $hourKey, $timezone);
 
                 if (! $hour instanceof Carbon || $hour->isBefore($windowStart) || $hour->isAfter($windowEnd)) {
                     continue;
@@ -78,7 +79,7 @@ final readonly class DailyForecast
             return $summary;
         }
 
-        $dayLabel = Carbon::createFromFormat('Y-m-d', $this->date)?->format('D j M') ?? $this->date;
+        $dayLabel = Date::createFromFormat('Y-m-d', $this->date)?->format('D j M') ?? $this->date;
 
         return "{$dayLabel}: {$summary}";
     }
