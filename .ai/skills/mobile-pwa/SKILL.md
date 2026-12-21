@@ -1,0 +1,102 @@
+---
+name: mobile-pwa
+description:
+  Builds and changes the member phone client at /m (Blade + Alpine +
+  resources/js/mobile, /m/data JSON, service worker and IndexedDB offline
+  cache). Use when adding or changing an /m screen, a /m/data payload,
+  MobileUrl mappings, offline warming or US-58 grants, mobile chips or styling,
+  or when a member-facing Filament change has an /m equivalent to keep in step.
+---
+
+# Mobile PWA (`/m`)
+
+`docs/mobile-pwa.md` holds the product decisions, roadmap, role action map and navigation end state. Read the relevant section there before adding a new screen or changing navigation. This skill holds the engineering rules and shipped patterns.
+
+## Shape
+
+- `/m/*` is a separate member phone client on the same origin and session as Filament. It uses Blade layouts, Vite Tailwind, Alpine and small modules in `resources/js/mobile/*`. Do not add Inertia, Vue, React, Livewire or Filament to `/m`.
+- Controllers live in `App\Http\Controllers\Mobile` (JSON reads under `Mobile\Data`). Presenters and helpers live in `App\Support\Mobile`.
+- Business rules, authorisation and write paths belong in domain Actions, policies and Support builders shared with Filament (`BookingGuestList`, `BookingPeople`, `BookingAttendancePolicy`). Never call Filament from `/m`, scrape panel HTML, or leave a rule only in a Filament form closure. Extracting that domain code is expected work, not scope creep.
+- Reuse Filament's phone-friendly UI ideas (attendance bars, booking-row chips, `Palette` and enum colours, icons, British copy) through shared helpers and partials. Prefer stacked rows, push screens and chips over tables.
+- Installed and in-browser `/m` have the same features. Never make installing the app a requirement for a member flow.
+
+## Routing and links
+
+- `App\Support\Mobile\MobileUrl` is the single equivalence map between Filament URLs and `/m` routes. It drives auto-switch redirects (`RedirectPhonesToMobile`, behind `mobile.auto_switch`), the **Open on mobile site** footer link, inbox destinations (`preferMobile()`), and markdown href rewriting. When a new `/m` screen has a Filament equivalent, add the mapping there. Never add a one-off redirect.
+- Links inside `/m` target `/m` URLs. The only intended exits to Filament are View full site and explicit “Open on full site” affordances, routed through `MobileUrl::fullSite()` (`/m/full-site?to=`), which sets sticky full site.
+- Rewrite stored markdown or HTML through the map: mapped internal links become `/m`, unmapped ones become explicit full-site exits.
+- Icons: **Open app** (into `/m`) uses `arrow-left-end-on-rectangle`; **View full site** (out to Filament) uses `arrow-right-start-on-rectangle`. Pure `/m` destinations use neither. Every Filament exit shows the out icon.
+- Tab roots (Home, Bookings, Inbox, More) are always `/m` screens, never Filament hops. Inbox is a tab only. Lead and manager powers are contextual on the booking, never a separate tab.
+
+## Data and offline
+
+- Reads for the phone go through session-authenticated JSON at `/m/data/...`, the same payload online and offline. Add a data route per screen rather than a parallel Blade-only shape. `/m/api/ok` is the reconnect probe; it returns the viewer id and a CSRF token.
+- The service worker (`public/sw.js`) precaches only the non-personalised `/m/offline` shell and its build assets. Never cache `/m/data/*`, `/m/api/ok`, authenticated HTML or avatars. Only a transport failure on `/m`, `/m/bookings`, a booking or a booking person serves the shell. HTTP error responses are never replaced.
+- The server decides what may be warmed: `can_warm`, `BookingAttendancePolicy::warmPhone` / `warmEmergencyContact` and `BookingPersonAccess::mayWarm`, plus `warm_from` / `retain_until` and per-section `visible_from` / `visible_until`. The client only compares instants. Do not move these decisions into JavaScript.
+- An authoritative refresh replaces snapshots; it never merges them. 403 or 404 evicts that branch. A transport failure is not an empty agenda.
+- Local US-58 grants last 30 minutes per viewer, person and section. An offline acknowledgement stores the grant and a value-free audit event together, then syncs to `POST /m/data/acknowledgements` idempotently at the original time.
+- When the signed-in viewer changes (`mobile.viewer` in `localStorage`), private snapshots and grants are cleared. Unsent audit events wait for the same person.
+- No writes offline. Respond and acknowledgement forms disable when the connection drops and return after a real `/m/api/ok` probe for the same viewer.
+- Pure window and grant decisions live in `resources/js/mobile/cache/rules.js`. Put new decision logic there and unit test it with Vitest.
+
+## Keeping both clients in step
+
+- When changing a member-facing booking, inbox, person or home feature in Filament, check the `/m` equivalent. Booking screens aim for data parity: facts, guest list, gated contact, lead roster, respond, and the same snapshot offline.
+- `MobileHomePresenter` adapts `MemberDashboard` and `DebriefCatchUp`. Home sections follow the Filament member dashboard's order and rules.
+- Keep `resources/js/mobile/offline/render.js` markup in step with the booking and person Blade views, and `bookings-list.js` / `inbox-list.js` in step with their Blade rows.
+- When a `/m` screen ships or changes scope, update the status, slices and action map in `docs/mobile-pwa.md`.
+
+## Tests
+
+- PHP: the `tests/Feature/Mobile*Test.php` files (shell, data payloads, detail, person snapshot, respond, acknowledgement sync, auto-switch, URL equivalence) plus `PwaShellTest`, `OpenOnMobileLinkTest` and `OpenAppMenuItemTest`. Unit tests cover `MobileUrl`, `PhoneUserAgent` and `ChipTone`.
+- JavaScript: colocated `*.test.js` files under `resources/js/mobile/`, run with `vendor/bin/sail npm test`.
+- Real offline, install and service worker behaviour needs HTTPS on the phone, through a tunnel or mkcert. Plain LAN HTTP is fine for layout and online flows. See "Local phone testing" in the doc.
+
+## UI patterns (shipped — reuse, don’t rediscover)
+
+For `/m` Blade and `resources/js/mobile/*`. Prefer these over rescanning sibling views. Update this list when a pattern is deliberately changed.
+
+**Surfaces / backgrounds**
+
+- **Page** (`x-mobile.layout`): `bg-zinc-50` / `dark:bg-zinc-950`. Use Tailwind Zinc to match Filament’s default grey palette.
+- **Header, tab bar and raised panels** (booking facts, person header, guest groups, More menu, key rings, qual cards): `bg-white dark:bg-zinc-900` + `border-zinc-950/5 dark:border-white/10`. Panels are usually `rounded-xl` (More list uses `rounded-2xl`).
+- **Do not** paint nested blocks `bg-zinc-50` on the page — they disappear. Softened / “already seen” surfaces use **`bg-zinc-100`** (inbox read rows). Likewise avoid `open:bg-zinc-50` on `<details>` that sit on the page.
+- **Row hover**: `hover:bg-zinc-50 dark:hover:bg-white/5` inside panels. Standalone cards (bookings, unread inbox rows) use `dark:hover:bg-zinc-800`.
+
+**Chips**
+
+- Always `<x-mobile.chip>` (Blade) or the helpers in `bookings-list.js` (agenda soft-refresh). Do **not** hand-roll `rounded-full bg-zinc-100 …` chip classes.
+- **Toned:** pass `:color="$enum->getColor()"` / `Palette::…()` / team `brandColor()->getColor()` — booking status, attendance, lead (`Palette::manager()`), team brand. Soft fill via `App\Support\Mobile\ChipTone` + `.mobile-chip--tone` in `mobile.css` (light shade 50/700; dark uses accent mix + fg-dark).
+- **Neutral** (no `:color`): time, venue, Ended, Guest, Parent, Under 18, and other labels without a `Palette` / `HasColor` meaning.
+- **`ChipTone::style()`** must return a **full CSS declaration string** (e.g. `--mobile-chip-bg: #…; …`). Laravel `Arr::toCssStyles` / `->style([...])` keeps array **keys** and drops values — `['--x' => '#fff']` renders colourless. Agenda JSON uses `ChipTone::vars()` and builds the `style=""` string in JS.
+
+**Type / chrome**
+
+- Titles: `text-base` or `text-sm font-semibold text-zinc-950 dark:text-white`.
+- Section headings: `text-sm font-semibold` (same colours).
+- Field / day labels: `text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400`.
+- Body / secondary: `text-sm text-zinc-600|700 dark:text-zinc-300|400`.
+- In-app text links: `text-sky-700 hover:text-sky-600 dark:text-sky-400 dark:hover:text-sky-300`. Primary buttons: `bg-sky-600` (respond / ack).
+- Push affordance: `heroicon-o-chevron-right` (`size-5`, zinc-400/500). Disclosure summaries: same chevron with `group-open/…:rotate-90`.
+
+**Lists & disclosure**
+
+- Stacked rows / sections: outer `space-y-6`; section blocks `space-y-3`; chip rows `flex flex-wrap gap-2`.
+- Grouped lists inside a panel: `divide-y divide-zinc-200 dark:divide-white/10`.
+- Contact / quals `<details>`: start **closed**; no open background that matches the page. Contact PII stays behind US-58 gates (copy + checkbox already on person).
+
+**Booking rows**
+
+- Class `mobile-booking-row` + attendance bar modifiers from `BookingAttendanceBar` / `mobile.css` (`booking-row--attendance-*`). Left colour bar, white card, chips as above. Keep Blade `booking-row` and `bookings-list.js` markup in sync.
+
+**Dark mode**
+
+- Pair every light surface/text with `dark:`. Appearance is `.dark` on `<html>` from Settings / system (`mobile.appearance`); review both modes when changing UI.
+
+**Components / CSS entry points**
+
+- Layout: `resources/views/components/mobile/layout.blade.php`
+- Chip: `resources/views/components/mobile/chip.blade.php` + `App\Support\Mobile\ChipTone`
+- Shell CSS: `resources/css/mobile.css` (chips, PTR, view transitions, attendance bars)
+- Soft-refresh list HTML: `resources/js/mobile/bookings-list.js`, `inbox-list.js`
+- Offline data: `resources/js/mobile/cache/` (`rules.js` pure window and grant decisions, `store.js` / `memory-store.js` guarded batches, `repository.js` owner and prune, `warm.js`, `acknowledgements.js`). Online pages wire it through `connectivity.js`; the `/m/offline` shell renders through `offline/app.js` + `offline/render.js`. Keep `offline/render.js` markup in step with the booking and person Blade views.

@@ -20,6 +20,12 @@
         "testing-best-practices",
         "tailwindcss-development",
         "filament-development",
-        "filament-activitylog-pro"
+        "filament-activitylog-pro",
+        "activitylog-development",
+        "browser-checks",
+        "in-app-tours",
+        "mail-and-notifications",
+        "mobile-pwa",
+        "tooling-first"
     ]
 }
