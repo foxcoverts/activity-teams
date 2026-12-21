@@ -3,7 +3,7 @@
 After modifying PHP files, run both CI checks before sign-off alongside Pint and the full test suite:
 
 - PHPStan: `vendor/bin/sail bin phpstan analyse --no-progress --memory-limit=1G` (inside Sail: `vendor/bin/phpstan analyse --no-progress --memory-limit=1G`).
-- Rector: `vendor/bin/sail bin rector process --dry-run --no-progress-bar --memory-limit=1G` (inside Sail: `vendor/bin/rector process --dry-run --no-progress-bar --memory-limit=1G`).
+- Rector: `vendor/bin/sail bin rector process --dry-run --no-progress-bar --memory-limit=2G` (inside Sail: `vendor/bin/rector process --dry-run --no-progress-bar --memory-limit=2G`).
 
 Review Rector's proposed changes before applying them. Limit writes to the affected files, then rerun the full dry run. It must report no errors or proposed changes. Do not disable rules or exclude files without approval.
 

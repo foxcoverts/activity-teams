@@ -113,7 +113,7 @@ else
     ' rector.php > "$probe" || fail "Could not add the set to rector.php. Keep ->withPhpSets() on one line."
 fi
 
-rector=(bin rector process --clear-cache --no-progress-bar --memory-limit=1G --no-ansi)
+rector=(bin rector process --clear-cache --no-progress-bar --memory-limit=2G --no-ansi)
 
 dry_run() {
     local status=0
