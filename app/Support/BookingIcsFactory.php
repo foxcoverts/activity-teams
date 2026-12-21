@@ -301,7 +301,7 @@ class BookingIcsFactory
                     'X-MICROSOFT-LOCATIONCOUNTRY' => $location->countryName(),
                 ] as $name => $value) {
                     if (filled($value)) {
-                        yield new Property($name, new TextValue((string) $value));
+                        yield new Property($name, new TextValue($value));
                     }
                 }
 
@@ -383,7 +383,7 @@ class BookingIcsFactory
 
                 if (filled($this->primaryTimeZoneId)) {
                     $component = $component->withProperty(
-                        new Property('X-WR-TIMEZONE', new TextValue((string) $this->primaryTimeZoneId)),
+                        new Property('X-WR-TIMEZONE', new TextValue($this->primaryTimeZoneId)),
                     );
                 }
 

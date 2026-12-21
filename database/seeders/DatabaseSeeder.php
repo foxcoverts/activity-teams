@@ -30,7 +30,7 @@ class DatabaseSeeder extends Seeder
 
         $team = Team::factory()->create(['name' => 'Climbing', 'slug' => 'climbing']);
 
-        $leader = User::factory()->systemAdmin()->teamManager($team)->create([
+        User::factory()->systemAdmin()->teamManager($team)->create([
             'name' => 'Team Leader',
             'email' => 'leader@example.com',
         ]);

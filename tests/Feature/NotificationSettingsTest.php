@@ -535,8 +535,6 @@ class NotificationSettingsTest extends TestCase
 
     private function heldRing(User $holder, Lock $key): Key
     {
-        $ring = Key::factory()->heldBy($holder)->unlocks($key)->create(['name' => 'Shared climbing']);
-
-        return $ring;
+        return Key::factory()->heldBy($holder)->unlocks($key)->create(['name' => 'Shared climbing']);
     }
 }

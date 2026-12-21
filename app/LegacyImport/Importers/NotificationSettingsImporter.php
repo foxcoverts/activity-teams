@@ -39,7 +39,7 @@ final class NotificationSettingsImporter implements Importer
             }
 
             if ($row->change_mail !== null || $row->confirm_mail !== null || $row->cancel_mail !== null) {
-                $preferences['bookings.updates'] = (bool) ($row->change_mail || $row->confirm_mail || $row->cancel_mail);
+                $preferences['bookings.updates'] = $row->change_mail || $row->confirm_mail || $row->cancel_mail;
             }
 
             if ($row->comment_mail !== null) {

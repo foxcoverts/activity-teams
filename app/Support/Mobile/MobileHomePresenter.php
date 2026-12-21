@@ -146,7 +146,7 @@ final readonly class MobileHomePresenter
 
         return [
             'title' => (string) $post->title,
-            'excerpt' => (string) $post->excerpt(),
+            'excerpt' => $post->excerpt(),
             'url' => MobileUrl::fullSite($post->memberUrl()),
             'all_url' => MobileUrl::fullSite(NewsPostResource::getUrl('index', panel: 'member')),
             'is_new' => $dashboard->newsIsUnread($post),

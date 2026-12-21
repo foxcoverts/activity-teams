@@ -182,7 +182,7 @@ class ActivityAudiencesRelationManager extends RelationManager
             return null;
         }
 
-        return (string) array_key_first($options);
+        return array_key_first($options);
     }
 
     /**

@@ -412,15 +412,13 @@ class ReportIncident extends Page
             return [];
         }
 
-        $options = $team->venues()
+        return $team->venues()
             ->orderBy('name')
             ->get(self::VENUE_COLUMNS)
             ->mapWithKeys(fn (Venue $venue): array => [
                 (string) $venue->getKey() => $venue->optionLabel(),
             ])
             ->all();
-
-        return $options;
     }
 
     private function singleVenueForTeam(Team $team): ?Venue

@@ -60,7 +60,7 @@ enum ScheduleNudgeTier: string
             self::TwoMonths => 7 * 8,
             self::Month => 7 * 4,
             self::Fortnight => 7 * 2,
-            self::Week => 7 * 1,
+            self::Week => 7,
         };
     }
 

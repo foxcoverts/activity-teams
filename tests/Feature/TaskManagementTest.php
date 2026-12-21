@@ -583,7 +583,7 @@ class TaskManagementTest extends TestCase
     {
         $team = Team::factory()->withTasks()->create();
         $manager = User::factory()->teamManager($team)->create();
-        $task = Task::factory()->forTeam($team)->create([
+        Task::factory()->forTeam($team)->create([
             'summary' => 'Pad check',
             'description' => "Check the **bolts**.\n\nBring a wrench",
         ]);

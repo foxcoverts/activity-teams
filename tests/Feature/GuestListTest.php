@@ -200,7 +200,7 @@ class GuestListTest extends TestCase
 
     public function test_non_members_cannot_mount_the_member_guest_list_relation_manager(): void
     {
-        $manager = User::factory()->teamManager()->create();
+        User::factory()->teamManager()->create();
         $booking = Booking::factory()->confirmed()->create();
 
         Filament::setCurrentPanel('member');

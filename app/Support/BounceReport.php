@@ -41,13 +41,13 @@ final readonly class BounceReport
             recipient: strtolower(trim($recipient)),
             messageId: $messageId,
             category: strtolower(trim($category)) ?: 'unknown',
-            action: filled($action) ? (string) $action : null,
-            message: filled($message) ? (string) $message : null,
+            action: filled($action) ? $action : null,
+            message: filled($message) ? $message : null,
             provider: $provider,
-            providerMessageId: filled($providerMessageId) ? (string) $providerMessageId : null,
+            providerMessageId: filled($providerMessageId) ? $providerMessageId : null,
             bouncedAt: $bouncedAt instanceof CarbonInterface
                 ? $bouncedAt
-                : (filled($bouncedAt) ? Carbon::parse((string) $bouncedAt) : now()),
+                : (filled($bouncedAt) ? Carbon::parse($bouncedAt) : now()),
         );
     }
 }

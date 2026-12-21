@@ -28,7 +28,7 @@ trait TogglesTaskCompletion
             $this->flushCachedTableRecords();
         }
 
-        $this->dispatch('task-status-changed', taskId: (string) $taskId);
+        $this->dispatch('task-status-changed', taskId: $taskId);
 
         Notification::make()
             ->success()
@@ -38,7 +38,7 @@ trait TogglesTaskCompletion
                     ->label(__('Undo'))
                     ->button()
                     ->color('gray')
-                    ->dispatchTo($this->getName(), 'undo-task-complete', [(string) $taskId])
+                    ->dispatchTo($this->getName(), 'undo-task-complete', [$taskId])
                     ->close(),
             ])
             ->send();

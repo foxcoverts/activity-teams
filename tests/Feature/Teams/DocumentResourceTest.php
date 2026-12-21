@@ -151,7 +151,6 @@ class DocumentResourceTest extends TestCase
     public function test_choosing_a_file_fills_sanitised_filename_and_title(): void
     {
         $manager = User::factory()->teamManager()->create();
-        $team = $manager->managedTeams()->first();
 
         $this->actingAs($manager);
 
@@ -261,9 +260,9 @@ class DocumentResourceTest extends TestCase
     {
         $manager = User::factory()->teamManager()->create();
         $team = $manager->managedTeams()->first();
-        $zebra = Document::factory()->forTeam($team)->create(['title' => 'Zebra']);
-        $alpha = Document::factory()->forTeam($team)->create(['title' => 'Alpha']);
-        $middle = Document::factory()->forTeam($team)->create(['title' => 'Middle']);
+        Document::factory()->forTeam($team)->create(['title' => 'Zebra']);
+        Document::factory()->forTeam($team)->create(['title' => 'Alpha']);
+        Document::factory()->forTeam($team)->create(['title' => 'Middle']);
 
         $this->actingAs($manager);
 
@@ -304,7 +303,7 @@ class DocumentResourceTest extends TestCase
         $manager = User::factory()->teamManager()->create();
         $team = $manager->managedTeams()->first();
         $admin = User::factory()->systemAdmin()->create();
-        $document = Document::factory()->forTeam($team)->create(['title' => 'Admin visible doc']);
+        Document::factory()->forTeam($team)->create(['title' => 'Admin visible doc']);
 
         $this->actingAs($admin);
 
@@ -322,7 +321,6 @@ class DocumentResourceTest extends TestCase
     public function test_pdf_validation_rejects_non_pdf_and_oversize_files(): void
     {
         $manager = User::factory()->teamManager()->create();
-        $team = $manager->managedTeams()->first();
 
         $this->actingAs($manager);
 

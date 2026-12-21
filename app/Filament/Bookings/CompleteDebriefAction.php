@@ -162,8 +162,8 @@ class CompleteDebriefAction
                                 $confirmed = collect($get->array('confirmed'));
 
                                 if (
-                                    $needs->contains(fn (array $row): bool => (string) ($row['user_id'] ?? '') === (string) $state)
-                                    || $confirmed->contains(fn (array $row): bool => (string) ($row['user_id'] ?? '') === (string) $state)
+                                    $needs->contains(fn (array $row): bool => (string) ($row['user_id'] ?? '') === $state)
+                                    || $confirmed->contains(fn (array $row): bool => (string) ($row['user_id'] ?? '') === $state)
                                 ) {
                                     $set('add_user_id', null);
 

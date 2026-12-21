@@ -97,7 +97,6 @@ class DailyForecastTest extends TestCase
             condition: WeatherCondition::ClearSky,
             minTempC: 12,
             maxTempC: 12,
-            rainChance: null,
         );
 
         $this->assertSame('Clear sky · 12 °C', $singleTemp->summary());

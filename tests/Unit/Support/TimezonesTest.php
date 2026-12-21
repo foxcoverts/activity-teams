@@ -52,7 +52,7 @@ class TimezonesTest extends TestCase
     {
         $groups = Timezones::groups();
 
-        foreach ($groups as $region => $timezones) {
+        foreach ($groups as $timezones) {
             foreach ($timezones as $identifier => $label) {
                 $this->assertTrue(
                     in_array($identifier, \DateTimeZone::listIdentifiers()),

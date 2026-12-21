@@ -26,7 +26,7 @@ class TaskNotificationWindow
         $skipAssigneeInbox = $kind !== self::INVITE
             && filled($assigneeUserId)
             && auth()->id() !== null
-            && (string) auth()->id() === (string) $assigneeUserId;
+            && (string) auth()->id() === $assigneeUserId;
 
         $token = Cache::lock(self::lockKey($task), 10)->block(5, function () use ($task, $kind, $assigneeUserId, $changes, $skipAssigneeInbox): string {
             $pending = Cache::get(self::cacheKey($task), [

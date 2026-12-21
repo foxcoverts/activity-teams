@@ -73,7 +73,7 @@ enum TaskAttendeeStatus: string implements HasColor, HasIcon, HasLabel
 
     public static function tryFromPartstat(string $partstat): ?self
     {
-        return self::tryFrom(strtolower((string) $partstat));
+        return self::tryFrom(strtolower($partstat));
     }
 
     /**

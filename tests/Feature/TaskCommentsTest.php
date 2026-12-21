@@ -259,7 +259,7 @@ class TaskCommentsTest extends TestCase
     public function test_highlight_query_and_view_page_show_comments(): void
     {
         [, $manager, $assignee, $task] = $this->party(assigned: true);
-        $older = Comment::factory()->forTask($task)->create([
+        Comment::factory()->forTask($task)->create([
             'author_id' => $manager->id,
             'body' => 'Older note',
             'created_at' => now()->subHour(),

@@ -265,7 +265,7 @@ class Key extends Model
         }
 
         return $this->passRecipients()->contains(
-            fn (User $user): bool => (string) $user->getKey() === (string) $holderId,
+            fn (User $user): bool => (string) $user->getKey() === $holderId,
         );
     }
 

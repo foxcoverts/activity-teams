@@ -131,6 +131,6 @@ class IssuedMerchandiseForm
     {
         $options = static::variantOptions($itemId);
 
-        return count($options) === 1 ? (string) array_key_first($options) : null;
+        return count($options) === 1 ? array_key_first($options) : null;
     }
 }

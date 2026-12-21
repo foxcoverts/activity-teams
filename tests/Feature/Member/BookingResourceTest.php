@@ -163,7 +163,7 @@ class BookingResourceTest extends TestCase
         $member = User::factory()->teamMember()->create();
         $team = $member->teams()->firstOrFail();
 
-        $noResponseBooking = Booking::factory()->forTeam($team)->confirmed()->create();
+        Booking::factory()->forTeam($team)->confirmed()->create();
 
         $acceptedBooking = Booking::factory()->forTeam($team)->confirmed()->create();
         $acceptedBooking->attendees()->attach($member->id, ['status' => BookingAttendeeStatus::Accepted->value]);

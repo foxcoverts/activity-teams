@@ -39,7 +39,6 @@ class ConfirmSessionOccurredAction
             $booking->fresh(),
             $actor,
             ['status' => BookingStatus::Confirmed->value],
-            previousSchedule: null,
         ));
 
         return true;

@@ -493,7 +493,7 @@ class InboxDigestTest extends TestCase
         $second->grant($manager, MembershipRole::Manager);
         $holder = User::factory()->teamMember($first)->create(['name' => 'Key Holder']);
         $second->grant($holder, MembershipRole::Member);
-        $ring = Key::factory()->heldBy($holder)->create(['name' => 'Store keys']);
+        Key::factory()->heldBy($holder)->create(['name' => 'Store keys']);
 
         app(DeleteUserAction::class)->delete($holder, $holder, 'password');
 
