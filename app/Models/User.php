@@ -121,8 +121,15 @@ use Spatie\Activitylog\Support\LogOptions;
  */
 class User extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery, HasAvatar, HasDefaultTenant, HasEmailAuthentication, HasTenants, MustVerifyEmail
 {
+    use Concerns\HasUid;
+
     /** @use HasFactory<UserFactory> */
-    use Concerns\HasUid, HasFactory, HasUlids, LogsActivity, Notifiable, SoftDeletes;
+    use HasFactory;
+
+    use HasUlids;
+    use LogsActivity;
+    use Notifiable;
+    use SoftDeletes;
 
     protected $fillable = [
         'name',

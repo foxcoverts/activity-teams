@@ -39,7 +39,9 @@ use Illuminate\Support\Carbon;
 class BookingDebrief extends Model
 {
     /** @use HasFactory<BookingDebriefFactory> */
-    use HasFactory, HasUlids;
+    use HasFactory;
+
+    use HasUlids;
 
     protected $fillable = [
         'booking_id',

@@ -73,8 +73,8 @@ class ListUsers extends ListRecords
                             (bool) ($data['is_system_admin'] ?? false),
                             (bool) ($data['under_18'] ?? false),
                         );
-                    } catch (ValidationException $exception) {
-                        UserInvitationActions::reportOnField($exception, $schema, collect($exception->errors())->keys()->first() ?? 'email');
+                    } catch (ValidationException $validationException) {
+                        UserInvitationActions::reportOnField($validationException, $schema, collect($validationException->errors())->keys()->first() ?? 'email');
                     }
 
                     Notification::make()->success()->title(__('Person added and invitation sent'))->send();

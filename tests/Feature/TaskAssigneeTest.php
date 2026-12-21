@@ -119,7 +119,7 @@ class TaskAssigneeTest extends TestCase
                 rsvp: true,
             );
 
-            return str_contains($html, 'You\'ve been invited to complete a team task.')
+            return str_contains($html, "You've been invited to complete a team task.")
                 && str_contains($html, 'Can you take this task?')
                 && str_contains($html, 'Accept')
                 && str_contains($html, 'Decline')
@@ -406,6 +406,7 @@ class TaskAssigneeTest extends TestCase
             ->get(route('booking.rota.ics', $member));
 
         $response->assertOk();
+
         $body = $response->getContent();
 
         $this->assertStringContainsString('BEGIN:VEVENT', $body);

@@ -39,6 +39,7 @@ class TeamInvitationVerificationTest extends TestCase
 
         $notification = new VerifyEmailAddressNotification;
         $notification->url = Filament::getPanel('member')->getVerifyEmailUrl($user);
+
         $mail = $notification->toMail($user);
 
         $this->assertFalse($user->hasVerifiedEmail());

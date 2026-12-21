@@ -87,7 +87,9 @@ use Illuminate\Validation\ValidationException;
 class Team extends Model implements HasAvatar
 {
     /** @use HasFactory<TeamFactory> */
-    use HasFactory, HasUlids;
+    use HasFactory;
+
+    use HasUlids;
 
     /**
      * Request-local memo for navigation presence helpers.

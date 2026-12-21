@@ -101,7 +101,7 @@ class RespondToTaskTour implements Tour
             TourStep::make(
                 null,
                 __('A task for you'),
-                __('Looks like you\'ve been asked to complete a task. Outstanding task invites appear on Home and your team overview under Needs your response.'),
+                __("Looks like you've been asked to complete a task. Outstanding task invites appear on Home and your team overview under Needs your response."),
             ),
             TourStep::make(
                 'member.dashboard.task-invites',

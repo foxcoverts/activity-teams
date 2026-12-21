@@ -25,7 +25,8 @@ use Illuminate\Queue\SerializesModels;
 class TaskStatusMail extends Mailable
 {
     use AttachesTaskCalendar;
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
     public ?TaskAttendance $attendance = null;
 

@@ -158,8 +158,8 @@ class TeamInvitationTest extends TestCase
         try {
             $this->invite('gone@example.com');
             $this->fail('Expected a validation error.');
-        } catch (ValidationException $exception) {
-            $this->assertStringContainsString('suspended', $exception->errors()['email'][0]);
+        } catch (ValidationException $validationException) {
+            $this->assertStringContainsString('suspended', $validationException->errors()['email'][0]);
         }
 
         $this->assertSame(0, User::query()->where('name', 'Sam Placeholder')->count());
@@ -659,8 +659,8 @@ class TeamInvitationTest extends TestCase
         try {
             app(SendTeamInvitationAction::class)->send($this->manager, $this->team, $placeholder, 'new@example.com');
             $this->fail('Expected a validation error.');
-        } catch (ValidationException $exception) {
-            $this->assertStringContainsString('suspended', $exception->errors()['email'][0]);
+        } catch (ValidationException $validationException) {
+            $this->assertStringContainsString('suspended', $validationException->errors()['email'][0]);
         }
 
         Notification::assertSentTimes(TeamInvitationNotification::class, 1);

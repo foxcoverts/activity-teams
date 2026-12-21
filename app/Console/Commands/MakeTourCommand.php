@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Tours\RegisteredTours;
 use Illuminate\Console\GeneratorCommand;
 use Illuminate\Support\Str;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -103,8 +104,8 @@ class MakeTourCommand extends GeneratorCommand
 
         try {
             $this->roleFolder();
-        } catch (\InvalidArgumentException $exception) {
-            $this->components->error($exception->getMessage());
+        } catch (\InvalidArgumentException $invalidArgumentException) {
+            $this->components->error($invalidArgumentException->getMessage());
 
             return static::FAILURE;
         }
@@ -112,7 +113,7 @@ class MakeTourCommand extends GeneratorCommand
         $result = parent::handle();
 
         if ($result !== false) {
-            $this->components->info('Register the tour in App\\Tours\\RegisteredTours::all().');
+            $this->components->info('Register the tour in '.RegisteredTours::class.'::all().');
         }
 
         return $result;
@@ -140,6 +141,7 @@ class MakeTourCommand extends GeneratorCommand
     {
         $relative = str_replace($this->getDefaultNamespace(trim($this->rootNamespace(), '\\')).'\\', '', $qualifiedClass);
         $relative = preg_replace('/Tour$/', '', $relative) ?? $relative;
+
         $feature = Str::kebab($relative);
         $role = Str::kebab($this->roleFolder());
 

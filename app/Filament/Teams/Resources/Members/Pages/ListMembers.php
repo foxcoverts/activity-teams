@@ -61,8 +61,8 @@ class ListMembers extends ListRecords
                             MembershipRole::from((string) ($data['role']->value ?? $data['role'])),
                             (bool) ($data['under_18'] ?? false),
                         );
-                    } catch (ValidationException $exception) {
-                        MemberResource::reportOnField($exception, $schema, 'email');
+                    } catch (ValidationException $validationException) {
+                        MemberResource::reportOnField($validationException, $schema, 'email');
                     }
 
                     Notification::make()->success()->title(__('Member added and invitation sent'))->send();

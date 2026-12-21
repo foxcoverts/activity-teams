@@ -137,6 +137,7 @@ class InboundMailResourceTest extends TestCase
         $team->enableFeature(TeamFeature::Tasks);
         $team->save();
         $team->grant($admin, MembershipRole::Member);
+
         $task = Task::factory()->forTeam($team)->create(['summary' => 'Restock chalk']);
 
         $mail = InboundMail::factory()->create();
@@ -171,12 +172,12 @@ class InboundMailResourceTest extends TestCase
 
         Livewire::test(ViewInboundMail::class, ['record' => $mail->id])
             ->assertSuccessful()
-            ->assertSeeText('Sorry I can\'t attend, I will be in Verona.')
+            ->assertSeeText("Sorry I can't attend, I will be in Verona.")
             ->assertSeeText('Parsed')
             ->assertSeeText('Raw')
             ->assertSeeText('"text": "Hello.')
             ->assertDontSeeText('"raw":')
             ->assertDontSeeText('"headerLines":')
-            ->assertDontSeeText('<p>Sorry I can\'t attend');
+            ->assertDontSeeText("<p>Sorry I can't attend");
     }
 }

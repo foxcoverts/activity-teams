@@ -34,7 +34,9 @@ use Illuminate\Validation\ValidationException;
 class EquipmentSetGroup extends Model
 {
     /** @use HasFactory<EquipmentSetGroupFactory> */
-    use HasFactory, HasUlids;
+    use HasFactory;
+
+    use HasUlids;
 
     public const DEFAULT_LABEL = 'Equipment';
 

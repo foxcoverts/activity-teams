@@ -29,7 +29,9 @@ use Illuminate\Support\Carbon;
 class UserTourCompletion extends Model
 {
     /** @use HasFactory<UserTourCompletionFactory> */
-    use HasFactory, HasUlids;
+    use HasFactory;
+
+    use HasUlids;
 
     protected $fillable = [
         'user_id',

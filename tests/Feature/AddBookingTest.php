@@ -323,6 +323,7 @@ class AddBookingTest extends TestCase
         $combined = Activity::factory()->create(['name' => 'Climbing & Abseiling']);
         $team->addActivity($climbing);
         $team->addActivity($combined);
+
         $audienceId = $this->offerAudience($climbing);
         $combined->activityAudiences()->firstOrCreate(['audience_id' => $audienceId]);
         Venue::factory()->create();
@@ -543,6 +544,7 @@ class AddBookingTest extends TestCase
         Venue::factory()->create(['name' => 'Campsite']);
         $otherTeam = Team::factory()->create();
         $otherTeam->grant($user, MembershipRole::Manager);
+
         $otherActivity = Activity::factory()->create(['name' => 'Archery']);
         $otherVenue = Venue::factory()->create(['name' => 'Headquarters']);
 

@@ -64,6 +64,7 @@ class AssignTaskAction
                 'status' => $status,
             ]);
             $attendance->save();
+
             $task->setRelation('attendance', $attendance->load('user'));
 
             $task->bumpSequence();

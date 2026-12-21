@@ -33,7 +33,9 @@ use Illuminate\Support\Carbon;
 class NotificationSetting extends Model
 {
     /** @use HasFactory<NotificationSettingFactory> */
-    use HasFactory, HasUlids;
+    use HasFactory;
+
+    use HasUlids;
 
     protected $fillable = [
         'user_id',

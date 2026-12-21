@@ -31,7 +31,8 @@ use Spatie\Activitylog\Support\LogOptions;
  */
 class LockRequirement extends Model
 {
-    use HasUlids, LogsActivity;
+    use HasUlids;
+    use LogsActivity;
 
     protected $fillable = [
         'id',

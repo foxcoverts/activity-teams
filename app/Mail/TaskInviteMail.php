@@ -25,7 +25,8 @@ use Illuminate\Queue\SerializesModels;
 class TaskInviteMail extends Mailable
 {
     use AttachesTaskCalendar;
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
     public ?TaskAttendance $attendance = null;
 
@@ -110,7 +111,7 @@ class TaskInviteMail extends Mailable
     private function intro(): string
     {
         return $this->attendance?->status === TaskAttendeeStatus::NeedsAction
-            ? __('You\'ve been invited to complete a team task.')
+            ? __("You've been invited to complete a team task.")
             : __('You have been assigned a team task.');
     }
 }

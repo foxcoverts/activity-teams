@@ -292,6 +292,7 @@ class ReportIncidentTest extends TestCase
         $suspendedMember = User::factory()->create(['suspended' => true]);
         $team = Team::factory()->create();
         $team->grant($suspendedMember, MembershipRole::Member);
+
         $parent = User::factory()->create();
         $team->grant($parent, MembershipRole::Parent);
 

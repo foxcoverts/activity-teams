@@ -22,7 +22,8 @@ use Illuminate\Support\Facades\Mail;
 
 class SendBookingNotification implements ShouldQueue
 {
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
     public bool $deleteWhenMissingModels = true;
 

@@ -329,8 +329,8 @@ class MemberResource extends Resource
             ->action(function (User $record, array $data, Schema $schema): void {
                 try {
                     app(SendTeamInvitationAction::class)->send(auth()->user(), static::currentTeam(), $record, $data['email']);
-                } catch (ValidationException $exception) {
-                    static::reportOnField($exception, $schema, 'email');
+                } catch (ValidationException $validationException) {
+                    static::reportOnField($validationException, $schema, 'email');
                 }
 
                 Notification::make()->success()->title(__('Invitation sent'))->send();
@@ -382,8 +382,8 @@ class MemberResource extends Resource
 
                 try {
                     static::currentTeam()?->grant($record, $role);
-                } catch (ValidationException $exception) {
-                    static::reportOnRole($exception, $schema);
+                } catch (ValidationException $validationException) {
+                    static::reportOnRole($validationException, $schema);
                 }
             })
             ->after(function (LivewireComponent $livewire, User $record): void {
@@ -411,8 +411,8 @@ class MemberResource extends Resource
 
                 try {
                     static::currentTeam()?->recordLeft($record);
-                } catch (ValidationException $exception) {
-                    static::reportAsNotification($exception);
+                } catch (ValidationException $validationException) {
+                    static::reportAsNotification($validationException);
 
                     return;
                 }

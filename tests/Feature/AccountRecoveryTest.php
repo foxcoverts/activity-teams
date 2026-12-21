@@ -96,6 +96,7 @@ class AccountRecoveryTest extends TestCase
 
         $reset = new PasswordResetLinkNotification('token');
         $reset->url = 'https://example.test/reset-link';
+
         $verify = new VerifyEmailAddressNotification;
         $verify->url = 'https://example.test/verify-link';
 

@@ -84,7 +84,7 @@ class QualificationsRelationManager extends RelationManager
                         $actor = auth()->user();
 
                         if (! $owner instanceof User || ! $actor instanceof User || ! Qualification::canMaintain($actor, $owner)) {
-                            throw new RuntimeException('This member\'s qualifications cannot be changed.');
+                            throw new RuntimeException("This member's qualifications cannot be changed.");
                         }
 
                         $attributes = QualificationSchema::packRecord($data);

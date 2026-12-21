@@ -41,7 +41,9 @@ use Illuminate\Support\Carbon;
 class MerchandiseItem extends Model
 {
     /** @use HasFactory<MerchandiseItemFactory> */
-    use HasFactory, HasUlids;
+    use HasFactory;
+
+    use HasUlids;
 
     protected $fillable = [
         'team_id',

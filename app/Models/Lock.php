@@ -45,7 +45,10 @@ use Spatie\Activitylog\Support\LogOptions;
 class Lock extends Model
 {
     /** @use HasFactory<LockFactory> */
-    use HasFactory, HasUlids, LogsActivity;
+    use HasFactory;
+
+    use HasUlids;
+    use LogsActivity;
 
     protected $fillable = [
         'name',

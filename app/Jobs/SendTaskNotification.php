@@ -21,7 +21,8 @@ use Illuminate\Support\Facades\Mail;
 
 class SendTaskNotification implements ShouldQueue
 {
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
     public bool $deleteWhenMissingModels = true;
 

@@ -22,7 +22,8 @@ use Illuminate\Queue\SerializesModels;
 
 class CommentMail extends Mailable implements ShouldQueue
 {
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
     public bool $deleteWhenMissingModels = true;
 

@@ -29,7 +29,9 @@ use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 class IssuedMerchandise extends Model
 {
     /** @use HasFactory<IssuedMerchandiseFactory> */
-    use HasFactory, HasUlids;
+    use HasFactory;
+
+    use HasUlids;
 
     protected $table = 'issued_merchandise';
 

@@ -45,8 +45,9 @@ use Illuminate\Support\Carbon;
 class Comment extends Model
 {
     /** @use HasFactory<CommentFactory> */
-    use HasFactory, HasUlids;
+    use HasFactory;
 
+    use HasUlids;
     use SoftDeletes {
         restore as restoreSoftDelete;
     }

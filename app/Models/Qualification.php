@@ -47,7 +47,10 @@ use Spatie\Activitylog\Support\LogOptions;
 class Qualification extends Model
 {
     /** @use HasFactory<QualificationFactory> */
-    use HasFactory, HasUlids, LogsActivity;
+    use HasFactory;
+
+    use HasUlids;
+    use LogsActivity;
 
     protected $fillable = [
         'kind',

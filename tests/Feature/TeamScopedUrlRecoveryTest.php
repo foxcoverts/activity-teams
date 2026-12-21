@@ -72,6 +72,7 @@ class TeamScopedUrlRecoveryTest extends TestCase
         $owner = $manager->managedTeams()->firstOrFail();
         $other = Team::factory()->create(['slug' => 'other-managed']);
         $other->grant($manager, MembershipRole::Manager);
+
         $booking = Booking::factory()->forTeam($owner)->create();
 
         $this->actingAs($manager)

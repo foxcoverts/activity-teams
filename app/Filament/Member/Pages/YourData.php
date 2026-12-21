@@ -121,10 +121,10 @@ class YourData extends Page
 
                 try {
                     app(DeleteUserAction::class)->delete($user, $user, $data['password'] ?? null);
-                } catch (ValidationException $exception) {
+                } catch (ValidationException $validationException) {
                     Notification::make()
                         ->danger()
-                        ->title(collect($exception->errors())->flatten()->first() ?: __('This account cannot be deleted.'))
+                        ->title(collect($validationException->errors())->flatten()->first() ?: __('This account cannot be deleted.'))
                         ->send();
 
                     return;

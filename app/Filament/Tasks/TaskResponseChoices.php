@@ -54,10 +54,10 @@ class TaskResponseChoices
                         $status,
                         via: $via,
                     );
-                } catch (ValidationException $e) {
+                } catch (ValidationException $validationException) {
                     Notification::make()
                         ->danger()
-                        ->title(collect($e->errors())->flatten()->first() ?? $e->getMessage())
+                        ->title(collect($validationException->errors())->flatten()->first() ?? $validationException->getMessage())
                         ->send();
 
                     return;

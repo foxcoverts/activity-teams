@@ -11,7 +11,8 @@ use Illuminate\Queue\SerializesModels;
 
 class TaskAssigneeChanged
 {
-    use Dispatchable, SerializesModels;
+    use Dispatchable;
+    use SerializesModels;
 
     /**
      * @param  list<string>  $changes

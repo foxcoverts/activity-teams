@@ -34,6 +34,7 @@ class MemberDirectoryDisplayTest extends TestCase
         $suspended = User::factory()->teamMember($team)->create(['suspended' => true]);
         $deleted = User::factory()->teamMember($team)->deleted()->create();
         $deleted = User::withTrashed()->findOrFail($deleted->id);
+
         $invited = User::factory()->placeholder()->create();
         $team->grant($invited, MembershipRole::Member);
         TeamInvitation::factory()->create([

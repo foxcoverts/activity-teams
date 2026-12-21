@@ -35,7 +35,9 @@ use Illuminate\Support\Carbon;
 class OutboundMail extends Model
 {
     /** @use HasFactory<OutboundMailFactory> */
-    use HasFactory, HasUlids;
+    use HasFactory;
+
+    use HasUlids;
 
     protected $fillable = [
         'message_id',

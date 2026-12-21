@@ -29,8 +29,10 @@ final readonly class GroupedEnumOptions implements Arrayable
     /** @param array<array-key, string|Htmlable> $groups Group label => backed enum class, or standalone value => label. */
     public function __construct(array $groups)
     {
-        $options = $icons = $colors = $seen = [];
-
+        $options = [];
+        $icons = [];
+        $colors = [];
+        $seen = [];
         foreach ($groups as $key => $group) {
             if (! is_string($group) || ! enum_exists($group)) {
                 $this->registerValue($seen, $key);

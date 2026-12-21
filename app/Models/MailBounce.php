@@ -33,7 +33,9 @@ use Illuminate\Support\Carbon;
 class MailBounce extends Model
 {
     /** @use HasFactory<MailBounceFactory> */
-    use HasFactory, HasUlids;
+    use HasFactory;
+
+    use HasUlids;
 
     protected $fillable = [
         'outbound_mail_id',

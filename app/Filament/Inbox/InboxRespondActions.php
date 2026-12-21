@@ -518,8 +518,8 @@ final class InboxRespondActions
 
         try {
             (new RespondToBookingAction($booking))($user, $response->toStatus(), via: 'inbox');
-        } catch (InvalidArgumentException $e) {
-            Notification::make()->danger()->title($e->getMessage())->send();
+        } catch (InvalidArgumentException $invalidArgumentException) {
+            Notification::make()->danger()->title($invalidArgumentException->getMessage())->send();
 
             return;
         }
@@ -544,10 +544,10 @@ final class InboxRespondActions
                 $status,
                 via: 'inbox',
             );
-        } catch (ValidationException $e) {
+        } catch (ValidationException $validationException) {
             Notification::make()
                 ->danger()
-                ->title(collect($e->errors())->flatten()->first() ?? $e->getMessage())
+                ->title(collect($validationException->errors())->flatten()->first() ?? $validationException->getMessage())
                 ->send();
 
             return;

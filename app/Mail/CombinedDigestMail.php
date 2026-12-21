@@ -13,7 +13,8 @@ use Illuminate\Queue\SerializesModels;
 
 class CombinedDigestMail extends Mailable implements ShouldQueue
 {
-    use Queueable, SerializesModels;
+    use Queueable;
+    use SerializesModels;
 
     /**
      * @param  array{changed: bool, additions: list<string>, removals: list<string>, remaining: list<string>}|null  $rota

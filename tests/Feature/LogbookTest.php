@@ -733,10 +733,10 @@ class LogbookTest extends TestCase
                 'venue_name' => 'Stanage',
             ]);
             $this->fail('Expected a validation exception for a future session date.');
-        } catch (ValidationException $exception) {
+        } catch (ValidationException $validationException) {
             $this->assertSame(
                 __('Logbook sessions cannot be dated in the future.'),
-                $exception->errors()['occurred_on'][0] ?? null,
+                $validationException->errors()['occurred_on'][0] ?? null,
             );
         }
 

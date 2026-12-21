@@ -69,14 +69,15 @@ class RespondToBooking extends Component
                 $this->attendee,
                 BookingAttendeeStatus::from($status),
             );
-        } catch (InvalidArgumentException $e) {
-            $this->addError('status', $e->getMessage());
+        } catch (InvalidArgumentException $invalidArgumentException) {
+            $this->addError('status', $invalidArgumentException->getMessage());
 
             return;
         }
 
         $this->booking->unsetRelation('attendees');
         $this->booking->load('attendees');
+
         $this->response = $this->booking->attendees->find($this->attendee)->attendance->status;
         $this->changing = false;
         $this->pendingChoice = null;

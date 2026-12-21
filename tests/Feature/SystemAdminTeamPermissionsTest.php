@@ -99,8 +99,8 @@ class SystemAdminTeamPermissionsTest extends TestCase
                 (string) $member->id => ConfirmAttendanceAction::MARK_CONFIRM,
             ]);
             $this->fail('System admin confirmed attendance without managing the team.');
-        } catch (ValidationException $exception) {
-            $this->assertArrayHasKey('marks', $exception->errors());
+        } catch (ValidationException $validationException) {
+            $this->assertArrayHasKey('marks', $validationException->errors());
         }
 
         try {
@@ -115,8 +115,8 @@ class SystemAdminTeamPermissionsTest extends TestCase
                 ],
             ]);
             $this->fail('System admin completed a debrief without managing the team.');
-        } catch (ValidationException $exception) {
-            $this->assertArrayHasKey('debrief', $exception->errors());
+        } catch (ValidationException $validationException) {
+            $this->assertArrayHasKey('debrief', $validationException->errors());
         }
 
         $this->get(BookingResource::getUrl('create', tenant: $this->team))->assertForbidden();

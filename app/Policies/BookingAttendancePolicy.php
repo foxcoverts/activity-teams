@@ -182,6 +182,7 @@ class BookingAttendancePolicy
             ? $attendance->pivotParent
             : $attendance->booking;
         $booking->loadMissing('team');
+
         $attendance->loadMissing('user');
 
         return [$booking, $attendance->user];

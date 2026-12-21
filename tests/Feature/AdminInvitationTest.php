@@ -86,8 +86,8 @@ class AdminInvitationTest extends TestCase
         try {
             $this->inviteAdmin('new@example.com', false, false);
             $this->fail('Expected a validation error.');
-        } catch (ValidationException $exception) {
-            $this->assertArrayHasKey('oversight', $exception->errors());
+        } catch (ValidationException $validationException) {
+            $this->assertArrayHasKey('oversight', $validationException->errors());
         }
 
         $this->assertSame(0, User::query()->where('name', 'Sam Placeholder')->count());
@@ -120,8 +120,8 @@ class AdminInvitationTest extends TestCase
         try {
             $this->inviteAdmin('gone@example.com');
             $this->fail('Expected a validation error.');
-        } catch (ValidationException $exception) {
-            $this->assertStringContainsString('suspended', $exception->errors()['email'][0]);
+        } catch (ValidationException $validationException) {
+            $this->assertStringContainsString('suspended', $validationException->errors()['email'][0]);
         }
 
         $this->assertSame(0, User::query()->where('name', 'Sam Placeholder')->count());
@@ -134,8 +134,8 @@ class AdminInvitationTest extends TestCase
         try {
             $this->inviteAdmin('there@example.com');
             $this->fail('Expected a validation error.');
-        } catch (ValidationException $exception) {
-            $this->assertStringContainsString('already has an account', $exception->errors()['email'][0]);
+        } catch (ValidationException $validationException) {
+            $this->assertStringContainsString('already has an account', $validationException->errors()['email'][0]);
         }
 
         $this->assertSame(0, User::query()->where('name', 'Sam Placeholder')->count());
@@ -313,8 +313,8 @@ class AdminInvitationTest extends TestCase
         try {
             app(SendTeamInvitationAction::class)->sendAdmin($this->admin, $placeholder, 'new@example.com');
             $this->fail('Expected a validation error.');
-        } catch (ValidationException $exception) {
-            $this->assertStringContainsString('suspended', $exception->errors()['email'][0]);
+        } catch (ValidationException $validationException) {
+            $this->assertStringContainsString('suspended', $validationException->errors()['email'][0]);
         }
 
         Notification::assertSentTimes(TeamInvitationNotification::class, 1);

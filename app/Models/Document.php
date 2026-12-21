@@ -50,7 +50,11 @@ use Spatie\Activitylog\Support\LogOptions;
 class Document extends Model
 {
     /** @use HasFactory<DocumentFactory> */
-    use HasFactory, HasUlids, LogsActivity, SoftDeletes;
+    use HasFactory;
+
+    use HasUlids;
+    use LogsActivity;
+    use SoftDeletes;
 
     protected $fillable = [
         'title',

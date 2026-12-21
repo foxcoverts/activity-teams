@@ -27,9 +27,9 @@ class LegacyVerifyCommand extends Command
         try {
             $legacy = DB::connection('legacy');
             $legacy->getPdo();
-        } catch (Throwable $exception) {
+        } catch (Throwable $throwable) {
             $this->error('Cannot connect to the legacy database. Set LEGACY_DB_* in the environment.');
-            $this->line($exception->getMessage());
+            $this->line($throwable->getMessage());
 
             return self::FAILURE;
         }

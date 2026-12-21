@@ -100,6 +100,7 @@ class AccountPrivacyTest extends TestCase
         $manager = User::factory()->teamManager($team)->deleted()->create(['name' => 'Deleted Manager']);
 
         $manager = User::withTrashed()->findOrFail($manager->id);
+
         $membership = $manager->memberships()->firstOrFail();
 
         $this->assertTrue($admin->can('view', $manager));

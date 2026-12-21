@@ -410,10 +410,10 @@ class VenueTest extends TestCase
             $blank->notes = 'Updated notes';
             $blank->save();
             $this->fail('A blank namesake was saved after a postcoded twin existed.');
-        } catch (ValidationException $exception) {
+        } catch (ValidationException $validationException) {
             $this->assertSame(
                 'Add a postcode. "Fox Hall" already exists (AB1 2CD).',
-                $exception->errors()['postcode'][0],
+                $validationException->errors()['postcode'][0],
             );
         }
     }
@@ -425,10 +425,10 @@ class VenueTest extends TestCase
         try {
             Venue::create(['name' => ' fOX hALL ']);
             $this->fail('A duplicate blank catalog venue name was accepted.');
-        } catch (ValidationException $exception) {
+        } catch (ValidationException $validationException) {
             $this->assertSame(
                 'Add a postcode. "Fox Hall" already exists without a postcode.',
-                $exception->errors()['postcode'][0],
+                $validationException->errors()['postcode'][0],
             );
         }
 

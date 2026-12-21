@@ -34,7 +34,9 @@ use Illuminate\Support\Carbon;
 class EquipmentSet extends Model
 {
     /** @use HasFactory<EquipmentSetFactory> */
-    use HasFactory, HasUlids;
+    use HasFactory;
+
+    use HasUlids;
 
     protected $fillable = [
         'team_id',

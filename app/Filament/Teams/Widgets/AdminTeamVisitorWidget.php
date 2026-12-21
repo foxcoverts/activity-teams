@@ -47,8 +47,8 @@ class AdminTeamVisitorWidget extends Widget
     {
         try {
             return ['failed' => false, ...$this->sectionData()];
-        } catch (Throwable $e) {
-            report($e);
+        } catch (Throwable $throwable) {
+            report($throwable);
 
             return ['failed' => true];
         }

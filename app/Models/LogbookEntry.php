@@ -41,7 +41,9 @@ use Illuminate\Support\Carbon;
 class LogbookEntry extends Model
 {
     /** @use HasFactory<LogbookEntryFactory> */
-    use HasFactory, HasUlids;
+    use HasFactory;
+
+    use HasUlids;
 
     protected $fillable = [
         'user_id',
