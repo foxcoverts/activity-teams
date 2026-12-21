@@ -168,7 +168,7 @@ class TimelineProvider extends ServiceProvider
             ->map(fn (string $clause): string => '<li>'.trim((string) str($clause)->inlineMarkdown()).'</li>')
             ->implode('').'</ul>';
 
-        return new HtmlString((string) $intro.$list);
+        return new HtmlString($intro.$list);
     }
 
     /**

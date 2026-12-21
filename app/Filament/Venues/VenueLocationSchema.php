@@ -468,6 +468,6 @@ class VenueLocationSchema
 
     private static function newVenuePin(Get $get): string
     {
-        return (string) $get('latitude').', '.(string) $get('longitude');
+        return $get('latitude').', '.$get('longitude');
     }
 }

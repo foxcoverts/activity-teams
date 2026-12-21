@@ -17,7 +17,7 @@ class InboundMailFactory extends Factory
     public function definition(): array
     {
         $from = fake()->safeEmail();
-        $to = 'booking+'.(string) Str::ulid().'@climbfoxcoverts.co.uk';
+        $to = 'booking+'.Str::ulid().'@climbfoxcoverts.co.uk';
         $subject = fake()->sentence(4);
 
         $text = fake()->paragraph();
