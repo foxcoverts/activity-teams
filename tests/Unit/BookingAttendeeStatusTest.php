@@ -44,41 +44,39 @@ class BookingAttendeeStatusTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: BookingAttendeeStatus, 1: BookingAttendeeStatus, 2: BookingAttendeeStatus}>
+     * @return \Iterator<string, array{BookingAttendeeStatus, BookingAttendeeStatus, BookingAttendeeStatus}>
      */
-    public static function reconcileCases(): array
+    public static function reconcileCases(): \Iterator
     {
-        return [
-            'same answer' => [
-                BookingAttendeeStatus::Accepted,
-                BookingAttendeeStatus::Accepted,
-                BookingAttendeeStatus::Accepted,
-            ],
-            'other unanswered' => [
-                BookingAttendeeStatus::Accepted,
-                BookingAttendeeStatus::NeedsAction,
-                BookingAttendeeStatus::Accepted,
-            ],
-            'account unanswered' => [
-                BookingAttendeeStatus::NeedsAction,
-                BookingAttendeeStatus::Declined,
-                BookingAttendeeStatus::Declined,
-            ],
-            'both unanswered' => [
-                BookingAttendeeStatus::NeedsAction,
-                BookingAttendeeStatus::NeedsAction,
-                BookingAttendeeStatus::NeedsAction,
-            ],
-            'conflicting accepted and declined' => [
-                BookingAttendeeStatus::Declined,
-                BookingAttendeeStatus::Accepted,
-                BookingAttendeeStatus::NeedsAction,
-            ],
-            'conflicting accepted and tentative' => [
-                BookingAttendeeStatus::Accepted,
-                BookingAttendeeStatus::Tentative,
-                BookingAttendeeStatus::NeedsAction,
-            ],
+        yield 'same answer' => [
+            BookingAttendeeStatus::Accepted,
+            BookingAttendeeStatus::Accepted,
+            BookingAttendeeStatus::Accepted,
+        ];
+        yield 'other unanswered' => [
+            BookingAttendeeStatus::Accepted,
+            BookingAttendeeStatus::NeedsAction,
+            BookingAttendeeStatus::Accepted,
+        ];
+        yield 'account unanswered' => [
+            BookingAttendeeStatus::NeedsAction,
+            BookingAttendeeStatus::Declined,
+            BookingAttendeeStatus::Declined,
+        ];
+        yield 'both unanswered' => [
+            BookingAttendeeStatus::NeedsAction,
+            BookingAttendeeStatus::NeedsAction,
+            BookingAttendeeStatus::NeedsAction,
+        ];
+        yield 'conflicting accepted and declined' => [
+            BookingAttendeeStatus::Declined,
+            BookingAttendeeStatus::Accepted,
+            BookingAttendeeStatus::NeedsAction,
+        ];
+        yield 'conflicting accepted and tentative' => [
+            BookingAttendeeStatus::Accepted,
+            BookingAttendeeStatus::Tentative,
+            BookingAttendeeStatus::NeedsAction,
         ];
     }
 
@@ -92,17 +90,15 @@ class BookingAttendeeStatusTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: string, 1: ?BookingAttendeeStatus}>
+     * @return \Iterator<string, array{string, BookingAttendeeStatus|null}>
      */
-    public static function partStatCases(): array
+    public static function partStatCases(): \Iterator
     {
-        return [
-            'ACCEPTED' => ['ACCEPTED', BookingAttendeeStatus::Accepted],
-            'DECLINED' => ['DECLINED', BookingAttendeeStatus::Declined],
-            'NEEDS-ACTION' => ['NEEDS-ACTION', BookingAttendeeStatus::NeedsAction],
-            'TENTATIVE' => ['TENTATIVE', BookingAttendeeStatus::Tentative],
-            'unknown' => ['UNKNOWN', null],
-        ];
+        yield 'ACCEPTED' => ['ACCEPTED', BookingAttendeeStatus::Accepted];
+        yield 'DECLINED' => ['DECLINED', BookingAttendeeStatus::Declined];
+        yield 'NEEDS-ACTION' => ['NEEDS-ACTION', BookingAttendeeStatus::NeedsAction];
+        yield 'TENTATIVE' => ['TENTATIVE', BookingAttendeeStatus::Tentative];
+        yield 'unknown' => ['UNKNOWN', null];
     }
 
     #[DataProvider('partStatCases')]

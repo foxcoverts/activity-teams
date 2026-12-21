@@ -20,18 +20,16 @@ class TourNavigatorTest extends TestCase
     private const string OtherPage = Dashboard::class;
 
     /**
-     * @return array<string, array{list<class-string>, ?string, bool}>
+     * @return \Iterator<string, array{list<class-string>, string|null, bool}>
      */
-    public static function pageMatches(): array
+    public static function pageMatches(): \Iterator
     {
-        return [
-            'global tour on any page' => [[], self::OtherPage, true],
-            'global tour without a page' => [[], null, false],
-            'global tour with an empty page' => [[], '', false],
-            'listed page' => [[self::ListPage, self::ViewPage], self::ViewPage, true],
-            'unlisted page' => [[self::ListPage], self::OtherPage, false],
-            'listed tour without a page' => [[self::ListPage], null, false],
-        ];
+        yield 'global tour on any page' => [[], self::OtherPage, true];
+        yield 'global tour without a page' => [[], null, false];
+        yield 'global tour with an empty page' => [[], '', false];
+        yield 'listed page' => [[self::ListPage, self::ViewPage], self::ViewPage, true];
+        yield 'unlisted page' => [[self::ListPage], self::OtherPage, false];
+        yield 'listed tour without a page' => [[self::ListPage], null, false];
     }
 
     /**
@@ -78,20 +76,18 @@ class TourNavigatorTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string, bool}>
+     * @return \Iterator<string, array{string, bool}>
      */
-    public static function searches(): array
+    public static function searches(): \Iterator
     {
-        return [
-            'label' => ['respond', true],
-            'label in another case' => ['RESPOND', true],
-            'keyword' => ['rsvp', true],
-            'part of a keyword' => ['invit', true],
-            'surrounding spaces' => ['  rsvp  ', true],
-            'unrelated' => ['equipment', false],
-            'blank' => ['   ', false],
-            'empty' => ['', false],
-        ];
+        yield 'label' => ['respond', true];
+        yield 'label in another case' => ['RESPOND', true];
+        yield 'keyword' => ['rsvp', true];
+        yield 'part of a keyword' => ['invit', true];
+        yield 'surrounding spaces' => ['  rsvp  ', true];
+        yield 'unrelated' => ['equipment', false];
+        yield 'blank' => ['   ', false];
+        yield 'empty' => ['', false];
     }
 
     #[DataProvider('searches')]

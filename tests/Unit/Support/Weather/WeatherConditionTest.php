@@ -18,29 +18,27 @@ class WeatherConditionTest extends TestCase
     }
 
     /**
-     * @return array<string, array{int, WeatherCondition}>
+     * @return \Iterator<string, array{int, WeatherCondition}>
      */
-    public static function wmoCodeProvider(): array
+    public static function wmoCodeProvider(): \Iterator
     {
-        return [
-            'clear sky' => [0, WeatherCondition::ClearSky],
-            'mainly clear' => [1, WeatherCondition::PartlySunny],
-            'partly cloudy' => [2, WeatherCondition::PartlySunny],
-            'overcast' => [3, WeatherCondition::Cloudy],
-            'fog' => [45, WeatherCondition::Foggy],
-            'rime fog' => [48, WeatherCondition::Foggy],
-            'light drizzle' => [51, WeatherCondition::Drizzle],
-            'freezing drizzle' => [57, WeatherCondition::Drizzle],
-            'slight rain' => [61, WeatherCondition::LightRain],
-            'slight rain showers' => [80, WeatherCondition::LightRain],
-            'moderate rain' => [63, WeatherCondition::Rain],
-            'heavy rain showers' => [82, WeatherCondition::Rain],
-            'slight snow' => [71, WeatherCondition::Snow],
-            'snow showers' => [86, WeatherCondition::Snow],
-            'thunderstorm' => [95, WeatherCondition::Thunderstorm],
-            'thunderstorm with hail' => [99, WeatherCondition::Thunderstorm],
-            'unknown falls back to cloudy' => [999, WeatherCondition::Cloudy],
-        ];
+        yield 'clear sky' => [0, WeatherCondition::ClearSky];
+        yield 'mainly clear' => [1, WeatherCondition::PartlySunny];
+        yield 'partly cloudy' => [2, WeatherCondition::PartlySunny];
+        yield 'overcast' => [3, WeatherCondition::Cloudy];
+        yield 'fog' => [45, WeatherCondition::Foggy];
+        yield 'rime fog' => [48, WeatherCondition::Foggy];
+        yield 'light drizzle' => [51, WeatherCondition::Drizzle];
+        yield 'freezing drizzle' => [57, WeatherCondition::Drizzle];
+        yield 'slight rain' => [61, WeatherCondition::LightRain];
+        yield 'slight rain showers' => [80, WeatherCondition::LightRain];
+        yield 'moderate rain' => [63, WeatherCondition::Rain];
+        yield 'heavy rain showers' => [82, WeatherCondition::Rain];
+        yield 'slight snow' => [71, WeatherCondition::Snow];
+        yield 'snow showers' => [86, WeatherCondition::Snow];
+        yield 'thunderstorm' => [95, WeatherCondition::Thunderstorm];
+        yield 'thunderstorm with hail' => [99, WeatherCondition::Thunderstorm];
+        yield 'unknown falls back to cloudy' => [999, WeatherCondition::Cloudy];
     }
 
     public function test_every_condition_has_label_lucide_icon_and_color(): void

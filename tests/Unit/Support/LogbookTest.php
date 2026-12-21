@@ -71,29 +71,27 @@ class LogbookTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string, ?string, string, bool}>
+     * @return \Iterator<string, array{string, string|null, string, bool}>
      */
-    public static function sessionDayCases(): array
+    public static function sessionDayCases(): \Iterator
     {
-        return [
-            'null end' => ['2026-11-10 12:00:00', null, 'UTC', false],
-            'same calendar day' => ['2026-11-10 12:00:00', '2026-11-10 18:00:00', 'UTC', true],
-            'previous day' => ['2026-11-10 12:00:00', '2026-11-09 18:00:00', 'UTC', true],
-            'future day' => ['2026-11-10 12:00:00', '2026-11-11 09:00:00', 'UTC', false],
-            // 02:00 UTC on the 11th is still the 10th evening in New York.
-            'due while still previous evening in timezone' => [
-                '2026-11-11 02:00:00',
-                '2026-11-10 20:00:00',
-                'America/New_York',
-                true,
-            ],
-            // Session ends after midnight local while "now" is still the previous UTC morning.
-            'not due until local session day' => [
-                '2026-11-10 12:00:00',
-                '2026-11-11 18:00:00',
-                'Europe/London',
-                false,
-            ],
+        yield 'null end' => ['2026-11-10 12:00:00', null, 'UTC', false];
+        yield 'same calendar day' => ['2026-11-10 12:00:00', '2026-11-10 18:00:00', 'UTC', true];
+        yield 'previous day' => ['2026-11-10 12:00:00', '2026-11-09 18:00:00', 'UTC', true];
+        yield 'future day' => ['2026-11-10 12:00:00', '2026-11-11 09:00:00', 'UTC', false];
+        // 02:00 UTC on the 11th is still the 10th evening in New York.
+        yield 'due while still previous evening in timezone' => [
+            '2026-11-11 02:00:00',
+            '2026-11-10 20:00:00',
+            'America/New_York',
+            true,
+        ];
+        // Session ends after midnight local while "now" is still the previous UTC morning.
+        yield 'not due until local session day' => [
+            '2026-11-10 12:00:00',
+            '2026-11-11 18:00:00',
+            'Europe/London',
+            false,
         ];
     }
 

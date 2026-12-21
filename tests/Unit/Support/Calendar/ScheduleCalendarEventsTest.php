@@ -77,14 +77,12 @@ class ScheduleCalendarEventsTest extends TestCase
     }
 
     /**
-     * @return array<string, array{PastBookingAttendeeStatus, BookingAttendeeStatus}>
+     * @return \Iterator<string, array{PastBookingAttendeeStatus, BookingAttendeeStatus}>
      */
-    public static function pastAttendeeStatusCases(): array
+    public static function pastAttendeeStatusCases(): \Iterator
     {
-        return [
-            'accepted' => [PastBookingAttendeeStatus::Accepted, BookingAttendeeStatus::Accepted],
-            'tentative' => [PastBookingAttendeeStatus::Tentative, BookingAttendeeStatus::Tentative],
-        ];
+        yield 'accepted' => [PastBookingAttendeeStatus::Accepted, BookingAttendeeStatus::Accepted];
+        yield 'tentative' => [PastBookingAttendeeStatus::Tentative, BookingAttendeeStatus::Tentative];
     }
 
     public function test_accepted_tasks_do_not_use_a_completed_tick_icon(): void

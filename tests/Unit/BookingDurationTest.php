@@ -11,16 +11,14 @@ use PHPUnit\Framework\TestCase;
 class BookingDurationTest extends TestCase
 {
     /**
-     * @return array<string, array{int, int, int}>
+     * @return \Iterator<string, array{int, int, int}>
      */
-    public static function durations(): array
+    public static function durations(): \Iterator
     {
-        return [
-            'quarter hour' => [15, 0, 15],
-            'hour and a half' => [90, 1, 30],
-            'two hours' => [120, 2, 0],
-            'a full day' => [1440, 24, 0],
-        ];
+        yield 'quarter hour' => [15, 0, 15];
+        yield 'hour and a half' => [90, 1, 30];
+        yield 'two hours' => [120, 2, 0];
+        yield 'a full day' => [1440, 24, 0];
     }
 
     #[DataProvider('durations')]

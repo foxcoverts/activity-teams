@@ -12,18 +12,16 @@ use PHPUnit\Framework\TestCase;
 class PasswordPolicyTest extends TestCase
 {
     /**
-     * @return array<string, array{string, bool}>
+     * @return \Iterator<string, array{string, bool}>
      */
-    public static function environments(): array
+    public static function environments(): \Iterator
     {
-        return [
-            'local' => ['local', true],
-            'testing' => ['testing', true],
-            'production' => ['production', false],
-            'staging' => ['staging', false],
-            'mistyped' => ['prod', false],
-            'empty' => ['', false],
-        ];
+        yield 'local' => ['local', true];
+        yield 'testing' => ['testing', true];
+        yield 'production' => ['production', false];
+        yield 'staging' => ['staging', false];
+        yield 'mistyped' => ['prod', false];
+        yield 'empty' => ['', false];
     }
 
     #[DataProvider('environments')]

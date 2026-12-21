@@ -79,14 +79,12 @@ class AuthenticationTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: string}>
+     * @return \Iterator<string, array{string}>
      */
-    public static function rolesWithoutAdminAccess(): array
+    public static function rolesWithoutAdminAccess(): \Iterator
     {
-        return [
-            'team member' => ['teamMember'],
-            'team manager' => ['teamManager'],
-        ];
+        yield 'team member' => ['teamMember'];
+        yield 'team manager' => ['teamManager'];
     }
 
     #[DataProvider('rolesWithoutAdminAccess')]
@@ -132,14 +130,12 @@ class AuthenticationTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: string}>
+     * @return \Iterator<string, array{string}>
      */
-    public static function suspendedSiteAccessRoles(): array
+    public static function suspendedSiteAccessRoles(): \Iterator
     {
-        return [
-            'system admin' => ['systemAdmin'],
-            'oversight' => ['oversight'],
-        ];
+        yield 'system admin' => ['systemAdmin'];
+        yield 'oversight' => ['oversight'];
     }
 
     #[DataProvider('suspendedSiteAccessRoles')]
@@ -153,14 +149,12 @@ class AuthenticationTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: string}>
+     * @return \Iterator<string, array{string}>
      */
-    public static function panelsWithoutTheirOwnLogin(): array
+    public static function panelsWithoutTheirOwnLogin(): \Iterator
     {
-        return [
-            'teams' => ['/teams'],
-            'admin' => ['/admin'],
-        ];
+        yield 'teams' => ['/teams'];
+        yield 'admin' => ['/admin'];
     }
 
     #[DataProvider('panelsWithoutTheirOwnLogin')]

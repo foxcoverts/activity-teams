@@ -17,16 +17,14 @@ class MobileUrlTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: string, 1: string}>
+     * @return \Iterator<string, array{string, string}>
      */
-    public static function filamentBookingPaths(): array
+    public static function filamentBookingPaths(): \Iterator
     {
-        return [
-            'relative view' => ['/teams/foxes/bookings/01bookingulid0000000000000', '/m/bookings/01bookingulid0000000000000'],
-            'trailing slash stripped' => ['/teams/foxes/bookings/01bookingulid0000000000000/', '/m/bookings/01bookingulid0000000000000'],
-            'list' => ['/teams/foxes/bookings', '/m/bookings'],
-            'query ignored for path' => ['/teams/foxes/bookings/01bookingulid0000000000000?tab=comments', '/m/bookings/01bookingulid0000000000000'],
-        ];
+        yield 'relative view' => ['/teams/foxes/bookings/01bookingulid0000000000000', '/m/bookings/01bookingulid0000000000000'];
+        yield 'trailing slash stripped' => ['/teams/foxes/bookings/01bookingulid0000000000000/', '/m/bookings/01bookingulid0000000000000'];
+        yield 'list' => ['/teams/foxes/bookings', '/m/bookings'];
+        yield 'query ignored for path' => ['/teams/foxes/bookings/01bookingulid0000000000000?tab=comments', '/m/bookings/01bookingulid0000000000000'];
     }
 
     #[DataProvider('memberPanelPaths')]
@@ -36,16 +34,14 @@ class MobileUrlTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: string, 1: string}>
+     * @return \Iterator<string, array{string, string}>
      */
-    public static function memberPanelPaths(): array
+    public static function memberPanelPaths(): \Iterator
     {
-        return [
-            'dashboard' => ['/dashboard', '/m'],
-            'bookings' => ['/bookings?tab=invites', '/m/bookings'],
-            'inbox' => ['/inbox', '/m/inbox'],
-            'inbox notice' => ['/inbox/01noticeulid00000000000000', '/m/inbox/01noticeulid00000000000000'],
-        ];
+        yield 'dashboard' => ['/dashboard', '/m'];
+        yield 'bookings' => ['/bookings?tab=invites', '/m/bookings'];
+        yield 'inbox' => ['/inbox', '/m/inbox'];
+        yield 'inbox notice' => ['/inbox/01noticeulid00000000000000', '/m/inbox/01noticeulid00000000000000'];
     }
 
     public function test_booking_edit_and_create_stay_on_filament(): void

@@ -88,15 +88,13 @@ class NewsPostsTest extends TestCase
     }
 
     /**
-     * @return array<int, string[]>
+     * @return \Iterator<int, string[]>
      */
-    public static function provideNewsPostStatuses(): array
+    public static function provideNewsPostStatuses(): \Iterator
     {
-        return [
-            ['draft', 'Draft'],
-            ['published', 'Published'],
-            ['scheduled', 'Scheduled'],
-        ];
+        yield ['draft', 'Draft'];
+        yield ['published', 'Published'];
+        yield ['scheduled', 'Scheduled'];
     }
 
     /** @param  'draft'|'published'|'scheduled'  $status */

@@ -117,15 +117,13 @@ class BookingChangeSummaryTest extends TestCase
     }
 
     /**
-     * @return array<string, array{BookingStatus, string}>
+     * @return \Iterator<string, array{BookingStatus, string}>
      */
-    public static function statusLabelCases(): array
+    public static function statusLabelCases(): \Iterator
     {
-        return [
-            'confirmed' => [BookingStatus::Confirmed, 'Confirmed'],
-            'tentative' => [BookingStatus::Tentative, 'Tentative'],
-            'cancelled' => [BookingStatus::Cancelled, 'Cancelled'],
-        ];
+        yield 'confirmed' => [BookingStatus::Confirmed, 'Confirmed'];
+        yield 'tentative' => [BookingStatus::Tentative, 'Tentative'];
+        yield 'cancelled' => [BookingStatus::Cancelled, 'Cancelled'];
     }
 
     public function test_lead_instructor_name_from_relation(): void

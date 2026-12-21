@@ -47,43 +47,41 @@ class MemberDashboardTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string, string, string, bool}>
+     * @return \Iterator<string, array{string, string, string, bool}>
      */
-    public static function windowCases(): array
+    public static function windowCases(): \Iterator
     {
         // now 2026-11-03 23:30 UTC: Tokyo local day is 4 Nov, London still 3 Nov.
         // Seven days from Tokyo start includes 10 Nov; from London it does not.
-        return [
-            'tokyo booking inside its seven-day window' => [
-                '2026-11-03 23:30:00',
-                '2026-11-10 14:00:00',
-                'Asia/Tokyo',
-                true,
-            ],
-            'london booking outside its seven-day window' => [
-                '2026-11-03 23:30:00',
-                '2026-11-10 14:00:00',
-                'Europe/London',
-                false,
-            ],
-            'booking ending at window start is still inside' => [
-                '2026-11-03 12:00:00',
-                '2026-11-02 22:00:00',
-                'UTC',
-                true,
-            ],
-            'booking starting at the far edge of the window is outside' => [
-                '2026-11-03 12:00:00',
-                '2026-11-10 00:00:00',
-                'UTC',
-                false,
-            ],
-            'booking starting just inside the far edge is inside' => [
-                '2026-11-03 12:00:00',
-                '2026-11-09 23:00:00',
-                'UTC',
-                true,
-            ],
+        yield 'tokyo booking inside its seven-day window' => [
+            '2026-11-03 23:30:00',
+            '2026-11-10 14:00:00',
+            'Asia/Tokyo',
+            true,
+        ];
+        yield 'london booking outside its seven-day window' => [
+            '2026-11-03 23:30:00',
+            '2026-11-10 14:00:00',
+            'Europe/London',
+            false,
+        ];
+        yield 'booking ending at window start is still inside' => [
+            '2026-11-03 12:00:00',
+            '2026-11-02 22:00:00',
+            'UTC',
+            true,
+        ];
+        yield 'booking starting at the far edge of the window is outside' => [
+            '2026-11-03 12:00:00',
+            '2026-11-10 00:00:00',
+            'UTC',
+            false,
+        ];
+        yield 'booking starting just inside the far edge is inside' => [
+            '2026-11-03 12:00:00',
+            '2026-11-09 23:00:00',
+            'UTC',
+            true,
         ];
     }
 

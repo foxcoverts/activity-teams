@@ -501,13 +501,11 @@ class ReportIncidentTest extends TestCase
         $this->assertTrue($nonMinorInjury->isRIDDOR());
     }
 
-    /** @return array<string, array{string, string}> */
-    public static function malformedDates(): array
+    /** @return \Iterator<string, array{string, string}> */
+    public static function malformedDates(): \Iterator
     {
-        return [
-            'incident' => ['date', 'The incident date and time could not be parsed.'],
-            'birth' => ['injured_dob', 'The injured person date of birth could not be parsed.'],
-        ];
+        yield 'incident' => ['date', 'The incident date and time could not be parsed.'];
+        yield 'birth' => ['injured_dob', 'The injured person date of birth could not be parsed.'];
     }
 
     #[DataProvider('malformedDates')]
