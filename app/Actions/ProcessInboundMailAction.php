@@ -232,14 +232,6 @@ class ProcessInboundMailAction
             return $this->queueForReview($mail, $posted['detail']);
         }
 
-        if ($posted['comment'] !== null) {
-            return $this->markHandled(
-                $mail,
-                $resent ? InboundMailOutcome::Resent : InboundMailOutcome::Applied,
-                $successDetail,
-            );
-        }
-
         return $this->markHandled(
             $mail,
             $resent ? InboundMailOutcome::Resent : InboundMailOutcome::Applied,
