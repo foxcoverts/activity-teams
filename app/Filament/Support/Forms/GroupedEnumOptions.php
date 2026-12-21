@@ -63,6 +63,9 @@ final readonly class GroupedEnumOptions implements Arrayable
         $this->colors = $colors;
     }
 
+    /**
+     * @return array<array-key, string|Htmlable|array<array-key, string|Htmlable>>
+     */
     public function toArray(): array
     {
         return $this->options;

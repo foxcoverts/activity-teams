@@ -13,6 +13,7 @@ use App\Filament\Admin\Resources\Audiences\Tables\AudiencesTable;
 use App\Models\Audience;
 use App\Models\User;
 use BackedEnum;
+use Filament\Resources\Pages\PageRegistration;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -59,6 +60,9 @@ class AudienceResource extends Resource
         ];
     }
 
+    /**
+     * @return array<string, PageRegistration>
+     */
     public static function getPages(): array
     {
         return [

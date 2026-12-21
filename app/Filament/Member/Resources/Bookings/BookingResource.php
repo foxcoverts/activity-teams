@@ -13,6 +13,7 @@ use App\Models\Booking;
 use App\Tours\TourTarget;
 use BackedEnum;
 use Filament\Actions\ViewAction;
+use Filament\Resources\Pages\PageRegistration;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -111,6 +112,9 @@ class BookingResource extends Resource
             ->defaultSort('start_at');
     }
 
+    /**
+     * @return PageRegistration[]
+     */
     public static function getPages(): array
     {
         return [

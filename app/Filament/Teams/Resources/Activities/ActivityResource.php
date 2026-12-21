@@ -15,6 +15,7 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
+use Filament\Resources\Pages\PageRegistration;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -176,6 +177,9 @@ class ActivityResource extends Resource
             ]);
     }
 
+    /**
+     * @return PageRegistration[]
+     */
     public static function getPages(): array
     {
         return [

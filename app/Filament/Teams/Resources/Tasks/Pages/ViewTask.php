@@ -15,6 +15,7 @@ use App\Livewire\TaskRelatedBookings;
 use App\Models\Task;
 use App\Models\User;
 use App\Support\MarkSubjectInboxRead;
+use Filament\Actions\ActionGroup;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Grid;
@@ -148,6 +149,9 @@ class ViewTask extends ViewRecord
             ]);
     }
 
+    /**
+     * @return ActionGroup[]
+     */
     protected function getHeaderActions(): array
     {
         return [

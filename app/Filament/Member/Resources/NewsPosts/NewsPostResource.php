@@ -8,6 +8,7 @@ use App\Filament\Support\GlobalSearchDetail;
 use App\Models\NewsPost;
 use App\Models\User;
 use BackedEnum;
+use Filament\Resources\Pages\PageRegistration;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
@@ -97,6 +98,9 @@ class NewsPostResource extends Resource
         return $table->defaultSort('published_at', 'desc');
     }
 
+    /**
+     * @return PageRegistration[]
+     */
     public static function getPages(): array
     {
         return [

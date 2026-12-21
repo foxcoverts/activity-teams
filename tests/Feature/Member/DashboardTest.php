@@ -54,6 +54,9 @@ class DashboardTest extends TestCase
         $this->actingAs($this->member);
     }
 
+    /**
+     * @param  array<string, string|null>  $attributes
+     */
     private function booking(string $start, ?BookingAttendeeStatus $status, array $attributes = []): Booking
     {
         $booking = Booking::factory()

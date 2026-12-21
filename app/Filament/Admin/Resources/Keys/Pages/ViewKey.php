@@ -10,6 +10,9 @@ class ViewKey extends ViewRecord
 {
     protected static string $resource = KeyResource::class;
 
+    /**
+     * @return EditAction[]
+     */
     protected function getHeaderActions(): array
     {
         return [

@@ -18,6 +18,9 @@ class ListBookings extends ListRecords
         return [];
     }
 
+    /**
+     * @return array<string, Tab>
+     */
     public function getTabs(): array
     {
         return [

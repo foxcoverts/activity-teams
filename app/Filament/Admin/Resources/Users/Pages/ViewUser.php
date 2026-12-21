@@ -10,6 +10,7 @@ use App\Models\User;
 use Filament\Actions\EditAction;
 use Filament\Actions\RestoreAction;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Support\Components\ViewComponent;
 
 class ViewUser extends ViewRecord
 {
@@ -17,6 +18,9 @@ class ViewUser extends ViewRecord
 
     protected static string $resource = UserResource::class;
 
+    /**
+     * @return ViewComponent[]
+     */
     protected function getHeaderActions(): array
     {
         $record = $this->getRecord();

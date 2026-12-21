@@ -7,12 +7,16 @@ use App\Filament\Admin\Resources\Locks\LockResource;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Support\Components\ViewComponent;
 use Filament\Support\Icons\Heroicon;
 
 class ListLocks extends ListRecords
 {
     protected static string $resource = LockResource::class;
 
+    /**
+     * @return ViewComponent[]
+     */
     protected function getHeaderActions(): array
     {
         return [

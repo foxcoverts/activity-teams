@@ -12,6 +12,9 @@ class ListIssuedMerchandises extends ListRecords
 {
     protected static string $resource = IssuedMerchandiseResource::class;
 
+    /**
+     * @return CreateAction[]
+     */
     protected function getHeaderActions(): array
     {
         $canRecordGift = $this->teamHasVariants();

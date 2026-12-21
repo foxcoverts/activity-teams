@@ -12,6 +12,9 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class ActivityAudienceFactory extends Factory
 {
+    /**
+     * @return array<string, Factory>
+     */
     public function definition(): array
     {
         return [

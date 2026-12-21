@@ -25,6 +25,9 @@ class ViewBookingDebrief extends ViewRecord
         ];
     }
 
+    /**
+     * @return Action[]
+     */
     protected function getHeaderActions(): array
     {
         return [

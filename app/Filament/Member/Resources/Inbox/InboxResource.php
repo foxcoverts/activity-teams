@@ -9,6 +9,7 @@ use App\Filament\Member\Resources\Inbox\Tables\NotificationsTable;
 use App\Models\InboxNotification;
 use App\Models\User;
 use BackedEnum;
+use Filament\Resources\Pages\PageRegistration;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
@@ -52,6 +53,9 @@ class InboxResource extends Resource
             ->where('notifiable_id', $user instanceof User ? $user->getKey() : null);
     }
 
+    /**
+     * @return array<string, PageRegistration>
+     */
     public static function getPages(): array
     {
         return [

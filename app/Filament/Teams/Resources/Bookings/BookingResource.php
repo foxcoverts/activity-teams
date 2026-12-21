@@ -14,6 +14,7 @@ use App\Filament\Teams\Resources\Bookings\Tables\BookingsTable;
 use App\Models\Booking;
 use App\Models\User;
 use BackedEnum;
+use Filament\Resources\Pages\PageRegistration;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -84,6 +85,9 @@ class BookingResource extends Resource
         ];
     }
 
+    /**
+     * @return array<string, PageRegistration>
+     */
     public static function getPages(): array
     {
         return [

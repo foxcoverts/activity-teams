@@ -78,6 +78,9 @@ class ContactFields
             ->default(false);
     }
 
+    /**
+     * @return array<string, mixed[]|Heroicon::ExclamationCircle|string>
+     */
     public static function emailVerifiedHint(User $user): array
     {
         $verified = $user->hasVerifiedEmail();

@@ -13,6 +13,9 @@ class ListTasks extends ListRecords
 
     protected static string $resource = TaskResource::class;
 
+    /**
+     * @return CreateAction[]
+     */
     protected function getHeaderActions(): array
     {
         return [

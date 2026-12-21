@@ -12,6 +12,9 @@ class ListDocuments extends ListRecords
 
     protected string $view = 'filament.resources.documents.list-documents';
 
+    /**
+     * @return CreateAction[]
+     */
     protected function getHeaderActions(): array
     {
         return [

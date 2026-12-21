@@ -12,6 +12,9 @@ class ListNewsPosts extends ListRecords
 
     protected string $view = 'filament.resources.news-posts.list-news-posts';
 
+    /**
+     * @return CreateAction[]
+     */
     protected function getHeaderActions(): array
     {
         return [

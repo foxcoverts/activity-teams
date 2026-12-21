@@ -5,6 +5,7 @@ namespace App\Filament\Teams\Resources\IssuedMerchandises\Pages;
 use App\Filament\Teams\Resources\IssuedMerchandises\IssuedMerchandiseResource;
 use App\Models\IssuedMerchandise;
 use App\Models\MerchandiseItemVariant;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;
@@ -13,6 +14,9 @@ class EditIssuedMerchandise extends EditRecord
 {
     protected static string $resource = IssuedMerchandiseResource::class;
 
+    /**
+     * @return Action[]
+     */
     protected function getHeaderActions(): array
     {
         return [

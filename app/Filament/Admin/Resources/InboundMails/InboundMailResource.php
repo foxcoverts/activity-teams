@@ -10,6 +10,7 @@ use App\Filament\Admin\Resources\InboundMails\Tables\InboundMailsTable;
 use App\Models\InboundMail;
 use App\Models\User;
 use BackedEnum;
+use Filament\Resources\Pages\PageRegistration;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -79,6 +80,9 @@ class InboundMailResource extends Resource
         return InboundMailsTable::configure($table);
     }
 
+    /**
+     * @return array<string, PageRegistration>
+     */
     public static function getPages(): array
     {
         return [

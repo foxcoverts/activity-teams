@@ -84,6 +84,9 @@ class NewsPostsTest extends TestCase
             );
     }
 
+    /**
+     * @return array<int, string[]>
+     */
     public static function provideNewsPostStatuses(): array
     {
         return [

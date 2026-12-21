@@ -14,6 +14,9 @@ class ListBookings extends ListRecords
 {
     protected static string $resource = BookingResource::class;
 
+    /**
+     * @return \Filament\Actions\CreateAction[]
+     */
     protected function getHeaderActions(): array
     {
         return [
@@ -21,6 +24,9 @@ class ListBookings extends ListRecords
         ];
     }
 
+    /**
+     * @return array<string, Tab>
+     */
     public function getTabs(): array
     {
         return [

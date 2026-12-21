@@ -10,6 +10,9 @@ class ViewVenue extends ViewRecord
 {
     protected static string $resource = VenueResource::class;
 
+    /**
+     * @return EditAction[]
+     */
     protected function getHeaderActions(): array
     {
         return [

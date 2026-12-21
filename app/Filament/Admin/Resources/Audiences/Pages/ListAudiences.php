@@ -10,6 +10,9 @@ class ListAudiences extends ListRecords
 {
     protected static string $resource = AudienceResource::class;
 
+    /**
+     * @return CreateAction[]
+     */
     protected function getHeaderActions(): array
     {
         return [

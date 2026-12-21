@@ -3,6 +3,7 @@
 namespace App\Filament\Admin\Resources\Locks\Pages;
 
 use App\Filament\Admin\Resources\Locks\LockResource;
+use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\EditRecord;
@@ -11,6 +12,9 @@ class EditLock extends EditRecord
 {
     protected static string $resource = LockResource::class;
 
+    /**
+     * @return Action[]
+     */
     protected function getHeaderActions(): array
     {
         return [

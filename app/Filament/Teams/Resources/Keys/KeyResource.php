@@ -13,6 +13,7 @@ use App\Models\Team;
 use App\Models\User;
 use BackedEnum;
 use Filament\Facades\Filament;
+use Filament\Resources\Pages\PageRegistration;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -108,6 +109,9 @@ class KeyResource extends Resource
         return KeysTable::configure($table);
     }
 
+    /**
+     * @return array<string, PageRegistration>
+     */
     public static function getPages(): array
     {
         return [

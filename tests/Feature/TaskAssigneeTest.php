@@ -88,7 +88,7 @@ class TaskAssigneeTest extends TestCase
         Mail::fake();
         Queue::fake();
 
-        [$team, $manager, $member, $task] = $this->taskContext();
+        ['team' => $team, 'manager' => $manager, 'member' => $member, 'task' => $task] = $this->taskContext();
 
         $this->actingAs($manager);
         Filament::setCurrentPanel('teams');
@@ -136,7 +136,7 @@ class TaskAssigneeTest extends TestCase
         Mail::fake();
         Queue::fake();
 
-        [$team, $manager, $member, $task] = $this->taskContext();
+        ['manager' => $manager, 'member' => $member, 'task' => $task] = $this->taskContext();
 
         app(AssignTaskAction::class)($task, $member, $manager, invite: false);
         $task->refresh();
@@ -166,7 +166,7 @@ class TaskAssigneeTest extends TestCase
         Mail::fake();
         Queue::fake();
 
-        [$team, $manager, $member, $task] = $this->taskContext();
+        ['manager' => $manager, 'member' => $member, 'task' => $task] = $this->taskContext();
 
         app(AssignTaskAction::class)($task, $member, $manager, invite: false);
         Queue::fake();
@@ -199,7 +199,7 @@ class TaskAssigneeTest extends TestCase
         Mail::fake();
         Queue::fake();
 
-        [$team, $manager, $member, $task] = $this->taskContext();
+        ['manager' => $manager, 'member' => $member, 'task' => $task] = $this->taskContext();
 
         app(AssignTaskAction::class)($task, $member, $manager, invite: false);
         Queue::fake();
@@ -223,7 +223,7 @@ class TaskAssigneeTest extends TestCase
         Mail::fake();
         Queue::fake();
 
-        [$team, $manager, $member, $task] = $this->taskContext();
+        ['manager' => $manager, 'member' => $member, 'task' => $task] = $this->taskContext();
 
         app(AssignTaskAction::class)($task, $member, $manager, invite: false);
         $task->refresh()->markCalendarChannel($member);
@@ -250,7 +250,7 @@ class TaskAssigneeTest extends TestCase
         Mail::fake();
         Queue::fake();
 
-        [$team, $manager, $member, $task] = $this->taskContext();
+        ['manager' => $manager, 'member' => $member, 'task' => $task] = $this->taskContext();
 
         app(AssignTaskAction::class)($task, $member, $manager, invite: false);
         Queue::fake();
@@ -271,7 +271,7 @@ class TaskAssigneeTest extends TestCase
         Mail::fake();
         Queue::fake();
 
-        [$team, $manager, $member, $task] = $this->taskContext();
+        ['team' => $team, 'manager' => $manager, 'member' => $member, 'task' => $task] = $this->taskContext();
 
         $this->actingAs($manager);
         Filament::setCurrentPanel('teams');
@@ -288,7 +288,7 @@ class TaskAssigneeTest extends TestCase
 
     public function test_only_assignee_or_manager_can_complete_when_assigned(): void
     {
-        [$team, $manager, $assignee, $task] = $this->taskContext();
+        ['team' => $team, 'manager' => $manager, 'member' => $assignee, 'task' => $task] = $this->taskContext();
         $other = User::factory()->teamMember($team)->create();
 
         app(AssignTaskAction::class)($task, $assignee, $manager);
@@ -300,7 +300,7 @@ class TaskAssigneeTest extends TestCase
 
     public function test_system_admin_without_membership_cannot_complete_a_task(): void
     {
-        [, , , $task] = $this->taskContext();
+        ['task' => $task] = $this->taskContext();
         $admin = User::factory()->systemAdmin()->create();
 
         $this->assertFalse($admin->can('complete', $task));
@@ -308,7 +308,7 @@ class TaskAssigneeTest extends TestCase
 
     public function test_system_admin_who_manages_the_team_can_still_complete(): void
     {
-        [$team, , , $task] = $this->taskContext();
+        ['team' => $team, 'task' => $task] = $this->taskContext();
         $adminManager = User::factory()->systemAdmin()->create();
         $team->grant($adminManager, MembershipRole::Manager);
 
@@ -317,7 +317,7 @@ class TaskAssigneeTest extends TestCase
 
     public function test_person_url_falls_back_to_admin_when_subject_left_the_team(): void
     {
-        [$team, $manager] = $this->taskContext();
+        ['team' => $team, 'manager' => $manager] = $this->taskContext();
         $manager->forceFill(['is_system_admin' => true])->save();
         $former = User::factory()->teamMember($team)->create();
         $team->members()->detach($former->id);
@@ -339,7 +339,7 @@ class TaskAssigneeTest extends TestCase
 
     public function test_unassigned_tasks_remain_collaboratively_completable(): void
     {
-        [$team, , $member, $task] = $this->taskContext();
+        ['member' => $member, 'task' => $task] = $this->taskContext();
 
         $this->assertTrue($member->can('complete', $task));
     }
@@ -348,7 +348,7 @@ class TaskAssigneeTest extends TestCase
     {
         Mail::fake();
 
-        [$team, $manager, $member, $task] = $this->taskContext();
+        ['manager' => $manager, 'member' => $member, 'task' => $task] = $this->taskContext();
         app(AssignTaskAction::class)($task, $member, $manager);
         $task->refresh();
 
@@ -368,7 +368,7 @@ class TaskAssigneeTest extends TestCase
 
     public function test_inbound_accepted_reply_only_updates_partstat(): void
     {
-        [$team, $manager, $member, $task] = $this->taskContext();
+        ['manager' => $manager, 'member' => $member, 'task' => $task] = $this->taskContext();
         app(AssignTaskAction::class)($task, $member, $manager);
         $task->refresh();
 
@@ -382,7 +382,7 @@ class TaskAssigneeTest extends TestCase
 
     public function test_rota_includes_assigned_tasks_for_accepted_partstat_only(): void
     {
-        [$team, $manager, $member, $task] = $this->taskContext();
+        ['team' => $team, 'manager' => $manager, 'member' => $member, 'task' => $task] = $this->taskContext();
         $member->forceFill(['feed_token' => User::generateToken()])->save();
 
         app(AssignTaskAction::class)($task, $member, $manager);
@@ -418,7 +418,7 @@ class TaskAssigneeTest extends TestCase
         Mail::fake();
         Queue::fake();
 
-        [$team, $manager, $member, $task] = $this->taskContext();
+        ['manager' => $manager, 'member' => $member, 'task' => $task] = $this->taskContext();
         MailPreference::save($member, MailGroup::Tasks, [
             MailChannel::TasksMail->value => '0',
         ]);
@@ -434,7 +434,7 @@ class TaskAssigneeTest extends TestCase
 
     public function test_task_timeline_uses_natural_assignee_response_wording(): void
     {
-        [$team, $manager, $member, $task] = $this->taskContext();
+        ['team' => $team, 'manager' => $manager, 'member' => $member, 'task' => $task] = $this->taskContext();
 
         $this->actingAs($manager);
         Filament::setCurrentPanel('teams');
@@ -467,7 +467,7 @@ class TaskAssigneeTest extends TestCase
 
     public function test_members_do_not_see_task_invite_events_and_see_friendly_overrides(): void
     {
-        [$team, $manager, $member, $task] = $this->taskContext();
+        ['team' => $team, 'manager' => $manager, 'member' => $member, 'task' => $task] = $this->taskContext();
         $onlooker = User::factory()->teamMember($team)->create(['name' => 'Onlooker']);
 
         $this->actingAs($manager);
@@ -508,7 +508,7 @@ class TaskAssigneeTest extends TestCase
 
     public function test_assignee_panel_is_hidden_for_members_when_unassigned(): void
     {
-        [$team, $manager, $member, $task] = $this->taskContext();
+        ['manager' => $manager, 'member' => $member, 'task' => $task] = $this->taskContext();
 
         $this->assertFalse(TaskAssigneePanel::shouldShowPanel($task, $member));
         $this->assertTrue(TaskAssigneePanel::shouldShowPanel($task, $manager));
@@ -521,7 +521,7 @@ class TaskAssigneeTest extends TestCase
 
     public function test_invite_toggle_only_shows_when_the_assignee_changes(): void
     {
-        [$team, $manager, $member, $task] = $this->taskContext();
+        ['team' => $team, 'manager' => $manager, 'member' => $member, 'task' => $task] = $this->taskContext();
         $replacement = User::factory()->teamMember($team)->create();
         app(AssignTaskAction::class)($task, $member, $manager, invite: false);
 
@@ -552,7 +552,7 @@ class TaskAssigneeTest extends TestCase
 
     public function test_the_assign_modal_shows_person_select_avatars(): void
     {
-        [$team, $manager, $member, $task] = $this->taskContext();
+        ['team' => $team, 'manager' => $manager, 'member' => $member, 'task' => $task] = $this->taskContext();
         $member->forceFill(['name' => 'Casey Assignee'])->save();
 
         $this->actingAs($manager);
@@ -582,7 +582,7 @@ class TaskAssigneeTest extends TestCase
 
     public function test_manager_can_assign_reassign_update_response_and_clear_from_panel(): void
     {
-        [$team, $manager, $member, $task] = $this->taskContext();
+        ['team' => $team, 'manager' => $manager, 'member' => $member, 'task' => $task] = $this->taskContext();
         $replacement = User::factory()->teamMember($team)->create();
 
         $this->actingAs($manager);
@@ -635,7 +635,7 @@ class TaskAssigneeTest extends TestCase
 
     public function test_the_task_list_shows_the_assignee_with_a_responsive_heading(): void
     {
-        [$team, $manager, $member, $task] = $this->taskContext();
+        ['team' => $team, 'manager' => $manager, 'member' => $member, 'task' => $task] = $this->taskContext();
         $member->forceFill(['name' => 'Casey Assignee'])->save();
 
         $this->actingAs($manager);
@@ -668,6 +668,9 @@ class TaskAssigneeTest extends TestCase
         $this->assertSame(32, $column->getPersonSize());
     }
 
+    /**
+     * @return array{team: Team, manager: User, member: User, task: Task}
+     */
     private function taskContext(): array
     {
         $team = Team::factory()->withTasks()->create();
@@ -679,7 +682,7 @@ class TaskAssigneeTest extends TestCase
             'summary' => 'Replace pads',
         ]);
 
-        return [$team, $manager, $member, $task];
+        return ['team' => $team, 'manager' => $manager, 'member' => $member, 'task' => $task];
     }
 
     private function postTaskCalendar(Task $task, User $member, string $method, string $partstat, int $sequence): TestResponse

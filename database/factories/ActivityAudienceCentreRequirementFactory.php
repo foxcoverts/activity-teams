@@ -14,6 +14,9 @@ class ActivityAudienceCentreRequirementFactory extends Factory
 {
     protected $model = ActivityAudienceCentreRequirement::class;
 
+    /**
+     * @return ActivityAudienceFactory[]
+     */
     public function definition(): array
     {
         return [

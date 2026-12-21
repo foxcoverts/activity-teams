@@ -14,6 +14,7 @@ use App\Models\Task;
 use App\Support\Palette;
 use BackedEnum;
 use Filament\Actions\ViewAction;
+use Filament\Resources\Pages\PageRegistration;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -150,6 +151,9 @@ class TaskResource extends Resource
             ->defaultSort('due_at');
     }
 
+    /**
+     * @return PageRegistration[]
+     */
     public static function getPages(): array
     {
         return [

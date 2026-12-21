@@ -14,6 +14,7 @@ use App\Filament\Venues\VenueLocationSchema;
 use App\Models\User;
 use App\Models\Venue;
 use BackedEnum;
+use Filament\Resources\Pages\PageRegistration;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -86,6 +87,9 @@ class VenueResource extends Resource
         ];
     }
 
+    /**
+     * @return array<string, PageRegistration>
+     */
     public static function getPages(): array
     {
         return [

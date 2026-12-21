@@ -11,6 +11,9 @@ class ViewLock extends ViewRecord
 {
     protected static string $resource = LockResource::class;
 
+    /**
+     * @return EditAction[]
+     */
     protected function getHeaderActions(): array
     {
         return [

@@ -10,6 +10,9 @@ class ListActivities extends ListRecords
 {
     protected static string $resource = ActivityResource::class;
 
+    /**
+     * @return CreateAction[]
+     */
     protected function getHeaderActions(): array
     {
         return [
