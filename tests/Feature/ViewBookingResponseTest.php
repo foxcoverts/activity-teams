@@ -46,7 +46,7 @@ class ViewBookingResponseTest extends TestCase
         );
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('You cannot return to awaiting response.');
+        $this->expectExceptionMessageIsOrContains('You cannot return to awaiting response.');
 
         (new RespondToBookingAction($booking))($member, BookingAttendeeStatus::NeedsAction);
     }

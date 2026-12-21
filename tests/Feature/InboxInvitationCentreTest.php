@@ -172,7 +172,7 @@ class InboxInvitationCentreTest extends TestCase
             ->assertDontSee('Can help');
 
         $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('You are not on this booking.');
+        $this->expectExceptionMessageIsOrContains('You are not on this booking.');
 
         (new RespondToBookingAction($booking->fresh(['attendees'])))(
             $attendee,
