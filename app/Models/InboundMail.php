@@ -101,21 +101,23 @@ class InboundMail extends Model
     }
 
     /**
+     * @return Attribute<never, string>
+     *
      * @throws InvalidArgumentException
      */
-    public function setBodyAttribute(string $value): void
+    protected function body(): Attribute
     {
-        $json = json_decode($value);
+        return Attribute::make(set: function (string $value): array {
+            $json = json_decode($value);
+            if ($json === null || $json === false) {
+                throw new InvalidArgumentException('Body must be valid JSON.');
+            }
+            if (! is_object($json) || ! property_exists($json, 'subject')) {
+                throw new InvalidArgumentException('Body does not look like an encoded email object.');
+            }
 
-        if ($json === null || $json === false) {
-            throw new InvalidArgumentException('Body must be valid JSON.');
-        }
-
-        if (! is_object($json) || ! property_exists($json, 'subject')) {
-            throw new InvalidArgumentException('Body does not look like an encoded email object.');
-        }
-
-        $this->attributes['body'] = $value;
+            return ['body' => $value];
+        });
     }
 
     /**
