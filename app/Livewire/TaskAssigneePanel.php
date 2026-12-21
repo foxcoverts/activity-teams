@@ -241,7 +241,7 @@ class TaskAssigneePanel extends Component implements HasActions, HasSchemas
             'task' => $task,
             'assignee' => $assignee,
             'attendance' => $task->attendance,
-            'memberUrl' => $assignee instanceof User ? $this->memberUrl($task, $assignee, $viewer) : null,
+            'memberUrl' => $assignee instanceof User ? $this->memberUrl($task, $assignee) : null,
             'showTools' => $this->hasAnyAssigneeAction(),
             'showPanel' => true,
         ]);
@@ -304,7 +304,7 @@ class TaskAssigneePanel extends Component implements HasActions, HasSchemas
         ], true);
     }
 
-    private function memberUrl(Task $task, User $assignee, User $viewer): ?string
+    private function memberUrl(Task $task, User $assignee): ?string
     {
         $task->loadMissing('team');
 

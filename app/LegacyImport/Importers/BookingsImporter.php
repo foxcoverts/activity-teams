@@ -77,7 +77,7 @@ final class BookingsImporter implements Importer
                 $audienceId = $audience->getKey();
             }
 
-            $venueId = $this->resolveVenueId($context, $mapping, $legacyBooking->id);
+            $venueId = $this->resolveVenueId($context, $mapping);
 
             DB::table('bookings')->updateOrInsert(
                 ['id' => $legacyBooking->id],
@@ -104,7 +104,6 @@ final class BookingsImporter implements Importer
 
             if (($mapping['private_venue'] ?? false) === true) {
                 $this->attachPrivateVenue(
-                    $context,
                     $legacyBooking->id,
                     $mapping['private_venue_name'] ?? $legacyBooking->location,
                 );
@@ -122,7 +121,7 @@ final class BookingsImporter implements Importer
     /**
      * @param  array<string, mixed>  $mapping
      */
-    private function resolveVenueId(ImportContext $context, array $mapping, string $bookingId): string
+    private function resolveVenueId(ImportContext $context, array $mapping): string
     {
         if (($mapping['private_venue'] ?? false) === true) {
             return $context->venue('Fox Coverts Campsite')->getKey();
@@ -133,7 +132,7 @@ final class BookingsImporter implements Importer
         return $context->venue($name)->getKey();
     }
 
-    private function attachPrivateVenue(ImportContext $context, string $bookingId, string $name): void
+    private function attachPrivateVenue(string $bookingId, string $name): void
     {
         $existing = Venue::withoutGlobalScopes()
             ->where('booking_id', $bookingId)
