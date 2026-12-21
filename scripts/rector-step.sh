@@ -19,8 +19,10 @@ Usage: bash scripts/rector-step.sh [--with=TRACK] [--all] [--to=LEVEL] [--commit
   --resign   Re-sign this branch's recorded local steps, then check the PR range.
   --check-signatures  Verify every commit in origin/main..HEAD. Refresh origin/main first.
 
-The php track finishes by switching to withPhpSets(). Other tracks finish by replacing their
-level call with their single-line ->withPreparedSets(...) flag, which must change no code.
+The php track finishes by switching to withPhpSets(). Other tracks apply their final level by
+replacing their level call with their single-line ->withPreparedSets(...) flag, so the switch
+shares that level's commit. The set must propose nothing beyond the final level's rule.
+Empty levels are not committed on their own: they ride along with the next commit.
 A track without a level call in rector.php starts at level 0.
 Diffs from rules that need extra care stop the run (exit 3) before anything is applied.
 Rector runs need Sail, jq and no pending PHP changes except rector.php.
@@ -114,7 +116,7 @@ case "$with" in
         name='coding style'
         flag=codingStyle
         rules_class='Rector\Config\Level\CodingStyleLevel'
-        careful=,StrictArraySearchRector,StrictInArrayRector,CatchExceptionNameMatchingTypeRector, ;;
+        careful=,StrictArraySearchRector,StrictInArrayRector, ;;
     *) fail "Unknown --with track: $with. Use php, type-coverage, docblock-types, dead-code, code-quality or coding-style." ;;
 esac
 
@@ -435,6 +437,9 @@ apply_step() {
           else "(chore) Apply \(.[0]) and \(length - 1) more Rector rules"
           end
     ' "$tmp/applied")
+    if [[ $target == sets && $with != php && $subject != "$switch_subject" ]]; then
+        subject+=" and switch $name to withPreparedSets()"
+    fi
     body=$(jq -r --arg label "$label" '
         "Rector \($label)", "", ([.file_diffs[]?.applied_rectors[]?] | unique[] | "- \(.)")
     ' "$tmp/applied")
@@ -456,30 +461,6 @@ commit_step() {
         mv "$record.tmp" "$record"
         echo "Unsigned $base..$head. Before sharing: bash scripts/rector-step.sh --resign"
     fi
-}
-
-# Record cleared empty levels in rector.php so they ride along without a code change.
-raise_to() {
-    local level=$1
-    if (( level <= current )) || [[ $mode == --dry-run ]]; then return; fi
-    rm -f "$probe"
-    check_tree
-    cmp -s rector.php "$tmp/base" || fail "rector.php changed during discovery. Stopping."
-    prepare "$level"
-    mv "$probe" rector.php
-    if ! $commit; then
-        echo "Raised $name level to $level (no code changes)."
-        return
-    fi
-    paths=(rector.php)
-    subject="(chore) Raise Rector $name level to $level"
-    body="Levels $((current + 1))-$level propose no changes."
-    tested_diff=$(step_diff)
-    commit_step
-    current=$level
-    cp -p rector.php "$tmp/base"
-    key=$(scan_key)
-    save_progress "$level"
 }
 
 # A re-sign changes commit IDs but not the tree. Never reuse a scan for different inputs.
@@ -519,11 +500,10 @@ fi
 echo "Configured $name level: $current (last installed level: $last)."
 for ((level = start; ; level++)); do
     if [[ -n $to ]] && (( level > to )); then
-        raise_to "$to"
         echo "Stopped after $name level $to (--to)."
         break
     fi
-    if (( level <= last )); then
+    if (( level < last )) || { (( level == last )) && [[ $with == php || -n $to ]]; }; then
         target=$level
         label="$name level $level"
         preview "$target"
@@ -538,13 +518,22 @@ for ((level = start; ; level++)); do
         switch_subject='(chore) Switch Rector to withPhpSets()'
         preview sets
     else
+        # The final level is applied through the prepared set, so the switch shares its commit.
         target=sets
         label="withPreparedSets($flag: true)"
         switch_subject="(chore) Switch Rector $name to withPreparedSets()"
         preview sets
+        final_rule=
+        if (( level == last )); then
+            final_rule=$(run php -r "require 'vendor/autoload.php'; echo $rules_class::RULES[$last];" </dev/null)
+        fi
+        extra=$(jq -r --arg rule "$final_rule" '[.file_diffs[]?.applied_rectors[]?] | unique[] | select(. != $rule)' "$tmp/result")
+        if [[ -n $extra ]]; then
+            echo "$extra" >&2
+            fail "The $flag prepared set proposes changes beyond $name level $last. Investigate before switching."
+        fi
         if (( changed > 0 )); then
-            jq -r '.file_diffs[]?.applied_rectors[]?' "$tmp/result" | sort -u >&2
-            fail "The $flag prepared set proposes changes that $name level $last did not. Investigate before switching."
+            label="$name level $last and withPreparedSets($flag: true)"
         fi
     fi
 
@@ -559,7 +548,6 @@ for ((level = start; ; level++)); do
         exit 0
     fi
     if [[ -n $review ]]; then
-        raise_to $((level - 1))
         echo "Stopped before $label: needs review ($(paste -sd, - <<< "$review"))."
         echo "Inspect with --dry-run. To apply after review, rerun with --allow=$(paste -sd, - <<< "$review")."
         exit 3
