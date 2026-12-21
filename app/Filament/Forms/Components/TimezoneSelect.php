@@ -10,7 +10,7 @@ use Illuminate\Support\Js;
 
 class TimezoneSelect extends Select
 {
-    public function setUp(): void
+    protected function setUp(): void
     {
         $this->options(Timezones::groups());
 
