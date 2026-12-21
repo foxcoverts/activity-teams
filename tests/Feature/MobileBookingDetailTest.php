@@ -33,13 +33,13 @@ class MobileBookingDetailTest extends TestCase
 
         $this->get(route('mobile.booking', $booking))
             ->assertOk()
-            ->assertSee($booking->activityTitle(), false)
-            ->assertSee('Bring kit.', false)
-            ->assertSee(__('Guest list'), false)
-            ->assertSee($member->name, false)
-            ->assertSee('<details', false)
-            ->assertSee(MobileUrl::fullSite(BookingResource::viewUrl($booking->fresh(['team']))), false)
-            ->assertSee('data-mobile-nav="back"', false);
+            ->assertSeeHtml($booking->activityTitle())
+            ->assertSeeHtml('Bring kit.')
+            ->assertSeeHtml(__('Guest list'))
+            ->assertSeeHtml($member->name)
+            ->assertSeeHtml('<details')
+            ->assertSeeHtml(MobileUrl::fullSite(BookingResource::viewUrl($booking->fresh(['team']))))
+            ->assertSeeHtml('data-mobile-nav="back"');
     }
 
     public function test_outsider_cannot_open_mobile_booking_detail(): void
@@ -72,7 +72,7 @@ class MobileBookingDetailTest extends TestCase
 
         $this->get(route('mobile.bookings'))
             ->assertOk()
-            ->assertSee(route('mobile.booking', $booking), false)
-            ->assertDontSee(BookingResource::viewUrl($booking->fresh(['team'])), false);
+            ->assertSeeHtml(route('mobile.booking', $booking))
+            ->assertDontSeeHtml(BookingResource::viewUrl($booking->fresh(['team'])));
     }
 }

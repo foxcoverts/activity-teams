@@ -38,7 +38,7 @@ class NavigationIaTest extends TestCase
 
         $this->get('/news')
             ->assertOk()
-            ->assertSee('href="'.$newsUrl.'"', false);
+            ->assertSeeHtml('href="'.$newsUrl.'"');
     }
 
     public function test_member_teams_exit_from_bookings_deep_links_to_team_bookings(): void
@@ -54,7 +54,7 @@ class NavigationIaTest extends TestCase
 
         $this->get('/bookings')
             ->assertOk()
-            ->assertSee('href="'.$bookingsUrl.'"', false);
+            ->assertSeeHtml('href="'.$bookingsUrl.'"');
     }
 
     public function test_member_teams_exit_from_inbox_falls_back_to_team_dashboard(): void
@@ -71,8 +71,8 @@ class NavigationIaTest extends TestCase
 
         $this->get(InboxResource::getUrl(panel: 'member'))
             ->assertOk()
-            ->assertSee('href="'.$dashboardUrl.'"', false)
-            ->assertDontSee('href="'.$newsUrl.'"', false);
+            ->assertSeeHtml('href="'.$dashboardUrl.'"')
+            ->assertDontSeeHtml('href="'.$newsUrl.'"');
     }
 
     public function test_teams_dashboard_href_stays_on_the_team_while_home_leaves(): void
@@ -85,8 +85,8 @@ class NavigationIaTest extends TestCase
         $this->actingAs($manager)
             ->get('/teams/'.$team->slug)
             ->assertOk()
-            ->assertSee('href="'.$dashboardUrl.'"', false)
-            ->assertSee('href="'.$homeUrl.'"', false);
+            ->assertSeeHtml('href="'.$dashboardUrl.'"')
+            ->assertSeeHtml('href="'.$homeUrl.'"');
     }
 
     public function test_tenant_switcher_from_news_keeps_news_on_the_other_team(): void
@@ -100,7 +100,7 @@ class NavigationIaTest extends TestCase
         $this->actingAs($manager)
             ->get('/teams/'.$first->slug.'/news')
             ->assertOk()
-            ->assertSee('href="'.$secondNewsUrl.'"', false);
+            ->assertSeeHtml('href="'.$secondNewsUrl.'"');
     }
 
     public function test_tenant_switcher_from_booking_view_goes_to_other_team_bookings_index(): void
@@ -121,8 +121,8 @@ class NavigationIaTest extends TestCase
         $this->actingAs($manager)
             ->get('/teams/'.$first->slug.'/bookings/'.$booking->id)
             ->assertOk()
-            ->assertSee('href="'.$secondBookingsUrl.'"', false)
-            ->assertDontSee('href="'.$secondBookingViewUrl.'"', false);
+            ->assertSeeHtml('href="'.$secondBookingsUrl.'"')
+            ->assertDontSeeHtml('href="'.$secondBookingViewUrl.'"');
     }
 
     public function test_admin_teams_exit_from_activities_deep_links_when_manageable(): void
@@ -134,7 +134,7 @@ class NavigationIaTest extends TestCase
         $this->actingAs($admin)
             ->get('/admin/activities')
             ->assertOk()
-            ->assertSee('/teams/'.$team->slug.'/activities', false);
+            ->assertSeeHtml('/teams/'.$team->slug.'/activities');
     }
 
     public function test_admin_teams_exit_from_locks_deep_links_to_team_keys(): void
@@ -147,7 +147,7 @@ class NavigationIaTest extends TestCase
         $this->actingAs($admin)
             ->get('/admin/locks')
             ->assertOk()
-            ->assertSee('href="'.$keysUrl.'"', false);
+            ->assertSeeHtml('href="'.$keysUrl.'"');
     }
 
     public function test_teams_admin_exit_from_activities_deep_links_to_admin_activities(): void
@@ -159,7 +159,7 @@ class NavigationIaTest extends TestCase
         $this->actingAs($admin)
             ->get('/teams/'.$team->slug.'/activities')
             ->assertOk()
-            ->assertSee('href="'.$activitiesUrl.'"', false);
+            ->assertSeeHtml('href="'.$activitiesUrl.'"');
     }
 
     public function test_teams_admin_exit_without_twin_opens_current_team_in_admin(): void
@@ -175,7 +175,7 @@ class NavigationIaTest extends TestCase
         $this->actingAs($admin)
             ->get('/teams/'.$team->slug)
             ->assertOk()
-            ->assertSee('href="'.$editUrl.'"', false);
+            ->assertSeeHtml('href="'.$editUrl.'"');
     }
 
     public function test_member_admin_exit_falls_back_to_admin_dashboard(): void
@@ -189,7 +189,7 @@ class NavigationIaTest extends TestCase
         $this->actingAs($admin)
             ->get('/bookings')
             ->assertOk()
-            ->assertSee('href="'.$dashboardUrl.'"', false);
+            ->assertSeeHtml('href="'.$dashboardUrl.'"');
     }
 
     public function test_system_admin_teams_exit_from_member_schedule_falls_back_when_remembered_tenant_is_not_theirs(): void
@@ -216,18 +216,18 @@ class NavigationIaTest extends TestCase
 
         $this->get('/calendar')
             ->assertOk()
-            ->assertSee('href="'.$dashboardUrl.'"', false)
-            ->assertDontSee('href="'.$calendarUrl.'"', false);
+            ->assertSeeHtml('href="'.$dashboardUrl.'"')
+            ->assertDontSeeHtml('href="'.$calendarUrl.'"');
 
         $this->get('/bookings')
             ->assertOk()
-            ->assertSee('href="'.$dashboardUrl.'"', false)
-            ->assertDontSee('href="'.$bookingsUrl.'"', false);
+            ->assertSeeHtml('href="'.$dashboardUrl.'"')
+            ->assertDontSeeHtml('href="'.$bookingsUrl.'"');
 
         $this->get('/tasks')
             ->assertOk()
-            ->assertSee('href="'.$dashboardUrl.'"', false)
-            ->assertDontSee('href="'.$tasksUrl.'"', false);
+            ->assertSeeHtml('href="'.$dashboardUrl.'"')
+            ->assertDontSeeHtml('href="'.$tasksUrl.'"');
 
         $this->get($dashboardUrl)->assertOk();
     }

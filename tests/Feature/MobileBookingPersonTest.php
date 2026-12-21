@@ -27,15 +27,15 @@ class MobileBookingPersonTest extends TestCase
 
         $this->get(route('mobile.booking', $booking))
             ->assertOk()
-            ->assertSee(route('mobile.booking.person', [$booking, $lead]), false);
+            ->assertSeeHtml(route('mobile.booking.person', [$booking, $lead]));
 
         $this->get(route('mobile.booking.person', [$booking, $lead]))
             ->assertOk()
-            ->assertSee(__('Contact'), false)
-            ->assertSee(__('legitimate team matters'), false)
-            ->assertSee(__('I have a legitimate reason to view these details'), false)
-            ->assertDontSee($lead->phone, false)
-            ->assertDontSee($lead->emergency_phone, false);
+            ->assertSeeHtml(__('Contact'))
+            ->assertSeeHtml(__('legitimate team matters'))
+            ->assertSeeHtml(__('I have a legitimate reason to view these details'))
+            ->assertDontSeeHtml($lead->phone)
+            ->assertDontSeeHtml($lead->emergency_phone);
 
         $this->post(route('mobile.booking.person.acknowledge', [$booking, $lead]), [
             'section' => PersonalDataSection::ContactDetails->value,
@@ -50,8 +50,8 @@ class MobileBookingPersonTest extends TestCase
 
         $this->get(route('mobile.booking.person', [$booking, $lead]))
             ->assertOk()
-            ->assertSee('href="tel:'.$lead->phone.'"', false)
-            ->assertDontSee($lead->emergency_phone, false);
+            ->assertSeeHtml('href="tel:'.$lead->phone.'"')
+            ->assertDontSeeHtml($lead->emergency_phone);
     }
 
     public function test_attendee_cannot_open_another_attendee_person_page(): void
@@ -86,9 +86,9 @@ class MobileBookingPersonTest extends TestCase
         // lead may still open contact. Assert contact for lead → attendee.
         $this->get(route('mobile.booking.person', [$booking, $attendee]))
             ->assertOk()
-            ->assertSee(__('Contact'), false)
-            ->assertSee($attendee->name, false)
-            ->assertDontSee(__('Qualifications'), false);
+            ->assertSeeHtml(__('Contact'))
+            ->assertSeeHtml($attendee->name)
+            ->assertDontSeeHtml(__('Qualifications'));
     }
 
     public function test_person_chips_use_soft_semantic_tones(): void
@@ -101,10 +101,10 @@ class MobileBookingPersonTest extends TestCase
 
         $this->get(route('mobile.booking.person', [$booking, $lead]))
             ->assertOk()
-            ->assertSee('mobile-chip--tone', false)
-            ->assertSee('--mobile-chip-bg:', false)
-            ->assertSee(__('Lead instructor'), false)
-            ->assertSee(BookingAttendeeStatus::Accepted->getLabel(), false);
+            ->assertSeeHtml('mobile-chip--tone')
+            ->assertSeeHtml('--mobile-chip-bg:')
+            ->assertSeeHtml(__('Lead instructor'))
+            ->assertSeeHtml(BookingAttendeeStatus::Accepted->getLabel());
     }
 
     /**

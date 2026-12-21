@@ -36,8 +36,8 @@ class BookingPreviewAndIcsTest extends TestCase
             ->assertSee(__('Can you attend this event?'))
             ->assertSee(__('View full details'))
             ->assertSee(__('Please log in to view full details and to RSVP.'))
-            ->assertSee('images/dates/10/10-17.png', false)
-            ->assertSee('Climbing from 09:00 to 11:00 at Fox Coverts Campsite.', false)
+            ->assertSeeHtml('images/dates/10/10-17.png')
+            ->assertSeeHtml('Climbing from 09:00 to 11:00 at Fox Coverts Campsite.')
             ->assertDontSee('Secret Group Name')
             ->assertDontSee('Secret notes about the group')
             ->assertDontSee('Lead Instructor Person')
@@ -55,11 +55,11 @@ class BookingPreviewAndIcsTest extends TestCase
             ->assertSee('Climbing on Sat, Oct 17, 2026')
             ->assertSee(__('Can you attend this event?'))
             ->assertSee(__('View full details'))
-            ->assertSee('<meta property="og:title" content="Climbing on Sat, Oct 17, 2026">', false)
-            ->assertSee('<meta property="og:image" content="', false)
-            ->assertSee('images/dates/10/10-17.png', false)
-            ->assertSee('<meta property="og:image:width" content="700">', false)
-            ->assertSee('<meta property="og:type" content="website">', false)
+            ->assertSeeHtml('<meta property="og:title" content="Climbing on Sat, Oct 17, 2026">')
+            ->assertSeeHtml('<meta property="og:image" content="')
+            ->assertSeeHtml('images/dates/10/10-17.png')
+            ->assertSeeHtml('<meta property="og:image:width" content="700">')
+            ->assertSeeHtml('<meta property="og:type" content="website">')
             ->assertDontSee('Secret Group Name')
             ->assertDontSee(__('Lead instructor'))
             ->assertSessionHas('url.intended', BookingResource::viewUrl($booking));
@@ -82,8 +82,8 @@ class BookingPreviewAndIcsTest extends TestCase
         $this->get(BookingResource::viewUrl($booking))
             ->assertOk()
             ->assertSee('Climbing on Sat, Oct 24, 2026')
-            ->assertSee('Climbing from Sat 24 Oct 2026 22:00 to Sun 25 Oct 2026 00:30 at Fox Coverts Campsite.', false)
-            ->assertSee('images/dates/10/10-24.png', false)
+            ->assertSeeHtml('Climbing from Sat 24 Oct 2026 22:00 to Sun 25 Oct 2026 00:30 at Fox Coverts Campsite.')
+            ->assertSeeHtml('images/dates/10/10-24.png')
             ->assertDontSee('Secret Group Name');
     }
 
@@ -179,8 +179,8 @@ class BookingPreviewAndIcsTest extends TestCase
         $this->get(route('booking.ics', $user))
             ->assertOk()
             ->assertHeader('Content-Type', 'text/calendar; charset=utf-8')
-            ->assertSee('BEGIN:VCALENDAR', false)
-            ->assertSee('CLASS:PRIVATE', false);
+            ->assertSeeHtml('BEGIN:VCALENDAR')
+            ->assertSeeHtml('CLASS:PRIVATE');
     }
 
     public function test_ics_feed_marks_linked_bookings_as_siblings(): void
@@ -206,7 +206,7 @@ class BookingPreviewAndIcsTest extends TestCase
 
         $ics = str_replace("\r\n ", '', $this->get(route('booking.ics', $user))
             ->assertOk()
-            ->assertSee('CLASS:PRIVATE', false)
+            ->assertSeeHtml('CLASS:PRIVATE')
             ->getContent());
 
         $this->assertStringContainsString('RELATED-TO;RELTYPE=SIBLING:'.$sunday->uid, $ics);
@@ -233,8 +233,8 @@ class BookingPreviewAndIcsTest extends TestCase
                 __('Atom'),
                 __('RSS'),
             ])
-            ->assertSee(__('Show password'), false)
-            ->assertSee(__('Copy link'), false);
+            ->assertSeeHtml(__('Show password'))
+            ->assertSeeHtml(__('Copy link'));
         $component
             ->assertSet('data.everything', route('calendar.everything.ics', $user))
             ->assertSet('data.rota', route('booking.rota.ics', $user))

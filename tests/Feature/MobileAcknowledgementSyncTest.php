@@ -144,7 +144,7 @@ class MobileAcknowledgementSyncTest extends TestCase
 
         $this->get(route('mobile.booking.person', [$booking, $lead]))
             ->assertOk()
-            ->assertDontSee('data-mobile-ack-mirror', false);
+            ->assertDontSeeHtml('data-mobile-ack-mirror');
 
         $this->followingRedirects()
             ->post(route('mobile.booking.person.acknowledge', [$booking, $lead]), [
@@ -152,9 +152,9 @@ class MobileAcknowledgementSyncTest extends TestCase
                 'confirm' => '1',
             ])
             ->assertOk()
-            ->assertSee('data-mobile-ack-mirror', false)
-            ->assertSee('data-section="'.PersonalDataSection::ContactDetails->value.'"', false)
-            ->assertSee('data-expires-at="'.now()->addMinutes(30)->toIso8601String().'"', false);
+            ->assertSeeHtml('data-mobile-ack-mirror')
+            ->assertSeeHtml('data-section="'.PersonalDataSection::ContactDetails->value.'"')
+            ->assertSeeHtml('data-expires-at="'.now()->addMinutes(30)->toIso8601String().'"');
     }
 
     /**

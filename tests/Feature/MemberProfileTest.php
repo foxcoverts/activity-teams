@@ -93,12 +93,11 @@ class MemberProfileTest extends TestCase
             ->assertSee('soft initials generated from your name')
             ->assertSee('Changing your email changes which Gravatar is used.')
             ->assertSee('Change on Gravatar')
-            ->assertSee('fi-user-avatar', false)
-            ->assertSee(
+            ->assertSeeHtml('fi-user-avatar')
+            ->assertSeeHtml(
                 str_replace('&', '&amp;', Avatars::userUrl($user)),
-                false,
             )
-            ->assertSee('https://gravatar.com/profile/avatars', false);
+            ->assertSeeHtml('https://gravatar.com/profile/avatars');
     }
 
     public function test_a_team_less_system_admin_can_open_their_details(): void
@@ -130,7 +129,7 @@ class MemberProfileTest extends TestCase
         $this->get($teamsPanel->getUrl($team))
             ->assertOk()
             ->assertSee('Account')
-            ->assertSee($detailsUrl, escape: false)
+            ->assertSeeHtml($detailsUrl)
             ->assertDontSee('filament-panels::');
 
         $this->get($detailsUrl)
@@ -158,7 +157,7 @@ class MemberProfileTest extends TestCase
             ->assertOk()
             ->assertSee('Help')
             ->assertSee('Account')
-            ->assertSee($detailsUrl, escape: false);
+            ->assertSeeHtml($detailsUrl);
     }
 
     public function test_the_account_pages_sit_in_the_account_sub_navigation(): void

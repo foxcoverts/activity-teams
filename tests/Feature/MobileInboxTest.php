@@ -29,12 +29,12 @@ class MobileInboxTest extends TestCase
 
         $this->get(route('mobile.inbox'))
             ->assertOk()
-            ->assertSee($row->data['title'], false)
-            ->assertSee(route('mobile.inbox.show', $row), false)
-            ->assertSee('data-mobile-ptr-mode="inbox"', false)
-            ->assertSee('data-mobile-inbox-url="'.route('mobile.data.inbox').'"', false)
-            ->assertSee(NotificationSettings::getUrl(panel: 'member'), false)
-            ->assertSee(__('Notification settings'), false);
+            ->assertSeeHtml($row->data['title'])
+            ->assertSeeHtml(route('mobile.inbox.show', $row))
+            ->assertSeeHtml('data-mobile-ptr-mode="inbox"')
+            ->assertSeeHtml('data-mobile-inbox-url="'.route('mobile.data.inbox').'"')
+            ->assertSeeHtml(NotificationSettings::getUrl(panel: 'member'))
+            ->assertSeeHtml(__('Notification settings'));
     }
 
     public function test_opening_a_booking_invite_marks_it_read_and_lands_on_mobile_booking(): void
@@ -105,7 +105,7 @@ class MobileInboxTest extends TestCase
 
         $this->get(route('mobile.inbox'))
             ->assertOk()
-            ->assertSee(__('Nothing in your inbox right now.'), false)
-            ->assertSee(__('Open on full site'), false);
+            ->assertSeeHtml(__('Nothing in your inbox right now.'))
+            ->assertSeeHtml(__('Open on full site'));
     }
 }

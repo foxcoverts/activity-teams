@@ -34,9 +34,9 @@ class PwaShellTest extends TestCase
     {
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('site.webmanifest', false)
-            ->assertSee('serviceWorker', false)
-            ->assertSee('sw.js', false);
+            ->assertSeeHtml('site.webmanifest')
+            ->assertSeeHtml('serviceWorker')
+            ->assertSeeHtml('sw.js');
     }
 
     public function test_offline_fallback_page_exists_for_the_service_worker(): void
@@ -64,16 +64,16 @@ class PwaShellTest extends TestCase
 
         $response = $this->get(route('mobile.offline'))
             ->assertOk()
-            ->assertSee('data-mobile-offline-shell', false)
-            ->assertSee('data-mobile-offline-root', false)
-            ->assertSee('data-mobile-offline-copy', false)
-            ->assertDontSee('data-mobile-sync', false)
-            ->assertSee(__('I have a legitimate reason to view these details'), false)
-            ->assertDontSee('Priya Private', false)
-            ->assertDontSee('data-mobile-viewer', false)
-            ->assertDontSee('_token', false)
-            ->assertDontSee('csrf', false)
-            ->assertDontSee("localStorage.getItem('mobile.viewer')", false);
+            ->assertSeeHtml('data-mobile-offline-shell')
+            ->assertSeeHtml('data-mobile-offline-root')
+            ->assertSeeHtml('data-mobile-offline-copy')
+            ->assertDontSeeHtml('data-mobile-sync')
+            ->assertSeeHtml(__('I have a legitimate reason to view these details'))
+            ->assertDontSeeHtml('Priya Private')
+            ->assertDontSeeHtml('data-mobile-viewer')
+            ->assertDontSeeHtml('_token')
+            ->assertDontSeeHtml('csrf')
+            ->assertDontSeeHtml("localStorage.getItem('mobile.viewer')");
 
         $this->assertSame([], $response->headers->getCookies());
     }

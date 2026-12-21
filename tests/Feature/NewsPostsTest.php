@@ -482,7 +482,7 @@ class NewsPostsTest extends TestCase
             ->assertSee(__('Read more...'))
             ->assertSeeHtml('<article')
             ->assertSeeHtml('fi-section')
-            ->assertDontSee('fi-ta', false)
+            ->assertDontSeeHtml('fi-ta')
             ->assertSeeInOrder(['News', 'List']);
 
         $this->actingAs($memberA)
@@ -493,7 +493,7 @@ class NewsPostsTest extends TestCase
             ->assertSeeHtml('<strong>shoes</strong>')
             ->assertSeeHtml('fi-prose')
             ->assertSeeInOrder(['News', 'Alpha', 'Alpha wall night', 'View'])
-            ->assertDontSee('/news?team=', false);
+            ->assertDontSeeHtml('/news?team=');
 
         $this->actingAs($memberB)
             ->get($post->memberUrl())
@@ -510,13 +510,13 @@ class NewsPostsTest extends TestCase
 
         $this->get(route('news.atom', $memberA))
             ->assertOk()
-            ->assertSee('Alpha wall night', false);
+            ->assertSeeHtml('Alpha wall night');
         $this->get(route('news.rss', $memberA))
             ->assertOk()
-            ->assertSee('Alpha wall night', false);
+            ->assertSeeHtml('Alpha wall night');
         $this->get(route('news.atom', $memberB))
             ->assertOk()
-            ->assertDontSee('Alpha wall night', false);
+            ->assertDontSeeHtml('Alpha wall night');
     }
 
     public function test_the_member_news_list_has_no_team_filter_and_skips_drafts(): void
@@ -623,12 +623,12 @@ class NewsPostsTest extends TestCase
 
         $this->get(route('news.atom', $member))
             ->assertOk()
-            ->assertDontSee('Left team news', false)
-            ->assertSee('Still a member news', false);
+            ->assertDontSeeHtml('Left team news')
+            ->assertSeeHtml('Still a member news');
         $this->get(route('news.rss', $member))
             ->assertOk()
-            ->assertDontSee('Left team news', false)
-            ->assertSee('Still a member news', false);
+            ->assertDontSeeHtml('Left team news')
+            ->assertSeeHtml('Still a member news');
 
         $this->get($leftPost->memberUrl())->assertNotFound();
 
@@ -693,7 +693,7 @@ class NewsPostsTest extends TestCase
 
         $this->get(route('news.atom', $member))
             ->assertOk()
-            ->assertSeeInOrder(['Newer post', 'Older post'], false);
+            ->assertSeeHtmlInOrder(['Newer post', 'Older post']);
     }
 
     public function test_first_publish_writes_inbox_and_opted_out_members_keep_the_row_and_feed(): void
@@ -735,7 +735,7 @@ class NewsPostsTest extends TestCase
             ->assertSee('Quiet publish');
         $this->get(route('news.atom', $member))
             ->assertOk()
-            ->assertSee('Quiet publish', false);
+            ->assertSeeHtml('Quiet publish');
     }
 
     public function test_digest_sends_existing_news_mail_for_a_single_outstanding_item(): void
@@ -797,7 +797,7 @@ class NewsPostsTest extends TestCase
         $tasks = route('task.ics', $member);
         $everything = route('calendar.everything.ics', $member);
 
-        $this->get($atom)->assertOk()->assertSee('Feed item', false);
+        $this->get($atom)->assertOk()->assertSeeHtml('Feed item');
         $this->get($rss)->assertOk();
         $this->get($ics)->assertOk();
         $this->get($tasks)->assertOk();
@@ -831,15 +831,15 @@ class NewsPostsTest extends TestCase
 
         $this->get('/dashboard')
             ->assertOk()
-            ->assertSee('rel="alternate"', false)
-            ->assertSee('type="application/atom+xml"', false)
-            ->assertSee('type="application/rss+xml"', false)
-            ->assertSee('type="text/calendar"', false)
-            ->assertSee(route('news.atom', $member), false)
-            ->assertSee(route('booking.ics', $member), false)
-            ->assertSee(route('booking.rota.ics', $member), false)
-            ->assertSee(route('task.ics', $member), false)
-            ->assertSee(route('calendar.everything.ics', $member), false);
+            ->assertSeeHtml('rel="alternate"')
+            ->assertSeeHtml('type="application/atom+xml"')
+            ->assertSeeHtml('type="application/rss+xml"')
+            ->assertSeeHtml('type="text/calendar"')
+            ->assertSeeHtml(route('news.atom', $member))
+            ->assertSeeHtml(route('booking.ics', $member))
+            ->assertSeeHtml(route('booking.rota.ics', $member))
+            ->assertSeeHtml(route('task.ics', $member))
+            ->assertSeeHtml(route('calendar.everything.ics', $member));
 
         Livewire::test(Feeds::class)
             ->callAction('regenerate');
@@ -847,14 +847,14 @@ class NewsPostsTest extends TestCase
 
         $this->get('/dashboard')
             ->assertOk()
-            ->assertSee(route('news.atom', $member), false);
+            ->assertSeeHtml(route('news.atom', $member));
 
         auth()->logout();
         $this->flushSession();
 
         $this->get('/login')
             ->assertOk()
-            ->assertDontSee('application/atom+xml', false);
+            ->assertDontSeeHtml('application/atom+xml');
     }
 
     public function test_due_news_job_is_scheduled_every_minute_without_overlapping(): void

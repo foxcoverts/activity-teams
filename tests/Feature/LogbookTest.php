@@ -275,9 +275,9 @@ class LogbookTest extends TestCase
         $this->actingAs($member)
             ->get(route('member.logbook.export'))
             ->assertOk()
-            ->assertSee(__('Personal logbook'), false)
-            ->assertSee('PDF notes', false)
-            ->assertSee(__('Print / Save as PDF'), false);
+            ->assertSeeHtml(__('Personal logbook'))
+            ->assertSeeHtml('PDF notes')
+            ->assertSeeHtml(__('Print / Save as PDF'));
     }
 
     public function test_saved_log_filters_narrow_table_and_pdf_export_query(): void
@@ -353,8 +353,8 @@ class LogbookTest extends TestCase
                 'to' => now()->toDateString(),
             ]))
             ->assertOk()
-            ->assertSee('Keep climbing', false)
-            ->assertSee('Keep abseiling', false)
+            ->assertSeeHtml('Keep climbing')
+            ->assertSeeHtml('Keep abseiling')
             ->assertDontSee('Drop hiking');
 
         $this->actingAs($member)
@@ -712,8 +712,8 @@ class LogbookTest extends TestCase
         $this->actingAs($member)
             ->get(route('member.logbook.export'))
             ->assertOk()
-            ->assertSee('Updated external', false)
-            ->assertSee('Supervisor', false);
+            ->assertSeeHtml('Updated external')
+            ->assertSeeHtml('Supervisor');
 
         Livewire::test(LogbookPage::class)
             ->callTableAction('delete', $entry)

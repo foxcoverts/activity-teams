@@ -382,7 +382,7 @@ class TeamInvitationTest extends TestCase
         $this->get($this->acceptUrl($invitation))
             ->assertOk()
             ->assertSee('Create an account')
-            ->assertSee('Intl.DateTimeFormat().resolvedOptions().timeZone', false);
+            ->assertSeeHtml('Intl.DateTimeFormat().resolvedOptions().timeZone');
     }
 
     public function test_a_replaced_link_stops_working(): void

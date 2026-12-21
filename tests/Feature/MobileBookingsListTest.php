@@ -29,10 +29,10 @@ class MobileBookingsListTest extends TestCase
 
         $this->get(route('mobile.bookings'))
             ->assertOk()
-            ->assertSee($booking->activityTitle(), false)
-            ->assertSee('booking-row--attendance-accepted', false)
-            ->assertSee(route('mobile.booking', $booking), false)
-            ->assertSee('data-mobile-bookings-url', false);
+            ->assertSeeHtml($booking->activityTitle())
+            ->assertSeeHtml('booking-row--attendance-accepted')
+            ->assertSeeHtml(route('mobile.booking', $booking))
+            ->assertSeeHtml('data-mobile-bookings-url');
     }
 
     public function test_declined_and_past_bookings_are_not_listed_on_rota(): void
@@ -58,8 +58,8 @@ class MobileBookingsListTest extends TestCase
 
         $this->get(route('mobile.bookings'))
             ->assertOk()
-            ->assertDontSee($declined->activityTitle(), false)
-            ->assertDontSee($past->activityTitle(), false)
-            ->assertSee(__('Nothing on your rota right now.'), false);
+            ->assertDontSeeHtml($declined->activityTitle())
+            ->assertDontSeeHtml($past->activityTitle())
+            ->assertSeeHtml(__('Nothing on your rota right now.'));
     }
 }

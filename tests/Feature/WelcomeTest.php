@@ -17,19 +17,19 @@ class WelcomeTest extends TestCase
         $this->get(route('home'))
             ->assertOk()
             ->assertSee(__('Fox Coverts Climbing'))
-            ->assertSee(__('Climbing and Abseiling sessions at Fox Coverts Campsite are run by our team of qualified climbing instructors.'), false)
+            ->assertSeeHtml(__('Climbing and Abseiling sessions at Fox Coverts Campsite are run by our team of qualified climbing instructors.'))
             ->assertSee(__('Go to Team Dashboard'))
-            ->assertSee(Dashboard::getUrl(), false)
-            ->assertSee('https://foxcoverts.org.uk/activities/climbing/', false)
-            ->assertSee('favicon.ico', false)
-            ->assertSee('icon.svg', false)
-            ->assertSee('icon-dark.svg', false)
-            ->assertSee('js-site-favicon', false)
-            ->assertSee('prefers-color-scheme: dark', false)
-            ->assertSee('apple-touch-icon.png', false)
-            ->assertSee('site.webmanifest', false)
-            ->assertSee('safari-pinned-tab.svg', false)
-            ->assertDontSee('fi-simple-main', false);
+            ->assertSeeHtml(Dashboard::getUrl())
+            ->assertSeeHtml('https://foxcoverts.org.uk/activities/climbing/')
+            ->assertSeeHtml('favicon.ico')
+            ->assertSeeHtml('icon.svg')
+            ->assertSeeHtml('icon-dark.svg')
+            ->assertSeeHtml('js-site-favicon')
+            ->assertSeeHtml('prefers-color-scheme: dark')
+            ->assertSeeHtml('apple-touch-icon.png')
+            ->assertSeeHtml('site.webmanifest')
+            ->assertSeeHtml('safari-pinned-tab.svg')
+            ->assertDontSeeHtml('fi-simple-main');
 
         $this->assertGreaterThan(0, filesize(public_path('favicon.ico')));
         $this->assertFileExists(public_path('icon.svg'));
