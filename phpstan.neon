@@ -10,6 +10,7 @@ parameters:
         - config/
         - database/
         - lang/
+        - rector/
         - routes/
         - tests/
 
