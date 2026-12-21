@@ -634,7 +634,7 @@ final class Logbook
     {
         $errors = [];
 
-        if (! filled($occurredOn)) {
+        if (blank($occurredOn)) {
             $errors['occurred_on'] = __('Please enter a date.');
         } elseif (Carbon::parse($occurredOn)->startOfDay()->gt(now()->startOfDay())) {
             $errors['occurred_on'] = __('Logbook sessions cannot be dated in the future.');
@@ -653,7 +653,7 @@ final class Logbook
 
     private function normaliseStartTime(mixed $value): ?string
     {
-        if (! filled($value)) {
+        if (blank($value)) {
             return null;
         }
 

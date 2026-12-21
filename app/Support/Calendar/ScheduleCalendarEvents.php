@@ -182,7 +182,7 @@ class ScheduleCalendarEvents
             ? self::titleWithLeadingIcon($title, $icon)
             : e($title);
 
-        if (! filled($subtitle)) {
+        if (blank($subtitle)) {
             return $heading;
         }
 

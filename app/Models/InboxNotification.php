@@ -308,7 +308,7 @@ class InboxNotification extends DatabaseNotification
         $type = $this->data['subject_type'] ?? null;
         $id = $this->data['subject_id'] ?? null;
 
-        if ($type !== Booking::class || ! filled($id)) {
+        if ($type !== Booking::class || blank($id)) {
             return null;
         }
 

@@ -59,7 +59,7 @@ class NotificationsTable
                     ->query(function (Builder $query, array $data): Builder {
                         $value = $data['value'] ?? null;
 
-                        if (! filled($value)) {
+                        if (blank($value)) {
                             return $query;
                         }
 

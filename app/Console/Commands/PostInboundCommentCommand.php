@@ -155,7 +155,7 @@ class PostInboundCommentCommand extends Command
             return $resource;
         }
 
-        if (! filled($mail->to_address)) {
+        if (blank($mail->to_address)) {
             return null;
         }
 

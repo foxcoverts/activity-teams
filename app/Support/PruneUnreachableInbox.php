@@ -111,7 +111,7 @@ final class PruneUnreachableInbox
             $type = $notification->subjectType();
             $id = $notification->subjectId();
 
-            if (! is_string($type) || ! filled($id) || ! class_exists($type) || ! is_subclass_of($type, Model::class)) {
+            if (! is_string($type) || blank($id) || ! class_exists($type) || ! is_subclass_of($type, Model::class)) {
                 continue;
             }
 
@@ -157,7 +157,7 @@ final class PruneUnreachableInbox
 
             $commentId = $notification->data['rebuild']['comment_id'] ?? null;
 
-            if (! filled($commentId)) {
+            if (blank($commentId)) {
                 continue;
             }
 
@@ -203,7 +203,7 @@ final class PruneUnreachableInbox
 
             $keyId = $notification->data['rebuild']['key_id'] ?? null;
 
-            if (! filled($keyId)) {
+            if (blank($keyId)) {
                 continue;
             }
 

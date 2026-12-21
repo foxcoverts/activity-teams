@@ -712,7 +712,7 @@ class BookingForm
 
     public static function changeScheduleTimezone(mixed $state, mixed $old, Set $set, Get $get): void
     {
-        if (! filled($state) || ! filled($old) || $state === $old) {
+        if (blank($state) || blank($old) || $state === $old) {
             return;
         }
 
@@ -792,7 +792,7 @@ class BookingForm
             $data['audience_id'] = null;
         } elseif (! static::teamHasCatalogActivities()) {
             // Free-text mode, unless an orphan catalog activity is still selected on edit.
-            if (! filled($selectedActivityId) || ! Activity::query()->whereKey($selectedActivityId)->exists()) {
+            if (blank($selectedActivityId) || ! Activity::query()->whereKey($selectedActivityId)->exists()) {
                 $data['activity_id'] = null;
                 $data['audience_id'] = null;
             }

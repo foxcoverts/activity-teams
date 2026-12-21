@@ -23,7 +23,7 @@ final class GlobalSearchDetail
             return null;
         }
 
-        if (! filled($team?->name)) {
+        if (blank($team?->name)) {
             return null;
         }
 

@@ -96,7 +96,7 @@ class MakeTourCommand extends GeneratorCommand
 
     public function handle()
     {
-        if (! filled($this->option('role'))) {
+        if (blank($this->option('role'))) {
             $this->components->error('The --role option is required when running non-interactively.');
 
             return static::FAILURE;

@@ -652,7 +652,7 @@ class TimelineProvider extends ServiceProvider
             return static::plainDescription(__('Someone was assigned.'));
         }
 
-        if (! filled($name)) {
+        if (blank($name)) {
             return static::withActor(
                 $timeline,
                 $activity,

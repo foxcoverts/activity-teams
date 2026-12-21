@@ -353,7 +353,7 @@ class Task extends Model implements Commentable
      */
     public function plainNotes(?int $limit = null): ?string
     {
-        if (! filled($this->description)) {
+        if (blank($this->description)) {
             return null;
         }
 
