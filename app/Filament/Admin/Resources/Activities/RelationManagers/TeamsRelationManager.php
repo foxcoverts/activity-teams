@@ -104,7 +104,7 @@ class TeamsRelationManager extends RelationManager
                             ->placeholder(__('None'))
                             ->disabled(fn (): bool => $this->audienceOptions() === []),
                         Toggle::make('set_as_default')
-                            ->label(__('Use as this team\'s default activity'))
+                            ->label(__("Use as this team's default activity"))
                             ->disabled(fn (Get $get): bool => $this->teamNeedsDefaultActivity($get('team_id')))
                             ->dehydrated(),
                     ])

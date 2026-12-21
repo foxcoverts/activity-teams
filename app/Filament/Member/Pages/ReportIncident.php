@@ -268,7 +268,7 @@ class ReportIncident extends Page
                     ),
                 Textarea::make('location_description')
                     ->label(__('Location details'))
-                    ->placeholder(__('For example: back steps, warden\'s hut, by the picnic bench.'))
+                    ->placeholder(__("For example: back steps, warden's hut, by the picnic bench."))
                     ->helperText(__('Say where on site the incident happened.'))
                     ->required()
                     ->rows(3)

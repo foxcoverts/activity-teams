@@ -81,7 +81,7 @@ class TeamsRelationManager extends RelationManager
                             })
                             ->required(),
                         Toggle::make('set_as_default')
-                            ->label(__('Use as this team\'s default venue'))
+                            ->label(__("Use as this team's default venue"))
                             ->disabled(fn (Get $get): bool => $this->teamNeedsDefaultVenue($get('team_id')))
                             ->dehydrated(),
                     ])

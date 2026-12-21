@@ -119,7 +119,7 @@ class InboxInvitationCentreTest extends TestCase
 
         Livewire::test(ListNotifications::class)
             ->assertSee($row->title())
-            ->assertSeeHtml('mountTableAction(\'inboxRespondYes\'')
+            ->assertSeeHtml("mountTableAction('inboxRespondYes'")
             ->assertSee('Can help')
             ->callAction(TestAction::make('inboxRespondYes')->table($row));
 
@@ -132,7 +132,7 @@ class InboxInvitationCentreTest extends TestCase
         Livewire::test(ListNotifications::class)
             ->assertSee($row->title())
             ->assertSee('Can help')
-            ->assertDontSeeHtml('mountTableAction(\'inboxRespondYes\'')
+            ->assertDontSeeHtml("mountTableAction('inboxRespondYes'")
             ->callAction(TestAction::make('inboxChangeRespondMaybe')->arguments([
                 'notification' => $row->id,
             ]));
@@ -208,7 +208,7 @@ class InboxInvitationCentreTest extends TestCase
 
         Livewire::test(ListNotifications::class)
             ->assertSee($row->title())
-            ->assertSeeHtml('mountTableAction(\'inboxRespondTaskAccepted\'')
+            ->assertSeeHtml("mountTableAction('inboxRespondTaskAccepted'")
             ->assertSee('Accept')
             ->assertSee('Decline')
             ->callAction(TestAction::make('inboxRespondTaskAccepted')->table($row));
@@ -222,8 +222,8 @@ class InboxInvitationCentreTest extends TestCase
         Livewire::test(ListNotifications::class)
             ->assertSee($row->title())
             ->assertSee('Accepted')
-            ->assertDontSeeHtml('mountTableAction(\'inboxRespondTaskAccepted\'')
-            ->assertSeeHtml('mountAction(\'inboxChangeRespondTaskDeclined\'')
+            ->assertDontSeeHtml("mountTableAction('inboxRespondTaskAccepted'")
+            ->assertSeeHtml("mountAction('inboxChangeRespondTaskDeclined'")
             ->assertSeeHtml('\u0022notification\u0022:\u0022'.$row->id.'\u0022')
             ->assertActionVisible(TestAction::make('inboxChangeRespondTaskDeclined')->arguments([
                 'notification' => $row->id,

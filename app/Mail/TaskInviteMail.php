@@ -111,7 +111,7 @@ class TaskInviteMail extends Mailable
     private function intro(): string
     {
         return $this->attendance?->status === TaskAttendeeStatus::NeedsAction
-            ? __('You\'ve been invited to complete a team task.')
+            ? __("You've been invited to complete a team task.")
             : __('You have been assigned a team task.');
     }
 }
