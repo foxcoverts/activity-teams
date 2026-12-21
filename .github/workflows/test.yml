@@ -165,3 +165,6 @@ jobs:
 
       - name: Check Rector
         run: ./vendor/bin/rector process --dry-run --no-progress-bar --memory-limit=2G
+
+      - name: Test project Rector rules
+        run: ./vendor/bin/phpunit -c rector/phpunit.xml

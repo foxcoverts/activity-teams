@@ -50,6 +50,7 @@ Use Rector when the same edit applies in more than one place.
 - `--unsigned` commits stay local. Run `--resign` before any push, then `--check-signatures`.
 - Composer-based sets (`withComposerBased(...)`) have no levels. Use `scripts/rector-rules.sh --set=NAME`, which applies one rule per commit with the same checks and the same `--unsigned`/`--resign` flow.
 - Never skip a rule that only renames or reformats. Apply it without asking. Bring only rules that can change behaviour, such as strict comparisons, to the product owner. When a rule's output needs a hand fix, such as a docblock it dropped, fix it within that step.
+- When the same hand fix keeps coming back and no packaged rule covers it, write a project rule in `rector/src` (namespace `App\Rector`) with fixture tests in `rector/tests`, and add it to `withRules()`. Run its tests with `vendor/bin/sail bin phpunit -c rector/phpunit.xml`; they cannot share a run with the app suite. Emit fully qualified names and leave imports and formatting to Pint.
 - When a level belongs in its own PR, end the run there with `--to=LEVEL` and start the next branch from it. If a run was split across branches afterwards, run `--resign` on the branch with the newest commits. The other branches move with it.
 
 ## PHPStan

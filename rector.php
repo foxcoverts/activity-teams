@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Rector\AddGenericReturnTypeToAttributesRector;
 use Rector\Config\RectorConfig;
 use RectorLaravel\Rector\ClassMethod\AddGenericReturnTypeToRelationsRector;
 
@@ -13,6 +14,7 @@ return RectorConfig::configure()
         __DIR__.'/config',
         __DIR__.'/database',
         __DIR__.'/lang',
+        __DIR__.'/rector',
         __DIR__.'/routes',
         __DIR__.'/tests',
     ])
@@ -22,5 +24,6 @@ return RectorConfig::configure()
     ->withPhpSets()
     ->withComposerBased(phpunit: true, laravel: true)
     ->withRules([
+        AddGenericReturnTypeToAttributesRector::class,
         AddGenericReturnTypeToRelationsRector::class,
     ]);
