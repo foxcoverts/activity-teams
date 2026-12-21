@@ -42,6 +42,7 @@ final class ActivityMappingTest extends TestCase
     {
         $mapping = ActivityMapping::for('Tower Inspection', 'Fox Coverts Climbing Team', 'Fox Coverts Campsite');
 
+        $this->assertSame('catalog', $mapping['mode']);
         $this->assertSame('Climbing Access', $mapping['activity']);
         $this->assertSame('Team', $mapping['audience']);
         $this->assertSame('Tower Inspection', $mapping['activity_label']);
@@ -60,6 +61,7 @@ final class ActivityMappingTest extends TestCase
     {
         $mapping = ActivityMapping::for('Climbing', '3rd Wollaton Brownies & Guides', 'Fox Coverts Campsite');
 
+        $this->assertSame('catalog', $mapping['mode']);
         $this->assertSame('Girlguides', $mapping['audience']);
     }
 

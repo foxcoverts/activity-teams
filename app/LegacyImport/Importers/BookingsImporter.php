@@ -60,7 +60,7 @@ final class BookingsImporter implements Importer
             $activityId = null;
             $audienceId = null;
             $activityLabel = $mapping['activity_label'] ?? null;
-            $requiresLead = (bool) ($mapping['requires_lead_instructor'] ?? true);
+            $requiresLead = $mapping['requires_lead_instructor'];
             $leadId = $requiresLead ? $legacyBooking->lead_instructor_id : null;
 
             if (
@@ -102,7 +102,7 @@ final class BookingsImporter implements Importer
                 ],
             );
 
-            if (($mapping['private_venue'] ?? false) === true) {
+            if ($mapping['private_venue']) {
                 $this->attachPrivateVenue(
                     $legacyBooking->id,
                     $mapping['private_venue_name'] ?? $legacyBooking->location,
@@ -123,7 +123,7 @@ final class BookingsImporter implements Importer
      */
     private function resolveVenueId(ImportContext $context, array $mapping): string
     {
-        if (($mapping['private_venue'] ?? false) === true) {
+        if ($mapping['private_venue']) {
             return $context->venue('Fox Coverts Campsite')->getKey();
         }
 
