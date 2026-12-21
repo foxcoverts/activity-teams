@@ -11,6 +11,7 @@ use App\Support\DeclinedSessions;
 use App\Support\ManagerAttention;
 use App\Support\ResolveBookingInvitationInbox;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Carbon;
@@ -54,10 +55,9 @@ use Illuminate\Support\Str;
     'logbook_nudged_at',
     'declined_sessions',
 ])]
+#[Table(name: 'booking_user')]
 class BookingAttendance extends Pivot
 {
-    protected $table = 'booking_user';
-
     public $incrementing = false;
 
     protected $attributes = [

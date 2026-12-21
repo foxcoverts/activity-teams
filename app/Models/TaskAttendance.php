@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\TaskAttendeeStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -35,15 +36,10 @@ use Illuminate\Support\Str;
     'token',
     'calendar_imip_at',
 ])]
+#[Table(name: 'task_user', key: 'task_id', keyType: 'string')]
 class TaskAttendance extends Model
 {
-    protected $table = 'task_user';
-
-    protected $primaryKey = 'task_id';
-
     public $incrementing = false;
-
-    protected $keyType = 'string';
 
     protected $attributes = [
         'status' => TaskAttendeeStatus::NeedsAction->value,

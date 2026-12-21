@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\MembershipRole;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\Pivot;
@@ -32,13 +33,12 @@ use Illuminate\Support\Carbon;
     'role',
     'left_at',
 ])]
+#[Table(name: 'team_user')]
 class TeamMembership extends Pivot
 {
     use HasUlids;
 
     public $incrementing = true;
-
-    protected $table = 'team_user';
 
     protected function casts(): array
     {
