@@ -105,10 +105,10 @@ else
     for name in "${order[@]}"; do
         if [[ $flags == *" $name "* ]]; then list+="${list:+, }$name: true"; fi
     done
-    awk -v call="    ->withComposerBased($list)" '
+    awk -v call="    ->withComposerBased($list)" -v existing="$existing" '
         /^[[:space:]]*->withComposerBased\(/ { print call; done = 1; next }
         { print }
-        /^[[:space:]]*->withPhpSets\(/ && !done { print call; done = 1 }
+        /^[[:space:]]*->withPhpSets\(/ && !existing { print call; done = 1 }
         END { if (!done) exit 4 }
     ' rector.php > "$probe" || fail "Could not add the set to rector.php. Keep ->withPhpSets() on one line."
 fi
