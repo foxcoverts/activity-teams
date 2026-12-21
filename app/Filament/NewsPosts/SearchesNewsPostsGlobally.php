@@ -14,10 +14,8 @@ trait SearchesNewsPostsGlobally
      */
     public static function modifyGlobalSearchQuery(Builder $query, string $search): void
     {
-        $published = $query->getModel()->qualifyColumn('published_at');
-
         $query->reorder()
-            ->orderByRaw("case when {$published} is null then 1 else 0 end")
-            ->orderByDesc($published);
+            ->orderByRaw('case when news_posts.published_at is null then 1 else 0 end')
+            ->latest('news_posts.published_at');
     }
 }

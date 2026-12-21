@@ -19,18 +19,15 @@ trait SearchesTasksGlobally
      */
     public static function modifyGlobalSearchQuery(Builder $query, string $search): void
     {
-        $status = $query->getModel()->qualifyColumn('status');
-        $due = $query->getModel()->qualifyColumn('due_at');
         $open = [
             TaskStatus::NeedsAction->value,
             TaskStatus::InProcess->value,
         ];
-        $placeholders = implode(', ', array_fill(0, count($open), '?'));
 
         $query->reorder()
-            ->orderByRaw("case when {$status} in ({$placeholders}) then 0 else 1 end", $open)
-            ->orderByRaw("case when {$due} is null then 1 else 0 end")
-            ->orderBy($due);
+            ->orderByRaw('case when tasks.status in (?, ?) then 0 else 1 end', $open)
+            ->orderByRaw('case when tasks.due_at is null then 1 else 0 end')
+            ->oldest('tasks.due_at');
     }
 
     /**

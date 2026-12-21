@@ -72,14 +72,13 @@ class QualificationResource extends Resource
      */
     public static function modifyGlobalSearchQuery(Builder $query, string $search): void
     {
-        $expires = $query->getModel()->qualifyColumn('expires_on');
         $today = now()->toDateString();
 
         $query->reorder()
-            ->orderByRaw("case when {$expires} is not null and {$expires} < ? then 1 else 0 end", [$today])
-            ->orderByRaw("case when {$expires} is null then 1 else 0 end")
-            ->orderByRaw("case when {$expires} is not null and {$expires} >= ? then {$expires} end asc", [$today])
-            ->orderByRaw("case when {$expires} is not null and {$expires} < ? then {$expires} end desc", [$today]);
+            ->orderByRaw('case when qualifications.expires_on is not null and qualifications.expires_on < ? then 1 else 0 end', [$today])
+            ->orderByRaw('case when qualifications.expires_on is null then 1 else 0 end')
+            ->orderByRaw('case when qualifications.expires_on is not null and qualifications.expires_on >= ? then qualifications.expires_on end asc', [$today])
+            ->orderByRaw('case when qualifications.expires_on is not null and qualifications.expires_on < ? then qualifications.expires_on end desc', [$today]);
     }
 
     /**
