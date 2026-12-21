@@ -101,7 +101,7 @@ class InboxNotification extends DatabaseNotification
     /**
      * @param  Builder<static>  $query
      */
-    public function scopeOutstanding(Builder $query): void
+    protected function scopeOutstanding(Builder $query): void
     {
         $query->whereNull('read_at')->whereNull('digest_notified_at');
     }

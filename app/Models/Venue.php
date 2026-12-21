@@ -275,7 +275,7 @@ class Venue extends Model
     /**
      * @param  Builder<static>  $query
      */
-    public function scopeWithPrivate(Builder $query): void
+    protected function scopeWithPrivate(Builder $query): void
     {
         $query->withoutGlobalScope('catalog');
     }
@@ -283,7 +283,7 @@ class Venue extends Model
     /**
      * @param  Builder<static>  $query
      */
-    public function scopeOnlyPrivate(Builder $query): void
+    protected function scopeOnlyPrivate(Builder $query): void
     {
         $query
             ->withoutGlobalScope('catalog')

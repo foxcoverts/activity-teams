@@ -530,7 +530,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     /**
      * @param  Builder<static>  $users
      */
-    public function scopeHolding(Builder $users, Lock $key): void
+    protected function scopeHolding(Builder $users, Lock $key): void
     {
         $users->whereHas(
             'keys',
@@ -836,7 +836,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     /**
      * @param  Builder<static>  $query
      */
-    public function scopeOrdered(Builder $query): void
+    protected function scopeOrdered(Builder $query): void
     {
         $query->orderBy('name');
     }

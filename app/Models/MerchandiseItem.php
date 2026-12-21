@@ -71,7 +71,7 @@ class MerchandiseItem extends Model
     /**
      * @param  Builder<static>  $query
      */
-    public function scopeForTeam(Builder $query, Team $team): void
+    protected function scopeForTeam(Builder $query, Team $team): void
     {
         $query->whereBelongsTo($team);
     }
@@ -79,7 +79,7 @@ class MerchandiseItem extends Model
     /**
      * @param  Builder<static>  $query
      */
-    public function scopeAvailable(Builder $query): void
+    protected function scopeAvailable(Builder $query): void
     {
         $query->where('availability', MerchandiseAvailability::Available);
     }

@@ -474,7 +474,7 @@ class Task extends Model implements Commentable
     /**
      * @param  Builder<static>  $query
      */
-    public function scopeOpen(Builder $query): void
+    protected function scopeOpen(Builder $query): void
     {
         $query->whereIn('status', [
             TaskStatus::NeedsAction,
@@ -487,7 +487,7 @@ class Task extends Model implements Commentable
      *
      * @param  Builder<static>  $query
      */
-    public function scopeOrderedForList(Builder $query): void
+    protected function scopeOrderedForList(Builder $query): void
     {
         $query
             ->orderByRaw('CASE WHEN completed_at IS NULL THEN 0 ELSE 1 END')
@@ -499,7 +499,7 @@ class Task extends Model implements Commentable
     /**
      * @param  Builder<static>  $query
      */
-    public function scopeForTeam(Builder $query, Team $team): void
+    protected function scopeForTeam(Builder $query, Team $team): void
     {
         $query->where('team_id', $team->getKey());
     }
@@ -509,7 +509,7 @@ class Task extends Model implements Commentable
      *
      * @param  Builder<static>  $query
      */
-    public function scopeVisibleTo(Builder $query, User $user): void
+    protected function scopeVisibleTo(Builder $query, User $user): void
     {
         $query->whereHas('team', function (Builder $teams) use ($user): void {
             $teams

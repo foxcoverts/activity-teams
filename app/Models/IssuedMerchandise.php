@@ -86,7 +86,7 @@ class IssuedMerchandise extends Model
     /**
      * @param  Builder<static>  $query
      */
-    public function scopeForTeam(Builder $query, Team $team): void
+    protected function scopeForTeam(Builder $query, Team $team): void
     {
         $query->whereBelongsTo($team);
     }

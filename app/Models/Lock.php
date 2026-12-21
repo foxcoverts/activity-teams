@@ -98,7 +98,7 @@ class Lock extends Model
     /**
      * @param  Builder<static>  $locks
      */
-    public function scopeRelevantTo(Builder $locks, Team $team): void
+    protected function scopeRelevantTo(Builder $locks, Team $team): void
     {
         $locks->whereHas('requirements', function (Builder $requirements) use ($team): void {
             $requirements
@@ -110,7 +110,7 @@ class Lock extends Model
     /**
      * @param  Builder<static>  $locks
      */
-    public function scopeOpenedBy(Builder $locks, User $user): void
+    protected function scopeOpenedBy(Builder $locks, User $user): void
     {
         $id = $user->getKey();
 

@@ -149,7 +149,7 @@ class Qualification extends Model
     /**
      * @param  Builder<static>  $query
      */
-    public function scopeInDate(Builder $query, ?CarbonInterface $asOf = null): void
+    protected function scopeInDate(Builder $query, ?CarbonInterface $asOf = null): void
     {
         $date = ($asOf ?? now())->toDateString();
 
