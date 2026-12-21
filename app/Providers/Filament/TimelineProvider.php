@@ -15,6 +15,7 @@ use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
 use App\Models\Venue;
+use App\Support\ActivityChanges;
 use App\Support\Palette;
 use App\Support\TimelineUpdateSummary;
 use App\Support\TimelineView;
@@ -229,9 +230,8 @@ class TimelineProvider extends ServiceProvider
     protected static function changeClauses(Timeline $timeline, ActivityLog $activity, array $extraIgnored = []): Collection
     {
         $item = new ActivityTimelineItem($activity, $timeline);
-        $changes = $activity->attribute_changes;
-        $attributes = collect($changes?->get('attributes', []) ?? []);
-        $oldAttributes = collect($changes?->get('old', []) ?? []);
+        $attributes = collect(ActivityChanges::attributes($activity));
+        $oldAttributes = collect(ActivityChanges::old($activity));
         $subject = $activity->relationLoaded('subject') ? $activity->subject : null;
         $ignored = array_merge(array_filter([
             $subject?->getCreatedAtColumn(),
@@ -533,7 +533,7 @@ class TimelineProvider extends ServiceProvider
         mixed $themselfId = null,
     ): Collection {
         $ids = collect($ids)->filter()->values();
-        $users = User::query()->whereKey($ids)->get()->keyBy(fn (User $user): mixed => $user->getKey());
+        $users = User::query()->whereKey($ids)->get()->keyBy(fn (User $user): string => $user->id);
 
         return $ids
             ->map(function (mixed $id) use ($activity, $timeline, $users, $themselfId): ?string {

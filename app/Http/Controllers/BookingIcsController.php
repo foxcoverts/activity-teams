@@ -83,6 +83,9 @@ class BookingIcsController extends Controller
         );
     }
 
+    /**
+     * @param  iterable<Booking>  $bookings
+     */
     protected function download(iterable $bookings, string $title, string $filename): Response
     {
         $body = app(BookingIcsFactory::class)->make(

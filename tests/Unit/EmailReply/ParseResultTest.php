@@ -8,6 +8,9 @@ use PHPUnit\Framework\TestCase;
 
 class ParseResultTest extends TestCase
 {
+    /**
+     * @param  list<string>  $flags
+     */
     #[DataProvider('needsReviewCases')]
     public function test_needs_review(array $flags, bool $expected): void
     {

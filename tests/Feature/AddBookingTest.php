@@ -22,6 +22,7 @@ use App\Models\BookingAttendance;
 use App\Models\Team;
 use App\Models\User;
 use App\Models\Venue;
+use App\Support\ActivityChanges;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\DatePicker;
@@ -464,7 +465,7 @@ class AddBookingTest extends TestCase
             $booking->activities()
                 ->where('event', 'updated')
                 ->get()
-                ->filter(fn ($activity): bool => collect($activity->attribute_changes?->get('attributes', []) ?? [])->isEmpty())
+                ->filter(fn ($activity): bool => collect(ActivityChanges::attributes($activity))->isEmpty())
                 ->count(),
             'Sequence-only private venue edits must not leave a blank booking activity.',
         );

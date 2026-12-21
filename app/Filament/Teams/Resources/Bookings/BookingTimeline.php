@@ -10,6 +10,7 @@ use App\Models\Booking;
 use App\Models\Team;
 use App\Models\User;
 use App\Models\Venue;
+use App\Support\ActivityChanges;
 use App\Support\Palette;
 use App\Support\TimelineView;
 use Filament\Actions\Action;
@@ -94,7 +95,7 @@ class BookingTimeline
                             return false;
                         }
 
-                        $keys = collect($activity->attribute_changes?->get('attributes', []) ?? [])->keys();
+                        $keys = collect(ActivityChanges::attributes($activity))->keys();
 
                         if ($keys->isEmpty()) {
                             return false;

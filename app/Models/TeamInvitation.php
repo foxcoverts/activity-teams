@@ -35,7 +35,10 @@ use Illuminate\Support\Carbon;
 #[UseFactory(TeamInvitationFactory::class)]
 class TeamInvitation extends Model
 {
-    use HasFactory, HasUlids;
+    /** @use HasFactory<TeamInvitationFactory> */
+    use HasFactory;
+
+    use HasUlids;
 
     public const VALID_DAYS = 14;
 

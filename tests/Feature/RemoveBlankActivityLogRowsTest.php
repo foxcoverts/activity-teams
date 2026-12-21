@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Actions\RemoveBlankActivityLogRowsAction;
 use App\Models\Booking;
+use App\Support\ActivityChanges;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\Models\Activity as ActivityLog;
@@ -96,7 +97,7 @@ class RemoveBlankActivityLogRowsTest extends TestCase
             ->where('event', 'updated')
             ->where('description', 'updated')
             ->get()
-            ->filter(fn (ActivityLog $activity): bool => collect($activity->attribute_changes?->get('attributes', []) ?? [])->isEmpty())
+            ->filter(fn (ActivityLog $activity): bool => collect(ActivityChanges::attributes($activity))->isEmpty())
             ->count());
     }
 }

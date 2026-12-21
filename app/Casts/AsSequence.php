@@ -6,6 +6,9 @@ use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;
 
+/**
+ * @implements CastsAttributes<int, int>
+ */
 class AsSequence implements CastsAttributes
 {
     public function get(Model $model, string $key, mixed $value, array $attributes): int

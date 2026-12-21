@@ -21,6 +21,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
 class MobileHomeTest extends TestCase
@@ -64,6 +65,9 @@ class MobileHomeTest extends TestCase
         return $booking;
     }
 
+    /**
+     * @return TestResponse<Response>
+     */
     private function home(): TestResponse
     {
         return $this->get(route('mobile.home'))->assertOk();

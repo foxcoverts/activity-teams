@@ -122,9 +122,9 @@ class TourHost extends Component implements HasActions, HasSchemas
 
     /**
      * @return array{
-     *     unplayed: list<array{key: string, label: string, available: bool}>,
-     *     played: list<array{key: string, label: string, available: bool}>,
-     *     other: list<array{key: string, label: string, url: ?string, finished: bool, available: bool}>,
+     *     unplayed: list<array{key: string, label: string, available: bool, unavailableHint: ?string, recoveryUrl: ?string, recoveryLabel: string}>,
+     *     played: list<array{key: string, label: string, available: bool, unavailableHint: ?string, recoveryUrl: ?string, recoveryLabel: string}>,
+     *     other: list<array{key: string, label: string, url: ?string, finished: bool, available: bool, unavailableHint: ?string, recoveryUrl: ?string, recoveryLabel: string}>,
      *     dormantTourKey: ?string,
      * }
      */

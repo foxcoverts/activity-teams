@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Testing\TestResponse;
 use JsonException;
 use Livewire\Livewire;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
 class MailBounceWebhookTest extends TestCase
@@ -242,6 +243,7 @@ class MailBounceWebhookTest extends TestCase
 
     /**
      * @param  array<string, mixed>  $payload
+     * @return TestResponse<Response>
      *
      * @throws JsonException
      */
@@ -252,6 +254,7 @@ class MailBounceWebhookTest extends TestCase
 
     /**
      * @param  array<string, mixed>  $payload
+     * @return TestResponse<Response>
      *
      * @throws JsonException
      */

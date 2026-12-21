@@ -33,6 +33,9 @@ class GuestListTest extends TestCase
         }
     }
 
+    /**
+     * @return Testable<MemberAttendeesRelationManager>
+     */
     private function memberGuestList(Booking $booking): Testable
     {
         Filament::setCurrentPanel('member');

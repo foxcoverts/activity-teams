@@ -85,7 +85,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property-read Team|null $team
  * @property-read Venue|null $venue
  *
- * @method static Builder<static>|Booking attendeeStatus(\App\Models\User $attendee, array $status = [])
+ * @method static Builder<static>|Booking attendeeStatus(\App\Models\User $attendee, array<int, \App\Enums\BookingAttendeeStatus> $status = [])
  * @method static Builder<static>|Booking beforeToday()
  * @method static \Database\Factories\BookingFactory factory($count = null, $state = [])
  * @method static Builder<static>|Booking forUser(\App\Models\User $user)
@@ -695,6 +695,9 @@ class Booking extends Model implements Commentable
         return collect($this->titleParts())->implode(' — ');
     }
 
+    /**
+     * @return Attribute<string, never>
+     */
     public function displayName(): Attribute
     {
         return Attribute::get(fn (): string => collect($this->titleParts())->implode(' · '));
@@ -854,6 +857,8 @@ class Booking extends Model implements Commentable
 
     /**
      * Get the name of the booking location.
+     *
+     * @return Attribute<?Location, never>
      */
     public function location(): Attribute
     {
@@ -862,6 +867,9 @@ class Booking extends Model implements Commentable
         );
     }
 
+    /**
+     * @return Attribute<?Coords, never>
+     */
     public function coords(): Attribute
     {
         return Attribute::make(

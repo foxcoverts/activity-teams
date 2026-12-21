@@ -32,6 +32,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 use Livewire\Livewire;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
 class BookingCalendarChannelTest extends TestCase
@@ -373,6 +374,9 @@ class BookingCalendarChannelTest extends TestCase
         return [$booking, $attendee, $actor];
     }
 
+    /**
+     * @return TestResponse<Response>
+     */
     private function postCalendar(
         Booking $booking,
         User $member,

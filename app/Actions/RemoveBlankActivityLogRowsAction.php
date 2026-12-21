@@ -2,6 +2,7 @@
 
 namespace App\Actions;
 
+use App\Support\ActivityChanges;
 use Spatie\Activitylog\Models\Activity;
 
 class RemoveBlankActivityLogRowsAction
@@ -36,7 +37,7 @@ class RemoveBlankActivityLogRowsAction
 
     private function isBlank(Activity $activity): bool
     {
-        $attributes = $activity->attribute_changes?->get('attributes', []) ?? [];
+        $attributes = ActivityChanges::attributes($activity);
 
         return $attributes === [];
     }

@@ -6,6 +6,9 @@ use Carbon\CarbonTimeZone;
 
 class Timezones
 {
+    /**
+     * @return array<string, array<string, string>>
+     */
     public static function groups(): array
     {
         return collect(CarbonTimeZone::listIdentifiers())

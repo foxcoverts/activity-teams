@@ -13,6 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
 class MobileAcknowledgementSyncTest extends TestCase
@@ -157,6 +158,7 @@ class MobileAcknowledgementSyncTest extends TestCase
 
     /**
      * @param  list<array<string, string>>  $events
+     * @return TestResponse<Response>
      */
     private function sync(array $events, string $deviceNow): TestResponse
     {

@@ -211,6 +211,9 @@ class Team extends Model implements HasAvatar
         return $features;
     }
 
+    /**
+     * @param  Builder<static>  $query
+     */
     #[Scope]
     protected function whereFeatureIsEnabled(Builder $query, TeamFeature $feature): void
     {

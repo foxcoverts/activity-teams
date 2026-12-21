@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class ActivityAudienceFactory extends Factory
 {
     /**
-     * @return array<string, Factory>
+     * @return array<string, mixed>
      */
     public function definition(): array
     {

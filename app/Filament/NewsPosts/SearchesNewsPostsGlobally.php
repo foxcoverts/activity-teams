@@ -3,11 +3,14 @@
 namespace App\Filament\NewsPosts;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 trait SearchesNewsPostsGlobally
 {
     /**
      * Newest published posts first; drafts without a publish time sink.
+     *
+     * @param  Builder<Model>  $query
      */
     public static function modifyGlobalSearchQuery(Builder $query, string $search): void
     {

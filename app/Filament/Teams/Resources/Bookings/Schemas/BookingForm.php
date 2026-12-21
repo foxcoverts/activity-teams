@@ -26,6 +26,7 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\TimePicker;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\FusedGroup;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
@@ -62,6 +63,9 @@ class BookingForm
             ]);
     }
 
+    /**
+     * @return list<Component>
+     */
     public static function detailComponents(): array
     {
         return [
@@ -374,6 +378,9 @@ class BookingForm
             ->exists();
     }
 
+    /**
+     * @return array<string, string>
+     */
     public static function teamOptions(string $relation): array
     {
         $team = Filament::getTenant();
@@ -429,6 +436,9 @@ class BookingForm
         return $team instanceof Team && $team->activities()->withAudiences()->exists();
     }
 
+    /**
+     * @return array<string, string|array<string, string>>
+     */
     public static function venueOptions(): array
     {
         // Ungrouped special option first (Pass cupboard pattern) so it stays findable
@@ -480,6 +490,9 @@ class BookingForm
         return $defaultId === null ? null : (string) $defaultId;
     }
 
+    /**
+     * @return array<string, string>
+     */
     public static function audienceOptions(?string $activityId): array
     {
         if (blank($activityId)) {
@@ -528,6 +541,7 @@ class BookingForm
 
     /**
      * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
      */
     public static function hydrateBookingFormData(array $data, Booking $booking): array
     {
@@ -722,6 +736,7 @@ class BookingForm
 
     /**
      * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
      */
     public static function hydrateScheduleData(array $data): array
     {
@@ -744,6 +759,7 @@ class BookingForm
 
     /**
      * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
      */
     public static function mergeScheduleData(array $data): array
     {

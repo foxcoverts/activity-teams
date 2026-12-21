@@ -177,7 +177,9 @@ class ConfirmAttendanceTest extends TestCase
             ->set('mountedActions.0.data.show_add_person', true)
             ->set('mountedActions.0.data.add_user_id', (string) $walkIn->id);
 
-        $needs = collect($form->get('mountedActions.0.data.needs_confirming') ?? [])->values();
+        $needs = $form->get('mountedActions.0.data.needs_confirming') ?? [];
+        $this->assertIsArray($needs);
+        $needs = collect($needs)->values();
         $added = $needs->firstWhere('user_id', (string) $walkIn->id);
 
         $this->assertNotNull($added);
@@ -216,7 +218,9 @@ class ConfirmAttendanceTest extends TestCase
         $this->assertNotNull($attendance->attendance_confirmed_at);
 
         $form = $this->guests($booking)->mountTableAction('confirmAttendees');
-        $confirmedRows = collect($form->get('mountedActions.0.data.confirmed') ?? [])->values();
+        $confirmedRows = $form->get('mountedActions.0.data.confirmed') ?? [];
+        $this->assertIsArray($confirmedRows);
+        $confirmedRows = collect($confirmedRows)->values();
 
         $this->assertSame([], $form->get('mountedActions.0.data.needs_confirming') ?? []);
         $this->assertCount(1, $confirmedRows);
@@ -328,6 +332,9 @@ class ConfirmAttendanceTest extends TestCase
         $this->assertSame($member->id, $activity->properties['attendee_id']);
     }
 
+    /**
+     * @return Testable<AttendeesRelationManager>
+     */
     private function guests(Booking $booking): Testable
     {
         return Livewire::test(AttendeesRelationManager::class, [

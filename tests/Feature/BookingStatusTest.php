@@ -33,6 +33,7 @@ use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
+use Filament\Pages\Page;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
@@ -869,6 +870,8 @@ class BookingStatusTest extends TestCase
      */
     private function visibleHeaderLabels(object $page): array
     {
+        $this->assertInstanceOf(Page::class, $page);
+
         return collect($page->getCachedHeaderActions())
             ->filter(fn (Action|ActionGroup $action): bool => $action->isVisible())
             ->map(fn (Action|ActionGroup $action): string => (string) $action->getLabel())

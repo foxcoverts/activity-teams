@@ -255,6 +255,9 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return $this->notifications()->unread();
     }
 
+    /**
+     * @return array<string, string>|string|null
+     */
     public function routeNotificationForMail(): array|string|null
     {
         return filled($this->email) ? [$this->email => $this->name] : null;

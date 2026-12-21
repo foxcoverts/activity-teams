@@ -204,10 +204,8 @@ class ToursTest extends TestCase
         $this->assertFalse((new VenuesTour)->isOffered($member));
         $this->assertTrue((new CreateBookingTour)->isOffered($manager));
 
-        $method = new ReflectionMethod(TourHost::class, 'helpViewData');
-
         $memberOther = collect(
-            $method->invoke(
+            $this->helpViewData(
                 Livewire::actingAs($member)
                     ->test(TourHost::class, ['pageClassOverride' => Dashboard::class])
                     ->instance(),
@@ -215,7 +213,7 @@ class ToursTest extends TestCase
         )->pluck('key');
 
         $managerOther = collect(
-            $method->invoke(
+            $this->helpViewData(
                 Livewire::actingAs($manager)
                     ->test(TourHost::class, ['pageClassOverride' => Dashboard::class])
                     ->instance(),
@@ -242,8 +240,7 @@ class ToursTest extends TestCase
         $component = Livewire::actingAs($user)
             ->test(TourHost::class, ['pageClassOverride' => NotificationSettings::class]);
 
-        $method = new ReflectionMethod(TourHost::class, 'helpViewData');
-        $data = $method->invoke($component->instance());
+        $data = $this->helpViewData($component->instance());
 
         $feeds = collect($data['other'])->firstWhere('key', CalendarFeedsTour::KEY);
 
@@ -424,8 +421,7 @@ class ToursTest extends TestCase
             ->set('dormantTourKey', DashboardTour::KEY)
             ->set('dormantStepIndex', 1);
 
-        $method = new ReflectionMethod(TourHost::class, 'helpViewData');
-        $data = $method->invoke($component->instance());
+        $data = $this->helpViewData($component->instance());
 
         $this->assertSame(DashboardTour::KEY, $data['dormantTourKey']);
     }
@@ -744,8 +740,7 @@ class ToursTest extends TestCase
         $component = Livewire::actingAs($user)
             ->test(TourHost::class, ['pageClassOverride' => Dashboard::class]);
 
-        $method = new ReflectionMethod(TourHost::class, 'helpViewData');
-        $data = $method->invoke($component->instance());
+        $data = $this->helpViewData($component->instance());
 
         $respond = collect($data['played'])->firstWhere('key', RespondToBookingTour::KEY);
 
@@ -764,8 +759,7 @@ class ToursTest extends TestCase
         $component = Livewire::actingAs($user)
             ->test(TourHost::class, ['pageClassOverride' => Dashboard::class]);
 
-        $method = new ReflectionMethod(TourHost::class, 'helpViewData');
-        $data = $method->invoke($component->instance());
+        $data = $this->helpViewData($component->instance());
 
         $feeds = collect($data['other'])->firstWhere('key', CalendarFeedsTour::KEY);
 
@@ -824,8 +818,7 @@ class ToursTest extends TestCase
         $component = Livewire::actingAs($user)
             ->test(TourHost::class, ['pageClassOverride' => TeamsDashboard::class]);
 
-        $method = new ReflectionMethod(TourHost::class, 'helpViewData');
-        $data = $method->invoke($component->instance());
+        $data = $this->helpViewData($component->instance());
 
         $this->assertNotNull(collect($data['unplayed'])->firstWhere('key', DashboardTour::KEY));
         $this->assertNull(collect($data['other'])->firstWhere('key', DashboardTour::KEY));
@@ -889,8 +882,7 @@ class ToursTest extends TestCase
         $component = Livewire::actingAs($user)
             ->test(TourHost::class, ['pageClassOverride' => NotificationSettings::class]);
 
-        $method = new ReflectionMethod(TourHost::class, 'helpViewData');
-        $data = $method->invoke($component->instance());
+        $data = $this->helpViewData($component->instance());
 
         $this->assertNotNull(collect($data['unplayed'])->firstWhere('key', InboxTour::KEY));
         $this->assertNull(collect($data['other'])->firstWhere('key', InboxTour::KEY));
@@ -944,8 +936,7 @@ class ToursTest extends TestCase
         $component = Livewire::actingAs($user)
             ->test(TourHost::class, ['pageClassOverride' => ViewBooking::class]);
 
-        $method = new ReflectionMethod(TourHost::class, 'helpViewData');
-        $data = $method->invoke($component->instance());
+        $data = $this->helpViewData($component->instance());
 
         $bookingTour = collect($data['unplayed'])->firstWhere('key', BookingViewTour::KEY);
 
@@ -1051,8 +1042,7 @@ class ToursTest extends TestCase
         $component = Livewire::actingAs($user)
             ->test(TourHost::class, ['pageClassOverride' => TeamsDashboard::class]);
 
-        $method = new ReflectionMethod(TourHost::class, 'helpViewData');
-        $data = $method->invoke($component->instance());
+        $data = $this->helpViewData($component->instance());
 
         $passKey = collect($data['other'])->firstWhere('key', PassKeyTour::KEY);
 
@@ -1357,8 +1347,7 @@ class ToursTest extends TestCase
         $component = Livewire::actingAs($manager)
             ->test(TourHost::class, ['pageClassOverride' => ViewBooking::class]);
 
-        $method = new ReflectionMethod(TourHost::class, 'helpViewData');
-        $data = $method->invoke($component->instance());
+        $data = $this->helpViewData($component->instance());
         $row = collect($data['played'])->firstWhere('key', ManageBookingAttendanceTour::KEY);
 
         $this->assertNotNull($row);
@@ -1421,5 +1410,18 @@ class ToursTest extends TestCase
         $this->assertFalse((new CalendarFeedsTour)->isAvailable($user, Dashboard::class));
         $this->assertTrue((new CalendarFeedsTour)->isAvailable($user, Feeds::class));
         $this->assertSame(90, (new CalendarFeedsTour)->rank());
+    }
+
+    /**
+     * @return array{
+     *     unplayed: list<array{key: string, label: string, available: bool, unavailableHint: ?string, recoveryUrl: ?string, recoveryLabel: string}>,
+     *     played: list<array{key: string, label: string, available: bool, unavailableHint: ?string, recoveryUrl: ?string, recoveryLabel: string}>,
+     *     other: list<array{key: string, label: string, url: ?string, finished: bool, available: bool, unavailableHint: ?string, recoveryUrl: ?string, recoveryLabel: string}>,
+     *     dormantTourKey: ?string,
+     * }
+     */
+    private function helpViewData(TourHost $host): array
+    {
+        return (new ReflectionMethod(TourHost::class, 'helpViewData'))->invoke($host);
     }
 }

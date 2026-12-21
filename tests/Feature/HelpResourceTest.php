@@ -13,7 +13,10 @@ use App\Tours\RegisteredTours;
 use App\Tours\TourRegistry;
 use App\Tours\User\DashboardTour;
 use Filament\Facades\Filament;
+use Filament\GlobalSearch\GlobalSearchResult;
+use Filament\GlobalSearch\GlobalSearchResults;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Collection;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -113,14 +116,10 @@ class HelpResourceTest extends TestCase
 
         $helpLabel = HelpResource::getPluralModelLabel();
 
-        $byLabel = Filament::getGlobalSearchProvider()->getResults('Your home');
-        $this->assertNotNull($byLabel);
-        $helpResults = collect($byLabel->getCategories()->get($helpLabel) ?? []);
+        $helpResults = collect($this->searchCategories('Your home')->get($helpLabel) ?? []);
         $this->assertContains(__('Your home'), $helpResults->map(fn ($result): string => (string) $result->title)->all());
 
-        $byKeyword = Filament::getGlobalSearchProvider()->getResults('dashboard');
-        $this->assertNotNull($byKeyword);
-        $helpByKeyword = collect($byKeyword->getCategories()->get($helpLabel) ?? []);
+        $helpByKeyword = collect($this->searchCategories('dashboard')->get($helpLabel) ?? []);
         $this->assertContains(__('Your home'), $helpByKeyword->map(fn ($result): string => (string) $result->title)->all());
 
         $url = HelpResource::getUrl('view', ['record' => DashboardTour::KEY], panel: 'member');
@@ -133,13 +132,23 @@ class HelpResourceTest extends TestCase
 
         $this->actingAs($member);
 
-        $results = Filament::getGlobalSearchProvider()->getResults('activities');
-        $this->assertNotNull($results);
-        $helpResults = collect($results->getCategories()->get(HelpResource::getPluralModelLabel()) ?? []);
+        $helpResults = collect($this->searchCategories('activities')->get(HelpResource::getPluralModelLabel()) ?? []);
 
         $this->assertNotContains(
             __('Team activities'),
             $helpResults->map(fn ($result): string => (string) $result->title)->all(),
         );
+    }
+
+    /**
+     * @return Collection<string, Collection<int, GlobalSearchResult>|array<int, GlobalSearchResult>>
+     */
+    private function searchCategories(string $query): Collection
+    {
+        $results = Filament::getGlobalSearchProvider()->getResults($query);
+
+        $this->assertInstanceOf(GlobalSearchResults::class, $results);
+
+        return $results->getCategories();
     }
 }

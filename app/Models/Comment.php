@@ -134,7 +134,7 @@ class Comment extends Model
         return static::withoutTimestamps(fn () => parent::delete());
     }
 
-    public function restore()
+    public function restore(): bool
     {
         return static::withoutTimestamps(fn () => $this->restoreSoftDelete());
     }

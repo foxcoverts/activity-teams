@@ -5,20 +5,29 @@ namespace App\Casts;
 use BackedEnum;
 use Illuminate\Contracts\Database\Eloquent\Castable;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use UnitEnum;
 
 class AsUniqueEnumCollection implements Castable
 {
     /**
      * @param  array{class-string}  $arguments
+     * @return CastsAttributes<Collection<int, UnitEnum>, iterable<UnitEnum|int|string>|null>
      */
     public static function castUsing(array $arguments): CastsAttributes
     {
         return new class($arguments) implements CastsAttributes
         {
+            /**
+             * @param  array{class-string}  $arguments
+             */
             public function __construct(protected array $arguments) {}
 
-            public function get($model, $key, $value, $attributes): Collection
+            /**
+             * @return Collection<int, UnitEnum>
+             */
+            public function get(Model $model, string $key, mixed $value, array $attributes): Collection
             {
                 if (! isset($attributes[$key]) || $attributes[$key] === '') {
                     return collect();
@@ -31,7 +40,10 @@ class AsUniqueEnumCollection implements Castable
                     : constant($enumClass.'::'.$value))->sort()->unique();
             }
 
-            public function set($model, $key, $value, $attributes): array
+            /**
+             * @return array<string, string>
+             */
+            public function set(Model $model, string $key, mixed $value, array $attributes): array
             {
                 if ($value === null || empty($value)) {
                     return [$key => ''];

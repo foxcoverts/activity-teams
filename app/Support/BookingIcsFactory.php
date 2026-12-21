@@ -44,6 +44,9 @@ use Illuminate\Support\Str;
 
 class BookingIcsFactory
 {
+    /**
+     * @param  iterable<Booking>  $bookings
+     */
     public function make(
         iterable $bookings,
         string $title,
@@ -67,7 +70,7 @@ class BookingIcsFactory
         $timeZones = [];
 
         foreach ($bookings as $booking) {
-            if (! $booking instanceof Booking || ! $booking->start_at || ! $booking->end_at) {
+            if (! $booking->start_at || ! $booking->end_at) {
                 continue;
             }
 

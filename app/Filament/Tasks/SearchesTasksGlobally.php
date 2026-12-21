@@ -14,6 +14,8 @@ trait SearchesTasksGlobally
 {
     /**
      * Open tasks first (not started / in process), then soonest due date. Closed tasks follow.
+     *
+     * @param  Builder<Model>  $query
      */
     public static function modifyGlobalSearchQuery(Builder $query, string $search): void
     {

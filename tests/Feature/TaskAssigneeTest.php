@@ -42,6 +42,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 use Livewire\Livewire;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
 class TaskAssigneeTest extends TestCase
@@ -685,6 +686,9 @@ class TaskAssigneeTest extends TestCase
         return ['team' => $team, 'manager' => $manager, 'member' => $member, 'task' => $task];
     }
 
+    /**
+     * @return TestResponse<Response>
+     */
     private function postTaskCalendar(Task $task, User $member, string $method, string $partstat, int $sequence): TestResponse
     {
         $ics = implode("\r\n", [

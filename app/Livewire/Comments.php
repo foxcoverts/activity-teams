@@ -141,6 +141,8 @@ class Comments extends Component
 
     /**
      * Whether the comments block should occupy layout on a commentable view.
+     *
+     * @param Commentable<*>&Model  $commentable
      */
     public static function shouldShowPanel(Commentable&Model $commentable, User $viewer): bool
     {
@@ -189,6 +191,7 @@ class Comments extends Component
     }
 
     /**
+     * @param Commentable<*>&Model  $commentable
      * @return Collection<int, Comment>
      */
     public static function visibleCommentsFor(Commentable&Model $commentable, User $viewer): Collection
@@ -231,6 +234,7 @@ class Comments extends Component
     }
 
     /**
+     * @param Commentable<*>&Model  $commentable
      * @return array<string, mixed>
      */
     private function row(Comment $comment, Commentable&Model $commentable, User $viewer, ?Comment $target): array

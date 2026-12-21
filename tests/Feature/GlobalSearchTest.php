@@ -282,7 +282,7 @@ class GlobalSearchTest extends TestCase
     }
 
     /**
-     * @param  Collection<string, mixed>  $categories
+     * @param  Collection<string, Collection<int, GlobalSearchResult>|array<int, GlobalSearchResult>>  $categories
      * @param  class-string<resource>  $resource
      * @return list<string>
      */

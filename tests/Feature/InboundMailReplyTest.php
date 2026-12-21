@@ -17,6 +17,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\TestCase;
 
 class InboundMailReplyTest extends TestCase
@@ -149,6 +150,9 @@ class InboundMailReplyTest extends TestCase
         return [$booking, $member];
     }
 
+    /**
+     * @return TestResponse<Response>
+     */
     private function postCalendar(
         Booking $booking,
         User $member,
