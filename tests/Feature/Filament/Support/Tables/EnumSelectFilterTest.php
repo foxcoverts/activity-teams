@@ -39,7 +39,7 @@ final class EnumSelectFilterTest extends TestCase
         [$indicator] = $filter->getIndicators();
 
         $this->assertSame('success', $indicator->getColor());
-        $label = (string) $indicator->getLabel();
+        $label = $this->renderedText($indicator->getLabel());
         $this->assertStringContainsString('aria-hidden="true"', $label);
         $this->assertStringContainsString('State &amp; &lt;type&gt;:', $label);
         $this->assertStringContainsString('&lt;Ready&gt;', $label);
@@ -53,7 +53,7 @@ final class EnumSelectFilterTest extends TestCase
 
         $this->assertCount(1, $indicators);
         $this->assertNull($indicators[0]->getColor());
-        $label = (string) $indicators[0]->getLabel();
+        $label = $this->renderedText($indicators[0]->getLabel());
         $this->assertStringContainsString('var(--success-500)', $label);
         $this->assertStringContainsString('var(--warning-500)', $label);
         $this->assertSame('Status: <Ready> & Late', Str::squish(html_entity_decode(strip_tags($label))));
@@ -74,11 +74,11 @@ final class EnumSelectFilterTest extends TestCase
 
         $options = $filter->getFormField()->getOptions();
         $this->assertSame(['States'], array_keys($options));
-        $this->assertSame([0], array_keys($options['States']));
+        $this->assertSame([0], array_keys($this->optionGroup($options, 'States')));
         $this->assertStringContainsString('<svg', $options['States'][0]);
         [$indicator] = $filter->getIndicators();
         $this->assertSame('success', $indicator->getColor());
-        $this->assertStringContainsString('&lt;Ready&gt;', (string) $indicator->getLabel());
+        $this->assertStringContainsString('&lt;Ready&gt;', $this->renderedText($indicator->getLabel()));
     }
 
     public function test_a_custom_indicator_can_replace_the_default(): void

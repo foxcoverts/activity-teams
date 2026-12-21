@@ -356,6 +356,7 @@ final class ConfirmAttendanceTest extends TestCase
     }
 
     /**
+     * @param  class-string  $enum
      * @return list<string>
      */
     private function publicInstanceMethods(string $enum): array

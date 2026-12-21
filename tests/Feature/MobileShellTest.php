@@ -70,7 +70,7 @@ final class MobileShellTest extends TestCase
 
         $this->assertGreaterThanOrEqual(
             8,
-            substr_count($more->getContent(), 'data-slot="icon"'),
+            substr_count($more->content(), 'data-slot="icon"'),
             'Each More row should render a leading icon (plus trailing affordances).',
         );
 
@@ -111,7 +111,7 @@ final class MobileShellTest extends TestCase
 
         $html = $this->get(route('mobile.home'))
             ->assertOk()
-            ->getContent();
+            ->content();
 
         $this->assertStringContainsString(route('mobile.home'), $html);
         $this->assertStringContainsString(route('mobile.bookings'), $html);

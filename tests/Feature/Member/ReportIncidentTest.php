@@ -128,8 +128,8 @@ final class ReportIncidentTest extends TestCase
 
                 return isset($options[(string) $firstVenue->id], $options[(string) $secondVenue->id])
                     && ! isset($options[(string) $teamVenue->id])
-                    && str_contains((string) $options[(string) $firstVenue->id], 'First Hall')
-                    && str_contains((string) $options[(string) $secondVenue->id], 'Second Hall');
+                    && str_contains($this->optionLabel($options, (string) $firstVenue->id), 'First Hall')
+                    && str_contains($this->optionLabel($options, (string) $secondVenue->id), 'Second Hall');
             })
             ->unmountFormComponentAction()
             ->callFormComponentAction('location_name', 'searchVenue', [
@@ -148,7 +148,7 @@ final class ReportIncidentTest extends TestCase
 
                 return isset($options[(string) $teamVenue->id])
                     && ! isset($options[(string) $firstVenue->id])
-                    && str_contains((string) $options[(string) $teamVenue->id], 'Team Hall');
+                    && str_contains($this->optionLabel($options, (string) $teamVenue->id), 'Team Hall');
             });
     }
 
@@ -452,7 +452,7 @@ final class ReportIncidentTest extends TestCase
 
         $this->assertGreaterThanOrEqual(9, $report->tries);
         $this->assertGreaterThanOrEqual(40 * 60 * 60, array_sum($report->backoff));
-        $this->assertGreaterThanOrEqual(12 * 60 * 60, $report->backoff[array_key_last($report->backoff)]);
+        $this->assertGreaterThanOrEqual(12 * 60 * 60, array_last($report->backoff));
     }
 
     public function test_report_mail_escapes_user_provided_content_and_serializes_its_payload(): void

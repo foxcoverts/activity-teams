@@ -7,6 +7,7 @@ namespace Tests;
 use App\Models\Team;
 use Filament\Facades\Filament;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Foundation\Testing\WithCachedConfig;
 use Illuminate\Foundation\Testing\WithCachedRoutes;
@@ -59,6 +60,39 @@ abstract class TestCase extends BaseTestCase
         }
 
         return $result;
+    }
+
+    /**
+     * A Filament label, title or description as text. Filament types them as `string|Htmlable|null`.
+     */
+    protected function renderedText(Htmlable|string|null $value): string
+    {
+        return $value instanceof Htmlable ? $value->toHtml() : (string) $value;
+    }
+
+    /**
+     * One option's label from a Filament select's options, which may also hold option groups.
+     *
+     * @param  array<array-key, array<array-key, string>|string>  $options
+     */
+    protected function optionLabel(array $options, int|string $key): string
+    {
+        $label = $options[$key] ?? null;
+
+        return is_string($label) ? $label : '';
+    }
+
+    /**
+     * One option group from a Filament select's options, which may also hold plain options.
+     *
+     * @param  array<array-key, array<array-key, string>|string>  $options
+     * @return array<array-key, string>
+     */
+    protected function optionGroup(array $options, int|string $key): array
+    {
+        $group = $options[$key] ?? null;
+
+        return is_array($group) ? $group : [];
     }
 
     /**

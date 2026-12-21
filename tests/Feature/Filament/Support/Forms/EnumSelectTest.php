@@ -85,13 +85,15 @@ final class EnumSelectTest extends TestCase
         $this->assertFalse($field->hasDynamicOptions());
         $options = $field->getOptions();
         $this->assertSame(['__empty', 'Status', 'Direction'], array_keys($options));
-        $this->assertSame('None &amp; &lt;other&gt;', $options['__empty']);
-        $this->assertStringContainsString('var(--success-500)', $options['Status'][0]);
-        $this->assertStringContainsString('<svg', $options['Direction']['n']);
+        $status = $this->optionGroup($options, 'Status');
+        $direction = $this->optionGroup($options, 'Direction');
+        $this->assertSame('None &amp; &lt;other&gt;', $this->optionLabel($options, '__empty'));
+        $this->assertStringContainsString('var(--success-500)', $status[0]);
+        $this->assertStringContainsString('<svg', $direction['n']);
         $this->assertSame([
-            'n' => $options['Direction']['n'],
-            0 => $options['Status'][0],
-            '__empty' => $options['__empty'],
+            'n' => $direction['n'],
+            0 => $status[0],
+            '__empty' => $this->optionLabel($options, '__empty'),
         ], $field->getOptionLabels());
         $this->assertSame(['n', 0, '__empty'], $form->getState()['choices']);
     }

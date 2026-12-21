@@ -409,7 +409,7 @@ final class TaskAssigneeTest extends TestCase
 
         $response->assertOk();
 
-        $body = $response->getContent();
+        $body = $response->content();
 
         $this->assertStringContainsString('BEGIN:VEVENT', $body);
         $this->assertStringContainsString('BEGIN:VTODO', $body);

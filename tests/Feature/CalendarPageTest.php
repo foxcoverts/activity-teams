@@ -217,7 +217,7 @@ final class CalendarPageTest extends TestCase
         $this->assertSame('block', $event['display'] ?? null);
 
         $classes = $event['className'] ?? $event['classNames'] ?? [];
-        $classes = is_array($classes) ? $classes : preg_split('/\s+/', (string) $classes);
+        $classes = is_array($classes) ? $classes : (preg_split('/\s+/', (string) $classes) ?: []);
 
         $this->assertContains('fc-event--tentative', $classes);
         $this->assertContains('fc-event--attendance-accepted', $classes);

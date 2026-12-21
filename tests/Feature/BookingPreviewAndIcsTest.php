@@ -163,7 +163,7 @@ final class BookingPreviewAndIcsTest extends TestCase
 
         $calendar = $this->get(route('booking.ics', $member))
             ->assertOk()
-            ->getContent();
+            ->content();
 
         $this->assertStringContainsString('SUMMARY:Tower Maintenance', $calendar);
     }
@@ -209,7 +209,7 @@ final class BookingPreviewAndIcsTest extends TestCase
         $ics = str_replace("\r\n ", '', $this->get(route('booking.ics', $user))
             ->assertOk()
             ->assertSeeHtml('CLASS:PRIVATE')
-            ->getContent());
+            ->content());
 
         $this->assertStringContainsString('RELATED-TO;RELTYPE=SIBLING:'.$sunday->uid, $ics);
         $this->assertStringContainsString('UID:'.$saturday->uid, $ics);

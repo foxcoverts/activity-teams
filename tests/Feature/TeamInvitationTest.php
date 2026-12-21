@@ -488,7 +488,8 @@ final class TeamInvitationTest extends TestCase
         $this->withSession(['session_marker' => 'before-logout']);
         $response = $this->get($url);
         $response->assertOk()->assertSee('Sign out and create a new account');
-        $this->assertStringContainsString($query['signature'], html_entity_decode($response->getContent()));
+        $this->assertIsString($query['signature']);
+        $this->assertStringContainsString($query['signature'], html_entity_decode($response->content()));
         $intendedUrl = (string) session('url.intended');
         $intendedQuery = [];
         parse_str((string) parse_url($intendedUrl, PHP_URL_QUERY), $intendedQuery);

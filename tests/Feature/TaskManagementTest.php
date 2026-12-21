@@ -90,12 +90,12 @@ final class TaskManagementTest extends TestCase
         $indicators = $list->instance()->getTable()->getFilterIndicators();
         $this->assertCount(2, $indicators);
         [$status, $priority] = $indicators;
-        $this->assertSame(2, substr_count((string) $status->getLabel(), '<svg'));
+        $this->assertSame(2, substr_count($this->renderedText($status->getLabel()), '<svg'));
         $this->assertSame(TaskPriority::High->getColor(), $priority->getColor());
-        $list->assertSeeHtml((string) $status->getLabel())
-            ->assertSeeHtml((string) $priority->getLabel())
+        $list->assertSeeHtml($this->renderedText($status->getLabel()))
+            ->assertSeeHtml($this->renderedText($priority->getLabel()))
             ->removeTableFilter('priority')
-            ->assertDontSeeHtml((string) $priority->getLabel())
+            ->assertDontSeeHtml($this->renderedText($priority->getLabel()))
             ->assertCanSeeTableRecords([$urgent, $started])
             ->assertCanNotSeeTableRecords([$completed])
             ->removeTableFilter('status')
@@ -619,7 +619,7 @@ final class TaskManagementTest extends TestCase
 
         $tasksFeed = str_replace("\r\n ", '', $this->get(route('task.ics', $member))
             ->assertOk()
-            ->getContent());
+            ->content());
 
         $this->assertStringContainsString('BEGIN:VTODO', $tasksFeed);
         $this->assertStringContainsString('SUMMARY:Feed task', $tasksFeed);
@@ -632,7 +632,7 @@ final class TaskManagementTest extends TestCase
 
         $everything = str_replace("\r\n ", '', $this->get(route('calendar.everything.ics', $member))
             ->assertOk()
-            ->getContent());
+            ->content());
 
         $this->assertStringContainsString('BEGIN:VEVENT', $everything);
         $this->assertStringContainsString('BEGIN:VTODO', $everything);
