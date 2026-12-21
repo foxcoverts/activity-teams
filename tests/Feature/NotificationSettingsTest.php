@@ -32,6 +32,7 @@ use App\Notifications\KeyPassedToNotification;
 use App\Notifications\KeyReturnedToCupboardNotification;
 use App\Notifications\LeadNeededNotification;
 use App\Support\MailPreference;
+use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
@@ -401,7 +402,7 @@ class NotificationSettingsTest extends TestCase
             ->assertSee('Overrides')
             ->assertSee('These apply to one booking. Remove an override to inherit your global settings again.')
             ->assertCanSeeTableRecords([$setting])
-            ->assertDontSee('Add')
+            ->assertActionDoesNotExist(TestAction::make('create')->table())
             ->callTableAction('delete', $setting)
             ->assertNotified();
 
