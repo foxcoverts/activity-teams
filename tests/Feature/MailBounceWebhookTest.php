@@ -9,6 +9,7 @@ use App\Filament\Teams\Resources\Members\MemberResource;
 use App\Filament\Teams\Resources\Members\Pages\ViewMember;
 use App\Mail\LeadNeededMail;
 use App\Models\Booking;
+use App\Models\InboxNotification;
 use App\Models\MailBounce;
 use App\Models\OutboundMail;
 use App\Models\User;
@@ -156,6 +157,7 @@ class MailBounceWebhookTest extends TestCase
         $outbound = OutboundMail::factory()->forUser($manager)->create([
             'mailable' => LeadNeededMail::class,
         ]);
+        $this->assertInstanceOf(InboxNotification::class, $row);
         $row->forceFill(['outbound_message_id' => $outbound->message_id])->save();
 
         resolve(ProcessMailBounceAction::class)->handle(BounceReport::fromNormalized(

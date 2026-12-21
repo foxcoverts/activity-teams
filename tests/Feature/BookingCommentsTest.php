@@ -221,6 +221,7 @@ class BookingCommentsTest extends TestCase
 
         $restored = $comment->fresh();
         $this->assertSame('2026-11-01 15:00:00', $restored->updated_at?->format('Y-m-d H:i:s'));
+        $this->assertInstanceOf(Comment::class, $restored);
         $this->assertFalse($restored->trashed());
     }
 

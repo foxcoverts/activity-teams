@@ -462,6 +462,7 @@ class InboxDigestTest extends TestCase
         $row = $manager->notifications()->first();
         $this->assertNull($row->read_at);
         $this->assertInstanceOf(Carbon::class, $row->digest_notified_at);
+        $this->assertInstanceOf(InboxNotification::class, $row);
         $row->releaseAfterBounce();
         $row->refresh();
 

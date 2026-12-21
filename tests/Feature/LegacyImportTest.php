@@ -74,6 +74,7 @@ class LegacyImportTest extends TestCase
 
         $leader = User::query()->find($this->leaderId);
         $this->assertTrue($leader->is_system_admin);
+        $this->assertInstanceOf(User::class, $leader);
         $this->assertTrue($leader->isCurrentMemberOf($team));
 
         $member = User::query()->find($this->memberId);

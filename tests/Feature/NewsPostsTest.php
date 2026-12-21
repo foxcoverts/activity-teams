@@ -890,6 +890,7 @@ class NewsPostsTest extends TestCase
 
         $this->actingAs($member);
         Filament::setTenant($team);
+        $this->assertInstanceOf(Team::class, $team);
         $this->assertFalse($team->hasNewsForNavigation());
         $this->assertFalse(NewsPostResource::shouldRegisterNavigation());
 
@@ -900,6 +901,7 @@ class NewsPostsTest extends TestCase
 
         $this->actingAs($member);
         Filament::setTenant($team);
+        $this->assertInstanceOf(Team::class, $team);
         $this->assertTrue($team->hasNewsForNavigation());
         $this->assertTrue(NewsPostResource::shouldRegisterNavigation());
     }

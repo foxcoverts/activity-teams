@@ -10,6 +10,7 @@ use App\Filament\Member\Resources\Inbox\Pages\ListNotifications;
 use App\Livewire\NotificationCentre;
 use App\Models\Booking;
 use App\Models\BookingAttendance;
+use App\Models\InboxNotification;
 use App\Models\Task;
 use App\Models\TaskAttendance;
 use App\Models\Team;
@@ -44,6 +45,7 @@ class InboxInvitationCentreTest extends TestCase
         $this->assertSame(1, $attendee->notifications()->count());
         $row = $attendee->notifications()->first();
         $this->assertSame(BookingInvitationNotification::class, $row->type);
+        $this->assertInstanceOf(InboxNotification::class, $row);
         $this->assertStringContainsString($booking->display_name, $row->title());
         $this->assertStringStartsWith('You’re invited to ', $row->title());
         $this->assertStringContainsString((string) $booking->venue?->name, $row->body());
@@ -72,6 +74,7 @@ class InboxInvitationCentreTest extends TestCase
 
         Filament::setCurrentPanel('member');
         $this->actingAs($attendee);
+        $this->assertInstanceOf(InboxNotification::class, $row);
 
         Livewire::test(NotificationCentre::class)
             ->call('toggle')
@@ -117,6 +120,7 @@ class InboxInvitationCentreTest extends TestCase
 
         Filament::setCurrentPanel('member');
         $this->actingAs($attendee);
+        $this->assertInstanceOf(InboxNotification::class, $row);
 
         Livewire::test(ListNotifications::class)
             ->assertSee($row->title())
@@ -159,6 +163,7 @@ class InboxInvitationCentreTest extends TestCase
         $this->assertNull($row->read_at);
 
         $booking->attendees()->detach($attendee->id);
+        $this->assertInstanceOf(InboxNotification::class, $row);
 
         $row->refresh();
         $this->assertInstanceOf(Carbon::class, $row->read_at);
@@ -199,6 +204,7 @@ class InboxInvitationCentreTest extends TestCase
         $row = $assignee->notifications()->first();
 
         $this->assertSame(TaskInvitationNotification::class, $row->type);
+        $this->assertInstanceOf(InboxNotification::class, $row);
         $this->assertSame('Assignment: Restock chalk', $row->title());
         $this->assertSame('Can you take this task?', $row->body());
         $this->assertTrue($row->hasAction(InboxAction::TaskRespond));

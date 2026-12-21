@@ -58,6 +58,7 @@ class InboxTest extends TestCase
             ->assertSeeHtml('font-bold')
             ->assertCanSeeTableRecords([$row])
             ->assertSet('tableRecordsPerPage', 25);
+        $this->assertInstanceOf(InboxNotification::class, $row);
 
         $this->assertNull($row->fresh()->read_at);
 
@@ -69,6 +70,7 @@ class InboxTest extends TestCase
             ->assertSuccessful()
             ->assertSee($second->data['title'])
             ->assertSeeHtml('href="'.e($link).'"');
+        $this->assertInstanceOf(InboxNotification::class, $second);
 
         $this->assertNull($second->fresh()->read_at);
 
@@ -215,6 +217,7 @@ class InboxTest extends TestCase
             ->assertSeeHtml('aria-label="'.e(__('Mark read')).'"')
             ->assertDontSeeHtml('>'.e(__('Mark read')).'</')
             ->call('markRead', $row->id);
+        $this->assertInstanceOf(InboxNotification::class, $row);
 
         $this->assertInstanceOf(Carbon::class, $row->fresh()->read_at);
 
@@ -226,6 +229,7 @@ class InboxTest extends TestCase
 
         Livewire::test(ListNotifications::class)
             ->call('markRead', $again->id);
+        $this->assertInstanceOf(InboxNotification::class, $again);
 
         $this->assertInstanceOf(Carbon::class, $again->fresh()->read_at);
     }
@@ -240,6 +244,7 @@ class InboxTest extends TestCase
         ]);
         $manager->notify(new LeadNeededNotification($booking, null));
         $row = $manager->notifications()->first();
+        $this->assertInstanceOf(InboxNotification::class, $row);
         $row->forceFill(['created_at' => '2026-11-01 15:32:00'])->save();
 
         Filament::setCurrentPanel('member');
@@ -259,10 +264,12 @@ class InboxTest extends TestCase
 
         $manager->notify(new LeadNeededNotification($firstBooking, null));
         $older = $manager->notifications()->first();
+        $this->assertInstanceOf(InboxNotification::class, $older);
         $older->forceFill(['created_at' => now()->subDay()])->save();
 
         $manager->notify(new LeadNeededNotification($secondBooking, null));
         $newer = $manager->notifications()->whereKeyNot($older->id)->first();
+        $this->assertInstanceOf(InboxNotification::class, $newer);
         $newer->markReadForDelivery();
 
         Filament::setCurrentPanel('member');
@@ -307,6 +314,7 @@ class InboxTest extends TestCase
         $unread = $manager->notifications()->first();
         $manager->notify(new LeadNeededNotification($secondBooking, null));
         $read = $manager->notifications()->whereKeyNot($unread->id)->first();
+        $this->assertInstanceOf(InboxNotification::class, $read);
         $read->markReadForDelivery();
 
         Filament::setCurrentPanel('member');
@@ -357,9 +365,11 @@ class InboxTest extends TestCase
             ->callAction(TestAction::make('markSelectedRead')->table()->bulk())
             ->assertDispatched('refresh-sidebar')
             ->assertDispatched('refresh-topbar');
+        $this->assertInstanceOf(InboxNotification::class, $selected);
 
         $this->assertInstanceOf(Carbon::class, $selected->fresh()->read_at);
         $this->assertInstanceOf(Carbon::class, $selected->fresh()->digest_notified_at);
+        $this->assertInstanceOf(InboxNotification::class, $other);
         $this->assertNull($other->fresh()->read_at);
     }
 
@@ -444,6 +454,7 @@ class InboxTest extends TestCase
 
         $this->get(InboxResource::getUrl('view', ['record' => $row], panel: 'member'))
             ->assertNotFound();
+        $this->assertInstanceOf(InboxNotification::class, $row);
 
         $this->assertNull($row->fresh()->read_at);
     }

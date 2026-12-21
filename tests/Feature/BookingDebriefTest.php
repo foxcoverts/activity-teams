@@ -666,6 +666,7 @@ class BookingDebriefTest extends TestCase
 
         $this->travel(1)->day();
         $team = $team->fresh();
+        $this->assertInstanceOf(Team::class, $team);
         $team->enableFeature(TeamFeature::Debrief);
         $team->save();
 
