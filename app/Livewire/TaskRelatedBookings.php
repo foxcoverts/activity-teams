@@ -221,7 +221,7 @@ class TaskRelatedBookings extends Component implements HasActions, HasSchemas
             return false;
         }
 
-        return $booking->end_at !== null && $booking->end_at->greaterThanOrEqualTo(now()->startOfDay());
+        return $booking->end_at !== null && $booking->end_at->greaterThanOrEqualTo(today());
     }
 
     private function urlFor(Booking $booking, Task $task): string

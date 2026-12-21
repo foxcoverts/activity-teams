@@ -38,7 +38,7 @@ return new class extends Migration
                     ->timezone($timezone)
                     ->startOfDay();
 
-                if ($sessionDay->gt(now($timezone)->startOfDay())) {
+                if ($sessionDay->gt(today($timezone))) {
                     return;
                 }
 

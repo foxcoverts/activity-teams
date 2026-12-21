@@ -115,7 +115,7 @@ final class Logbook
         $timezone = $booking->timezone ?? config('app.timezone');
         $sessionDay = $booking->end_at->copy()->timezone($timezone)->startOfDay();
 
-        return ! $sessionDay->gt(now($timezone)->startOfDay());
+        return ! $sessionDay->gt(today($timezone));
     }
 
     /**
@@ -636,7 +636,7 @@ final class Logbook
 
         if (blank($occurredOn)) {
             $errors['occurred_on'] = __('Please enter a date.');
-        } elseif (Carbon::parse($occurredOn)->startOfDay()->gt(now()->startOfDay())) {
+        } elseif (Carbon::parse($occurredOn)->startOfDay()->gt(today())) {
             $errors['occurred_on'] = __('Logbook sessions cannot be dated in the future.');
         }
 

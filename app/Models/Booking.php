@@ -387,7 +387,7 @@ class Booking extends Model implements Commentable
         $timezone = $this->timezone;
         $sessionDay = $this->start_at->copy()->timezone($timezone)->startOfDay();
 
-        return ! now($timezone)->startOfDay()->lt($sessionDay);
+        return ! today($timezone)->lt($sessionDay);
     }
 
     /**
