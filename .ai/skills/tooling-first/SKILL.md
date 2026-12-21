@@ -55,6 +55,7 @@ Use Rector when the same edit applies in more than one place.
 
 ## PHPStan
 
+- When a framework helper's type is wrong for a whole class of calls, fix it once with a project extension in `phpstan/src` (namespace `App\PHPStan`), registered in `phpstan/extension.neon`, with `assertType()` data tests in `phpstan/tests`. Run them with `vendor/bin/sail bin phpunit -c phpstan/phpunit.xml`. For example, `TranslationReturnTypeExtension` types `__('Saved.')` as `string`.
 - For many findings, get the full list as JSON rather than reading the summary: `vendor/bin/sail bin phpstan analyse --no-progress --memory-limit=1G --error-format=json -v`, then group `.error_details` by identifier with `jq`.
 - Fix shared causes at the source. A shape or generic on the method being called clears every caller at once. Use `@phpstan-type` and `@phpstan-import-type` for shapes used in more than one place.
 - Measure a higher level without changing config by adding `--level=N`.

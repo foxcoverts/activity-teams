@@ -16,6 +16,7 @@ return RectorConfig::configure()
         __DIR__.'/config',
         __DIR__.'/database',
         __DIR__.'/lang',
+        __DIR__.'/phpstan',
         __DIR__.'/rector',
         __DIR__.'/routes',
         __DIR__.'/tests',
