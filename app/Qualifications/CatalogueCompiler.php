@@ -8,6 +8,7 @@ use Symfony\Component\Yaml\Yaml;
 /**
  * @phpstan-type CompiledGroup array{name: string, categories: array<string, array<string, mixed>>}
  * @phpstan-type CompiledFamily array{id: string, label: string, short_label: string, expires: bool, restrictions: bool, unique: bool, type_dimension: bool, group_key: string|null, node_key: string, groups: array<string, CompiledGroup>}
+ * @phpstan-type CompiledSnapshot array{permit_types: array<string, array{covers: list<string>}>, families: array<string, CompiledFamily>}
  */
 class CatalogueCompiler
 {
@@ -20,7 +21,7 @@ class CatalogueCompiler
     }
 
     /**
-     * @return array{permit_types: array<string, array{covers: list<string>}>, families: array<string, CompiledFamily>}
+     * @return CompiledSnapshot
      */
     public function compile(): array
     {

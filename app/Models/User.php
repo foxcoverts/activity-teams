@@ -558,8 +558,8 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         return $wanted
             ->filter(fn (Lock $key): bool => $this->opensLoadedKey($key))
             ->sortBy(fn (Lock $key): string => $key->name)
-            ->values()
             ->map(fn (Lock $key): string => $key->name)
+            ->values()
             ->all();
     }
 

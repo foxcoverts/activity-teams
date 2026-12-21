@@ -166,6 +166,7 @@ class BookingIcsFactory
             $metaByUid[$booking->uid] = [
                 'related' => $booking->related
                     ->map(fn (Booking $related): string => $related->uid)
+                    ->values()
                     ->all(),
                 'sequence' => (int) $booking->sequence,
                 'location' => $booking->location,

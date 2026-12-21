@@ -232,6 +232,7 @@ class BookingPeople
                 'name' => $ring->name,
                 'keys' => $ring->lockDescriptions(),
             ])
+            ->values()
             ->all();
     }
 
@@ -296,7 +297,7 @@ class BookingPeople
     }
 
     /**
-     * @param  list<int|string>  $requiredIds
+     * @param  array<int, int|string>  $requiredIds
      */
     private static function opensRequired(Lock $key, array $requiredIds): bool
     {

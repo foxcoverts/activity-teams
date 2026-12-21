@@ -385,6 +385,7 @@ class AttendeesRelationManager extends RelationManager
             )
             ->ordered()
             ->get()
+            ->values()
             ->all();
     }
 

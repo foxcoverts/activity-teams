@@ -145,7 +145,7 @@ class TimelineProvider extends ServiceProvider
         );
 
         $clauses = static::changeClauses($timeline, $activity, $summary->ignoredAttributes);
-        $formatted = $summary->summarize($clauses->all());
+        $formatted = $summary->summarize($clauses->values()->all());
 
         if ($formatted === null) {
             // Truthy empty HtmlString: null falls through to the package default and leaks filtered fields.
