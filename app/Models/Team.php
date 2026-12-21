@@ -282,7 +282,7 @@ class Team extends Model implements HasAvatar
      */
     public function members(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'team_user')
+        return $this->belongsToMany(User::class, TeamMembership::class)
             ->withPivot(['id', 'role', 'left_at'])
             ->withTimestamps()
             ->wherePivotNull('left_at')

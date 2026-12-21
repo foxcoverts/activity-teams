@@ -72,7 +72,7 @@ class Lock extends Model
      */
     public function covers(): BelongsToMany
     {
-        return $this->belongsToMany(Lock::class, 'lock_covers', 'lock_id', 'covered_lock_id')
+        return $this->belongsToMany(Lock::class, LockCover::class, 'lock_id', 'covered_lock_id')
             ->using(LockCover::class)
             ->orderBy('locks.name');
     }
@@ -82,7 +82,7 @@ class Lock extends Model
      */
     public function coveredBy(): BelongsToMany
     {
-        return $this->belongsToMany(Lock::class, 'lock_covers', 'covered_lock_id', 'lock_id')
+        return $this->belongsToMany(Lock::class, LockCover::class, 'covered_lock_id', 'lock_id')
             ->using(LockCover::class)
             ->orderBy('locks.name');
     }

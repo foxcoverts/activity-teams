@@ -740,7 +740,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
      */
     public function teams(): BelongsToMany
     {
-        return $this->belongsToMany(Team::class, 'team_user')
+        return $this->belongsToMany(Team::class, TeamMembership::class)
             ->withPivot(['id', 'role', 'left_at'])
             ->withTimestamps()
             ->wherePivotNull('left_at')
