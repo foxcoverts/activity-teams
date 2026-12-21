@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Weather;
 
 use App\Enums\WeatherCondition;
@@ -7,7 +9,6 @@ use App\Models\Booking;
 use App\Models\Venue;
 use App\Services\OpenMeteoWeatherService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Date;
@@ -184,7 +185,7 @@ class OpenMeteoWeatherServiceTest extends TestCase
     {
         Http::fakeSequence()
             ->pushStatus(500)
-            ->pushFailedConnection(new ConnectionException('Timed out'))
+            ->pushFailedConnection('Timed out')
             ->push([
                 'hourly' => [
                     'time' => ['2026-06-11T10:00', '2026-06-11T11:00'],

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\EmailReply;
 
 use App\Support\EmailReply\InboundReplyAnonymizer;

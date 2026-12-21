@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Member;
 
 use App\Enums\Incident\Gender;
@@ -431,7 +433,7 @@ class ReportIncidentTest extends TestCase
             'SMTP unavailable',
         );
         $message = $notification->toMail($admin);
-        $content = $message->render();
+        $content = (string) $message->render();
 
         $this->assertStringContainsString($team->name, $content);
         $this->assertStringContainsString('Report Author', $content);

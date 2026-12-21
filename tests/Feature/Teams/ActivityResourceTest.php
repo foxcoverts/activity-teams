@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Teams;
 
 use App\Filament\Teams\Resources\Activities\Pages\ListActivities;

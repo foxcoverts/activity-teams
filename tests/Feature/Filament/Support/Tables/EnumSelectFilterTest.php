@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Filament\Support\Tables;
 
 use App\Filament\Support\Tables\EnumSelectFilter;
