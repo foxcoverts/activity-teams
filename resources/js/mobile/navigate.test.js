@@ -124,13 +124,6 @@ describe('in-place navigation', () => {
 
     it('falls back when the response leaves the mobile app', async () => {
         const assign = vi.fn();
-        const fetchImpl = vi.fn(() => Promise.resolve(new Response('<html><body>Sign in</body></html>', {
-            status: 200,
-            headers: { 'Content-Type': 'text/html' },
-        })));
-
-        Object.defineProperty(fetchImpl.mock.results, '0', { value: undefined });
-
         const redirected = new Response('<html><body>Sign in</body></html>', { status: 200 });
         Object.defineProperty(redirected, 'url', { value: `${window.location.origin}/member/login` });
 
@@ -146,6 +139,79 @@ describe('in-place navigation', () => {
         await vi.waitFor(() => {
             expect(assign).toHaveBeenCalledWith(`${window.location.origin}/member/login`);
         });
+    });
+
+    it('remembers the scroll position of the screen it leaves and restores it on back', async () => {
+        const bookings = screenHtml({ title: 'Bookings', tab: 'bookings', body: '<p id="bookings-body">Bookings body</p>' });
+        const home = screenHtml({ title: 'Home', tab: 'home', body: '<p id="home-again">Home body</p>' });
+        const fetchImpl = vi.fn()
+            .mockResolvedValueOnce(new Response(bookings, { status: 200 }))
+            .mockResolvedValueOnce(new Response(home, { status: 200 }));
+        const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+        const replaceState = vi.spyOn(window.history, 'replaceState');
+
+        initMobileNavigation({ fetchImpl, assign: vi.fn() });
+        Object.defineProperty(window, 'scrollY', { value: 441, configurable: true });
+
+        document.querySelector('[href="/m/bookings"]').dispatchEvent(
+            new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }),
+        );
+
+        await vi.waitFor(() => {
+            expect(window.location.pathname).toBe('/m/bookings');
+        });
+
+        expect(replaceState).toHaveBeenCalledWith(expect.objectContaining({ scroll: 441 }), '', `${window.location.origin}/m`);
+        expect(scrollTo).toHaveBeenLastCalledWith(0, 0);
+
+        window.history.replaceState({ mobileNav: true, scroll: 441 }, '', '/m');
+        window.dispatchEvent(new PopStateEvent('popstate', { state: { mobileNav: true, scroll: 441 } }));
+
+        await vi.waitFor(() => {
+            expect(document.getElementById('home-again')).not.toBeNull();
+        });
+
+        expect(scrollTo).toHaveBeenLastCalledWith(0, 441);
+
+        delete window.scrollY;
+        scrollTo.mockRestore();
+        replaceState.mockRestore();
+    });
+
+    it('skips a view transition that never gets a frame so loading cannot stick', async () => {
+        const bookings = screenHtml({ title: 'Bookings', tab: 'bookings', body: '<p id="bookings-body">Bookings body</p>' });
+        const skipTransition = vi.fn();
+
+        document.startViewTransition = (update) => {
+            let finish;
+            const finished = new Promise((resolve) => {
+                finish = resolve;
+            });
+            skipTransition.mockImplementation(() => {
+                update();
+                finish();
+            });
+
+            return { types: new Set(), finished, skipTransition };
+        };
+
+        initMobileNavigation({
+            fetchImpl: vi.fn(() => Promise.resolve(new Response(bookings, { status: 200 }))),
+            assign: vi.fn(),
+        });
+
+        document.querySelector('[href="/m/bookings"]').dispatchEvent(
+            new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }),
+        );
+
+        await vi.waitFor(() => {
+            expect(document.getElementById('bookings-body')).not.toBeNull();
+        }, { timeout: 2000 });
+
+        expect(skipTransition).toHaveBeenCalledOnce();
+        expect(document.querySelector('[data-mobile-nav-progress]')?.hidden).toBe(true);
+
+        delete document.startViewTransition;
     });
 
     it('copies the fetched screen into the live shell', () => {

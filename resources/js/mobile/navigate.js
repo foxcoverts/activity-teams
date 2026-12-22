@@ -4,6 +4,7 @@ import { selectTab } from './tab-bar.js';
 
 const NAV_KEY = 'mobile.nav';
 const STATE_KEY = 'mobileNav';
+const TRANSITION_TIMEOUT_MS = 1000;
 
 /** @type {AbortController | null} */
 let activeNavigation = null;
@@ -243,18 +244,24 @@ export function initMobileNavigation({
     const currentHref = () => win.location.href;
 
     const fallback = (url) => {
+        inflight = null;
         hideProgress(doc);
         assign(url);
     };
 
     /**
      * @param {string} url
-     * @param {{ type?: 'tab' | 'push' | 'back', history?: 'push' | 'replace' | 'none', scroll?: boolean }} [visit]
+     * @param {{ type?: 'tab' | 'push' | 'back', history?: 'push' | 'replace' | 'none', scrollTo?: number }} [visit]
      */
-    const visit = async (url, { type = 'push', history = 'push', scroll = true } = {}) => {
+    const visit = async (url, { type = 'push', history = 'push', scrollTo = 0 } = {}) => {
         const id = ++visitId;
+        const pending = inflight !== null;
         inflight?.abort();
         inflight = new AbortController();
+
+        if (history === 'push' && !pending) {
+            win.history.replaceState({ ...win.history.state, [STATE_KEY]: true, scroll: win.scrollY }, '', currentHref());
+        }
 
         rememberNavType(doc, type);
         showPending(doc);
@@ -329,15 +336,13 @@ export function initMobileNavigation({
             }
 
             if (history === 'push') {
-                win.history.pushState({ [STATE_KEY]: true, scroll: win.scrollY }, '', finalUrl);
+                win.history.pushState({ [STATE_KEY]: true, scroll: 0 }, '', finalUrl);
             } else if (history === 'replace') {
                 win.history.replaceState({ [STATE_KEY]: true, scroll: 0 }, '', finalUrl);
             }
 
-            if (scroll) {
-                win.scrollTo(0, 0);
-            }
-
+            win.scrollTo(0, scrollTo);
+            inflight = null;
             hideProgress(doc);
 
             return true;
@@ -347,7 +352,9 @@ export function initMobileNavigation({
         const start = doc.startViewTransition?.bind(doc);
 
         if (typeof start === 'function' && !reduceMotion) {
+            let applied = false;
             const transition = start(() => {
+                applied = true;
                 apply();
             });
 
@@ -357,10 +364,19 @@ export function initMobileNavigation({
                 // Older view-transition implementations ignore types.
             }
 
+            // The update callback waits for a rendered frame, so a paused renderer would leave Loading up forever.
+            const watchdog = win.setTimeout(() => {
+                if (!applied) {
+                    transition.skipTransition?.();
+                }
+            }, TRANSITION_TIMEOUT_MS);
+
             try {
                 await transition.finished;
             } catch {
                 // A skipped transition still leaves the swapped screen in place.
+            } finally {
+                win.clearTimeout(watchdog);
             }
         } else {
             apply();
@@ -392,11 +408,7 @@ export function initMobileNavigation({
         }
 
         const scroll = Number(event.state?.scroll);
-        void visit(win.location.href, { type: 'back', history: 'none', scroll: false }).then(() => {
-            if (Number.isFinite(scroll)) {
-                win.scrollTo(0, scroll);
-            }
-        });
+        void visit(win.location.href, { type: 'back', history: 'none', scrollTo: Number.isFinite(scroll) ? scroll : 0 });
     }, { signal: listeners.signal });
 
     openHashedPersonPanels(doc);
