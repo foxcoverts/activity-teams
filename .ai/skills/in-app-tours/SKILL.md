@@ -25,7 +25,7 @@ When shipping or substantially changing a member- or manager-facing feature, con
 
 ## Search keywords
 
-Implement `keywords()` with a few search-only synonyms (nav labels, RSVP-style terms, domain slang) so global Help search can find the tour when the `label()` alone would miss. Never render keywords in the UI, and do not index step titles or descriptions. Merchandise tours should get keywords when they land.
+Implement `keywords()` with a few search-only synonyms (nav labels, RSVP-style terms, domain slang) so global Help search can find the tour when the `label()` alone would miss. Never render keywords in the UI, and do not index step titles or descriptions. Merchandise tours use Member (shop) and Manager (ops) folders with search keywords.
 
 ## Targets
 
@@ -39,13 +39,17 @@ Implement `keywords()` with a few search-only synonyms (nav labels, RSVP-style t
 - Use `TourStep` flags for interaction (`allowPageInteraction()`, `advanceOn()`, `ensure(TourEnsure::…)`, optional `page(Page::class)` for multi-page handoffs) and `overlayClickBehavior()` on the tour (default `TourOverlayClickBehavior::None`).
 - An `ensure` must not `.click()` the current step’s `advanceOn` target (open menus via Livewire/`mousedown` on a non-advance control). The runner also skips a duplicate `moveNext` if the step already advanced.
 - Link soft-stops that navigate (`a[href]`) rely on the runner’s capture handoff — do not expect Driver `advanceOn` alone to survive a same-page reload.
+- **Navbar / header shortcuts** that appear after an action (e.g. cart after add-to-basket): use `TourStep::navbarShortcut('data-tour-key', …)` so the runner waits for the control, dismisses Filament notifications that often cover top-right chrome, then soft-stops on click with navigation handoff. Prefer that over a hand-rolled `ShopBasketVisible`-style ensure.
+- When a step asks the member to pick from a Filament select, use `advanceOnChoice()` rather than raising the dropdown's z-index: the tour steps aside while the dropdown is open and advances on a new choice. When only some choices suit the tour, have the field's `afterStateUpdated` dispatch `tour-choice` with `accepted:` so the tour stays put on an unsuitable one (Backorders supplier is the example).
+- When a trigger is often disabled, `skipIfMissing()` skips its click and soft-modal steps. Add a step on the same target with `onlyWhenDisabled()` before them that says what unlocks it (Backorders Send is the example).
 
 ## Soft Filament confirmation modals
 
-Pass, Give, Invite, Add, Edit attendance, and similar explore-without-committing dialogs:
+Pass, Give, Invite, Add, Edit attendance, Accept, Decline, Remove all, discounts, Send, Hand over, and similar explore-without-committing dialogs:
 
 - Do not leave the highlight on the trigger after the dialog opens. Use a trigger step with `advanceOn('click')`, then `TourStep::softModal(TourEnsure::…ModalOpen, …)` so the runner targets the open window, re-drives after ensure/Previous, and advances when the dialog closes (cancel or confirm).
 - Add the `TourEnsure` constant and a matching `ensure*` handler in `resources/js/tours.js` (open without `.click()` on the current `advanceOn` target).
+- Prefer `extraModalWindowAttributes(TourTarget::…)` on the action for debugging. The soft-modal step still uses the open-window selector because Alpine can hide `data-tour`.
 - Follow with `ensure(TourEnsure::ModalClosed)` on the next step when Previous must not leave a stale dialog.
 - Soft-modal steps are skipIfMissing: the runner pre-skips when the dialog is not open (e.g. after a skipped trigger) so Next does not wait on ensure timeouts.
 - Prefer `isAvailable()` when the walkthrough needs that trigger UI.

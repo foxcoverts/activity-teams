@@ -5,6 +5,7 @@ import {
     ensureDelay,
     nextHandoffAbsoluteIndex,
     nextRunnableAbsoluteIndex,
+    previousRunnableAbsoluteIndex,
     readProgress,
     runnableProgress,
     shouldPreSkipStep,
@@ -47,6 +48,17 @@ describe('tour progress storage', () => {
 describe('shouldPreSkipStep', () => {
     const absent = () => true;
     const present = () => false;
+
+    it.each([
+        ['shop-remove-all-modal-open', 'teams.shop.remove-all'],
+        ['merchandise-send-backorder-modal-open', 'teams.merchandise.backorders.send'],
+        ['merchandise-hand-over-modal-open', 'teams.merchandise.picking.hand-over'],
+    ])('checks the trigger before waiting for %s', (ensure, key) => {
+        const step = { ensure, skipIfMissing: true, element: '#modal' };
+
+        expect(shouldPreSkipStep(step, target => target.element === `[data-tour="${key}"]`)).toBe(true);
+        expect(shouldPreSkipStep(step, present)).toBe(false);
+    });
 
     it('pre-skips soft-modal and dismiss-only ensures when the target is absent', () => {
         expect(shouldPreSkipStep({
@@ -92,6 +104,27 @@ describe('runnable and handoff indices', () => {
     const pageA = 'App\\Filament\\Member\\Pages\\ListA';
     const pageB = 'App\\Filament\\Member\\Pages\\ViewB';
     const pageEntry = 'App\\Filament\\Teams\\Pages\\ListEntry';
+
+    it('skips the Orders filter step in both directions and progress only while the filters hold', () => {
+        let filtered = true;
+        const ctx = {
+            steps: [{ element: '#start' }, { ensure: 'orders-review-filters-needed' }, { element: '#end' }],
+            pageClass: pageA,
+            pageGates: { 'orders-review-filters-needed': () => filtered },
+            entryPages: [],
+            stepOffset: 0,
+            isTargetAbsent: () => false,
+        };
+
+        expect(nextRunnableAbsoluteIndex(1, ctx)).toBe(2);
+        expect(previousRunnableAbsoluteIndex(1, ctx)).toBe(0);
+        expect(runnableProgress(2, ctx)).toEqual({ current: 2, total: 2 });
+
+        filtered = false;
+        expect(nextRunnableAbsoluteIndex(1, ctx)).toBe(1);
+        expect(previousRunnableAbsoluteIndex(1, ctx)).toBe(1);
+        expect(runnableProgress(2, ctx)).toEqual({ current: 3, total: 3 });
+    });
 
     it('nextRunnableAbsoluteIndex skips pre-skippable steps then stops at another page', () => {
         const steps = [
@@ -169,6 +202,7 @@ describe('ensureDelay', () => {
         expect(ensureDelay('notification-centre-open')).toBe(400);
         expect(ensureDelay('pass-modal-open')).toBe(100);
         expect(ensureDelay('user-menu-open')).toBe(100);
+        expect(ensureDelay('merchandise-item-stock-tab')).toBe(100);
         expect(ensureDelay('unknown-ensure')).toBe(0);
         expect(ensureDelay(null)).toBe(0);
     });
