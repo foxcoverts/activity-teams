@@ -5,6 +5,7 @@ import { selectTab } from './tab-bar.js';
 const NAV_KEY = 'mobile.nav';
 const STATE_KEY = 'mobileNav';
 const TRANSITION_TIMEOUT_MS = 1000;
+const PENDING_DELAY_MS = 150;
 const MENU_PREFETCH_TTL_MS = 5 * 60 * 1000;
 const INTENT_PREFETCH_TTL_MS = 10 * 1000;
 
@@ -369,8 +370,17 @@ export function initMobileNavigation({
         }
     };
 
+    /** @type {number | undefined} */
+    let pendingTimer;
+
+    const clearPending = () => {
+        win.clearTimeout(pendingTimer);
+        pendingTimer = undefined;
+    };
+
     const fallback = (url) => {
         inflight = null;
+        clearPending();
         hideProgress(doc);
         assign(url);
     };
@@ -390,7 +400,12 @@ export function initMobileNavigation({
         }
 
         rememberNavType(doc, type);
-        showPending(doc);
+        clearPending();
+        pendingTimer = win.setTimeout(() => {
+            if (id === visitId) {
+                showPending(doc);
+            }
+        }, PENDING_DELAY_MS);
 
         const bar = doc.querySelector('[data-mobile-tab-bar]');
         const destination = new URL(url, win.location.origin);
@@ -458,6 +473,8 @@ export function initMobileNavigation({
             return;
         }
 
+        clearPending();
+
         const apply = () => {
             if (!applyMobileScreen(doc, next)) {
                 fallback(finalUrl);
@@ -473,6 +490,7 @@ export function initMobileNavigation({
 
             win.scrollTo(0, scrollTo);
             inflight = null;
+            clearPending();
             hideProgress(doc);
             forgetPrefetchesForOtherViewer();
             prefetchMenus();

@@ -90,9 +90,12 @@ describe('in-place navigation', () => {
             new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }),
         );
 
-        expect(document.getElementById('loading')?.textContent).toBe('Loading…');
-        expect(document.querySelector('[data-mobile-nav-progress]')?.hidden).toBe(false);
         expect(document.querySelector('[data-mobile-tab][data-selected="true"]')?.textContent).toBe('Bookings');
+
+        await vi.waitFor(() => {
+            expect(document.getElementById('loading')?.textContent).toBe('Loading…');
+        });
+        expect(document.querySelector('[data-mobile-nav-progress]')?.hidden).toBe(false);
 
         release();
         await vi.waitFor(() => {
@@ -241,6 +244,31 @@ describe('in-place navigation', () => {
                 expect(document.getElementById('bookings-body')).not.toBeNull();
             });
             expect(fetchImpl).toHaveBeenCalledOnce();
+        });
+
+        it('swaps a screen that is already in hand without flashing loading', async () => {
+            const fetchImpl = vi.fn(() => Promise.resolve(bookingsResponse()));
+            const link = document.querySelector('[href="/m/bookings"]');
+            let loadingShown = false;
+            const observer = new MutationObserver(() => {
+                loadingShown ||= document.getElementById('loading') !== null;
+            });
+            observer.observe(document.querySelector('main'), { childList: true });
+
+            initMobileNavigation({ fetchImpl, assign: vi.fn() });
+
+            pointer(link, 'pointerdown');
+            await Promise.resolve();
+            click(link);
+
+            await vi.waitFor(() => {
+                expect(document.getElementById('bookings-body')).not.toBeNull();
+            });
+            await new Promise((resolve) => setTimeout(resolve, 200));
+            observer.disconnect();
+
+            expect(loadingShown).toBe(false);
+            expect(document.getElementById('bookings-body')).not.toBeNull();
         });
 
         it('starts fetching on touch and uses that response for the tap', async () => {
