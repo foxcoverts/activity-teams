@@ -40,6 +40,13 @@
 <body class="font-sans antialiased bg-zinc-50 text-zinc-950 overscroll-y-contain dark:bg-zinc-950 dark:text-white"
     data-mobile-ptr-mode="{{ $offline ? 'offline' : $ptr }}"
     @if ($offline) data-mobile-offline-shell @else data-mobile-viewer="{{ auth()->id() }}" @endif>
+    <div class="mobile-nav-progress" data-mobile-nav-progress hidden aria-hidden="true"></div>
+    <template data-mobile-nav-loading>
+        <div class="flex flex-col items-center justify-center gap-3 py-16 text-zinc-500 dark:text-zinc-400" role="status">
+            <x-heroicon-o-arrow-path class="size-6 animate-spin motion-reduce:animate-none" />
+            <p class="text-sm font-medium">{{ __('Loading…') }}</p>
+        </div>
+    </template>
     <div class="mx-auto flex min-h-dvh max-w-lg flex-col">
         <div class="mobile-ptr" data-mobile-ptr hidden data-ready="false" data-refreshing="false" aria-live="polite">
             <div class="mobile-ptr__inner">
@@ -103,11 +110,11 @@
             </div>
         </header>
 
-        @include('mobile.partials.tab-bar', ['tab' => $tab])
-
         <main class="mobile-main flex-1 px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))]">
             {{ $slot }}
         </main>
+
+        @include('mobile.partials.tab-bar', ['tab' => $tab])
     </div>
 </body>
 

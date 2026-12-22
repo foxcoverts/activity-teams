@@ -1,5 +1,6 @@
 import { initAppearance } from './appearance.js';
 import { initConnectivity } from './connectivity.js';
+import { initMobileNavigation } from './navigate.js';
 import { bootOffline } from './offline/app.js';
 import { initPullToRefresh } from './pull-to-refresh.js';
 import { initTabBar } from './tab-bar.js';
@@ -9,6 +10,7 @@ const NAV_KEY = 'mobile.nav';
 initAppearance();
 initPullToRefresh();
 initTabBar();
+initMobileNavigation();
 
 if (document.body.hasAttribute('data-mobile-offline-shell')) {
     void bootOffline();

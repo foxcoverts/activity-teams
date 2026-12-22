@@ -43,6 +43,9 @@ final class MobileShellTest extends TestCase
             ->assertSeeHtml('mobile-tab-bar')
             ->assertSeeHtml('data-mobile-nav="tab"')
             ->assertSeeHtml('data-mobile-ptr')
+            ->assertSeeHtml('data-mobile-nav-progress')
+            ->assertSeeHtml('data-mobile-nav-loading')
+            ->assertSeeHtml(__('Loading…'))
             ->assertSeeHtml(__('Pull to refresh'));
 
         $this->get(route('mobile.bookings'))

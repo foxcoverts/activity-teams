@@ -221,18 +221,4 @@
             </section>
         @endif
     </div>
-
-    <script>
-        (() => {
-            const id = window.location.hash.slice(1);
-            if (id !== 'phone' && id !== 'emergency') {
-                return;
-            }
-
-            const panel = document.getElementById(id);
-            if (panel instanceof HTMLDetailsElement) {
-                panel.open = true;
-            }
-        })();
-    </script>
 </x-mobile.layout>

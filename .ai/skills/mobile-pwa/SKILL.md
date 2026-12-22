@@ -27,6 +27,8 @@ description:
 - Rewrite stored markdown or HTML through the map: mapped internal links become `/m`, unmapped ones become explicit full-site exits.
 - Icons: **Open app** (into `/m`) uses `arrow-left-end-on-rectangle`; **View full site** (out to Filament) uses `arrow-right-start-on-rectangle`. Pure `/m` destinations use neither. Every Filament exit shows the out icon.
 - Tab roots (Home, Bookings, Inbox, More) are always `/m` screens, never Filament hops. Inbox is a tab only. Lead and manager powers are contextual on the booking, never a separate tab.
+- Online in-app GET navigation keeps the mounted shell. `resources/js/mobile/navigate.js` shows the top progress bar and replaces `main` with the shared Loading state, fetches the next Blade document, then swaps `header.mobile-header` and `main.mobile-main`. The tab bar stays in the document after `main` and is `position: fixed`. Mark the direction with `data-mobile-nav` (`tab`, `push`, `back`) when it is known; unmarked same-origin `/m` links still swap. Filament exits, `/m/full-site`, failed fetches, non-OK responses, and redirects that leave `/m` stay full document loads so the service worker and HTTP responses remain authoritative.
+- Every online `/m` screen must use `x-mobile.layout` so a swap can find the header, main, tab bar, progress bar and loading template. Do not put one-shot inline scripts in a screen: swapped HTML does not run them. Put re-entrant setup in `resources/js/mobile/*` and run it on first load and after each swap.
 
 ## Data and offline
 
@@ -49,7 +51,7 @@ description:
 ## Tests
 
 - PHP: the `tests/Feature/Mobile*Test.php` files (shell, data payloads, detail, person snapshot, respond, acknowledgement sync, auto-switch, URL equivalence) plus `PwaShellTest`, `OpenOnMobileLinkTest` and `OpenAppMenuItemTest`. Unit tests cover `MobileUrl`, `PhoneUserAgent` and `ChipTone`.
-- JavaScript: colocated `*.test.js` files under `resources/js/mobile/`, run with `vendor/bin/sail npm test`.
+- JavaScript: colocated `*.test.js` files under `resources/js/mobile/`, including `navigate.test.js`, run with `vendor/bin/sail npm test`.
 - Real offline, install and service worker behaviour needs HTTPS on the phone, through a tunnel or mkcert. Plain LAN HTTP is fine for layout and online flows. See "Local phone testing" in the doc.
 
 ## UI patterns (shipped — reuse, don’t rediscover)
@@ -97,6 +99,7 @@ For `/m` Blade and `resources/js/mobile/*`. Prefer these over rescanning sibling
 
 - Layout: `resources/views/components/mobile/layout.blade.php`
 - Chip: `resources/views/components/mobile/chip.blade.php` + `App\Support\Mobile\ChipTone`
-- Shell CSS: `resources/css/mobile.css` (chips, PTR, view transitions, attendance bars)
+- Shell CSS: `resources/css/mobile.css` (chips, PTR, navigation progress, view transitions, attendance bars)
+- In-place navigation: `resources/js/mobile/navigate.js`
 - Soft-refresh list HTML: `resources/js/mobile/bookings-list.js`, `inbox-list.js`
 - Offline data: `resources/js/mobile/cache/` (`rules.js` pure window and grant decisions, `store.js` / `memory-store.js` guarded batches, `repository.js` owner and prune, `warm.js`, `acknowledgements.js`). Online pages wire it through `connectivity.js`; the `/m/offline` shell renders through `offline/app.js` + `offline/render.js`. Keep `offline/render.js` markup in step with the booking and person Blade views.

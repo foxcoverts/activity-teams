@@ -161,7 +161,7 @@
                                 {{ __('Yes, step down') }}
                             </button>
                         </form>
-                        <a href="{{ route('mobile.booking', $booking) }}"
+                        <a href="{{ route('mobile.booking', $booking) }}" data-mobile-nav="back"
                             class="flex flex-1 items-center justify-center rounded-xl border border-zinc-300 bg-white px-3 py-2.5 text-sm font-semibold text-zinc-800 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:hover:bg-white/5">
                             {{ __('Cancel') }}
                         </a>
