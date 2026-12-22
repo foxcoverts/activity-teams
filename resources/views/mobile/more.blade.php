@@ -7,7 +7,7 @@
             @foreach ($rows as $row)
                 <li>
                     <a href="{{ $row['url'] }}"
-                        @if (! ($row['external'] ?? false)) data-mobile-nav="push" @endif
+                        @if (! ($row['external'] ?? false)) data-mobile-nav="push" data-mobile-prefetch="menu" @endif
                         class="flex items-center gap-3 px-4 py-3.5 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-50 dark:text-white dark:hover:bg-white/5">
                         @if (filled($row['avatar_url'] ?? null))
                             <img src="{{ $row['avatar_url'] }}" alt=""

@@ -54,6 +54,17 @@ export function initPullToRefresh(root = document) {
         }
     };
 
+    /**
+     * Keep the spinner up until the reloaded document replaces this one.
+     *
+     * @returns {Promise<never>}
+     */
+    const reloadPage = () => {
+        window.location.reload();
+
+        return new Promise(() => {});
+    };
+
     const softRefresh = async () => {
         const mode = document.body.dataset.mobilePtrMode ?? 'reload';
 
@@ -83,7 +94,7 @@ export function initPullToRefresh(root = document) {
             }
         }
 
-        window.location.reload();
+        await reloadPage();
     };
 
     const refresh = async () => {

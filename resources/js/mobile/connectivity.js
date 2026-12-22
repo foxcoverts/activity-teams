@@ -4,6 +4,17 @@ import { claimOwner, invalidate, metaValue, prune } from './cache/repository.js'
 import { openStore } from './cache/store.js';
 import { SessionLost, ViewerChanged, warmAgenda } from './cache/warm.js';
 
+/** @type {() => Promise<void>} */
+let chromeRefresh = async () => {};
+
+/**
+ * Re-apply the offline pill, sync chip and form lock after an in-place navigation
+ * replaces the header or main content.
+ */
+export function refreshConnectivityChrome() {
+    return chromeRefresh();
+}
+
 const PROBE_URL = '/m/api/ok';
 const AGENDA_URL = '/m/data/bookings';
 const SYNC_URL = '/m/data/acknowledgements';
@@ -137,9 +148,10 @@ export async function initConnectivity(doc = document) {
         store = null;
     }
 
-    const status = doc.querySelector('[data-mobile-offline-status]');
     const sync = { saving: false, offline: navigator.onLine === false, warm: null };
     const showStatus = async () => {
+        const status = doc.querySelector('[data-mobile-offline-status]');
+
         if (!store) {
             if (status instanceof HTMLElement) {
                 status.textContent = status.dataset.labelUnavailable ?? '';
@@ -154,6 +166,11 @@ export async function initConnectivity(doc = document) {
         if (status instanceof HTMLElement) {
             renderOfflineStatus(status, sync.warm);
         }
+    };
+
+    chromeRefresh = async () => {
+        setOfflineState(doc, navigator.onLine === false);
+        await showStatus();
     };
     const setOffline = (offline) => {
         sync.offline = offline;

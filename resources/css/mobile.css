@@ -30,9 +30,50 @@ html.dark .mobile-chip--tone {
     color: var(--mobile-chip-fg-dark);
 }
 
-/* Same-origin navigations within /m (Chromium / Safari when supported). */
+/* Same-origin full loads within /m, and in-place swaps (Chromium / Safari when supported). */
 @view-transition {
     navigation: auto;
+}
+
+.mobile-nav-progress {
+    pointer-events: none;
+    position: fixed;
+    inset-inline: 0;
+    top: 0;
+    z-index: 40;
+    height: 0.2rem;
+    overflow: hidden;
+    background: rgb(14 165 233 / 0.2);
+}
+
+.mobile-nav-progress[hidden] {
+    display: none;
+}
+
+.mobile-nav-progress::after {
+    content: '';
+    display: block;
+    height: 100%;
+    width: 40%;
+    background: rgb(2 132 199);
+    animation: mobile-nav-progress 0.9s ease-in-out infinite;
+}
+
+@keyframes mobile-nav-progress {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(350%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mobile-nav-progress::after {
+        width: 100%;
+        animation: none;
+    }
 }
 
 .mobile-header {

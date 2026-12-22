@@ -27,6 +27,7 @@
             'route' => 'mobile.more',
             'icon' => 'heroicon-o-ellipsis-horizontal-circle',
             'iconActive' => 'heroicon-s-ellipsis-horizontal-circle',
+            'prefetch' => 'menu',
         ],
     ];
 @endphp
@@ -41,6 +42,7 @@
             <li>
                 <a href="{{ route($item['route']) }}" data-mobile-nav="tab" data-mobile-tab
                     data-selected="{{ $active ? 'true' : 'false' }}"
+                    @if (filled($item['prefetch'] ?? null)) data-mobile-prefetch="{{ $item['prefetch'] }}" @endif
                     class="group flex flex-col items-center gap-0.5 px-1 py-2 text-xs text-zinc-500 transition-colors duration-150 active:scale-95 data-[selected=true]:font-semibold data-[selected=true]:text-sky-600 dark:text-zinc-400 dark:data-[selected=true]:text-sky-400"
                     @if ($active) aria-current="page" @endif>
                     <x-dynamic-component :component="$item['icon']" class="size-6 group-data-[selected=true]:hidden" />

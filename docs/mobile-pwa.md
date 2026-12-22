@@ -76,12 +76,12 @@ Stay inside Laravel, Vite 8, Tailwind 4, session auth. Do **not** introduce Iner
 | **UI** | Blade layouts + Vite Tailwind | Same visual system; no second CSS stack |
 | **Appearance** | More → Settings: **System / Light / Dark** (`localStorage` `mobile.appearance`; Tailwind `dark:` via `.dark` class) | Default System still follows the device; override is in-app only |
 | **Behaviour** | Alpine.js + small `resources/js/mobile/*` modules | Push screens, offline banner, cache reads |
-| **Motion** | Cross-document **View Transitions** (`/m` ↔ `/m`) + page-enter fallback; `prefers-reduced-motion` disables | Tab / push / back directions via `data-mobile-nav`; header + tab bar stay named so content moves |
+| **Motion** | In-place swaps use same-document **View Transitions** when the browser supports them; full-document fallbacks still use cross-document transitions. `prefers-reduced-motion` disables both | Tab / push / back directions via `data-mobile-nav`; header + tab bar stay named so content moves |
 | **Data** | Session-authenticated JSON under **`/m/data/…`** (e.g. `/m/data/bookings`) | Warm IndexedDB; same payloads online/offline; soft pull-to-refresh. Tiny probes may stay at `/m/api/ok` |
 | **Offline** | [`public/sw.js`](../public/sw.js) precaches the `/m/offline` shell and its build assets; navigate miss → shell or fallback; IndexedDB (`resources/js/mobile/cache/*`) for booking and person snapshots | See Slice 4 |
 | **Not for `/m`** | Filament panels, Livewire as the offline path, a separate Node BFF | Offline Livewire is the trap already rejected |
 
-**Shell shape:** online screens are multi-page Blade; the offline shell swaps booking and person screens client-side so offline navigation never depends on fetching new HTML.
+**Shell shape:** online screens stay server-rendered Blade on the shared `/m` layout. In-app GET navigation keeps that shell mounted: a top progress bar and a Loading state in `main` appear immediately, the next Blade document is fetched, and the header and main content are swapped in place. The tab bar sits after `main` in the document and stays fixed to the bottom. A failed fetch, an HTTP error, or a redirect that leaves `/m` falls back to a full document load. Menu screens (More, Account, Teams, Settings) are prefetched in the background and kept in page memory for a few minutes so they open instantly; other links start fetching when touched. Fetched HTML is never stored by the service worker or on disk, and GETs with side effects, such as opening an inbox notice, are never fetched early. The offline shell still swaps booking and person screens client-side so offline navigation never depends on fetching new HTML. This is not a SPA: the server still renders each screen, and there is no client router or second UI stack.
 
 **Manifest:** `start_url` → `/m`; `scope: "/m"` so View full site opens Filament in the **browser** (intentional).
 
@@ -239,6 +239,7 @@ Target IA once the action map is largely on `/m` — detect nav behaviour now, b
 
 - **Appearance:** More → Settings **System / Light / Dark** (default System). Stored in `localStorage` as `mobile.appearance`; Tailwind `dark:` follows the `.dark` class on `<html>`. Design and review screens in both light and dark.
 - **Motion:** soft page enter + View Transitions between `/m` screens (push/back/tab). Honour `prefers-reduced-motion`. Filament exits stay hard navigations (no fake slide).
+- **In-app navigation:** tab, push and back keep the header and tab bar mounted, show the same progress bar and Loading state, and swap the header and `main`. Browser Back uses the same path. New screens inherit this by using the shared layout and ordinary `/m` links.
 - **Pull-to-refresh:** shell-wide. Default reloads the page; **Bookings** soft-refreshes via `GET /m/data/bookings` and re-renders the list. Extend the same pattern as other `/m/data/*` reads land.
 - **`/m/data/*`:** light read contracts for the phone client (session auth). Start with bookings rota; expand per screen rather than inventing parallel Blade-only shapes.
 - **Settings (`/m/settings`):** More → Settings — appearance and other phone-client prefs, offline warm status, and app diagnostics. Not a Filament surface; no out icon.

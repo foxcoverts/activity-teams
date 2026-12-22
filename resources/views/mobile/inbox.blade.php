@@ -36,7 +36,7 @@
             <ul class="space-y-2">
                 @foreach ($rows as $row)
                     <li>
-                        <a href="{{ $row['open_url'] }}"
+                        <a href="{{ $row['open_url'] }}" data-mobile-prefetch="never"
                             @if ($row['opens_on_mobile']) data-mobile-nav="push" @endif
                             @class([
                                 'flex gap-3 rounded-xl border px-3 py-3 transition-colors',

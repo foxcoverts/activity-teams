@@ -88,23 +88,18 @@ export function initAppearance() {
         media.addListener(onSystemChange);
     }
 
-    document.querySelectorAll('[data-mobile-appearance]').forEach((root) => {
-        if (!(root instanceof HTMLElement)) {
+    document.addEventListener('click', (event) => {
+        const button = event.target instanceof Element ? event.target.closest('[data-appearance]') : null;
+        const root = button instanceof Element ? button.closest('[data-mobile-appearance]') : null;
+
+        if (!(button instanceof HTMLButtonElement) || !(root instanceof HTMLElement)) {
             return;
         }
 
-        root.addEventListener('click', (event) => {
-            const button = event.target instanceof Element ? event.target.closest('[data-appearance]') : null;
+        const value = button.dataset.appearance;
 
-            if (!(button instanceof HTMLButtonElement) || !root.contains(button)) {
-                return;
-            }
-
-            const value = button.dataset.appearance;
-
-            if (value === 'system' || value === 'light' || value === 'dark') {
-                setAppearance(value);
-            }
-        });
+        if (value === 'system' || value === 'light' || value === 'dark') {
+            setAppearance(value);
+        }
     });
 }

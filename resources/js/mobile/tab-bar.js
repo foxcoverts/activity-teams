@@ -1,5 +1,5 @@
 /**
- * Move the tab bar selection to the tapped tab straight away, so a slow page load
+ * Move the tab bar selection to the tapped tab straight away, so a slow navigation
  * still feels like the switch has happened.
  *
  * @param {Element} bar

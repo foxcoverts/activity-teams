@@ -43,6 +43,9 @@ final class MobileShellTest extends TestCase
             ->assertSeeHtml('mobile-tab-bar')
             ->assertSeeHtml('data-mobile-nav="tab"')
             ->assertSeeHtml('data-mobile-ptr')
+            ->assertSeeHtml('data-mobile-nav-progress')
+            ->assertSeeHtml('data-mobile-nav-loading')
+            ->assertSeeHtml(__('Loading…'))
             ->assertSeeHtml(__('Pull to refresh'));
 
         $this->get(route('mobile.bookings'))
@@ -67,6 +70,11 @@ final class MobileShellTest extends TestCase
             ->assertSeeHtml(__('Settings'))
             ->assertSeeHtml(route('mobile.settings'))
             ->assertSeeHtml(__('View full site'));
+
+        $this->assertMatchesRegularExpression(
+            '/href="'.preg_quote(route('mobile.more.account'), '/').'"[^>]*data-mobile-prefetch="menu"/',
+            $more->content(),
+        );
 
         $this->assertGreaterThanOrEqual(
             8,
@@ -117,6 +125,10 @@ final class MobileShellTest extends TestCase
         $this->assertStringContainsString(route('mobile.bookings'), $html);
         $this->assertStringContainsString(route('mobile.inbox'), $html);
         $this->assertStringContainsString(route('mobile.more'), $html);
+        $this->assertMatchesRegularExpression(
+            '/href="'.preg_quote(route('mobile.more'), '/').'"[^>]*data-mobile-prefetch="menu"/',
+            $html,
+        );
     }
 
     public function test_view_full_site_sets_sticky_flag_and_opens_filament_home(): void

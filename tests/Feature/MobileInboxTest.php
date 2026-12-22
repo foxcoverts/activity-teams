@@ -33,7 +33,7 @@ final class MobileInboxTest extends TestCase
         $this->get(route('mobile.inbox'))
             ->assertOk()
             ->assertSeeHtml($row->data['title'])
-            ->assertSeeHtml(route('mobile.inbox.show', $row))
+            ->assertSeeHtml('href="'.route('mobile.inbox.show', $row).'" data-mobile-prefetch="never"')
             ->assertSeeHtml('data-mobile-ptr-mode="inbox"')
             ->assertSeeHtml('data-mobile-inbox-url="'.route('mobile.data.inbox').'"')
             ->assertSeeHtml(NotificationSettings::getUrl(panel: 'member'))
