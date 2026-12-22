@@ -214,6 +214,80 @@ describe('in-place navigation', () => {
         delete document.startViewTransition;
     });
 
+    describe('prefetch', () => {
+        const bookingsResponse = () => new Response(
+            screenHtml({ title: 'Bookings', tab: 'bookings', body: '<p id="bookings-body">Bookings body</p>' }),
+            { status: 200 },
+        );
+        const click = (link) => link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
+        const pointer = (link, type) => link.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0 }));
+
+        it('fetches menu screens while idle and opens them without another request', async () => {
+            document.querySelector('[data-mobile-tab-bar]').insertAdjacentHTML(
+                'beforeend',
+                '<a id="more" href="/m/bookings" data-mobile-nav="tab" data-mobile-prefetch="menu">More</a>',
+            );
+            const fetchImpl = vi.fn(() => Promise.resolve(bookingsResponse()));
+
+            initMobileNavigation({ fetchImpl, assign: vi.fn() });
+
+            await vi.waitFor(() => {
+                expect(fetchImpl).toHaveBeenCalledOnce();
+            });
+
+            click(document.getElementById('more'));
+
+            await vi.waitFor(() => {
+                expect(document.getElementById('bookings-body')).not.toBeNull();
+            });
+            expect(fetchImpl).toHaveBeenCalledOnce();
+        });
+
+        it('starts fetching on touch and uses that response for the tap', async () => {
+            const fetchImpl = vi.fn(() => Promise.resolve(bookingsResponse()));
+            const link = document.querySelector('[href="/m/bookings"]');
+
+            initMobileNavigation({ fetchImpl, assign: vi.fn() });
+
+            pointer(link, 'pointerdown');
+            expect(fetchImpl).toHaveBeenCalledOnce();
+
+            click(link);
+
+            await vi.waitFor(() => {
+                expect(document.getElementById('bookings-body')).not.toBeNull();
+            });
+            expect(fetchImpl).toHaveBeenCalledOnce();
+        });
+
+        it('never fetches opted-out links on touch', () => {
+            const fetchImpl = vi.fn(() => Promise.resolve(bookingsResponse()));
+            const link = document.querySelector('[href="/m/bookings"]');
+            link.dataset.mobilePrefetch = 'never';
+
+            initMobileNavigation({ fetchImpl, assign: vi.fn() });
+            pointer(link, 'pointerdown');
+
+            expect(fetchImpl).not.toHaveBeenCalled();
+        });
+
+        it('drops a touch fetch when the gesture turns into a scroll', async () => {
+            const fetchImpl = vi.fn(() => Promise.resolve(bookingsResponse()));
+            const link = document.querySelector('[href="/m/bookings"]');
+
+            initMobileNavigation({ fetchImpl, assign: vi.fn() });
+
+            pointer(link, 'pointerdown');
+            pointer(link, 'pointercancel');
+            click(link);
+
+            await vi.waitFor(() => {
+                expect(document.getElementById('bookings-body')).not.toBeNull();
+            });
+            expect(fetchImpl).toHaveBeenCalledTimes(2);
+        });
+    });
+
     it('copies the fetched screen into the live shell', () => {
         const next = new DOMParser().parseFromString(screenHtml({
             title: 'Bookings',

@@ -71,6 +71,11 @@ final class MobileShellTest extends TestCase
             ->assertSeeHtml(route('mobile.settings'))
             ->assertSeeHtml(__('View full site'));
 
+        $this->assertMatchesRegularExpression(
+            '/href="'.preg_quote(route('mobile.more.account'), '/').'"[^>]*data-mobile-prefetch="menu"/',
+            $more->content(),
+        );
+
         $this->assertGreaterThanOrEqual(
             8,
             substr_count($more->content(), 'data-slot="icon"'),
@@ -120,6 +125,10 @@ final class MobileShellTest extends TestCase
         $this->assertStringContainsString(route('mobile.bookings'), $html);
         $this->assertStringContainsString(route('mobile.inbox'), $html);
         $this->assertStringContainsString(route('mobile.more'), $html);
+        $this->assertMatchesRegularExpression(
+            '/href="'.preg_quote(route('mobile.more'), '/').'"[^>]*data-mobile-prefetch="menu"/',
+            $html,
+        );
     }
 
     public function test_view_full_site_sets_sticky_flag_and_opens_filament_home(): void

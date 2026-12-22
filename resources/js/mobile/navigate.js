@@ -5,6 +5,13 @@ import { selectTab } from './tab-bar.js';
 const NAV_KEY = 'mobile.nav';
 const STATE_KEY = 'mobileNav';
 const TRANSITION_TIMEOUT_MS = 1000;
+const MENU_PREFETCH_TTL_MS = 5 * 60 * 1000;
+const INTENT_PREFETCH_TTL_MS = 10 * 1000;
+
+/**
+ * @typedef {{ ok: boolean, url: string, html: string }} FetchedScreen
+ * @typedef {{ screen: Promise<FetchedScreen>, expires: number, kind: 'menu' | 'intent', controller: AbortController }} PrefetchEntry
+ */
 
 /** @type {AbortController | null} */
 let activeNavigation = null;
@@ -243,6 +250,125 @@ export function initMobileNavigation({
 
     const currentHref = () => win.location.href;
 
+    /** @type {Map<string, PrefetchEntry>} */
+    const prefetched = new Map();
+    let prefetchViewer = doc.body.dataset.mobileViewer ?? '';
+
+    const prefetchKey = (url) => {
+        const parsed = new URL(url, win.location.origin);
+
+        return parsed.pathname + parsed.search;
+    };
+
+    /**
+     * @param {string} href
+     * @param {AbortSignal} signal
+     * @returns {Promise<FetchedScreen>}
+     */
+    const requestScreen = async (href, signal) => {
+        const response = await fetchImpl(href, {
+            credentials: 'same-origin',
+            cache: 'no-store',
+            redirect: 'follow',
+            signal,
+            headers: {
+                Accept: 'text/html',
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+        });
+
+        return {
+            ok: response.ok,
+            url: response.url || href,
+            html: response.ok ? await response.text() : '',
+        };
+    };
+
+    /**
+     * @param {string} href
+     * @returns {PrefetchEntry | null}
+     */
+    const freshPrefetch = (href) => {
+        const key = prefetchKey(href);
+        const entry = prefetched.get(key);
+
+        if (entry && entry.expires <= Date.now()) {
+            prefetched.delete(key);
+
+            return null;
+        }
+
+        return entry ?? null;
+    };
+
+    /**
+     * Fetch a screen ahead of the tap. Authenticated HTML only ever lives in this page's memory.
+     *
+     * @param {string} href
+     * @param {'menu' | 'intent'} kind
+     */
+    const prefetch = (href, kind) => {
+        if (!isMobileAppUrl(href, win.location.origin) || freshPrefetch(href)) {
+            return;
+        }
+
+        const key = prefetchKey(href);
+        const controller = new AbortController();
+        /** @type {PrefetchEntry} */
+        const entry = {
+            screen: requestScreen(href, controller.signal),
+            expires: Date.now() + (kind === 'menu' ? MENU_PREFETCH_TTL_MS : INTENT_PREFETCH_TTL_MS),
+            kind,
+            controller,
+        };
+        const forget = () => {
+            if (prefetched.get(key) === entry) {
+                prefetched.delete(key);
+            }
+        };
+
+        prefetched.set(key, entry);
+        entry.screen.then((screen) => {
+            if (!screen.ok) {
+                forget();
+            }
+        }, forget);
+    };
+
+    const forgetPrefetchesForOtherViewer = () => {
+        const viewer = doc.body.dataset.mobileViewer ?? '';
+
+        if (viewer === prefetchViewer) {
+            return;
+        }
+
+        prefetched.forEach((entry) => entry.controller.abort());
+        prefetched.clear();
+        prefetchViewer = viewer;
+    };
+
+    const prefetchMenus = () => {
+        const connection = /** @type {{ saveData?: boolean } | undefined} */ (win.navigator.connection);
+
+        if (win.navigator.onLine === false || connection?.saveData) {
+            return;
+        }
+
+        const run = () => {
+            doc.querySelectorAll('a[href][data-mobile-prefetch="menu"]').forEach((link) => {
+                if (link instanceof HTMLAnchorElement) {
+                    prefetch(link.href, 'menu');
+                }
+            });
+        };
+
+        if (typeof win.requestIdleCallback === 'function') {
+            win.requestIdleCallback(run, { timeout: 2000 });
+        } else {
+            win.setTimeout(run, 200);
+        }
+    };
+
     const fallback = (url) => {
         inflight = null;
         hideProgress(doc);
@@ -279,19 +405,29 @@ export function initMobileNavigation({
             }
         }
 
-        let response;
+        const early = freshPrefetch(destination.href);
+        const signal = inflight.signal;
+
+        if (early?.kind === 'intent') {
+            prefetched.delete(prefetchKey(destination.href));
+        }
+
+        const load = async () => {
+            if (early) {
+                try {
+                    return await early.screen;
+                } catch {
+                    // A cancelled or failed prefetch falls through to a live request.
+                }
+            }
+
+            return requestScreen(destination.href, signal);
+        };
+
+        let screen;
 
         try {
-            response = await fetchImpl(destination.href, {
-                credentials: 'same-origin',
-                cache: 'no-store',
-                redirect: 'follow',
-                signal: inflight.signal,
-                headers: {
-                    Accept: 'text/html',
-                    'X-Requested-With': 'XMLHttpRequest',
-                },
-            });
+            screen = await load();
         } catch (error) {
             if (id !== visitId || (error instanceof DOMException && error.name === 'AbortError')) {
                 return;
@@ -306,21 +442,15 @@ export function initMobileNavigation({
             return;
         }
 
-        const finalUrl = response.url || destination.href;
+        const finalUrl = screen.url;
 
-        if (!response.ok || !isMobileAppUrl(finalUrl, win.location.origin)) {
+        if (!screen.ok || !isMobileAppUrl(finalUrl, win.location.origin)) {
             fallback(finalUrl);
 
             return;
         }
 
-        const html = await response.text();
-
-        if (id !== visitId) {
-            return;
-        }
-
-        const next = new DOMParser().parseFromString(html, 'text/html');
+        const next = new DOMParser().parseFromString(screen.html, 'text/html');
 
         if (next.body?.hasAttribute('data-mobile-offline-shell') || !next.querySelector('main.mobile-main')) {
             fallback(finalUrl);
@@ -344,6 +474,8 @@ export function initMobileNavigation({
             win.scrollTo(0, scrollTo);
             inflight = null;
             hideProgress(doc);
+            forgetPrefetchesForOtherViewer();
+            prefetchMenus();
 
             return true;
         };
@@ -402,6 +534,33 @@ export function initMobileNavigation({
         { capture: true, signal: listeners.signal },
     );
 
+    doc.addEventListener(
+        'pointerdown',
+        (event) => {
+            const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+
+            if (!(link instanceof HTMLAnchorElement) || link.dataset.mobilePrefetch === 'never' || !shouldHandleClick(event, link)) {
+                return;
+            }
+
+            prefetch(link.href, 'intent');
+        },
+        { capture: true, passive: true, signal: listeners.signal },
+    );
+
+    doc.addEventListener(
+        'pointercancel',
+        () => {
+            prefetched.forEach((entry, key) => {
+                if (entry.kind === 'intent') {
+                    entry.controller.abort();
+                    prefetched.delete(key);
+                }
+            });
+        },
+        { capture: true, passive: true, signal: listeners.signal },
+    );
+
     win.addEventListener('popstate', (event) => {
         if (!isMobileAppUrl(win.location.href, win.location.origin)) {
             return;
@@ -412,4 +571,5 @@ export function initMobileNavigation({
     }, { signal: listeners.signal });
 
     openHashedPersonPanels(doc);
+    prefetchMenus();
 }

@@ -44,7 +44,7 @@ function renderRow(notification, unreadLabel) {
         : '';
 
     return `<li>
-        <a href="${escapeHtml(notification.open_url)}"${navAttr} class="${rowClasses(unread)}">
+        <a href="${escapeHtml(notification.open_url)}" data-mobile-prefetch="never"${navAttr} class="${rowClasses(unread)}">
             ${unreadDot}
             <div class="min-w-0 flex-1 space-y-1">
                 <p class="${titleClasses(unread)}">${escapeHtml(notification.title)}</p>
