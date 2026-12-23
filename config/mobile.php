@@ -17,4 +17,19 @@ return [
 
     'auto_switch' => (bool) env('MOBILE_AUTO_SWITCH', false),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Installed app name
+    |--------------------------------------------------------------------------
+    |
+    | Names in the web app manifest. The short name sits under the home screen
+    | icon, so keep it to about 12 characters. Installed apps pick up a change
+    | the next time the browser refreshes the manifest.
+    |
+    */
+
+    'app_name' => env('MOBILE_APP_NAME', 'Activity Teams'),
+
+    'app_short_name' => env('MOBILE_APP_SHORT_NAME', 'Activities'),
+
 ];

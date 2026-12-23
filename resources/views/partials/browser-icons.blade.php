@@ -1,12 +1,14 @@
 <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="32x32">
 <link rel="icon" href="{{ asset('icon.svg') }}" type="image/svg+xml" class="js-site-favicon" data-icon-light="{{ asset('icon.svg') }}" data-icon-dark="{{ asset('icon-dark.svg') }}">
 <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
-<link rel="manifest" href="{{ asset('site.webmanifest') }}">
+<link rel="manifest" href="{{ route('mobile.manifest') }}">
 <link rel="mask-icon" href="{{ asset('safari-pinned-tab.svg') }}" color="#7815d2">
 <meta name="theme-color" content="#ffffff">
 @php
+    // The worker re-caches the manifest and offline pages only when this version changes.
     $serviceWorkerBuild = \Illuminate\Support\Facades\Vite::manifestHash();
-    $serviceWorkerUrl = asset('sw.js') . (filled($serviceWorkerBuild) ? '?v=' . $serviceWorkerBuild : '');
+    $serviceWorkerNames = substr(md5(config('app.name') . '|' . config('mobile.app_name') . '|' . config('mobile.app_short_name')), 0, 8);
+    $serviceWorkerUrl = asset('sw.js') . (filled($serviceWorkerBuild) ? '?v=' . $serviceWorkerBuild . '-' . $serviceWorkerNames : '');
 @endphp
 <script>
     (() => {

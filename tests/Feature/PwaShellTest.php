@@ -9,6 +9,7 @@ use App\Filament\Member\Pages\Dashboard;
 use App\Models\User;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Vite;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -18,18 +19,65 @@ final class PwaShellTest extends TestCase
 
     public function test_web_manifest_starts_at_the_mobile_client(): void
     {
-        $manifestPath = public_path('site.webmanifest');
+        $this->assertFileDoesNotExist(public_path('site.webmanifest'), 'A static file would shadow the manifest route.');
 
-        $this->assertFileExists($manifestPath);
+        $response = $this->get('/site.webmanifest')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/manifest+json');
 
-        $manifest = json_decode((string) file_get_contents($manifestPath), true);
+        $this->assertSame([], $response->headers->getCookies());
+
+        $manifest = $response->json();
 
         $this->assertIsArray($manifest);
+        $this->assertSame(config('mobile.app_name'), $manifest['name']);
+        $this->assertSame(config('mobile.app_short_name'), $manifest['short_name']);
         $this->assertSame('/m', $manifest['start_url']);
         $this->assertSame('/m', $manifest['scope']);
         $this->assertSame('/m', $manifest['id']);
         $this->assertSame('standalone', $manifest['display']);
         $this->assertSame(route('mobile.home', absolute: false), $manifest['start_url']);
+    }
+
+    public function test_web_manifest_names_come_from_config(): void
+    {
+        config([
+            'mobile.app_name' => 'Fox Coverts Climbing',
+            'mobile.app_short_name' => 'Climbing',
+        ]);
+
+        $this->get(route('mobile.manifest'))
+            ->assertOk()
+            ->assertJsonPath('name', 'Fox Coverts Climbing')
+            ->assertJsonPath('short_name', 'Climbing')
+            ->assertJsonPath('id', '/m');
+    }
+
+    public function test_renaming_the_app_changes_the_service_worker_version(): void
+    {
+        Vite::shouldReceive('manifestHash')->andReturn('build123');
+
+        $workerUrl = function (): string {
+            $html = view('partials.browser-icons', ['mobileViewerGuard' => false])->render();
+
+            if (preg_match("/serviceWorker\.register\('([^']+)'\)/", $html, $matches) !== 1) {
+                $this->fail('The service worker registration URL was not rendered.');
+            }
+
+            return $matches[1];
+        };
+
+        $original = $workerUrl();
+
+        config(['mobile.app_short_name' => 'Climbing']);
+        $renamedApp = $workerUrl();
+
+        config(['app.name' => 'Renamed Site']);
+        $renamedSite = $workerUrl();
+
+        $this->assertStringContainsString('sw.js?v=build123-', $original);
+        $this->assertNotSame($original, $renamedApp);
+        $this->assertNotSame($renamedApp, $renamedSite);
     }
 
     public function test_welcome_page_registers_the_service_worker_and_links_the_manifest(): void
@@ -43,12 +91,22 @@ final class PwaShellTest extends TestCase
 
     public function test_offline_fallback_page_exists_for_the_service_worker(): void
     {
-        $path = public_path('offline.html');
+        $this->assertFileDoesNotExist(public_path('offline.html'), 'A static file would shadow the offline route.');
 
-        $this->assertFileExists($path);
+        config([
+            'app.name' => 'Fox Coverts Teams',
+            'mobile.app_name' => 'Fox Coverts Climbing',
+        ]);
 
-        $html = (string) file_get_contents($path);
+        $response = $this->get('/offline.html')->assertOk();
 
+        $this->assertSame([], $response->headers->getCookies());
+
+        $html = (string) $response->getContent();
+
+        $this->assertStringContainsString('Fox Coverts Climbing needs a network connection', $html);
+        $this->assertStringContainsString('<title>Offline — Fox Coverts Teams</title>', $html);
+        $this->assertStringNotContainsString('_token', $html);
         $this->assertStringContainsString('You are offline', $html);
         $this->assertStringContainsString('saved on this phone', $html);
         $this->assertStringContainsString('href="/m/bookings"', $html);

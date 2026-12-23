@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#18181b">
-    <title>Offline — Activity Teams</title>
+    <title>{{ __('Offline') }} — {{ config('app.name') }}</title>
     <style>
         :root {
             color-scheme: light dark;
@@ -91,7 +91,7 @@
     <main class="card">
         <h1>You are offline</h1>
         <p>
-            Activity Teams needs a network connection for this page.
+            {{ config('mobile.app_name') }} needs a network connection for this page.
             Bookings for today and tomorrow that were saved on this phone are still available.
         </p>
         <p class="actions">

@@ -68,6 +68,7 @@ Keep these as **repository** secrets so both the Test workflow and the deploy jo
 | `SSH_PORT` | SSH port |
 | `SSH_PATH` | Absolute path to the web app root on the server |
 | `APP_NAME` | Display name (optional; defaults to `Activity Teams`) |
+| `MOBILE_APP_NAME` / `MOBILE_APP_SHORT_NAME` | Installed phone app name and the label under its home screen icon (optional; default `Activity Teams` / `Activities`; keep the short name to about 12 characters) |
 | `APP_URL` | Public site URL (optional; defaults to `https://climbfoxcoverts.co.uk`) |
 | `APP_ENV` / `APP_DEBUG` | Optional overrides (default `production` / `false`) |
 | `APP_MAINTENANCE_DRIVER` / `LOG_CHANNEL` / `LOG_LEVEL` | Optional overrides (default `file` / `stack` / `error`) |

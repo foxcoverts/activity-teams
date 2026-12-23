@@ -138,6 +138,9 @@ jobs:
           DOTENV_APP_DEBUG: ${{ vars.APP_DEBUG || 'false' }}
           DOTENV_APP_URL: ${{ format('"{0}"', vars.APP_URL || 'https://climbfoxcoverts.co.uk') }}
 
+          DOTENV_MOBILE_APP_NAME: ${{ format('"{0}"', vars.MOBILE_APP_NAME || 'Activity Teams') }}
+          DOTENV_MOBILE_APP_SHORT_NAME: ${{ format('"{0}"', vars.MOBILE_APP_SHORT_NAME || 'Activities') }}
+
           DOTENV_APP_MAINTENANCE_DRIVER: ${{ vars.APP_MAINTENANCE_DRIVER || 'file' }}
 
           DOTENV_LOG_CHANNEL: ${{ vars.LOG_CHANNEL || 'stack' }}
