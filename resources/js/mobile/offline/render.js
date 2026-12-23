@@ -79,6 +79,8 @@ export function renderListHtml({ agenda, warm, copy }) {
 function guestRowHtml(person, guestList, stored, now, copy) {
     const meta = [
         person.guest ? copy.guest : null,
+        person.under_18 ? copy.under_18 : null,
+        person.is_parent && !person.qualified ? copy.parent : null,
         guestList.show_qualified && person.qualified ? copy.qualified : null,
         guestList.show_keys && person.key_badge === 'holder' ? copy.key_holder : null,
     ].filter(Boolean).join(' · ');
@@ -171,7 +173,34 @@ export function renderBookingHtml({ booking, people, now, copy }) {
         </section>
         ${booking.can_respond && !ended ? responseHtml(booking.own_response, copy) : ''}
         ${guests}
+        ${booking.debrief ? debriefHtml(booking.debrief, copy) : ''}
     </div>`;
+}
+
+function debriefHtml(debrief, copy) {
+    const item = (label, value) => `<div><dt class="${LABEL}">${escapeHtml(label)}</dt><dd>${value}</dd></div>`;
+    const equipment = Array.isArray(debrief.equipment) ? debrief.equipment : [];
+    const role = debrief.completed_by_role
+        ? ` <span class="text-zinc-500 dark:text-zinc-400">· ${escapeHtml(debrief.completed_by_role)}</span>`
+        : '';
+
+    return `<details data-mobile-debrief class="group overflow-hidden ${CARD} open:shadow-sm">
+        <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 text-sm font-medium text-zinc-950 marker:content-none dark:text-white [&::-webkit-details-marker]:hidden">
+            ${DISCLOSURE}
+            <span class="min-w-0 flex-1">${escapeHtml(debrief.summary)}</span>
+        </summary>
+        <dl class="space-y-3 border-t border-zinc-200 px-3 py-3 text-sm text-zinc-700 dark:border-white/10 dark:text-zinc-300">
+            ${item(copy.operating_hours, escapeHtml(debrief.hours))}
+            ${item(copy.participant_numbers, escapeHtml(debrief.participant_count))}
+            ${debrief.weather_label ? item(copy.weather, escapeHtml(debrief.weather_label)) : ''}
+            ${debrief.notes ? `<div><dt class="${LABEL}">${escapeHtml(copy.notes)}</dt><dd class="whitespace-pre-line">${escapeHtml(debrief.notes)}</dd></div>` : ''}
+            ${equipment.length > 0
+                ? `<div class="space-y-1"><dt class="${LABEL}">${escapeHtml(copy.equipment_used)}</dt><dd class="flex flex-wrap gap-2">${equipment.map((name) => chip('', name)).join('')}</dd></div>`
+                : ''}
+            ${item(copy.completed, escapeHtml(debrief.completed_at_label))}
+            ${debrief.completed_by_name ? item(copy.completed_by, `${escapeHtml(debrief.completed_by_name)}${role}`) : ''}
+        </dl>
+    </details>`;
 }
 
 const RESPONSE_TONES = {

@@ -49,6 +49,12 @@
         'expires' => __('Expires'),
         'keys' => __('Keys'),
         'no_keys' => __('No keys recorded.'),
+        'operating_hours' => __('Operating hours'),
+        'participant_numbers' => __('Participant numbers'),
+        'weather' => __('Weather'),
+        'equipment_used' => __('Equipment used'),
+        'completed' => __('Completed'),
+        'completed_by' => __('Completed by'),
     ];
 @endphp
 

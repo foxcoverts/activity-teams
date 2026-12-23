@@ -257,6 +257,8 @@
                                 @php
                                     $meta = collect([
                                         $person['guest'] ? __('Guest') : null,
+                                        $person['under_18'] ? __('Under 18') : null,
+                                        ($person['is_parent'] && ! $person['qualified']) ? __('Parent') : null,
                                         ($detail['guest_list']['show_qualified'] && $person['qualified'])
                                             ? __('Qualified')
                                             : null,
@@ -315,6 +317,65 @@
                     </p>
                 @endforelse
             </section>
+        @endif
+
+        @if (is_array($debrief = $detail['debrief']))
+            <details data-mobile-debrief
+                class="group/debrief overflow-hidden rounded-xl border border-zinc-950/5 bg-white open:shadow-sm dark:border-white/10 dark:bg-zinc-900">
+                <summary
+                    class="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 text-sm font-medium text-zinc-950 marker:content-none dark:text-white [&::-webkit-details-marker]:hidden">
+                    <x-heroicon-o-chevron-right
+                        class="size-4 shrink-0 text-zinc-400 transition-transform group-open/debrief:rotate-90 dark:text-zinc-500" />
+                    <span class="min-w-0 flex-1">{{ $debrief['summary'] }}</span>
+                </summary>
+                <dl class="space-y-3 border-t border-zinc-200 px-3 py-3 text-sm text-zinc-700 dark:border-white/10 dark:text-zinc-300">
+                    <div>
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">{{ __('Operating hours') }}</dt>
+                        <dd>{{ $debrief['hours'] }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">{{ __('Participant numbers') }}</dt>
+                        <dd>{{ $debrief['participant_count'] }}</dd>
+                    </div>
+                    @if (filled($debrief['weather_label']))
+                        <div>
+                            <dt class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">{{ __('Weather') }}</dt>
+                            <dd>{{ $debrief['weather_label'] }}</dd>
+                        </div>
+                    @endif
+                    @if (filled($debrief['notes']))
+                        <div>
+                            <dt class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">{{ __('Notes') }}</dt>
+                            <dd class="whitespace-pre-line">{{ $debrief['notes'] }}</dd>
+                        </div>
+                    @endif
+                    @if ($debrief['equipment'] !== [])
+                        <div class="space-y-1">
+                            <dt class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">{{ __('Equipment used') }}</dt>
+                            <dd class="flex flex-wrap gap-2">
+                                @foreach ($debrief['equipment'] as $set)
+                                    <x-mobile.chip>{{ $set }}</x-mobile.chip>
+                                @endforeach
+                            </dd>
+                        </div>
+                    @endif
+                    <div>
+                        <dt class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">{{ __('Completed') }}</dt>
+                        <dd>{{ $debrief['completed_at_label'] }}</dd>
+                    </div>
+                    @if (filled($debrief['completed_by_name']))
+                        <div>
+                            <dt class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">{{ __('Completed by') }}</dt>
+                            <dd>
+                                {{ $debrief['completed_by_name'] }}
+                                @if (filled($debrief['completed_by_role']))
+                                    <span class="text-zinc-500 dark:text-zinc-400">· {{ $debrief['completed_by_role'] }}</span>
+                                @endif
+                            </dd>
+                        </div>
+                    @endif
+                </dl>
+            </details>
         @endif
 
         <a href="{{ $filamentUrl }}"

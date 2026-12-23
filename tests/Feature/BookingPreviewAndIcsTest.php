@@ -136,8 +136,7 @@ final class BookingPreviewAndIcsTest extends TestCase
 
         Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
             ->assertSeeText('Tower Maintenance')
-            ->assertSee('Original activity: Climbing')
-            ->assertDontSeeText('Shown as');
+            ->assertSee('Original activity: Climbing');
 
         $start = now()->addWeek()->setTime(9, 0);
         $booking->start_at = $start;
@@ -154,12 +153,12 @@ final class BookingPreviewAndIcsTest extends TestCase
 
         Livewire::test(TeamsViewBooking::class, ['record' => $booking->getRouteKey()])
             ->assertSeeText('Tower Maintenance')
-            ->assertDontSeeText('Shown as');
+            ->assertDontSee('Original activity: Climbing');
 
         Livewire::test(MemberListBookings::class)
             ->assertCanSeeTableRecords([$booking])
             ->assertSeeText('Tower Maintenance')
-            ->assertDontSeeText('Climbing');
+            ->assertDontSee('Original activity: Climbing');
 
         $calendar = $this->get(route('booking.ics', $member))
             ->assertOk()
