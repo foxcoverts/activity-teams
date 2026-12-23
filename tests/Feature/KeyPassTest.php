@@ -306,7 +306,7 @@ final class KeyPassTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    public function test_a_holder_returns_a_ring_to_the_cupboard_from_its_own_action(): void
+    public function test_a_holder_returns_a_ring_to_the_cupboard_from_the_pass_modal(): void
     {
         Notification::fake();
 
@@ -314,13 +314,18 @@ final class KeyPassTest extends TestCase
         $manager = User::factory()->teamManager($team)->create();
         $holder = User::factory()->teamMember($team)->create();
         $ring = $this->heldRing($holder, $key);
+        $returnToCupboard = [
+            TestAction::make('pass')->table($ring),
+            TestAction::make('returnToCupboard'),
+        ];
 
         Filament::setCurrentPanel('member');
         $this->actingAs($holder);
 
         Livewire::test(MemberListKeys::class)
-            ->assertActionVisible(TestAction::make('returnToCupboard')->table($ring))
-            ->callAction(TestAction::make('returnToCupboard')->table($ring));
+            ->mountAction($returnToCupboard)
+            ->assertActionMounted($returnToCupboard)
+            ->callMountedAction();
 
         $this->assertNull($ring->fresh()->holder_id);
         Notification::assertSentTo($manager, KeyReturnedToCupboardNotification::class);
@@ -335,8 +340,31 @@ final class KeyPassTest extends TestCase
         $this->actingAs($holder);
 
         Livewire::test(MemberListKeys::class)
-            ->assertActionHidden(TestAction::make('pass')->table($ring))
-            ->assertActionVisible(TestAction::make('returnToCupboard')->table($ring));
+            ->mountAction(TestAction::make('pass')->table($ring))
+            ->assertSchemaComponentExists('holder_id', checkComponentUsing: fn (Select $select): bool => $select->isHidden());
+
+        Livewire::test(MemberListKeys::class)
+            ->assertActionVisible([
+                TestAction::make('pass')->table($ring),
+                TestAction::make('returnToCupboard'),
+            ]);
+    }
+
+    public function test_the_cupboard_is_not_offered_for_a_ring_already_there(): void
+    {
+        [$team, $key] = $this->climbingTeam();
+        $manager = User::factory()->teamManager($team)->create();
+        $ring = $this->heldRing(null, $key);
+
+        Filament::setCurrentPanel('teams');
+        $this->actingAs($manager);
+
+        Livewire::test(TeamsListKeys::class)
+            ->assertActionVisible(TestAction::make('pass')->table($ring))
+            ->assertActionHidden([
+                TestAction::make('pass')->table($ring),
+                TestAction::make('returnToCupboard'),
+            ]);
     }
 
     public function test_the_pass_picker_lists_only_members_by_name_without_emails(): void

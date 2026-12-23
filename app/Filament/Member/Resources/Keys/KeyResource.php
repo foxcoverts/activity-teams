@@ -3,7 +3,6 @@
 namespace App\Filament\Member\Resources\Keys;
 
 use App\Filament\Keys\PassKeyAction;
-use App\Filament\Keys\ReturnKeyToCupboardAction;
 use App\Filament\Keys\SearchesKeysGlobally;
 use App\Filament\Member\NavigationGroup;
 use App\Filament\Member\Resources\Keys\Pages\ListKeys;
@@ -125,7 +124,6 @@ class KeyResource extends Resource
             ->recordActions([
                 ViewAction::make(),
                 PassKeyAction::make(),
-                ReturnKeyToCupboardAction::make(),
             ])
             ->toolbarActions([]);
     }

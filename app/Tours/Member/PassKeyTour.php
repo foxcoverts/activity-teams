@@ -111,7 +111,7 @@ class PassKeyTour implements Tour
             TourStep::make(
                 null,
                 __('Keys'),
-                __('Keys show here. Pass hands one to another member; Return to cupboard puts it back.'),
+                __('Keys show here. Pass hands one to another member or returns it to the cupboard.'),
             ),
             TourStep::make(
                 'member.keys.list',
@@ -130,7 +130,7 @@ class PassKeyTour implements Tour
             TourStep::softModal(
                 TourEnsure::PassModalOpen,
                 __('Who receives it'),
-                __('Choose who has it next. Stop before confirming if you are only exploring — Confirm really passes the key.'),
+                __('Choose who has it next, or return it to the cupboard. Stop before confirming if you are only exploring — Confirm really passes the key.'),
                 'bottom',
             ),
             TourStep::make(
