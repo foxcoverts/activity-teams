@@ -18,7 +18,7 @@ description:
 - Controllers live in `App\Http\Controllers\Mobile` (JSON reads under `Mobile\Data`). Presenters and helpers live in `App\Support\Mobile`.
 - Business rules, authorisation and write paths belong in domain Actions, policies and Support builders shared with Filament (`BookingGuestList`, `BookingPeople`, `BookingAttendancePolicy`). Never call Filament from `/m`, scrape panel HTML, or leave a rule only in a Filament form closure. Extracting that domain code is expected work, not scope creep.
 - Reuse Filament's phone-friendly UI ideas (attendance bars, booking-row chips, `Palette` and enum colours, icons, British copy) through shared helpers and partials. Prefer stacked rows, push screens and chips over tables.
-- `/m` is built for attendees and lead instructors first. Do not add a manager-only feature or detail to `/m` unless the product owner has chosen to add it; leave it on the full site.
+- `/m` is built for attendees and lead instructors first. Do not add a manager-only feature or detail to `/m` unless the product owner has chosen to add it; leave it on the full site. A manager still sees at least what the lead sees: follow the role order in `docs/stories/README.md`.
 - Installed and in-browser `/m` have the same features. Never make installing the app a requirement for a member flow.
 
 ## Routing and links
