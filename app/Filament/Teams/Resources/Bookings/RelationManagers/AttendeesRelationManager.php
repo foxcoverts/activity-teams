@@ -6,7 +6,6 @@ use App\Actions\AddAttendeeAction;
 use App\Actions\OverrideAttendanceAction;
 use App\Actions\ResendBookingIcsAction;
 use App\Enums\BookingAttendeeResponse;
-use App\Enums\BookingAttendeeStatus;
 use App\Filament\Bookings\ConfirmAttendeesAction;
 use App\Filament\Support\Forms\PersonSelect;
 use App\Filament\Support\Person;
@@ -15,6 +14,7 @@ use App\Filament\Teams\Resources\Members\MemberResource;
 use App\Models\Booking;
 use App\Models\BookingAttendance;
 use App\Models\User;
+use App\Support\BookingCalendarEligibility;
 use App\Support\BookingGuestList;
 use App\Support\Palette;
 use App\Tours\TourTarget;
@@ -342,19 +342,7 @@ class AttendeesRelationManager extends RelationManager
         $actor = auth()->user();
         $booking = $this->booking();
 
-        if (! $actor instanceof User || ! $booking->acceptsInvites()) {
-            return false;
-        }
-
-        $attendee = $booking->attendees()->whereKey($actor->getKey())->first();
-        $status = $attendee?->attendance?->status;
-
-        return $status !== null
-            && (
-                $status->isSame(BookingAttendeeStatus::NeedsAction)
-                || $status->isSame(BookingAttendeeStatus::Accepted)
-                || $status->isSame(BookingAttendeeStatus::Tentative)
-            );
+        return $actor instanceof User && BookingCalendarEligibility::allows($booking, $actor);
     }
 
     /**

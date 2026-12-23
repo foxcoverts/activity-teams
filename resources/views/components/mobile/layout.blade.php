@@ -4,6 +4,7 @@
     'backUrl' => null,
     'ptr' => 'reload',
     'headerAction' => null,
+    'share' => null,
     'offline' => false,
 ])
 
@@ -47,40 +48,7 @@
             <p class="text-sm font-medium">{{ __('Loading…') }}</p>
         </div>
     </template>
-    <template data-mobile-directions-sheet>
-        <dialog aria-labelledby="mobile-directions-heading" data-directions-sheet
-            class="mx-auto mt-auto mb-0 w-full max-w-lg rounded-t-2xl bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-zinc-950 shadow-xl backdrop:bg-zinc-950/40 dark:bg-zinc-900 dark:text-white">
-            <h2 id="mobile-directions-heading" class="text-base font-semibold">{{ __('Get directions with') }}</h2>
-            <ul class="mt-3 divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-950/5 dark:divide-white/10 dark:border-white/10">
-                @foreach (\App\Support\Mobile\Directions::appLabels() as $app => $label)
-                    <li>
-                        <a data-directions-app="{{ $app }}"
-                            class="flex items-center justify-between gap-3 px-4 py-3 text-sm font-medium transition-colors hover:bg-zinc-50 dark:hover:bg-white/5">
-                            {{ $label }}
-                            <x-heroicon-o-chevron-right class="size-4 text-zinc-400 dark:text-zinc-500" />
-                        </a>
-                    </li>
-                @endforeach
-                <li>
-                    <button type="button" data-directions-copy data-label-copied="{{ __('Address copied') }}"
-                        class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm font-medium transition-colors hover:bg-zinc-50 dark:hover:bg-white/5">
-                        <span data-directions-copy-label>{{ __('Copy address') }}</span>
-                        <x-heroicon-o-clipboard-document class="size-4 text-zinc-400 dark:text-zinc-500" />
-                    </button>
-                </li>
-            </ul>
-            <label class="mt-3 flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
-                <input type="checkbox" data-directions-remember
-                    class="size-4 rounded border-zinc-300 text-sky-600 dark:border-white/20 dark:bg-zinc-800">
-                {{ __('Remember my choice') }}
-            </label>
-            <p class="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{{ __('You can change this in Settings.') }}</p>
-            <button type="button" data-directions-cancel
-                class="mt-4 w-full rounded-lg bg-zinc-100 px-3 py-2.5 text-sm font-semibold text-zinc-700 transition-colors hover:bg-zinc-200 dark:bg-white/5 dark:text-zinc-200 dark:hover:bg-white/10">
-                {{ __('Cancel') }}
-            </button>
-        </dialog>
-    </template>
+    @include('mobile.partials.sheets', ['offline' => $offline])
     <div class="flex min-h-dvh flex-col">
         <div class="mobile-ptr" data-mobile-ptr hidden data-ready="false" data-refreshing="false" aria-live="polite">
             <div class="mobile-ptr__inner">
@@ -129,6 +97,11 @@
                         </x-mobile.chip>
                     </a>
                 @endunless
+                <button type="button" data-mobile-share aria-label="{{ __('Share') }}"
+                    @if (is_array($share)) data-share="{{ json_encode($share) }}" @else hidden @endif
+                    class="inline-flex items-center justify-center rounded-lg p-1.5 text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-white/5">
+                    <x-heroicon-o-arrow-up-on-square class="size-6" />
+                </button>
                 @if (is_array($headerAction) && filled($headerAction['url'] ?? null))
                     <a href="{{ $headerAction['url'] }}"
                         @if (! ($headerAction['external'] ?? false)) data-mobile-nav="push" @endif

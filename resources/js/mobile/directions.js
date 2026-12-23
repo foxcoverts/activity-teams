@@ -1,3 +1,5 @@
+import { dropItem, openSheet, wireCopy } from './sheet.js';
+
 export const DIRECTIONS_KEY = 'mobile.directions';
 
 /** @type {WeakSet<Document>} */
@@ -106,94 +108,37 @@ function linksOf(trigger) {
 
 /**
  * @param {Document} doc
- * @param {Partial<Record<DirectionsApp, string>>} links
- * @param {Platform} platform
- * @param {string} address Offered as Copy address when the clipboard is available.
- */
-function openSheet(doc, links, platform, address) {
-    const template = doc.querySelector('template[data-mobile-directions-sheet]');
-
-    if (!(template instanceof HTMLTemplateElement)) {
-        return;
-    }
-
-    const fragment = /** @type {DocumentFragment} */ (template.content.cloneNode(true));
-    const dialog = fragment.querySelector('dialog');
-
-    if (!(dialog instanceof HTMLDialogElement)) {
-        return;
-    }
-
-    const apps = availableApps(platform);
-
-    dialog.querySelectorAll('a[data-directions-app]').forEach((option) => {
-        const app = /** @type {DirectionsApp} */ (option.getAttribute('data-directions-app'));
-
-        if (!(option instanceof HTMLAnchorElement) || !apps.includes(app) || !links[app]) {
-            option.closest('li')?.remove();
-
-            return;
-        }
-
-        pointAt(option, links[app]);
-    });
-
-    const copy = dialog.querySelector('[data-directions-copy]');
-    const clipboard = doc.defaultView?.navigator.clipboard;
-
-    if (copy instanceof HTMLElement && (!address || !clipboard)) {
-        copy.closest('li')?.remove();
-    } else if (copy instanceof HTMLElement && clipboard) {
-        copy.addEventListener('click', () => {
-            clipboard.writeText(address).then(() => {
-                const label = copy.querySelector('[data-directions-copy-label]');
-
-                if (label) {
-                    label.textContent = copy.dataset.labelCopied ?? label.textContent;
-                }
-
-                setTimeout(() => dialog.close(), 700);
-            }, () => dialog.close());
-        });
-    }
-
-    dialog.addEventListener('click', (event) => {
-        const target = event.target instanceof Element ? event.target : null;
-        const option = target?.closest('a[data-directions-app]');
-
-        if (option) {
-            const remember = dialog.querySelector('input[data-directions-remember]');
-
-            if (remember instanceof HTMLInputElement && remember.checked) {
-                setDirectionsChoice(/** @type {DirectionsApp} */ (option.getAttribute('data-directions-app')));
-                syncDirectionsControls(doc);
-            }
-
-            dialog.close();
-
-            return;
-        }
-
-        if (target === dialog || target?.closest('[data-directions-cancel]')) {
-            dialog.close();
-        }
-    });
-    dialog.addEventListener('close', () => setTimeout(() => dialog.remove(), 0));
-
-    doc.body.append(dialog);
-    dialog.showModal();
-}
-
-/**
- * @param {Document} doc
  * @param {Element} trigger
  */
 function openSheetFor(doc, trigger) {
-    if (doc.querySelector('body > dialog[data-directions-sheet][open]')) {
-        return;
-    }
+    const links = linksOf(trigger);
+    const apps = availableApps(detectPlatform(doc.defaultView?.navigator));
 
-    openSheet(doc, linksOf(trigger), detectPlatform(doc.defaultView?.navigator), trigger.getAttribute('data-directions-address') ?? '');
+    openSheet(doc, 'directions', (dialog) => {
+        dialog.querySelectorAll('a[data-directions-app]').forEach((option) => {
+            const app = /** @type {DirectionsApp} */ (option.getAttribute('data-directions-app'));
+
+            if (!(option instanceof HTMLAnchorElement) || !apps.includes(app) || !links[app]) {
+                dropItem(option);
+
+                return;
+            }
+
+            pointAt(option, links[app]);
+            option.addEventListener('click', () => {
+                const remember = dialog.querySelector('input[data-directions-remember]');
+
+                if (remember instanceof HTMLInputElement && remember.checked) {
+                    setDirectionsChoice(app);
+                    syncDirectionsControls(doc);
+                }
+
+                dialog.close();
+            });
+        });
+
+        wireCopy(dialog, trigger.getAttribute('data-directions-address') ?? '');
+    });
 }
 
 /**
