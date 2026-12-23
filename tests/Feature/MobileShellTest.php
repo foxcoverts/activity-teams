@@ -108,6 +108,8 @@ final class MobileShellTest extends TestCase
             ->assertSeeHtml(__('Dark'))
             ->assertSeeHtml('data-mobile-appearance')
             ->assertSeeHtml('data-appearance="system"')
+            ->assertSeeHtml(__('Directions app'))
+            ->assertSeeHtml('data-directions-choice="ask"')
             ->assertSeeHtml(route('mobile.more'));
     }
 

@@ -29,6 +29,25 @@
                     @endforeach
                 </div>
             </li>
+            <li class="space-y-3 px-4 py-3.5">
+                <div>
+                    <p class="text-sm font-medium text-zinc-950 dark:text-white">{{ __('Directions app') }}</p>
+                    <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+                        {{ __('Which app opens when you tap Directions on a booking.') }}
+                    </p>
+                </div>
+
+                <div role="radiogroup" aria-label="{{ __('Directions app') }}" data-mobile-directions-setting
+                    class="grid gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-950">
+                    @foreach (['ask' => __('Ask every time'), ...\App\Support\Mobile\Directions::appLabels()] as $value => $label)
+                        <button type="button" role="radio" data-directions-choice="{{ $value }}" data-selected="false"
+                            aria-checked="false" @if ($value !== 'ask') hidden @endif
+                            class="rounded-lg px-3 py-2 text-left text-sm font-medium text-zinc-600 transition-colors data-[selected=true]:bg-white data-[selected=true]:text-zinc-950 data-[selected=true]:shadow-sm dark:text-zinc-300 dark:data-[selected=true]:bg-zinc-800 dark:data-[selected=true]:text-zinc-100">
+                            {{ $label }}
+                        </button>
+                    @endforeach
+                </div>
+            </li>
             <li class="space-y-1 px-4 py-3.5">
                 <p class="text-sm font-medium text-zinc-950 dark:text-white">{{ __('Offline') }}</p>
                 <p class="text-sm text-zinc-600 dark:text-zinc-400">

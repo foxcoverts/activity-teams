@@ -16,6 +16,7 @@
         'signed_out' => __('Sign in again when you have a connection to use saved bookings.'),
         'lead' => __('Lead instructor'),
         'where' => __('Where'),
+        'directions' => __('Directions'),
         'audience' => __('Audience'),
         'group' => __('Group'),
         'notes' => __('Notes'),
