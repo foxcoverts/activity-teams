@@ -5,6 +5,7 @@ import { initMobileNavigation } from './navigate.js';
 import { bootOffline } from './offline/app.js';
 import { initPullToRefresh } from './pull-to-refresh.js';
 import { initShare } from './share.js';
+import { initSheets } from './sheet.js';
 import { initTabBar } from './tab-bar.js';
 
 const NAV_KEY = 'mobile.nav';
@@ -12,6 +13,7 @@ const NAV_KEY = 'mobile.nav';
 initAppearance();
 initDirections();
 initShare();
+initSheets();
 initPullToRefresh();
 initTabBar();
 initMobileNavigation();
