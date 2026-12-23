@@ -16,9 +16,22 @@ Use this only when a check needs a real Android Chrome or an installed WebAPK. P
 - The SDK is `~/Library/Android/sdk`. `adb` and `emulator` are not on `PATH`: call them by full path.
 - Use an AVD with the **Google Play** image (`PlayStore.enabled=true` in its `config.ini`). List AVDs with `emulator -list-avds`.
 - Boot headless: `emulator -avd NAME -no-window -no-snapshot-save -no-boot-anim -no-audio`, then `adb wait-for-device` and poll `adb shell getprop sys.boot_completed` until it is `1`. A cold boot takes about 30 seconds.
-- `adb reverse tcp:80 tcp:80` (and `tcp:5173` for `npm run dev`), then open `http://localhost/m` with `adb shell am start -a android.intent.action.VIEW -d http://localhost/m com.android.chrome`. Chrome treats `localhost` as a secure context, so the service worker, manifest and install all work without a tunnel.
+- `adb reverse tcp:80 tcp:80` (and `tcp:5173` when `npm run dev` is running; its assets load from `localhost:5173`), then open `http://localhost/m` with `adb shell am start -a android.intent.action.VIEW -d http://localhost/m com.android.chrome`. Chrome treats `localhost` as a secure context, so the service worker, manifest and install all work without a tunnel.
 - Sign in to the app with a login from the gitignored `.agent-accounts.json` (see `browser-checks`). Chrome's first run asks to sign in: choose **Stay signed out**.
-- Dark mode: `adb shell cmd uimode night yes`, and `night auto` when done. Screenshots: `adb exec-out screencap -p > /tmp/shot.png`. Tap coordinates are device pixels (1080x2400), not screenshot pixels.
+- Dark mode: `adb shell cmd uimode night yes`, and `night no` for light. `night auto` follows the time of day, so it may stay dark. Screenshots: `adb exec-out screencap -p > /tmp/shot.png`. Tap coordinates are device pixels (1080x2400), not screenshot pixels.
+- A headless emulator often shows "System UI isn't responding". It is harmless, but it covers screenshots.
+
+## Reading page state
+
+Remote DevTools gives the page's own view: `chrome://inspect/#devices` on the Mac, then **inspect**. Release-signed Play images give `adb` no access to Chrome's data (`run-as: package not debuggable`).
+
+To check state without the UI, `adb forward tcp:9222 localabstract:chrome_devtools_remote`, list pages at `http://127.0.0.1:9222/json/list` and send `Runtime.evaluate` to a page's `webSocketDebuggerUrl` (Node has `WebSocket`). Target the visible tab: Android freezes background tabs and the call hangs. Useful reads are `navigator.onLine`, `localStorage.getItem('mobile.viewer')`, the `activity-teams-mobile` IndexedDB store counts, and `navigator.serviceWorker.controller`. Auto-review may block actions this way (submitting forms, navigating); ask the product owner to approve.
+
+## Offline
+
+Airplane mode alone is not offline here: `navigator.onLine` turns `false` but `localhost` still answers through `adb reverse`. For a real offline check, also run `adb reverse --remove tcp:80`, then reload a `/m` page; the service worker should serve the offline shell. Restore with `cmd connectivity airplane-mode disable` and `adb reverse tcp:80 tcp:80`.
+
+The Bookings screen saves offline data when it opens, but the server decides what may be saved. A `warm` record with `bookings: 0` is the server's choice, not a failure.
 
 ## Installing is not the same as installing
 
@@ -32,8 +45,8 @@ Never create a Google account or sign in as someone for the product owner. Ask t
 ## What to expect
 
 - The notification prompt names the app ("Allow Activities to send you notifications") and the grant belongs to the WebAPK: `adb shell dumpsys package <webapk> | grep POST_NOTIFICATIONS`. `/m` does not ask for notifications itself; trigger one from remote DevTools with `await Notification.requestPermission()`.
-- Uninstalling the WebAPK keeps Chrome's session, local storage, IndexedDB and service worker for the site. It does not sign anyone out. Use **More → Account → Sign out**. On some launchers long-press **Remove** only hides the icon: use App info → Uninstall, or `adb uninstall <webapk>`.
-- Inspect the installed window with remote DevTools: `chrome://inspect/#devices` on the Mac, then **inspect**. Release-signed Play images give `adb` no access to Chrome's data.
+- Uninstalling the WebAPK keeps Chrome's session, local storage, IndexedDB and service worker for the site, so it does not sign anyone out. The notification grant goes with the WebAPK: `Notification.permission` in Chrome is back to `default`. On some launchers long-press **Remove** only hides the icon: use App info → Uninstall.
+- **More → Account → Sign out** lands on `/login`, empties `mobile.viewer` and clears every offline store except `audit`. `mobile.appearance` stays.
 
 ## Tidy up
 
