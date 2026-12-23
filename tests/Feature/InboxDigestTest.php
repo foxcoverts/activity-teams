@@ -45,9 +45,7 @@ use App\Support\InboundReviewNudge;
 use App\Support\MailPreference;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
-use Illuminate\Contracts\Mail\Factory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
@@ -77,14 +75,10 @@ final class InboxDigestTest extends TestCase
 
         resolve(CombinedDigest::class)->send($manager);
 
-        /** @var ArrayTransport $transport */
-        $transport = resolve(Factory::class)->mailer()->getSymfonyTransport();
-
-        $sent = $transport->messages();
+        $sent = $this->sentEmails();
         $this->assertCount(1, $sent);
-        $message = $sent->first()->getOriginalMessage();
-        $this->assertStringContainsString('Email delivery failed', $message->getSubject());
-        $this->assertStringContainsString('Bounced Member', $message->getHtmlBody());
+        $this->assertStringContainsString('Email delivery failed', $sent[0]->getSubject());
+        $this->assertStringContainsString('Bounced Member', $this->emailHtml($sent[0]));
 
         $row = $manager->notifications()->first();
         $this->assertNull($row->read_at);
@@ -337,9 +331,7 @@ final class InboxDigestTest extends TestCase
 
         event(new BookingInvite($booking, $attendee->fresh()));
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertNotSent(BookingInviteMail::class);
 
@@ -398,9 +390,7 @@ final class InboxDigestTest extends TestCase
 
         $this->assertTrue($attendee->fresh()->notifications()->where('type', BookingInvitationNotification::class)->exists());
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertSent(BookingInviteMail::class, fn (BookingInviteMail $mail): bool => $mail->hasTo($attendee->email));
         $this->assertFalse($attendee->notifications()->where('type', BookingHeldNotification::class)->exists());
@@ -430,9 +420,7 @@ final class InboxDigestTest extends TestCase
             $attendee->fresh()->notifications()->where('type', BookingHeldNotification::class)->whereNull('read_at')->count(),
         );
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         $this->assertSame(
             1,

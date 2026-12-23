@@ -128,9 +128,7 @@ final class InboundMailReplyTest extends TestCase
         $booking->save();
         event(new BookingCancelled($booking->fresh(), $manager, 'Bad weather'));
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertSent(BookingCancelledMail::class, fn (BookingCancelledMail $mail): bool => $mail->hasTo($member->email));
     }

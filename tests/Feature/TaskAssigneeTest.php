@@ -16,6 +16,7 @@ use App\Enums\TaskAttendeeStatus;
 use App\Enums\TaskStatus;
 use App\Filament\Admin\Resources\Users\UserResource;
 use App\Filament\Support\Forms\EnumSelect;
+use App\Filament\Support\Forms\PersonSelect;
 use App\Filament\Support\Tables\PersonColumn;
 use App\Filament\Teams\Resources\Members\MemberResource;
 use App\Filament\Teams\Resources\Tasks\Pages\EditTask;
@@ -103,9 +104,7 @@ final class TaskAssigneeTest extends TestCase
         $this->assertTrue($task->isAssignedTo($member));
         $this->assertSame(TaskAttendeeStatus::NeedsAction, $task->attendance?->status);
 
-        foreach (Queue::pushed(SendTaskNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendTaskNotification::class);
 
         Mail::assertSent(TaskInviteMail::class, function (TaskInviteMail $mail) use ($member, $task): bool {
             if (! $mail->hasTo($member->email)) {
@@ -147,9 +146,7 @@ final class TaskAssigneeTest extends TestCase
         // Force an invite-style send against an already-accepted row (e.g. refresh).
         TaskNotificationWindow::push($task, TaskNotificationWindow::INVITE, assigneeUserId: (string) $member->id);
 
-        foreach (Queue::pushed(SendTaskNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendTaskNotification::class);
 
         Mail::assertSent(TaskInviteMail::class, function (TaskInviteMail $mail) use ($member): bool {
             if (! $mail->hasTo($member->email)) {
@@ -178,9 +175,7 @@ final class TaskAssigneeTest extends TestCase
         $task->save();
         $task->notifyAssigneeUpdated(['summary']);
 
-        foreach (Queue::pushed(SendTaskNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendTaskNotification::class);
 
         Mail::assertSent(TaskChangedMail::class, function (TaskChangedMail $mail) use ($member): bool {
             if (! $mail->hasTo($member->email)) {
@@ -213,9 +208,7 @@ final class TaskAssigneeTest extends TestCase
 
         $this->assertTrue($task->fresh()->isComplete());
 
-        foreach (Queue::pushed(SendTaskNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendTaskNotification::class);
 
         Mail::assertNotSent(TaskChangedMail::class);
         $this->assertSame(0, $member->fresh()->unreadNotifications()->count());
@@ -238,9 +231,7 @@ final class TaskAssigneeTest extends TestCase
         $task->save();
         $task->notifyAssigneeUpdated(['summary']);
 
-        foreach (Queue::pushed(SendTaskNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendTaskNotification::class);
 
         Mail::assertSent(TaskChangedMail::class, fn (TaskChangedMail $mail): bool => $mail->hasTo($member->email));
         $this->assertFalse(
@@ -262,9 +253,7 @@ final class TaskAssigneeTest extends TestCase
 
         $task->fresh()->markCompleted();
 
-        foreach (Queue::pushed(SendTaskNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendTaskNotification::class);
 
         Mail::assertSent(TaskChangedMail::class, fn (TaskChangedMail $mail): bool => $mail->hasTo($member->email));
     }
@@ -429,9 +418,7 @@ final class TaskAssigneeTest extends TestCase
 
         resolve(AssignTaskAction::class)($task, $member, $manager);
 
-        foreach (Queue::pushed(SendTaskNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendTaskNotification::class);
 
         Mail::assertNotSent(TaskInviteMail::class);
     }
@@ -566,6 +553,10 @@ final class TaskAssigneeTest extends TestCase
         $avatarUrl = Avatars::userUrl($member->fresh(), 64);
 
         $assertPersonOption = function (mixed $select) use ($member, $avatarUrl): bool {
+            if (! $select instanceof PersonSelect) {
+                return false;
+            }
+
             $options = $select->getOptions();
             $label = $options[(string) $member->id]
                 ?? $options[$member->id]

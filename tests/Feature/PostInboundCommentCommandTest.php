@@ -12,6 +12,7 @@ use App\Models\InboundMail;
 use App\Models\User;
 use App\Support\EmailReply\EmailReplyParser;
 use App\Support\InboundMailAddress;
+use Carbon\CarbonInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
@@ -103,7 +104,7 @@ final class PostInboundCommentCommandTest extends TestCase
     /**
      * @return array{0: Booking, 1: User, 2: InboundMail}
      */
-    private function mailWithoutComment(string $text, mixed $createdAt): array
+    private function mailWithoutComment(string $text, CarbonInterface $createdAt): array
     {
         $booking = Booking::factory()->create();
         $member = User::factory()->teamMember($booking->team)->create([

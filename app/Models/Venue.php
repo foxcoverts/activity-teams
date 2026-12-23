@@ -44,7 +44,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property-read int|null $activities_as_subject_count
  * @property-read Collection<int, Booking> $bookings
  * @property-read int|null $bookings_count
- * @property mixed|null $coords
+ * @property-read Coords|null $coords
  * @property-read mixed $location
  * @property-read Collection<int, Task> $tasks
  * @property-read int|null $tasks_count
@@ -432,7 +432,7 @@ class Venue extends Model
     }
 
     /**
-     * @return Attribute<?Coords, ?Coords>
+     * @return Attribute<?Coords, never>
      */
     protected function coords(): Attribute
     {
@@ -441,10 +441,6 @@ class Venue extends Model
                 $attributes['latitude'] ?? null,
                 $attributes['longitude'] ?? null,
             ),
-            set: fn (mixed $value, array $attributes): array => [
-                'latitude' => $value?->latitude,
-                'longitude' => $value?->longitude,
-            ],
         );
     }
 }

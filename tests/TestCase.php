@@ -4,14 +4,22 @@ declare(strict_types=1);
 
 namespace Tests;
 
+use App\Jobs\SendBookingNotification;
+use App\Jobs\SendTaskNotification;
 use App\Models\Team;
 use Filament\Facades\Filament;
+use Filament\GlobalSearch\GlobalSearchResult;
+use Filament\Resources\Resource as FilamentResource;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Contracts\Mail\Factory;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Foundation\Testing\WithCachedConfig;
 use Illuminate\Foundation\Testing\WithCachedRoutes;
+use Illuminate\Mail\Mailer;
+use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Sleep;
 use Illuminate\Testing\TestResponse;
 use JsonException;
@@ -19,6 +27,8 @@ use Livewire\Component;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Mailer\SentMessage;
+use Symfony\Component\Mime\Email;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -137,6 +147,88 @@ abstract class TestCase extends BaseTestCase
         }
 
         return trim(htmlspecialchars(json_encode(['name' => $component], JSON_THROW_ON_ERROR)), '{}');
+    }
+
+    /**
+     * A resource's global search results for the given query.
+     *
+     * @param  class-string<FilamentResource>  $resource
+     * @return list<GlobalSearchResult>
+     */
+    protected function searchResults(string $resource, string $search): array
+    {
+        return $resource::getGlobalSearchResults($search)
+            ->map(function (mixed $result): GlobalSearchResult {
+                $this->assertInstanceOf(GlobalSearchResult::class, $result);
+
+                return $result;
+            })
+            ->values()
+            ->all();
+    }
+
+    /**
+     * A global search result's detail rows as text. This app's resources return
+     * `HtmlString` rows rather than Filament's documented label => string pairs.
+     *
+     * @return list<string>
+     */
+    protected function searchDetails(GlobalSearchResult $result): array
+    {
+        return array_values(array_map(
+            $this->renderedText(...),
+            $result->details,
+        ));
+    }
+
+    /**
+     * Run the faked queue's pushed notification jobs in order, and return how many ran.
+     *
+     * @param  class-string<SendBookingNotification|SendTaskNotification>  $job
+     */
+    protected function handlePushed(string $job): int
+    {
+        $jobs = Queue::pushed($job);
+
+        foreach ($jobs as $pushed) {
+            $this->assertInstanceOf($job, $pushed);
+            $pushed->handle();
+        }
+
+        return $jobs->count();
+    }
+
+    /**
+     * Emails captured by the array mail transport, oldest first.
+     *
+     * @return list<Email>
+     */
+    protected function sentEmails(): array
+    {
+        $mailer = resolve(Factory::class)->mailer();
+        $this->assertInstanceOf(Mailer::class, $mailer);
+
+        $transport = $mailer->getSymfonyTransport();
+        $this->assertInstanceOf(ArrayTransport::class, $transport);
+
+        return $transport->messages()
+            ->map(function (mixed $sent): Email {
+                $this->assertInstanceOf(SentMessage::class, $sent);
+                $email = $sent->getOriginalMessage();
+                $this->assertInstanceOf(Email::class, $email);
+
+                return $email;
+            })
+            ->values()
+            ->all();
+    }
+
+    protected function emailHtml(Email $email): string
+    {
+        $html = $email->getHtmlBody();
+        $this->assertIsString($html);
+
+        return $html;
     }
 
     /**

@@ -18,6 +18,7 @@ use App\Notifications\ManagerAttentionNudgeNotification;
 use App\Notifications\NewsPublishedNotification;
 use App\Notifications\TaskHeldNotification;
 use App\Notifications\TaskInvitationNotification;
+use App\Notifications\TaskOverdueNotification;
 use Illuminate\Database\Eloquent\Model;
 
 final class MarkSubjectInboxRead
@@ -40,6 +41,7 @@ final class MarkSubjectInboxRead
         NewsPublishedNotification::class,
         TaskHeldNotification::class,
         TaskInvitationNotification::class,
+        TaskOverdueNotification::class,
     ];
 
     public function __invoke(?User $user, Model $subject): void

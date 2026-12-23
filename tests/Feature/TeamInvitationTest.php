@@ -456,6 +456,7 @@ final class TeamInvitationTest extends TestCase
         Notification::assertNotSentTo($suspendedManager, TeamInvitationDeclinedNotification::class);
 
         $notification = Notification::sent($this->manager, TeamInvitationDeclinedNotification::class)->first();
+        $this->assertInstanceOf(TeamInvitationDeclinedNotification::class, $notification);
         $mail = $notification->toMail($this->manager);
         $this->assertSame('Invitation declined', $mail->subject);
         $this->assertStringContainsString('Sam Placeholder declined', implode(' ', $mail->introLines));

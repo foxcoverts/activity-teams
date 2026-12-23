@@ -50,9 +50,7 @@ final class BookingCalendarChannelTest extends TestCase
 
         event(new BookingInvite($booking, $attendee->fresh()));
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertSent(BookingInviteMail::class);
         $this->assertFalse($booking->fresh()->attendeeHasCalendarChannel($attendee));
@@ -118,9 +116,7 @@ final class BookingCalendarChannelTest extends TestCase
 
         event(new BookingChanged($booking->fresh(), $actor));
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertSent(BookingChangedMail::class, fn (BookingChangedMail $mail): bool => $mail->hasTo($attendee->email));
         $this->assertFalse(
@@ -143,9 +139,7 @@ final class BookingCalendarChannelTest extends TestCase
 
         event(new BookingChanged($booking->fresh(), $actor, ['notes' => 'Bring helmets']));
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertNotSent(BookingChangedMail::class);
         $this->assertTrue($attendee->notifications()->where('type', BookingHeldNotification::class)->exists());
@@ -161,9 +155,7 @@ final class BookingCalendarChannelTest extends TestCase
 
         event(new BookingInvite($booking->fresh(['attendees']), $attendee->fresh()));
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertSent(BookingInviteMail::class, fn (BookingInviteMail $mail): bool => $mail->hasTo($attendee->email));
         $this->assertFalse(
@@ -225,9 +217,7 @@ final class BookingCalendarChannelTest extends TestCase
         $booking->save();
         event(new BookingCancelled($booking->fresh(), $actor, 'Bad weather'));
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertSent(BookingCancelledMail::class, fn (BookingCancelledMail $mail): bool => $mail->hasTo($attendee->email));
         $this->assertFalse($booking->fresh()->attendeeHasCalendarChannel($attendee));
