@@ -49,6 +49,7 @@ async function calendarFile(win, url, title) {
 /**
  * Add to calendar is a real link to the `.ics`. Where the phone can share files, the `.ics` is fetched when the
  * sheet opens so the tap can hand it straight to the share sheet (iOS refuses a share started after an await).
+ * A share that fails other than by being cancelled falls back to the link.
  *
  * @param {Document} doc
  * @param {HTMLDialogElement} dialog
@@ -79,8 +80,14 @@ function wireCalendar(doc, dialog, share) {
 
     item.addEventListener('click', (event) => {
         if (file && win) {
+            const url = item.href;
+
             event.preventDefault();
-            win.navigator.share({ files: [file], title: share.title }).catch(() => {});
+            win.navigator.share({ files: [file], title: share.title }).catch((error) => {
+                if (error?.name !== 'AbortError') {
+                    win.location.assign(url);
+                }
+            });
         }
 
         dialog.close();

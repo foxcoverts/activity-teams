@@ -109,6 +109,21 @@ describe('share sheet', () => {
         expect(share.mock.calls[0][0].files[0].name).toBe('climbing.ics');
     });
 
+    it('falls back to the calendar link when the share sheet refuses the file', async () => {
+        Object.defineProperty(navigator, 'share', { value: vi.fn().mockRejectedValue(new DOMException('no', 'NotAllowedError')), configurable: true });
+        Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true });
+        vi.spyOn(window, 'fetch').mockResolvedValue(new Response('BEGIN:VCALENDAR', { status: 200 }));
+        const assign = vi.fn();
+        vi.spyOn(window, 'location', 'get').mockReturnValue({ ...window.location, assign });
+
+        tap(document.getElementById('share'));
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        tap(document.querySelector('a[data-share-calendar]'));
+        await new Promise((resolve) => setTimeout(resolve, 0));
+
+        expect(assign).toHaveBeenCalledWith(SHARE.calendar_url);
+    });
+
     it('disables the calendar items offline', () => {
         document.body.setAttribute('data-mobile-offline-shell', '');
 
