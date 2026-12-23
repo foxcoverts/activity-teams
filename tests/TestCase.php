@@ -8,6 +8,8 @@ use App\Jobs\SendBookingNotification;
 use App\Jobs\SendTaskNotification;
 use App\Models\Team;
 use Filament\Facades\Filament;
+use Filament\GlobalSearch\GlobalSearchResult;
+use Filament\Resources\Resource as FilamentResource;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Mail\Factory;
 use Illuminate\Contracts\Support\Htmlable;
@@ -145,6 +147,38 @@ abstract class TestCase extends BaseTestCase
         }
 
         return trim(htmlspecialchars(json_encode(['name' => $component], JSON_THROW_ON_ERROR)), '{}');
+    }
+
+    /**
+     * A resource's global search results for the given query.
+     *
+     * @param  class-string<FilamentResource>  $resource
+     * @return list<GlobalSearchResult>
+     */
+    protected function searchResults(string $resource, string $search): array
+    {
+        return $resource::getGlobalSearchResults($search)
+            ->map(function (mixed $result): GlobalSearchResult {
+                $this->assertInstanceOf(GlobalSearchResult::class, $result);
+
+                return $result;
+            })
+            ->values()
+            ->all();
+    }
+
+    /**
+     * A global search result's detail rows as text. This app's resources return
+     * `HtmlString` rows rather than Filament's documented label => string pairs.
+     *
+     * @return list<string>
+     */
+    protected function searchDetails(GlobalSearchResult $result): array
+    {
+        return array_values(array_map(
+            $this->renderedText(...),
+            $result->details,
+        ));
     }
 
     /**

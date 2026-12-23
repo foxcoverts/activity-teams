@@ -12,6 +12,7 @@ use App\Models\Booking;
 use App\Models\User;
 use App\Models\Venue;
 use Filament\Facades\Filament;
+use Filament\GlobalSearch\GlobalSearchResult;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -42,19 +43,19 @@ final class BookingGlobalSearchTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        $results = TeamsBookingResource::getGlobalSearchResults('climbing');
+        $results = $this->searchResults(TeamsBookingResource::class, 'climbing');
 
         $this->assertCount(1, $results);
-        $this->assertSame($booking->display_name, $results->first()->title);
-        $this->assertCount(2, $results->first()->details);
+        $this->assertSame($booking->display_name, $results[0]->title);
+        $this->assertCount(2, $results[0]->details);
         $this->assertStringContainsString(
             'Sat 24 Oct 2026, 11:30 to 13:30 (2 hours)',
-            (string) $results->first()->details[0],
+            $this->searchDetails($results[0])[0],
         );
-        $this->assertStringContainsString('Fox Coverts Campsite', (string) $results->first()->details[1]);
+        $this->assertStringContainsString('Fox Coverts Campsite', $this->searchDetails($results[0])[1]);
         $this->assertSame(
             TeamsBookingResource::getUrl('view', ['record' => $booking]),
-            $results->first()->url,
+            $results[0]->url,
         );
     }
 
@@ -76,10 +77,10 @@ final class BookingGlobalSearchTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        $results = TeamsBookingResource::getGlobalSearchResults('Anytown');
+        $results = $this->searchResults(TeamsBookingResource::class, 'Anytown');
 
         $this->assertCount(1, $results);
-        $this->assertSame('Climbing · 1st Anytown Scouts', $results->first()->title);
+        $this->assertSame('Climbing · 1st Anytown Scouts', $results[0]->title);
     }
 
     public function test_member_global_search_matches_bookings_by_audience_name(): void
@@ -99,11 +100,11 @@ final class BookingGlobalSearchTest extends TestCase
 
         Filament::setCurrentPanel('member');
 
-        $results = MemberBookingResource::getGlobalSearchResults('Explorers');
+        $results = $this->searchResults(MemberBookingResource::class, 'Explorers');
 
         $this->assertCount(1, $results);
-        $this->assertSame('Climbing · Explorers', $results->first()->title);
-        $this->assertStringContainsString($team->name, (string) $results->first()->details[2]);
+        $this->assertSame('Climbing · Explorers', $results[0]->title);
+        $this->assertStringContainsString($team->name, $this->searchDetails($results[0])[2]);
     }
 
     public function test_booking_search_lists_upcoming_before_past_and_soonest_first(): void
@@ -156,13 +157,13 @@ final class BookingGlobalSearchTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        $results = TeamsBookingResource::getGlobalSearchResults('Maintenance');
+        $results = $this->searchResults(TeamsBookingResource::class, 'Maintenance');
 
         $this->assertSame([
             'Maintenance · This weekend',
             'Maintenance · Later upcoming',
             'Maintenance · Past recent',
             'Maintenance · Past far',
-        ], $results->map(fn ($result): string => (string) $result->title)->all());
+        ], array_map(fn (GlobalSearchResult $result): string => $this->renderedText($result->title), $results));
     }
 }

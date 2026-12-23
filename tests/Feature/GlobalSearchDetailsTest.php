@@ -25,6 +25,7 @@ use App\Models\Team;
 use App\Models\User;
 use App\Models\Venue;
 use Filament\Facades\Filament;
+use Filament\GlobalSearch\GlobalSearchResult;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -48,17 +49,17 @@ final class GlobalSearchDetailsTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        $results = TeamsTaskResource::getGlobalSearchResults('Relay');
+        $results = $this->searchResults(TeamsTaskResource::class, 'Relay');
 
         $this->assertCount(1, $results);
-        $this->assertSame('Relay slabs', $results->first()->title);
-        $this->assertCount(3, $results->first()->details);
-        $this->assertStringContainsString('Not started', (string) $results->first()->details[0]);
-        $this->assertStringContainsString('24 Oct 2026, 11:00', (string) $results->first()->details[1]);
-        $this->assertStringContainsString('Fox Coverts Campsite', (string) $results->first()->details[2]);
-        $this->assertStringNotContainsString($team->name, (string) $results->first()->details[0]);
-        $this->assertStringNotContainsString($team->name, (string) $results->first()->details[1]);
-        $this->assertStringNotContainsString($team->name, (string) $results->first()->details[2]);
+        $this->assertSame('Relay slabs', $results[0]->title);
+        $this->assertCount(3, $results[0]->details);
+        $this->assertStringContainsString('Not started', $this->searchDetails($results[0])[0]);
+        $this->assertStringContainsString('24 Oct 2026, 11:00', $this->searchDetails($results[0])[1]);
+        $this->assertStringContainsString('Fox Coverts Campsite', $this->searchDetails($results[0])[2]);
+        $this->assertStringNotContainsString($team->name, $this->searchDetails($results[0])[0]);
+        $this->assertStringNotContainsString($team->name, $this->searchDetails($results[0])[1]);
+        $this->assertStringNotContainsString($team->name, $this->searchDetails($results[0])[2]);
     }
 
     public function test_task_search_omits_empty_due_date(): void
@@ -76,11 +77,11 @@ final class GlobalSearchDetailsTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        $results = TeamsTaskResource::getGlobalSearchResults('No due');
+        $results = $this->searchResults(TeamsTaskResource::class, 'No due');
 
         $this->assertCount(1, $results);
-        $this->assertCount(1, $results->first()->details);
-        $this->assertStringContainsString('Completed', (string) $results->first()->details[0]);
+        $this->assertCount(1, $results[0]->details);
+        $this->assertStringContainsString('Completed', $this->searchDetails($results[0])[0]);
     }
 
     public function test_member_task_search_includes_team_name(): void
@@ -103,15 +104,15 @@ final class GlobalSearchDetailsTest extends TestCase
         $this->actingAs($member);
         Filament::setCurrentPanel('member');
 
-        $results = MemberTaskResource::getGlobalSearchResults('Member panel');
+        $results = $this->searchResults(MemberTaskResource::class, 'Member panel');
 
         $this->assertCount(1, $results);
-        $this->assertCount(3, $results->first()->details);
-        $this->assertStringContainsString('Not started', (string) $results->first()->details[0]);
-        $this->assertStringContainsString('24 Oct 2026, 11:00', (string) $results->first()->details[1]);
-        $this->assertStringContainsString('Climbing', (string) $results->first()->details[2]);
-        $this->assertSame(MemberTaskResource::viewUrl($task), $results->first()->url);
-        $this->assertStringNotContainsString('tableAction=', (string) $results->first()->url);
+        $this->assertCount(3, $results[0]->details);
+        $this->assertStringContainsString('Not started', $this->searchDetails($results[0])[0]);
+        $this->assertStringContainsString('24 Oct 2026, 11:00', $this->searchDetails($results[0])[1]);
+        $this->assertStringContainsString('Climbing', $this->searchDetails($results[0])[2]);
+        $this->assertSame(MemberTaskResource::viewUrl($task), $results[0]->url);
+        $this->assertStringNotContainsString('tableAction=', $results[0]->url);
     }
 
     public function test_member_news_search_includes_team_name(): void
@@ -124,13 +125,13 @@ final class GlobalSearchDetailsTest extends TestCase
         $this->actingAs($member);
         Filament::setCurrentPanel('member');
 
-        $results = MemberNewsPostResource::getGlobalSearchResults('Searchable news');
+        $results = $this->searchResults(MemberNewsPostResource::class, 'Searchable news');
 
         $this->assertCount(1, $results);
-        $this->assertCount(1, $results->first()->details);
-        $this->assertStringContainsString('Climbing', (string) $results->first()->details[0]);
-        $this->assertSame($post->memberUrl(), $results->first()->url);
-        $this->assertStringNotContainsString('tableAction=', (string) $results->first()->url);
+        $this->assertCount(1, $results[0]->details);
+        $this->assertStringContainsString('Climbing', $this->searchDetails($results[0])[0]);
+        $this->assertSame($post->memberUrl(), $results[0]->url);
+        $this->assertStringNotContainsString('tableAction=', $results[0]->url);
     }
 
     public function test_teams_key_search_shows_cupboard_holder_or_me(): void
@@ -152,18 +153,18 @@ final class GlobalSearchDetailsTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        $cupboard = TeamsKeyResource::getGlobalSearchResults('Cupboard key');
+        $cupboard = $this->searchResults(TeamsKeyResource::class, 'Cupboard key');
         $this->assertCount(1, $cupboard);
-        $this->assertStringContainsString('In the cupboard', (string) $cupboard->first()->details[0]);
+        $this->assertStringContainsString('In the cupboard', $this->searchDetails($cupboard[0])[0]);
 
-        $held = TeamsKeyResource::getGlobalSearchResults('Other key');
+        $held = $this->searchResults(TeamsKeyResource::class, 'Other key');
         $this->assertCount(1, $held);
-        $this->assertStringContainsString('Other Holder', (string) $held->first()->details[0]);
+        $this->assertStringContainsString('Other Holder', $this->searchDetails($held[0])[0]);
 
-        $mine = TeamsKeyResource::getGlobalSearchResults('Mine key');
+        $mine = $this->searchResults(TeamsKeyResource::class, 'Mine key');
         $this->assertCount(1, $mine);
-        $this->assertStringContainsString('Me', (string) $mine->first()->details[0]);
-        $this->assertStringNotContainsString($manager->name, (string) $mine->first()->details[0]);
+        $this->assertStringContainsString('Me', $this->searchDetails($mine[0])[0]);
+        $this->assertStringNotContainsString($manager->name, $this->searchDetails($mine[0])[0]);
     }
 
     public function test_admin_key_search_shows_holder_as_me_when_admin_holds_it(): void
@@ -174,10 +175,10 @@ final class GlobalSearchDetailsTest extends TestCase
         $this->actingAs($admin);
         Filament::setCurrentPanel('admin');
 
-        $results = AdminKeyResource::getGlobalSearchResults('Admin held');
+        $results = $this->searchResults(AdminKeyResource::class, 'Admin held');
 
         $this->assertCount(1, $results);
-        $this->assertStringContainsString('Me', (string) $results->first()->details[0]);
+        $this->assertStringContainsString('Me', $this->searchDetails($results[0])[0]);
     }
 
     public function test_my_keys_search_skips_the_holder_row(): void
@@ -188,10 +189,10 @@ final class GlobalSearchDetailsTest extends TestCase
         $this->actingAs($member);
         Filament::setCurrentPanel('member');
 
-        $results = MemberKeyResource::getGlobalSearchResults('Personal key');
+        $results = $this->searchResults(MemberKeyResource::class, 'Personal key');
 
         $this->assertCount(1, $results);
-        $this->assertSame([], $results->first()->details);
+        $this->assertSame([], $results[0]->details);
     }
 
     public function test_qualification_search_shows_expiry_when_set(): void
@@ -205,13 +206,13 @@ final class GlobalSearchDetailsTest extends TestCase
         $this->actingAs($member);
         Filament::setCurrentPanel('member');
 
-        $withExpiry = MemberQualificationResource::getGlobalSearchResults('Climbing and Abseiling');
+        $withExpiry = $this->searchResults(MemberQualificationResource::class, 'Climbing and Abseiling');
         $this->assertCount(1, $withExpiry);
-        $this->assertStringContainsString('15 Jun 2027', (string) $withExpiry->first()->details[0]);
+        $this->assertStringContainsString('15 Jun 2027', $this->searchDetails($withExpiry[0])[0]);
 
-        $withoutExpiry = MemberQualificationResource::getGlobalSearchResults('mountain_training');
+        $withoutExpiry = $this->searchResults(MemberQualificationResource::class, 'mountain_training');
         $this->assertCount(1, $withoutExpiry);
-        $this->assertSame([], $withoutExpiry->first()->details);
+        $this->assertSame([], $withoutExpiry[0]->details);
     }
 
     public function test_task_search_lists_open_tasks_before_closed_and_soonest_due_first(): void
@@ -245,14 +246,14 @@ final class GlobalSearchDetailsTest extends TestCase
         Filament::setCurrentPanel('teams');
         Filament::setTenant($team);
 
-        $results = TeamsTaskResource::getGlobalSearchResults('Sort');
+        $results = $this->searchResults(TeamsTaskResource::class, 'Sort');
 
         $this->assertSame([
             'Sort soon open',
             'Sort later open',
             'Sort completed',
             'Sort cancelled',
-        ], $results->map(fn ($result): string => (string) $result->title)->all());
+        ], array_map(fn (GlobalSearchResult $result): string => $this->renderedText($result->title), $results));
     }
 
     public function test_news_search_lists_newest_published_first(): void
@@ -272,12 +273,12 @@ final class GlobalSearchDetailsTest extends TestCase
         $this->actingAs($member);
         Filament::setCurrentPanel('member');
 
-        $results = MemberNewsPostResource::getGlobalSearchResults('News');
+        $results = $this->searchResults(MemberNewsPostResource::class, 'News');
 
         $this->assertSame([
             'News newer',
             'News older',
-        ], $results->map(fn ($result): string => (string) $result->title)->all());
+        ], array_map(fn (GlobalSearchResult $result): string => $this->renderedText($result->title), $results));
     }
 
     public function test_qualification_search_lists_current_before_expired(): void
@@ -299,12 +300,12 @@ final class GlobalSearchDetailsTest extends TestCase
         $this->actingAs($member);
         Filament::setCurrentPanel('member');
 
-        $results = MemberQualificationResource::getGlobalSearchResults('ZxqOrder');
+        $results = $this->searchResults(MemberQualificationResource::class, 'ZxqOrder');
 
         $this->assertCount(3, $results);
-        $this->assertStringContainsString('1 Mar 2027', (string) $results[0]->details[0]);
-        $this->assertStringContainsString('1 Jun 2028', (string) $results[1]->details[0]);
-        $this->assertStringContainsString('1 Jan 2025', (string) $results[2]->details[0]);
+        $this->assertStringContainsString('1 Mar 2027', $this->searchDetails($results[0])[0]);
+        $this->assertStringContainsString('1 Jun 2028', $this->searchDetails($results[1])[0]);
+        $this->assertStringContainsString('1 Jan 2025', $this->searchDetails($results[2])[0]);
     }
 
     private function enableTasks(Team $team): void
