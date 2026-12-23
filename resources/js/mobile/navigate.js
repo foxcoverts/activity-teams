@@ -2,6 +2,7 @@ import { getAppearance, syncAppearanceControls } from './appearance.js';
 import { refreshConnectivityChrome, setOfflineState } from './connectivity.js';
 import { syncDirectionsControls } from './directions.js';
 import { selectTab } from './tab-bar.js';
+import { showFlashes } from './toast.js';
 
 const NAV_KEY = 'mobile.nav';
 const STATE_KEY = 'mobileNav';
@@ -161,6 +162,7 @@ export function applyMobileScreen(from, to) {
 
     syncAppearanceControls(getAppearance());
     syncDirectionsControls(from);
+    showFlashes(from);
     setOfflineState(from, from.defaultView?.navigator.onLine === false);
     openHashedPersonPanels(from);
     void refreshConnectivityChrome();

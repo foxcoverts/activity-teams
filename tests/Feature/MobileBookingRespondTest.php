@@ -54,6 +54,7 @@ final class MobileBookingRespondTest extends TestCase
         $this->get(route('mobile.booking', $booking))
             ->assertOk()
             ->assertSeeHtml(__('You said you can help.'))
+            ->assertSeeHtml('<span hidden data-mobile-flash>'.__('Attendance updated').'</span>')
             ->assertSeeHtml('data-mobile-sheet-open="response"')
             ->assertSeeHtml('data-mobile-sheet="response"')
             ->assertSeeHtml('form="mobile-response-form" name="response" value="'.BookingAttendeeResponse::Maybe->value.'"')

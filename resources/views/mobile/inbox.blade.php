@@ -1,11 +1,4 @@
 <x-mobile.layout :title="$title" :tab="$tab" :headerAction="$headerAction" ptr="inbox">
-    @if (session('status'))
-        <p class="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-100"
-            role="status">
-            {{ session('status') }}
-        </p>
-    @endif
-
     <div data-mobile-inbox data-mobile-inbox-url="{{ route('mobile.data.inbox') }}"
         data-mobile-inbox-unread-label="{{ __('Unread') }}">
         <template data-mobile-inbox-empty>

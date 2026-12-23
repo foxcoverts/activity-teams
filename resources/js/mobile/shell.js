@@ -7,6 +7,7 @@ import { initPullToRefresh } from './pull-to-refresh.js';
 import { initShare } from './share.js';
 import { initSheets } from './sheet.js';
 import { initTabBar } from './tab-bar.js';
+import { initToasts } from './toast.js';
 
 const NAV_KEY = 'mobile.nav';
 
@@ -17,6 +18,7 @@ initSheets();
 initPullToRefresh();
 initTabBar();
 initMobileNavigation();
+initToasts();
 
 if (document.body.hasAttribute('data-mobile-offline-shell')) {
     void bootOffline();
