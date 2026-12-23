@@ -145,6 +145,8 @@ Also on More stubs / unmapped “open on full site”. Pure `/m` destinations us
 
 Today-anchored Bookings agenda with a my-rota / all filter (sticky app preference), comments read and write, tasks, optional month grid under Bookings, profile/logbook/keys, team directory, rollcall/debrief (+ outbox), oversight directory-if-easy, then the Filament-only tail.
 
+**Rich searchable select (`select.js`):** `<x-mobile.select>` renders a native select today and already carries avatars, icons and tones as JSON. A later `resources/js/mobile/select.js` should upgrade it to a searchable bottom sheet with rich rows. First consumers: pass key (avatars), debrief weather (icons), rollcall or guest search (avatars and search).
+
 **Merchandise:** not part of `/m` MVP. After this MVP lands, merch on `/m` is a separate product call; if pursued, build it in the **merch feature area**, not as an ad-hoc More stub here.
 
 Admin density, kit ops, documents setup — **View full site**.
