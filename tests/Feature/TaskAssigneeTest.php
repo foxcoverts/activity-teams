@@ -16,6 +16,7 @@ use App\Enums\TaskAttendeeStatus;
 use App\Enums\TaskStatus;
 use App\Filament\Admin\Resources\Users\UserResource;
 use App\Filament\Support\Forms\EnumSelect;
+use App\Filament\Support\Forms\PersonSelect;
 use App\Filament\Support\Tables\PersonColumn;
 use App\Filament\Teams\Resources\Members\MemberResource;
 use App\Filament\Teams\Resources\Tasks\Pages\EditTask;
@@ -552,6 +553,10 @@ final class TaskAssigneeTest extends TestCase
         $avatarUrl = Avatars::userUrl($member->fresh(), 64);
 
         $assertPersonOption = function (mixed $select) use ($member, $avatarUrl): bool {
+            if (! $select instanceof PersonSelect) {
+                return false;
+            }
+
             $options = $select->getOptions();
             $label = $options[(string) $member->id]
                 ?? $options[$member->id]
