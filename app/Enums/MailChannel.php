@@ -42,7 +42,7 @@ enum MailChannel: string implements HasLabel
             self::KeysMail => __('When a key is passed to you, passed on, or returned to the cupboard.'),
             self::NewsMail => __('Direct email when a team publishes news.'),
             self::TasksMail => __('When you are assigned a task.'),
-            self::TasksUpdates => __('Changes and cancellations for tasks assigned to you.'),
+            self::TasksUpdates => __('Changes, cancellations and overdue reminders for tasks assigned to you or your team.'),
             self::TasksComments => __('Comments on a task.'),
         };
     }

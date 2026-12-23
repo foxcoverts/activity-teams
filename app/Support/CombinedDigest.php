@@ -39,11 +39,13 @@ final readonly class CombinedDigest
         private ManagerAttentionCatchUp $managerAttention,
         private DebriefCatchUp $debriefs,
         private LogbookCatchUp $logbook,
+        private OverdueTaskNudge $overdueTasks,
     ) {}
 
     public function sendAll(): void
     {
         $this->inbound->record();
+        $this->overdueTasks->record();
 
         $ids = InboxNotification::query()->outstanding()->pluck('notifiable_id')
             ->merge($this->rota->candidateUserIds())

@@ -10,6 +10,8 @@ use App\Enums\TaskStatus;
 use App\Events\TaskAssigneeChanged;
 use App\Support\Coords;
 use App\Support\Location;
+use App\Support\OverdueTaskNudge;
+use App\Support\TaskOverdue;
 use Database\Factories\TaskFactory;
 use Filament\Facades\Filament;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -41,6 +43,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property Carbon|null $due_at
  * @property Carbon|null $started_at
  * @property Carbon|null $completed_at
+ * @property Carbon|null $overdue_notified_at
  * @property int $sequence
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -110,6 +113,7 @@ class Task extends Model implements Commentable
             'due_at' => 'datetime',
             'started_at' => 'datetime',
             'completed_at' => 'datetime',
+            'overdue_notified_at' => 'datetime',
             'sequence' => AsSequence::class,
         ];
     }
@@ -157,6 +161,16 @@ class Task extends Model implements Commentable
             }
 
             $task->syncCompletionTimestamps();
+
+            if ($task->exists && $task->isDirty('due_at') && TaskOverdue::rearmsNotice($task->due_at, now())) {
+                $task->overdue_notified_at = null;
+            }
+        });
+
+        static::saved(function (Task $task): void {
+            if ($task->wasChanged(['status', 'completed_at']) && ($task->isComplete() || $task->isCancelled())) {
+                OverdueTaskNudge::clear($task);
+            }
         });
 
         static::deleting(function (Task $task): void {
@@ -391,6 +405,16 @@ class Task extends Model implements Commentable
         }
 
         return $this->due_at->isPast();
+    }
+
+    public function needsOverdueNotice(): bool
+    {
+        return TaskOverdue::needsNotice(
+            $this->due_at,
+            $this->isComplete() || $this->isCancelled(),
+            $this->overdue_notified_at,
+            now(),
+        );
     }
 
     public function markCompleted(): void
