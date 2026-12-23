@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Enums\BookingAttendeeStatus;
+use App\Enums\MembershipRole;
 use App\Filament\Member\Resources\Bookings\BookingResource;
 use App\Models\Booking;
+use App\Models\BookingDebrief;
 use App\Models\Team;
 use App\Models\User;
 use App\Support\Mobile\MobileUrl;
@@ -42,6 +44,29 @@ final class MobileBookingDetailTest extends TestCase
             ->assertSeeHtml('<details')
             ->assertSeeHtml(MobileUrl::fullSite(BookingResource::viewUrl($booking->fresh(['team']))))
             ->assertSeeHtml('data-mobile-nav="back"');
+    }
+
+    public function test_guest_rows_label_under_18_and_parent_and_the_debrief_starts_closed(): void
+    {
+        $team = Team::factory()->withDebrief()->create();
+        $member = User::factory()->teamMember($team)->create();
+        $youngster = User::factory()->underEighteen()->teamMember($team)->create();
+        $parent = User::factory()->create();
+        $team->grant($parent, MembershipRole::Parent);
+        $booking = Booking::factory()->forTeam($team)->confirmed()->create();
+        foreach ([$member, $youngster, $parent] as $attendee) {
+            $booking->attendees()->attach($attendee->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
+        }
+        BookingDebrief::factory()->for($booking)->create(['completed_by_id' => $member->getKey()]);
+
+        $this->actingAs($member);
+
+        $this->get(route('mobile.booking', $booking))
+            ->assertOk()
+            ->assertSeeHtml(__('Under 18'))
+            ->assertSeeHtml(__('Parent'))
+            ->assertSeeHtml('<details data-mobile-debrief')
+            ->assertDontSeeHtml('data-mobile-debrief open');
     }
 
     public function test_outsider_cannot_open_mobile_booking_detail(): void

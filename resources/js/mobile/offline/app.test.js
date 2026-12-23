@@ -132,6 +132,36 @@ describe('offline list and booking', () => {
         expect(root.querySelector('form')).toBeNull();
     });
 
+    it('shows guest labels and a closed debrief', async () => {
+        const store = createMemoryStore();
+        await seed(store);
+        await store.batch([{ type: 'put', store: 'bookings', value: bookingDetail(BOOKING, [
+            guestRow('youngster', { under_18: true }),
+            guestRow('parent', { is_parent: true }),
+        ], {
+            debrief: {
+                summary: 'Debrief: completed by Lee Lead, 10 Nov 2026',
+                hours: '2.50',
+                participant_count: 12,
+                weather_label: null,
+                notes: null,
+                equipment: ['Ropes A'],
+                completed_at_label: '10 Nov 2026, 18:30',
+                completed_by_name: 'Lee Lead',
+                completed_by_role: 'Lead instructor',
+            },
+        }) }]);
+
+        await app(store, { name: 'booking', bookingId: BOOKING }, { now: ON_THE_DAY }).render();
+
+        expect(root.textContent).toContain('[under_18]');
+        expect(root.textContent).toContain('[parent]');
+        const debrief = root.querySelector('details[data-mobile-debrief]');
+        expect(debrief.open).toBe(false);
+        expect(debrief.querySelector('summary').textContent).toContain('Debrief: completed by Lee Lead, 10 Nov 2026');
+        expect(debrief.textContent).toContain('Ropes A');
+    });
+
     it('refuses to show data owned by a different viewer', async () => {
         const store = createMemoryStore();
         await seed(store);

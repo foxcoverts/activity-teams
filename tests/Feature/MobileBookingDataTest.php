@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Enums\BookingAttendeeStatus;
+use App\Enums\WeatherCondition;
 use App\Filament\Member\Resources\Bookings\BookingResource;
 use App\Models\Booking;
+use App\Models\BookingDebrief;
+use App\Models\EquipmentSet;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -50,6 +53,55 @@ final class MobileBookingDataTest extends TestCase
             ->assertJsonPath('booking.own_response.sentence', __('You said you can help.'))
             ->assertJsonPath('booking.can_see_guest_list', true)
             ->assertJsonPath('booking.lead_instructor_notes_html', null);
+    }
+
+    public function test_attendee_receives_the_completed_debrief(): void
+    {
+        $this->travelTo(Date::parse('2026-11-15 12:00:00', 'Europe/London'));
+
+        $team = Team::factory()->withDebrief()->create();
+        $member = User::factory()->teamMember($team)->create();
+        $lead = User::factory()->teamMember($team)->create(['name' => 'Lee Lead']);
+        $booking = Booking::factory()->forTeam($team)->confirmed()->create([
+            'start_at' => '2026-11-14 09:30:00',
+            'end_at' => '2026-11-14 11:30:00',
+            'lead_instructor_id' => $lead->getKey(),
+        ]);
+        $booking->attendees()->attach($member->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
+        $debrief = BookingDebrief::factory()->for($booking)->create([
+            'hours' => 2.5,
+            'participant_count' => 12,
+            'weather' => WeatherCondition::ClearSky,
+            'notes' => 'Good session.',
+            'completed_by_id' => $lead->getKey(),
+        ]);
+        $debrief->equipmentSets()->attach(EquipmentSet::factory()->forTeam($team)->create(['name' => 'Ropes A']));
+
+        $this->actingAs($member);
+
+        $this->getJson(route('mobile.data.booking', $booking))
+            ->assertOk()
+            ->assertJsonPath('booking.debrief.summary', __('Debrief: completed by :name, :date', ['name' => 'Lee Lead', 'date' => '15 Nov 2026']))
+            ->assertJsonPath('booking.debrief.hours', '2.50')
+            ->assertJsonPath('booking.debrief.participant_count', 12)
+            ->assertJsonPath('booking.debrief.weather_label', WeatherCondition::ClearSky->getLabel())
+            ->assertJsonPath('booking.debrief.equipment', ['Ropes A'])
+            ->assertJsonPath('booking.debrief.completed_by_role', __('Lead instructor'));
+    }
+
+    public function test_debrief_is_left_out_when_the_team_has_debriefs_off(): void
+    {
+        $member = User::factory()->teamMember()->create();
+        $team = $member->teams()->firstOrFail();
+        $booking = Booking::factory()->forTeam($team)->confirmed()->create();
+        $booking->attendees()->attach($member->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
+        BookingDebrief::factory()->for($booking)->create();
+
+        $this->actingAs($member);
+
+        $this->getJson(route('mobile.data.booking', $booking))
+            ->assertOk()
+            ->assertJsonPath('booking.debrief', null);
     }
 
     public function test_outsider_cannot_read_mobile_booking_data(): void

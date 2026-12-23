@@ -481,6 +481,24 @@ class Booking extends Model implements Commentable
     }
 
     /**
+     * "Original activity: …" when a custom label hides the catalog activity. Only the team's managers see it.
+     */
+    public function originalActivityNoteFor(?User $viewer): ?string
+    {
+        if (blank($this->activity_label) || ! $viewer instanceof User) {
+            return null;
+        }
+
+        $this->loadMissing(['activity', 'team']);
+
+        if ($this->activity === null || $this->team === null || ! $viewer->manages($this->team)) {
+            return null;
+        }
+
+        return __('Original activity: :name', ['name' => $this->activity->name]);
+    }
+
+    /**
      * @return BelongsTo<Audience, $this>
      */
     public function audience(): BelongsTo

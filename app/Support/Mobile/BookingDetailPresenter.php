@@ -4,7 +4,9 @@ namespace App\Support\Mobile;
 
 use App\Enums\BookingAttendeeResponse;
 use App\Enums\BookingAttendeeStatus;
+use App\Enums\TeamFeature;
 use App\Models\Booking;
+use App\Models\EquipmentSet;
 use App\Models\User;
 use App\Support\BookingGuestList;
 use App\Support\BookingWhen;
@@ -29,6 +31,8 @@ final class BookingDetailPresenter
             'venue',
             'attendees',
             'leadInstructor',
+            'debrief.equipmentSets',
+            'debrief.completedBy',
         ]);
 
         $base = (new BookingAgendaPresenter($this->viewer))->one($booking);
@@ -67,6 +71,48 @@ final class BookingDetailPresenter
             'can_respond' => $this->canRespond($booking),
             'responses' => $this->responses($booking),
             'own_response' => $this->ownResponse($booking),
+            'debrief' => $this->debrief($booking),
+        ];
+    }
+
+    /**
+     * Completed debrief, under the same gate as the Filament booking view.
+     *
+     * @return ?array{
+     *     summary: string,
+     *     hours: string,
+     *     participant_count: int,
+     *     weather_label: ?string,
+     *     notes: ?string,
+     *     equipment: list<string>,
+     *     completed_at_label: string,
+     *     completed_by_name: ?string,
+     *     completed_by_role: ?string
+     * }
+     */
+    private function debrief(Booking $booking): ?array
+    {
+        $debrief = $booking->debrief;
+
+        if ($debrief === null || $booking->team === null || ! $booking->team->featureEnabled(TeamFeature::Debrief)) {
+            return null;
+        }
+
+        $completedAt = localDate($debrief->completed_at, $booking->timezone);
+        $completedBy = $debrief->completedBy?->name;
+
+        return [
+            'summary' => $completedBy !== null
+                ? __('Debrief: completed by :name, :date', ['name' => $completedBy, 'date' => $completedAt->format('j M Y')])
+                : __('Debrief: completed :date', ['date' => $completedAt->format('j M Y')]),
+            'hours' => (string) $debrief->hours,
+            'participant_count' => $debrief->participant_count,
+            'weather_label' => $debrief->weather?->getLabel(),
+            'notes' => filled($debrief->notes) ? (string) $debrief->notes : null,
+            'equipment' => $debrief->equipmentSets->map(fn (EquipmentSet $set): string => (string) $set->name)->values()->all(),
+            'completed_at_label' => $completedAt->format('j M Y, H:i'),
+            'completed_by_name' => $completedBy,
+            'completed_by_role' => $debrief->completedByRoleLabel(),
         ];
     }
 

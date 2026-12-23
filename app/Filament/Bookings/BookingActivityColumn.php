@@ -54,11 +54,9 @@ final class BookingActivityColumn
             ->tooltip(function (Booking $record): string {
                 $parts = [$record->status->getLabel()];
 
-                if (filled($record->activity_label) && $record->activity !== null) {
-                    $parts[] = __('Original activity: :name', ['name' => $record->activity->name]);
-                }
+                $parts[] = $record->originalActivityNoteFor(auth()->user());
 
-                return implode(' · ', $parts);
+                return implode(' · ', array_filter($parts));
             })
             ->searchable(query: fn (Builder $query, string $search): Builder => $query
                 ->where(function (Builder $query) use ($search): void {

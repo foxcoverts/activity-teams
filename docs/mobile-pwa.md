@@ -10,6 +10,7 @@ Design reference for the **dedicated mobile PWA** at `/m`, separate from the Fil
 | --- | --- |
 | **MVP** (shell, Bookings, Inbox, person / contact / roster, offline read, Home) | Done — product owner verified offline reads locally. |
 | **Auto-switch** (phones on Filament → `/m`) | Built, off. Turning on `MOBILE_AUTO_SWITCH=true` in production is the release. |
+| **Booking parity** (attendee and lead reads on the booking screen) | In progress — see [Booking screen parity](#booking-screen-parity-data). Slice 1 shipped: Under 18 and Parent on guest rows and the completed debrief. |
 | **After MVP** (agenda filter, comments, tasks, calendar, profile, team directory, rollcall / debrief) | Not started — see [After MVP](#after-mvp) and [Beyond MVP](#beyond-mvp--tiered-cache-and-write-outbox). |
 
 ## Product decision
@@ -158,6 +159,8 @@ High data parity for key reads; not a Filament widget clone. Push screens OK.
 **Include in MVP:** booking facts; guest list; Contact PII (gated); lead quals/keys; respond online; offline read (today and tomorrow) of the same snapshot where warmed, including permitted people; comments/related/tasks read as practical.
 
 **Defer:** whole-team directory; live weather/maps; activity timeline; offline writes; desktop-only density.
+
+**Since MVP:** guest rows show Under 18 and Parent as Filament does (Parent only when not qualified), and a completed debrief shows as a `<details>` section after the guest list, closed by default, with the summary "Debrief: completed by {name}, {date}". It uses the same gate as the Filament booking view (team Debrief feature on and a debrief exists) and is part of the detail payload, so it renders offline too. `/m` starts without manager-only features, such as the original activity behind a custom label. Those stay on the full site until the product owner decides to add one to `/m`.
 
 Product bar: offline = same mobile PWA with fewer actions — not a bare utility page.
 
@@ -471,4 +474,4 @@ Use during normal feature work (Filament and `/m`):
 
 ## Formal stories
 
-The MVP is [US-98 Mobile Phone App (PWA)](stories/US-98-mobile-phone-app.md) (done). Add new stories for After MVP work as it is scheduled.
+The MVP is [US-98 Mobile Phone App (PWA)](stories/US-98-mobile-phone-app.md) (done). [US-99 Lead Instructor on the Day](stories/US-99-lead-instructor-on-the-day.md) tracks the lead's journey across both clients. Add new stories for After MVP work as it is scheduled.

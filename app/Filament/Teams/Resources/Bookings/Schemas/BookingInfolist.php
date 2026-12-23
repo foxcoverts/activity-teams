@@ -64,15 +64,11 @@ class BookingInfolist
                     TextEntry::make('activity_title')
                         ->label(__('Activity'))
                         ->state(fn (Booking $record): string => $record->activityTitle())
-                        ->icon(fn (Booking $record): ?Heroicon => filled($record->activity_label)
-                            && $record->activity !== null
+                        ->icon(fn (Booking $record): ?Heroicon => $record->originalActivityNoteFor(auth()->user()) !== null
                             ? Heroicon::OutlinedInformationCircle
                             : null)
                         ->iconPosition('after')
-                        ->tooltip(fn (Booking $record): ?string => filled($record->activity_label)
-                            && $record->activity !== null
-                            ? __('Original activity: :name', ['name' => $record->activity->name])
-                            : null),
+                        ->tooltip(fn (Booking $record): ?string => $record->originalActivityNoteFor(auth()->user())),
                     TextEntry::make('audience.name')
                         ->label(__('Audience'))
                         ->visible(fn (Booking $record): bool => filled($record->audience?->name)),

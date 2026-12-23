@@ -25,3 +25,5 @@ As a member on my phone, I want a simple app for what needs my attention, my boo
 ## Progress
 
 Done. Design, slices and rollout are in [mobile-pwa.md](../mobile-pwa.md). Release is setting `MOBILE_AUTO_SWITCH=true` in production. Later work (today-anchored agenda filter, comments, tasks, calendar, profile, logbook, rollcall and debrief with an offline outbox) is listed there under After MVP and is not part of this story.
+
+Since MVP, the booking screen also shows Under 18 and Parent on guest rows and the completed debrief in a collapsed section, online and offline.
