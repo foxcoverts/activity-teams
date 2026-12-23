@@ -114,6 +114,8 @@ final class MobileKeysTest extends TestCase
             ->assertSeeHtml('value="'.$receiver->id.'"')
             ->assertSee('Alex Receiver')
             ->assertSee(__('Return to cupboard'))
+            ->assertSeeHtml('data-mobile-sheet-open="return-to-cupboard"')
+            ->assertSeeHtml('<template data-mobile-sheet="return-to-cupboard">')
             ->assertDontSeeHtml('<optgroup');
 
         $this->assertMatchesRegularExpression(
@@ -164,6 +166,29 @@ final class MobileKeysTest extends TestCase
         Notification::assertSentTo($receiver, KeyPassedToNotification::class);
     }
 
+    public function test_returning_the_key_to_the_cupboard_asks_first(): void
+    {
+        Notification::fake();
+
+        [$team, $lock] = $this->climbingTeam();
+        $holder = User::factory()->teamMember($team)->create();
+        $key = Key::factory()->heldBy($holder)->unlocks($lock)->create();
+
+        $this->actingAs($holder)
+            ->post(route('mobile.keys.pass', $key), ['holder_id' => Key::CUPBOARD])
+            ->assertRedirect(route('mobile.keys.show', $key))
+            ->assertSessionHas('mobile_key_cupboard_confirm', true);
+
+        $this->assertSame($holder->id, $key->fresh()->holder_id);
+        Notification::assertNothingSent();
+
+        $this->get(route('mobile.keys.show', $key))
+            ->assertOk()
+            ->assertSeeHtml('data-mobile-key-cupboard-confirm')
+            ->assertSee(__('Yes, return to cupboard'))
+            ->assertDontSeeHtml('data-mobile-key-pass-cupboard');
+    }
+
     public function test_holder_returns_the_key_to_the_cupboard(): void
     {
         Notification::fake();
@@ -174,7 +199,7 @@ final class MobileKeysTest extends TestCase
         $key = Key::factory()->heldBy($holder)->unlocks($lock)->create();
 
         $this->actingAs($holder)
-            ->post(route('mobile.keys.pass', $key), ['holder_id' => Key::CUPBOARD])
+            ->post(route('mobile.keys.pass', $key), ['holder_id' => Key::CUPBOARD, 'confirmed' => '1'])
             ->assertRedirect(route('mobile.keys'));
 
         $this->assertNull($key->fresh()->holder_id);

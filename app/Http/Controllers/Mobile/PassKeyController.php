@@ -19,6 +19,11 @@ class PassKeyController extends Controller
         abort_unless($user instanceof User, 403);
         abort_unless((new KeysPresenter($user))->holds($key), 404);
 
+        if ($request->holderId() === null && ! $request->boolean('confirmed')) {
+            return to_route('mobile.keys.show', $key)
+                ->with('mobile_key_cupboard_confirm', true);
+        }
+
         try {
             (new PassKeyAction)($user, $key, $request->holderId());
         } catch (ValidationException $validationException) {

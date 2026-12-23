@@ -26,6 +26,7 @@ class PassKeyRequest extends FormRequest
     {
         return [
             'holder_id' => ['required', 'string'],
+            'confirmed' => ['sometimes', 'boolean'],
         ];
     }
 
