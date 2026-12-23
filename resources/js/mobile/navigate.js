@@ -162,7 +162,6 @@ export function applyMobileScreen(from, to) {
 
     syncAppearanceControls(getAppearance());
     syncDirectionsControls(from);
-    showFlashes(from);
     setOfflineState(from, from.defaultView?.navigator.onLine === false);
     openHashedPersonPanels(from);
     void refreshConnectivityChrome();
@@ -534,6 +533,10 @@ export function initMobileNavigation({
             }
         } else {
             apply();
+        }
+
+        if (id === visitId) {
+            void showFlashes(doc);
         }
     };
 

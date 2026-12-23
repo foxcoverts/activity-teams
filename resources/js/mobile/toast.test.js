@@ -15,6 +15,11 @@ describe('toasts', () => {
         vi.restoreAllMocks();
     });
 
+    const flash = async () => {
+        const shown = showFlashes(document);
+        await vi.advanceTimersByTimeAsync(20);
+        await shown;
+    };
     const toasts = () => [...document.querySelectorAll('[data-mobile-toasts] .mobile-toast')];
     const box = (top, bottom) => ({ top, bottom, left: 0, right: 0, width: 0, height: bottom - top, x: 0, y: top, toJSON: () => ({}) });
     const layout = (errorTop, errorBottom) => {
@@ -26,8 +31,8 @@ describe('toasts', () => {
     it('shows a server flash once, then fades it out', async () => {
         document.querySelector('main').innerHTML = '<span hidden data-mobile-flash>Attendance updated</span>';
 
-        showFlashes(document);
-        showFlashes(document);
+        await flash();
+        await flash();
 
         expect(toasts().map((toast) => toast.textContent)).toEqual(['Attendance updated']);
         expect(document.querySelector('[data-mobile-flash]')).toBeNull();
@@ -47,11 +52,11 @@ describe('toasts', () => {
         expect(toasts()).toHaveLength(0);
     });
 
-    it('leaves an inline error alone when it is on screen', () => {
+    it('leaves an inline error alone when it is on screen', async () => {
         document.querySelector('main').innerHTML = '<p data-mobile-flash-error>You cannot change attendance on this booking.</p>';
         layout(300, 340);
 
-        showFlashes(document);
+        await flash();
 
         expect(toasts()).toHaveLength(0);
     });
@@ -62,7 +67,7 @@ describe('toasts', () => {
         const error = document.querySelector('[data-mobile-flash-error]');
         error.scrollIntoView = vi.fn();
 
-        showFlashes(document);
+        await flash();
         vi.advanceTimersByTime(TOAST_MS * 3);
 
         expect(toasts()).toHaveLength(1);
@@ -74,8 +79,28 @@ describe('toasts', () => {
         expect(error.scrollIntoView).toHaveBeenCalled();
         expect(toasts()).toHaveLength(0);
 
-        showFlashes(document);
+        await flash();
 
         expect(toasts()).toHaveLength(0);
+    });
+
+    it('waits for the screen to stop moving before showing a toast', async () => {
+        let finish;
+        const sliding = { effect: { getComputedTiming: () => ({ endTime: 220 }) }, finished: new Promise((resolve) => { finish = resolve; }) };
+        const spinning = { effect: { getComputedTiming: () => ({ endTime: Infinity }) }, finished: new Promise(() => {}) };
+        document.getAnimations = () => [sliding, spinning];
+        document.querySelector('main').innerHTML = '<span hidden data-mobile-flash>Attendance updated</span>';
+
+        const shown = showFlashes(document);
+        await vi.advanceTimersByTimeAsync(50);
+
+        expect(toasts()).toHaveLength(0);
+
+        finish();
+        await vi.advanceTimersByTimeAsync(20);
+        await shown;
+
+        expect(toasts()).toHaveLength(1);
+        delete document.getAnimations;
     });
 });

@@ -14,6 +14,40 @@ const TONES = {
 /** @type {WeakSet<Document>} */
 const initialized = new WeakSet();
 
+/** The incoming cross-document view transition, if this page arrived with one. */
+let revealed = Promise.resolve();
+
+if (typeof window !== 'undefined') {
+    window.addEventListener('pagereveal', (event) => {
+        if (event.viewTransition) {
+            revealed = event.viewTransition.finished.catch(() => {});
+        }
+    });
+}
+
+/**
+ * Resolves once the page has loaded and stopped moving: a toast shown during a view transition or the page-enter
+ * animation is drawn into the animating snapshot and flickers. Endless animations (spinners) are not waited for.
+ *
+ * @param {Document} doc
+ */
+async function settled(doc) {
+    const win = doc.defaultView;
+
+    if (doc.readyState !== 'complete' && win) {
+        await new Promise((resolve) => win.addEventListener('load', resolve, { once: true }));
+    }
+
+    await revealed;
+    await doc.activeViewTransition?.finished.catch(() => {});
+
+    const moving = (typeof doc.getAnimations === 'function' ? doc.getAnimations() : [])
+        .filter((animation) => Number.isFinite(animation.effect?.getComputedTiming().endTime));
+
+    await Promise.allSettled(moving.map((animation) => animation.finished));
+    await new Promise((resolve) => (win?.requestAnimationFrame ?? setTimeout)(() => resolve(undefined)));
+}
+
 /**
  * @param {Document} doc
  */
@@ -103,30 +137,33 @@ export function isInView(doc, element) {
 }
 
 /**
- * Show this screen's server flashes once: run on load and after each screen swap.
+ * Show this screen's server flashes once, after the screen has settled: run on load and after each screen swap.
  *
  * @param {Document} [doc]
+ * @returns {Promise<void>}
  */
-export function showFlashes(doc = document) {
-    doc.querySelectorAll('[data-mobile-flash]').forEach((flash) => {
-        const message = flash.textContent?.trim() ?? '';
-
+export async function showFlashes(doc = document) {
+    const messages = [...doc.querySelectorAll('[data-mobile-flash]')].map((flash) => {
         flash.remove();
 
-        if (message) {
-            showToast(doc, message);
-        }
-    });
+        return flash.textContent?.trim() ?? '';
+    }).filter(Boolean);
+    const errors = [...doc.querySelectorAll('[data-mobile-flash-error]:not([data-mobile-flash-seen])')];
 
-    doc.querySelectorAll('[data-mobile-flash-error]:not([data-mobile-flash-seen])').forEach((error) => {
-        error.setAttribute('data-mobile-flash-seen', '');
+    errors.forEach((error) => error.setAttribute('data-mobile-flash-seen', ''));
 
-        if (!isInView(doc, error)) {
-            showToast(doc, error.textContent?.trim() ?? '', {
-                tone: 'error',
-                onTap: () => error.scrollIntoView({ block: 'center', behavior: 'smooth' }),
-            });
-        }
+    if (messages.length === 0 && errors.length === 0) {
+        return;
+    }
+
+    await settled(doc);
+
+    messages.forEach((message) => showToast(doc, message));
+    errors.filter((error) => error.isConnected && !isInView(doc, error)).forEach((error) => {
+        showToast(doc, error.textContent?.trim() ?? '', {
+            tone: 'error',
+            onTap: () => error.scrollIntoView({ block: 'center', behavior: 'smooth' }),
+        });
     });
 }
 
@@ -139,5 +176,5 @@ export function initToasts(doc = document) {
     }
 
     initialized.add(doc);
-    showFlashes(doc);
+    void showFlashes(doc);
 }
