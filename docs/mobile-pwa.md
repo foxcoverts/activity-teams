@@ -10,7 +10,7 @@ Design reference for the **dedicated mobile PWA** at `/m`, separate from the Fil
 | --- | --- |
 | **MVP** (shell, Bookings, Inbox, person / contact / roster, offline read, Home) | Done — product owner verified offline reads locally. |
 | **Auto-switch** (phones on Filament → `/m`) | Built, off. Turning on `MOBILE_AUTO_SWITCH=true` in production is the release. |
-| **Booking parity** (attendee and lead reads on the booking screen) | In progress — see [Booking screen parity](#booking-screen-parity-data). Slice 1 shipped: Under 18 and Parent on guest rows and the completed debrief. |
+| **Booking parity** (attendee and lead reads on the booking screen) | In progress — see [Booking screen parity](#booking-screen-parity-data). Slice 1 shipped: Under 18 and Parent on guest rows and the completed debrief. Slice 2: Directions with a choice of map app. |
 | **After MVP** (agenda filter, comments, tasks, calendar, profile, team directory, rollcall / debrief) | Not started — see [After MVP](#after-mvp) and [Beyond MVP](#beyond-mvp--tiered-cache-and-write-outbox). |
 
 ## Product decision
@@ -76,6 +76,7 @@ Stay inside Laravel, Vite 8, Tailwind 4, session auth. Do **not** introduce Iner
 | **Auth** | Existing session cookie | No Sanctum/token app for MVP |
 | **UI** | Blade layouts + Vite Tailwind | Same visual system; no second CSS stack |
 | **Appearance** | More → Settings: **System / Light / Dark** (`localStorage` `mobile.appearance`; Tailwind `dark:` via `.dark` class) | Default System still follows the device; override is in-app only |
+| **Directions app** | More → Settings: **Ask every time** or one of the map apps this device can open (`localStorage` `mobile.directions`) | A device preference, kept when the viewer changes; a remembered app the device cannot open asks again |
 | **Behaviour** | Alpine.js + small `resources/js/mobile/*` modules | Push screens, offline banner, cache reads |
 | **Motion** | In-place swaps use same-document **View Transitions** when the browser supports them; full-document fallbacks still use cross-document transitions. `prefers-reduced-motion` disables both | Tab / push / back directions via `data-mobile-nav`; header + tab bar stay named so content moves |
 | **Data** | Session-authenticated JSON under **`/m/data/…`** (e.g. `/m/data/bookings`) | Warm IndexedDB; same payloads online/offline; soft pull-to-refresh. Tiny probes may stay at `/m/api/ok` |
@@ -161,6 +162,8 @@ High data parity for key reads; not a Filament widget clone. Push screens OK.
 **Defer:** whole-team directory; live weather/maps; activity timeline; offline writes; desktop-only density.
 
 **Since MVP:** guest rows show Under 18 and Parent as Filament does (Parent only when not qualified), and a completed debrief shows as a `<details>` section after the guest list, closed by default, with the summary "Debrief: completed by {name}, {date}". It uses the same gate as the Filament booking view (team Debrief feature on and a debrief exists) and is part of the detail payload, so it renders offline too. `/m` starts without manager-only features, such as the original activity behind a custom label. Those stay on the full site until the product owner decides to add one to `/m`. A manager still sees at least what the lead sees ([role order](stories/README.md#role-order-on-a-booking)): the guest list shows Qualified and Key holder to the lead or a team manager.
+
+**Directions:** the whole Where block is the trigger (a quiet map icon at the end, like calendar apps; no button) when the venue has a map pin or an address (`App\Support\Mobile\Directions`; the pin wins, and a country alone is not an address because venues default to one). The payload carries a link per app: Google Maps and Waze everywhere, Apple Maps on Apple devices, and a `geo:` link ("Choose on this phone") on Android, which hands over to the phone's own app chooser. `resources/js/mobile/directions.js` decides on the device: with no remembered choice it opens a sheet (a `<dialog>` cloned from a layout `<template>`, so it works offline) with "Remember my choice"; with one, the venue link itself becomes that app's link so the tap hands off to the app. A long press always opens the sheet, with Copy address, replacing the system link menu (which would offer the Google link, not the venue). The links need no network to build, so Directions works from the offline copy too.
 
 **For the timeline slice:** the Filament member-audience filter hides lead instructor notes changes unless the viewer is the lead (`TimelineView::viewerIsLead()`). That is right for the manager's View as member preview, but `/m` has no manager audience, so when the filter moves into `App\Support` the `/m` caller must treat a team manager like the lead.
 

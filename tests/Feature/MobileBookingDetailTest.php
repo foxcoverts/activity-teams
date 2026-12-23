@@ -11,6 +11,7 @@ use App\Models\Booking;
 use App\Models\BookingDebrief;
 use App\Models\Team;
 use App\Models\User;
+use App\Models\Venue;
 use App\Support\Mobile\MobileUrl;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Date;
@@ -67,6 +68,29 @@ final class MobileBookingDetailTest extends TestCase
             ->assertSeeHtml(__('Parent'))
             ->assertSeeHtml('<details data-mobile-debrief')
             ->assertDontSeeHtml('data-mobile-debrief open');
+    }
+
+    public function test_venue_line_offers_directions_to_the_map_pin(): void
+    {
+        $member = User::factory()->teamMember()->create();
+        $team = $member->teams()->firstOrFail();
+        $venue = Venue::factory()->located()->create(['name' => 'Tower Wall', 'latitude' => 52.6362, 'longitude' => -1.133197]);
+        $booking = Booking::factory()->forTeam($team)->confirmed()->create(['venue_id' => $venue->getKey()]);
+        $booking->attendees()->attach($member->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
+
+        $this->actingAs($member);
+
+        $this->get(route('mobile.booking', $booking))
+            ->assertOk()
+            ->assertSeeHtml('data-mobile-directions')
+            ->assertSeeHtml('href="https://www.google.com/maps/dir/?api=1&amp;destination=52.6362,-1.133197"')
+            ->assertSeeHtml('maps.apple.com\/?daddr=52.6362,-1.133197')
+            ->assertSeeHtml('data-directions-address="Tower Wall, ')
+            ->assertSeeHtml('data-mobile-directions-sheet');
+
+        $this->getJson(route('mobile.data.booking', $booking))
+            ->assertOk()
+            ->assertJsonPath('booking.directions.waze', 'https://waze.com/ul?ll=52.6362,-1.133197&navigate=yes');
     }
 
     public function test_outsider_cannot_open_mobile_booking_detail(): void

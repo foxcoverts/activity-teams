@@ -53,17 +53,37 @@
             </div>
 
             @if (filled($detail['location_name']) || $detail['address_lines'] !== [])
-                <div class="space-y-1 text-sm text-zinc-700 dark:text-zinc-300">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-                        {{ __('Where') }}
-                    </p>
-                    @if (filled($detail['location_name']))
-                        <p class="font-medium">{{ $detail['location_name'] }}</p>
+                @php
+                    $directions = $detail['directions'];
+                @endphp
+                <{{ $directions !== null ? 'a' : 'div' }}
+                    @if ($directions !== null)
+                        href="{{ $directions['google'] }}" target="_blank" rel="noopener"
+                        data-mobile-directions data-directions="{{ json_encode($directions) }}"
+                        data-directions-address="{{ implode(', ', array_filter([$detail['location_name'], ...$detail['address_lines']])) }}"
                     @endif
-                    @foreach ($detail['address_lines'] as $line)
-                        <p>{{ $line }}</p>
-                    @endforeach
-                </div>
+                    @class([
+                        'flex items-start justify-between gap-3',
+                        '-mx-2 select-none rounded-lg px-2 py-1.5 transition-colors [-webkit-touch-callout:none] hover:bg-zinc-50 active:bg-zinc-100 dark:hover:bg-white/5 dark:active:bg-white/10' => $directions !== null,
+                    ])>
+                    <div class="min-w-0 space-y-1 text-sm text-zinc-700 dark:text-zinc-300">
+                        <p class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+                            {{ __('Where') }}
+                        </p>
+                        @if (filled($detail['location_name']))
+                            <p class="font-medium">{{ $detail['location_name'] }}</p>
+                        @endif
+                        @foreach ($detail['address_lines'] as $line)
+                            <p>{{ $line }}</p>
+                        @endforeach
+                    </div>
+                    @if ($directions !== null)
+                        <span class="mt-0.5 shrink-0 text-zinc-400 dark:text-zinc-500">
+                            <x-heroicon-o-map class="size-5" />
+                            <span class="sr-only">{{ __('Directions') }}</span>
+                        </span>
+                    @endif
+                </{{ $directions !== null ? 'a' : 'div' }}>
             @endif
 
             @if (filled($detail['audience_name']))

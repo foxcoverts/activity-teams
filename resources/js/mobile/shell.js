@@ -1,5 +1,6 @@
 import { initAppearance } from './appearance.js';
 import { initConnectivity } from './connectivity.js';
+import { initDirections } from './directions.js';
 import { initMobileNavigation } from './navigate.js';
 import { bootOffline } from './offline/app.js';
 import { initPullToRefresh } from './pull-to-refresh.js';
@@ -8,6 +9,7 @@ import { initTabBar } from './tab-bar.js';
 const NAV_KEY = 'mobile.nav';
 
 initAppearance();
+initDirections();
 initPullToRefresh();
 initTabBar();
 initMobileNavigation();
