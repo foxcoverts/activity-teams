@@ -51,6 +51,7 @@ class MoreAccountController extends Controller
                     'external' => true,
                 ],
             ],
+            'signOutUrl' => route('filament.member.auth.logout'),
         ]);
     }
 }
