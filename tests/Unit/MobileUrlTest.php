@@ -42,6 +42,8 @@ final class MobileUrlTest extends TestCase
         yield 'bookings' => ['/bookings?tab=invites', '/m/bookings'];
         yield 'inbox' => ['/inbox', '/m/inbox'];
         yield 'inbox notice' => ['/inbox/01noticeulid00000000000000', '/m/inbox/01noticeulid00000000000000'];
+        yield 'news' => ['/news', '/m/news'];
+        yield 'team news post' => ['/teams/foxes/news/wall-reopens', '/m/news/foxes/wall-reopens'];
         yield 'qualifications' => ['/qualifications', '/m/qualifications'];
         yield 'qualification view' => ['/qualifications/01qualulid0000000000000000', '/m/qualifications'];
     }
@@ -50,6 +52,14 @@ final class MobileUrlTest extends TestCase
     {
         $this->assertNull(MobileUrl::toMobile('/teams/foxes/bookings/01bookingulid0000000000000/edit'));
         $this->assertNull(MobileUrl::toMobile('/teams/foxes/bookings/create'));
+    }
+
+    public function test_news_create_and_edit_stay_on_filament(): void
+    {
+        $this->assertNull(MobileUrl::toMobile('/teams/foxes/news/create'));
+        $this->assertNull(MobileUrl::toMobile('/teams/foxes/news/wall-reopens/edit'));
+        $this->assertNull(MobileUrl::toMobile('/teams/foxes/news'));
+        $this->assertNull(MobileUrl::toMobile('/news/wall-reopens'));
     }
 
     public function test_unmapped_and_external_urls_return_null(): void

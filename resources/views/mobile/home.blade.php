@@ -198,7 +198,7 @@
                 <h2 class="{{ $heading }}">{{ __('Latest news') }}</h2>
                 <article class="space-y-3 {{ $card }} p-4">
                     <div class="space-y-1">
-                        <a href="{{ $news['url'] }}"
+                        <a href="{{ $news['url'] }}" data-mobile-nav="push" data-mobile-prefetch="never"
                             class="text-base font-semibold text-zinc-950 hover:text-sky-700 dark:text-white dark:hover:text-sky-400">
                             {{ $news['title'] }}
                         </a>
@@ -221,13 +221,11 @@
                     @endif
                     <p class="text-sm text-zinc-700 dark:text-zinc-300">{{ $news['excerpt'] }}</p>
                     <div class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 pt-3 dark:border-white/10">
-                        <a href="{{ $news['url'] }}" class="{{ $link }}">
+                        <a href="{{ $news['url'] }}" data-mobile-nav="push" data-mobile-prefetch="never" class="{{ $link }}">
                             {{ __('Read more...') }}
-                            <x-heroicon-o-arrow-right-start-on-rectangle class="size-5" />
                         </a>
-                        <a href="{{ $news['all_url'] }}" class="{{ $link }}">
+                        <a href="{{ $news['all_url'] }}" data-mobile-nav="push" class="{{ $link }}">
                             {{ __('All news') }}
-                            <x-heroicon-o-arrow-right-start-on-rectangle class="size-5" />
                         </a>
                     </div>
                 </article>

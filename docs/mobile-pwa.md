@@ -107,7 +107,7 @@ Behind config flag `mobile.auto_switch` (`MOBILE_AUTO_SWITCH`) — **off until r
 4. **Open app** / explicit `/m` clears sticky.
 5. Installed standalone: Filament is out of scope → browser; sticky applies there as a normal mobile session.
 
-Built as `App\Http\Middleware\RedirectPhonesToMobile` on the member and Teams panels (after profile confirmation; Admin never switches). A phone is a user agent with `Mobi` that is not an iPad (`PhoneUserAgent`); tablets keep the full site. Mapped today: member Dashboard → `/m` (so a phone sign-in lands on Home), member and team Bookings lists → `/m/bookings`, team booking view → `/m/bookings/{id}`, Inbox and Inbox notices → `/m/inbox…`, Qualifications (list and view) → `/m/qualifications`. Everything else stays on Filament.
+Built as `App\Http\Middleware\RedirectPhonesToMobile` on the member and Teams panels (after profile confirmation; Admin never switches). A phone is a user agent with `Mobi` that is not an iPad (`PhoneUserAgent`); tablets keep the full site. Mapped today: member Dashboard → `/m` (so a phone sign-in lands on Home), member and team Bookings lists → `/m/bookings`, team booking view → `/m/bookings/{id}`, Inbox and Inbox notices → `/m/inbox…`, member News → `/m/news`, team news post view → `/m/news/{team}/{post}`, Qualifications (list and view) → `/m/qualifications`. Everything else stays on Filament.
 
 On a phone, member and Teams pages that have an `/m` equivalent also show **Open on mobile site** in the panel footer (`OpenOnMobileLink`, a `FOOTER` render hook). It reads the same map, so new mappings get the link without page changes. It matters most while View full site is sticky or the flag is off.
 
@@ -205,7 +205,7 @@ Timing: **MVP** · **Soon** · **Later** · **Filament-only**. Roles follow [sto
 | Logbook | Quick “log from booking” sooner | **Soon** / **Later** |
 | Own quals | Self list at `/m/qualifications` | **Done** |
 | My keys | Self lists; booking-linked key read sooner | **Soon** / **Later** |
-| News read | Inbox deep links matter | **Soon** (before or with self quals list) |
+| News read | `/m/news`; Home teaser and inbox deep links open here | **Done** |
 | Report incident | Reliably reachable on most member/teams screens; `/m` and Filament | **MVP access** (More always; prefer durable overflow). Native form can follow; Filament OK initially |
 | Notification prefs | | **Later** |
 | Feeds / Security / Your data | Sensitive or rare | **Filament-only** (rows may still appear under More → Account) |
@@ -362,7 +362,7 @@ Rule: anything in today’s Member panel nav (or Account user-menu cluster) appe
 | **Home** | Sidebar | Home tab root — member dashboard sections (Slice 5) | Never a Filament tab hop |
 | **Calendar** | Sidebar | Under Bookings (agenda first; month later) | Not a fifth tab |
 | **Bookings** | Sidebar | Bookings tab root → rota list (agenda later) | Stay on `/m` |
-| **News** | Sidebar | More → News; inbox deep links when mapped | At least as early as Qualifications; stub → full site OK |
+| **News** | Sidebar | More → News (`/m/news`, post at `/m/news/{team}/{post}`) | Native read: live posts for the member's teams, Home teaser and news inbox notices open here; drafts leave for the full site |
 | **Tasks** | Sidebar | More → Tasks; also on booking when linked | Not a primary tab |
 | **Inbox** | Personal | Inbox tab root only | Optional Filament link on landing |
 | **My keys** | Personal | More → My keys | Stub OK |
