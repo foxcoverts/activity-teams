@@ -9,7 +9,7 @@
 ])
 
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="overscroll-y-none">
 
 <head>
     <meta charset="utf-8">
@@ -38,7 +38,7 @@
     @vite(['resources/css/mobile.css', 'resources/js/mobile/shell.js'])
 </head>
 
-<body class="font-sans antialiased bg-zinc-50 text-zinc-950 overscroll-y-contain dark:bg-zinc-950 dark:text-white"
+<body class="font-sans antialiased bg-zinc-50 text-zinc-950 overscroll-y-none dark:bg-zinc-950 dark:text-white"
     data-mobile-ptr-mode="{{ $offline ? 'offline' : $ptr }}"
     @if ($offline) data-mobile-offline-shell @else data-mobile-viewer="{{ auth()->id() }}" @endif>
     <div class="mobile-nav-progress" data-mobile-nav-progress hidden aria-hidden="true"></div>
@@ -50,17 +50,6 @@
     </template>
     @include('mobile.partials.sheets', ['offline' => $offline])
     <div class="flex min-h-dvh flex-col">
-        <div class="mobile-ptr" data-mobile-ptr hidden data-ready="false" data-refreshing="false" aria-live="polite">
-            <div class="mobile-ptr__inner">
-                <x-heroicon-o-arrow-path class="mobile-ptr__icon size-5" />
-                <span class="mobile-ptr__label text-xs font-medium"
-                    data-mobile-ptr-label
-                    data-label-pull="{{ __('Pull to refresh') }}"
-                    data-label-release="{{ __('Release to refresh') }}"
-                    data-label-refreshing="{{ __('Refreshing…') }}">{{ __('Pull to refresh') }}</span>
-            </div>
-        </div>
-
         <header
             class="mobile-header sticky top-0 z-20 border-b border-zinc-950/5 bg-white py-3 dark:border-white/10 dark:bg-zinc-900">
             <div class="mx-auto flex max-w-lg items-center gap-3 px-4">
@@ -116,6 +105,17 @@
                 @endif
             </div>
         </header>
+
+        <div class="mobile-ptr" data-mobile-ptr hidden data-ready="false" data-refreshing="false" aria-live="polite">
+            <div class="mobile-ptr__inner">
+                <x-heroicon-o-arrow-path class="mobile-ptr__icon size-5" />
+                <span class="mobile-ptr__label text-xs font-medium"
+                    data-mobile-ptr-label
+                    data-label-pull="{{ __('Pull to refresh') }}"
+                    data-label-release="{{ __('Release to refresh') }}"
+                    data-label-refreshing="{{ __('Refreshing…') }}">{{ __('Pull to refresh') }}</span>
+            </div>
+        </div>
 
         <main class="mobile-main mx-auto w-full max-w-lg flex-1 px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))]">
             @if (! $offline && filled(session('status')))
