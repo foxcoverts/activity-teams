@@ -2,14 +2,12 @@
 
 namespace App\Support\Mobile;
 
-use App\Enums\BookingAttendeeStatus;
 use App\Enums\PersonalDataSection;
 use App\Models\Booking;
 use App\Models\BookingAttendance;
 use App\Models\User;
 use App\Support\BookingDayWindow;
 use App\Support\BookingGuestList;
-use App\Support\BookingPeople;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -18,6 +16,9 @@ use Illuminate\Support\Facades\Gate;
  */
 final class BookingPersonAccess
 {
+    /** @var array{qualified: bool, key_holder: bool}|null */
+    private ?array $accessDetails = null;
+
     public function __construct(
         public User $viewer,
         public Booking $booking,
@@ -101,20 +102,12 @@ final class BookingPersonAccess
 
     public function canSeeQualifications(): bool
     {
-        if ($this->viewerManagesTeam()) {
-            return $this->booking->metBy($this->person);
-        }
-
-        return $this->hasAccessDetail('qualified');
+        return $this->accessDetails()['qualified'];
     }
 
     public function canSeeKeys(): bool
     {
-        if ($this->viewerManagesTeam()) {
-            return $this->keyBadge() === 'holder';
-        }
-
-        return $this->hasAccessDetail('key_holder');
+        return $this->accessDetails()['key_holder'];
     }
 
     public function phoneAcknowledged(): bool
@@ -143,47 +136,14 @@ final class BookingPersonAccess
         return $this->booking->team !== null && $this->viewer->manages($this->booking->team);
     }
 
-    private function keyBadge(): ?string
+    /**
+     * @return array{qualified: bool, key_holder: bool}
+     */
+    private function accessDetails(): array
     {
-        $badges = BookingPeople::keyBadges($this->booking, [$this->person]);
-
-        return $badges[$this->person->getKey()] ?? null;
-    }
-
-    private function hasAccessDetail(string $detail): bool
-    {
-        if (! $this->booking->isLead($this->viewer)) {
-            return false;
-        }
-
-        $this->booking->loadMissing([
-            'attendees',
-            'team',
-            'venue',
-            'activity.activityAudiences.qualificationRequirements',
-            'activity.activityAudiences.centreRequirement.qualificationRequirements',
-        ]);
-
-        $roster = BookingGuestList::forBooking(
-            $this->booking,
-            $this->booking->attendees,
-            BookingAttendeeStatus::cases(),
-            includeSuspended: false,
-            includeAccessDetails: true,
+        return $this->accessDetails ??= BookingGuestList::accessDetails(
+            BookingGuestList::forViewer($this->booking, $this->viewer),
+            $this->person,
         );
-
-        $attendee = collect($roster['groups'])
-            ->flatMap(fn (array $group): array => $group['people'])
-            ->firstWhere('id', (string) $this->person->getKey());
-
-        if (! is_array($attendee)) {
-            return false;
-        }
-
-        return match ($detail) {
-            'qualified' => (bool) $attendee['qualified'],
-            'key_holder' => ($attendee['key_badge'] ?? null) === 'holder',
-            default => false,
-        };
     }
 }

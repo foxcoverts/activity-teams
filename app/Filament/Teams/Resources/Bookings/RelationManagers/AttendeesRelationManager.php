@@ -16,7 +16,6 @@ use App\Models\Booking;
 use App\Models\BookingAttendance;
 use App\Models\User;
 use App\Support\BookingGuestList;
-use App\Support\BookingPeople;
 use App\Support\Palette;
 use App\Tours\TourTarget;
 use Filament\Actions\Action;
@@ -443,32 +442,6 @@ class AttendeesRelationManager extends RelationManager
         return $booking;
     }
 
-    /** @var array<string, 'holder'|'other'>|null */
-    private ?array $keyBadges = null;
-
-    protected function keyBadge(User $record): ?string
-    {
-        if ($this->keyBadges === null) {
-            $booking = $this->booking();
-            $booking->loadMissing('attendees');
-            $this->keyBadges = BookingPeople::keyBadges($booking, $booking->attendees);
-        }
-
-        return $this->keyBadges[$record->getKey()] ?? null;
-    }
-
-    protected function bookingNeedsKeys(): bool
-    {
-        return $this->booking()->requiredLocks()->isNotEmpty();
-    }
-
-    protected function isQualified(User $record): bool
-    {
-        $booking = $this->booking();
-
-        return $booking->requiresQualification() && $booking->metBy($record);
-    }
-
     protected function canRemoveAttendee(User $attendee): bool
     {
         $attendance = $attendee->attendance;
@@ -479,79 +452,6 @@ class AttendeesRelationManager extends RelationManager
 
     protected function guestListContent(): View
     {
-        if ($this->canManageBooking()) {
-            return $this->managerGuestListContent();
-        }
-
-        return $this->memberGuestListContent();
-    }
-
-    protected function managerGuestListContent(): View
-    {
-        $booking = $this->booking();
-        $booking->loadMissing([
-            'attendees',
-            'team',
-            'venue',
-            'activity.activityAudiences.qualificationRequirements',
-            'activity.activityAudiences.centreRequirement.qualificationRequirements',
-        ]);
-        $actor = auth()->user();
-        $canManageBooking = $actor instanceof User
-            && $booking->team !== null
-            && $actor->manages($booking->team);
-
-        $roster = BookingGuestList::forBooking(
-            $booking,
-            $booking->attendees,
-            BookingAttendeeStatus::cases(),
-            includeSuspended: true,
-            includeAccessDetails: true,
-        );
-
-        $roster['groups'] = array_map(
-            function (array $group) use ($booking, $canManageBooking): array {
-                $group['people'] = array_map(
-                    function (array $person) use ($booking, $canManageBooking): array {
-                        $attendee = $booking->attendees->first(
-                            fn (User $attendee): bool => (string) $attendee->getKey() === $person['id'],
-                        );
-                        $attendance = $attendee?->attendance;
-
-                        $person['can_edit'] = $canManageBooking
-                            && $attendee instanceof User
-                            && ! $booking->isCancelled()
-                            && ! $attendee->isSuspended();
-                        $person['can_remove'] = $canManageBooking
-                            && $attendee instanceof User
-                            && $attendance instanceof BookingAttendance
-                            && (! $booking->isLead($attendee) || ! $attendance->isAccepted());
-                        $person['can_phone'] = $this->canViewContact($attendee, 'viewPhone');
-                        $person['can_emergency'] = $this->canViewContact($attendee, 'viewEmergencyContact');
-                        $person['has_contact_details'] = $this->hasSharedContactDetails($attendee);
-
-                        return $person;
-                    },
-                    $group['people'],
-                );
-
-                return $group;
-            },
-            $roster['groups'],
-        );
-
-        return view('filament.bookings.guest-list', [
-            'groups' => $roster['groups'],
-            'showQualified' => $roster['show_qualified'],
-            'showKeys' => $roster['show_keys'],
-            'panel' => 'teams',
-            'showAccessDetails' => true,
-            'showHeading' => false,
-        ]);
-    }
-
-    private function memberGuestListContent(): View
-    {
         $booking = $this->booking();
         $actor = auth()->user();
 
@@ -559,65 +459,40 @@ class AttendeesRelationManager extends RelationManager
             abort(403);
         }
 
-        $booking->loadMissing(['team', 'attendees']);
+        $roster = BookingGuestList::forViewer($booking, $actor);
+        $isManager = $roster['is_manager'];
 
-        $isLead = $booking->isLead($actor);
-        $isManager = $booking->team !== null && $actor->manages($booking->team);
-        $visibleStatuses = $isLead || $isManager
-            ? BookingAttendeeStatus::cases()
-            : [BookingAttendeeStatus::Accepted, BookingAttendeeStatus::Tentative];
-        $attendees = $booking->attendees;
-
-        if (! $isLead && ! $isManager) {
-            $attendees = $attendees->filter(
-                fn (User $attendee): bool => in_array(
-                    $attendee->attendance?->status,
-                    [BookingAttendeeStatus::Accepted, BookingAttendeeStatus::Tentative],
-                    true,
-                ) || $attendee->is($actor),
-            );
-            $visibleStatuses = BookingAttendeeStatus::cases();
-        }
-
-        $roster = BookingGuestList::forBooking(
-            $booking,
-            $attendees,
-            $visibleStatuses,
-            includeSuspended: $isManager,
-            includeAccessDetails: $isLead,
-        );
-
-        $roster['groups'] = $this->withContactAccess($roster['groups'], $booking);
-
-        return view('filament.bookings.guest-list', [
-            ...$roster,
-            'showAccessDetails' => $isLead,
-            'showHeading' => false,
-            'showQualified' => $isLead && $roster['show_qualified'],
-            'showKeys' => $isLead && $roster['show_keys'],
-            'panel' => 'member-relation-manager',
-        ]);
-    }
-
-    /**
-     * @param  list<array<string, mixed>>  $groups
-     * @return list<array<string, mixed>>
-     */
-    private function withContactAccess(array $groups, Booking $booking): array
-    {
-        return array_map(function (array $group) use ($booking): array {
-            $group['people'] = array_map(function (array $person) use ($booking): array {
-                $subject = $booking->attendees->firstWhere('id', $person['id']);
+        $groups = array_map(function (array $group) use ($booking, $isManager): array {
+            $group['people'] = array_map(function (array $person) use ($booking, $isManager): array {
+                $attendee = $booking->attendees->firstWhere('id', $person['id']);
+                $attendance = $attendee?->attendance;
 
                 return $person + [
-                    'can_phone' => $this->canViewContact($subject, 'viewPhone'),
-                    'can_emergency' => $this->canViewContact($subject, 'viewEmergencyContact'),
-                    'has_contact_details' => $this->hasSharedContactDetails($subject),
+                    'can_edit' => $isManager
+                        && $attendee instanceof User
+                        && ! $booking->isCancelled()
+                        && ! $attendee->isSuspended(),
+                    'can_remove' => $isManager
+                        && $attendee instanceof User
+                        && $attendance instanceof BookingAttendance
+                        && (! $booking->isLead($attendee) || ! $attendance->isAccepted()),
+                    'can_phone' => $this->canViewContact($attendee, 'viewPhone'),
+                    'can_emergency' => $this->canViewContact($attendee, 'viewEmergencyContact'),
+                    'has_contact_details' => $this->hasSharedContactDetails($attendee),
                 ];
             }, $group['people']);
 
             return $group;
-        }, $groups);
+        }, $roster['groups']);
+
+        return view('filament.bookings.guest-list', [
+            'groups' => $groups,
+            'showQualified' => $roster['show_qualified'],
+            'showKeys' => $roster['show_keys'],
+            'showAccessDetails' => $roster['shows_access_details'],
+            'showHeading' => false,
+            'panel' => $isManager ? 'teams' : 'member-relation-manager',
+        ]);
     }
 
     private function attendee(User $person): ?User
@@ -636,16 +511,26 @@ class AttendeesRelationManager extends RelationManager
 
     private function canSeeQualifications(User $record): bool
     {
-        return $this->canManageBooking()
-            ? $this->isQualified($record)
-            : $this->hasAccessDetail($record, 'qualified');
+        return $this->accessDetails($record)['qualified'];
     }
 
     private function canSeeHeldKeys(User $record): bool
     {
-        return $this->canManageBooking()
-            ? $this->keyBadge($record) === 'holder'
-            : $this->hasAccessDetail($record, 'key_holder');
+        return $this->accessDetails($record)['key_holder'];
+    }
+
+    /**
+     * @return array{qualified: bool, key_holder: bool}
+     */
+    private function accessDetails(User $person): array
+    {
+        $actor = auth()->user();
+
+        if (! $actor instanceof User) {
+            return ['qualified' => false, 'key_holder' => false];
+        }
+
+        return BookingGuestList::accessDetails(BookingGuestList::forViewer($this->booking(), $actor), $person);
     }
 
     private function canOpenPersonDetails(User $record): bool
@@ -692,43 +577,5 @@ class AttendeesRelationManager extends RelationManager
         }
 
         return true;
-    }
-
-    private function hasAccessDetail(User $person, string $detail): bool
-    {
-        $booking = $this->booking();
-        $actor = auth()->user();
-
-        if (! $actor instanceof User || ! $booking->isLead($actor)) {
-            return false;
-        }
-
-        $booking->loadMissing([
-            'attendees',
-            'team',
-            'venue',
-            'activity.activityAudiences.qualificationRequirements',
-            'activity.activityAudiences.centreRequirement.qualificationRequirements',
-        ]);
-        $roster = BookingGuestList::forBooking(
-            $booking,
-            $booking->attendees,
-            BookingAttendeeStatus::cases(),
-            includeSuspended: false,
-            includeAccessDetails: true,
-        );
-        $attendee = collect($roster['groups'])
-            ->flatMap(fn (array $group): array => $group['people'])
-            ->firstWhere('id', (string) $person->getKey());
-
-        if (! is_array($attendee)) {
-            return false;
-        }
-
-        return match ($detail) {
-            'qualified' => $attendee['qualified'],
-            'key_holder' => $attendee['key_badge'] === 'holder',
-            default => false,
-        };
     }
 }

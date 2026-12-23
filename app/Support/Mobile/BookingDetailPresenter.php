@@ -180,38 +180,12 @@ final class BookingDetailPresenter
     }
 
     /**
-     * Whether the person appears on the guest list this viewer sees (same filter as guestList()).
+     * Whether the person appears on the guest list this viewer sees.
      */
     public function guestListIncludes(Booking $booking, User $person): bool
     {
-        if (! $this->canSeeGuestList($booking)) {
-            return false;
-        }
-
-        $booking->loadMissing(['team', 'attendees']);
-        $attendee = $booking->attendees->find($person->getKey());
-
-        if (! $attendee instanceof User) {
-            return false;
-        }
-
-        $isManager = $booking->team !== null && $this->viewer->manages($booking->team);
-
-        if ($isManager) {
-            return true;
-        }
-
-        if ($attendee->isSuspended()) {
-            return false;
-        }
-
-        return $booking->isLead($this->viewer)
-            || $attendee->is($this->viewer)
-            || in_array(
-                $attendee->attendance?->status,
-                [BookingAttendeeStatus::Accepted, BookingAttendeeStatus::Tentative],
-                true,
-            );
+        return $this->canSeeGuestList($booking)
+            && BookingGuestList::row(BookingGuestList::forViewer($booking, $this->viewer), $person) !== null;
     }
 
     public function canSeeLeadNotes(Booking $booking): bool
@@ -233,33 +207,7 @@ final class BookingDetailPresenter
      */
     private function guestList(Booking $booking): array
     {
-        $booking->loadMissing(['team', 'attendees']);
-
-        $isLead = $booking->isLead($this->viewer);
-        $isManager = $booking->team !== null && $this->viewer->manages($booking->team);
-        $visibleStatuses = $isLead || $isManager
-            ? BookingAttendeeStatus::cases()
-            : [BookingAttendeeStatus::Accepted, BookingAttendeeStatus::Tentative];
-        $attendees = $booking->attendees;
-
-        if (! $isLead && ! $isManager) {
-            $attendees = $attendees->filter(
-                fn (User $attendee): bool => in_array(
-                    $attendee->attendance?->status,
-                    [BookingAttendeeStatus::Accepted, BookingAttendeeStatus::Tentative],
-                    true,
-                ) || $attendee->is($this->viewer),
-            );
-            $visibleStatuses = BookingAttendeeStatus::cases();
-        }
-
-        $roster = BookingGuestList::forBooking(
-            $booking,
-            $attendees,
-            $visibleStatuses,
-            includeSuspended: $isManager,
-            includeAccessDetails: $isLead || $isManager,
-        );
+        $roster = BookingGuestList::forViewer($booking, $this->viewer);
 
         $groups = array_map(function (array $group) use ($booking): array {
             $group['people'] = array_map(function (array $person) use ($booking): array {
