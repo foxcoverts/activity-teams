@@ -159,6 +159,14 @@
                     'maybe' => 'bg-amber-500 text-white hover:bg-amber-400',
                     'no' => 'bg-rose-600 text-white hover:bg-rose-500',
                 ];
+                $responseIcons = [
+                    'yes' => 'text-emerald-600 dark:text-emerald-400',
+                    'maybe' => 'text-amber-500 dark:text-amber-400',
+                    'no' => 'text-rose-600 dark:text-rose-400',
+                ];
+                $isLead = $booking->isLead(auth()->user());
+                $stepsDown = fn (\App\Enums\BookingAttendeeResponse $choice): bool => $isLead
+                    && $choice->toStatus() !== BookingAttendeeStatus::Accepted;
             @endphp
 
             @if (filled($pendingConfirm) && filled($confirmMessage))
@@ -194,41 +202,42 @@
                     </h2>
 
                     @if ($own instanceof BookingAttendeeStatus && $own !== BookingAttendeeStatus::NeedsAction)
-                        <details
+                        <button type="button" data-mobile-sheet-open="response"
                             @class([
-                                'group/respond overflow-hidden rounded-xl border text-sm',
-                                'border-emerald-200 bg-emerald-50 text-emerald-950 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-100' => $own === BookingAttendeeStatus::Accepted,
-                                'border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-100' => $own === BookingAttendeeStatus::Tentative,
-                                'border-rose-200 bg-rose-50 text-rose-950 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-100' => $own === BookingAttendeeStatus::Declined,
+                                'flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left text-sm transition-colors',
+                                'border-emerald-200 bg-emerald-50 text-emerald-950 active:bg-emerald-100 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-100' => $own === BookingAttendeeStatus::Accepted,
+                                'border-amber-200 bg-amber-50 text-amber-950 active:bg-amber-100 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-100' => $own === BookingAttendeeStatus::Tentative,
+                                'border-rose-200 bg-rose-50 text-rose-950 active:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-100' => $own === BookingAttendeeStatus::Declined,
                             ])>
-                            <summary
-                                class="flex cursor-pointer list-none items-center gap-3 px-3 py-3 marker:content-none [&::-webkit-details-marker]:hidden">
-                                <p class="min-w-0 flex-1 font-medium">{{ $own->responseSentence() }}</p>
-                                <span class="inline-flex shrink-0 items-center gap-1 text-xs font-semibold uppercase tracking-wide opacity-80">
-                                    {{ __('Change') }}
-                                    <x-heroicon-o-chevron-right
-                                        class="size-3.5 transition-transform group-open/respond:rotate-90" />
-                                </span>
-                            </summary>
-                            <div class="grid gap-2 border-t border-black/10 p-3 dark:border-white/10">
-                                @foreach ($detail['responses'] as $response)
-                                    <form method="post" action="{{ route('mobile.booking.respond', $booking) }}">
-                                        @csrf
-                                        <input type="hidden" name="response" value="{{ $response['value'] }}">
-                                        <button type="submit"
-                                            @class([
-                                                'flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors',
-                                                $responseButtons[$response['value']] ?? 'bg-zinc-800 text-white',
-                                            ])>
-                                            <x-filament::icon
-                                                :icon="\App\Enums\BookingAttendeeResponse::from($response['value'])->getIcon()"
-                                                class="size-5 shrink-0" />
-                                            {{ $response['label'] }}
-                                        </button>
-                                    </form>
-                                @endforeach
-                            </div>
-                        </details>
+                            <span class="min-w-0 flex-1 font-medium">{{ $own->responseSentence() }}</span>
+                            <span class="inline-flex shrink-0 items-center gap-1 text-xs font-semibold uppercase tracking-wide opacity-80">
+                                {{ __('Change') }}
+                                <x-heroicon-o-chevron-right class="size-3.5" />
+                            </span>
+                        </button>
+
+                        <x-mobile.sheet name="response" :heading="__('Change your response')" :intro="$own->responseSentence()">
+                            @foreach ($detail['responses'] as $response)
+                                @php
+                                    $choice = \App\Enums\BookingAttendeeResponse::from($response['value']);
+                                @endphp
+                                <x-mobile.sheet-item type="submit" form="mobile-response-form" name="response"
+                                    :value="$choice->value" data-needs-connection :icon="$choice->getIcon()"
+                                    :icon-class="$responseIcons[$choice->value] ?? ''"
+                                    :data-mobile-sheet-open="$stepsDown($choice) ? 'step-down-'.$choice->value : null">
+                                    {{ $response['label'] }}
+                                </x-mobile.sheet-item>
+                            @endforeach
+
+                            <x-slot:footer>
+                                <form id="mobile-response-form" method="post" action="{{ route('mobile.booking.respond', $booking) }}" hidden>
+                                    @csrf
+                                </form>
+                                <p data-sheet-offline-note hidden class="mt-3 text-xs text-zinc-500 dark:text-zinc-400">
+                                    {{ __('Changing your response needs a connection.') }}
+                                </p>
+                            </x-slot:footer>
+                        </x-mobile.sheet>
                     @else
                         <div class="grid gap-2">
                             @foreach ($detail['responses'] as $response)
@@ -236,6 +245,7 @@
                                     @csrf
                                     <input type="hidden" name="response" value="{{ $response['value'] }}">
                                     <button type="submit"
+                                        @if ($stepsDown(\App\Enums\BookingAttendeeResponse::from($response['value']))) data-mobile-sheet-open="step-down-{{ $response['value'] }}" @endif
                                         @class([
                                             'flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors',
                                             $responseButtons[$response['value']] ?? 'bg-zinc-800 text-white',
@@ -249,6 +259,32 @@
                             @endforeach
                         </div>
                     @endif
+
+                    @foreach ($detail['responses'] as $response)
+                        @php
+                            $choice = \App\Enums\BookingAttendeeResponse::from($response['value']);
+                        @endphp
+                        @if ($stepsDown($choice))
+                            <x-mobile.sheet :name="'step-down-'.$choice->value" :heading="__('Step down as lead instructor?')"
+                                :intro="\App\Support\LeadAttendanceWarning::message($booking, $choice->toStatus())">
+                                <x-mobile.sheet-item type="submit" :form="'mobile-step-down-'.$choice->value" data-needs-connection
+                                    :icon="$choice->getIcon()" :icon-class="$responseIcons[$choice->value] ?? ''">
+                                    {{ __('Yes, step down') }}
+                                </x-mobile.sheet-item>
+
+                                <x-slot:footer>
+                                    <form id="mobile-step-down-{{ $choice->value }}" method="post" action="{{ route('mobile.booking.respond', $booking) }}" hidden>
+                                        @csrf
+                                        <input type="hidden" name="response" value="{{ $choice->value }}">
+                                        <input type="hidden" name="confirmed" value="1">
+                                    </form>
+                                    <p data-sheet-offline-note hidden class="mt-3 text-xs text-zinc-500 dark:text-zinc-400">
+                                        {{ __('Changing your response needs a connection.') }}
+                                    </p>
+                                </x-slot:footer>
+                            </x-mobile.sheet>
+                        @endif
+                    @endforeach
                 </section>
             @endif
         @endif

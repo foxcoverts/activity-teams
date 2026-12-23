@@ -54,7 +54,29 @@ final class MobileBookingRespondTest extends TestCase
         $this->get(route('mobile.booking', $booking))
             ->assertOk()
             ->assertSeeHtml(__('You said you can help.'))
-            ->assertSeeHtml(__('Change'));
+            ->assertSeeHtml('data-mobile-sheet-open="response"')
+            ->assertSeeHtml('data-mobile-sheet="response"')
+            ->assertSeeHtml('form="mobile-response-form" name="response" value="'.BookingAttendeeResponse::Maybe->value.'"')
+            ->assertDontSeeHtml('data-mobile-sheet="step-down-');
+    }
+
+    public function test_the_lead_is_asked_to_confirm_in_a_sheet_before_stepping_down(): void
+    {
+        $lead = User::factory()->teamMember()->create();
+        $booking = Booking::factory()->forTeam($lead->teams()->firstOrFail())->confirmed()->create([
+            'lead_instructor_id' => $lead->getKey(),
+        ]);
+        $booking->attendees()->attach($lead->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
+
+        $this->actingAs($lead);
+
+        $this->get(route('mobile.booking', $booking))
+            ->assertOk()
+            ->assertSeeHtml('data-mobile-sheet-open="step-down-'.BookingAttendeeResponse::No->value.'"')
+            ->assertSeeHtml('data-mobile-sheet="step-down-'.BookingAttendeeResponse::No->value.'"')
+            ->assertSeeHtml('data-mobile-sheet="step-down-'.BookingAttendeeResponse::Maybe->value.'"')
+            ->assertSeeHtml(__('If you cannot attend, another lead instructor will need to be found.'))
+            ->assertSeeHtml('name="confirmed" value="1"');
     }
 
     public function test_lead_must_confirm_before_stepping_down(): void

@@ -3,6 +3,9 @@
  * (`x-mobile.sheet`), so it works after screen swaps and in the offline shell.
  */
 
+/** @type {WeakSet<Document>} */
+const initialized = new WeakSet();
+
 /**
  * @param {Document} doc
  */
@@ -155,4 +158,37 @@ export function openSheet(doc, name, prepare) {
     dialog.showModal();
 
     return dialog;
+}
+
+/**
+ * `data-mobile-sheet-open="name"` opens that sheet as it is, with no per-open setup: for page sheets rendered
+ * complete by Blade. On a submit button it stands in for the submit (the server still asks without script).
+ * From inside a sheet, it replaces that sheet.
+ *
+ * @param {Document} [doc]
+ */
+export function initSheets(doc = document) {
+    if (initialized.has(doc)) {
+        return;
+    }
+
+    initialized.add(doc);
+
+    doc.addEventListener('click', (event) => {
+        const opener = event.target instanceof Element ? event.target.closest('[data-mobile-sheet-open]') : null;
+
+        if (!opener || opener.matches('[aria-disabled="true"]')) {
+            return;
+        }
+
+        event.preventDefault();
+
+        const current = opener.closest('dialog[data-mobile-sheet]');
+
+        if (current instanceof HTMLDialogElement) {
+            current.close();
+        }
+
+        openSheet(doc, opener.getAttribute('data-mobile-sheet-open') ?? '', () => {});
+    });
 }
