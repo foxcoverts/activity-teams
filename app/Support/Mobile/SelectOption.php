@@ -8,13 +8,14 @@ use Filament\Support\Contracts\HasLabel;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Contracts\Support\Htmlable;
+use JsonSerializable;
 
 /**
  * One choice for `<x-mobile.select>`: plain label for the native select, rich data for a later enhancer.
  *
  * @implements Arrayable<string, mixed>
  */
-final readonly class SelectOption implements Arrayable
+final readonly class SelectOption implements Arrayable, JsonSerializable
 {
     /**
      * @param  array<int, string>|null  $color  Palette / HasColor shade array, shown as a soft tone.
@@ -76,5 +77,13 @@ final readonly class SelectOption implements Arrayable
             'tone' => $this->color === null ? null : ChipTone::vars($this->color),
             'disabled' => $this->disabled,
         ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function jsonSerialize(): array
+    {
+        return $this->toArray();
     }
 }

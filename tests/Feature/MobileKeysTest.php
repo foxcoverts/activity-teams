@@ -5,11 +5,17 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Filament\Member\Resources\Keys\KeyResource;
+use App\Models\Activity;
 use App\Models\Key;
 use App\Models\Lock;
+use App\Models\Team;
 use App\Models\User;
+use App\Models\Venue;
+use App\Notifications\KeyPassedToNotification;
+use App\Notifications\KeyReturnedToCupboardNotification;
 use App\Support\Mobile\MobileUrl;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 final class MobileKeysTest extends TestCase
@@ -92,6 +98,120 @@ final class MobileKeysTest extends TestCase
             ->assertSeeHtml('href="'.route('mobile.keys').'"');
     }
 
+    public function test_key_screen_offers_pass_with_native_options_and_rich_json(): void
+    {
+        [$team, $lock] = $this->climbingTeam();
+        $holder = User::factory()->teamMember($team)->create();
+        $receiver = User::factory()->teamMember($team)->create(['name' => 'Alex Receiver']);
+        $key = Key::factory()->heldBy($holder)->unlocks($lock)->create();
+
+        $response = $this->actingAs($holder)
+            ->get(route('mobile.keys.show', $key))
+            ->assertOk()
+            ->assertSeeHtml('data-mobile-key-pass')
+            ->assertSeeHtml('action="'.route('mobile.keys.pass', $key).'"')
+            ->assertSeeHtml('<optgroup label="'.__('Cupboard').'">')
+            ->assertSeeHtml('value="'.Key::CUPBOARD.'"')
+            ->assertSeeHtml('value="'.$receiver->id.'"')
+            ->assertSee('Alex Receiver');
+
+        $this->assertMatchesRegularExpression(
+            '/<script type="application\/json" data-mobile-select-options>.*"avatar_url":"[^"]+".*<\/script>/s',
+            $response->content(),
+        );
+
+        $this->getJson(route('mobile.data.keys.show', $key))
+            ->assertOk()
+            ->assertJsonPath('key.pass.can_pass', true)
+            ->assertJsonPath('key.pass.options.0.value', Key::CUPBOARD)
+            ->assertJsonPath('key.pass.options.1.label', 'Alex Receiver');
+    }
+
+    public function test_key_without_interested_teams_can_only_go_back_to_the_cupboard(): void
+    {
+        $member = User::factory()->teamMember()->create();
+        $key = Key::factory()->heldBy($member)->create();
+
+        $this->actingAs($member)
+            ->getJson(route('mobile.data.keys.show', $key))
+            ->assertOk()
+            ->assertJsonPath('key.pass.can_pass', true)
+            ->assertJsonCount(1, 'key.pass.options')
+            ->assertJsonPath('key.pass.options.0.value', Key::CUPBOARD);
+    }
+
+    public function test_holder_passes_the_key_to_a_member(): void
+    {
+        Notification::fake();
+
+        [$team, $lock] = $this->climbingTeam();
+        $holder = User::factory()->teamMember($team)->create();
+        $receiver = User::factory()->teamMember($team)->create();
+        $key = Key::factory()->heldBy($holder)->unlocks($lock)->create();
+
+        $this->actingAs($holder)
+            ->post(route('mobile.keys.pass', $key), ['holder_id' => $receiver->id])
+            ->assertRedirect(route('mobile.keys'))
+            ->assertSessionHas('status', __('Key passed'));
+
+        $this->assertSame($receiver->id, $key->fresh()->holder_id);
+        Notification::assertSentTo($receiver, KeyPassedToNotification::class);
+    }
+
+    public function test_holder_returns_the_key_to_the_cupboard(): void
+    {
+        Notification::fake();
+
+        [$team, $lock] = $this->climbingTeam();
+        $manager = User::factory()->teamManager($team)->create();
+        $holder = User::factory()->teamMember($team)->create();
+        $key = Key::factory()->heldBy($holder)->unlocks($lock)->create();
+
+        $this->actingAs($holder)
+            ->post(route('mobile.keys.pass', $key), ['holder_id' => Key::CUPBOARD])
+            ->assertRedirect(route('mobile.keys'));
+
+        $this->assertNull($key->fresh()->holder_id);
+        Notification::assertSentTo($manager, KeyReturnedToCupboardNotification::class);
+    }
+
+    public function test_an_ineligible_recipient_returns_to_the_key_with_an_error(): void
+    {
+        [$team, $lock] = $this->climbingTeam();
+        $holder = User::factory()->teamMember($team)->create();
+        $outsider = User::factory()->teamMember(Team::factory()->create())->create();
+        $key = Key::factory()->heldBy($holder)->unlocks($lock)->create();
+
+        $this->actingAs($holder)
+            ->post(route('mobile.keys.pass', $key), ['holder_id' => $outsider->id])
+            ->assertRedirect(route('mobile.keys.show', $key))
+            ->assertSessionHasErrors('holder_id');
+
+        $this->assertSame($holder->id, $key->fresh()->holder_id);
+
+        $this->post(route('mobile.keys.pass', $key), [])
+            ->assertSessionHasErrors('holder_id');
+    }
+
+    public function test_only_the_holder_can_pass_from_mobile(): void
+    {
+        [$team, $lock] = $this->climbingTeam();
+        $holder = User::factory()->teamMember($team)->create();
+        $member = User::factory()->teamMember($team)->create();
+        $manager = User::factory()->teamManager($team)->create();
+        $key = Key::factory()->heldBy($holder)->unlocks($lock)->create();
+
+        $this->actingAs($member)
+            ->post(route('mobile.keys.pass', $key), ['holder_id' => $member->id])
+            ->assertForbidden();
+
+        $this->actingAs($manager)
+            ->post(route('mobile.keys.pass', $key), ['holder_id' => $member->id])
+            ->assertNotFound();
+
+        $this->assertSame($holder->id, $key->fresh()->holder_id);
+    }
+
     public function test_filament_key_urls_map_to_mobile_and_back(): void
     {
         $key = Key::factory()->create();
@@ -100,5 +220,19 @@ final class MobileKeysTest extends TestCase
         $this->assertSame(route('mobile.keys.show', $key, absolute: false), MobileUrl::toMobile($filament));
         $this->assertSame($filament, MobileUrl::toFilament(route('mobile.keys.show', $key)));
         $this->assertSame(KeyResource::getUrl(panel: 'member'), MobileUrl::toFilament(route('mobile.keys')));
+    }
+
+    /**
+     * @return array{Team, Lock}
+     */
+    private function climbingTeam(): array
+    {
+        $team = Team::factory()->create();
+        $activity = Activity::factory()->create();
+        $venue = Venue::factory()->create();
+        $team->activities()->sync([$activity->id]);
+        $team->venues()->sync([$venue->id]);
+
+        return [$team, Lock::factory()->requiredFor($activity, $venue)->create(['name' => 'Climbing store'])];
     }
 }

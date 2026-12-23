@@ -207,6 +207,7 @@ Timing: **MVP** · **Soon** · **Later** · **Filament-only**. Roles follow [sto
 | Logbook | Quick “log from booking” sooner | **Soon** / **Later** |
 | Own quals | Self list at `/m/qualifications` | **Done** |
 | My keys | Self list and key screen at `/m/keys` | **Done** |
+| Pass a key | Holder only, on the key screen; online; same `PassKeyAction` as Filament. Managers pass from the full site | **Done** |
 | News read | `/m/news`; Home teaser and inbox deep links open here | **Done** |
 | Report incident | Reliably reachable on most member/teams screens; `/m` and Filament | **MVP access** (More always; prefer durable overflow). Native form can follow; Filament OK initially |
 | Notification prefs | | **Later** |
@@ -367,7 +368,7 @@ Rule: anything in today’s Member panel nav (or Account user-menu cluster) appe
 | **News** | Sidebar | More → News (`/m/news`, post at `/m/news/{team}/{post}`) | Native read: live posts for the member's teams, Home teaser and news inbox notices open here; drafts leave for the full site |
 | **Tasks** | Sidebar | More → Tasks; also on booking when linked | Not a primary tab |
 | **Inbox** | Personal | Inbox tab root only | Optional Filament link on landing |
-| **My keys** | Personal | More → My keys (`/m/keys`, key at `/m/keys/{key}`) | Native read for the holder: name and what it unlocks; key inbox notices open here |
+| **My keys** | Personal | More → My keys (`/m/keys`, key at `/m/keys/{key}`) | Native for the holder: name, what it unlocks, and Pass key (to a member or the cupboard); key inbox notices open here |
 | **Logbook** | Personal | More → Logbook | Stub OK |
 | **Qualifications** | Personal | More → Qualifications (`/m/qualifications`) | Native read: own quals, Current then Expired, cards as on the person screen; Open on full site at the foot |
 | **Report an incident** | Personal | Always in More (+ prefer durable shortcut) | Safety > polish; Filament OK initially |

@@ -30,6 +30,7 @@ use App\Http\Controllers\Mobile\NewsController;
 use App\Http\Controllers\Mobile\NewsPostController;
 use App\Http\Controllers\Mobile\OfflineShellController;
 use App\Http\Controllers\Mobile\OkController;
+use App\Http\Controllers\Mobile\PassKeyController;
 use App\Http\Controllers\Mobile\QualificationsController;
 use App\Http\Controllers\Mobile\RespondToBookingController;
 use App\Http\Controllers\Mobile\SettingsController;
@@ -70,6 +71,7 @@ Route::middleware(['auth', ClearStickyFullSite::class])->prefix('m')->name('mobi
     Route::get('/qualifications', QualificationsController::class)->name('qualifications');
     Route::get('/keys', KeysController::class)->name('keys');
     Route::get('/keys/{key}', KeyController::class)->name('keys.show');
+    Route::post('/keys/{key}/pass', PassKeyController::class)->name('keys.pass');
     Route::get('/settings', SettingsController::class)->name('settings');
     Route::get('/full-site', FullSiteController::class)->name('full-site');
     Route::get('/api/ok', OkController::class)->name('api.ok')->middleware('cache.headers:private;no_store');
