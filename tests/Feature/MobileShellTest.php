@@ -89,7 +89,9 @@ final class MobileShellTest extends TestCase
             ->assertSeeHtml(__('Notifications'))
             ->assertSeeHtml(__('Security'))
             ->assertSeeHtml(__('Your data'))
-            ->assertSeeHtml('data-mobile-nav="back"');
+            ->assertSeeHtml('data-mobile-nav="back"')
+            ->assertSeeHtml('action="'.route('filament.member.auth.logout').'"')
+            ->assertSeeHtml(__('Sign out'));
 
         $team = $member->teams()->firstOrFail();
 
@@ -145,6 +147,23 @@ final class MobileShellTest extends TestCase
             ->assertRedirect(Dashboard::getUrl(panel: 'member'));
 
         $this->assertTrue(StickyFullSite::enabled());
+    }
+
+    public function test_account_sign_out_ends_the_session_and_opens_sign_in(): void
+    {
+        $member = User::factory()->teamMember()->create();
+
+        $this->actingAs($member);
+
+        $this->post(route('filament.member.auth.logout'))
+            ->assertRedirect(route('filament.member.auth.login'));
+
+        $this->assertGuest();
+
+        $this->get(route('filament.member.auth.login'))
+            ->assertOk()
+            ->assertSeeHtml("const viewer = ''")
+            ->assertSeeHtml("localStorage.getItem('mobile.viewer') !== viewer");
     }
 
     public function test_mobile_ok_probe_returns_json_for_signed_in_members(): void

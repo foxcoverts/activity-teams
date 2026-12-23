@@ -300,6 +300,7 @@ flowchart TB
   Account --> AccountNotif[Notification settings]
   Account --> AccountSecurity[Security]
   Account --> AccountData[Your data]
+  Account --> AccountSignOut[Sign out]
   MoreTab --> Logbook[Logbook]
   MoreTab --> Keys[My keys]
   MoreTab --> QualsSelf[Qualifications]
@@ -373,7 +374,7 @@ Rule: anything in today’s Member panel nav (or Account user-menu cluster) appe
 | **Logbook** | Personal | More → Logbook | Stub OK |
 | **Qualifications** | Personal | More → Qualifications (`/m/qualifications`) | Native read: own quals, Current then Expired, cards as on the person screen; Open on full site at the foot |
 | **Report an incident** | Personal | Always in More (+ prefer durable shortcut) | Safety > polish; Filament OK initially |
-| **Account (cluster)** | User menu / `/account/` | More → Account → option list | App cluster even when rows Filament-exit. Later: avatar/name summary header |
+| **Account (cluster)** | User menu / `/account/` | More → Account → option list | App cluster even when rows Filament-exit. **Sign out** sits in its own panel at the foot (member logout, then sign-in, where the viewer guard clears private offline data); uninstalling the app does not sign out. Later: avatar/name summary header |
 | **Help** | Resource + user menu | **Omit** unless app-only tours exist | Filament tours don’t help from `/m` |
 | **Teams** (cross-panel) | Sidebar | More → Teams → light team menu | Not a Filament panel hop. Later: team switcher + Everything |
 | **Settings** (app-only) | — | More → Settings (`/m/settings`) | In-app only: appearance, offline status, device/app stats; never Filament-exit |

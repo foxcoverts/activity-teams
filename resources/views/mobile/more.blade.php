@@ -32,4 +32,16 @@
             @endforeach
         </ul>
     @endif
+
+    @if (filled($signOutUrl ?? null))
+        <form method="post" action="{{ $signOutUrl }}" data-mobile-sign-out
+            class="mt-6 overflow-hidden rounded-2xl border border-zinc-950/5 bg-white dark:border-white/10 dark:bg-zinc-900">
+            @csrf
+            <button type="submit"
+                class="flex w-full items-center gap-3 px-4 py-3.5 text-left text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-50 dark:text-white dark:hover:bg-white/5">
+                <x-heroicon-o-arrow-right-start-on-rectangle class="size-5 shrink-0 text-zinc-500 dark:text-zinc-400" />
+                <span class="min-w-0 flex-1 truncate">{{ __('Sign out') }}</span>
+            </button>
+        </form>
+    @endif
 </x-mobile.layout>
