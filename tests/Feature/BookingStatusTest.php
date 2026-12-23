@@ -458,9 +458,7 @@ final class BookingStatusTest extends TestCase
         $this->assertSame('tentative', $activity->attribute_changes['old']['status'] ?? null);
         $this->assertSame('cancelled', $activity->attribute_changes['attributes']['status'] ?? null);
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertSent(BookingCancelledMail::class, fn (BookingCancelledMail $mail): bool => $mail->hasTo($waiting->email) && str_contains($mail->render(), 'Weather'));
         Mail::assertNotSent(BookingCancelledMail::class, fn (BookingCancelledMail $mail): bool => $mail->hasTo($declined->email));
@@ -498,9 +496,7 @@ final class BookingStatusTest extends TestCase
         $this->assertSame(BookingAttendeeStatus::NeedsAction, $booking->attendees()->findOrFail($maybe->id)->attendance->status);
         $this->assertSame(BookingAttendeeStatus::Declined, $booking->attendees()->findOrFail($declined->id)->attendance->status);
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertSent(BookingChangedMail::class, 2);
         Mail::assertSent(BookingChangedMail::class, function (BookingChangedMail $mail) use ($accepted): bool {
@@ -620,9 +616,7 @@ final class BookingStatusTest extends TestCase
 
         resolve(UpdateBookingStatusAction::class)->changeLead($booking, $actor, null);
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         $this->assertTrue($otherManager->notifications()->where('type', LeadNeededNotification::class)->exists());
         $this->assertFalse($actor->notifications()->where('type', LeadNeededNotification::class)->exists());
@@ -859,9 +853,7 @@ final class BookingStatusTest extends TestCase
         $this->assertSame(BookingStatus::Tentative, $booking->status);
         $this->assertSame('New Group', $booking->group_name);
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertSent(BookingChangedMail::class, fn (BookingChangedMail $mail): bool => $mail->hasTo($attendee->email)
             && str_contains($mail->render(), 'Group'));

@@ -227,9 +227,7 @@ final class DeclinedSessionReinviteTest extends TestCase
 
         event(new BookingChanged($booking->fresh(), $manager, ['notes' => 'Updated notes']));
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertNotSent(BookingChangedMail::class, fn (BookingChangedMail $mail): bool => $mail->hasTo($member->email));
 
@@ -243,9 +241,7 @@ final class DeclinedSessionReinviteTest extends TestCase
 
         event(new BookingChanged($booking->fresh(), $manager, $booking->only(['start_at', 'end_at'])));
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertSent(BookingChangedMail::class, function (BookingChangedMail $mail) use ($member): bool {
             if (! $mail->hasTo($member->email)) {
@@ -271,9 +267,7 @@ final class DeclinedSessionReinviteTest extends TestCase
 
         event(new BookingChanged($booking->fresh(), $manager, ['notes' => 'Updated notes']));
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertSent(BookingChangedMail::class, function (BookingChangedMail $mail) use ($member): bool {
             if (! $mail->hasTo($member->email)) {

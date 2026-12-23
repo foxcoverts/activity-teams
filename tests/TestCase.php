@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests;
 
+use App\Jobs\SendBookingNotification;
+use App\Jobs\SendTaskNotification;
 use App\Models\Team;
 use Filament\Facades\Filament;
 use Illuminate\Contracts\Auth\Authenticatable;
@@ -15,6 +17,7 @@ use Illuminate\Foundation\Testing\WithCachedRoutes;
 use Illuminate\Mail\Mailer;
 use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Sleep;
 use Illuminate\Testing\TestResponse;
 use JsonException;
@@ -142,6 +145,23 @@ abstract class TestCase extends BaseTestCase
         }
 
         return trim(htmlspecialchars(json_encode(['name' => $component], JSON_THROW_ON_ERROR)), '{}');
+    }
+
+    /**
+     * Run the faked queue's pushed notification jobs in order, and return how many ran.
+     *
+     * @param  class-string<SendBookingNotification|SendTaskNotification>  $job
+     */
+    protected function handlePushed(string $job): int
+    {
+        $jobs = Queue::pushed($job);
+
+        foreach ($jobs as $pushed) {
+            $this->assertInstanceOf($job, $pushed);
+            $pushed->handle();
+        }
+
+        return $jobs->count();
     }
 
     /**

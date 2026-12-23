@@ -331,9 +331,7 @@ final class InboxDigestTest extends TestCase
 
         event(new BookingInvite($booking, $attendee->fresh()));
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertNotSent(BookingInviteMail::class);
 
@@ -392,9 +390,7 @@ final class InboxDigestTest extends TestCase
 
         $this->assertTrue($attendee->fresh()->notifications()->where('type', BookingInvitationNotification::class)->exists());
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertSent(BookingInviteMail::class, fn (BookingInviteMail $mail): bool => $mail->hasTo($attendee->email));
         $this->assertFalse($attendee->notifications()->where('type', BookingHeldNotification::class)->exists());
@@ -424,9 +420,7 @@ final class InboxDigestTest extends TestCase
             $attendee->fresh()->notifications()->where('type', BookingHeldNotification::class)->whereNull('read_at')->count(),
         );
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         $this->assertSame(
             1,

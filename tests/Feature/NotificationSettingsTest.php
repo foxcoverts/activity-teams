@@ -204,9 +204,7 @@ final class NotificationSettingsTest extends TestCase
         event(new BookingInvite($booking, $attendee->fresh()));
         event(new BookingChanged($booking, $actor));
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertNotSent(BookingInviteMail::class);
         Mail::assertNotSent(BookingChangedMail::class);
@@ -238,9 +236,7 @@ final class NotificationSettingsTest extends TestCase
 
         event(new BookingInvite($booking, $attendee->fresh()));
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertSent(BookingInviteMail::class, 1);
 
@@ -249,9 +245,7 @@ final class NotificationSettingsTest extends TestCase
 
         event(new BookingChanged($booking, $actor));
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertNotSent(BookingChangedMail::class);
     }
@@ -444,9 +438,7 @@ final class NotificationSettingsTest extends TestCase
         event(new BookingInvite($booking, $attendee->fresh()));
         event(new BookingInvite($booking, $other));
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertSent(BookingInviteMail::class, fn (BookingInviteMail $mail): bool => $mail->hasTo($other->email));
         Mail::assertNotSent(BookingInviteMail::class, fn (BookingInviteMail $mail): bool => $mail->hasTo($attendee->email));

@@ -180,12 +180,7 @@ final class BookingNotificationTest extends TestCase
         $booking->save();
         event(new BookingConfirmed($booking->fresh(), $actor));
 
-        $jobs = Queue::pushed(SendBookingNotification::class);
-        $this->assertCount(2, $jobs);
-
-        foreach ($jobs as $job) {
-            $job->handle();
-        }
+        $this->assertSame(2, $this->handlePushed(SendBookingNotification::class));
 
         Mail::assertSent(BookingConfirmedMail::class, 1);
         Mail::assertNotSent(BookingChangedMail::class);
@@ -204,9 +199,7 @@ final class BookingNotificationTest extends TestCase
 
         event(new BookingChanged($booking->fresh(['attendees']), $actor, ['notes' => 'Bring helmets']));
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertSent(BookingChangedMail::class, fn (BookingChangedMail $mail): bool => $mail->hasTo($attendee->email));
         Mail::assertNotSent(BookingChangedMail::class, fn (BookingChangedMail $mail): bool => $mail->hasTo($actor->email));
@@ -227,9 +220,7 @@ final class BookingNotificationTest extends TestCase
 
         event(new BookingChanged($booking->fresh(['attendees']), $actor, ['notes' => 'Bring helmets']));
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertSent(BookingChangedMail::class, fn (BookingChangedMail $mail): bool => $mail->hasTo($actor->email));
         Mail::assertSent(BookingChangedMail::class, fn (BookingChangedMail $mail): bool => $mail->hasTo($attendee->email));
@@ -247,9 +238,7 @@ final class BookingNotificationTest extends TestCase
 
         event(new BookingRestored($booking, $actor));
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertSent(BookingChangedMail::class, fn (BookingChangedMail $mail): bool => $mail->hasTo($attendee->email)
             && $mail->envelope()->subject === BookingMailThread::subject($mail->booking, 'Updated'));
@@ -271,9 +260,7 @@ final class BookingNotificationTest extends TestCase
         ]);
         event(new BookingInvite($booking->fresh(['attendees']), $invitee));
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertSent(BookingInviteMail::class, fn (BookingInviteMail $mail): bool => $mail->hasTo($invitee->email));
         Mail::assertNotSent(BookingChangedMail::class, fn (BookingChangedMail $mail): bool => $mail->hasTo($invitee->email));
@@ -296,9 +283,7 @@ final class BookingNotificationTest extends TestCase
         ]);
         event(new BookingInvite($booking->fresh(['attendees']), $invitee));
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertSent(BookingInviteMail::class, 1);
         Mail::assertSent(BookingInviteMail::class, fn (BookingInviteMail $mail): bool => $mail->hasTo($invitee->email));
@@ -317,9 +302,7 @@ final class BookingNotificationTest extends TestCase
         $booking->save();
         event(new BookingCancelled($booking->fresh(), $actor, 'Weather'));
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertSent(BookingCancelledMail::class, fn (BookingCancelledMail $mail): bool => $mail->hasTo($attendee->email)
             && str_contains($mail->render(), 'Weather')
@@ -343,9 +326,7 @@ final class BookingNotificationTest extends TestCase
 
         resolve(UpdateBookingStatusAction::class)($booking->refresh(), $actor);
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertSent(BookingChangedMail::class, function (BookingChangedMail $mail) use ($attendee): bool {
             // Label/suffix matrix is in BookingChangeSummaryTest; this proves the
@@ -371,9 +352,7 @@ final class BookingNotificationTest extends TestCase
 
         event(new BookingConfirmed($booking, $actor, $booking->getChanges()));
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertSent(BookingConfirmedMail::class, function (BookingConfirmedMail $mail): bool {
             $html = $mail->render();
@@ -403,9 +382,7 @@ final class BookingNotificationTest extends TestCase
 
         resolve(UpdateBookingStatusAction::class)->confirm($booking->fresh(), $actor, $lead->id, []);
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertSent(BookingConfirmedMail::class, function (BookingConfirmedMail $mail) use ($lead, $booking): bool {
             $html = $mail->render();
@@ -449,9 +426,7 @@ final class BookingNotificationTest extends TestCase
 
         resolve(UpdateBookingStatusAction::class)->changeLead($booking->fresh(), $actor, $next->id);
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertSent(BookingChangedMail::class, function (BookingChangedMail $mail) use ($next, $booking): bool {
             $html = $mail->render();
@@ -493,9 +468,7 @@ final class BookingNotificationTest extends TestCase
 
         resolve(UpdateBookingStatusAction::class)($booking->refresh(), $actor);
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertSent(BookingChangedMail::class, function (BookingChangedMail $mail) use ($lead): bool {
             $html = $mail->render();
@@ -525,9 +498,7 @@ final class BookingNotificationTest extends TestCase
 
         resolve(UpdateBookingStatusAction::class)($booking->refresh(), $actor);
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertSent(BookingChangedMail::class, function (BookingChangedMail $mail) use ($attendee): bool {
             $html = $mail->render();
@@ -607,9 +578,7 @@ final class BookingNotificationTest extends TestCase
 
         resolve(UpdateBookingStatusAction::class)($booking->refresh(), $actor);
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertSent(BookingChangedMail::class, function (BookingChangedMail $mail) use ($attendee): bool {
             $html = $mail->render();
@@ -633,9 +602,7 @@ final class BookingNotificationTest extends TestCase
 
         resolve(UpdateBookingStatusAction::class)($booking->refresh(), $actor);
 
-        foreach (Queue::pushed(SendBookingNotification::class) as $job) {
-            $job->handle();
-        }
+        $this->handlePushed(SendBookingNotification::class);
 
         Mail::assertSent(BookingChangedMail::class, function (BookingChangedMail $mail) use ($attendee): bool {
             $html = $mail->render();
@@ -656,12 +623,7 @@ final class BookingNotificationTest extends TestCase
         event(new BookingChanged($booking, $actor, ['venue_id' => $booking->venue_id]));
         event(new BookingChanged($booking, $actor, ['activity_id' => $booking->activity_id]));
 
-        $jobs = Queue::pushed(SendBookingNotification::class);
-        $this->assertCount(2, $jobs);
-
-        foreach ($jobs as $job) {
-            $job->handle();
-        }
+        $this->assertSame(2, $this->handlePushed(SendBookingNotification::class));
 
         Mail::assertSent(BookingChangedMail::class, 1);
         Mail::assertSent(BookingChangedMail::class, fn (BookingChangedMail $mail): bool => $mail->hasTo($attendee->email));
@@ -676,9 +638,7 @@ final class BookingNotificationTest extends TestCase
 
         event(new BookingInvite($booking, $attendee));
 
-        $jobs = Queue::pushed(SendBookingNotification::class);
-        $this->assertCount(1, $jobs);
-        $jobs->first()->handle();
+        $this->assertSame(1, $this->handlePushed(SendBookingNotification::class));
 
         Mail::assertSent(BookingInviteMail::class, 1);
         Mail::assertNotSent(BookingChangedMail::class);
