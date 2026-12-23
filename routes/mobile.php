@@ -28,12 +28,14 @@ use App\Http\Controllers\Mobile\MoreController;
 use App\Http\Controllers\Mobile\MoreTeamsController;
 use App\Http\Controllers\Mobile\NewsController;
 use App\Http\Controllers\Mobile\NewsPostController;
+use App\Http\Controllers\Mobile\OfflinePageController;
 use App\Http\Controllers\Mobile\OfflineShellController;
 use App\Http\Controllers\Mobile\OkController;
 use App\Http\Controllers\Mobile\PassKeyController;
 use App\Http\Controllers\Mobile\QualificationsController;
 use App\Http\Controllers\Mobile\RespondToBookingController;
 use App\Http\Controllers\Mobile\SettingsController;
+use App\Http\Controllers\Mobile\WebManifestController;
 use App\Http\Middleware\ClearStickyFullSite;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -42,15 +44,28 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
+/**
+ * Documents the service worker caches must never carry a session, cookies or a CSRF token.
+ */
+$withoutSession = [
+    EncryptCookies::class,
+    AddQueuedCookiesToResponse::class,
+    StartSession::class,
+    ShareErrorsFromSession::class,
+    PreventRequestForgery::class,
+];
+
 Route::get('/m/offline', OfflineShellController::class)
     ->name('mobile.offline')
-    ->withoutMiddleware([
-        EncryptCookies::class,
-        AddQueuedCookiesToResponse::class,
-        StartSession::class,
-        ShareErrorsFromSession::class,
-        PreventRequestForgery::class,
-    ]);
+    ->withoutMiddleware($withoutSession);
+
+Route::get('/offline.html', OfflinePageController::class)
+    ->name('offline')
+    ->withoutMiddleware($withoutSession);
+
+Route::get('/site.webmanifest', WebManifestController::class)
+    ->name('mobile.manifest')
+    ->withoutMiddleware($withoutSession);
 
 Route::middleware(['auth', ClearStickyFullSite::class])->prefix('m')->name('mobile.')->group(function (): void {
     Route::get('/', HomeController::class)->name('home');
