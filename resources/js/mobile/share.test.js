@@ -79,7 +79,7 @@ describe('share sheet', () => {
         await Promise.resolve();
 
         expect(share).toHaveBeenCalledWith({ title: 'Climbing', url: SHARE.url });
-        expect(document.querySelector('dialog')?.open).toBe(false);
+        expect(document.querySelector('dialog[open]')).toBeNull();
     });
 
     it('copies the link', async () => {

@@ -141,7 +141,15 @@ export function openSheet(doc, name, prepare) {
             dialog.close();
         }
     });
-    dialog.addEventListener('close', () => setTimeout(() => dialog.remove(), 0));
+    dialog.addEventListener('close', () => {
+        const sliding = typeof dialog.getAnimations === 'function' ? dialog.getAnimations({ subtree: true }) : [];
+
+        void Promise.allSettled(sliding.map((animation) => animation.finished)).then(() => {
+            if (!dialog.open) {
+                dialog.remove();
+            }
+        });
+    });
 
     doc.body.append(dialog);
     dialog.showModal();

@@ -7,7 +7,7 @@
 {{-- Cloned by resources/js/mobile/sheet.js. Lives in the layout body, outside main, so it survives screen swaps and the offline shell. --}}
 <template data-mobile-sheet="{{ $name }}">
     <dialog aria-labelledby="mobile-sheet-{{ $name }}-heading" data-mobile-sheet="{{ $name }}"
-        class="mx-auto mt-auto mb-0 w-full max-w-lg rounded-t-2xl bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-zinc-950 shadow-xl backdrop:bg-zinc-950/40 dark:bg-zinc-900 dark:text-white">
+        class="mobile-sheet mx-auto mt-auto mb-0 w-full max-w-lg rounded-t-2xl bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-zinc-950 shadow-xl dark:bg-zinc-900 dark:text-white">
         <h2 id="mobile-sheet-{{ $name }}-heading" class="text-base font-semibold">{{ $heading }}</h2>
         <ul class="mt-3 divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-950/5 dark:divide-white/10 dark:border-white/10">
             {{ $slot }}

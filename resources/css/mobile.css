@@ -264,3 +264,46 @@ html.dark .mobile-chip--tone {
         animation: none;
     }
 }
+
+/* Bottom sheets (x-mobile.sheet): slide up on open, down on close, with the backdrop fading.
+   sheet.js waits for the close transition before removing the dialog. */
+.mobile-sheet::backdrop {
+    background-color: rgb(9 9 11 / 0.4);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .mobile-sheet,
+    .mobile-sheet::backdrop {
+        transition:
+            translate 220ms cubic-bezier(0.32, 0.72, 0, 1),
+            background-color 220ms ease-out,
+            overlay 220ms allow-discrete,
+            display 220ms allow-discrete;
+    }
+
+    .mobile-sheet {
+        translate: 0 100%;
+    }
+
+    .mobile-sheet[open] {
+        translate: 0 0;
+    }
+
+    .mobile-sheet::backdrop {
+        background-color: rgb(9 9 11 / 0);
+    }
+
+    .mobile-sheet[open]::backdrop {
+        background-color: rgb(9 9 11 / 0.4);
+    }
+
+    @starting-style {
+        .mobile-sheet[open] {
+            translate: 0 100%;
+        }
+
+        .mobile-sheet[open]::backdrop {
+            background-color: rgb(9 9 11 / 0);
+        }
+    }
+}
