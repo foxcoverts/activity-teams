@@ -313,7 +313,7 @@ class BookingPeople
     /**
      * @return array{id: string, type: string, summary: string, expires: ?string, expires_label: ?string, expires_class: string, fields: list<array{label: string, value: string}>}
      */
-    private static function qualificationLine(Qualification $qualification, ?CarbonInterface $asOf = null): array
+    public static function qualificationLine(Qualification $qualification, ?CarbonInterface $asOf = null): array
     {
         $expires = $qualification->expires_on?->toFormattedDateString();
         $expired = $qualification->isExpired($asOf);

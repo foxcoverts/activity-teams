@@ -107,7 +107,7 @@ Behind config flag `mobile.auto_switch` (`MOBILE_AUTO_SWITCH`) — **off until r
 4. **Open app** / explicit `/m` clears sticky.
 5. Installed standalone: Filament is out of scope → browser; sticky applies there as a normal mobile session.
 
-Built as `App\Http\Middleware\RedirectPhonesToMobile` on the member and Teams panels (after profile confirmation; Admin never switches). A phone is a user agent with `Mobi` that is not an iPad (`PhoneUserAgent`); tablets keep the full site. Mapped today: member Dashboard → `/m` (so a phone sign-in lands on Home), member and team Bookings lists → `/m/bookings`, team booking view → `/m/bookings/{id}`, Inbox and Inbox notices → `/m/inbox…`. Everything else stays on Filament.
+Built as `App\Http\Middleware\RedirectPhonesToMobile` on the member and Teams panels (after profile confirmation; Admin never switches). A phone is a user agent with `Mobi` that is not an iPad (`PhoneUserAgent`); tablets keep the full site. Mapped today: member Dashboard → `/m` (so a phone sign-in lands on Home), member and team Bookings lists → `/m/bookings`, team booking view → `/m/bookings/{id}`, Inbox and Inbox notices → `/m/inbox…`, Qualifications (list and view) → `/m/qualifications`. Everything else stays on Filament.
 
 On a phone, member and Teams pages that have an `/m` equivalent also show **Open on mobile site** in the panel footer (`OpenOnMobileLink`, a `FOOTER` render hook). It reads the same map, so new mappings get the link without page changes. It matters most while View full site is sticky or the flag is off.
 
@@ -203,7 +203,8 @@ Timing: **MVP** · **Soon** · **Later** · **Filament-only**. Roles follow [sto
 | Team overview | Light | **Soon** |
 | Profile / emergency (edit) | Annual confirm banner sooner | **Soon** / **Later** |
 | Logbook | Quick “log from booking” sooner | **Soon** / **Later** |
-| My keys / own quals | Self lists; booking-linked key read sooner | **Soon** / **Later** |
+| Own quals | Self list at `/m/qualifications` | **Done** |
+| My keys | Self lists; booking-linked key read sooner | **Soon** / **Later** |
 | News read | Inbox deep links matter | **Soon** (before or with self quals list) |
 | Report incident | Reliably reachable on most member/teams screens; `/m` and Filament | **MVP access** (More always; prefer durable overflow). Native form can follow; Filament OK initially |
 | Notification prefs | | **Later** |
@@ -366,7 +367,7 @@ Rule: anything in today’s Member panel nav (or Account user-menu cluster) appe
 | **Inbox** | Personal | Inbox tab root only | Optional Filament link on landing |
 | **My keys** | Personal | More → My keys | Stub OK |
 | **Logbook** | Personal | More → Logbook | Stub OK |
-| **Qualifications** | Personal | More → Qualifications | Filament link OK; native Later |
+| **Qualifications** | Personal | More → Qualifications (`/m/qualifications`) | Native read: own quals, Current then Expired, cards as on the person screen; Open on full site at the foot |
 | **Report an incident** | Personal | Always in More (+ prefer durable shortcut) | Safety > polish; Filament OK initially |
 | **Account (cluster)** | User menu / `/account/` | More → Account → option list | App cluster even when rows Filament-exit. Later: avatar/name summary header |
 | **Help** | Resource + user menu | **Omit** unless app-only tours exist | Filament tours don’t help from `/m` |

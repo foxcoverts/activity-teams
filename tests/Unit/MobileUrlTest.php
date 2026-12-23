@@ -42,6 +42,8 @@ final class MobileUrlTest extends TestCase
         yield 'bookings' => ['/bookings?tab=invites', '/m/bookings'];
         yield 'inbox' => ['/inbox', '/m/inbox'];
         yield 'inbox notice' => ['/inbox/01noticeulid00000000000000', '/m/inbox/01noticeulid00000000000000'];
+        yield 'qualifications' => ['/qualifications', '/m/qualifications'];
+        yield 'qualification view' => ['/qualifications/01qualulid0000000000000000', '/m/qualifications'];
     }
 
     public function test_booking_edit_and_create_stay_on_filament(): void

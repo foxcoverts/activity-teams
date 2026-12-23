@@ -3,6 +3,7 @@
 namespace App\Support\Mobile;
 
 use App\Filament\Member\Resources\Bookings\BookingResource;
+use App\Filament\Member\Resources\Qualifications\QualificationResource;
 use App\Models\Booking;
 
 /**
@@ -137,6 +138,10 @@ final class MobileUrl
             return '/m/inbox/'.$matches[1];
         }
 
+        if (preg_match('#^/qualifications(/[^/]+)?$#', $path) === 1) {
+            return '/m/qualifications';
+        }
+
         return match ($path) {
             '/dashboard' => '/m',
             '/bookings' => '/m/bookings',
@@ -166,11 +171,11 @@ final class MobileUrl
             return self::filamentBooking($booking);
         }
 
-        if ($path === '/m/bookings') {
-            return BookingResource::getUrl(panel: 'member');
-        }
-
-        return null;
+        return match ($path) {
+            '/m/bookings' => BookingResource::getUrl(panel: 'member'),
+            '/m/qualifications' => QualificationResource::getUrl(panel: 'member'),
+            default => null,
+        };
     }
 
     /**

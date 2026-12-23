@@ -75,9 +75,9 @@ class MoreController extends Controller
                 ],
                 [
                     'label' => __('Qualifications'),
-                    'url' => QualificationResource::getUrl(panel: 'member'),
+                    'url' => route('mobile.qualifications'),
                     'icon' => QualificationResource::ICON,
-                    'external' => true,
+                    'external' => false,
                 ],
                 [
                     'label' => __('Settings'),
