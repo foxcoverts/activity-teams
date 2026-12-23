@@ -83,18 +83,18 @@ class PassKeyTour implements Tour
             return Key::query()
                 ->relevantTo($tenant)
                 ->get()
-                ->contains(fn (Key $key): bool => $user->can('pass', $key) && $key->hasPassDestination());
+                ->contains(fn (Key $key): bool => $user->can('pass', $key) && $key->passRecipients()->isNotEmpty());
         }
 
         return Key::query()
             ->where('holder_id', $user->getKey())
             ->get()
-            ->contains(fn (Key $key): bool => $user->can('pass', $key) && $key->hasPassDestination());
+            ->contains(fn (Key $key): bool => $user->can('pass', $key) && $key->passRecipients()->isNotEmpty());
     }
 
     public function unavailableHint(User $user, ?string $pageClass): ?string
     {
-        return __('This tour needs a key you can pass on.');
+        return __('This tour needs a key you can pass to another member.');
     }
 
     public function overlayClickBehavior(): TourOverlayClickBehavior
@@ -111,7 +111,7 @@ class PassKeyTour implements Tour
             TourStep::make(
                 null,
                 __('Keys'),
-                __('Keys show here. Passing moves responsibility to someone else or the cupboard.'),
+                __('Keys show here. Pass hands one to another member; Return to cupboard puts it back.'),
             ),
             TourStep::make(
                 'member.keys.list',
@@ -130,7 +130,7 @@ class PassKeyTour implements Tour
             TourStep::softModal(
                 TourEnsure::PassModalOpen,
                 __('Who receives it'),
-                __('Choose the cupboard or a member. Stop before confirming if you are only exploring — Confirm really passes the key.'),
+                __('Choose who has it next. Stop before confirming if you are only exploring — Confirm really passes the key.'),
                 'bottom',
             ),
             TourStep::make(

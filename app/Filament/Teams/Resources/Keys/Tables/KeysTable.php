@@ -3,6 +3,7 @@
 namespace App\Filament\Teams\Resources\Keys\Tables;
 
 use App\Filament\Keys\PassKeyAction;
+use App\Filament\Keys\ReturnKeyToCupboardAction;
 use App\Filament\Support\Tables\PersonColumn;
 use App\Filament\Teams\Resources\Keys\KeyResource;
 use App\Models\Key;
@@ -65,6 +66,7 @@ class KeysTable
             ->recordActions([
                 ViewAction::make(),
                 PassKeyAction::make(),
+                ReturnKeyToCupboardAction::make(),
             ])
             ->toolbarActions([]);
     }

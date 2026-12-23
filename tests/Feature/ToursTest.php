@@ -1062,6 +1062,7 @@ final class ToursTest extends TestCase
         $team->venues()->sync([$venue->id]);
         $lock = Lock::factory()->requiredFor($activity, $venue)->create();
         Key::factory()->heldBy($manager)->unlocks($lock)->create();
+        User::factory()->teamMember($team)->create();
 
         $this->actingAs($manager);
         Filament::setCurrentPanel('teams');

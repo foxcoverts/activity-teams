@@ -306,7 +306,40 @@ final class KeyPassTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    public function test_the_pass_picker_shows_names_without_emails_and_separates_the_cupboard(): void
+    public function test_a_holder_returns_a_ring_to_the_cupboard_from_its_own_action(): void
+    {
+        Notification::fake();
+
+        [$team, $key] = $this->climbingTeam();
+        $manager = User::factory()->teamManager($team)->create();
+        $holder = User::factory()->teamMember($team)->create();
+        $ring = $this->heldRing($holder, $key);
+
+        Filament::setCurrentPanel('member');
+        $this->actingAs($holder);
+
+        Livewire::test(MemberListKeys::class)
+            ->assertActionVisible(TestAction::make('returnToCupboard')->table($ring))
+            ->callAction(TestAction::make('returnToCupboard')->table($ring));
+
+        $this->assertNull($ring->fresh()->holder_id);
+        Notification::assertSentTo($manager, KeyReturnedToCupboardNotification::class);
+    }
+
+    public function test_a_ring_nobody_else_can_hold_offers_only_the_cupboard(): void
+    {
+        $holder = User::factory()->teamMember()->create();
+        $ring = Key::factory()->heldBy($holder)->create();
+
+        Filament::setCurrentPanel('member');
+        $this->actingAs($holder);
+
+        Livewire::test(MemberListKeys::class)
+            ->assertActionHidden(TestAction::make('pass')->table($ring))
+            ->assertActionVisible(TestAction::make('returnToCupboard')->table($ring));
+    }
+
+    public function test_the_pass_picker_lists_only_members_by_name_without_emails(): void
     {
         [$team, $key] = $this->climbingTeam();
         $manager = User::factory()->teamManager($team)->create();
@@ -324,14 +357,12 @@ final class KeyPassTest extends TestCase
             ->mountTableAction('pass', $ring)
             ->assertSchemaComponentExists('holder_id', checkComponentUsing: function (Select $select) use ($receiver, $holder): bool {
                 $options = $select->getOptions();
-                $members = $options[__('Members')] ?? [];
-                $cupboard = $options[__('Cupboard')] ?? [];
-                $label = $members[(string) $receiver->id] ?? null;
+                $label = $options[(string) $receiver->id] ?? null;
 
-                return ($cupboard[Key::CUPBOARD] ?? null) === __('In the cupboard')
+                return ! isset($options[Key::CUPBOARD])
                     && $label === Person::optionLabel($receiver)
                     && ! str_contains($label, 'alex-receiver@example.com')
-                    && ! isset($members[(string) $holder->id]);
+                    && ! isset($options[(string) $holder->id]);
             });
     }
 

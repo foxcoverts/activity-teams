@@ -30,10 +30,6 @@ class PassKeyAction
                     ->label(__('Pass to'))
                     ->options(fn (Key $record): array => $record->passOptions())
                     ->getOptionLabelUsing(function (?string $value): ?string {
-                        if ($value === Key::CUPBOARD) {
-                            return __('In the cupboard');
-                        }
-
                         $person = Person::resolveId($value);
 
                         return $person instanceof User
@@ -48,11 +44,7 @@ class PassKeyAction
                 $user = auth()->user();
                 abort_unless($user instanceof User, 403);
 
-                $holderId = ($data['holder_id'] ?? null) === Key::CUPBOARD
-                    ? null
-                    : (string) $data['holder_id'];
-
-                (new PassKey)($user, $record, $holderId);
+                (new PassKey)($user, $record, (string) $data['holder_id']);
             })
             ->successRedirectUrl(fn (): ?string => Filament::getCurrentPanel()?->getId() === 'member'
                 ? MemberKeyResource::getUrl('index')
@@ -65,6 +57,6 @@ class PassKeyAction
 
         return $user instanceof User
             && $user->can('pass', $record)
-            && $record->hasPassDestination();
+            && $record->passRecipients()->isNotEmpty();
     }
 }

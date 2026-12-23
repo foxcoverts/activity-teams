@@ -238,29 +238,17 @@ class Key extends Model
     }
 
     /**
-     * @return array<string, string|array<string, string>>
+     * Members this key can be passed to; returning it to the cupboard is a separate action.
+     *
+     * @return array<string, string>
      */
     public function passOptions(): array
     {
-        $options = [];
-
-        if ($this->holder_id !== null) {
-            $options[__('Cupboard')] = [
-                self::CUPBOARD => __('In the cupboard'),
-            ];
-        }
-
-        $members = $this->passRecipients()
+        return $this->passRecipients()
             ->mapWithKeys(fn (User $user): array => [
                 (string) $user->getKey() => Person::optionLabel($user),
             ])
             ->all();
-
-        if ($members !== []) {
-            $options[__('Members')] = $members;
-        }
-
-        return $options;
     }
 
     public function canBePassedTo(?string $holderId): bool
