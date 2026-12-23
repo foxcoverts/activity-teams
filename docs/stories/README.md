@@ -55,6 +55,15 @@ A person may belong to several teams with different membership roles on each.
 | --- | --- | --- |
 | **Assignee** | Sole person on a task (`task_user`) with a response status (Needs action, Accepted, Declined, …). Parallel to booking **Attendee**, not a multi-person guest list ([US-79](US-79-task-assignees-and-imip.md)). | Respond to / complete that task when allowed; task view Accept/Decline; assignee mail and calendar channel. Assignment is team members only today (unlike booking guests). Does **not** by itself grant team-wide member or manager powers. |
 
+### Role order on a booking
+
+On a booking, **Attendee < Lead instructor < Manager** (team manager of the booking's team). Each role sees at least what the role before it sees, on every client. A difference needs a stated reason, and only these qualify:
+
+- **The viewer's own relationship to the booking:** their own response, the lead's step-down warning, their own nudges and to-do lists (such as Debriefs due), and offline copies of bookings they are attending.
+- **Preview modes:** for example the manager's **View as member** timeline, which shows what a non-lead member sees.
+
+A manager seeing what the lead sees does not make it a manager-only feature. **System admin** is not part of this order ([US-49](US-49-system-administration.md)).
+
 In-app tour classes live under `App\Tours\{Role}\` with KEY prefixes that match these roles (User, Oversight, System admin, Member, Manager, Attendee, Lead instructor, Assignee). **Parent** is a membership role but has no tour audience yet. Capability badges and outside contacts do not get tour folders.
 
 ### Related states (not roles)

@@ -7,9 +7,12 @@ namespace Tests\Feature;
 use App\Enums\BookingAttendeeStatus;
 use App\Enums\WeatherCondition;
 use App\Filament\Member\Resources\Bookings\BookingResource;
+use App\Models\Activity;
+use App\Models\Audience;
 use App\Models\Booking;
 use App\Models\BookingDebrief;
 use App\Models\EquipmentSet;
+use App\Models\Qualification;
 use App\Models\Team;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -102,6 +105,33 @@ final class MobileBookingDataTest extends TestCase
         $this->getJson(route('mobile.data.booking', $booking))
             ->assertOk()
             ->assertJsonPath('booking.debrief', null);
+    }
+
+    public function test_a_manager_sees_who_is_qualified_as_the_lead_does_but_an_attendee_does_not(): void
+    {
+        $team = Team::factory()->create();
+        $manager = User::factory()->teamManager($team)->create();
+        $attendee = User::factory()->teamMember($team)->create();
+        $qualified = User::factory()->teamMember($team)->create();
+        $activity = Activity::factory()->withAudience(Audience::factory()->create(), [
+            ['kind' => 'mountain_training', 'criteria' => ['award' => 'Climbing Wall Instructor']],
+        ])->create();
+        $booking = Booking::factory()->forTeam($team)->confirmed()->create(['activity_id' => $activity->getKey()]);
+        Qualification::factory()->forMember($qualified)->mountainTraining()->create();
+        foreach ([$attendee, $qualified] as $person) {
+            $booking->attendees()->attach($person->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
+        }
+
+        $this->actingAs($manager)
+            ->getJson(route('mobile.data.booking', $booking))
+            ->assertOk()
+            ->assertJsonPath('booking.guest_list.show_qualified', true)
+            ->assertJsonFragment(['id' => (string) $qualified->getKey(), 'qualified' => true]);
+
+        $this->actingAs($attendee)
+            ->getJson(route('mobile.data.booking', $booking))
+            ->assertOk()
+            ->assertJsonPath('booking.guest_list.show_qualified', false);
     }
 
     public function test_outsider_cannot_read_mobile_booking_data(): void

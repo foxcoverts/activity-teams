@@ -160,7 +160,9 @@ High data parity for key reads; not a Filament widget clone. Push screens OK.
 
 **Defer:** whole-team directory; live weather/maps; activity timeline; offline writes; desktop-only density.
 
-**Since MVP:** guest rows show Under 18 and Parent as Filament does (Parent only when not qualified), and a completed debrief shows as a `<details>` section after the guest list, closed by default, with the summary "Debrief: completed by {name}, {date}". It uses the same gate as the Filament booking view (team Debrief feature on and a debrief exists) and is part of the detail payload, so it renders offline too. `/m` starts without manager-only features, such as the original activity behind a custom label. Those stay on the full site until the product owner decides to add one to `/m`.
+**Since MVP:** guest rows show Under 18 and Parent as Filament does (Parent only when not qualified), and a completed debrief shows as a `<details>` section after the guest list, closed by default, with the summary "Debrief: completed by {name}, {date}". It uses the same gate as the Filament booking view (team Debrief feature on and a debrief exists) and is part of the detail payload, so it renders offline too. `/m` starts without manager-only features, such as the original activity behind a custom label. Those stay on the full site until the product owner decides to add one to `/m`. A manager still sees at least what the lead sees ([role order](stories/README.md#role-order-on-a-booking)): the guest list shows Qualified and Key holder to the lead or a team manager.
+
+**For the timeline slice:** the Filament member-audience filter hides lead instructor notes changes unless the viewer is the lead (`TimelineView::viewerIsLead()`). That is right for the manager's View as member preview, but `/m` has no manager audience, so when the filter moves into `App\Support` the `/m` caller must treat a team manager like the lead.
 
 Product bar: offline = same mobile PWA with fewer actions — not a bare utility page.
 

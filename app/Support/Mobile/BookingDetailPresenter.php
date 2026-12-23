@@ -258,7 +258,7 @@ final class BookingDetailPresenter
             $attendees,
             $visibleStatuses,
             includeSuspended: $isManager,
-            includeAccessDetails: $isLead,
+            includeAccessDetails: $isLead || $isManager,
         );
 
         $groups = array_map(function (array $group) use ($booking): array {
@@ -306,8 +306,8 @@ final class BookingDetailPresenter
 
         return [
             'groups' => $groups,
-            'show_qualified' => $isLead && $roster['show_qualified'],
-            'show_keys' => $isLead && $roster['show_keys'],
+            'show_qualified' => $roster['show_qualified'],
+            'show_keys' => $roster['show_keys'],
         ];
     }
 }
