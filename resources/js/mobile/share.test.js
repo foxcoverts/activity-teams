@@ -128,6 +128,12 @@ describe('share sheet', () => {
         expect(JSON.parse(document.getElementById('share').getAttribute('data-share')).url).toBe(SHARE.url);
     });
 
+    it('opens a sheet that belongs to the page, not the template’s inert document', () => {
+        tap(document.getElementById('share'));
+
+        expect(document.querySelector('dialog').ownerDocument).toBe(document);
+    });
+
     it('names the calendar file after the booking', () => {
         expect(calendarFileName('Climbing: Tower Wall!')).toBe('climbing-tower-wall.ics');
         expect(calendarFileName('???')).toBe('booking.ics');

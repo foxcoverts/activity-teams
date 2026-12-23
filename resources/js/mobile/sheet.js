@@ -118,7 +118,8 @@ export function openSheet(doc, name, prepare) {
         return null;
     }
 
-    const dialog = /** @type {DocumentFragment} */ (template.content.cloneNode(true)).querySelector('dialog');
+    // importNode, not cloneNode: a clone stays owned by the template's inert document (no body, no window).
+    const dialog = doc.importNode(template.content, true).querySelector('dialog');
 
     if (!(dialog instanceof HTMLDialogElement)) {
         return null;
