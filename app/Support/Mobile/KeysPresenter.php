@@ -34,7 +34,7 @@ final readonly class KeysPresenter
     }
 
     /**
-     * @return array{id: string, name: string, unlocks: list<string>, pass: array{can_pass: bool, url: string, options: list<SelectOption>}}
+     * @return array{id: string, name: string, unlocks: list<string>, pass: array{can_pass: bool, url: string, cupboard: bool, members: list<SelectOption>}}
      */
     public function one(Key $key): array
     {
@@ -47,7 +47,8 @@ final readonly class KeysPresenter
             'pass' => [
                 'can_pass' => $canPass,
                 'url' => route('mobile.keys.pass', $key),
-                'options' => $canPass ? $this->passOptions($key) : [],
+                'cupboard' => $canPass && $key->holder_id !== null,
+                'members' => $canPass ? $this->memberOptions($key) : [],
             ],
         ];
     }
@@ -58,33 +59,20 @@ final readonly class KeysPresenter
     }
 
     /**
-     * Same choices as the Filament pass action, as plain-named options with avatars.
+     * Members the key can go to (the Filament action's Members group), with avatars for a later enhancer.
      *
      * @return list<SelectOption>
      */
-    public function passOptions(Key $key): array
+    public function memberOptions(Key $key): array
     {
-        $options = [];
-
-        if ($key->holder_id !== null) {
-            $options[] = new SelectOption(
-                value: Key::CUPBOARD,
-                label: __('In the cupboard'),
-                group: __('Cupboard'),
-                icon: 'heroicon-o-archive-box',
-            );
-        }
-
-        foreach ($key->passRecipients() as $recipient) {
-            $options[] = new SelectOption(
+        return $key->passRecipients()
+            ->map(fn (User $recipient): SelectOption => new SelectOption(
                 value: (string) $recipient->getKey(),
                 label: (string) $recipient->name,
-                group: __('Members'),
                 avatarUrl: Avatars::userUrl($recipient, 64),
-            );
-        }
-
-        return $options;
+            ))
+            ->values()
+            ->all();
     }
 
     public function holds(Key $key): bool

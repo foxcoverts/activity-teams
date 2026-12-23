@@ -98,7 +98,7 @@ final class MobileKeysTest extends TestCase
             ->assertSeeHtml('href="'.route('mobile.keys').'"');
     }
 
-    public function test_key_screen_offers_pass_with_native_options_and_rich_json(): void
+    public function test_key_screen_offers_a_member_list_and_a_cupboard_button(): void
     {
         [$team, $lock] = $this->climbingTeam();
         $holder = User::factory()->teamMember($team)->create();
@@ -108,12 +108,13 @@ final class MobileKeysTest extends TestCase
         $response = $this->actingAs($holder)
             ->get(route('mobile.keys.show', $key))
             ->assertOk()
-            ->assertSeeHtml('data-mobile-key-pass')
+            ->assertSeeHtml('data-mobile-key-pass-member')
+            ->assertSeeHtml('data-mobile-key-pass-cupboard')
             ->assertSeeHtml('action="'.route('mobile.keys.pass', $key).'"')
-            ->assertSeeHtml('<optgroup label="'.__('Cupboard').'">')
-            ->assertSeeHtml('value="'.Key::CUPBOARD.'"')
             ->assertSeeHtml('value="'.$receiver->id.'"')
-            ->assertSee('Alex Receiver');
+            ->assertSee('Alex Receiver')
+            ->assertSee(__('Return to cupboard'))
+            ->assertDontSeeHtml('<optgroup');
 
         $this->assertMatchesRegularExpression(
             '/<script type="application\/json" data-mobile-select-options>.*"avatar_url":"[^"]+".*<\/script>/s',
@@ -123,8 +124,9 @@ final class MobileKeysTest extends TestCase
         $this->getJson(route('mobile.data.keys.show', $key))
             ->assertOk()
             ->assertJsonPath('key.pass.can_pass', true)
-            ->assertJsonPath('key.pass.options.0.value', Key::CUPBOARD)
-            ->assertJsonPath('key.pass.options.1.label', 'Alex Receiver');
+            ->assertJsonPath('key.pass.cupboard', true)
+            ->assertJsonCount(1, 'key.pass.members')
+            ->assertJsonPath('key.pass.members.0.label', 'Alex Receiver');
     }
 
     public function test_key_without_interested_teams_can_only_go_back_to_the_cupboard(): void
@@ -133,11 +135,15 @@ final class MobileKeysTest extends TestCase
         $key = Key::factory()->heldBy($member)->create();
 
         $this->actingAs($member)
-            ->getJson(route('mobile.data.keys.show', $key))
+            ->get(route('mobile.keys.show', $key))
             ->assertOk()
-            ->assertJsonPath('key.pass.can_pass', true)
-            ->assertJsonCount(1, 'key.pass.options')
-            ->assertJsonPath('key.pass.options.0.value', Key::CUPBOARD);
+            ->assertSeeHtml('data-mobile-key-pass-cupboard')
+            ->assertDontSeeHtml('data-mobile-key-pass-member');
+
+        $this->getJson(route('mobile.data.keys.show', $key))
+            ->assertOk()
+            ->assertJsonPath('key.pass.cupboard', true)
+            ->assertJsonCount(0, 'key.pass.members');
     }
 
     public function test_holder_passes_the_key_to_a_member(): void
