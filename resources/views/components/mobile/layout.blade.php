@@ -118,6 +118,9 @@
         </header>
 
         <main class="mobile-main mx-auto w-full max-w-lg flex-1 px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))]">
+            @if (! $offline && filled(session('status')))
+                <span hidden data-mobile-flash>{{ session('status') }}</span>
+            @endif
             {{ $slot }}
         </main>
 

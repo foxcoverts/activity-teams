@@ -2,6 +2,7 @@ import { getAppearance, syncAppearanceControls } from './appearance.js';
 import { refreshConnectivityChrome, setOfflineState } from './connectivity.js';
 import { syncDirectionsControls } from './directions.js';
 import { selectTab } from './tab-bar.js';
+import { showFlashes } from './toast.js';
 
 const NAV_KEY = 'mobile.nav';
 const STATE_KEY = 'mobileNav';
@@ -532,6 +533,10 @@ export function initMobileNavigation({
             }
         } else {
             apply();
+        }
+
+        if (id === visitId) {
+            void showFlashes(doc);
         }
     };
 
