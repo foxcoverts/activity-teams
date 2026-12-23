@@ -45,15 +45,10 @@ use App\Support\InboundReviewNudge;
 use App\Support\MailPreference;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
-use Illuminate\Contracts\Mail\Factory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Mail\Mailer;
-use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
-use Symfony\Component\Mailer\SentMessage;
-use Symfony\Component\Mime\Email;
 use Tests\TestCase;
 
 final class InboxDigestTest extends TestCase
@@ -80,21 +75,10 @@ final class InboxDigestTest extends TestCase
 
         resolve(CombinedDigest::class)->send($manager);
 
-        $mailer = resolve(Factory::class)->mailer();
-        $this->assertInstanceOf(Mailer::class, $mailer);
-        $transport = $mailer->getSymfonyTransport();
-        $this->assertInstanceOf(ArrayTransport::class, $transport);
-
-        $sent = $transport->messages();
+        $sent = $this->sentEmails();
         $this->assertCount(1, $sent);
-        $sentMessage = $sent->first();
-        $this->assertInstanceOf(SentMessage::class, $sentMessage);
-        $message = $sentMessage->getOriginalMessage();
-        $this->assertInstanceOf(Email::class, $message);
-        $this->assertStringContainsString('Email delivery failed', $message->getSubject());
-        $html = $message->getHtmlBody();
-        $this->assertIsString($html);
-        $this->assertStringContainsString('Bounced Member', $html);
+        $this->assertStringContainsString('Email delivery failed', $sent[0]->getSubject());
+        $this->assertStringContainsString('Bounced Member', $this->emailHtml($sent[0]));
 
         $row = $manager->notifications()->first();
         $this->assertNull($row->read_at);

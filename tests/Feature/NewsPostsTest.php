@@ -29,9 +29,7 @@ use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
-use Illuminate\Contracts\Mail\Factory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
@@ -756,13 +754,9 @@ final class NewsPostsTest extends TestCase
 
         resolve(CombinedDigest::class)->send($member);
 
-        /** @var ArrayTransport $transport */
-        $transport = resolve(Factory::class)->mailer()->getSymfonyTransport();
-
-        $sent = $transport->messages();
+        $sent = $this->sentEmails();
         $this->assertCount(1, $sent);
-        $message = $sent->first()->getOriginalMessage();
-        $this->assertStringContainsString('Digest news', $message->getSubject());
+        $this->assertStringContainsString('Digest news', $sent[0]->getSubject());
         $row = $member->notifications()->first();
         $this->assertNull($row->read_at);
         $this->assertInstanceOf(Carbon::class, $row->digest_notified_at);

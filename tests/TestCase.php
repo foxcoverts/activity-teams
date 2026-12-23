@@ -7,10 +7,13 @@ namespace Tests;
 use App\Models\Team;
 use Filament\Facades\Filament;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Contracts\Mail\Factory;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Foundation\Testing\WithCachedConfig;
 use Illuminate\Foundation\Testing\WithCachedRoutes;
+use Illuminate\Mail\Mailer;
+use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Sleep;
 use Illuminate\Testing\TestResponse;
@@ -19,6 +22,8 @@ use Livewire\Component;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Mailer\SentMessage;
+use Symfony\Component\Mime\Email;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -137,6 +142,39 @@ abstract class TestCase extends BaseTestCase
         }
 
         return trim(htmlspecialchars(json_encode(['name' => $component], JSON_THROW_ON_ERROR)), '{}');
+    }
+
+    /**
+     * Emails captured by the array mail transport, oldest first.
+     *
+     * @return list<Email>
+     */
+    protected function sentEmails(): array
+    {
+        $mailer = resolve(Factory::class)->mailer();
+        $this->assertInstanceOf(Mailer::class, $mailer);
+
+        $transport = $mailer->getSymfonyTransport();
+        $this->assertInstanceOf(ArrayTransport::class, $transport);
+
+        return $transport->messages()
+            ->map(function (mixed $sent): Email {
+                $this->assertInstanceOf(SentMessage::class, $sent);
+                $email = $sent->getOriginalMessage();
+                $this->assertInstanceOf(Email::class, $email);
+
+                return $email;
+            })
+            ->values()
+            ->all();
+    }
+
+    protected function emailHtml(Email $email): string
+    {
+        $html = $email->getHtmlBody();
+        $this->assertIsString($html);
+
+        return $html;
     }
 
     /**

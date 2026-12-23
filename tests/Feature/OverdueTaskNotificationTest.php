@@ -18,16 +18,10 @@ use App\Notifications\TaskOverdueNotification;
 use App\Support\CombinedDigest;
 use App\Support\MailPreference;
 use App\Support\OverdueTaskNudge;
-use Illuminate\Contracts\Mail\Factory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Mail\Mailer;
-use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Mail;
-use Symfony\Component\Mailer\SentMessage;
-use Symfony\Component\Mime\Email;
 use Tests\TestCase;
 
 final class OverdueTaskNotificationTest extends TestCase
@@ -138,15 +132,11 @@ final class OverdueTaskNotificationTest extends TestCase
 
         resolve(CombinedDigest::class)->sendAll();
 
-        $sent = $this->sentMessages();
+        $sent = $this->sentEmails();
         $this->assertCount(1, $sent);
-        $message = $sent->first()->getOriginalMessage();
-        $this->assertInstanceOf(Email::class, $message);
-        $this->assertSame('Task overdue: '.$task->summary, $message->getSubject());
-        $this->assertSame($this->team->mailFromAddress(), $message->getFrom()[0]->getAddress());
-        $html = $message->getHtmlBody();
-        $this->assertIsString($html);
-        $this->assertStringContainsString('Nobody is assigned to it yet.', $html);
+        $this->assertSame('Task overdue: '.$task->summary, $sent[0]->getSubject());
+        $this->assertSame($this->team->mailFromAddress(), $sent[0]->getFrom()[0]->getAddress());
+        $this->assertStringContainsString('Nobody is assigned to it yet.', $this->emailHtml($sent[0]));
 
         $row = $this->overdueRows($this->manager)->sole();
         $this->assertNull($row->read_at);
@@ -175,22 +165,8 @@ final class OverdueTaskNotificationTest extends TestCase
 
         resolve(CombinedDigest::class)->sendAll();
 
-        $this->assertCount(0, $this->sentMessages());
+        $this->assertSame([], $this->sentEmails());
         $this->assertSame(1, $this->overdueRows($assignee)->whereNull('read_at')->count());
-    }
-
-    /**
-     * @return Collection<int, SentMessage>
-     */
-    private function sentMessages(): Collection
-    {
-        $mailer = resolve(Factory::class)->mailer();
-        $this->assertInstanceOf(Mailer::class, $mailer);
-
-        $transport = $mailer->getSymfonyTransport();
-        $this->assertInstanceOf(ArrayTransport::class, $transport);
-
-        return $transport->messages();
     }
 
     private function overdueTask(?User $assignee = null, TaskAttendeeStatus $status = TaskAttendeeStatus::Accepted): Task

@@ -11,10 +11,8 @@ use App\Notifications\EmailAuthenticationCodeNotification;
 use App\Support\OtpTokenHeader;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Facades\Filament;
-use Illuminate\Contracts\Mail\Factory;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -92,9 +90,9 @@ final class TwoFactorAuthenticationTest extends TestCase
 
         $user->notify(new EmailAuthenticationCodeNotification('146084', 4));
 
-        /** @var ArrayTransport $transport */
-        $transport = resolve(Factory::class)->mailer()->getSymfonyTransport();
-        $sent = $transport->messages()->last()->getOriginalMessage();
+        $sentEmails = $this->sentEmails();
+        $sent = end($sentEmails);
+        $this->assertNotFalse($sent);
 
         $this->assertSame('"146084"; origin="https://example.com"', $sent->getHeaders()->getHeaderBody(OtpTokenHeader::NAME));
     }
