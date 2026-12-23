@@ -9,7 +9,7 @@
     $filamentUrl = MobileUrl::fullSite($detail['filament_url']);
 @endphp
 
-<x-mobile.layout :title="$title" :tab="$tab" :backUrl="$backUrl">
+<x-mobile.layout :title="$title" :tab="$tab" :backUrl="$backUrl" :share="$detail['share']">
     <div class="space-y-6" data-mobile-booking data-mobile-booking-url="{{ route('mobile.data.booking', $booking) }}">
         <section class="space-y-3 rounded-xl border border-zinc-950/5 bg-white p-4 dark:border-white/10 dark:bg-zinc-900">
             <div class="space-y-1">

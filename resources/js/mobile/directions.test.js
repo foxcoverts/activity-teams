@@ -54,17 +54,17 @@ describe('directions button', () => {
         vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(IPHONE);
         localStorage.clear();
         document.body.innerHTML = `
-            <template data-mobile-directions-sheet>
-                <dialog data-directions-sheet>
+            <template data-mobile-sheet="directions">
+                <dialog data-mobile-sheet="directions">
                     <ul>
                         <li><a data-directions-app="google">Google Maps</a></li>
                         <li><a data-directions-app="waze">Waze</a></li>
                         <li><a data-directions-app="apple">Apple Maps</a></li>
                         <li><a data-directions-app="geo">Choose on this phone</a></li>
-                        <li><button type="button" data-directions-copy data-label-copied="Address copied"><span data-directions-copy-label>Copy address</span></button></li>
+                        <li><button type="button" data-sheet-copy data-label-copied="Address copied"><span data-mobile-sheet-label>Copy address</span></button></li>
                     </ul>
                     <input type="checkbox" data-directions-remember>
-                    <button type="button" data-directions-cancel>Cancel</button>
+                    <button type="button" data-mobile-sheet-cancel>Cancel</button>
                 </dialog>
             </template>
             <a id="directions" href="${LINKS.google}" target="_blank" data-mobile-directions data-directions='${JSON.stringify(LINKS)}' data-directions-address="Tower Wall, 1 High Street, Leicester">Directions</a>
@@ -153,11 +153,11 @@ describe('directions button', () => {
         Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
 
         document.getElementById('directions').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
-        tap(document.querySelector('dialog [data-directions-copy]'));
+        tap(document.querySelector('dialog [data-sheet-copy]'));
         await Promise.resolve();
 
         expect(writeText).toHaveBeenCalledWith('Tower Wall, 1 High Street, Leicester');
-        expect(document.querySelector('dialog [data-directions-copy-label]').textContent).toBe('Address copied');
+        expect(document.querySelector('dialog [data-mobile-sheet-label]').textContent).toBe('Address copied');
     });
 
     it('lets settings show only this phone’s apps and go back to asking', () => {

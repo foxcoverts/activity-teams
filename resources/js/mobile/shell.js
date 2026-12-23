@@ -4,12 +4,14 @@ import { initDirections } from './directions.js';
 import { initMobileNavigation } from './navigate.js';
 import { bootOffline } from './offline/app.js';
 import { initPullToRefresh } from './pull-to-refresh.js';
+import { initShare } from './share.js';
 import { initTabBar } from './tab-bar.js';
 
 const NAV_KEY = 'mobile.nav';
 
 initAppearance();
 initDirections();
+initShare();
 initPullToRefresh();
 initTabBar();
 initMobileNavigation();

@@ -26,4 +26,4 @@ As a member on my phone, I want a simple app for what needs my attention, my boo
 
 Done. Design, slices and rollout are in [mobile-pwa.md](../mobile-pwa.md). Release is setting `MOBILE_AUTO_SWITCH=true` in production. Later work (today-anchored agenda filter, comments, tasks, calendar, profile, logbook, rollcall and debrief with an offline outbox) is listed there under After MVP and is not part of this story.
 
-Since MVP, the booking screen also shows Under 18 and Parent on guest rows and the completed debrief in a collapsed section, online and offline. Tapping the venue opens directions in the map app of the member's choice, remembered on the device if they ask; a long press also offers Copy address.
+Since MVP, the booking screen also shows Under 18 and Parent on guest rows and the completed debrief in a collapsed section, online and offline. Tapping the venue opens directions in the map app of the member's choice, remembered on the device if they ask; a long press also offers Copy address. A Share button in the booking header copies or sends the booking link and, for someone invited who has not declined, adds it to their calendar or emails them the invite.

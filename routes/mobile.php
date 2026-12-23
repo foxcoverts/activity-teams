@@ -11,6 +11,7 @@ use App\Http\Controllers\Mobile\Data\BookingPersonController as BookingPersonDat
 use App\Http\Controllers\Mobile\Data\BookingsController as BookingsDataController;
 use App\Http\Controllers\Mobile\Data\InboxController as InboxDataController;
 use App\Http\Controllers\Mobile\Data\SyncPersonalDataAcknowledgementsController;
+use App\Http\Controllers\Mobile\EmailBookingInviteController;
 use App\Http\Controllers\Mobile\FullSiteController;
 use App\Http\Controllers\Mobile\HomeController;
 use App\Http\Controllers\Mobile\InboxController;
@@ -45,6 +46,7 @@ Route::middleware(['auth', ClearStickyFullSite::class])->prefix('m')->name('mobi
     Route::get('/bookings', BookingsController::class)->name('bookings');
     Route::get('/bookings/{booking}', BookingController::class)->name('booking');
     Route::post('/bookings/{booking}/respond', RespondToBookingController::class)->name('booking.respond');
+    Route::post('/bookings/{booking}/email-invite', EmailBookingInviteController::class)->name('booking.email-invite');
     Route::get('/bookings/{booking}/people/{user}', BookingPersonController::class)->name('booking.person');
     Route::post('/bookings/{booking}/people/{user}/acknowledge', AcknowledgeBookingPersonContactController::class)
         ->name('booking.person.acknowledge');

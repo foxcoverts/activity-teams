@@ -86,7 +86,7 @@ final class MobileBookingDetailTest extends TestCase
             ->assertSeeHtml('href="https://www.google.com/maps/dir/?api=1&amp;destination=52.6362,-1.133197"')
             ->assertSeeHtml('maps.apple.com\/?daddr=52.6362,-1.133197')
             ->assertSeeHtml('data-directions-address="Tower Wall, ')
-            ->assertSeeHtml('data-mobile-directions-sheet');
+            ->assertSeeHtml('data-mobile-sheet="directions"');
 
         $this->getJson(route('mobile.data.booking', $booking))
             ->assertOk()

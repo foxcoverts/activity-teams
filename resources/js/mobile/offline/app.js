@@ -3,6 +3,7 @@ import { TransportError, createHttp } from '../cache/http.js';
 import { metaValue, owner, prune, savedAgenda, savedBooking, savedPeople, savedPerson } from '../cache/repository.js';
 import { SECTIONS, contactState, nextBoundary, personBoundaries, personOpenable } from '../cache/rules.js';
 import { openStore } from '../cache/store.js';
+import { setShare } from '../share.js';
 import { renderBookingHtml, renderListHtml, renderMessageHtml, renderPersonHtml } from './render.js';
 
 export const VIEWER_KEY = 'mobile.viewer';
@@ -54,9 +55,11 @@ export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer
     let error = null;
     let open = openSection;
 
-    const chrome = (title, backUrl) => {
+    const chrome = (title, backUrl, share = null) => {
         const heading = doc.querySelector('[data-mobile-title]');
         const back = doc.querySelector('[data-mobile-back]');
+
+        setShare(doc, share);
 
         if (heading) {
             heading.textContent = title;
@@ -142,7 +145,7 @@ export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer
 
             const people = await savedPeople(store, route.bookingId, at);
 
-            chrome(booking.title, bookingsUrl);
+            chrome(booking.title, bookingsUrl, booking.share ?? null);
             root.innerHTML = renderBookingHtml({ booking, people, now: at, copy });
             hideBrokenAvatars();
             schedule([booking.retain_until, ...[...people.values()].flatMap((person) => personBoundaries(person, []))], at);

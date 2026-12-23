@@ -8,6 +8,7 @@ use App\Enums\TeamFeature;
 use App\Models\Booking;
 use App\Models\EquipmentSet;
 use App\Models\User;
+use App\Support\BookingCalendarEligibility;
 use App\Support\BookingGuestList;
 use App\Support\BookingWhen;
 use Illuminate\Support\Str;
@@ -73,6 +74,25 @@ final class BookingDetailPresenter
             'responses' => $this->responses($booking),
             'own_response' => $this->ownResponse($booking),
             'debrief' => $this->debrief($booking),
+            'share' => $this->share($booking),
+        ];
+    }
+
+    /**
+     * The header Share sheet. The link is the canonical full-site URL, which phones open in `/m`;
+     * the calendar items only for someone who may add the booking to their calendar.
+     *
+     * @return array{title: string, url: string, calendar_url: ?string, email_invite_url: ?string}
+     */
+    private function share(Booking $booking): array
+    {
+        $calendar = BookingCalendarEligibility::allows($booking, $this->viewer);
+
+        return [
+            'title' => $booking->activityTitle(),
+            'url' => MobileUrl::filamentBooking($booking),
+            'calendar_url' => $calendar ? route('booking.show.ics', $booking) : null,
+            'email_invite_url' => $calendar ? route('mobile.booking.email-invite', $booking) : null,
         ];
     }
 
