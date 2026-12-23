@@ -44,6 +44,8 @@ final class MobileUrlTest extends TestCase
         yield 'inbox notice' => ['/inbox/01noticeulid00000000000000', '/m/inbox/01noticeulid00000000000000'];
         yield 'news' => ['/news', '/m/news'];
         yield 'team news post' => ['/teams/foxes/news/wall-reopens', '/m/news/foxes/wall-reopens'];
+        yield 'keys' => ['/keys', '/m/keys'];
+        yield 'key view' => ['/keys/01keyulid00000000000000000', '/m/keys/01keyulid00000000000000000'];
         yield 'qualifications' => ['/qualifications', '/m/qualifications'];
         yield 'qualification view' => ['/qualifications/01qualulid0000000000000000', '/m/qualifications'];
     }
@@ -66,7 +68,7 @@ final class MobileUrlTest extends TestCase
     {
         $this->assertNull(MobileUrl::toMobile('/admin/users'));
         $this->assertNull(MobileUrl::toMobile('/'));
-        $this->assertNull(MobileUrl::toMobile('/keys'));
+        $this->assertNull(MobileUrl::toMobile('/teams/foxes/keys'));
         $this->assertNull(MobileUrl::toMobile('/m/bookings/01bookingulid0000000000000'));
         $this->assertNull(MobileUrl::toMobile('https://example.com/teams/foxes/bookings/01bookingulid0000000000000'));
         $this->assertNull(MobileUrl::toMobile('mailto:lead@example.test'));
