@@ -11,6 +11,7 @@ Design reference for the **dedicated mobile PWA** at `/m`, separate from the Fil
 | **MVP** (shell, Bookings, Inbox, person / contact / roster, offline read, Home) | Done — product owner verified offline reads locally. |
 | **Auto-switch** (phones on Filament → `/m`) | Built, off. Turning on `MOBILE_AUTO_SWITCH=true` in production is the release. |
 | **Booking parity** (attendee and lead reads on the booking screen) | In progress — see [Booking screen parity](#booking-screen-parity-data). Slice 1 shipped: Under 18 and Parent on guest rows and the completed debrief. Slice 2: Directions with a choice of map app. Slice 3: the header Share sheet (link and calendar). |
+| **Member reads** (News, Qualifications, My keys + Pass key) | Done — native `/m` screens with `/m/data` routes, online only; their Filament URLs map to `/m`. |
 | **After MVP** (agenda filter, comments, tasks, calendar, profile, team directory, rollcall / debrief) | Not started — see [After MVP](#after-mvp) and [Beyond MVP](#beyond-mvp--tiered-cache-and-write-outbox). |
 
 ## Product decision

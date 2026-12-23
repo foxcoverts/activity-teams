@@ -13,7 +13,7 @@ As a member on my phone, I want a simple app for what needs my attention, my boo
 ## Acceptance criteria
 
 - The app lives at `/m` on the same site and sign-in as the full site. It can be added to the home screen and opens on Home. Tabs are Home, Bookings, Inbox and More.
-- Home shows the same sections as the member dashboard ([US-69](US-69-member-dashboard.md) to [US-74](US-74-dashboard-latest-news.md)). Booking rows open the booking in the app. Debriefs, tasks, news and teams open on the full site. My Teams lists only teams the member belongs to.
+- Home shows the same sections as the member dashboard ([US-69](US-69-member-dashboard.md) to [US-74](US-74-dashboard-latest-news.md)). Booking rows and the latest news open in the app. Debriefs, tasks and teams open on the full site. My Teams lists only teams the member belongs to.
 - A member can open a booking, see its details and guest list as policy allows, and respond (yes, maybe, no). A lead instructor stepping down is asked to confirm.
 - On the day, the lead instructor (and an attending manager, for the lead's phone) can open people from the guest list. Contact and emergency details follow [US-18](US-18-lead-instructor-contact-access.md) / [US-19](US-19-participant-lead-contact-access.md), behind the [US-58](US-58-personal-data-viewing-acknowledgement.md) acknowledgement. Leads also see qualifications and keys ([US-52](US-52-lead-instructor-session-roster.md)).
 - The inbox lists notices and opens them in the app when the destination is there, otherwise on the full site.
