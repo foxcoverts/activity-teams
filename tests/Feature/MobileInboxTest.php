@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Enums\TaskAttendeeStatus;
 use App\Filament\Member\Pages\NotificationSettings;
 use App\Models\Booking;
 use App\Models\NewsPost;
+use App\Models\Task;
+use App\Models\TaskAttendance;
+use App\Models\Team;
 use App\Models\User;
 use App\Notifications\BookingInvitationNotification;
 use App\Notifications\NewsPublishedNotification;
+use App\Notifications\TaskInvitationNotification;
 use App\Support\Mobile\StickyFullSite;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -61,14 +66,37 @@ final class MobileInboxTest extends TestCase
         $this->assertFalse(StickyFullSite::enabled());
     }
 
-    public function test_opening_an_unmapped_notice_exits_to_full_site_with_sticky(): void
+    public function test_opening_a_news_notice_stays_on_mobile(): void
     {
         $member = User::factory()->teamMember()->create();
         $team = $member->teams()->firstOrFail();
         $post = NewsPost::factory()->forTeam($team)->published()->create([
-            'title' => 'Mobile inbox news exit',
+            'title' => 'Mobile inbox news',
         ]);
         $member->notify(new NewsPublishedNotification($post));
+
+        $row = $member->notifications()->firstOrFail();
+
+        $this->actingAs($member);
+
+        $this->get(route('mobile.inbox.show', $row))
+            ->assertRedirect('/m/news/'.$team->slug.'/'.$post->slug);
+
+        $this->assertFalse(StickyFullSite::enabled());
+        $this->assertInstanceOf(Carbon::class, $row->fresh()->read_at);
+    }
+
+    public function test_opening_an_unmapped_notice_exits_to_full_site_with_sticky(): void
+    {
+        $team = Team::factory()->withTasks()->create();
+        $member = User::factory()->teamMember($team)->create();
+        $task = Task::factory()->forTeam($team)->create();
+        TaskAttendance::query()->create([
+            'task_id' => $task->id,
+            'user_id' => $member->id,
+            'status' => TaskAttendeeStatus::NeedsAction,
+        ]);
+        $member->notify(new TaskInvitationNotification($task->fresh(['team'])));
 
         $row = $member->notifications()->firstOrFail();
         $destination = $row->destinationUrl();

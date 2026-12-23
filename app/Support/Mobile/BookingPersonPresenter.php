@@ -175,8 +175,8 @@ final class BookingPersonPresenter
         $panel = BookingPeople::panel($access->booking, $access->person, 'qualifications');
 
         return [
-            'relevant' => array_map($this->qualificationLine(...), $panel['relevant']),
-            'other' => array_map($this->qualificationLine(...), $panel['other']),
+            'relevant' => array_map(QualificationLines::forMobile(...), $panel['relevant']),
+            'other' => array_map(QualificationLines::forMobile(...), $panel['other']),
         ];
     }
 
@@ -194,21 +194,5 @@ final class BookingPersonPresenter
         return [
             'rings' => $panel['rings'],
         ];
-    }
-
-    /**
-     * @param  array<string, mixed>  $line
-     * @return array<string, mixed>
-     */
-    private function qualificationLine(array $line): array
-    {
-        $line['expires_class'] = match ($line['expires_class'] ?? '') {
-            'text-success-600 dark:text-success-400' => 'text-emerald-600 dark:text-emerald-400',
-            'text-warning-600 dark:text-warning-400' => 'text-amber-600 dark:text-amber-400',
-            'text-danger-600 dark:text-danger-400' => 'text-red-600 dark:text-red-400',
-            default => 'text-zinc-500 dark:text-zinc-400',
-        };
-
-        return $line;
     }
 }

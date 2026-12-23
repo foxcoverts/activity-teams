@@ -42,6 +42,12 @@ final class MobileUrlTest extends TestCase
         yield 'bookings' => ['/bookings?tab=invites', '/m/bookings'];
         yield 'inbox' => ['/inbox', '/m/inbox'];
         yield 'inbox notice' => ['/inbox/01noticeulid00000000000000', '/m/inbox/01noticeulid00000000000000'];
+        yield 'news' => ['/news', '/m/news'];
+        yield 'team news post' => ['/teams/foxes/news/wall-reopens', '/m/news/foxes/wall-reopens'];
+        yield 'keys' => ['/keys', '/m/keys'];
+        yield 'key view' => ['/keys/01keyulid00000000000000000', '/m/keys/01keyulid00000000000000000'];
+        yield 'qualifications' => ['/qualifications', '/m/qualifications'];
+        yield 'qualification view' => ['/qualifications/01qualulid0000000000000000', '/m/qualifications'];
     }
 
     public function test_booking_edit_and_create_stay_on_filament(): void
@@ -50,11 +56,19 @@ final class MobileUrlTest extends TestCase
         $this->assertNull(MobileUrl::toMobile('/teams/foxes/bookings/create'));
     }
 
+    public function test_news_create_and_edit_stay_on_filament(): void
+    {
+        $this->assertNull(MobileUrl::toMobile('/teams/foxes/news/create'));
+        $this->assertNull(MobileUrl::toMobile('/teams/foxes/news/wall-reopens/edit'));
+        $this->assertNull(MobileUrl::toMobile('/teams/foxes/news'));
+        $this->assertNull(MobileUrl::toMobile('/news/wall-reopens'));
+    }
+
     public function test_unmapped_and_external_urls_return_null(): void
     {
         $this->assertNull(MobileUrl::toMobile('/admin/users'));
         $this->assertNull(MobileUrl::toMobile('/'));
-        $this->assertNull(MobileUrl::toMobile('/keys'));
+        $this->assertNull(MobileUrl::toMobile('/teams/foxes/keys'));
         $this->assertNull(MobileUrl::toMobile('/m/bookings/01bookingulid0000000000000'));
         $this->assertNull(MobileUrl::toMobile('https://example.com/teams/foxes/bookings/01bookingulid0000000000000'));
         $this->assertNull(MobileUrl::toMobile('mailto:lead@example.test'));

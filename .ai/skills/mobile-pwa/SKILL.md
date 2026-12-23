@@ -52,7 +52,7 @@ description:
 
 ## Tests
 
-- PHP: the `tests/Feature/Mobile*Test.php` files (shell, data payloads, detail, person snapshot, respond, acknowledgement sync, auto-switch, URL equivalence) plus `PwaShellTest`, `OpenOnMobileLinkTest` and `OpenAppMenuItemTest`. Unit tests cover `MobileUrl`, `PhoneUserAgent` and `ChipTone`.
+- PHP: the `tests/Feature/Mobile*Test.php` files (shell, data payloads, detail, person snapshot, respond, acknowledgement sync, auto-switch, URL equivalence, news, qualifications, keys and pass key) plus `PwaShellTest`, `OpenOnMobileLinkTest` and `OpenAppMenuItemTest`. Unit tests cover `MobileUrl`, `PhoneUserAgent`, `ChipTone` and `SelectOption`.
 - JavaScript: colocated `*.test.js` files under `resources/js/mobile/`, including `navigate.test.js`, run with `vendor/bin/sail npm test`.
 - Real offline, install and service worker behaviour needs HTTPS on the phone, through a tunnel or mkcert. Plain LAN HTTP is fine for layout and online flows. See "Local phone testing" in the doc.
 
@@ -97,10 +97,18 @@ For `/m` Blade and `resources/js/mobile/*`. Prefer these over rescanning sibling
 
 - Pair every light surface/text with `dark:`. Appearance is `.dark` on `<html>` from Settings / system (`mobile.appearance`); review both modes when changing UI.
 
+**Pickers**
+
+- Every `/m` choice field uses `<x-mobile.select name label :options>` with a list of `SelectOption`. Do not hand-roll a `<select>`.
+- Build options rich even though the native select shows only text: `avatarUrl` for people, `icon` for things, `color` (a `Palette` or `HasColor` array) for tones, `description` to tell same-named options apart. `SelectOption::fromEnum()` covers enums with a label, icon and colour.
+- The component renders a native select (with `<optgroup>`s from `group`) plus a `<script type="application/json" data-mobile-select-options>` payload inside `[data-mobile-select]`.
+- Enhancement contract (not built yet): a future `resources/js/mobile/select.js` reads that JSON, hides the native select, shows a trigger and a bottom sheet with search and rich rows, and writes the chosen value back to the native select. It must re-run after each navigation swap and leave the native select working if it fails. Form submission and server validation never change.
+
 **Components / CSS entry points**
 
 - Layout: `resources/views/components/mobile/layout.blade.php`
 - Chip: `resources/views/components/mobile/chip.blade.php` + `App\Support\Mobile\ChipTone`
+- Select: `resources/views/components/mobile/select.blade.php` + `App\Support\Mobile\SelectOption` (see Pickers)
 - Shell CSS: `resources/css/mobile.css` (chips, PTR, navigation progress, view transitions, attendance bars)
 - In-place navigation: `resources/js/mobile/navigate.js`
 - Soft-refresh list HTML: `resources/js/mobile/bookings-list.js`, `inbox-list.js`

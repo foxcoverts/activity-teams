@@ -196,41 +196,35 @@
         @if ($news)
             <section class="space-y-3" data-mobile-home-section="news">
                 <h2 class="{{ $heading }}">{{ __('Latest news') }}</h2>
-                <article class="space-y-3 {{ $card }} p-4">
-                    <div class="space-y-1">
-                        <a href="{{ $news['url'] }}"
-                            class="text-base font-semibold text-zinc-950 hover:text-sky-700 dark:text-white dark:hover:text-sky-400">
-                            {{ $news['title'] }}
-                        </a>
-                        @if (filled($news['byline']))
-                            <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ $news['byline'] }}</p>
-                        @endif
-                    </div>
-                    @if ($news['is_new'] || filled($news['team_name']))
-                        <div class="flex flex-wrap items-center gap-2">
-                            @if ($news['is_new'])
-                                <x-mobile.chip :color="Palette::informative()">{{ __('New') }}</x-mobile.chip>
-                            @endif
-                            @if (filled($news['team_name']))
-                                <x-mobile.chip :color="$news['team_color']">
-                                    <x-heroicon-o-user-group class="size-3.5 shrink-0" />
-                                    {{ $news['team_name'] }}
-                                </x-mobile.chip>
+                <a href="{{ $news['url'] }}" data-mobile-nav="push" data-mobile-prefetch="never"
+                    class="flex gap-3 {{ $card }} p-4 transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800">
+                    <article class="min-w-0 flex-1 space-y-3">
+                        <div class="space-y-1">
+                            <h3 class="text-base font-semibold text-zinc-950 dark:text-white">{{ $news['title'] }}</h3>
+                            @if (filled($news['byline']))
+                                <p class="text-xs text-zinc-500 dark:text-zinc-400">{{ $news['byline'] }}</p>
                             @endif
                         </div>
-                    @endif
-                    <p class="text-sm text-zinc-700 dark:text-zinc-300">{{ $news['excerpt'] }}</p>
-                    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 pt-3 dark:border-white/10">
-                        <a href="{{ $news['url'] }}" class="{{ $link }}">
-                            {{ __('Read more...') }}
-                            <x-heroicon-o-arrow-right-start-on-rectangle class="size-5" />
-                        </a>
-                        <a href="{{ $news['all_url'] }}" class="{{ $link }}">
-                            {{ __('All news') }}
-                            <x-heroicon-o-arrow-right-start-on-rectangle class="size-5" />
-                        </a>
-                    </div>
-                </article>
+                        @if ($news['is_new'] || filled($news['team_name']))
+                            <div class="flex flex-wrap items-center gap-2">
+                                @if ($news['is_new'])
+                                    <x-mobile.chip :color="Palette::informative()">{{ __('New') }}</x-mobile.chip>
+                                @endif
+                                @if (filled($news['team_name']))
+                                    <x-mobile.chip :color="$news['team_color']">
+                                        <x-heroicon-o-user-group class="size-3.5 shrink-0" />
+                                        {{ $news['team_name'] }}
+                                    </x-mobile.chip>
+                                @endif
+                            </div>
+                        @endif
+                        <p class="text-sm text-zinc-700 dark:text-zinc-300">{{ $news['excerpt'] }}</p>
+                    </article>
+                    <x-heroicon-o-chevron-right class="mt-0.5 size-5 shrink-0 text-zinc-400 dark:text-zinc-500" />
+                </a>
+                <a href="{{ $news['all_url'] }}" data-mobile-nav="push" class="{{ $link }}">
+                    {{ __('All news') }}
+                </a>
             </section>
         @endif
     </div>

@@ -3,7 +3,11 @@
 namespace App\Support\Mobile;
 
 use App\Filament\Member\Resources\Bookings\BookingResource;
+use App\Filament\Member\Resources\Keys\KeyResource;
+use App\Filament\Member\Resources\NewsPosts\NewsPostResource;
+use App\Filament\Member\Resources\Qualifications\QualificationResource;
 use App\Models\Booking;
+use App\Models\NewsPost;
 
 /**
  * Filament (and other internal) URLs ↔ `/m` routes.
@@ -137,10 +141,24 @@ final class MobileUrl
             return '/m/inbox/'.$matches[1];
         }
 
+        if (preg_match('#^/teams/([^/]+)/news/([^/]+)$#', $path, $matches) === 1) {
+            return $matches[2] === 'create' ? null : '/m/news/'.$matches[1].'/'.$matches[2];
+        }
+
+        if (preg_match('#^/keys/([^/]+)$#', $path, $matches) === 1) {
+            return '/m/keys/'.$matches[1];
+        }
+
+        if (preg_match('#^/qualifications(/[^/]+)?$#', $path) === 1) {
+            return '/m/qualifications';
+        }
+
         return match ($path) {
             '/dashboard' => '/m',
             '/bookings' => '/m/bookings',
             '/inbox' => '/m/inbox',
+            '/news' => '/m/news',
+            '/keys' => '/m/keys',
             default => null,
         };
     }
@@ -166,11 +184,26 @@ final class MobileUrl
             return self::filamentBooking($booking);
         }
 
-        if ($path === '/m/bookings') {
-            return BookingResource::getUrl(panel: 'member');
+        if (preg_match('#^/m/news/([^/]+)/([^/]+)$#', $path, $matches) === 1) {
+            return NewsPost::query()
+                ->whereRelation('team', 'slug', $matches[1])
+                ->where('slug', $matches[2])
+                ->with('team')
+                ->first()
+                ?->memberUrl();
         }
 
-        return null;
+        if (preg_match('#^/m/keys/([^/]+)$#', $path, $matches) === 1) {
+            return KeyResource::getUrl('view', ['record' => $matches[1]], panel: 'member');
+        }
+
+        return match ($path) {
+            '/m/bookings' => BookingResource::getUrl(panel: 'member'),
+            '/m/keys' => KeyResource::getUrl(panel: 'member'),
+            '/m/news' => NewsPostResource::getUrl(panel: 'member'),
+            '/m/qualifications' => QualificationResource::getUrl(panel: 'member'),
+            default => null,
+        };
     }
 
     /**

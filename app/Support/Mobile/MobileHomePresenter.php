@@ -4,7 +4,6 @@ namespace App\Support\Mobile;
 
 use App\Enums\MembershipRole;
 use App\Filament\Member\Resources\Bookings\BookingResource;
-use App\Filament\Member\Resources\NewsPosts\NewsPostResource;
 use App\Filament\Member\Resources\Tasks\TaskResource;
 use App\Filament\Teams\Pages\Dashboard as TeamsDashboard;
 use App\Models\Booking;
@@ -20,7 +19,7 @@ use Illuminate\Support\Collection;
 
 /**
  * View payload for `/m` Home: the member dashboard sections, in the Filament order.
- * Bookings open on `/m`; tasks, debriefs, news and teams leave for the full site.
+ * Bookings and news open on `/m`; tasks, debriefs and teams leave for the full site.
  */
 final readonly class MobileHomePresenter
 {
@@ -142,20 +141,15 @@ final readonly class MobileHomePresenter
             return null;
         }
 
-        $publishedAt = $post->published_at?->timezone($this->viewer->timezoneName());
-
         return [
             'title' => (string) $post->title,
             'excerpt' => $post->excerpt(),
-            'url' => MobileUrl::fullSite($post->memberUrl()),
-            'all_url' => MobileUrl::fullSite(NewsPostResource::getUrl('index', panel: 'member')),
+            'url' => NewsPresenter::url($post),
+            'all_url' => route('mobile.news'),
             'is_new' => $dashboard->newsIsUnread($post),
             'team_name' => $post->team?->name,
             'team_color' => $post->team?->brandColor()->getColor(),
-            'byline' => implode(' · ', array_filter([
-                $post->author?->name ? __('By :author', ['author' => $post->author->name]) : null,
-                $publishedAt ? __('Posted :when', ['when' => $publishedAt->diffForHumans()]) : null,
-            ])),
+            'byline' => NewsPresenter::byline($post, $this->viewer),
         ];
     }
 }

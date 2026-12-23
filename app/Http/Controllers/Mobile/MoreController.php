@@ -4,8 +4,6 @@ namespace App\Http\Controllers\Mobile;
 
 use App\Filament\Member\Pages\Logbook;
 use App\Filament\Member\Pages\ReportIncident;
-use App\Filament\Member\Resources\Keys\KeyResource as MemberKeyResource;
-use App\Filament\Member\Resources\NewsPosts\NewsPostResource;
 use App\Filament\Member\Resources\Qualifications\QualificationResource;
 use App\Filament\Member\Resources\Tasks\TaskResource;
 use App\Http\Controllers\Controller;
@@ -51,9 +49,9 @@ class MoreController extends Controller
                 ...$rows,
                 [
                     'label' => __('News'),
-                    'url' => NewsPostResource::getUrl(panel: 'member'),
+                    'url' => route('mobile.news'),
                     'icon' => 'heroicon-o-newspaper',
-                    'external' => true,
+                    'external' => false,
                 ],
                 [
                     'label' => __('Tasks'),
@@ -69,15 +67,15 @@ class MoreController extends Controller
                 ],
                 [
                     'label' => __('My keys'),
-                    'url' => MemberKeyResource::getUrl(panel: 'member'),
+                    'url' => route('mobile.keys'),
                     'icon' => 'heroicon-o-key',
-                    'external' => true,
+                    'external' => false,
                 ],
                 [
                     'label' => __('Qualifications'),
-                    'url' => QualificationResource::getUrl(panel: 'member'),
+                    'url' => route('mobile.qualifications'),
                     'icon' => QualificationResource::ICON,
-                    'external' => true,
+                    'external' => false,
                 ],
                 [
                     'label' => __('Settings'),

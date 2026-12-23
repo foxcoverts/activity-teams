@@ -29,4 +29,4 @@ As a member, I want to pass a key ring I hold to another member so that the keys
 
 ## Progress
 
-A holder or an interested team's manager can pass a key from the member keys list and view, and from the manage keys list. Pass notices are inbox items and skip the actor. Holder, previous-holder, and cupboard-return notices follow `keys.mail` when the digest emails them.
+A holder or an interested team's manager can pass a key from the member keys list and view, and from the manage keys list, and from My keys on `/m`. The Pass picker lists only members; Return to cupboard is a separate button beside it that asks for confirmation first. Pass notices are inbox items and skip the actor. Holder, previous-holder, and cupboard-return notices follow `keys.mail` when the digest emails them.

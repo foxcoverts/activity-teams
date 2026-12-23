@@ -154,7 +154,7 @@ final class MobileHomeTest extends TestCase
             ->assertSeeHtml(MobileUrl::fullSite(TaskResource::viewUrl($task)));
     }
 
-    public function test_latest_news_leaves_for_the_full_site_post(): void
+    public function test_latest_news_opens_the_post_on_mobile(): void
     {
         $post = NewsPost::factory()->forTeam($this->team)->published()->create([
             'title' => 'Wall reopens',
@@ -164,7 +164,8 @@ final class MobileHomeTest extends TestCase
         $this->home()
             ->assertSeeHtml('data-mobile-home-section="news"')
             ->assertSee('Wall reopens')
-            ->assertSeeHtml(MobileUrl::fullSite($post->memberUrl()));
+            ->assertSeeHtml('href="'.route('mobile.news.show', [$this->team, $post]).'"')
+            ->assertSeeHtml('href="'.route('mobile.news').'"');
     }
 
     public function test_unread_inbox_alone_points_to_the_inbox_instead_of_caught_up(): void
