@@ -196,8 +196,7 @@ class MemberDashboard
 
     public function latestNews(): ?NewsPost
     {
-        return NewsPost::query()
-            ->with(['team'])
+        return NewsPost::with(['team'])
             ->forUser($this->user)->live()
             ->when($this->team instanceof Team, fn (Builder $query) => $query->forTeam($this->team))
             ->where('published_at', '>=', now()->subDays(self::NEWS_MAX_AGE_DAYS))

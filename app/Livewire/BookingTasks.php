@@ -261,7 +261,7 @@ class BookingTasks extends Component implements HasActions, HasSchemas
 
     private function booking(string $id): Booking
     {
-        return Booking::query()->with(['team', 'tasks.team'])->findOrFail($id);
+        return Booking::with(['team', 'tasks.team'])->findOrFail($id);
     }
 
     /**

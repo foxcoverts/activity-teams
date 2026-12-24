@@ -266,7 +266,7 @@ final class TeamInvitationTest extends TestCase
         $this->assertTrue($user->hasVerifiedEmail());
         $this->assertSame('Europe/Paris', $user->timezone->getName());
         $this->assertSame('Pat', $user->emergency_name);
-        $this->assertDatabaseCount('team_invitations', 0);
+        $this->assertDatabaseEmpty('team_invitations');
         $this->assertSame(BookingAttendeeStatus::Accepted, $booking->attendees()->findOrFail($user->id)->attendance->status);
     }
 

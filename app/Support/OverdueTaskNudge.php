@@ -22,8 +22,7 @@ final class OverdueTaskNudge
      */
     public function record(): void
     {
-        Task::query()
-            ->with(['team', 'attendance.user'])
+        Task::with(['team', 'attendance.user'])
             ->open()
             ->whereNull('completed_at')
             ->whereNull('overdue_notified_at')

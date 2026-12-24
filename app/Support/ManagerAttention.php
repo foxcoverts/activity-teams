@@ -139,8 +139,7 @@ final readonly class ManagerAttention
             return collect();
         }
 
-        return Booking::query()
-            ->with(['activity', 'audience', 'venue', 'team', 'debrief'])
+        return Booking::with(['activity', 'audience', 'venue', 'team', 'debrief'])
             ->where('team_id', $this->team->getKey())
             ->whereIn('status', [BookingStatus::Confirmed->value, BookingStatus::Tentative->value])
             ->whereDoesntHave('debrief')

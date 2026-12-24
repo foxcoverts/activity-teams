@@ -199,7 +199,7 @@ final class AdminInvitationTest extends TestCase
         $this->assertTrue($user->hasOversight());
         $this->assertTrue($user->isSystemAdmin());
         $this->assertFalse($user->teams()->exists());
-        $this->assertDatabaseCount('team_invitations', 0);
+        $this->assertDatabaseEmpty('team_invitations');
     }
 
     public function test_claiming_with_an_existing_account_ors_flags_and_keeps_memberships(): void

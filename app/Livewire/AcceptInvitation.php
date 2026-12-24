@@ -309,6 +309,6 @@ class AcceptInvitation extends SimplePage
 
     private function invitation(): TeamInvitation
     {
-        return TeamInvitation::query()->with(['team', 'user'])->findOrFail($this->invitationId);
+        return TeamInvitation::with(['team', 'user'])->findOrFail($this->invitationId);
     }
 }

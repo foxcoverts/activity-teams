@@ -43,13 +43,12 @@ class ScheduleCalendarEvents
      */
     private function bookingEvents(FetchInfo $info): array
     {
-        $query = Booking::query()
-            ->with([
-                'team',
-                'activity',
-                'venue',
-                'attendees' => fn ($attendees) => $attendees->whereKey($this->viewer->getKey()),
-            ]);
+        $query = Booking::with([
+            'team',
+            'activity',
+            'venue',
+            'attendees' => fn ($attendees) => $attendees->whereKey($this->viewer->getKey()),
+        ]);
 
         $this->scopeTeam($query);
 
@@ -77,8 +76,7 @@ class ScheduleCalendarEvents
      */
     private function taskEvents(FetchInfo $info): array
     {
-        $query = Task::query()
-            ->with(['team', 'venue', 'attendance'])
+        $query = Task::with(['team', 'venue', 'attendance'])
             ->whereNotNull('due_at');
 
         $this->scopeTeam($query);

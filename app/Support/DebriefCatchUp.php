@@ -148,15 +148,14 @@ final class DebriefCatchUp
      */
     public function outstandingLedBy(User $user): Collection
     {
-        return Booking::query()
-            ->with([
-                'team',
-                'activity',
-                'audience',
-                'venue',
-                'debrief',
-                'attendees' => fn ($attendees) => $attendees->where('users.id', $user->getKey()),
-            ])
+        return Booking::with([
+            'team',
+            'activity',
+            'audience',
+            'venue',
+            'debrief',
+            'attendees' => fn ($attendees) => $attendees->where('users.id', $user->getKey()),
+        ])
             ->where('lead_instructor_id', $user->getKey())
             ->whereIn('status', [BookingStatus::Confirmed->value, BookingStatus::Tentative->value])
             ->whereDoesntHave('debrief')

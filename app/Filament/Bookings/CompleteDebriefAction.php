@@ -569,8 +569,7 @@ class CompleteDebriefAction
             return collect();
         }
 
-        $query = EquipmentSet::query()
-            ->with('equipmentSetGroup')
+        $query = EquipmentSet::with('equipmentSetGroup')
             ->where('equipment_sets.team_id', $booking->team->getKey())
             ->join('equipment_set_groups', 'equipment_sets.equipment_set_group_id', '=', 'equipment_set_groups.id')
             ->orderBy('equipment_set_groups.rank')

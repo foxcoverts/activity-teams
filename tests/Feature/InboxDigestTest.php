@@ -47,6 +47,7 @@ use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
@@ -131,7 +132,7 @@ final class InboxDigestTest extends TestCase
 
         $manager = User::factory()->teamManager()->create();
         $team = $manager->managedTeams()->first();
-        $members = collect(range(1, 3))->map(function () use ($team): User {
+        $members = Collection::range(1, 3)->map(function () use ($team): User {
             $member = User::factory()->create();
             $team->grant($member, MembershipRole::Member);
 
