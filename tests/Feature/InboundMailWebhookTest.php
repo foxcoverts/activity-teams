@@ -26,7 +26,7 @@ final class InboundMailWebhookTest extends TestCase
         $this->postJson(route('api.mail.store'), $this->payload())
             ->assertUnauthorized();
 
-        $this->assertDatabaseCount('inbound_mails', 0);
+        $this->assertDatabaseEmpty('inbound_mails');
     }
 
     public function test_webhook_rejects_invalid_signature(): void
@@ -40,7 +40,7 @@ final class InboundMailWebhookTest extends TestCase
             'HTTP_X_WEBHOOK_SIGNATURE' => 'not-a-valid-signature',
         ], $body)->assertUnauthorized();
 
-        $this->assertDatabaseCount('inbound_mails', 0);
+        $this->assertDatabaseEmpty('inbound_mails');
     }
 
     public function test_webhook_stores_authenticated_payload_for_review(): void

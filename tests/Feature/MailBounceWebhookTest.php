@@ -43,7 +43,7 @@ final class MailBounceWebhookTest extends TestCase
         ], json_encode($this->hardBouncePayload('member@example.com'), JSON_THROW_ON_ERROR))
             ->assertUnauthorized();
 
-        $this->assertDatabaseCount('mail_bounces', 0);
+        $this->assertDatabaseEmpty('mail_bounces');
     }
 
     public function test_canonical_and_deprecated_inbound_routes_accept_signed_payloads(): void

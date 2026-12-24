@@ -157,7 +157,7 @@ final class PersonalDataAcknowledgementTest extends TestCase
             ->assertSee('Lee Emergency')
             ->assertDontSee('I have a legitimate reason to view these details');
 
-        $this->assertDatabaseCount('personal_data_acknowledgements', 0);
+        $this->assertDatabaseEmpty('personal_data_acknowledgements');
     }
 
     public function test_acknowledging_does_not_grant_access_to_someone_who_cannot_view(): void
@@ -173,7 +173,7 @@ final class PersonalDataAcknowledgementTest extends TestCase
         $this->get(MemberResource::getUrl('view', ['record' => $this->member], tenant: $outsiderTeam))
             ->assertNotFound();
 
-        $this->assertDatabaseCount('personal_data_acknowledgements', 0);
+        $this->assertDatabaseEmpty('personal_data_acknowledgements');
     }
 
     public function test_a_system_admin_can_grant_oversight_but_still_needs_to_acknowledge(): void
@@ -426,7 +426,7 @@ final class PersonalDataAcknowledgementTest extends TestCase
         Livewire::test(ViewMember::class, ['record' => $this->member->id])
             ->call('acknowledgePersonalData', 'everything');
 
-        $this->assertDatabaseCount('personal_data_acknowledgements', 0);
+        $this->assertDatabaseEmpty('personal_data_acknowledgements');
     }
 
     public function test_repeating_a_current_acknowledgement_does_not_add_a_record(): void
@@ -453,6 +453,6 @@ final class PersonalDataAcknowledgementTest extends TestCase
         $this->travel(1)->days();
         $this->mockArtisan('model:prune', ['--model' => PersonalDataAcknowledgement::class])->assertSuccessful();
 
-        $this->assertDatabaseCount('personal_data_acknowledgements', 0);
+        $this->assertDatabaseEmpty('personal_data_acknowledgements');
     }
 }

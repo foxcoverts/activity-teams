@@ -315,7 +315,7 @@ final class NotificationSettingsTest extends TestCase
             ->assertSee('This booking')
             ->assertSee('All bookings');
 
-        $this->assertDatabaseCount('notification_settings', 0);
+        $this->assertDatabaseEmpty('notification_settings');
 
         Livewire::test(ManageMailPreferences::class, [
             'user' => $attendee,
@@ -345,7 +345,7 @@ final class NotificationSettingsTest extends TestCase
             ->set('preferences.'.MailChannel::BookingsMail->formKey(), '0')
             ->call('save');
 
-        $this->assertDatabaseCount('notification_settings', 0);
+        $this->assertDatabaseEmpty('notification_settings');
         $this->assertFalse($attendee->fresh()->mail_preferences[MailChannel::BookingsMail->value]);
     }
 
@@ -403,7 +403,7 @@ final class NotificationSettingsTest extends TestCase
             ->callTableAction('delete', $setting)
             ->assertNotified();
 
-        $this->assertDatabaseCount('notification_settings', 0);
+        $this->assertDatabaseEmpty('notification_settings');
         $this->assertTrue(MailPreference::allows($attendee->fresh(), MailChannel::BookingsMail, $booking));
     }
 

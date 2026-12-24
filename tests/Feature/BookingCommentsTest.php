@@ -76,7 +76,7 @@ final class BookingCommentsTest extends TestCase
             ->call('post')
             ->assertForbidden();
 
-        $this->assertDatabaseCount('comments', 0);
+        $this->assertDatabaseEmpty('comments');
         $this->assertFalse($guest->can('create', [Comment::class, $booking]));
         $this->assertFalse($onlooker->can('create', [Comment::class, $booking]));
         $this->assertTrue($member->can('create', [Comment::class, $booking]));
