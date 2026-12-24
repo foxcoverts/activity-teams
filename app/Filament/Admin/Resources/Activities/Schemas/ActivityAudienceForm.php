@@ -51,7 +51,7 @@ class ActivityAudienceForm
         return Audience::query()
             ->when(
                 $excludeAudienceIds->isNotEmpty(),
-                fn ($query) => $query->whereNotIn('id', $excludeAudienceIds),
+                fn ($query) => $query->whereKeyNot($excludeAudienceIds),
             )
             ->orderBy('name')
             ->pluck('name', 'id')
