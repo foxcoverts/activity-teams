@@ -21,8 +21,7 @@ final readonly class NewsPresenter
      */
     public function paginate(): LengthAwarePaginator
     {
-        return NewsPost::query()
-            ->with(['team', 'author'])
+        return NewsPost::with(['team', 'author'])
             ->forUser($this->viewer)
             ->live()
             ->latest('published_at')

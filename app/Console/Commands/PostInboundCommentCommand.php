@@ -24,7 +24,7 @@ class PostInboundCommentCommand extends Command
 {
     public function handle(PostInboundReplyCommentAction $poster, InboundReplySource $source): int
     {
-        $mail = InboundMail::query()->with('resource')->find($this->argument('mail'));
+        $mail = InboundMail::with('resource')->find($this->argument('mail'));
 
         if (! $mail instanceof InboundMail) {
             $this->error('Inbound mail not found.');

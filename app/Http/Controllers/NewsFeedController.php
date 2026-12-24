@@ -28,8 +28,7 @@ class NewsFeedController extends Controller
      */
     private function feed(Request $request, User $user, string $view, string $contentType): Response
     {
-        $posts = NewsPost::query()
-            ->with(['team', 'author'])
+        $posts = NewsPost::with(['team', 'author'])
             ->forUser($user)
             ->live()
             ->latest('published_at')

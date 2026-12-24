@@ -24,8 +24,7 @@ class ReparseInboundCommentsCommand extends Command
 {
     public function handle(InboundReplySource $source): int
     {
-        $query = Comment::query()
-            ->with(['inboundMail', 'author'])
+        $query = Comment::with(['inboundMail', 'author'])
             ->whereNotNull('inbound_mail_id');
 
         if (filled($this->option('mail'))) {

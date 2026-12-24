@@ -318,7 +318,7 @@ class TaskAssigneePanel extends Component implements HasActions, HasSchemas
 
     private function task(string $id): Task
     {
-        return Task::query()->with(['attendance.user', 'team'])->findOrFail($id);
+        return Task::with(['attendance.user', 'team'])->findOrFail($id);
     }
 
     private function viewer(): ?User

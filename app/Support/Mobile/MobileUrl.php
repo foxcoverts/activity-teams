@@ -175,7 +175,7 @@ final class MobileUrl
         }
 
         if (preg_match('#^/m/bookings/([^/]+)$#', $path, $matches) === 1) {
-            $booking = Booking::query()->with('team')->find($matches[1]);
+            $booking = Booking::with('team')->find($matches[1]);
 
             if ($booking === null || $booking->team === null) {
                 return null;

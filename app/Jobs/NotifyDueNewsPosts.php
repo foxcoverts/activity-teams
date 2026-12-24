@@ -12,8 +12,7 @@ class NotifyDueNewsPosts implements ShouldQueue
 
     public function handle(): void
     {
-        NewsPost::query()
-            ->with('team')
+        NewsPost::with('team')
             ->dueForNotification()
             ->each(function (NewsPost $post): void {
                 $post->notifyMembers();

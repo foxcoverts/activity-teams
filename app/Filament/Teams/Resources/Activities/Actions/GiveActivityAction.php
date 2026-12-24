@@ -103,8 +103,7 @@ class GiveActivityAction extends Action
             return [];
         }
 
-        $activity = Activity::query()
-            ->with('activityAudiences.audience')
+        $activity = Activity::with('activityAudiences.audience')
             ->find($activityId);
 
         if (! $activity instanceof Activity) {

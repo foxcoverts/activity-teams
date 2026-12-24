@@ -595,7 +595,7 @@ final class InboxRespondActions
             return null;
         }
 
-        return Booking::query()->with(['attendees', 'team'])->find($notification->subjectId());
+        return Booking::with(['attendees', 'team'])->find($notification->subjectId());
     }
 
     private static function taskFor(InboxNotification $notification): ?Task
@@ -604,7 +604,7 @@ final class InboxRespondActions
             return null;
         }
 
-        return Task::query()->with(['attendance', 'team'])->find($notification->subjectId());
+        return Task::with(['attendance', 'team'])->find($notification->subjectId());
     }
 
     private static function needsLeadConfirmation(Booking $booking, BookingAttendeeResponse $response): bool

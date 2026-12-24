@@ -26,14 +26,13 @@ final class MemberBookingAgenda
     {
         $now = now();
 
-        return Booking::query()
-            ->with([
-                'activity',
-                'audience',
-                'team',
-                'venue',
-                'attendees' => fn ($query) => $query->where('users.id', $this->user->getKey()),
-            ])
+        return Booking::with([
+            'activity',
+            'audience',
+            'team',
+            'venue',
+            'attendees' => fn ($query) => $query->where('users.id', $this->user->getKey()),
+        ])
             ->where('end_at', '>=', $now->copy()->subDays(2))
             ->notCancelled()
             ->attendeeStatus($this->user, [

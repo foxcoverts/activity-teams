@@ -177,7 +177,7 @@ class TaskRelatedBookings extends Component implements HasActions, HasSchemas
 
     private function task(string $id): Task
     {
-        return Task::query()->with('bookings')->findOrFail($id);
+        return Task::with('bookings')->findOrFail($id);
     }
 
     /**
