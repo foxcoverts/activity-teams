@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Rector\AddGenericReturnTypeToAttributesRector;
 use Rector\Config\RectorConfig;
-use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertEqualsOrAssertSameFloatParameterToSpecificMethodsTypeRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\StringCastAssertStringContainsStringRector;
 use RectorLaravel\Set\LaravelSetList;
 
@@ -50,6 +49,4 @@ return RectorConfig::configure()
     ->withSkip([
         // Casts haystacks that are already strings, one per method per run, so it never settles.
         StringCastAssertStringContainsStringRector::class,
-        // Swaps assertSame() on floats for assertEqualsWithDelta(), which treats null as 0.0.
-        AssertEqualsOrAssertSameFloatParameterToSpecificMethodsTypeRector::class,
     ]);
