@@ -289,6 +289,23 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - When creating tests, make use of `vendor/bin/sail artisan make:test [options] {name}` to create a feature test, and pass `--unit` to create a unit test. Most tests should be feature tests.
 - Negative UI assertions (`assertDontSee` / `assertDontSeeHtml`) stay when they lock visibility or toggle behaviour — empty widgets, excluded records, actions that disappear after a state change, and similar. Do not keep negatives that only prove discarded copy or temporary scaffolding from an earlier draft is gone; assert the desired positive copy instead. Boy-scout those leftovers when a test file is already being changed; do not open unrelated tests only to strip them.
 
+=== laravel/v13 rules ===
+
+# Laravel 13
+
+- Use `search-docs` for version-specific Laravel documentation and code examples before changes that depend on Laravel APIs or behavior.
+- This project uses the streamlined Laravel 11+ structure: register middleware, exceptions, and routing in `bootstrap/app.php` and service providers in `bootstrap/providers.php`. There is no `app/Http/Kernel.php` or `app/Console/Kernel.php`, and commands in `app/Console/Commands/` auto-register.
+
+## Database
+
+- When modifying a column, the migration must include all of the attributes that were previously defined on the column. Otherwise, they will be dropped and lost.
+
+- Laravel allows limiting eagerly loaded records natively, without external packages: `$query->latest()->limit(10);`.
+
+### Models
+
+- Casts can and likely should be set in a `casts()` method on a model rather than the `$casts` property. Follow existing conventions from other models.
+
 === pint/core rules ===
 
 # Laravel Pint Code Formatter
