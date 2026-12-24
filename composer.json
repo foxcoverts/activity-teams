@@ -63,7 +63,10 @@
             "App\\Rector\\": "rector/src/",
             "App\\Rector\\Tests\\": "rector/tests/",
             "Tests\\": "tests/"
-        }
+        },
+        "exclude-from-classmap": [
+            "rector/tests/Fixture/"
+        ]
     },
     "scripts": {
         "setup": [
