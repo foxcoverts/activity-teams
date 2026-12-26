@@ -4,6 +4,7 @@ namespace App\Filament\Teams\Resources\Keys\Tables;
 
 use App\Filament\Keys\PassKeyAction;
 use App\Filament\Support\Tables\PersonColumn;
+use App\Filament\Support\Tables\PersonFilter;
 use App\Filament\Teams\Resources\Keys\KeyResource;
 use App\Models\Key;
 use App\Models\Team;
@@ -11,7 +12,6 @@ use App\Models\User;
 use App\Tours\TourTarget;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -39,7 +39,7 @@ class KeysTable
                     ->visibleFrom('md'),
             ])
             ->filters([
-                SelectFilter::make('holder_id')
+                PersonFilter::make('holder_id')
                     ->label(__('Holder'))
                     ->relationship(
                         'holder',
