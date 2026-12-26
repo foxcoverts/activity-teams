@@ -36,7 +36,7 @@ Prefer this over local `gh stack init`, `add` and `submit`: `submit`'s editor ne
 
 ## Before each push
 
-- Run the full suite, Pint, PHPStan and the Rector dry run, as for any PR.
+- Sign off in the same order as any PR: Rector, Pint, PHPStan, then the full suite.
 - Every commit in `origin/main..HEAD` must be signed. Re-sign temporary unsigned commits first under the commit-signing rules; `bash scripts/rector-step.sh --resign` does this for runs it recorded, and `bash scripts/rector-step.sh --check-signatures` verifies the range.
 
 ## Review changes to a lower PR
