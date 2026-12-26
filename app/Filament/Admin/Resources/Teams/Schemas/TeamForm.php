@@ -3,13 +3,12 @@
 namespace App\Filament\Admin\Resources\Teams\Schemas;
 
 use App\Enums\BookingStartProblem;
-use App\Enums\BrandColor;
 use App\Enums\MembershipRole;
 use App\Enums\TeamFeature;
+use App\Filament\Support\Forms\BrandColorSelect;
 use App\Filament\Support\Forms\PersonSelect;
 use App\Filament\Teams\Resources\Bookings\Schemas\BookingForm;
 use App\Models\Team;
-use App\Support\Avatars;
 use App\Support\BookingDuration;
 use App\Support\BookingSchedule;
 use App\Support\BookingStartExpression;
@@ -17,7 +16,6 @@ use App\Support\TwoWordMailFromName;
 use App\Support\ValidBookingStartExpression;
 use Closure;
 use Filament\Forms\Components\Hidden;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
@@ -44,19 +42,8 @@ class TeamForm
                             ->unique(ignoreRecord: true)
                             ->prefix('/')
                             ->visible(fn (string $operation): bool => $operation === 'edit'),
-                        Select::make('color')
+                        BrandColorSelect::make('color')
                             ->label(__('Colour'))
-                            ->options(fn (): array => collect(BrandColor::cases())
-                                ->mapWithKeys(fn (BrandColor $color): array => [
-                                    $color->value => '<span class="flex items-center gap-2">'
-                                        .'<img src="'.e(Avatars::brandSwatchUrl($color, 24)).'" alt="" width="20" height="20" class="size-5 rounded" />'
-                                        .e($color->getLabel())
-                                        .'</span>',
-                                ])
-                                ->all())
-                            ->allowHtml()
-                            ->native(false)
-                            ->searchable()
                             ->nullable()
                             ->placeholder(__('Automatic from name'))
                             ->helperText(__('Leave blank to derive from the team name (updates if the name changes). Pick a colour to lock it.')),
