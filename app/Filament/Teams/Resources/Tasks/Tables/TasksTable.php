@@ -6,10 +6,13 @@ use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Filament\Support\Tables\EnumSelectFilter;
 use App\Filament\Support\Tables\PersonColumn;
+use App\Filament\Support\Tables\PersonFilter;
 use App\Filament\Tasks\TaskSummaryColumn;
 use App\Filament\Teams\Resources\Tasks\TaskResource;
 use App\Filament\Teams\Resources\Tasks\TaskStatusActions;
 use App\Models\Task;
+use App\Models\Team;
+use App\Models\User;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -17,6 +20,7 @@ use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class TasksTable
 {
@@ -53,6 +57,29 @@ class TasksTable
                     ->placeholder('-'),
             ])
             ->filters([
+                PersonFilter::make('assignee')
+                    ->label(__('To'))
+                    ->relationship(
+                        'attendance.user',
+                        'name',
+                        modifyQueryUsing: function (Builder $query): Builder {
+                            /** @var Builder<User> $query */
+                            $team = TaskResource::currentTeam();
+
+                            if (! $team instanceof Team) {
+                                return $query->whereRaw('0 = 1');
+                            }
+
+                            return $query->whereHas(
+                                'taskAttendances',
+                                fn (Builder $attendances): Builder => $attendances->whereHas(
+                                    'task',
+                                    fn (Builder $tasks): Builder => $tasks->whereBelongsTo($team),
+                                ),
+                            );
+                        },
+                        hasEmptyOption: true,
+                    ),
                 EnumSelectFilter::make('status')
                     ->options(TaskStatus::class)
                     ->multiple()

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Admin\Resources\Teams\Tables;
 
+use App\Filament\Support\Tables\PersonFilter;
 use App\Filament\Support\Tables\PersonStackedColumn;
 use App\Filament\Teams\Pages\Dashboard as TeamsDashboard;
 use App\Models\Team;
@@ -10,7 +11,6 @@ use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -38,7 +38,7 @@ class TeamsTable
                     ->memberUrl(),
             ])
             ->filters([
-                SelectFilter::make('managers.id')
+                PersonFilter::make('managers.id')
                     ->label('Managers')
                     ->relationship(
                         'activeManagers',

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Feature\Teams;
 
 use App\Filament\Admin\Resources\Users\UserResource;
+use App\Filament\Support\Forms\PersonSelect;
+use App\Filament\Support\Tables\PersonFilter;
 use App\Filament\Teams\Resources\Keys\KeyResource;
 use App\Filament\Teams\Resources\Keys\Pages\ListKeys;
 use App\Filament\Teams\Resources\Keys\Pages\ViewKey;
@@ -15,8 +17,8 @@ use App\Models\Lock;
 use App\Models\Team;
 use App\Models\User;
 use App\Models\Venue;
+use App\Support\Avatars;
 use Filament\Facades\Filament;
-use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -92,7 +94,7 @@ final class KeyResourceTest extends TestCase
 
         $this->actingAs($manager);
 
-        /** @var SelectFilter $filter */
+        /** @var PersonFilter $filter */
         $filter = Livewire::test(ListKeys::class)
             ->instance()
             ->getTable()
@@ -105,6 +107,15 @@ final class KeyResourceTest extends TestCase
         $this->assertTrue($names->contains($holder->name));
         $this->assertFalse($names->contains($memberElsewhere->name));
         $this->assertFalse($names->contains($suspended->name));
+
+        $field = $filter->getFormField();
+        $this->assertInstanceOf(PersonSelect::class, $field);
+
+        $avatarUrl = Avatars::userUrl($holder, 64);
+        $label = $field->getOptionLabelFromRecord($holder);
+
+        $this->assertStringContainsString('Team Holder', $label);
+        $this->assertStringContainsString(e($avatarUrl), $label);
     }
 
     public function test_the_key_list_hides_unlocks_on_small_screens_and_links_the_holder(): void

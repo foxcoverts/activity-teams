@@ -9,7 +9,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Enumerable;
 
 /**
- * Shared User resolution for person Column / Entry (and PersonStacked / PersonSelect).
+ * Shared User resolution for person Column / Entry (and PersonStacked / PersonSelect / PersonFilter).
  */
 final class Person
 {

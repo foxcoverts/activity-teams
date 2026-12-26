@@ -7,6 +7,8 @@ namespace Tests\Feature\Admin;
 use App\Filament\Admin\Resources\Teams\Pages\CreateTeam;
 use App\Filament\Admin\Resources\Teams\Pages\EditTeam;
 use App\Filament\Admin\Resources\Teams\Pages\ListTeams;
+use App\Filament\Support\Forms\PersonSelect;
+use App\Filament\Support\Tables\PersonFilter;
 use App\Filament\Teams\Resources\Members\MemberResource;
 use App\Models\Team;
 use App\Models\User;
@@ -14,7 +16,6 @@ use App\Support\Avatars;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Select;
-use Filament\Tables\Filters\SelectFilter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -133,7 +134,7 @@ final class TeamResourceTest extends TestCase
 
         $this->actingAs($admin);
 
-        /** @var SelectFilter $filter */
+        /** @var PersonFilter $filter */
         $filter = Livewire::test(ListTeams::class)
             ->instance()
             ->getTable()
@@ -148,6 +149,15 @@ final class TeamResourceTest extends TestCase
         $this->assertFalse($names->contains($member->name));
         $this->assertFalse($names->contains($former->name));
         $this->assertFalse($names->contains($admin->name));
+
+        $field = $filter->getFormField();
+        $this->assertInstanceOf(PersonSelect::class, $field);
+
+        $avatarUrl = Avatars::userUrl($active, 64);
+        $label = $field->getOptionLabelFromRecord($active);
+
+        $this->assertStringContainsString('Active Manager', $label);
+        $this->assertStringContainsString(e($avatarUrl), $label);
     }
 
     public function test_the_manager_filter_none_option_includes_teams_with_only_a_suspended_manager(): void
