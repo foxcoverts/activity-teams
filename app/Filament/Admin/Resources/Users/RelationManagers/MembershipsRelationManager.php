@@ -3,18 +3,18 @@
 namespace App\Filament\Admin\Resources\Users\RelationManagers;
 
 use App\Enums\MembershipRole;
+use App\Filament\Support\Forms\TeamSelect;
 use App\Filament\Support\RefreshesNavigationChrome;
+use App\Filament\Support\Tables\TeamColumn;
 use App\Filament\Teams\Resources\Members\MemberResource;
 use App\Models\Team;
 use App\Models\TeamMembership;
 use App\Models\User;
 use Filament\Actions\Action;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\ToggleButtons;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Validation\ValidationException;
@@ -30,15 +30,7 @@ class MembershipsRelationManager extends RelationManager
     {
         return $table
             ->columns([
-                ImageColumn::make('team_avatar')
-                    ->label('')
-                    ->state(fn (TeamMembership $record): ?string => $record->team?->getFilamentAvatarUrl())
-                    ->alt(fn (TeamMembership $record): string => $record->team->name ?? '')
-                    ->imageSize(32)
-                    ->extraImgAttributes(['class' => 'rounded-md'])
-                    ->width('1%')
-                    ->grow(false),
-                TextColumn::make('team.name')
+                TeamColumn::make('team.name')
                     ->label('Team'),
                 TextColumn::make('role')
                     ->badge(),
@@ -53,7 +45,7 @@ class MembershipsRelationManager extends RelationManager
                     ->modalIcon(Heroicon::OutlinedUserGroup)
                     ->visible(fn (): bool => ($owner = $this->getOwnerRecord()) instanceof User && ! $owner->trashed())
                     ->schema([
-                        Select::make('team_id')
+                        TeamSelect::make('team_id')
                             ->label('Team')
                             ->options(fn (): array => Team::query()->orderBy('name')->pluck('name', 'id')->all())
                             ->required(),

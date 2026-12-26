@@ -2,13 +2,14 @@
 
 namespace App\Filament\Admin\Resources\Venues\RelationManagers;
 
+use App\Filament\Support\Forms\TeamSelect;
 use App\Filament\Support\RefreshesNavigationChrome;
+use App\Filament\Support\Tables\TeamColumn;
 use App\Filament\Teams\Resources\Venues\VenueResource as TeamsVenueResource;
 use App\Models\Team;
 use App\Models\Venue;
 use App\Support\Palette;
 use Filament\Actions\Action;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Components\Utilities\Get;
@@ -46,7 +47,7 @@ class TeamsRelationManager extends RelationManager
                 tenant: $record,
             ))
             ->columns([
-                TextColumn::make('name')
+                TeamColumn::make('name')
                     ->searchable(),
                 TextColumn::make('team_default')
                     ->label('')
@@ -71,10 +72,9 @@ class TeamsRelationManager extends RelationManager
                     ->modalHeading(__('Give to a team'))
                     ->modalIcon(Heroicon::OutlinedUserGroup)
                     ->schema([
-                        Select::make('team_id')
+                        TeamSelect::make('team_id')
                             ->label(__('Team'))
                             ->options(fn (): array => $this->availableTeamOptions())
-                            ->searchable()
                             ->live()
                             ->afterStateUpdated(function (?string $state, Set $set): void {
                                 $set('set_as_default', $this->teamNeedsDefaultVenue($state));

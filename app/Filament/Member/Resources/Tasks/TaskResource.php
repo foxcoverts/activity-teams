@@ -7,11 +7,12 @@ use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Filament\Member\Resources\Tasks\Pages\ListTasks;
 use App\Filament\Support\Tables\EnumSelectFilter;
+use App\Filament\Support\Tables\TeamColumn;
+use App\Filament\Support\Tables\TeamFilter;
 use App\Filament\Tasks\SearchesTasksGlobally;
 use App\Filament\Tasks\TaskSummaryColumn;
 use App\Filament\Teams\Resources\Tasks\TaskResource as TeamsTaskResource;
 use App\Models\Task;
-use App\Support\Palette;
 use BackedEnum;
 use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\PageRegistration;
@@ -20,7 +21,6 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ViewColumn;
 use Filament\Tables\Contracts\HasTable;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -118,9 +118,10 @@ class TaskResource extends Resource
                     ->timezone(fn (): string => auth()->user()?->timezoneName() ?? (string) config('app.timezone'))
                     ->sortable()
                     ->placeholder('-'),
-                TextColumn::make('team.name')
-                    ->badge()
-                    ->color(fn (Task $record): array => $record->team?->brandColor()->getColor() ?? Palette::neutral())
+                TeamColumn::make('team.name')
+                    ->label(__('Team'))
+                    ->heading(false)
+                    ->grow(false)
                     ->visible(fn (HasTable $livewire): bool => blank($livewire->getTableFilterState('team_id')['value'] ?? null)),
                 TextColumn::make('response')
                     ->label(__('Your response'))
@@ -140,7 +141,7 @@ class TaskResource extends Resource
                     ]),
                 EnumSelectFilter::make('priority')
                     ->options(TaskPriority::class),
-                SelectFilter::make('team_id')
+                TeamFilter::make('team_id')
                     ->label(__('Team'))
                     ->options(fn (): array => auth()->user()?->teams()->orderBy('teams.name')->pluck('teams.name', 'teams.id')->all() ?? []),
             ])

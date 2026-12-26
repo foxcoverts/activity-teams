@@ -26,7 +26,9 @@
                     <x-filament::badge :color="\App\Support\Palette::informative()">{{ __('New') }}</x-filament::badge>
                 @endif
                 @if (($showTeam ?? true) && $post->team)
-                    <x-filament::badge :color="$post->team->brandColor()->getColor()">{{ $post->team->name }}</x-filament::badge>
+                    <a href="{{ \App\Filament\Teams\Resources\NewsPosts\Pages\ListNewsPosts::getUrl([], panel: 'teams', tenant: $post->team) }}">
+                        @include('filament.support.team-identity', ['team' => $post->team])
+                    </a>
                 @endif
             </x-slot>
 

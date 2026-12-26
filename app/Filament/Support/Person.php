@@ -48,16 +48,12 @@ final class Person
 
     public static function optionLabel(User $person): string
     {
-        // `flex` (not inline-flex): Filament wraps HTML labels in a block
-        // span; inline-flex baseline alignment leaves a few pixels below the avatar.
-        return '<span class="flex items-center gap-2">'
-            .view('filament.bookings.person-identity', [
-                'person' => [
-                    'name' => $person->name,
-                    'avatar_url' => Avatars::userUrl($person, 64),
-                ],
-            ])->render()
-            .'</span>';
+        return AvatarOption::label(
+            $person,
+            $person->name,
+            circular: true,
+            avatarUrl: Avatars::userUrl($person, 64),
+        );
     }
 
     /**

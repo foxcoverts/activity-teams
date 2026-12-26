@@ -10,8 +10,9 @@ use App\Filament\Admin\Resources\Users\UserInvitationActions;
 use App\Filament\Support\Tables\AccountStatusFilter;
 use App\Filament\Support\Tables\EnumSelectFilter;
 use App\Filament\Support\Tables\PersonColumn;
+use App\Filament\Support\Tables\TeamFilter;
+use App\Filament\Support\Tables\TeamStackedColumn;
 use App\Models\User;
-use App\Support\Palette;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -19,7 +20,6 @@ use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\Filter;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -42,20 +42,9 @@ class UsersTable
                 TextColumn::make('roles')
                     ->badge()
                     ->state(fn (User $record): array => static::roleBadges($record)),
-                TextColumn::make('teams.name')
+                TeamStackedColumn::make('teams.name')
                     ->label(__('Teams'))
-                    ->visible(fn (HasTable $livewire): bool => blank($livewire->getTableFilterState('team')['value'] ?? null))
-                    ->badge()
-                    ->color(function (?string $state, User $record): array {
-                        if ($state === null) {
-                            return Palette::neutral();
-                        }
-
-                        return $record->teams
-                            ->firstWhere('name', $state)
-                            ?->brandColor()
-                            ->getColor() ?? Palette::neutral();
-                    }),
+                    ->visible(fn (HasTable $livewire): bool => blank($livewire->getTableFilterState('team')['value'] ?? null)),
                 TextColumn::make('team_role')
                     ->label(__('Team role'))
                     ->badge()
@@ -77,7 +66,7 @@ class UsersTable
                         __('System') => AccountRole::class,
                     ])
                     ->query(fn (Builder $query, array $data): Builder => self::applyRolesFilter($query, $data)),
-                SelectFilter::make('team')
+                TeamFilter::make('team')
                     ->relationship('teams', 'name', hasEmptyOption: true),
                 Filter::make('not_accepted')
                     ->label(__('Not yet accepted'))

@@ -195,6 +195,79 @@ a.fi-in-person-heading {
     @apply text-primary-600 hover:underline focus-visible:underline dark:text-primary-400;
 }
 
+.fi-ta-team-stack {
+    @apply flex w-full items-center;
+
+    &:not(.fi-inline) {
+        @apply px-3 py-4;
+    }
+
+    .fi-ta-table-stacked-on-mobile & {
+        @apply p-0 sm:px-3 sm:py-4;
+    }
+
+    &.fi-align-center {
+        @apply justify-center;
+    }
+
+    &.fi-align-end,
+    &.fi-align-right {
+        @apply justify-end;
+    }
+}
+
+.fi-ta-team-stack-faces img,
+.fi-ta-team-stack-faces .fi-ta-image-limited-remaining-text {
+    @apply rounded-md;
+}
+
+.fi-ta-team {
+    @apply flex w-full items-center gap-1.5;
+
+    & img {
+        @apply max-w-none shrink-0 rounded-md object-cover object-center;
+    }
+
+    & .fi-ta-team-heading {
+        @apply text-sm leading-6 text-gray-950 dark:text-white;
+    }
+
+    &:not(.fi-inline) {
+        @apply px-3 py-4;
+    }
+
+    .fi-ta-table-stacked-on-mobile & {
+        @apply p-0 sm:px-3 sm:py-4;
+    }
+
+    &.fi-align-center {
+        @apply justify-center;
+    }
+
+    &.fi-align-end,
+    &.fi-align-right {
+        @apply justify-end;
+    }
+}
+
+.fi-ta-col-has-column-url .fi-ta-team-heading {
+    @apply text-primary-600 hover:underline focus-visible:underline dark:text-primary-400;
+}
+
+.fi-in-team-heading {
+    @apply text-sm leading-6 text-gray-950 dark:text-white;
+}
+
+a.fi-in-entry-content .fi-in-team-heading,
+a.fi-in-team-heading {
+    @apply text-primary-600 hover:underline focus-visible:underline dark:text-primary-400;
+}
+
+a:hover > .fi-team-identity .fi-team-identity-name,
+a:focus-visible > .fi-team-identity .fi-team-identity-name {
+    @apply underline;
+}
+
 .inbox-notifications .fi-ta-row.fi-selected:not(.fi-striped) {
     @apply bg-primary-50 dark:bg-primary-400/10;
 }

@@ -8,6 +8,8 @@ use App\Filament\Bookings\BookingStartDateGroup;
 use App\Filament\Bookings\SearchesBookingsGlobally;
 use App\Filament\Member\Resources\Bookings\Pages\ListBookings;
 use App\Filament\Support\Tables\EnumSelectFilter;
+use App\Filament\Support\Tables\TeamColumn;
+use App\Filament\Support\Tables\TeamFilter;
 use App\Filament\Teams\Resources\Bookings\BookingResource as TeamsBookingResource;
 use App\Models\Booking;
 use App\Tours\TourTarget;
@@ -17,7 +19,7 @@ use Filament\Resources\Pages\PageRegistration;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -96,12 +98,17 @@ class BookingResource extends Resource
                     ->width('1%')
                     ->grow(false)
                     ->sortable(),
-                BookingActivityColumn::make(withTeamBadge: true),
+                BookingActivityColumn::make(),
+                TeamColumn::make('team.name')
+                    ->label(__('Team'))
+                    ->heading(false)
+                    ->grow(false)
+                    ->visible(fn (HasTable $livewire): bool => blank($livewire->getTableFilterState('team_id')['value'] ?? null)),
                 BookingActivityColumn::attendanceStatusColumn(),
             ])
             ->filters([
                 EnumSelectFilter::make('status')->options(BookingStatus::class),
-                SelectFilter::make('team_id')
+                TeamFilter::make('team_id')
                     ->label(__('Team'))
                     ->options(fn (): array => auth()->user()?->teams()->orderBy('teams.name')->pluck('teams.name', 'teams.id')->all() ?? []),
             ])

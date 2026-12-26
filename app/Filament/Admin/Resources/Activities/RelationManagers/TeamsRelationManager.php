@@ -2,7 +2,9 @@
 
 namespace App\Filament\Admin\Resources\Activities\RelationManagers;
 
+use App\Filament\Support\Forms\TeamSelect;
 use App\Filament\Support\RefreshesNavigationChrome;
+use App\Filament\Support\Tables\TeamColumn;
 use App\Filament\Teams\Resources\Activities\ActivityResource as TeamsActivityResource;
 use App\Models\Activity;
 use App\Models\Audience;
@@ -47,7 +49,7 @@ class TeamsRelationManager extends RelationManager
                 tenant: $record,
             ))
             ->columns([
-                TextColumn::make('name')
+                TeamColumn::make('name')
                     ->searchable(),
                 TextColumn::make('team_default')
                     ->label('')
@@ -89,10 +91,9 @@ class TeamsRelationManager extends RelationManager
                         return $activity instanceof Activity && $activity->hasAudiences();
                     })
                     ->schema([
-                        Select::make('team_id')
+                        TeamSelect::make('team_id')
                             ->label(__('Team'))
                             ->options(fn (): array => $this->availableTeamOptions())
-                            ->searchable()
                             ->live()
                             ->afterStateUpdated(function (?string $state, Set $set): void {
                                 $set('set_as_default', $this->teamNeedsDefaultActivity($state));

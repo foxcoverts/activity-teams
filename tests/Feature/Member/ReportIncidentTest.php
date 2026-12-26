@@ -212,13 +212,13 @@ final class ReportIncidentTest extends TestCase
         $single = Livewire::test(ReportIncident::class)->html();
 
         $this->assertStringContainsString('autofocus="autofocus" id="form.date"', $single);
-        $this->assertDoesNotMatchRegularExpression('/<select[^>]*autofocus/', $single);
+        $this->assertStringContainsString('isAutofocused: false', $single);
 
         Team::factory()->create()->grant($reporter, MembershipRole::Member);
         $multiple = Livewire::test(ReportIncident::class)->html();
 
         $this->assertStringNotContainsString('autofocus="autofocus" id="form.date"', $multiple);
-        $this->assertMatchesRegularExpression('/<select[^>]*autofocus/', $multiple);
+        $this->assertStringContainsString('isAutofocused: true', $multiple);
     }
 
     public function test_a_member_with_multiple_teams_must_choose_the_responsible_team(): void
