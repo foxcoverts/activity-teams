@@ -7,6 +7,8 @@ namespace Tests\Feature;
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Enums\TeamFeature;
+use App\Filament\Support\Forms\PersonSelect;
+use App\Filament\Support\Tables\PersonFilter;
 use App\Filament\Teams\Resources\Bookings\Pages\ViewBooking;
 use App\Filament\Teams\Resources\Bookings\Schemas\BookingForm;
 use App\Filament\Teams\Resources\Members\MemberResource;
@@ -22,6 +24,7 @@ use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
 use App\Models\Venue;
+use App\Support\Avatars;
 use App\Support\TaskIcsFactory;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
@@ -102,6 +105,86 @@ final class TaskManagementTest extends TestCase
             ->assertCanSeeTableRecords([$urgent, $started, $completed]);
 
         $this->assertSame([], $list->instance()->getTable()->getFilterIndicators());
+    }
+
+    public function test_the_assignee_filter_lists_only_people_assigned_a_task_on_this_team(): void
+    {
+        $team = Team::factory()->withTasks()->create();
+        $manager = User::factory()->teamManager($team)->create();
+        $assignee = User::factory()->teamMember($team)->create(['name' => 'Task Assignee']);
+        $unrelated = User::factory()->teamMember($team)->create(['name' => 'No Tasks']);
+        $otherTeam = Team::factory()->withTasks()->create();
+        $elsewhere = User::factory()->teamMember($otherTeam)->create(['name' => 'Other Team']);
+
+        $assigned = Task::factory()->forTeam($team)->create();
+        $assigned->attendance()->create(['user_id' => $assignee->id]);
+        $otherTask = Task::factory()->forTeam($otherTeam)->create();
+        $otherTask->attendance()->create(['user_id' => $elsewhere->id]);
+
+        $this->actingAs($manager);
+        Filament::setTenant($team);
+
+        /** @var PersonFilter $filter */
+        $filter = Livewire::test(ListTasks::class)
+            ->instance()
+            ->getTable()
+            ->getFilter('assignee');
+
+        $names = $filter
+            ->getRelationshipQuery()
+            ->pluck('name');
+
+        $this->assertTrue($names->contains($assignee->name));
+        $this->assertFalse($names->contains($unrelated->name));
+        $this->assertFalse($names->contains($elsewhere->name));
+
+        $field = $filter->getFormField();
+        $this->assertInstanceOf(PersonSelect::class, $field);
+
+        $avatarUrl = Avatars::userUrl($assignee, 64);
+        $label = $field->getOptionLabelFromRecord($assignee);
+
+        $this->assertStringContainsString('Task Assignee', $label);
+        $this->assertStringContainsString(e($avatarUrl), $label);
+    }
+
+    public function test_the_assignee_filter_shows_only_that_persons_tasks(): void
+    {
+        $team = Team::factory()->withTasks()->create();
+        $manager = User::factory()->teamManager($team)->create();
+        $assignee = User::factory()->teamMember($team)->create();
+        $other = User::factory()->teamMember($team)->create();
+        $theirs = Task::factory()->forTeam($team)->create(['summary' => 'Their task']);
+        $someoneElse = Task::factory()->forTeam($team)->create(['summary' => 'Other task']);
+        $unassigned = Task::factory()->forTeam($team)->create(['summary' => 'Open task']);
+        $theirs->attendance()->create(['user_id' => $assignee->id]);
+        $someoneElse->attendance()->create(['user_id' => $other->id]);
+
+        $this->actingAs($manager);
+        Filament::setTenant($team);
+
+        Livewire::test(ListTasks::class)
+            ->filterTable('assignee', $assignee->id)
+            ->assertCanSeeTableRecords([$theirs])
+            ->assertCanNotSeeTableRecords([$someoneElse, $unassigned]);
+    }
+
+    public function test_the_assignee_filter_none_option_shows_unassigned_tasks(): void
+    {
+        $team = Team::factory()->withTasks()->create();
+        $manager = User::factory()->teamManager($team)->create();
+        $assignee = User::factory()->teamMember($team)->create();
+        $assigned = Task::factory()->forTeam($team)->create(['summary' => 'Assigned task']);
+        $unassigned = Task::factory()->forTeam($team)->create(['summary' => 'Open task']);
+        $assigned->attendance()->create(['user_id' => $assignee->id]);
+
+        $this->actingAs($manager);
+        Filament::setTenant($team);
+
+        Livewire::test(ListTasks::class)
+            ->filterTable('assignee', '__empty')
+            ->assertCanSeeTableRecords([$unassigned])
+            ->assertCanNotSeeTableRecords([$assigned]);
     }
 
     public function test_managers_can_create_and_members_can_complete_tasks_when_enabled(): void
