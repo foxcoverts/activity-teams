@@ -158,31 +158,29 @@ final class TeamBrandColorTest extends TestCase
             ->assertSee(str_replace('&', '&amp;', Avatars::userUrl($manager)), false);
     }
 
-    public function test_the_member_news_team_badge_uses_the_team_brand_colour(): void
+    public function test_the_member_news_team_identity_shows_the_team_mark(): void
     {
         $team = Team::factory()->create([
             'name' => 'Archery',
             'color' => BrandColor::Violet,
         ]);
         $member = User::factory()->teamMember($team)->create();
-        $post = NewsPost::factory()->forTeam($team)->published()->create(['title' => 'Wall night']);
+        NewsPost::factory()->forTeam($team)->published()->create(['title' => 'Wall night']);
 
         Filament::setCurrentPanel('member');
         $this->actingAs($member);
 
-        $page = Livewire::test(MemberListNewsPosts::class)
+        $html = Livewire::test(MemberListNewsPosts::class)
             ->assertSuccessful()
             ->assertSee('Wall night')
             ->assertSee('Archery')
-            ->instance();
+            ->assertSee(str_replace('&', '&amp;', (string) $team->getFilamentAvatarUrl()), false)
+            ->html();
 
-        $this->assertSame(
-            BrandColor::Violet->getColor(),
-            $page->teamBadgeAction()->record($post)->getColor(),
-        );
+        $this->assertTeamAvatarIsRounded($html, $team);
     }
 
-    public function test_the_dashboard_latest_news_badge_uses_the_team_brand_colour(): void
+    public function test_the_dashboard_latest_news_shows_the_team_mark(): void
     {
         $team = Team::factory()->create([
             'name' => 'Archery',
@@ -197,11 +195,14 @@ final class TeamBrandColorTest extends TestCase
         Filament::setCurrentPanel('member');
         $this->actingAs($member);
 
-        Livewire::test(LatestNewsWidget::class)
+        $html = Livewire::test(LatestNewsWidget::class)
             ->assertSee('Latest news')
             ->assertSee('Camp is on')
             ->assertSee('Archery')
-            ->assertSeeHtml('--color-500: '.BrandColor::Teal->getColor()[500]);
+            ->assertSee(str_replace('&', '&amp;', (string) $team->getFilamentAvatarUrl()), false)
+            ->html();
+
+        $this->assertTeamAvatarIsRounded($html, $team);
     }
 
     public function test_the_dashboard_booking_row_colours_the_team_badge(): void
@@ -234,7 +235,7 @@ final class TeamBrandColorTest extends TestCase
             ->assertDontSeeHtml('--color-600:'.BrandColor::Rose->getColor()[600]);
     }
 
-    public function test_the_member_bookings_list_colours_the_team_badge(): void
+    public function test_the_member_bookings_list_shows_the_team_mark(): void
     {
         $team = Team::factory()->create([
             'name' => 'Archery',
@@ -247,13 +248,17 @@ final class TeamBrandColorTest extends TestCase
         Filament::setCurrentPanel('member');
         $this->actingAs($member);
 
-        Livewire::test(ListBookings::class)
+        $html = Livewire::test(ListBookings::class)
             ->assertCanSeeTableRecords([$booking])
             ->assertSee('Archery')
-            ->assertSeeHtml('--color-500: '.BrandColor::Indigo->getColor()[500]);
+            ->assertSee(str_replace('&', '&amp;', (string) $team->getFilamentAvatarUrl()), false)
+            ->assertDontSeeHtml('fi-ta-team-heading')
+            ->html();
+
+        $this->assertTeamAvatarIsRounded($html, $team);
     }
 
-    public function test_the_admin_users_list_colours_each_team_badge(): void
+    public function test_the_admin_users_list_shows_stacked_team_marks(): void
     {
         $climbing = Team::factory()->create([
             'name' => 'Climbing',
@@ -268,12 +273,14 @@ final class TeamBrandColorTest extends TestCase
         Filament::setCurrentPanel('admin');
         $this->actingAs($admin);
 
-        Livewire::test(ListUsers::class)
+        $html = Livewire::test(ListUsers::class)
             ->assertCanSeeTableRecords([$admin])
-            ->assertSee('Climbing')
-            ->assertSee('Archery')
-            ->assertSeeHtml('--color-500: '.BrandColor::Teal->getColor()[500])
-            ->assertSeeHtml('--color-500: '.BrandColor::Violet->getColor()[500]);
+            ->assertSee(str_replace('&', '&amp;', (string) $climbing->getFilamentAvatarUrl()), false)
+            ->assertSee(str_replace('&', '&amp;', (string) $archery->getFilamentAvatarUrl()), false)
+            ->html();
+
+        $this->assertTeamAvatarIsRounded($html, $climbing);
+        $this->assertTeamAvatarIsRounded($html, $archery);
     }
 
     public function test_the_memberships_relation_shows_a_team_avatar(): void

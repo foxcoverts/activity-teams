@@ -7,6 +7,7 @@ use App\Enums\Incident\Injury;
 use App\Enums\Incident\MembershipType;
 use App\Filament\Member\NavigationGroup;
 use App\Filament\Schemas\ContactFields;
+use App\Filament\Support\Forms\TeamSelect;
 use App\Mail\IncidentReport as IncidentReportMail;
 use App\Models\Team;
 use App\Models\User;
@@ -196,7 +197,7 @@ class ReportIncident extends Page
             ->columns(1)
             ->columnSpanFull()
             ->schema([
-                Select::make('team_id')
+                TeamSelect::make('team_id')
                     ->label(__('Responsible team'))
                     ->autofocus(fn (): bool => blank($this->data['team_id'] ?? null))
                     ->options(fn (): array => $this->actor()->teams()->orderBy('name')->pluck('name', 'teams.id')->all())

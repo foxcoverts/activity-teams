@@ -53,8 +53,11 @@
                             <div class="flex items-center justify-between gap-3">
                                 @include('filament.resources.news-posts.byline', ['post' => $post])
 
-                                @if (is_null($tenant))
-                                    {{ $this->teamBadgeAction()->record($post) }}
+                                @if (is_null($tenant) && $post->team)
+                                    <a href="{{ $this->teamNewsUrl($post) }}"
+                                        class="inline-flex items-center text-sm font-semibold text-gray-950 dark:text-white">
+                                        @include('filament.support.team-identity', ['team' => $post->team, 'size' => 32])
+                                    </a>
                                 @elseif (auth()->user()->can('update', $post))
                                     <x-filament::badge :color="$post->getStatus()->getColor()" :icon="$post->getStatus()->getIcon()">
                                         {{ $post->getStatus()->getLabel() }}

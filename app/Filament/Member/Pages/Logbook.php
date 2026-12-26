@@ -5,6 +5,7 @@ namespace App\Filament\Member\Pages;
 use App\Filament\Bookings\LogbookEntryAction;
 use App\Filament\Member\NavigationGroup;
 use App\Filament\Support\RefreshesNavigationChrome;
+use App\Filament\Support\Tables\TeamFilter;
 use App\Models\Booking;
 use App\Models\LogbookEntry;
 use App\Models\User;
@@ -173,7 +174,7 @@ class Logbook extends Page implements HasTable
                     ->query(fn (Builder $query, array $data): Builder => resolve(LogbookSupport::class)->applyEntryFilters($query, [
                         'activity' => $data['values'] ?? [],
                     ])),
-                SelectFilter::make('team_id')
+                TeamFilter::make('team_id')
                     ->label(__('Team'))
                     ->options(fn (): array => resolve(LogbookSupport::class)->teamFilterOptions($this->actor()))
                     ->query(fn (Builder $query, array $data): Builder => resolve(LogbookSupport::class)->applyEntryFilters($query, [

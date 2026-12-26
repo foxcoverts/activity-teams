@@ -4,13 +4,12 @@ namespace App\Filament\Admin\Resources\Teams\Tables;
 
 use App\Filament\Support\Tables\PersonFilter;
 use App\Filament\Support\Tables\PersonStackedColumn;
+use App\Filament\Support\Tables\TeamColumn;
 use App\Filament\Teams\Pages\Dashboard as TeamsDashboard;
 use App\Models\Team;
 use App\Support\Palette;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
-use Filament\Tables\Columns\ImageColumn;
-use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -21,15 +20,7 @@ class TeamsTable
         return $table
             ->defaultSort('name', 'asc')
             ->columns([
-                ImageColumn::make('avatar')
-                    ->label('')
-                    ->state(fn (Team $record): string => $record->getFilamentAvatarUrl())
-                    ->alt(fn (Team $record): string => $record->name)
-                    ->imageSize(32)
-                    ->extraImgAttributes(['class' => 'rounded-md'])
-                    ->width('1%')
-                    ->grow(false),
-                TextColumn::make('name')
+                TeamColumn::make('name')
                     ->sortable()
                     ->searchable(),
                 PersonStackedColumn::make('managers.name')

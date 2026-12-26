@@ -6,44 +6,17 @@ use App\Enums\BookingAttendeeStatus;
 use App\Enums\PastBookingAttendeeStatus;
 use App\Models\Booking;
 use App\Support\BookingAttendanceBar;
-use App\Support\Palette;
-use Awcodes\BadgeableColumn\Components\Badge;
 use Awcodes\BadgeableColumn\Components\BadgeableColumn;
 use Filament\Support\Enums\IconPosition;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Contracts\HasTable;
 use Illuminate\Database\Eloquent\Builder;
-use Livewire\Livewire;
 
 final class BookingActivityColumn
 {
-    public static function make(bool $withTeamBadge = false): BadgeableColumn
+    public static function make(): BadgeableColumn
     {
-        $badges = [];
-
-        if ($withTeamBadge) {
-            $badges[] = Badge::make('team')
-                ->label(fn (Booking $record): ?string => $record->team?->name)
-                ->color(fn (Booking $record): array => $record->team?->brandColor()->getColor() ?? Palette::neutral())
-                ->visible(function (Booking $record): bool {
-                    if ($record->team === null) {
-                        return false;
-                    }
-
-                    $livewire = Livewire::current();
-
-                    // Hide when the list is already filtered to one team.
-                    // BadgeableColumn badges do not inject HasTable like TextColumn.
-                    if ($livewire instanceof HasTable) {
-                        return blank($livewire->getTableFilterState('team_id')['value'] ?? null);
-                    }
-
-                    return true;
-                });
-        }
-
-        $column = BadgeableColumn::make('display_name')
+        return BadgeableColumn::make('display_name')
             ->label(__('Activity'))
             ->state(fn (Booking $record): string => $record->display_name)
             ->description(fn (Booking $record): ?string => $record->venue?->name)
@@ -70,12 +43,6 @@ final class BookingActivityColumn
                         ->orWhereHas('venue', fn (Builder $venueQuery) => $venueQuery
                             ->where('name', 'like', "%{$search}%"));
                 }));
-
-        if ($badges !== []) {
-            $column->suffixBadges($badges);
-        }
-
-        return $column;
     }
 
     public static function attendanceStatusColumn(): TextColumn
