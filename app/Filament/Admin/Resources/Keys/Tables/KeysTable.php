@@ -3,6 +3,8 @@
 namespace App\Filament\Admin\Resources\Keys\Tables;
 
 use App\Filament\Support\Tables\PersonColumn;
+use App\Filament\Support\Tables\PersonFilter;
+use App\Models\User;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -27,6 +29,17 @@ class KeysTable
                     ->memberUrl(),
             ])
             ->filters([
+                PersonFilter::make('holder_id')
+                    ->label(__('Holder'))
+                    ->relationship(
+                        'holder',
+                        'name',
+                        modifyQueryUsing: function (Builder $query): Builder {
+                            /** @var Builder<User> $query */
+                            return $query->whereHas('keys');
+                        },
+                        hasEmptyOption: true,
+                    ),
                 Filter::make('without_locks')
                     ->label(__('No locks'))
                     ->query(fn (Builder $query): Builder => $query->whereDoesntHave('locks')),

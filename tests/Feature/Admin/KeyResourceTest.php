@@ -10,6 +10,8 @@ use App\Filament\Admin\Resources\Keys\Pages\ListKeys;
 use App\Filament\Admin\Resources\Keys\Pages\ViewKey;
 use App\Filament\Admin\Resources\Locks\LockResource;
 use App\Filament\Admin\Resources\Users\UserResource;
+use App\Filament\Support\Forms\PersonSelect;
+use App\Filament\Support\Tables\PersonFilter;
 use App\Models\Key;
 use App\Models\User;
 use App\Support\Avatars;
@@ -84,6 +86,74 @@ final class KeyResourceTest extends TestCase
             ->assertSuccessful()
             ->assertSeeText($user->name)
             ->assertSeeHtml('href="'.$userUrl.'"');
+    }
+
+    public function test_the_holder_filter_lists_only_people_who_hold_a_key(): void
+    {
+        $admin = User::factory()->systemAdmin()->create();
+        $holder = User::factory()->create(['name' => 'Key Holder']);
+        $suspended = User::factory()->suspended()->create(['name' => 'Suspended Holder']);
+        $unrelated = User::factory()->create(['name' => 'No Keys']);
+
+        Key::factory()->heldBy($holder)->create();
+        Key::factory()->heldBy($suspended)->create();
+
+        $this->actingAs($admin);
+
+        /** @var PersonFilter $filter */
+        $filter = Livewire::test(ListKeys::class)
+            ->instance()
+            ->getTable()
+            ->getFilter('holder_id');
+
+        $names = $filter
+            ->getRelationshipQuery()
+            ->pluck('name');
+
+        $this->assertTrue($names->contains($holder->name));
+        $this->assertTrue($names->contains($suspended->name));
+        $this->assertFalse($names->contains($unrelated->name));
+
+        $field = $filter->getFormField();
+        $this->assertInstanceOf(PersonSelect::class, $field);
+
+        $avatarUrl = Avatars::userUrl($holder, 64);
+        $label = $field->getOptionLabelFromRecord($holder);
+
+        $this->assertStringContainsString('Key Holder', $label);
+        $this->assertStringContainsString(e($avatarUrl), $label);
+    }
+
+    public function test_the_holder_filter_shows_only_that_holders_keys(): void
+    {
+        $admin = User::factory()->systemAdmin()->create();
+        $holder = User::factory()->create();
+        $other = User::factory()->create();
+        $held = Key::factory()->heldBy($holder)->create(['name' => 'Held key']);
+        $elsewhere = Key::factory()->heldBy($other)->create(['name' => 'Other key']);
+        $cupboard = Key::factory()->create(['name' => 'Cupboard key']);
+
+        $this->actingAs($admin);
+
+        Livewire::test(ListKeys::class)
+            ->filterTable('holder_id', $holder->id)
+            ->assertCanSeeTableRecords([$held])
+            ->assertCanNotSeeTableRecords([$elsewhere, $cupboard]);
+    }
+
+    public function test_the_holder_filter_none_option_shows_cupboard_keys(): void
+    {
+        $admin = User::factory()->systemAdmin()->create();
+        $holder = User::factory()->create();
+        $held = Key::factory()->heldBy($holder)->create(['name' => 'Held key']);
+        $cupboard = Key::factory()->create(['name' => 'Cupboard key']);
+
+        $this->actingAs($admin);
+
+        Livewire::test(ListKeys::class)
+            ->filterTable('holder_id', '__empty')
+            ->assertCanSeeTableRecords([$cupboard])
+            ->assertCanNotSeeTableRecords([$held]);
     }
 
     public function test_the_key_holder_select_shows_person_avatars(): void
