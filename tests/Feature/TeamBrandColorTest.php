@@ -16,6 +16,7 @@ use App\Filament\Member\Resources\Bookings\Pages\ListBookings;
 use App\Filament\Member\Resources\NewsPosts\Pages\ListNewsPosts as MemberListNewsPosts;
 use App\Filament\Member\Widgets\LatestNewsWidget;
 use App\Filament\Member\Widgets\ThisWeekWidget;
+use App\Filament\Support\Forms\BrandColorSelect;
 use App\Filament\Teams\Resources\Bookings\Pages\ViewBooking as TeamsViewBooking;
 use App\Filament\Teams\Resources\Bookings\RelationManagers\AttendeesRelationManager;
 use App\Filament\Teams\Resources\Members\Pages\ListMembers;
@@ -80,8 +81,11 @@ final class TeamBrandColorTest extends TestCase
                 $options = $select->getOptions();
                 $label = $options[BrandColor::Blue->value] ?? null;
 
-                return is_string($label)
+                return $select instanceof BrandColorSelect
+                    && is_string($label)
                     && str_contains($label, BrandColor::Blue->getLabel())
+                    && str_contains($label, e(Avatars::brandSwatchUrl(BrandColor::Blue, 24)))
+                    && str_contains($label, 'class="size-5 rounded"')
                     && ! str_contains($label, '[object Object]');
             })
             ->fillForm([
@@ -110,9 +114,12 @@ final class TeamBrandColorTest extends TestCase
         Filament::setCurrentPanel('admin');
         $this->actingAs($admin);
 
-        Livewire::test(ListTeams::class)
+        $html = Livewire::test(ListTeams::class)
             ->assertCanSeeTableRecords([$team])
-            ->assertSee(str_replace('&', '&amp;', (string) $team->getFilamentAvatarUrl()), false);
+            ->assertSee(str_replace('&', '&amp;', (string) $team->getFilamentAvatarUrl()), false)
+            ->html();
+
+        $this->assertTeamAvatarIsRounded($html, $team);
     }
 
     public function test_the_admin_users_list_shows_member_avatars(): void
@@ -278,13 +285,30 @@ final class TeamBrandColorTest extends TestCase
         Filament::setCurrentPanel('admin');
         $this->actingAs($admin);
 
-        Livewire::test(MembershipsRelationManager::class, [
+        $html = Livewire::test(MembershipsRelationManager::class, [
             'ownerRecord' => $admin,
             'pageClass' => ViewUser::class,
         ])
             ->assertCanSeeTableRecords([$membership])
             ->assertSee('Archery')
-            ->assertSee(str_replace('&', '&amp;', (string) $team->getFilamentAvatarUrl()), false);
+            ->assertSee(str_replace('&', '&amp;', (string) $team->getFilamentAvatarUrl()), false)
+            ->html();
+
+        $this->assertTeamAvatarIsRounded($html, $team);
+    }
+
+    private function assertTeamAvatarIsRounded(string $html, Team $team): void
+    {
+        $src = preg_quote(str_replace('&', '&amp;', (string) $team->getFilamentAvatarUrl()), '/');
+
+        $this->assertMatchesRegularExpression(
+            '/<img(?=[^>]*src="'.$src.'")(?=[^>]*class="[^"]*rounded-md)[^>]*>/',
+            $html,
+        );
+        $this->assertDoesNotMatchRegularExpression(
+            '/<img(?=[^>]*src="'.$src.'")(?=[^>]*fi-circular)[^>]*>/',
+            $html,
+        );
     }
 
     public function test_the_guest_list_and_invite_picker_show_person_avatars(): void

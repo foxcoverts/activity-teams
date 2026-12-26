@@ -26,7 +26,7 @@ class TeamsTable
                     ->state(fn (Team $record): string => $record->getFilamentAvatarUrl())
                     ->alt(fn (Team $record): string => $record->name)
                     ->imageSize(32)
-                    ->square()
+                    ->extraImgAttributes(['class' => 'rounded-md'])
                     ->width('1%')
                     ->grow(false),
                 TextColumn::make('name')
