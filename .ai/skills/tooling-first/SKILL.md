@@ -16,12 +16,12 @@ Commands below run from outside Sail. Inside the Sail container, drop `vendor/bi
 ## Order of work
 
 1. Make the change that needs judgement.
-2. `vendor/bin/sail bin pint --dirty --format agent` to settle formatting and imports.
-3. Rector, scoped to the paths you touched, when an edit repeats.
+2. Rector, scoped to the paths you touched, when an edit repeats. At sign-off, run the full dry run from "Static analysis and Rector".
+3. `vendor/bin/sail bin pint --dirty --format agent` to settle formatting and imports, including any Rector output.
 4. PHPStan, grouped by identifier.
-5. Focused tests, then the full sign-off checks in "Static analysis and Rector".
+5. Focused tests, then the full test suite.
 
-Each tool's output feeds the next, so fix in that order rather than looping back and forth.
+Rector can rewrite PHP, so Pint and PHPStan run after it. Each tool's output feeds the next; if a later fix changes PHP, start again from Rector rather than looping back and forth.
 
 ## Pint
 
