@@ -178,7 +178,9 @@ export function renderBookingHtml({ booking, people, now, copy }) {
                 </ul>
             </details>`).join('');
 
-        guests = `<section class="space-y-3"><h2 class="${HEADING}">${escapeHtml(copy.guest_list)}</h2>${body}</section>`;
+        guests = `<section class="space-y-3"><h2 class="${HEADING}">${escapeHtml(copy.guest_list)}</h2>${body}${booking.keys_today ? keysTodayHtml(booking.keys_today, copy, people, now) : ''}</section>`;
+    } else if (booking.keys_today) {
+        guests = `<section class="space-y-3">${keysTodayHtml(booking.keys_today, copy, people, now)}</section>`;
     }
 
     return `<div class="space-y-6" data-mobile-offline-booking="${escapeHtml(booking.id)}">
@@ -462,6 +464,40 @@ const RESPONSE_TONES = {
     tentative: 'border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-100',
     declined: 'border-rose-200 bg-rose-50 text-rose-950 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-100',
 };
+
+function keysTodayHtml(keys, copy, people, now) {
+    const countClass = keys.missing
+        ? 'text-xs font-medium text-amber-950 dark:text-amber-100'
+        : 'text-xs font-normal text-zinc-500 dark:text-zinc-400';
+    const body = keys.missing
+        ? `<p class="border-t border-zinc-200 px-3 py-2.5 text-sm font-medium text-amber-950 dark:border-white/10 dark:text-amber-100">${escapeHtml(keys.summary)}</p>`
+        : `<ul class="divide-y divide-zinc-200 border-t border-zinc-200 dark:divide-white/10 dark:border-white/10">${(keys.people ?? []).map((person) => keyHolderRowHtml(person, people.get(String(person.id)), now)).join('')}</ul>`;
+
+    return `<details class="group overflow-hidden ${CARD} open:shadow-sm" data-mobile-keys-today>
+        <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 text-sm font-medium text-zinc-950 marker:content-none dark:text-white [&::-webkit-details-marker]:hidden">
+            ${DISCLOSURE}
+            <span class="min-w-0 flex-1 truncate">${escapeHtml(copy.key_holders)}</span>
+            <span class="${countClass}">${Number(keys.count ?? (keys.people ?? []).length)}</span>
+        </summary>
+        ${body}
+    </details>`;
+}
+
+function keyHolderRowHtml(person, stored, now) {
+    const meta = [person.status_label, person.keys_label].filter(Boolean).join(' · ');
+    const body = `${avatar(person, 8)}
+        <div class="min-w-0 flex-1">
+            <p class="truncate text-sm font-medium text-zinc-950 dark:text-white">${escapeHtml(person.name)}</p>
+            <p class="truncate text-xs text-zinc-500 dark:text-zinc-400">${escapeHtml(meta)}</p>
+        </div>`;
+    const row = 'flex items-center gap-3 px-3 py-2.5';
+
+    if (person.url && personOpenable(stored, now)) {
+        return `<li><a href="${escapeHtml(person.url)}" data-mobile-nav="push" class="${row} transition-colors hover:bg-zinc-50 dark:hover:bg-white/5">${body}${ICONS.chevron}</a></li>`;
+    }
+
+    return `<li><div class="${row}">${body}</div></li>`;
+}
 
 function responseHtml(own, copy) {
     const body = own?.sentence

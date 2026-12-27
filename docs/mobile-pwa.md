@@ -193,6 +193,8 @@ The detail payload is a self-contained snapshot keyed by task id, with `url` and
 
 **Weather:** a compact line inside Facts, after Where: an icon and temperature per day, from the cached `App\Support\Weather\BookingForecast`. `/m` does not fetch live weather; a cache miss or an ineligible booking (no coordinates, past, or outside the forecast window) leaves the line out. Open-Meteo attribution stays with the forecast. The line is in the detail payload, so it reads offline.
 
+**Keys today:** under the guest list, a Key holders group for the lead or a team manager when the booking needs keys. It looks like the other guest-list groups, closed by default: the label on the left, the count of attending key holders on the right. Each row matches an attendance row, with avatar, name, and a single truncated line of the attendance words and the keys that person holds. It lists people on Can help who hold a key that opens a required lock, or a covering key, and the name opens their person screen. Maybe key holders stay findable through the guest list Key holder label. When nobody attending holds a key, the group shows 0 and warns "No key holder attending". The invited, cupboard and other groups stay on the Filament Keys modal, reached by the booking's existing Open on full site link. The group is in the detail payload, so it reads offline.
+
 **Recent activity:** last collapsed section, summary "Recent activity (N)". It uses the member-audience filter in `App\Support\BookingTimelineFilter`, the same rules as the Filament member feed: no invite, removal or roll-call confirmation events, and lead instructor notes hidden unless the viewer is the lead. `/m` has no manager audience, so a team manager is treated like the lead for those notes. Names stay as text. The feed is in the detail payload, so it reads offline.
 
 Product bar: offline = same mobile PWA with fewer actions — not a bare utility page.
@@ -241,7 +243,7 @@ Timing: **MVP** · **Soon** · **Later** · **Filament-only**. Roles follow [sto
 | Next led / debriefs due | Home affordances | **MVP** / **Soon** |
 | Roster + quals/keys ([US-52](stories/US-52-lead-instructor-session-roster.md)) | Guest list enrichment | **MVP** read · offline **MVP** where warmed |
 | Participant contact ([US-18](stories/US-18-lead-instructor-contact-access.md)) | Phone/emergency + [US-58](stories/US-58-personal-data-viewing-acknowledgement.md) | **MVP** online · offline **MVP** where warmed and authorised |
-| Booking keys summary | Who holds what for venue | **Soon** |
+| Who has the keys today | Key holders group under the guest list for the lead or a team manager: attending key holders with the keys they hold, or a warning when none. Names open the person screen. The full Keys breakdown stays on the full site | **Done** |
 | Lead notes read | | **MVP** / **Soon** |
 | Weather forecast | Same cached line as the attendee; lead notes changes appear on Recent activity | **Done** |
 | Confirm attendees (rollcall) | Online first | **Soon** · offline outbox **Soon** |

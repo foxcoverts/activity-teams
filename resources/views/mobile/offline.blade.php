@@ -50,6 +50,7 @@
         'hide_other' => __('Hide other qualifications'),
         'expires' => __('Expires'),
         'keys' => __('Keys'),
+        'key_holders' => __('Key holders'),
         'no_keys' => __('No keys recorded.'),
         'operating_hours' => __('Operating hours'),
         'participant_numbers' => __('Participant numbers'),

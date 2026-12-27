@@ -13,6 +13,7 @@ use App\Services\OpenMeteoWeatherService;
 use App\Support\Avatars;
 use App\Support\BookingCalendarEligibility;
 use App\Support\BookingGuestList;
+use App\Support\BookingPeople;
 use App\Support\BookingTaskList;
 use App\Support\BookingWhen;
 use App\Support\Palette;
@@ -83,6 +84,7 @@ final class BookingDetailPresenter
             'can_respond' => $this->canRespond($booking),
             'responses' => $this->responses($booking),
             'own_response' => $this->ownResponse($booking),
+            'keys_today' => $this->keysToday($booking),
             'debrief' => $this->debrief($booking),
             'share' => $this->share($booking),
             'comments' => (new CommentThreadPresenter($this->viewer))->for(
@@ -189,6 +191,79 @@ final class BookingDetailPresenter
                 'label' => $related->relatedLabel(),
                 'url' => route('mobile.booking', $related),
             ])->values()->all(),
+        ];
+    }
+
+    /**
+     * Who attending has the keys today, for the lead or a team manager.
+     *
+     * @return ?array{
+     *     summary: string,
+     *     missing: bool,
+     *     count: int,
+     *     people: list<array{
+     *         id: string,
+     *         name: string,
+     *         avatar_url: string,
+     *         url: ?string,
+     *         can_open: bool,
+     *         can_warm: bool,
+     *         status: string,
+     *         status_label: string,
+     *         keys_label: string
+     *     }>
+     * }
+     */
+    private function keysToday(Booking $booking): ?array
+    {
+        if (! BookingPeople::viewerMaySeeBookingKeys($booking, $this->viewer)) {
+            return null;
+        }
+
+        $people = array_map(function (array $holder) use ($booking): array {
+            $subject = $booking->attendees->find($holder['id']);
+            $url = null;
+            $canOpen = false;
+            $canWarm = false;
+            $status = BookingAttendeeStatus::Accepted;
+
+            if ($subject instanceof User) {
+                $access = new BookingPersonAccess($this->viewer, $booking, $subject);
+                $canOpen = $access->mayOpen();
+                $canWarm = $access->mayWarm();
+                $url = $canOpen || $canWarm
+                    ? route('mobile.booking.person', [$booking, $subject])
+                    : null;
+
+                if ($subject->attendance?->status instanceof BookingAttendeeStatus) {
+                    $status = $subject->attendance->status;
+                }
+            }
+
+            return [
+                'id' => $holder['id'],
+                'name' => $holder['name'],
+                'avatar_url' => $holder['avatar_url'],
+                'url' => $url,
+                'can_open' => $canOpen,
+                'can_warm' => $canWarm,
+                'status' => $status->value,
+                'status_label' => $status->getLabel(),
+                'keys_label' => collect($holder['rings'])->pluck('name')->join(', '),
+            ];
+        }, BookingPeople::attendingKeyHolders($booking));
+
+        $missing = $people === [];
+
+        return [
+            'summary' => $missing
+                ? __('No key holder attending')
+                : __('Key holders attending: :names', [
+                    'names' => collect($people)->pluck('name')->join(', '),
+                ]),
+            'missing' => $missing,
+            'count' => count($people),
+            'people' => $people,
         ];
     }
 

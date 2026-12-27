@@ -77,6 +77,36 @@ class BookingPeople
     }
 
     /**
+     * Lead or team manager, when the booking needs keys. Same gate as the Filament Keys action.
+     */
+    public static function viewerMaySeeBookingKeys(Booking $booking, User $viewer): bool
+    {
+        $booking->loadMissing('team');
+
+        return $booking->requiredLocks()->isNotEmpty()
+            && ($booking->isLead($viewer) || ($booking->team !== null && $viewer->manages($booking->team)));
+    }
+
+    /**
+     * People on Can help who hold a key that opens a required lock, or a covering key.
+     * Same attending group as the Keys modal; Maybe, declined and awaiting do not count.
+     *
+     * @return list<array{id: string, name: string, avatar_url: string, rings: list<array{name: string, locks: list<string>}>}>
+     */
+    public static function attendingKeyHolders(Booking $booking): array
+    {
+        foreach (self::keyHolderGroups($booking) as $group) {
+            if ($group['situation'] !== KeySituation::Attending) {
+                continue;
+            }
+
+            return $group['people'];
+        }
+
+        return [];
+    }
+
+    /**
      * Person-first key roster for the booking Keys modal: situation groups of holders
      * (rings merged per person) plus cupboard rings without a holder.
      *
