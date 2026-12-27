@@ -34,13 +34,23 @@ const SHELL_ROUTES = [
     /^\/m\/tasks\/[^/]+\/?$/,
 ];
 
+/**
+ * @typedef {object} ManifestChunk
+ * @property {string} [file]
+ * @property {string[]} [css]
+ * @property {string[]} [assets]
+ * @property {string[]} [imports]
+ */
+
+/** @typedef {Record<string, ManifestChunk>} Manifest */
+
 /** @param {string} file */
 function buildPath(file) {
     return `/build/${file}`;
 }
 
 /**
- * @param {Record<string, any>} manifest
+ * @param {Manifest} manifest
  * @param {string} key
  * @param {Set<string>} files
  * @param {Set<string>} seen
@@ -63,7 +73,7 @@ function collectEntry(manifest, key, files, seen) {
     (chunk.imports ?? []).forEach(/** @param {string} import_ */ (import_) => collectEntry(manifest, import_, files, seen));
 }
 
-/** @param {Record<string, any>} manifest */
+/** @param {Manifest} manifest */
 function shellAssetsFromManifest(manifest) {
     const files = new Set();
     const seen = new Set();
@@ -99,7 +109,10 @@ async function fetchManifest() {
         throw new Error('Build manifest unavailable');
     }
 
-    return response.json();
+    /** @type {Manifest} */
+    const manifest = await response.json();
+
+    return manifest;
 }
 
 async function precacheShell() {
@@ -145,7 +158,7 @@ async function pruneAssetCache() {
             chunk.file,
             ...(chunk.css ?? []),
             ...(chunk.assets ?? []),
-        ].filter(Boolean).map(buildPath)));
+        ].filter(/** @param {string | undefined} file @returns {file is string} */ (file) => typeof file === 'string').map(buildPath)));
         const cache = await caches.open(ASSET_CACHE);
 
         for (const request of await cache.keys()) {

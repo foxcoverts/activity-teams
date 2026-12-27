@@ -100,7 +100,7 @@ describe('runnable and handoff indices', () => {
             { page: pageA, element: '#keep' },
             { page: pageB, element: '#other' },
         ];
-        const isTargetAbsent = (step: any) => step.element !== '#keep';
+        const isTargetAbsent = (step: { element?: string | null }) => step.element !== '#keep';
 
         expect(nextRunnableAbsoluteIndex(0, {
             steps,
@@ -143,7 +143,7 @@ describe('runnable and handoff indices', () => {
             { page: pageEntry, element: '#entry-sibling' },
             { page: pageB, element: '#later' },
         ];
-        const isTargetAbsent = (step: any) => step.element === '#optional-missing';
+        const isTargetAbsent = (step: { element?: string | null }) => step.element === '#optional-missing';
 
         expect(runnableProgress(0, {
             steps,

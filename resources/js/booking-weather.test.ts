@@ -1,10 +1,10 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { bookingWeather } from './booking-weather.js';
 
 describe('booking weather', () => {
     let section: HTMLElement;
-    let weather: any;
-    let refresh: any;
+    let weather: ReturnType<typeof bookingWeather>;
+    let refresh: Mock<() => Promise<void>>;
 
     function setForecast(ageMinutes: number) {
         const fetched = Date.now() / 1000 - ageMinutes * 60;
@@ -53,7 +53,7 @@ describe('booking weather', () => {
 
     it('keeps one lookup in flight across repeated returns and recovers after a disconnect', async () => {
         setForecast(90);
-        const pending = Promise.withResolvers();
+        const pending = Promise.withResolvers<void>();
         refresh.mockReturnValueOnce(pending.promise);
         weather.init();
         vi.setSystemTime(Date.now() + 90_000);
@@ -73,7 +73,7 @@ describe('booking weather', () => {
 
     it('keeps the original age after failure and hides expired data during the next lookup', async () => {
         setForecast(359);
-        refresh.mockResolvedValueOnce();
+        refresh.mockResolvedValueOnce(undefined);
         weather.init();
         await Promise.resolve();
         expect(weather.weatherStatus).toBe('5 hours old');
@@ -96,7 +96,7 @@ describe('booking weather', () => {
         section.dataset.weatherFetchedAt = '0';
         section.dataset.weatherFreshUntil = '0';
         section.dataset.weatherExpiresAt = '0';
-        refresh.mockResolvedValueOnce();
+        refresh.mockResolvedValueOnce(undefined);
         weather.init();
         expect(weather.weatherLoading).toBe(true);
         await Promise.resolve();

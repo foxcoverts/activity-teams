@@ -4,7 +4,35 @@
 
 export const PROGRESS_KEY = 'app-tour-progress';
 
-export function readProgress(storage: Storage = globalThis.sessionStorage): Record<string, unknown>|null {
+export type TourStep = {
+    element?: string | null;
+    title?: string;
+    description?: string;
+    side?: string;
+    allowPageInteraction?: boolean;
+    advanceOn?: string | null;
+    ensure?: string | null;
+    page?: string | null;
+    skipIfMissing?: boolean;
+    softModal?: boolean;
+};
+
+export type TourProgress = {
+    key: string;
+    stepIndex: number;
+    handoff?: boolean;
+    expectedPage?: string | null;
+    expectedPages?: string[];
+    departurePage?: string | null;
+    departureIndex?: number;
+    updatedAt?: number;
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+export function readProgress(storage: Storage = globalThis.sessionStorage): TourProgress | null {
     try {
         const raw = storage.getItem(PROGRESS_KEY);
 
@@ -12,21 +40,32 @@ export function readProgress(storage: Storage = globalThis.sessionStorage): Reco
             return null;
         }
 
-        const parsed = JSON.parse(raw);
+        const parsed: unknown = JSON.parse(raw);
 
-        if (!parsed || typeof parsed.key !== 'string' || typeof parsed.stepIndex !== 'number') {
+        if (!isRecord(parsed) || typeof parsed.key !== 'string' || typeof parsed.stepIndex !== 'number') {
             storage.removeItem(PROGRESS_KEY);
 
             return null;
         }
 
-        return parsed;
+        return {
+            key: parsed.key,
+            stepIndex: parsed.stepIndex,
+            handoff: parsed.handoff === true,
+            expectedPage: typeof parsed.expectedPage === 'string' || parsed.expectedPage === null ? parsed.expectedPage : undefined,
+            expectedPages: Array.isArray(parsed.expectedPages)
+                ? parsed.expectedPages.filter((page): page is string => typeof page === 'string')
+                : undefined,
+            departurePage: typeof parsed.departurePage === 'string' || parsed.departurePage === null ? parsed.departurePage : undefined,
+            departureIndex: typeof parsed.departureIndex === 'number' ? parsed.departureIndex : undefined,
+            updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : undefined,
+        };
     } catch {
         return null;
     }
 }
 
-export function writeProgress(progress: Record<string, unknown>, storage: Storage = globalThis.sessionStorage) {
+export function writeProgress(progress: TourProgress, storage: Storage = globalThis.sessionStorage) {
     try {
         storage.setItem(PROGRESS_KEY, JSON.stringify({
             ...progress,
@@ -45,11 +84,11 @@ export function clearProgress(storage: Storage = globalThis.sessionStorage) {
     }
 }
 
-export function stepIsSoftModal(stepMeta: Record<string, unknown>|null|undefined) {
-    return Boolean(stepMeta?.softModal);
+export function stepIsSoftModal(step: TourStep | null | undefined) {
+    return Boolean(step?.softModal);
 }
 
-export function shouldPreSkipStep(step: Record<string, unknown>|null|undefined, isTargetAbsent: (step: Record<string, unknown>) => boolean) {
+export function shouldPreSkipStep(step: TourStep | null | undefined, isTargetAbsent: (step: TourStep) => boolean) {
     if (!step?.skipIfMissing || !step.element) {
         return false;
     }
@@ -72,7 +111,7 @@ export function shouldPreSkipStep(step: Record<string, unknown>|null|undefined, 
     return isTargetAbsent(step);
 }
 
-export function nextRunnableAbsoluteIndex(fromAbsolute: number, { steps, pageClass, isTargetAbsent }: { steps: Array<Record<string, unknown>|null|undefined>, pageClass: string|null, isTargetAbsent: (step: Record<string, unknown>) => boolean, }) {
+export function nextRunnableAbsoluteIndex(fromAbsolute: number, { steps, pageClass, isTargetAbsent }: { steps: Array<TourStep | null | undefined>, pageClass: string | null, isTargetAbsent: (step: TourStep) => boolean, }) {
     let index = fromAbsolute;
 
     while (index < steps.length) {
@@ -100,7 +139,7 @@ export function previousRunnableAbsoluteIndex(fromAbsolute: number, {
     pageClass,
     stepOffset,
     isTargetAbsent,
-}: { steps: Array<Record<string, unknown>|null|undefined>, pageClass: string|null, stepOffset: number, isTargetAbsent: (step: Record<string, unknown>) => boolean, }) {
+}: { steps: Array<TourStep | null | undefined>, pageClass: string | null, stepOffset: number, isTargetAbsent: (step: TourStep) => boolean, }) {
     let index = fromAbsolute;
 
     while (index >= stepOffset) {
@@ -126,7 +165,7 @@ export function previousRunnableAbsoluteIndex(fromAbsolute: number, {
  * Next step after leaving the current page — skip sibling entry pages
  * (e.g. Teams list when departing Member list for a booking view).
  */
-export function nextHandoffAbsoluteIndex(fromAbsolute: number, { steps, pageClass, entryPages }: { steps: Array<Record<string, unknown>|null|undefined>, pageClass: string|null, entryPages: string[], }) {
+export function nextHandoffAbsoluteIndex(fromAbsolute: number, { steps, pageClass, entryPages }: { steps: Array<TourStep | null | undefined>, pageClass: string | null, entryPages: string[], }) {
     for (let index = fromAbsolute + 1; index < steps.length; index += 1) {
         const step = steps[index];
         const page = step?.page ?? null;
@@ -152,7 +191,7 @@ export function runnableProgress(localIndex: number, {
     entryPages,
     stepOffset,
     isTargetAbsent,
-}: { steps: Array<Record<string, unknown>|null|undefined>, pageClass: string|null, entryPages: string[], stepOffset: number, isTargetAbsent: (step: Record<string, unknown>) => boolean, }): { current: number, total: number } {
+}: { steps: Array<TourStep | null | undefined>, pageClass: string | null, entryPages: string[], stepOffset: number, isTargetAbsent: (step: TourStep) => boolean, }): { current: number, total: number } {
     const activeAbsolute = stepOffset + localIndex;
     let current = 0;
     let total = 0;
@@ -179,7 +218,7 @@ export function runnableProgress(localIndex: number, {
     return { current, total };
 }
 
-export function ensureDelay(name: string|null|undefined) {
+export function ensureDelay(name: string | null | undefined) {
     if (name === 'help-modal-open' || name === 'notification-centre-open') {
         return 400;
     }
