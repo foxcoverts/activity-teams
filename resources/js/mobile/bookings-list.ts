@@ -1,9 +1,12 @@
+import { parseAgendaPayload } from './cache/payloads.js';
+import type { AgendaRow, ChipTone } from './cache/payloads.js';
+
 const CHIP =
     'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs';
 const CHIP_NEUTRAL = `${CHIP} bg-zinc-100 text-zinc-700 dark:bg-white/10 dark:text-zinc-300`;
 const CHIP_TONE = `${CHIP} mobile-chip mobile-chip--tone`;
 
-export function escapeHtml(value: any) {
+export function escapeHtml(value: unknown) {
     return String(value ?? '')
         .replaceAll('&', '&amp;')
         .replaceAll('<', '&lt;')
@@ -12,7 +15,7 @@ export function escapeHtml(value: any) {
         .replaceAll("'", '&#039;');
 }
 
-function chipStyle(tone: Record<string, string>|null|undefined) {
+function chipStyle(tone: ChipTone | null | undefined) {
     if (!tone?.bg || !tone?.fg || !tone?.fg_dark || !tone?.accent) {
         return '';
     }
@@ -20,7 +23,7 @@ function chipStyle(tone: Record<string, string>|null|undefined) {
     return ` style="--mobile-chip-bg:${escapeHtml(tone.bg)};--mobile-chip-fg:${escapeHtml(tone.fg)};--mobile-chip-fg-dark:${escapeHtml(tone.fg_dark)};--mobile-chip-accent:${escapeHtml(tone.accent)}"`;
 }
 
-export function chip(iconSvg: string, text: unknown, tone: Record<string, string>|null|undefined = null) {
+export function chip(iconSvg: string, text: unknown, tone: ChipTone | null | undefined = null) {
     const styled = chipStyle(tone);
 
     if (styled === '') {
@@ -44,7 +47,7 @@ export const ICONS = {
     arrowPath: '<svg class="size-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>',
 };
 
-export function taskStatusIcon(status: any, overdue = false) {
+export function taskStatusIcon(status: string | null | undefined, overdue = false) {
     if (overdue) {
         return ICONS.clock;
     }
@@ -64,7 +67,7 @@ export function taskStatusIcon(status: any, overdue = false) {
     return ICONS.clock;
 }
 
-export function taskPriorityIcon(priority: any) {
+export function taskPriorityIcon(priority: number | string | null | undefined) {
     if (Number(priority) === 1) {
         return ICONS.chevronUp;
     }
@@ -76,7 +79,7 @@ export function taskPriorityIcon(priority: any) {
     return ICONS.minus;
 }
 
-export function taskResponseIcon(status: any) {
+export function taskResponseIcon(status: string | null | undefined) {
     if (status === 'in-process') {
         return ICONS.arrowPath;
     }
@@ -99,7 +102,7 @@ export function taskResponseIcon(status: any) {
 export const DECLINED_ICON =
     '<svg class="size-3.5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m9.75 9.75 4.5 4.5m0-4.5-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>';
 
-export function attendanceIcon(attendance: any) {
+export function attendanceIcon(attendance: string | null | undefined) {
     if (attendance === 'accepted' || attendance === 'tentative') {
         return ICONS.check;
     }
@@ -111,7 +114,7 @@ export function attendanceIcon(attendance: any) {
     return ICONS.question;
 }
 
-function renderRow(booking: any) {
+function renderRow(booking: AgendaRow & { is_lead_label?: string }) {
     const bar = booking.attendance_bar ? ` ${escapeHtml(booking.attendance_bar)}` : '';
     const context = booking.context
         ? ` <span class="font-normal text-zinc-500 dark:text-zinc-400">· ${escapeHtml(booking.context)}</span>`
@@ -143,7 +146,7 @@ function renderRow(booking: any) {
     </li>`;
 }
 
-export function renderBookingsList(root: HTMLElement, payload: { bookings: Array<Record<string, unknown> | import('./cache/payloads.js').AgendaRow> }, copy: { emptyHtml: string, leadLabel: string }) {
+export function renderBookingsList(root: HTMLElement, payload: { bookings: AgendaRow[] }, copy: { emptyHtml: string, leadLabel: string }) {
     const bookings = Array.isArray(payload.bookings) ? payload.bookings : [];
 
     if (bookings.length === 0) {
@@ -152,21 +155,23 @@ export function renderBookingsList(root: HTMLElement, payload: { bookings: Array
         return;
     }
 
-    const days = new Map();
+    const days = new Map<string, { label: string, items: Array<AgendaRow & { is_lead_label?: string }> }>();
 
     for (const booking of bookings) {
         const key = String(booking.day_key ?? '');
-        if (!days.has(key)) {
-            days.set(key, { label: String(booking.day_label ?? key), items: [] });
+        let day = days.get(key);
+
+        if (!day) {
+            day = { label: String(booking.day_label ?? key), items: [] };
+            days.set(key, day);
         }
 
-        const row = { ...booking, is_lead_label: copy.leadLabel };
-        days.get(key).items.push(row);
+        day.items.push({ ...booking, is_lead_label: copy.leadLabel });
     }
 
     const sections = [...days.values()]
         .map((day) => {
-            const rows = day.items.map((booking: any) => renderRow(booking)).join('');
+            const rows = day.items.map((booking) => renderRow(booking)).join('');
 
             return `<section class="space-y-2">
                 <h2 class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">${escapeHtml(day.label)}</h2>
@@ -178,7 +183,7 @@ export function renderBookingsList(root: HTMLElement, payload: { bookings: Array
     root.innerHTML = `<div class="space-y-6">${sections}</div>`;
 }
 
-export async function refreshBookingsList(root: any) {
+export async function refreshBookingsList(root: HTMLElement) {
     const url = root.dataset.mobileBookingsUrl;
 
     if (!url) {
@@ -200,10 +205,16 @@ export async function refreshBookingsList(root: any) {
         throw new Error(`Bookings refresh failed (${response.status})`);
     }
 
-    const payload = await response.json();
+    const payload: unknown = await response.json();
+    const parsed = parseAgendaPayload(payload);
+
+    if (parsed === null) {
+        throw new Error('Bookings refresh returned an unreadable payload');
+    }
+
     const emptyNode = emptyTemplate instanceof HTMLTemplateElement ? emptyTemplate.cloneNode(true) : null;
 
-    renderBookingsList(root, payload, {
+    renderBookingsList(root, parsed, {
         emptyHtml,
         leadLabel: root.dataset.mobileBookingsLeadLabel ?? '',
     });

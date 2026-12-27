@@ -1,4 +1,7 @@
-function escapeHtml(value: any) {
+import { parseInboxPayload } from './cache/payloads.js';
+import type { InboxNotification } from './cache/payloads.js';
+
+function escapeHtml(value: unknown) {
     return String(value ?? '')
         .replaceAll('&', '&amp;')
         .replaceAll('<', '&lt;')
@@ -13,19 +16,19 @@ const CHEVRON =
 const EXIT =
     '<svg class="mt-0.5 size-5 shrink-0 text-zinc-400 dark:text-zinc-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 9V5.25A2.25 2.25 0 0 1 10.5 3h6a2.25 2.25 0 0 1 2.25 2.25v13.5A2.25 2.25 0 0 1 16.5 21h-6a2.25 2.25 0 0 1-2.25-2.25V15m-3 0-3-3m0 0 3-3m-3 3H15"/></svg>';
 
-function rowClasses(unread: any) {
+function rowClasses(unread: boolean) {
     return unread
         ? 'flex gap-3 rounded-xl border px-3 py-3 transition-colors border-zinc-950/5 bg-white hover:bg-zinc-50 dark:border-white/10 dark:bg-zinc-900 dark:hover:bg-zinc-800'
         : 'flex gap-3 rounded-xl border px-3 py-3 transition-colors border-zinc-950/5 bg-zinc-100 hover:bg-zinc-200/70 dark:border-white/10 dark:bg-zinc-900/70 dark:hover:bg-zinc-900';
 }
 
-function titleClasses(unread: any) {
+function titleClasses(unread: boolean) {
     return unread
         ? 'text-sm font-semibold text-zinc-950 dark:text-white'
         : 'text-sm font-medium text-zinc-950 dark:text-white';
 }
 
-function renderRow(notification: any, unreadLabel: any) {
+function renderRow(notification: InboxNotification, unreadLabel: string) {
     const unread = Boolean(notification.unread);
     const opensOnMobile = Boolean(notification.opens_on_mobile);
     const navAttr = opensOnMobile ? ' data-mobile-nav="push"' : '';
@@ -57,7 +60,7 @@ function renderRow(notification: any, unreadLabel: any) {
     </li>`;
 }
 
-export function renderInboxList(root: HTMLElement, payload: { notifications: Array<Record<string, unknown>> }, copy: { emptyHtml: string, unreadLabel: string }) {
+export function renderInboxList(root: HTMLElement, payload: { notifications: InboxNotification[] }, copy: { emptyHtml: string, unreadLabel: string }) {
     const notifications = Array.isArray(payload.notifications) ? payload.notifications : [];
 
     if (notifications.length === 0) {
@@ -70,7 +73,7 @@ export function renderInboxList(root: HTMLElement, payload: { notifications: Arr
     root.innerHTML = `<ul class="space-y-2">${rows}</ul>`;
 }
 
-export async function refreshInboxList(root: any) {
+export async function refreshInboxList(root: HTMLElement) {
     const url = root.dataset.mobileInboxUrl;
 
     if (!url) {
@@ -92,10 +95,16 @@ export async function refreshInboxList(root: any) {
         throw new Error(`Inbox refresh failed (${response.status})`);
     }
 
-    const payload = await response.json();
+    const payload: unknown = await response.json();
+    const parsed = parseInboxPayload(payload);
+
+    if (parsed === null) {
+        throw new Error('Inbox refresh returned an unreadable payload');
+    }
+
     const emptyNode = emptyTemplate instanceof HTMLTemplateElement ? emptyTemplate.cloneNode(true) : null;
 
-    renderInboxList(root, payload, {
+    renderInboxList(root, parsed, {
         emptyHtml,
         unreadLabel: root.dataset.mobileInboxUnreadLabel ?? '',
     });
@@ -107,8 +116,8 @@ export async function refreshInboxList(root: any) {
     root.dispatchEvent(new CustomEvent('mobile:inbox-unread', {
         bubbles: true,
         detail: {
-            count: Number(payload.unread_count ?? 0),
-            label: typeof payload.unread_label === 'string' ? payload.unread_label : null,
+            count: parsed.unread_count,
+            label: parsed.unread_label,
         },
     }));
 }

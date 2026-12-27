@@ -349,6 +349,26 @@ export type AuditEvent = {
     acknowledged_at: string;
 };
 
+export type InboxNotification = {
+    id: string;
+    title?: string;
+    context?: string | null;
+    body?: string | null;
+    unread?: boolean;
+    created_at?: string | null;
+    when_label?: string | null;
+    open_url?: string;
+    destination_url?: string | null;
+    resolved_url?: string | null;
+    opens_on_mobile?: boolean;
+};
+
+export type InboxPayload = {
+    notifications: InboxNotification[];
+    unread_count: number;
+    unread_label: string | null;
+};
+
 export type AgendaPayload = {
     viewer: Viewer;
     generated_at?: string;
@@ -1112,6 +1132,50 @@ export function parseTaskSnapshot(value: unknown): TaskSnapshot | null {
             ? value.parent_booking_ids.map((item) => String(item))
             : undefined,
         saved_at: optionalNumber(value.saved_at),
+    };
+}
+
+function parseInboxNotification(value: unknown): InboxNotification | null {
+    if (!isRecord(value)) {
+        return null;
+    }
+
+    const id = asString(value.id);
+
+    if (id === null) {
+        return null;
+    }
+
+    return {
+        id,
+        title: optionalString(value.title),
+        context: optionalNullableString(value.context),
+        body: optionalNullableString(value.body),
+        unread: optionalBoolean(value.unread),
+        created_at: optionalNullableString(value.created_at),
+        when_label: optionalNullableString(value.when_label),
+        open_url: optionalString(value.open_url),
+        destination_url: optionalNullableString(value.destination_url),
+        resolved_url: optionalNullableString(value.resolved_url),
+        opens_on_mobile: optionalBoolean(value.opens_on_mobile),
+    };
+}
+
+export function parseInboxPayload(value: unknown): InboxPayload | null {
+    if (!isRecord(value) || !Array.isArray(value.notifications)) {
+        return null;
+    }
+
+    const unreadCount = optionalNumber(value.unread_count);
+
+    if (unreadCount === undefined) {
+        return null;
+    }
+
+    return {
+        notifications: value.notifications.map(parseInboxNotification).filter((row): row is InboxNotification => row !== null),
+        unread_count: unreadCount,
+        unread_label: optionalNullableString(value.unread_label) ?? null,
     };
 }
 

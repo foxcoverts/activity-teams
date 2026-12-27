@@ -13,6 +13,28 @@ import { renderBookingHtml, renderListHtml, renderMessageHtml, renderPersonHtml,
 export const VIEWER_KEY = 'mobile.viewer';
 const MAX_TIMER_MS = 2 ** 31 - 1;
 
+function parseCopy(text: string | null): Record<string, string> {
+    try {
+        const parsed: unknown = JSON.parse(text ?? '{}');
+
+        if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+            return {};
+        }
+
+        const copy: Record<string, string> = {};
+
+        for (const [key, value] of Object.entries(parsed)) {
+            if (typeof value === 'string') {
+                copy[key] = value;
+            }
+        }
+
+        return copy;
+    } catch {
+        return {};
+    }
+}
+
 export function parseRoute(pathname: string, search = ''): { name: 'list' } | { name: 'booking', bookingId: string } | { name: 'person', bookingId: string, personId: string } | { name: 'task', taskId: string, fromBookingId: string | null } {
     const path = pathname.replace(/\/+$/, '');
     const person = path.match(/^\/m\/bookings\/([^/]+)\/people\/([^/]+)$/);
@@ -51,8 +73,8 @@ export function storedViewer(storage = globalThis.localStorage) {
  * only when the stored owner matches the viewer this browser last saw signed in.
  */
 export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer, now = Date.now, doc = document, openSection = null }: { root: HTMLElement, store: import('../cache/schema.js').Store, copy: Record<string, string>, route: ReturnType<typeof parseRoute>, bookingsUrl: string, viewer: () => string | null, now?: () => number, doc?: Document, openSection?: string | null, }) {
-    let timer: any = null;
-    let error: any = null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let error: string | null = null;
     let open = openSection;
 
     const shareOf = (share: SharePayload | null | undefined): Share | null => (
@@ -61,7 +83,7 @@ export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer
             : null
     );
 
-    const chrome = (title: any, backUrl: any, share: SharePayload | null = null) => {
+    const chrome = (title: string, backUrl: string | null, share: SharePayload | null = null) => {
         const heading = doc.querySelector('[data-mobile-title]');
         const back = doc.querySelector('[data-mobile-back]');
 
@@ -82,8 +104,11 @@ export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer
         }
     };
 
-    const schedule: any = (instants: any, at: any) => {
-        clearTimeout(timer);
+    const schedule = (instants: Array<unknown>, at: number) => {
+        if (timer !== undefined) {
+            clearTimeout(timer);
+        }
+
         const next = nextBoundary(instants, at);
 
         if (next !== null) {
@@ -107,11 +132,11 @@ export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer
         });
     };
 
-    const message = (text: any, action: { href: string, label: string } | null = null) => {
+    const message = (text: string, action: { href: string, label: string } | null = null) => {
         root.innerHTML = renderMessageHtml(text, action);
     };
 
-    async function grantsFor(currentViewer: any, personId: any, at: any) {
+    async function grantsFor(currentViewer: string, personId: string, at: number) {
         return {
             phone: await activeGrant(store, currentViewer, personId, SECTIONS.phone, at),
             emergency: await activeGrant(store, currentViewer, personId, SECTIONS.emergency, at),
@@ -122,11 +147,13 @@ export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer
         const at = now();
         const currentViewer = viewer();
 
-        clearTimeout(timer);
+        if (timer !== undefined) {
+            clearTimeout(timer);
+        }
 
         if (!currentViewer || (await owner(store)) !== currentViewer) {
             chrome(copy.bookings ?? '', null);
-            message(copy.signed_out);
+            message(copy.signed_out ?? '');
 
             return;
         }
@@ -152,7 +179,7 @@ export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer
 
             if (!task) {
                 chrome(parent?.title ?? copy.bookings ?? '', backUrl);
-                message(copy.missing_task, { href: backUrl, label: parent ? (parent.title ?? '') : (copy.back_to_bookings ?? '') });
+                message(copy.missing_task ?? '', { href: backUrl, label: parent ? (parent.title ?? '') : (copy.back_to_bookings ?? '') });
 
                 return;
             }
@@ -171,7 +198,7 @@ export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer
         if (route.name === 'booking') {
             if (!booking) {
                 chrome(copy.bookings ?? '', bookingsUrl);
-                message(copy.missing_booking, { href: bookingsUrl, label: copy.back_to_bookings ?? '' });
+                message(copy.missing_booking ?? '', { href: bookingsUrl, label: copy.back_to_bookings ?? '' });
 
                 return;
             }
@@ -194,7 +221,7 @@ export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer
             const backUrl = booking?.url ?? bookingsUrl;
 
             chrome(booking?.title ?? copy.bookings ?? '', backUrl);
-            message(copy.missing_person, { href: backUrl, label: booking ? (booking.title ?? '') : (copy.back_to_bookings ?? '') });
+            message(copy.missing_person ?? '', { href: backUrl, label: booking ? (booking.title ?? '') : (copy.back_to_bookings ?? '') });
 
             if (booking && person) {
                 schedule(personBoundaries(person, []), at);
@@ -219,7 +246,7 @@ export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer
         schedule(personBoundaries(person, [grants.phone, grants.emergency]), at);
     }
 
-    async function acknowledge(form: any) {
+    async function acknowledge(form: HTMLFormElement) {
         const section = form.dataset.mobileOfflineAck;
         const checkbox = form.querySelector('input[name="confirm"]');
 
@@ -231,6 +258,10 @@ export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer
         const currentViewer = viewer();
         const person = await savedPerson(store, route.bookingId, route.personId, at);
         const key = section === SECTIONS.phone ? 'phone' : 'emergency';
+
+        if (section !== SECTIONS.phone && section !== SECTIONS.emergency) {
+            return;
+        }
         const contact = person?.contact?.[key];
 
         open = key;
@@ -247,7 +278,7 @@ export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer
                 now: at,
             });
 
-            error = grant ? null : copy.ack_failed;
+            error = grant ? null : (copy.ack_failed ?? '');
         }
 
         await render();
@@ -264,7 +295,11 @@ export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer
 
     return {
         render,
-        stop: () => clearTimeout(timer),
+        stop: () => {
+            if (timer !== undefined) {
+                clearTimeout(timer);
+            }
+        },
     };
 }
 
@@ -280,14 +315,14 @@ export async function bootOffline(doc = document) {
         return;
     }
 
-    const copy = JSON.parse(copyNode.textContent ?? '{}');
+    const copy = parseCopy(copyNode.textContent);
     const bookingsUrl = root.dataset.mobileBookingsUrl ?? '/m/bookings';
     let store;
 
     try {
         store = await openStore();
     } catch {
-        root.innerHTML = renderMessageHtml(copy.storage_unavailable);
+        root.innerHTML = renderMessageHtml(copy.storage_unavailable ?? '');
 
         return;
     }
