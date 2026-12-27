@@ -92,6 +92,7 @@ For `/m` Blade and `resources/js/mobile/*`. Prefer these over rescanning sibling
 - Task row titles sit in a `min-h-7` band so they middle-align with the leading complete circle or assignee avatar. Keep chips below that band.
 - Task priority is the enum icon before the title, matching Filament: `filament.tasks.priority-icon` on the full site, `mobile.partials.enum-icon` on `/m`. The label is the tooltip and `sr-only` text. Do not add a priority chip. Booking task rows use the same title icon.
 - When a list task is in process, show that status icon after the title. Keep due, venue, team, assignee and the viewer's response as chips. Home uses the same `task-rows` partial. Keep `TaskListPresenter` JSON in step with the Blade.
+- Booking and task **Change your response** sheets use the enum icon with the response colour (`text-emerald-600`, `text-amber-500`, `text-rose-600`). First-response buttons keep the filled colour and the same icon.
 - Grouped lists inside a panel: `divide-y divide-zinc-200 dark:divide-white/10`.
 - Contact / quals `<details>`: start **closed**; no open background that matches the page. Contact PII stays behind US-58 gates (copy + checkbox already on person).
 

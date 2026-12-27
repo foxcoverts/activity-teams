@@ -11,6 +11,11 @@
         TaskAttendeeStatus::Tentative->value => 'bg-amber-500 text-white hover:bg-amber-400',
         TaskAttendeeStatus::Declined->value => 'bg-rose-600 text-white hover:bg-rose-500',
     ];
+    $responseIcons = [
+        TaskAttendeeStatus::Accepted->value => 'text-emerald-600 dark:text-emerald-400',
+        TaskAttendeeStatus::Tentative->value => 'text-amber-500 dark:text-amber-400',
+        TaskAttendeeStatus::Declined->value => 'text-rose-600 dark:text-rose-400',
+    ];
 @endphp
 
 <x-mobile.layout :title="$title" :tab="$tab" :backUrl="$backUrl" :share="$detail['share']">
@@ -214,8 +219,12 @@
 
                     <x-mobile.sheet name="response" :heading="__('Change your response')" :intro="$detail['own_response_sentence']">
                         @foreach ($detail['responses'] as $response)
+                            @php
+                                $choice = TaskAttendeeStatus::from($response['value']);
+                            @endphp
                             <x-mobile.sheet-item type="submit" form="mobile-task-response-form" name="response"
-                                :value="$response['value']" data-needs-connection>
+                                :value="$choice->value" data-needs-connection :icon="$choice->getIcon()"
+                                :icon-class="$responseIcons[$choice->value] ?? ''">
                                 {{ $response['label'] }}
                             </x-mobile.sheet-item>
                         @endforeach
@@ -236,7 +245,10 @@
                                 @csrf
                                 <input type="hidden" name="response" value="{{ $response['value'] }}">
                                 <button type="submit"
-                                    class="flex w-full items-center justify-center rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors {{ $responseButtons[$response['value']] ?? 'bg-zinc-800 text-white' }}">
+                                    class="flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors {{ $responseButtons[$response['value']] ?? 'bg-zinc-800 text-white' }}">
+                                    <x-filament::icon
+                                        :icon="TaskAttendeeStatus::from($response['value'])->getIcon()"
+                                        class="size-5 shrink-0" />
                                     {{ $response['label'] }}
                                 </button>
                             </form>

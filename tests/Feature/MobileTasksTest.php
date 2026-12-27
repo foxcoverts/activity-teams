@@ -326,6 +326,9 @@ final class MobileTasksTest extends TestCase
             ->assertSeeHtml(__('Accept'))
             ->assertSeeHtml(__('Maybe'))
             ->assertSeeHtml(__('Decline'))
+            ->assertSeeHtml('M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809')
+            ->assertSeeHtml('M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM8.94 6.94')
+            ->assertSeeHtml('M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM8.28 7.22')
             ->assertSeeHtml('data-mobile-share')
             ->assertSeeHtml('data-mobile-comments')
             ->assertSee(__('Not started'))
@@ -367,6 +370,16 @@ final class MobileTasksTest extends TestCase
             ->assertSessionHas('status', __('Response updated'));
 
         $this->assertSame(TaskAttendeeStatus::Accepted, $task->fresh()->attendance?->status);
+
+        $this->get(route('mobile.task', $task))
+            ->assertOk()
+            ->assertSee(__('Change your response'))
+            ->assertSeeHtml(__('Maybe'))
+            ->assertSeeHtml(__('Decline'))
+            ->assertSeeHtml('text-amber-500')
+            ->assertSeeHtml('text-rose-600')
+            ->assertSeeHtml('M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM8.94 6.94')
+            ->assertSeeHtml('M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM8.28 7.22');
 
         $this->post(route('mobile.task.start', $task))
             ->assertRedirect(route('mobile.task', $task))
