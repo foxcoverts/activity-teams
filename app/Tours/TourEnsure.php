@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Tours;
 
 /**
- * Named preconditions recognised by resources/js/tours.js.
+ * Named preconditions recognised by resources/js/tours.ts.
  *
  * Handlers must open UI without .click() on a step that uses advanceOn('click')
  * for the same control — that double-advances and skips the following step.
@@ -15,7 +15,7 @@ namespace App\Tours;
  *    skipIfMissing() when the action can be absent.
  * 2. Modal step: TourStep::softModal(TourEnsure::YourModalOpen, …) — targets the open
  *    window, opens via ensure on Previous, advances when the dialog closes (cancel or
- *    confirm). Add the ensure constant here and a matching ensure* handler in tours.js
+ *    confirm). Add the ensure constant here and a matching ensure* handler in tours.ts
  *    that opens the dialog (click the trigger only when this step is not the advanceOn
  *    target — softModal runs after advanceOn already opened it). Triggers that open a
  *    soft modal must not use Driver advanceOn: moveNext before mountAction skips the

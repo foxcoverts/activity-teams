@@ -6,7 +6,7 @@
     'cancelSheet' => null,
 ])
 
-{{-- Cloned by resources/js/mobile/sheet.js: shared sheets live in the layout body (mobile.partials.sheets), page-specific ones in main. --}}
+{{-- Cloned by resources/js/mobile/sheet.ts: shared sheets live in the layout body (mobile.partials.sheets), page-specific ones in main. --}}
 <template data-mobile-sheet="{{ $name }}">
     <dialog aria-labelledby="mobile-sheet-{{ $name }}-heading" data-mobile-sheet="{{ $name }}"
         {{ $attributes->class('mobile-sheet mx-auto mt-auto mb-0 w-full max-w-lg rounded-t-2xl bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-zinc-950 shadow-xl dark:bg-zinc-900 dark:text-white') }}>

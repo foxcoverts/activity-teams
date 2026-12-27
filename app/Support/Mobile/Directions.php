@@ -10,7 +10,7 @@ use App\Support\Location;
 /**
  * Navigation links to a venue, one per map app. Uses the map pin when there is one, otherwise the address.
  * A country on its own is not an address: venues default to one.
- * Which links a phone offers is decided on the device (`resources/js/mobile/directions.js`).
+ * Which links a phone offers is decided on the device (`resources/js/mobile/directions.ts`).
  */
 final class Directions
 {

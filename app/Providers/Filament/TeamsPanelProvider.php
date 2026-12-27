@@ -54,7 +54,7 @@ class TeamsPanelProvider extends PanelProvider
             ->viteTheme('resources/css/filament/theme.css')
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
-                fn (): string => (string) resolve(Vite::class)('resources/js/booking-weather.js'),
+                fn (): string => (string) resolve(Vite::class)('resources/js/booking-weather.ts'),
                 scopes: ViewBooking::class,
             )
             ->renderHook(PanelsRenderHook::FOOTER, fn (): string => OpenOnMobileLink::render())

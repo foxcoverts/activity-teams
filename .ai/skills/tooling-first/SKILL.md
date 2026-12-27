@@ -21,6 +21,8 @@ Commands below run from outside Sail. Inside the Sail container, drop `vendor/bi
 4. PHPStan, grouped by identifier.
 5. Focused tests, then the full test suite.
 
+For first-party TypeScript, run `vendor/bin/sail npm run typecheck` before Vitest. Do not silence `tsc` with suppressions or baselines without approval.
+
 Rector can rewrite PHP, so Pint and PHPStan run after it. Each tool's output feeds the next; if a later fix changes PHP, start again from Rector rather than looping back and forth.
 
 ## Pint

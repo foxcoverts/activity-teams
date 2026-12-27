@@ -31,11 +31,11 @@
                     theme.content = '#18181b';
                 }
             } catch (_) {
-                // Private mode / blocked storage — stay on light until shell.js runs.
+                // Private mode / blocked storage — stay on light until shell.ts runs.
             }
         })();
     </script>
-    @vite(['resources/css/mobile.css', 'resources/js/mobile/shell.js'])
+    @vite(['resources/css/mobile.css', 'resources/js/mobile/shell.ts'])
 </head>
 
 <body class="font-sans antialiased bg-zinc-50 text-zinc-950 overscroll-y-none dark:bg-zinc-950 dark:text-white"
