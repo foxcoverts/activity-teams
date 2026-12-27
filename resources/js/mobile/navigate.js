@@ -1,4 +1,5 @@
 import { getAppearance, syncAppearanceControls } from './appearance.js';
+import { syncComments } from './comments.js';
 import { refreshConnectivityChrome, setOfflineState } from './connectivity.js';
 import { syncDirectionsControls } from './directions.js';
 import { selectTab } from './tab-bar.js';
@@ -164,6 +165,7 @@ export function applyMobileScreen(from, to) {
     syncDirectionsControls(from);
     setOfflineState(from, from.defaultView?.navigator.onLine === false);
     openHashedPersonPanels(from);
+    syncComments(from);
     void refreshConnectivityChrome();
 
     return true;
@@ -395,11 +397,13 @@ export function initMobileNavigation({
     const visit = async (url, { type = 'push', history = 'push', scrollTo = 0 } = {}) => {
         const id = ++visitId;
         const pending = inflight !== null;
+        const fromPath = new URL(currentHref()).pathname;
+        const previousScroll = win.scrollY;
         inflight?.abort();
         inflight = new AbortController();
 
         if (history === 'push' && !pending) {
-            win.history.replaceState({ ...win.history.state, [STATE_KEY]: true, scroll: win.scrollY }, '', currentHref());
+            win.history.replaceState({ ...win.history.state, [STATE_KEY]: true, scroll: previousScroll }, '', currentHref());
         }
 
         rememberNavType(doc, type);
@@ -491,7 +495,13 @@ export function initMobileNavigation({
                 win.history.replaceState({ [STATE_KEY]: true, scroll: 0 }, '', finalUrl);
             }
 
-            win.scrollTo(0, scrollTo);
+            const sameScreen = new URL(finalUrl, win.location.origin).pathname === fromPath;
+            const nextScroll = history === 'none'
+                ? scrollTo
+                : (sameScreen ? previousScroll : scrollTo);
+
+            win.scrollTo(0, nextScroll);
+            syncComments(doc);
             inflight = null;
             clearPending();
             hideProgress(doc);
@@ -596,5 +606,6 @@ export function initMobileNavigation({
     }, { signal: listeners.signal });
 
     openHashedPersonPanels(doc);
+    syncComments(doc);
     prefetchMenus();
 }

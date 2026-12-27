@@ -10,7 +10,7 @@ Design reference for the **dedicated mobile PWA** at `/m`, separate from the Fil
 | --- | --- |
 | **MVP** (shell, Bookings, Inbox, person / contact / roster, offline read, Home) | Done — product owner verified offline reads locally. |
 | **Auto-switch** (phones on Filament → `/m`) | Built, off. Turning on `MOBILE_AUTO_SWITCH=true` in production is the release. |
-| **Booking parity** (attendee and lead reads on the booking screen) | In progress — see [Booking screen parity](#booking-screen-parity-data). Slice 1 shipped: Under 18 and Parent on guest rows and the completed debrief. Slice 2: Directions with a choice of map app. Slice 3: the header Share sheet (link and calendar). |
+| **Booking parity** (attendee and lead reads on the booking screen) | In progress — see [Booking screen parity](#booking-screen-parity-data). Slice 1 shipped: Under 18 and Parent on guest rows and the completed debrief. Slice 2: Directions with a choice of map app. Slice 3: the header Share sheet (link and calendar). Slice 4: comments read, post, edit and remove. |
 | **Member reads** (News, Qualifications, My keys + Pass key) | Done — native `/m` screens with `/m/data` routes, online only; their Filament URLs map to `/m`. |
 | **After MVP** (agenda filter, comments, tasks, calendar, profile, team directory, rollcall / debrief) | Not started — see [After MVP](#after-mvp) and [Beyond MVP](#beyond-mvp--tiered-cache-and-write-outbox). |
 
@@ -174,6 +174,8 @@ High data parity for key reads; not a Filament widget clone. Push screens OK.
 
 **Your response:** the first response stays as inline buttons. Once answered, the coloured card opens a Change your response sheet with the other options. For the lead, choosing Maybe or Cannot make it opens a Step down as lead instructor? sheet with the warning before anything is posted. The respond route's own confirmation remains the fallback without script.
 
+**Comments:** a collapsed section after the guest list, summary "Comments (5), latest from {name}", omitted when there is nothing to show and the viewer cannot post. Opening the section shortens that summary to "Comments (5)" until it is closed again. Edit and remove act on the comment itself: Edit opens the form in place, and Remove asks in a sheet that shows the comment. Cancel leaves the section open. Same visibility as the full site: live comments for anyone who can view the booking; deleted comments stay ghosted for the author and team managers. Lead and Manager labels match Filament. The thread is in the detail payload, so it reads offline; posting, editing and removing need a connection. `?comment=` opens the section on that row and hides older comments until **Show older comments**. Inbox comment notices keep that query through `MobileUrl`. Writes go through `PostCommentAction`, `UpdateCommentAction` and `RemoveCommentAction` with `CommentPolicy`. Edit and remove are comment-scoped (`/m/comments/{comment}`), so a later task screen can reuse them; posting is nested under the booking until tasks are on `/m`. Restore stays on the full site.
+
 **Share:** the installed app has no address bar, so the booking header has a Share icon (`data-mobile-share`; the layout's `share` prop, or set by the offline shell from the cached payload). Its sheet offers Copy link and Send to someone (`navigator.share`, only where supported), both offline too. The shared link is the canonical full-site booking URL, which phones open in `/m`; it still needs sign-in and `BookingPolicy::view`. For someone invited who has not declined (`App\Support\BookingCalendarEligibility`, the same rule as the Filament guest list), it also offers Add to calendar and Email me the invite. Add to calendar is a real link to `booking.show.ics`. Where the phone can share files, the `.ics` is fetched when the sheet opens, and the tap hands it to the share sheet, because iOS refuses a share started after waiting on the network. The server-built `.ics` keeps the feed's UID, so it doesn't duplicate. Email me the invite posts to `mobile.booking.email-invite` (`ResendBookingIcsAction`, forced). Both calendar rows need a connection. Cancelling the phone's share sheet is not an error.
 
 **For the timeline slice:** the Filament member-audience filter hides lead instructor notes changes unless the viewer is the lead (`TimelineView::viewerIsLead()`). That is right for the manager's View as member preview, but `/m` has no manager audience, so when the filter moves into `App\Support` the `/m` caller must treat a team manager like the lead.
@@ -198,8 +200,8 @@ Timing: **MVP** · **Soon** · **Later** · **Filament-only**. Roles follow [sto
 | Offline read (today and tomorrow) | Same booking/person UI from cache; writes disabled | **MVP** |
 | View full site | Escape to Filament in browser | **MVP** |
 | Inbox (list / open) | Deep links into `/m` bookings when migrated | **MVP** |
-| Comments read | On booking; full site until then | **Soon** |
-| Comments post | Online | **Soon** |
+| Comments read | Collapsed section on the booking; same visibility and Lead / Manager labels as the full site; `?comment=` opens that row | **Done** |
+| Comments post | Online; edit and remove own comments (and a manager can remove). Restore stays on the full site | **Done** |
 | Related bookings / booking tasks | Read; open if in `/m` | **Soon** |
 | Tasks list / respond / complete | Assignee flows | **Soon** |
 | Calendar | Month/list under Bookings | **Soon** |

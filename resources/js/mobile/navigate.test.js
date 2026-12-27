@@ -181,6 +181,44 @@ describe('in-place navigation', () => {
         replaceState.mockRestore();
     });
 
+    it('keeps the current scroll when a link only changes the query on the same screen', async () => {
+        document.documentElement.innerHTML = screenHtml({
+            title: 'Climbing',
+            tab: 'bookings',
+            body: '<a id="show-older" href="/m/bookings/1?comment=comment-1&amp;older=1">Show older comments</a><div data-mobile-comment-focus id="comment-comment-1"></div>',
+        });
+        window.history.replaceState({}, '', '/m/bookings/1');
+
+        const edited = screenHtml({
+            title: 'Climbing',
+            tab: 'bookings',
+            body: '<div data-mobile-comment-focus id="comment-comment-1">Older comments</div>',
+        });
+        const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+        const scrollIntoView = vi.fn();
+        HTMLElement.prototype.scrollIntoView = scrollIntoView;
+
+        initMobileNavigation({
+            fetchImpl: vi.fn(() => Promise.resolve(new Response(edited, { status: 200 }))),
+            assign: vi.fn(),
+        });
+        Object.defineProperty(window, 'scrollY', { value: 512, configurable: true });
+
+        document.getElementById('show-older').dispatchEvent(
+            new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }),
+        );
+
+        await vi.waitFor(() => {
+            expect(window.location.search).toBe('?comment=comment-1&older=1');
+        });
+
+        expect(scrollTo).toHaveBeenLastCalledWith(0, 512);
+        expect(scrollIntoView).toHaveBeenCalledWith({ block: 'center' });
+
+        delete window.scrollY;
+        scrollTo.mockRestore();
+    });
+
     it('skips a view transition that never gets a frame so loading cannot stick', async () => {
         const bookings = screenHtml({ title: 'Bookings', tab: 'bookings', body: '<p id="bookings-body">Bookings body</p>' });
         const skipTransition = vi.fn();

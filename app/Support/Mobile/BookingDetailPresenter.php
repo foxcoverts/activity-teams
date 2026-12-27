@@ -75,6 +75,11 @@ final class BookingDetailPresenter
             'own_response' => $this->ownResponse($booking),
             'debrief' => $this->debrief($booking),
             'share' => $this->share($booking),
+            'comments' => (new CommentThreadPresenter($this->viewer))->for(
+                $booking,
+                route('mobile.booking', $booking),
+                route('mobile.booking.comments.store', $booking),
+            ),
         ];
     }
 

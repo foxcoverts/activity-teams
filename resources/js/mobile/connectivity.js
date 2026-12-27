@@ -1,3 +1,4 @@
+import { syncComments } from './comments.js';
 import { flushAudit, mirrorOnlineGrant } from './cache/acknowledgements.js';
 import { TransportError, createHttp } from './cache/http.js';
 import { claimOwner, invalidate, metaValue, prune } from './cache/repository.js';
@@ -73,6 +74,8 @@ export function setOfflineState(doc, offline) {
             }
         });
     });
+
+    syncComments(doc, offline);
 }
 
 /**

@@ -130,7 +130,7 @@ final class MobileUrl
                 return null;
             }
 
-            return '/m/bookings/'.$segment;
+            return self::withCommentQuery('/m/bookings/'.$segment, $url);
         }
 
         if (preg_match('#^/teams/[^/]+/bookings$#', $path) === 1) {
@@ -226,6 +226,34 @@ final class MobileUrl
         );
 
         return is_string($rewritten) ? $rewritten : $html;
+    }
+
+    /**
+     * Keep a `comment` query so inbox and mail links still highlight that row on `/m`.
+     */
+    private static function withCommentQuery(string $mobile, ?string $url): string
+    {
+        $comment = self::queryValue($url, 'comment');
+
+        return $comment === null ? $mobile : $mobile.'?comment='.rawurlencode($comment);
+    }
+
+    private static function queryValue(?string $url, string $key): ?string
+    {
+        if ($url === null || $url === '') {
+            return null;
+        }
+
+        $query = parse_url($url, PHP_URL_QUERY);
+
+        if (! is_string($query) || $query === '') {
+            return null;
+        }
+
+        parse_str($query, $params);
+        $value = $params[$key] ?? null;
+
+        return is_string($value) && $value !== '' ? $value : null;
     }
 
     private static function isMobilePath(string $path): bool

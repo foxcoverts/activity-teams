@@ -24,7 +24,7 @@ class RedirectPhonesToMobile
             return $next($request);
         }
 
-        $target = MobileUrl::toMobile('/'.ltrim($request->path(), '/'));
+        $target = MobileUrl::toMobile($request->getRequestUri());
 
         return $target === null ? $next($request) : redirect()->to($target);
     }

@@ -56,6 +56,10 @@
         'equipment_used' => __('Equipment used'),
         'completed' => __('Completed'),
         'completed_by' => __('Completed by'),
+        'manager' => __('Manager'),
+        'lead_badge' => __('Lead'),
+        'assignee' => __('Assignee'),
+        'comment_offline' => __('Posting a comment needs a connection.'),
     ];
 @endphp
 

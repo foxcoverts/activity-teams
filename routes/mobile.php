@@ -32,9 +32,12 @@ use App\Http\Controllers\Mobile\OfflinePageController;
 use App\Http\Controllers\Mobile\OfflineShellController;
 use App\Http\Controllers\Mobile\OkController;
 use App\Http\Controllers\Mobile\PassKeyController;
+use App\Http\Controllers\Mobile\PostBookingCommentController;
 use App\Http\Controllers\Mobile\QualificationsController;
+use App\Http\Controllers\Mobile\RemoveCommentController;
 use App\Http\Controllers\Mobile\RespondToBookingController;
 use App\Http\Controllers\Mobile\SettingsController;
+use App\Http\Controllers\Mobile\UpdateCommentController;
 use App\Http\Controllers\Mobile\WebManifestController;
 use App\Http\Middleware\ClearStickyFullSite;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -72,7 +75,10 @@ Route::middleware(['auth', ClearStickyFullSite::class])->prefix('m')->name('mobi
     Route::get('/bookings', BookingsController::class)->name('bookings');
     Route::get('/bookings/{booking}', BookingController::class)->name('booking');
     Route::post('/bookings/{booking}/respond', RespondToBookingController::class)->name('booking.respond');
+    Route::post('/bookings/{booking}/comments', PostBookingCommentController::class)->name('booking.comments.store');
     Route::post('/bookings/{booking}/email-invite', EmailBookingInviteController::class)->name('booking.email-invite');
+    Route::post('/comments/{comment}', UpdateCommentController::class)->name('comments.update');
+    Route::post('/comments/{comment}/remove', RemoveCommentController::class)->name('comments.remove')->withTrashed();
     Route::get('/bookings/{booking}/people/{user}', BookingPersonController::class)->name('booking.person');
     Route::post('/bookings/{booking}/people/{user}/acknowledge', AcknowledgeBookingPersonContactController::class)
         ->name('booking.person.acknowledge');
