@@ -36,9 +36,8 @@ This story is about the lead's journey across clients. It links to the stories t
 
 ## Progress
 
-Partial. Met on both clients: the next session I lead, notes and lead instructor notes, contact and emergency details in their windows behind US-58 (including offline on the phone), the qualifications and keys of each person on the session, directions to the venue (a venue map on the full site; on the phone, tapping the venue opens a choice of map app that can be remembered in Settings), and the weather forecast (the full site can refresh it; the phone shows the cached forecast, including offline).
+Partial. Met on both clients: the next session I lead, notes and lead instructor notes, contact and emergency details in their windows behind US-58 (including offline on the phone), the qualifications and keys of each person on the session, directions to the venue (a venue map on the full site; on the phone, tapping the venue opens a choice of map app that can be remembered in Settings), the weather forecast (the full site can refresh it; the phone shows the cached forecast, including offline), and who attending has the keys today (the full site Keys modal; on the phone, a Key holders group under the guest list listing attending key holders and the keys they hold, or a warning when none, including offline).
 
 Still open, because the phone does not have them yet:
 
-- Who attending has the keys today. The full site has the Keys modal; the phone gets a Keys line in the same work.
 - Confirm attendees and complete the debrief. Both are on the full site. The phone keeps sending the lead there until the separate roll call and debrief plans ship, which are likely where offline writes begin ([mobile-pwa.md](../mobile-pwa.md)).

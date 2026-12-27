@@ -116,6 +116,68 @@ describe('offline list and booking', () => {
         expect(root.querySelector(`a[href="/m/bookings/${BOOKING}/people/${LEAD}"]`)).not.toBeNull();
     });
 
+    it('shows who has the keys today from the saved booking', async () => {
+        const store = createMemoryStore();
+        await seed(store);
+        await store.batch([{
+            type: 'put',
+            store: 'bookings',
+            value: bookingDetail(BOOKING, [guestRow(LEAD)], {
+                keys_today: {
+                    summary: 'Key holders attending: Alice Holder',
+                    missing: false,
+                    count: 1,
+                    people: [{
+                        id: LEAD,
+                        name: 'Alice Holder',
+                        avatar_url: 'https://example.test/avatar.png',
+                        url: `/m/bookings/${BOOKING}/people/${LEAD}`,
+                        can_open: true,
+                        can_warm: true,
+                        status: 'accepted',
+                        status_label: 'Can help',
+                        keys_label: 'Hall key, Spare key',
+                    }],
+                },
+            }),
+        }]);
+
+        await app(store, { name: 'booking', bookingId: BOOKING }, { now: ON_THE_DAY }).render();
+
+        const keys = root.querySelector('[data-mobile-keys-today]');
+        expect(keys).not.toBeNull();
+        expect(keys?.open).toBe(false);
+        expect(keys?.textContent).toContain('[key_holders]');
+        expect(keys?.querySelector('summary')?.textContent).toContain('1');
+        expect(keys?.textContent).toContain('Can help · Hall key, Spare key');
+        expect(keys?.querySelector(`a[href="/m/bookings/${BOOKING}/people/${LEAD}"]`)?.textContent).toContain('Alice Holder');
+        expect(root.innerHTML.indexOf('[guest_list]')).toBeLessThan(root.innerHTML.indexOf('data-mobile-keys-today'));
+    });
+
+    it('warns when nobody attending holds a key', async () => {
+        const store = createMemoryStore();
+        await seed(store);
+        await store.batch([{
+            type: 'put',
+            store: 'bookings',
+            value: bookingDetail(BOOKING, [guestRow(LEAD)], {
+                keys_today: {
+                    summary: 'No key holder attending',
+                    missing: true,
+                    count: 0,
+                    people: [],
+                },
+            }),
+        }]);
+
+        await app(store, { name: 'booking', bookingId: BOOKING }, { now: ON_THE_DAY }).render();
+
+        expect(root.querySelector('[data-mobile-keys-today]')?.open).toBe(false);
+        expect(root.querySelector('[data-mobile-keys-today]')?.textContent).toContain('No key holder attending');
+        expect(root.querySelector('[data-mobile-keys-today] summary')?.textContent).toContain('0');
+        expect(root.textContent).not.toContain('[key_holders_attending]');
+    });
+
     it('does not offer responses offline', async () => {
         const store = createMemoryStore();
         await seed(store);

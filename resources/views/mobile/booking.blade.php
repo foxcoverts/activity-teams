@@ -368,6 +368,14 @@
                         {{ __('No one on the guest list yet.') }}
                     </p>
                 @endforelse
+
+                @if (is_array($detail['keys_today']))
+                    @include('mobile.partials.booking-key-holders', ['keysToday' => $detail['keys_today']])
+                @endif
+            </section>
+        @elseif (is_array($detail['keys_today']))
+            <section class="space-y-3">
+                @include('mobile.partials.booking-key-holders', ['keysToday' => $detail['keys_today']])
             </section>
         @endif
 
