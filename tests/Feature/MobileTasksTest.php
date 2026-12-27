@@ -305,6 +305,47 @@ final class MobileTasksTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_back_from_an_assigned_task_opens_the_assigned_list(): void
+    {
+        [$manager, $member, , $team] = $this->party();
+        $task = $this->assigned($team, $manager, $member, TaskAttendeeStatus::Accepted, 'Pack helmets');
+
+        $this->actingAs($member)
+            ->get(route('mobile.task', $task))
+            ->assertOk()
+            ->assertSeeHtml('href="'.route('mobile.tasks').'"')
+            ->assertDontSeeHtml('href="'.route('mobile.tasks', ['scope' => 'all']).'"');
+    }
+
+    public function test_back_from_a_task_missing_from_assigned_opens_the_all_list(): void
+    {
+        [$manager, $member, $teammate, $team] = $this->party();
+        $theirs = $this->assigned($team, $manager, $member, TaskAttendeeStatus::Accepted, 'Their pads');
+        $declined = $this->assigned($team, $manager, $teammate, TaskAttendeeStatus::Declined, 'Declined job');
+
+        $this->actingAs($teammate)
+            ->get(route('mobile.task', $theirs))
+            ->assertOk()
+            ->assertSeeHtml('href="'.route('mobile.tasks', ['scope' => 'all']).'"');
+
+        $this->get(route('mobile.task', $declined))
+            ->assertOk()
+            ->assertSeeHtml('href="'.route('mobile.tasks', ['scope' => 'all']).'"');
+    }
+
+    public function test_back_from_a_completed_task_keeps_the_assigned_list(): void
+    {
+        [$manager, $member, , $team] = $this->party();
+        $task = $this->assigned($team, $manager, $member, TaskAttendeeStatus::Accepted, 'Done already');
+        $task->markCompleted();
+
+        $this->actingAs($member)
+            ->get(route('mobile.task', $task))
+            ->assertOk()
+            ->assertSeeHtml('href="'.route('mobile.tasks').'"')
+            ->assertDontSeeHtml('href="'.route('mobile.tasks', ['scope' => 'all']).'"');
+    }
+
     public function test_detail_payload_matches_the_screen_and_marks_the_notice_read(): void
     {
         [$manager, $member, , $team] = $this->party();

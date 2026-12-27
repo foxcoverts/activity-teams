@@ -7,6 +7,8 @@ use App\Models\Booking;
 use App\Models\Task;
 use App\Models\User;
 use App\Support\MarkSubjectInboxRead;
+use App\Support\MemberAssignedTasks;
+use App\Support\MemberVisibleTasks;
 use App\Support\Mobile\TaskDetailPresenter;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -37,19 +39,31 @@ class TaskController extends Controller
         $from = $request->query('from');
 
         if (! is_string($from) || $from === '') {
-            return route('mobile.tasks');
+            return $this->tasksListUrl($user, $task);
         }
 
         $booking = Booking::query()->find($from);
 
         if (! $booking instanceof Booking || ! $user->can('view', $booking)) {
-            return route('mobile.tasks');
+            return $this->tasksListUrl($user, $task);
         }
 
         if (! $task->bookings()->whereKey($booking->getKey())->exists()) {
-            return route('mobile.tasks');
+            return $this->tasksListUrl($user, $task);
         }
 
         return route('mobile.booking', $booking);
+    }
+
+    private function tasksListUrl(User $user, Task $task): string
+    {
+        if (
+            ! MemberAssignedTasks::includes($user, $task)
+            && MemberVisibleTasks::includes($user, $task)
+        ) {
+            return route('mobile.tasks', ['scope' => 'all']);
+        }
+
+        return route('mobile.tasks');
     }
 }
