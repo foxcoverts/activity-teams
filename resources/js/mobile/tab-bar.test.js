@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { initTabBar, restoreTabs } from './tab-bar.js';
+import { initTabBar, restoreTabs, setInboxUnread, syncInboxUnread } from './tab-bar.js';
 
 describe('tab bar', () => {
     beforeEach(() => {
@@ -7,6 +7,10 @@ describe('tab bar', () => {
             <nav data-mobile-tab-bar>
                 <a href="#home" data-mobile-tab data-selected="true" aria-current="page" id="home">Home</a>
                 <a href="#bookings" data-mobile-tab data-selected="false" id="bookings"><span id="label">Bookings</span></a>
+                <a href="#inbox" data-mobile-tab data-mobile-inbox-tab data-selected="false" id="inbox">
+                    Inbox
+                    <span data-mobile-inbox-badge data-count="0" hidden></span>
+                </a>
             </nav>`;
         initTabBar(document);
     });
@@ -30,5 +34,29 @@ describe('tab bar', () => {
         restoreTabs(document.querySelector('[data-mobile-tab-bar]'));
 
         expect(selected()).toEqual(['home']);
+    });
+
+    it('shows the unread count on the inbox tab', () => {
+        const bar = document.querySelector('[data-mobile-tab-bar]');
+
+        setInboxUnread(bar, 2, 'Inbox (2 unread notifications)');
+
+        expect(document.querySelector('[data-mobile-inbox-badge]')?.hidden).toBe(false);
+        expect(document.querySelector('[data-mobile-inbox-badge]')?.textContent).toBe('2');
+        expect(document.getElementById('inbox')?.getAttribute('aria-label')).toBe('Inbox (2 unread notifications)');
+    });
+
+    it('copies the unread badge from the next screen', () => {
+        const bar = document.querySelector('[data-mobile-tab-bar]');
+        const next = document.createElement('nav');
+        next.innerHTML = `
+            <a data-mobile-inbox-tab aria-label="Inbox (1 unread notification)">
+                <span data-mobile-inbox-badge data-count="1">1</span>
+            </a>`;
+
+        syncInboxUnread(bar, next);
+
+        expect(document.querySelector('[data-mobile-inbox-badge]')?.dataset.count).toBe('1');
+        expect(document.getElementById('inbox')?.getAttribute('aria-label')).toBe('Inbox (1 unread notification)');
     });
 });

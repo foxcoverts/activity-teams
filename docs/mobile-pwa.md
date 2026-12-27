@@ -384,7 +384,7 @@ Rule: anything in today’s Member panel nav (or Account user-menu cluster) appe
 | **Bookings** | Sidebar | Bookings tab root → rota list (agenda later) | Stay on `/m` |
 | **News** | Sidebar | More → News (`/m/news`, post at `/m/news/{team}/{post}`) | Native read: live posts for the member's teams, Home teaser and news inbox notices open here; drafts leave for the full site |
 | **Tasks** | Sidebar | More → Tasks (`/m/tasks`, task at `/m/tasks/{task}`); Home rows and All tasks; task inbox notices | Native for a member or assignee: assigned list by default, All in-scope filter, respond, complete, comments, share, calendar and related bookings. Hidden on More when `TaskPolicy::viewAny` is false |
-| **Inbox** | Personal | Inbox tab root only | Optional Filament link on landing |
+| **Inbox** | Personal | Inbox tab root only; tab shows the unread count | Optional Filament link on landing |
 | **My keys** | Personal | More → My keys (`/m/keys`, key at `/m/keys/{key}`) | Native for the holder: name, what it unlocks, and Pass key (to a member or the cupboard); key inbox notices open here |
 | **Logbook** | Personal | More → Logbook | Stub OK |
 | **Qualifications** | Personal | More → Qualifications (`/m/qualifications`) | Native read: own quals, Current then Expired, cards as on the person screen; Open on full site at the foot |
@@ -403,7 +403,7 @@ Rule: anything in today’s Member panel nav (or Account user-menu cluster) appe
 | --- | --- | --- |
 | 0 — Shell | Top bar, pull-to-refresh, tabs Home · Bookings · Inbox · More; manifest `start_url` and scope `/m`; offline page with `/m/api/ok` probe | Phone lands in `/m`; all four tab roots are `/m`; can hop to Filament and back |
 | 1 — Bookings | Rota list (`GET /m/data/bookings`), booking detail (`GET /m/data/bookings/{id}`), respond online with lead step-down confirm, first `MobileUrl` mappings | Bookings → booking → respond without Filament |
-| 2 — Inbox | `/m/inbox` list and open via `MobileUrl::preferMobile()`; cog to notification settings | Notification → `/m` booking (or explicit full site if unmapped) |
+| 2 — Inbox | `/m/inbox` list and open via `MobileUrl::preferMobile()`; cog to notification settings; Inbox tab unread count | Notification → `/m` booking (or explicit full site if unmapped) |
 | 3 — Person / contact / roster | `/m/bookings/{booking}/people/{user}`; US-18/19 contact behind US-58; lead/manager quals and keys | On-the-day contact and roster work online |
 | 4 — Offline read | See [Offline read design](#offline-read-design-today-and-tomorrow) | After one online warm, Bookings → booking → permitted person → Back works offline; a booking warmed tonight is readable tomorrow |
 | 5 — Home | Member dashboard sections via `MobileHomePresenter`; non-`/m` destinations exit through `MobileUrl::fullSite()` | Home is useful triage |

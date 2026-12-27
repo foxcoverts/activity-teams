@@ -6,7 +6,9 @@ namespace Tests\Feature;
 
 use App\Filament\Auth\Login;
 use App\Filament\Member\Pages\Dashboard;
+use App\Models\Booking;
 use App\Models\User;
+use App\Notifications\BookingInvitationNotification;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Vite;
@@ -120,6 +122,9 @@ final class PwaShellTest extends TestCase
     public function test_offline_shell_is_not_personalised(): void
     {
         $member = User::factory()->teamMember()->create(['name' => 'Priya Private']);
+        $team = $member->teams()->firstOrFail();
+        $booking = Booking::factory()->forTeam($team)->confirmed()->create();
+        $member->notify(new BookingInvitationNotification($booking));
         $this->actingAs($member);
 
         $response = $this->get(route('mobile.offline'))
@@ -133,7 +138,9 @@ final class PwaShellTest extends TestCase
             ->assertDontSeeHtml('data-mobile-viewer')
             ->assertDontSeeHtml('_token')
             ->assertDontSeeHtml('csrf')
-            ->assertDontSeeHtml("localStorage.getItem('mobile.viewer')");
+            ->assertDontSeeHtml("localStorage.getItem('mobile.viewer')")
+            ->assertSeeHtml('data-count="0"')
+            ->assertDontSeeHtml('unread notification');
 
         $this->assertSame([], $response->headers->getCookies());
     }
