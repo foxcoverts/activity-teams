@@ -12,7 +12,7 @@
                 <div {{ new \Illuminate\View\ComponentAttributeBag(\App\Tours\TourTarget::attributes('member.dashboard.needs-action')) }}>
                     <h3 class="mb-3 flex items-center gap-2 text-sm font-semibold">
                         {{ __('Awaiting response') }}
-                        <x-filament::badge size="sm" :color="\App\Support\Palette::neutral()">{{ $awaitingTotal }}</x-filament::badge>
+                        <x-filament::badge size="sm" :color="\App\Support\Palette::uncertain()">{{ $awaitingTotal }}</x-filament::badge>
                     </h3>
                     @include('filament.member.widgets.booking-days', [
                         'bookings' => $awaiting,
@@ -53,7 +53,7 @@
                 ]) }}>
                 <h3 class="mb-3 flex items-center gap-2 text-sm font-semibold">
                     {{ __('Tasks') }}
-                    <x-filament::badge size="sm" :color="\App\Support\Palette::neutral()">{{ $tasksTotal }}</x-filament::badge>
+                    <x-filament::badge size="sm" :color="\App\Support\Palette::uncertain()">{{ $tasksTotal }}</x-filament::badge>
                 </h3>
                 <ul class="space-y-3">
                     <li

@@ -967,7 +967,7 @@ button.task-complete-control:disabled {
 }
 
 .fi-fc .fc-event.fc-event--attendance-needs-action {
-    box-shadow: inset 0.2rem 0 0 rgb(107 114 128);
+    box-shadow: inset 0.2rem 0 0 rgb(217 119 6);
 }
 
 .fi-fc .fc-event.fc-event--attendance-declined {
@@ -987,7 +987,7 @@ button.task-complete-control:disabled {
 }
 
 .fi-ta-row.booking-row--attendance-needs-action {
-    border-inline-start: 0.2rem solid rgb(107 114 128);
+    border-inline-start: 0.2rem solid rgb(217 119 6);
 }
 
 .fi-ta-row.booking-row--attendance-declined {

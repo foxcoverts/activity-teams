@@ -24,7 +24,7 @@ final class BookingAttendeeStatusTest extends TestCase
         $this->assertSame(Palette::destructive(), BookingAttendeeStatus::Declined->getColor());
         $this->assertSame(Heroicon::XCircle, BookingAttendeeStatus::Declined->getIcon());
 
-        $this->assertSame(Palette::neutral(), BookingAttendeeStatus::NeedsAction->getColor());
+        $this->assertSame(Palette::uncertain(), BookingAttendeeStatus::NeedsAction->getColor());
         $this->assertSame(Heroicon::QuestionMarkCircle, BookingAttendeeStatus::NeedsAction->getIcon());
     }
 
