@@ -11,12 +11,15 @@ use App\Filament\Support\Tables\PersonFilter;
 use App\Models\MerchandiseOrder;
 use App\Models\Team;
 use App\Models\User;
+use App\Support\MerchandiseAttention;
 use App\Support\MerchandiseVat;
+use App\Support\Palette;
 use App\Tours\TourTarget;
 use Filament\Actions\ViewAction;
 use Filament\Facades\Filament;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\TernaryFilter;
+use Filament\Tables\Filters\Indicator;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -74,36 +77,31 @@ class MerchandiseOrdersTable
                         };
                     })
                     ->visible(fn (): bool => self::viewerManagesTenant()),
-                TernaryFilter::make('invoice_update')
-                    ->label(__('Payment request update'))
-                    ->placeholder(__('All'))
-                    ->trueLabel(__('Needs update'))
-                    ->falseLabel(__('Does not need update'))
-                    ->queries(
-                        true: function (Builder $query): Builder {
-                            /** @var Builder<MerchandiseOrder> $query */
-                            return $query->treasurerInvoiceNeedsUpdate();
-                        },
-                        false: fn (Builder $query): Builder => $query->where(function (Builder $nested): void {
-                            $nested->whereNull('treasurer_invoice_requested_at')
-                                ->orWhereNull('treasurer_invoice_amount_due')
-                                ->orWhereNotNull('paid_at')
-                                ->orWhere('status', '!=', MerchandiseOrderStatus::Accepted)
-                                ->orWhereColumn('amount_due', 'treasurer_invoice_amount_due');
-                        }),
-                        blank: fn (Builder $query): Builder => $query,
-                    )
-                    ->visible(fn (): bool => self::viewerManagesTenant()),
-                TernaryFilter::make('needs_ordering')
-                    ->label(__('Needs ordering'))
-                    ->placeholder(__('All'))
-                    ->trueLabel(__('Needs ordering'))
-                    ->falseLabel(__('Does not need ordering'))
-                    ->queries(
-                        true: self::needsOrdering(...),
-                        false: fn (Builder $query): Builder => $query->whereNot(self::needsOrdering(...)),
-                        blank: fn (Builder $query): Builder => $query,
-                    )
+                SelectFilter::make('summary')
+                    ->label(__('Summary'))
+                    ->options(self::summaryFilterOptions())
+                    ->query(function (Builder $query, array $data): Builder {
+                        $value = $data['value'] ?? null;
+
+                        /** @var Builder<MerchandiseOrder> $query */
+                        return match ($value) {
+                            'needs_ordering' => $query->needsOrdering(),
+                            'invoice_update' => $query->treasurerInvoiceNeedsUpdate(),
+                            default => $query,
+                        };
+                    })
+                    ->indicateUsing(function (SelectFilter $filter, array $state): array {
+                        $value = $state['value'] ?? null;
+                        $label = is_string($value) ? ($filter->getOptions()[$value] ?? null) : null;
+
+                        if (! is_string($label) || blank($label)) {
+                            return [];
+                        }
+
+                        return [
+                            Indicator::make($label)->color(Palette::uncertain()),
+                        ];
+                    })
                     ->visible(fn (): bool => self::viewerManagesTenant()),
                 PersonFilter::make('user_id')
                     ->label(__('Member'))
@@ -202,12 +200,16 @@ class MerchandiseOrdersTable
     }
 
     /**
-     * @param  Builder<MerchandiseOrder>  $query
-     * @return Builder<MerchandiseOrder>
+     * @return array<string, string>
      */
-    private static function needsOrdering(Builder $query): Builder
+    private static function summaryFilterOptions(): array
     {
-        return $query->needsOrdering();
+        $summaries = collect(MerchandiseAttention::summaries())->keyBy('key');
+
+        return [
+            'needs_ordering' => $summaries['needs_ordering']['label'],
+            'invoice_update' => $summaries['update_invoice']['label'],
+        ];
     }
 
     protected static function viewerManagesTenant(): bool

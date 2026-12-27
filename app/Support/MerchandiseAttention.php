@@ -34,6 +34,47 @@ final readonly class MerchandiseAttention
     }
 
     /**
+     * Every Shop summary, including tiles that are currently hidden because their count is zero.
+     *
+     * @return list<array{key: string, label: string, description: string}>
+     */
+    public static function summaries(): array
+    {
+        return [
+            [
+                'key' => 'new_orders',
+                'label' => __('New orders'),
+                'description' => __('Submitted orders waiting to be accepted or declined. Opens Orders filtered to those orders.'),
+            ],
+            [
+                'key' => 'update_invoice',
+                'label' => __('Payment request out of date'),
+                'description' => __('The treasurer was last asked for a different amount. Open the order and send Update payment request. That clears this status.'),
+            ],
+            [
+                'key' => 'needs_ordering',
+                'label' => __('Needs ordering'),
+                'description' => __('Accepted orders with at least one line that cupboard stock cannot cover, and that is not yet on a sent supplier order. Opens Orders filtered to those orders.'),
+            ],
+            [
+                'key' => 'ready_to_pick',
+                'label' => __('Ready to pick'),
+                'description' => __('Lines that can be handed to the member now. Opens Picking.'),
+            ],
+            [
+                'key' => 'on_order',
+                'label' => __('On order'),
+                'description' => __('Lines waiting for a supplier delivery. Opens Goods-in.'),
+            ],
+            [
+                'key' => 'unpaid',
+                'label' => __('Awaiting payment'),
+                'description' => __('Accepted orders that still have an amount due. Opens Orders filtered to unpaid orders.'),
+            ],
+        ];
+    }
+
+    /**
      * @return list<array{key: string, label: string, value: int, href: string, color: array<int, string>, actionable: bool}>
      */
     public function items(): array
@@ -44,11 +85,14 @@ final readonly class MerchandiseAttention
 
         $tenant = Filament::getTenant();
         $urlParams = $tenant instanceof Team ? ['tenant' => $tenant] : [];
+        $labels = collect(self::summaries())->mapWithKeys(
+            fn (array $summary): array => [$summary['key'] => $summary['label']],
+        );
 
         $definitions = [
             [
                 'key' => 'new_orders',
-                'label' => __('New orders'),
+                'label' => $labels['new_orders'],
                 'value' => $this->newOrdersCount(),
                 'href' => self::newOrdersUrl($this->team),
                 'color' => Palette::uncertain(),
@@ -56,10 +100,10 @@ final readonly class MerchandiseAttention
             ],
             [
                 'key' => 'update_invoice',
-                'label' => __('Update payment request'),
+                'label' => $labels['update_invoice'],
                 'value' => $this->updateInvoiceCount(),
                 'href' => self::ordersIndexUrl($this->team, [
-                    'invoice_update' => ['value' => true],
+                    'summary' => ['value' => 'invoice_update'],
                     'user_id' => ['value' => 'all'],
                 ]),
                 'color' => Palette::uncertain(),
@@ -67,10 +111,10 @@ final readonly class MerchandiseAttention
             ],
             [
                 'key' => 'needs_ordering',
-                'label' => __('Needs ordering'),
+                'label' => $labels['needs_ordering'],
                 'value' => $this->needsOrderingCount(),
                 'href' => self::ordersIndexUrl($this->team, [
-                    'needs_ordering' => ['value' => true],
+                    'summary' => ['value' => 'needs_ordering'],
                     'user_id' => ['value' => 'all'],
                 ]),
                 'color' => Palette::uncertain(),
@@ -78,7 +122,7 @@ final readonly class MerchandiseAttention
             ],
             [
                 'key' => 'ready_to_pick',
-                'label' => __('Ready to pick'),
+                'label' => $labels['ready_to_pick'],
                 'value' => $this->readyToPickCount(),
                 'href' => MerchandisePicking::getUrl($urlParams),
                 'color' => Palette::positive(),
@@ -86,7 +130,7 @@ final readonly class MerchandiseAttention
             ],
             [
                 'key' => 'on_order',
-                'label' => __('On order'),
+                'label' => $labels['on_order'],
                 'value' => $this->onOrderCount(),
                 'href' => MerchandiseGoodsIn::getUrl($urlParams),
                 'color' => Palette::neutral(),
@@ -94,7 +138,7 @@ final readonly class MerchandiseAttention
             ],
             [
                 'key' => 'unpaid',
-                'label' => __('Awaiting payment'),
+                'label' => $labels['unpaid'],
                 'value' => $this->unpaidCount(),
                 'href' => self::ordersIndexUrl($this->team, [
                     'payment' => ['value' => 'unpaid'],

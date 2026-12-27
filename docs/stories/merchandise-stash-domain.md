@@ -101,7 +101,7 @@ Feature-gated **Merchandise** group (Shop flag), first among Teams nav groups (t
 
 ## Manager triage {#manager-triage-shop-attention}
 
-Shop-gated **Shop** at-a-glance strip on the Teams **Manager** dashboard (high, above booking triage): New orders, Update payment request, Needs ordering, Ready to pick (act-now colour); On order and Awaiting payment (informational). Hide zero tiles and the whole strip when every count is zero. Counts deep-link into Orders filters / Picking / Goods-in. Actionable totals fold into the Manager nav badge. Amount-due-changed also keeps its inbox cue ([US-85](US-85-merchandise-invoices.md) / [US-83](US-83-merchandise-member-orders.md)).
+Shop-gated **Shop** at-a-glance strip on the Teams **Manager** dashboard and the Orders list (high, above booking triage): New orders, Payment request out of date, Needs ordering, Ready to pick (act-now colour); On order and Awaiting payment (informational). Hide zero tiles and the whole strip when every count is zero. Counts deep-link into Orders filters / Picking / Goods-in. New orders uses Status; Awaiting payment uses Payment; Needs ordering and Payment request out of date share one Orders **Summary** filter. The Shop heading has help that describes every summary, including that sending **Update payment request** clears Payment request out of date. Actionable totals fold into the Manager nav badge. Amount-due-changed also keeps its inbox cue ([US-85](US-85-merchandise-invoices.md) / [US-83](US-83-merchandise-member-orders.md)).
 
 ## Explicitly not this domain
 

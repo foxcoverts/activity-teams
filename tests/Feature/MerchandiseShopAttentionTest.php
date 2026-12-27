@@ -25,7 +25,9 @@ use App\Models\Team;
 use App\Models\User;
 use App\Support\ManagerAttention;
 use App\Support\MerchandiseAttention;
+use App\Support\Palette;
 use Filament\Facades\Filament;
+use Filament\Tables\Filters\Indicator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -237,9 +239,129 @@ final class MerchandiseShopAttentionTest extends TestCase
 
         Livewire::test(ListMerchandiseOrders::class)
             ->set('tableFilters.user_id.value', 'all')
-            ->filterTable('needs_ordering', true)
+            ->assertTableFilterExists('summary')
+            ->filterTable('summary', 'needs_ordering')
             ->assertCanSeeTableRecords([$unpaid])
             ->assertCanNotSeeTableRecords([$paid]);
+    }
+
+    public function test_summary_payment_request_filter_lists_only_orders_whose_amount_due_changed(): void
+    {
+        $outOfDate = MerchandiseOrder::factory()->for($this->team)->for($this->member)->create([
+            'status' => MerchandiseOrderStatus::Accepted,
+            'amount_due' => 12,
+            'paid_at' => null,
+            'submitted_at' => now()->subDay(),
+            'accepted_at' => now()->subDay(),
+            'treasurer_invoice_requested_at' => now()->subDay(),
+            'treasurer_invoice_amount_due' => 10,
+        ]);
+        $stillCurrent = MerchandiseOrder::factory()->for($this->team)->for($this->member)->create([
+            'status' => MerchandiseOrderStatus::Accepted,
+            'amount_due' => 12,
+            'paid_at' => null,
+            'submitted_at' => now()->subDay(),
+            'accepted_at' => now()->subDay(),
+            'treasurer_invoice_requested_at' => now()->subDay(),
+            'treasurer_invoice_amount_due' => 12,
+        ]);
+        $paidAfterChange = MerchandiseOrder::factory()->for($this->team)->for($this->member)->create([
+            'status' => MerchandiseOrderStatus::Accepted,
+            'amount_due' => 12,
+            'paid_at' => now(),
+            'submitted_at' => now()->subDay(),
+            'accepted_at' => now()->subDay(),
+            'treasurer_invoice_requested_at' => now()->subDay(),
+            'treasurer_invoice_amount_due' => 10,
+        ]);
+
+        Livewire::test(ListMerchandiseOrders::class)
+            ->set('tableFilters.user_id.value', 'all')
+            ->filterTable('summary', 'invoice_update')
+            ->assertCanSeeTableRecords([$outOfDate])
+            ->assertCanNotSeeTableRecords([$stillCurrent, $paidAfterChange]);
+    }
+
+    public function test_attention_filters_show_unprefixed_summary_pills(): void
+    {
+        $list = Livewire::test(ListMerchandiseOrders::class)
+            ->set('tableFilters.user_id.value', 'all')
+            ->filterTable('summary', 'needs_ordering');
+
+        $needsOrdering = $this->attentionIndicator($list->instance()->getTable()->getFilterIndicators(), __('Needs ordering'));
+        $this->assertSame(__('Needs ordering'), $this->renderedText($needsOrdering->getLabel()));
+        $this->assertSame(Palette::uncertain(), $needsOrdering->getColor());
+
+        $list->filterTable('summary', 'invoice_update');
+        $outOfDate = $this->attentionIndicator($list->instance()->getTable()->getFilterIndicators(), __('Payment request out of date'));
+        $this->assertSame(__('Payment request out of date'), $this->renderedText($outOfDate->getLabel()));
+        $this->assertSame(Palette::uncertain(), $outOfDate->getColor());
+    }
+
+    public function test_shop_attention_payment_tile_uses_out_of_date_label_and_summary_link(): void
+    {
+        MerchandiseOrder::factory()->for($this->team)->for($this->member)->create([
+            'status' => MerchandiseOrderStatus::Accepted,
+            'amount_due' => 12,
+            'paid_at' => null,
+            'submitted_at' => now()->subDay(),
+            'accepted_at' => now()->subDay(),
+            'treasurer_invoice_requested_at' => now()->subDay(),
+            'treasurer_invoice_amount_due' => 10,
+        ]);
+
+        $attention = MerchandiseAttention::for($this->team, $this->manager);
+        $items = collect($attention->items())->keyBy('key');
+
+        $this->assertSame(__('Payment request out of date'), $items['update_invoice']['label']);
+        $this->assertStringContainsString('summary', $items['update_invoice']['href']);
+        $this->assertStringContainsString('invoice_update', $items['update_invoice']['href']);
+        $this->assertStringContainsString('all', $items['update_invoice']['href']);
+
+        Livewire::test(ShopAttentionWidget::class)
+            ->assertOk()
+            ->assertSee(__('Payment request out of date'));
+    }
+
+    public function test_shop_summary_help_lists_every_summary_and_how_to_clear_out_of_date_payment(): void
+    {
+        MerchandiseOrder::factory()->for($this->team)->for($this->member)->create([
+            'status' => MerchandiseOrderStatus::Submitted,
+            'submitted_at' => now(),
+        ]);
+
+        Livewire::test(ShopAttentionWidget::class)
+            ->assertOk()
+            ->mountAction('shopSummaryHelp')
+            ->assertMountedActionModalSee([
+                __('Shop summary'),
+                __('New orders'),
+                __('Submitted orders waiting to be accepted or declined. Opens Orders filtered to those orders.'),
+                __('Payment request out of date'),
+                __('The treasurer was last asked for a different amount. Open the order and send Update payment request. That clears this status.'),
+                __('Needs ordering'),
+                __('Accepted orders with at least one line that cupboard stock cannot cover, and that is not yet on a sent supplier order. Opens Orders filtered to those orders.'),
+                __('Ready to pick'),
+                __('Lines that can be handed to the member now. Opens Picking.'),
+                __('On order'),
+                __('Lines waiting for a supplier delivery. Opens Goods-in.'),
+                __('Awaiting payment'),
+                __('Accepted orders that still have an amount due. Opens Orders filtered to unpaid orders.'),
+            ]);
+    }
+
+    /**
+     * @param  array<int, Indicator>  $indicators
+     */
+    private function attentionIndicator(array $indicators, string $label): Indicator
+    {
+        foreach ($indicators as $indicator) {
+            if ($this->renderedText($indicator->getLabel()) === $label) {
+                return $indicator;
+            }
+        }
+
+        $this->fail("Missing filter pill [{$label}].");
     }
 
     public function test_goods_in_page_lists_sent_backorders_with_pending_lines(): void

@@ -32,4 +32,4 @@ As an Activity Manager, I want accepted merchandise orders to lock what is owed,
 
 ## Progress
 
-Done for this slice. Accept locks amount due (including plus-VAT when catalogue lines require it); £0 auto-paid with notice; due > 0 queues treasurer request (with VAT row when applicable) and shows awaiting payment on Orders; mark paid and resend on the order view (update wording only when amount due changed since the last request); optional team treasurer email.
+Done for this slice. Accept locks amount due (including plus-VAT when catalogue lines require it); £0 auto-paid with notice; due > 0 queues treasurer request (with VAT row when applicable) and shows awaiting payment on Orders; mark paid and resend on the order view (update wording only when amount due changed since the last request); optional team treasurer email. Shop summary **Payment request out of date** lists unpaid orders whose amount due no longer matches the last treasurer request; sending **Update payment request** clears that status.
