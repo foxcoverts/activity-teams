@@ -21,7 +21,7 @@ class TasksController extends Controller
         return response()->json([
             'viewer' => ['id' => (string) $user->getKey()],
             'generated_at' => now()->toIso8601String(),
-            ...(new TaskListPresenter($user))->list(),
+            ...(new TaskListPresenter($user))->list($request),
         ]);
     }
 }

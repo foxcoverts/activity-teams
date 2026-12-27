@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Actions\AssignTaskAction;
+use App\Enums\MembershipRole;
 use App\Enums\TaskAttendeeStatus;
 use App\Enums\TaskStatus;
 use App\Filament\Member\Resources\Tasks\TaskResource;
@@ -64,6 +65,114 @@ final class MobileTasksTest extends TestCase
             ->assertJsonPath('assigned.0.summary', 'Pack helmets')
             ->assertJsonPath('invites.0.url', route('mobile.task', $invite))
             ->assertJsonMissing(['summary' => $declined->summary]);
+    }
+
+    public function test_all_scope_lists_in_scope_open_tasks_including_unassigned_and_declined(): void
+    {
+        [$manager, $member, $teammate, $team] = $this->party();
+        $this->assigned($team, $manager, $member, TaskAttendeeStatus::Accepted, 'Pack helmets', now()->addDay());
+        $this->assigned($team, $manager, $teammate, TaskAttendeeStatus::Accepted, 'Their task', now()->addDays(2));
+        Task::factory()->forTeam($team)->create(['summary' => 'Nobody', 'due_at' => now()->addDays(3)]);
+        $this->assigned($team, $manager, $member, TaskAttendeeStatus::Declined, 'Declined job', now()->addDays(4));
+        Task::factory()->forTeam($team)->completed()->create(['summary' => 'Done already']);
+
+        $this->actingAs($member)
+            ->get(route('mobile.tasks', ['scope' => 'all']))
+            ->assertOk()
+            ->assertSee('Pack helmets')
+            ->assertSee('Their task')
+            ->assertSee('Nobody')
+            ->assertSee('Declined job')
+            ->assertSee(__('Unassigned'))
+            ->assertSee(__('Open'))
+            ->assertDontSee('Done already')
+            ->assertSeeHtml('data-mobile-sheet="task-filters"');
+
+        $this->getJson(route('mobile.data.tasks', ['scope' => 'all']))
+            ->assertOk()
+            ->assertJsonPath('scope', 'all')
+            ->assertJsonPath('open.0.summary', 'Pack helmets')
+            ->assertJsonFragment(['summary' => 'Their task', 'assignee_label' => $teammate->name])
+            ->assertJsonFragment(['summary' => 'Nobody', 'assignee_label' => __('Unassigned')]);
+    }
+
+    public function test_one_team_member_has_no_team_section_in_the_filter_sheet(): void
+    {
+        [, $member] = $this->party();
+
+        $this->actingAs($member)
+            ->get(route('mobile.tasks'))
+            ->assertOk()
+            ->assertSeeHtml('data-mobile-filter-button')
+            ->assertSeeHtml('data-mobile-sheet="task-filters"')
+            ->assertDontSeeHtml('data-mobile-sheet="task-teams"')
+            ->assertDontSee(__('All teams'));
+    }
+
+    public function test_two_team_member_gets_a_vertical_team_group_and_can_filter(): void
+    {
+        [$manager, $member, , $team] = $this->party();
+        $second = Team::factory()->withTasks()->create(['name' => 'Kayaking']);
+        $second->grant($member, MembershipRole::Member);
+        $this->assigned($team, $manager, $member, TaskAttendeeStatus::Accepted, 'Climbing kit', now()->addDay());
+        $secondManager = User::factory()->teamManager($second)->create();
+        $this->assigned($second, $secondManager, $member, TaskAttendeeStatus::Accepted, 'Kayak check', now()->addDays(2));
+
+        $this->actingAs($member)
+            ->get(route('mobile.tasks'))
+            ->assertOk()
+            ->assertSee(__('All teams'))
+            ->assertSee($team->name)
+            ->assertSee('Kayaking')
+            ->assertSee('Climbing kit')
+            ->assertSee('Kayak check')
+            ->assertDontSeeHtml('data-mobile-sheet="task-teams"');
+
+        $this->get(route('mobile.tasks', ['team' => $team->id]))
+            ->assertOk()
+            ->assertSee('Climbing kit')
+            ->assertDontSee('Kayak check');
+    }
+
+    public function test_four_team_member_gets_a_searchable_team_picker(): void
+    {
+        [, $member, , $team] = $this->party();
+
+        foreach (['Kayaking', 'Caving', 'Cycling'] as $name) {
+            Team::factory()->withTasks()->create(['name' => $name])->grant($member, MembershipRole::Member);
+        }
+
+        $this->actingAs($member)
+            ->get(route('mobile.tasks'))
+            ->assertOk()
+            ->assertSeeHtml('data-mobile-sheet-open="task-teams"')
+            ->assertSeeHtml('data-mobile-sheet="task-teams"')
+            ->assertSeeHtml('data-mobile-picker-search')
+            ->assertSee($team->name)
+            ->assertSee('Cycling');
+    }
+
+    public function test_an_out_of_scope_team_is_an_empty_list_that_keeps_the_filters(): void
+    {
+        [$manager, $member, , $team] = $this->party();
+        $this->assigned($team, $manager, $member, TaskAttendeeStatus::Accepted, 'Pack helmets', now()->addDay());
+        $other = Team::factory()->withTasks()->create();
+
+        $this->actingAs($member)
+            ->get(route('mobile.tasks', ['team' => $other->id]))
+            ->assertOk()
+            ->assertDontSee('Pack helmets')
+            ->assertSee(__('No tasks assigned to you right now.'))
+            ->assertSeeHtml('data-mobile-filter-button')
+            ->assertSeeHtml('data-mobile-sheet="task-filters"')
+            ->assertSee(__('Assigned'))
+            ->assertSee(__('All'));
+
+        $this->getJson(route('mobile.data.tasks', ['team' => $other->id, 'scope' => 'all']))
+            ->assertOk()
+            ->assertJsonPath('open', [])
+            ->assertJsonPath('overdue', [])
+            ->assertJsonPath('invites', []);
     }
 
     public function test_more_and_home_open_tasks_in_the_app(): void

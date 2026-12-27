@@ -20,11 +20,13 @@ final class MemberAssignedTasks
     /**
      * @return Builder<Task>
      */
-    public static function query(User $user, ?Team $team = null): Builder
+    public static function query(User $user, Team|string|null $team = null): Builder
     {
+        $teamId = $team instanceof Team ? (string) $team->getKey() : $team;
+
         return Task::query()
             ->visibleTo($user)
-            ->when($team instanceof Team, fn (Builder $query) => $query->forTeam($team))
+            ->when(filled($teamId), fn (Builder $query) => $query->where('team_id', $teamId))
             ->with(['team', 'venue', 'attendance'])
             ->whereHas(
                 'attendance',
@@ -42,7 +44,7 @@ final class MemberAssignedTasks
      *
      * @return Collection<int, Task>
      */
-    public static function overdue(User $user, ?Team $team = null): Collection
+    public static function overdue(User $user, Team|string|null $team = null): Collection
     {
         return self::query($user, $team)
             ->open()
@@ -57,7 +59,7 @@ final class MemberAssignedTasks
      *
      * @return Collection<int, Task>
      */
-    public static function invites(User $user, ?Team $team = null): Collection
+    public static function invites(User $user, Team|string|null $team = null): Collection
     {
         return self::unansweredQuery($user, $team)
             ->where(function (Builder $query): void {
@@ -73,7 +75,7 @@ final class MemberAssignedTasks
      *
      * @return Collection<int, Task>
      */
-    public static function unanswered(User $user, ?Team $team = null): Collection
+    public static function unanswered(User $user, Team|string|null $team = null): Collection
     {
         return self::unansweredQuery($user, $team)
             ->orderedForList()
@@ -85,7 +87,7 @@ final class MemberAssignedTasks
      *
      * @return Collection<int, Task>
      */
-    public static function assigned(User $user, ?Team $team = null): Collection
+    public static function assigned(User $user, Team|string|null $team = null): Collection
     {
         $accepted = array_map(
             fn (TaskAttendeeStatus $status): string => $status->value,
@@ -118,7 +120,7 @@ final class MemberAssignedTasks
      *     assigned: Collection<int, Task>
      * }
      */
-    public static function grouped(User $user, ?Team $team = null): array
+    public static function grouped(User $user, Team|string|null $team = null): array
     {
         return [
             'overdue' => self::overdue($user, $team),
@@ -130,7 +132,7 @@ final class MemberAssignedTasks
     /**
      * @return Builder<Task>
      */
-    private static function unansweredQuery(User $user, ?Team $team = null): Builder
+    private static function unansweredQuery(User $user, Team|string|null $team = null): Builder
     {
         return self::query($user, $team)
             ->open()

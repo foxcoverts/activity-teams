@@ -7,13 +7,15 @@ use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Filament\Member\Resources\Tasks\Pages\ListTasks;
 use App\Filament\Support\Tables\EnumSelectFilter;
+use App\Filament\Support\Tables\PersonColumn;
 use App\Filament\Support\Tables\TeamColumn;
 use App\Filament\Support\Tables\TeamFilter;
 use App\Filament\Tasks\SearchesTasksGlobally;
 use App\Filament\Tasks\TaskSummaryColumn;
 use App\Filament\Teams\Resources\Tasks\TaskResource as TeamsTaskResource;
 use App\Models\Task;
-use App\Support\MemberAssignedTasks;
+use App\Models\User;
+use App\Support\MemberVisibleTasks;
 use BackedEnum;
 use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\PageRegistration;
@@ -68,7 +70,11 @@ class TaskResource extends Resource
     {
         $user = auth()->user();
 
-        return MemberAssignedTasks::query($user);
+        if (! $user instanceof User) {
+            return Task::query()->whereRaw('0 = 1');
+        }
+
+        return MemberVisibleTasks::query($user);
     }
 
     public static function viewUrl(Task $task): string
@@ -99,6 +105,16 @@ class TaskResource extends Resource
                     ->extraCellAttributes(['class' => 'task-complete-col'])
                     ->width('2.75rem'),
                 TaskSummaryColumn::make(),
+                PersonColumn::make('attendance.user.name')
+                    ->label(__('To'))
+                    ->size(32)
+                    ->headingVisibleFrom('md')
+                    ->description(fn (Task $record): ?string => $record->attendance?->status?->getLabel())
+                    ->placeholder(__('Unassigned'))
+                    ->memberUrl()
+                    ->grow(false)
+                    ->visible(fn (HasTable $livewire): bool => $livewire instanceof ListTasks
+                        && $livewire->activeTab === 'all'),
                 TextColumn::make('due_at')
                     ->label(__('Due'))
                     ->dateTime('j M Y, H:i')
@@ -109,11 +125,13 @@ class TaskResource extends Resource
                     ->label(__('Team'))
                     ->heading(false)
                     ->grow(false)
-                    ->visible(fn (HasTable $livewire): bool => blank($livewire->getTableFilterState('team_id')['value'] ?? null)),
+                    ->visible(fn (HasTable $livewire): bool => static::showsTeamMark($livewire)),
                 TextColumn::make('response')
                     ->label(__('Your response'))
                     ->state(fn (Task $record): ?TaskAttendeeStatus => $record->attendance?->status)
-                    ->badge(),
+                    ->badge()
+                    ->visible(fn (HasTable $livewire): bool => ! $livewire instanceof ListTasks
+                        || $livewire->activeTab !== 'all'),
                 TextColumn::make('status')
                     ->badge()
                     ->toggleable(isToggledHiddenByDefault: true),
@@ -130,13 +148,36 @@ class TaskResource extends Resource
                     ->options(TaskPriority::class),
                 TeamFilter::make('team_id')
                     ->label(__('Team'))
-                    ->options(fn (): array => auth()->user()?->teams()->orderBy('teams.name')->pluck('teams.name', 'teams.id')->all() ?? []),
+                    ->options(fn (): array => static::teamFilterOptions())
+                    ->visible(fn (): bool => count(static::teamFilterOptions()) > 1),
             ])
             ->recordActions([
                 ViewAction::make()
                     ->url(fn (Task $record): string => static::viewUrl($record)),
             ])
             ->defaultSort('due_at');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function teamFilterOptions(): array
+    {
+        $user = auth()->user();
+
+        if (! $user instanceof User) {
+            return [];
+        }
+
+        return MemberVisibleTasks::tasksEnabledTeams($user)
+            ->pluck('name', 'id')
+            ->all();
+    }
+
+    public static function showsTeamMark(HasTable $livewire): bool
+    {
+        return count(static::teamFilterOptions()) > 1
+            && blank($livewire->getTableFilterState('team_id')['value'] ?? null);
     }
 
     /**

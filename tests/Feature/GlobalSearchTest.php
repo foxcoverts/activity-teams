@@ -214,7 +214,11 @@ final class GlobalSearchTest extends TestCase
 
         $this->assertCategoryContains($categories, MemberBookingResource::class, "{$marker} Booking · Scouts");
         $this->assertCategoryContains($categories, MemberTaskResource::class, "{$marker} Task");
-        $this->assertSame(["{$marker} Task"], $this->categoryTitles($categories, MemberTaskResource::class));
+        $this->assertCategoryContains($categories, MemberTaskResource::class, "{$marker} OtherTask");
+        $this->assertEqualsCanonicalizing(
+            ["{$marker} Task", "{$marker} OtherTask"],
+            $this->categoryTitles($categories, MemberTaskResource::class),
+        );
         $this->assertCategoryContains($categories, MemberKeyResource::class, "{$marker} Key");
         $this->assertSame(["{$marker} Key"], $this->categoryTitles($categories, MemberKeyResource::class));
         $this->assertCategoryContains(

@@ -24,7 +24,7 @@
                 class="flex min-w-0 flex-1 items-start gap-2 px-3 py-3 transition-colors hover:bg-zinc-50 dark:hover:bg-white/5">
                 <div class="min-w-0 flex-1 space-y-2">
                     <p class="text-sm font-semibold text-zinc-950 dark:text-white">{{ $task['summary'] }}</p>
-                    @if (filled($task['due_label'] ?? null) || filled($task['venue_name'] ?? null) || filled($task['team_name'] ?? null) || filled($task['response_label'] ?? null))
+                    @if (filled($task['due_label'] ?? null) || filled($task['venue_name'] ?? null) || filled($task['team_name'] ?? null) || filled($task['response_label'] ?? null) || filled($task['assignee_label'] ?? null))
                         <div class="flex flex-wrap items-center gap-2">
                             @if (filled($task['due_label'] ?? null))
                                 <x-mobile.chip :color="($task['overdue'] ?? false) ? Palette::destructive() : null">
@@ -42,6 +42,12 @@
                                 <x-mobile.chip :color="$task['team_color'] ?? null">
                                     <x-heroicon-o-user-group class="size-3.5 shrink-0" />
                                     {{ $task['team_name'] }}
+                                </x-mobile.chip>
+                            @endif
+                            @if (filled($task['assignee_label'] ?? null))
+                                <x-mobile.chip>
+                                    <x-heroicon-o-user class="size-3.5 shrink-0" />
+                                    {{ $task['assignee_label'] }}
                                 </x-mobile.chip>
                             @endif
                             @if (filled($task['response_label'] ?? null))

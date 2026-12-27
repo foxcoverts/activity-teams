@@ -22,7 +22,7 @@ class TasksController extends Controller
             'title' => __('Tasks'),
             'tab' => 'more',
             'backUrl' => route('mobile.more'),
-            ...(new TaskListPresenter($user))->list(),
+            ...(new TaskListPresenter($user))->list($request),
         ]);
     }
 }
