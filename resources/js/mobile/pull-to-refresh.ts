@@ -21,7 +21,7 @@ export function initPullToRefresh(root = document) {
     let currentPull = 0;
     let refreshing = false;
 
-    const setPull = (distance: any) => {
+    const setPull = (distance: number) => {
         currentPull = Math.min(MAX_PULL_PX, Math.max(0, distance));
         const ready = currentPull >= THRESHOLD_PX;
 

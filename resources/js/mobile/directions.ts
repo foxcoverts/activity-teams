@@ -31,10 +31,12 @@ export function availableApps(platform: Platform): DirectionsApp[] {
 }
 
 /** The stored choice, if this device can still open it. Otherwise the sheet asks again. */
+function isDirectionsApp(value: string | null): value is DirectionsApp {
+    return value === 'google' || value === 'waze' || value === 'apple' || value === 'geo';
+}
+
 export function rememberedApp(stored: string | null, platform: Platform): DirectionsApp | null {
-    return availableApps(platform).includes((stored as DirectionsApp))
-        ? (stored as DirectionsApp)
-        : null;
+    return isDirectionsApp(stored) && availableApps(platform).includes(stored) ? stored : null;
 }
 
 export function getDirectionsChoice(): string | null {
@@ -68,9 +70,27 @@ function pointAt(link: HTMLAnchorElement, url: string) {
     }
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 function linksOf(trigger: Element): Partial<Record<DirectionsApp, string>> {
     try {
-        return JSON.parse(trigger.getAttribute('data-directions') ?? '{}') ?? {};
+        const parsed: unknown = JSON.parse(trigger.getAttribute('data-directions') ?? '{}');
+
+        if (!isRecord(parsed)) {
+            return {};
+        }
+
+        const links: Partial<Record<DirectionsApp, string>> = {};
+
+        for (const app of ['google', 'waze', 'apple', 'geo'] as const) {
+            if (typeof parsed[app] === 'string') {
+                links[app] = parsed[app];
+            }
+        }
+
+        return links;
     } catch {
         return {};
     }
@@ -82,15 +102,16 @@ function openSheetFor(doc: Document, trigger: Element) {
 
     openSheet(doc, 'directions', (dialog) => {
         dialog.querySelectorAll('a[data-directions-app]').forEach((option) => {
-            const app = (option.getAttribute('data-directions-app') as DirectionsApp);
+            const app = option.getAttribute('data-directions-app');
+            const href = isDirectionsApp(app) ? links[app] : undefined;
 
-            if (!(option instanceof HTMLAnchorElement) || !apps.includes(app) || !links[app]) {
+            if (!(option instanceof HTMLAnchorElement) || !isDirectionsApp(app) || !apps.includes(app) || href === undefined) {
                 dropItem(option);
 
                 return;
             }
 
-            pointAt(option, links[app]);
+            pointAt(option, href);
             option.addEventListener('click', () => {
                 const remember = dialog.querySelector('input[data-directions-remember]');
 
@@ -187,7 +208,7 @@ export function syncDirectionsControls(doc: Document = document) {
         const choice = button.dataset.directionsChoice ?? '';
         const isSelected = choice === selected;
 
-        button.hidden = choice !== 'ask' && !apps.includes((choice as DirectionsApp));
+        button.hidden = choice !== 'ask' && !(isDirectionsApp(choice) && apps.includes(choice));
         button.setAttribute('aria-checked', isSelected ? 'true' : 'false');
         button.dataset.selected = isSelected ? 'true' : 'false';
     });
@@ -211,9 +232,10 @@ export function initDirections(doc: Document = document) {
             const platform = detectPlatform(doc.defaultView?.navigator);
             const links = linksOf(trigger);
             const app = rememberedApp(getDirectionsChoice(), platform);
+            const href = app === null ? undefined : links[app];
 
-            if (app !== null && links[app]) {
-                pointAt(trigger, links[app]);
+            if (app !== null && href !== undefined) {
+                pointAt(trigger, href);
 
                 return;
             }
@@ -227,9 +249,9 @@ export function initDirections(doc: Document = document) {
         const choice = target?.closest('[data-mobile-directions-setting] [data-directions-choice]');
 
         if (choice instanceof HTMLElement) {
-            const value = choice.dataset.directionsChoice;
+            const value = choice.dataset.directionsChoice ?? null;
 
-            setDirectionsChoice(value === 'ask' ? null : (value as DirectionsApp));
+            setDirectionsChoice(value === 'ask' || !isDirectionsApp(value) ? null : value);
             syncDirectionsControls(doc);
         }
     });

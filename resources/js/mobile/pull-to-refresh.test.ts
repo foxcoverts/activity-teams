@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { initPullToRefresh } from './pull-to-refresh.js';
+import { html } from './test-dom.js';
 
-function touch(type: any, clientY: any) {
+function touch(type: string, clientY: number | null) {
     const event = new Event(type, { bubbles: true, cancelable: true });
     Object.defineProperty(event, 'touches', { value: clientY === null ? [] : [{ clientY }] });
     window.dispatchEvent(event);
@@ -29,8 +30,8 @@ describe('pull to refresh', () => {
         });
         await new Promise((resolve) => setTimeout(resolve, 0));
 
-        const indicator = (document.querySelector('[data-mobile-ptr]') as any);
-        expect((indicator as any)!.hidden).toBe(false);
-        expect((indicator as any)!.dataset.refreshing).toBe('true');
+        const indicator = html(document.querySelector('[data-mobile-ptr]'));
+        expect(indicator.hidden).toBe(false);
+        expect(indicator.dataset.refreshing).toBe('true');
     });
 });

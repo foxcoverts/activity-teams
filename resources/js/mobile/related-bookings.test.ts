@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { initRelatedBookings } from './related-bookings.js';
+import { html } from './test-dom.js';
 
 beforeEach(() => {
     document.body.innerHTML = `
@@ -18,12 +19,12 @@ beforeEach(() => {
 
 describe('initRelatedBookings', () => {
     it('reveals past rows without a second request', () => {
-        const past = (document.querySelector('[data-mobile-past-booking]') as any);
-        expect((past as any)!.hidden).toBe(true);
+        const past = html(document.querySelector('[data-mobile-past-booking]'));
+        expect(past.hidden).toBe(true);
 
-        (document.querySelector('[data-mobile-show-past]') as any).click();
+        html(document.querySelector('[data-mobile-show-past]')).click();
 
-        expect((past as any)!.hidden).toBe(false);
-        expect((document.querySelector('[data-mobile-hide-past-label]') as any).hidden).toBe(false);
+        expect(past.hidden).toBe(false);
+        expect(html(document.querySelector('[data-mobile-hide-past-label]')).hidden).toBe(false);
     });
 });

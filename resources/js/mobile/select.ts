@@ -208,7 +208,47 @@ function openSelectSheet(doc: Document, root: HTMLElement) {
     });
 }
 
-function optionContent(option: { label: string, description: string | null, avatar_url: string | null, tone: { bg: string, fg: string, fg_dark: string, accent: string } | null }) {
+type SelectTone = { bg: string, fg: string, fg_dark: string, accent: string };
+
+type SelectOption = {
+    value: string;
+    label: string;
+    description: string | null;
+    avatar_url: string | null;
+    icon: string | null;
+    tone: SelectTone | null;
+    disabled: boolean;
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function parseTone(value: unknown): SelectTone | null {
+    if (!isRecord(value) || typeof value.bg !== 'string' || typeof value.fg !== 'string' || typeof value.fg_dark !== 'string' || typeof value.accent !== 'string') {
+        return null;
+    }
+
+    return { bg: value.bg, fg: value.fg, fg_dark: value.fg_dark, accent: value.accent };
+}
+
+function parseOption(value: unknown): SelectOption | null {
+    if (!isRecord(value) || typeof value.value !== 'string' || typeof value.label !== 'string') {
+        return null;
+    }
+
+    return {
+        value: value.value,
+        label: value.label,
+        description: typeof value.description === 'string' ? value.description : null,
+        avatar_url: typeof value.avatar_url === 'string' ? value.avatar_url : null,
+        icon: typeof value.icon === 'string' ? value.icon : null,
+        tone: parseTone(value.tone),
+        disabled: value.disabled === true,
+    };
+}
+
+function optionContent(option: SelectOption) {
     const row = document.createElement('span');
     row.className = 'flex min-w-0 items-center gap-2';
 
@@ -248,7 +288,7 @@ function optionContent(option: { label: string, description: string | null, avat
     return row;
 }
 
-function readOptions(root: HTMLElement): Array<{ value: string, label: string, description: string | null, avatar_url: string | null, icon: string | null, tone: { bg: string, fg: string, fg_dark: string, accent: string } | null, disabled: boolean }> | null {
+function readOptions(root: HTMLElement): SelectOption[] | null {
     const payload = root.querySelector('[data-mobile-select-options]');
 
     if (!(payload instanceof HTMLScriptElement) || payload.textContent === null) {
@@ -256,9 +296,15 @@ function readOptions(root: HTMLElement): Array<{ value: string, label: string, d
     }
 
     try {
-        const parsed = JSON.parse(payload.textContent);
+        const parsed: unknown = JSON.parse(payload.textContent);
 
-        return Array.isArray(parsed) ? parsed : null;
+        if (!Array.isArray(parsed)) {
+            return null;
+        }
+
+        const options = parsed.map(parseOption);
+
+        return options.every((option): option is SelectOption => option !== null) ? options : null;
     } catch {
         return null;
     }

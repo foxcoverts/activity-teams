@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { calendarFileName, initShare, setShare } from './share.js';
+import { anchor, dialog, form, html, tap } from './test-dom.js';
 
 const SHARE = {
     title: 'Climbing',
@@ -41,29 +42,28 @@ describe('share sheet', () => {
 
     afterEach(() => {
         vi.restoreAllMocks();
-        delete (navigator as any).share;
-        delete (navigator as any).canShare;
-        delete (navigator as any).clipboard;
+        Reflect.deleteProperty(navigator, 'share');
+        Reflect.deleteProperty(navigator, 'canShare');
+        Reflect.deleteProperty(navigator, 'clipboard');
     });
 
-    const tap = (element: any) => element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-    const items = () => [...(document.querySelectorAll('dialog li') as any)].map((item) => item.textContent.trim());
+    const items = () => [...document.querySelectorAll('dialog li')].map((item) => item.textContent?.trim());
 
     it('offers the link and calendar items, and leaves out Send where the phone cannot share', () => {
         Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn() }, configurable: true });
 
-        tap((document.getElementById('share') as any));
+        tap(html(document.getElementById('share')));
 
         expect(items()).toEqual(['Copy link', 'Add to calendar', 'Email me the invite']);
-        expect((document.querySelector('a[data-share-calendar]') as any).getAttribute('href')).toBe(SHARE.calendar_url);
-        expect((document.querySelector('form#mobile-share-email-invite') as any).getAttribute('action')).toBe(SHARE.email_invite_url);
+        expect(anchor(document.querySelector('a[data-share-calendar]')).getAttribute('href')).toBe(SHARE.calendar_url);
+        expect(form(document.querySelector('form#mobile-share-email-invite')).getAttribute('action')).toBe(SHARE.email_invite_url);
     });
 
     it('leaves out the calendar items for someone who cannot use them', () => {
-        (document.getElementById('share') as any).setAttribute('data-share', JSON.stringify({ ...SHARE, calendar_url: null, email_invite_url: null }));
+        html(document.getElementById('share')).setAttribute('data-share', JSON.stringify({ ...SHARE, calendar_url: null, email_invite_url: null }));
         Object.defineProperty(navigator, 'share', { value: vi.fn().mockResolvedValue(undefined), configurable: true });
 
-        tap((document.getElementById('share') as any));
+        tap(html(document.getElementById('share')));
 
         expect(items()).toContain('Send to someone');
         expect(items()).not.toContain('Add to calendar');
@@ -74,24 +74,24 @@ describe('share sheet', () => {
         const share = vi.fn().mockRejectedValue(new DOMException('cancelled', 'AbortError'));
         Object.defineProperty(navigator, 'share', { value: share, configurable: true });
 
-        tap((document.getElementById('share') as any));
-        tap((document.querySelector('dialog [data-share-send]') as any));
+        tap(html(document.getElementById('share')));
+        tap(html(document.querySelector('dialog [data-share-send]')));
         await Promise.resolve();
 
         expect(share).toHaveBeenCalledWith({ title: 'Climbing', url: SHARE.url });
-        expect((document.querySelector('dialog[open]') as any)).toBeNull();
+        expect(document.querySelector('dialog[open]')).toBeNull();
     });
 
     it('copies the link', async () => {
         const writeText = vi.fn().mockResolvedValue(undefined);
         Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
 
-        tap((document.getElementById('share') as any));
-        tap((document.querySelector('dialog [data-sheet-copy]') as any));
+        tap(html(document.getElementById('share')));
+        tap(html(document.querySelector('dialog [data-sheet-copy]')));
         await Promise.resolve();
 
         expect(writeText).toHaveBeenCalledWith(SHARE.url);
-        expect((document.querySelector('dialog [data-mobile-sheet-label]') as any).textContent).toBe('Link copied');
+        expect(html(document.querySelector('dialog [data-mobile-sheet-label]')).textContent).toBe('Link copied');
     });
 
     it('hands the fetched calendar file to the share sheet when the phone can share files', async () => {
@@ -100,13 +100,14 @@ describe('share sheet', () => {
         Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true });
         vi.spyOn(window, 'fetch').mockResolvedValue(new Response('BEGIN:VCALENDAR', { status: 200 }));
 
-        tap((document.getElementById('share') as any));
+        tap(html(document.getElementById('share')));
         await new Promise((resolve) => setTimeout(resolve, 0));
         const click = new MouseEvent('click', { bubbles: true, cancelable: true });
-        (document.querySelector('a[data-share-calendar]') as any).dispatchEvent(click);
+        anchor(document.querySelector('a[data-share-calendar]')).dispatchEvent(click);
 
         expect(share).toHaveBeenCalledTimes(1);
-        expect(share!.mock.calls[0]![0].files[0]!.name).toBe('climbing.ics');
+        const payload = share.mock.calls[0]?.[0] as { files?: File[] } | undefined;
+        expect(payload?.files?.[0]?.name).toBe('climbing.ics');
     });
 
     it('falls back to the calendar link when the share sheet refuses the file', async () => {
@@ -116,9 +117,9 @@ describe('share sheet', () => {
         const assign = vi.fn();
         vi.spyOn(window, 'location', 'get').mockReturnValue({ ...window.location, assign });
 
-        tap((document.getElementById('share') as any));
+        tap(html(document.getElementById('share')));
         await new Promise((resolve) => setTimeout(resolve, 0));
-        tap((document.querySelector('a[data-share-calendar]') as any));
+        tap(anchor(document.querySelector('a[data-share-calendar]')));
         await new Promise((resolve) => setTimeout(resolve, 0));
 
         expect(assign).toHaveBeenCalledWith(SHARE.calendar_url);
@@ -127,26 +128,29 @@ describe('share sheet', () => {
     it('disables the calendar items offline', () => {
         document.body.setAttribute('data-mobile-offline-shell', '');
 
-        tap((document.getElementById('share') as any));
+        tap(html(document.getElementById('share')));
 
-        expect((document.querySelector('a[data-share-calendar]') as any).getAttribute('aria-disabled')).toBe('true');
-        expect((document.querySelector('[data-share-email-invite]') as any).getAttribute('aria-disabled')).toBe('true');
-        expect((document.querySelector('[data-sheet-offline-note]') as any).hidden).toBe(false);
+        expect(anchor(document.querySelector('a[data-share-calendar]')).getAttribute('aria-disabled')).toBe('true');
+        expect(html(document.querySelector('[data-share-email-invite]')).getAttribute('aria-disabled')).toBe('true');
+        expect(html(document.querySelector('[data-sheet-offline-note]')).hidden).toBe(false);
     });
 
     it('lets the offline shell show and hide the header button', () => {
+        const trigger = html(document.getElementById('share'));
+
         setShare(document, null);
-        expect((document.getElementById('share') as any).hidden).toBe(true);
+        expect(trigger.hidden).toBe(true);
 
         setShare(document, SHARE);
-        expect((document.getElementById('share') as any).hidden).toBe(false);
-        expect(JSON.parse((document.getElementById('share') as any).getAttribute('data-share')).url).toBe(SHARE.url);
+        expect(trigger.hidden).toBe(false);
+        const parsed: unknown = JSON.parse(trigger.getAttribute('data-share') ?? 'null');
+        expect(parsed && typeof parsed === 'object' && 'url' in parsed ? parsed.url : null).toBe(SHARE.url);
     });
 
     it('opens a sheet that belongs to the page, not the template’s inert document', () => {
-        tap((document.getElementById('share') as any));
+        tap(html(document.getElementById('share')));
 
-        expect((document.querySelector('dialog') as any).ownerDocument).toBe(document);
+        expect(dialog(document.querySelector('dialog')).ownerDocument).toBe(document);
     });
 
     it('names the calendar file after the booking', () => {
