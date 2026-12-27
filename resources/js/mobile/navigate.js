@@ -5,7 +5,7 @@ import { syncSelects } from './select.js';
 import { closeOpenSheets } from './sheet.js';
 import { refreshConnectivityChrome, setOfflineState } from './connectivity.js';
 import { syncDirectionsControls } from './directions.js';
-import { selectTab } from './tab-bar.js';
+import { inboxUnreadCount, selectTab, setInboxUnread, syncInboxUnread } from './tab-bar.js';
 import { showFlashes } from './toast.js';
 
 const NAV_KEY = 'mobile.nav';
@@ -163,6 +163,8 @@ export function applyMobileScreen(from, to) {
                 tab.removeAttribute('aria-current');
             }
         });
+
+        syncInboxUnread(bar, nextBar);
     }
 
     syncAppearanceControls(getAppearance());
@@ -359,6 +361,15 @@ export function initMobileNavigation({
         prefetchViewer = viewer;
     };
 
+    const forgetMenuPrefetches = () => {
+        prefetched.forEach((entry, key) => {
+            if (entry.kind === 'menu') {
+                entry.controller.abort();
+                prefetched.delete(key);
+            }
+        });
+    };
+
     const prefetchMenus = () => {
         const connection = /** @type {{ saveData?: boolean } | undefined} */ (win.navigator.connection);
 
@@ -489,10 +500,16 @@ export function initMobileNavigation({
         clearPending();
 
         const apply = () => {
+            const previousUnread = bar ? inboxUnreadCount(bar) : 0;
+
             if (!applyMobileScreen(doc, next)) {
                 fallback(finalUrl);
 
                 return false;
+            }
+
+            if (bar && inboxUnreadCount(bar) !== previousUnread) {
+                forgetMenuPrefetches();
             }
 
             if (history === 'push') {
@@ -603,6 +620,23 @@ export function initMobileNavigation({
         },
         { capture: true, passive: true, signal: listeners.signal },
     );
+
+    doc.addEventListener('mobile:inbox-unread', (event) => {
+        const bar = doc.querySelector('[data-mobile-tab-bar]');
+        const detail = event instanceof CustomEvent ? event.detail : null;
+        const count = Number(detail?.count ?? 0);
+        const previous = bar ? inboxUnreadCount(bar) : 0;
+
+        if (bar) {
+            const label = typeof detail?.label === 'string' ? detail.label : null;
+            setInboxUnread(bar, count, label);
+        }
+
+        if (count !== previous) {
+            forgetMenuPrefetches();
+            prefetchMenus();
+        }
+    }, { signal: listeners.signal });
 
     win.addEventListener('popstate', (event) => {
         if (!isMobileAppUrl(win.location.href, win.location.origin)) {

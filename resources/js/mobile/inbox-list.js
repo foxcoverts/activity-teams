@@ -108,4 +108,12 @@ export async function refreshInboxList(root) {
     if (emptyNode instanceof HTMLTemplateElement) {
         root.prepend(emptyNode);
     }
+
+    root.dispatchEvent(new CustomEvent('mobile:inbox-unread', {
+        bubbles: true,
+        detail: {
+            count: Number(payload.unread_count ?? 0),
+            label: typeof payload.unread_label === 'string' ? payload.unread_label : null,
+        },
+    }));
 }

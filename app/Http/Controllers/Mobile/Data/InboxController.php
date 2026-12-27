@@ -26,8 +26,17 @@ class InboxController extends Controller
             ->limit(50)
             ->get();
 
+        $unreadCount = $user->unreadNotifications()->count();
+        $unreadLabel = $unreadCount > 0
+            ? trans_choice(':count unread notification|:count unread notifications', $unreadCount, ['count' => $unreadCount])
+            : null;
+
         return response()->json([
             'notifications' => (new InboxPresenter($user))->collection($notifications),
+            'unread_count' => $unreadCount,
+            'unread_label' => $unreadCount > 0
+                ? __('Inbox').' ('.$unreadLabel.')'
+                : null,
         ]);
     }
 }

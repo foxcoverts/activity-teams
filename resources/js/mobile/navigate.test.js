@@ -7,9 +7,10 @@ import {
     shouldHandleClick,
 } from './navigate.js';
 
-function screenHtml({ title, tab, body, back = '', ptr = 'reload' }) {
+function screenHtml({ title, tab, body, back = '', ptr = 'reload', unread = 0 }) {
     const selected = (key) => (tab === key ? 'true' : 'false');
     const current = (key) => (tab === key ? ' aria-current="page"' : '');
+    const inboxLabel = unread > 0 ? ` aria-label="Inbox (${unread} unread notification${unread === 1 ? '' : 's'})"` : '';
 
     return `<!DOCTYPE html>
         <html>
@@ -21,6 +22,10 @@ function screenHtml({ title, tab, body, back = '', ptr = 'reload' }) {
                 <nav data-mobile-tab-bar>
                     <a href="/m" data-mobile-tab data-mobile-nav="tab" data-selected="${selected('home')}"${current('home')}>Home</a>
                     <a href="/m/bookings" data-mobile-tab data-mobile-nav="tab" data-selected="${selected('bookings')}"${current('bookings')}>Bookings</a>
+                    <a href="/m/inbox" data-mobile-tab data-mobile-inbox-tab data-mobile-nav="tab" data-selected="${selected('inbox')}"${current('inbox')}${inboxLabel}>
+                        Inbox
+                        <span data-mobile-inbox-badge data-count="${unread}"${unread === 0 ? ' hidden' : ''}>${unread > 0 ? unread : ''}</span>
+                    </a>
                 </nav>
                 <main class="mobile-main">${body}</main>
             </body>
@@ -108,6 +113,59 @@ describe('in-place navigation', () => {
         expect(document.querySelector('[data-mobile-nav-progress]')?.hidden).toBe(true);
         expect(assign).not.toHaveBeenCalled();
         expect(window.location.pathname).toBe('/m/bookings');
+    });
+
+    it('copies the inbox unread badge from the next screen onto the mounted tab bar', async () => {
+        document.documentElement.innerHTML = screenHtml({
+            title: 'Home',
+            tab: 'home',
+            unread: 2,
+            body: '<p id="home-body">Home body</p>',
+        });
+        const bookings = screenHtml({
+            title: 'Bookings',
+            tab: 'bookings',
+            unread: 1,
+            body: '<p id="bookings-body">Bookings body</p>',
+        });
+        const fetchImpl = vi.fn(() => Promise.resolve(new Response(bookings, {
+            status: 200,
+            headers: { 'Content-Type': 'text/html' },
+        })));
+
+        initMobileNavigation({ fetchImpl, assign: vi.fn() });
+
+        document.querySelector('[href="/m/bookings"]').dispatchEvent(
+            new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }),
+        );
+
+        await vi.waitFor(() => {
+            expect(document.getElementById('bookings-body')?.textContent).toBe('Bookings body');
+        });
+
+        expect(document.querySelector('[data-mobile-inbox-badge]')?.dataset.count).toBe('1');
+        expect(document.querySelector('[data-mobile-inbox-badge]')?.textContent).toBe('1');
+        expect(document.querySelector('[data-mobile-inbox-tab]')?.getAttribute('aria-label')).toBe('Inbox (1 unread notification)');
+    });
+
+    it('updates the inbox unread badge after an inbox refresh', () => {
+        document.documentElement.innerHTML = screenHtml({
+            title: 'Inbox',
+            tab: 'inbox',
+            unread: 2,
+            body: '<p id="inbox-body">Inbox body</p>',
+        });
+
+        initMobileNavigation({ fetchImpl: vi.fn(), assign: vi.fn() });
+
+        document.dispatchEvent(new CustomEvent('mobile:inbox-unread', {
+            bubbles: true,
+            detail: { count: 0, label: null },
+        }));
+
+        expect(document.querySelector('[data-mobile-inbox-badge]')?.hidden).toBe(true);
+        expect(document.querySelector('[data-mobile-inbox-badge]')?.dataset.count).toBe('0');
+        expect(document.querySelector('[data-mobile-inbox-tab]')?.hasAttribute('aria-label')).toBe(false);
     });
 
     it('falls back to a full load when the network request fails', async () => {

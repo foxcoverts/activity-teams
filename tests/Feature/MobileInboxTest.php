@@ -42,7 +42,67 @@ final class MobileInboxTest extends TestCase
             ->assertSeeHtml('data-mobile-ptr-mode="inbox"')
             ->assertSeeHtml('data-mobile-inbox-url="'.route('mobile.data.inbox').'"')
             ->assertSeeHtml(NotificationSettings::getUrl(panel: 'member'))
-            ->assertSeeHtml(__('Notification settings'));
+            ->assertSeeHtml(__('Notification settings'))
+            ->assertSeeHtml('data-mobile-inbox-badge')
+            ->assertSeeHtml('data-count="1"')
+            ->assertSeeHtml('aria-label="'.__('Inbox').' ('.trans_choice(':count unread notification|:count unread notifications', 1, ['count' => 1]).')"');
+    }
+
+    public function test_inbox_tab_hides_the_unread_badge_when_nothing_is_unread(): void
+    {
+        $member = User::factory()->teamMember()->create();
+
+        $this->actingAs($member);
+
+        $html = $this->get(route('mobile.home'))
+            ->assertOk()
+            ->content();
+
+        $this->assertMatchesRegularExpression(
+            '/data-mobile-inbox-badge[^>]*data-count="0"[^>]*hidden|data-mobile-inbox-badge[^>]*hidden[^>]*data-count="0"/',
+            $html,
+        );
+        $this->assertStringNotContainsString('unread notification', $html);
+    }
+
+    public function test_home_shows_the_inbox_tab_unread_count(): void
+    {
+        $member = User::factory()->teamMember()->create();
+        $team = $member->teams()->firstOrFail();
+        $booking = Booking::factory()->forTeam($team)->confirmed()->create();
+        $member->notify(new BookingInvitationNotification($booking));
+
+        $this->actingAs($member);
+
+        $this->get(route('mobile.home'))
+            ->assertOk()
+            ->assertSeeHtml('data-count="1"')
+            ->assertSeeHtml('aria-label="'.__('Inbox').' ('.trans_choice(':count unread notification|:count unread notifications', 1, ['count' => 1]).')"');
+    }
+
+    public function test_opening_the_last_unread_notice_clears_the_inbox_tab_badge(): void
+    {
+        $member = User::factory()->teamMember()->create();
+        $team = $member->teams()->firstOrFail();
+        $booking = Booking::factory()->forTeam($team)->confirmed()->create();
+        $member->notify(new BookingInvitationNotification($booking));
+
+        $row = $member->notifications()->firstOrFail();
+
+        $this->actingAs($member);
+
+        $this->get(route('mobile.inbox.show', $row))
+            ->assertRedirect(route('mobile.booking', $booking));
+
+        $html = $this->get(route('mobile.booking', $booking))
+            ->assertOk()
+            ->content();
+
+        $this->assertMatchesRegularExpression(
+            '/data-mobile-inbox-badge[^>]*data-count="0"[^>]*hidden|data-mobile-inbox-badge[^>]*hidden[^>]*data-count="0"/',
+            $html,
+        );
+        $this->assertStringNotContainsString('unread notification', $html);
     }
 
     public function test_opening_a_booking_invite_marks_it_read_and_lands_on_mobile_booking(): void
