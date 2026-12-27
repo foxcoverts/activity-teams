@@ -176,6 +176,43 @@ describe('offline list and booking', () => {
         expect(debrief.textContent).toContain('LL');
     });
 
+    it('shows cached weather and a closed timeline from the snapshot', async () => {
+        const store = createMemoryStore();
+        await seed(store);
+        await store.batch([{ type: 'put', store: 'bookings', value: bookingDetail(BOOKING, [], {
+            weather: {
+                days: [{
+                    date: '2026-11-10',
+                    day_label: null,
+                    condition: 'light_rain',
+                    condition_label: 'Light rain',
+                    temperature: '6–15 °C',
+                    tone: { bg: '#eff6ff', fg: '#1d4ed8', fg_dark: '#93c5fd', accent: '#60a5fa' },
+                }],
+                attribution_url: 'https://open-meteo.com/',
+                attribution_label: 'Open-Meteo.com',
+            },
+            timeline: {
+                summary: 'Recent activity (1)',
+                items: [{
+                    id: 'activity-1',
+                    when_label: '9 Nov 2026, 18:00',
+                    html: '<strong>Casey</strong> said they <strong>can help</strong>.',
+                }],
+            },
+        }) }]);
+
+        await app(store, { name: 'booking', bookingId: BOOKING }, { now: ON_THE_DAY }).render();
+
+        expect(root.querySelector('[data-mobile-weather]').textContent).toContain('6–15 °C');
+        expect(root.querySelector('[data-mobile-weather]').textContent).toContain('Light rain');
+        const timeline = root.querySelector('details[data-mobile-timeline]');
+        expect(timeline.open).toBe(false);
+        expect(timeline.querySelector('summary').textContent).toContain('Recent activity (1)');
+        expect(timeline.textContent).toContain('Casey');
+        expect(timeline.innerHTML).toContain('<strong>can help</strong>');
+    });
+
     it('shows a closed comments section and no composer offline', async () => {
         const store = createMemoryStore();
         await seed(store);

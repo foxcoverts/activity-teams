@@ -54,6 +54,7 @@
         'operating_hours' => __('Operating hours'),
         'participant_numbers' => __('Participant numbers'),
         'weather' => __('Weather'),
+        'weather_data_by' => __('Weather data by'),
         'equipment_used' => __('Equipment used'),
         'completed' => __('Completed'),
         'completed_by' => __('Completed by'),

@@ -10,7 +10,7 @@ Design reference for the **dedicated mobile PWA** at `/m`, separate from the Fil
 | --- | --- |
 | **MVP** (shell, Bookings, Inbox, person / contact / roster, offline read, Home) | Done — product owner verified offline reads locally. |
 | **Auto-switch** (phones on Filament → `/m`) | Built, off. Turning on `MOBILE_AUTO_SWITCH=true` in production is the release. |
-| **Booking parity** (attendee and lead reads on the booking screen) | In progress — see [Booking screen parity](#booking-screen-parity-data). Slice 1 shipped: Under 18 and Parent on guest rows and the completed debrief. Slice 2: Directions with a choice of map app. Slice 3: the header Share sheet (link and calendar). Slice 4: comments read, post, edit and remove. Slice 5: related bookings, booking tasks, and opening a warmed booking's tasks offline. |
+| **Booking parity** (attendee and lead reads on the booking screen) | In progress — see [Booking screen parity](#booking-screen-parity-data). Slice 1 shipped: Under 18 and Parent on guest rows and the completed debrief. Slice 2: Directions with a choice of map app. Slice 3: the header Share sheet (link and calendar). Slice 4: comments read, post, edit and remove. Slice 5: related bookings, booking tasks, and opening a warmed booking's tasks offline. Slice 6: cached weather in Facts, and the member-audience Recent activity timeline. |
 | **Member reads** (News, Qualifications, My keys + Pass key) | Done — native `/m` screens with `/m/data` routes, online only; their Filament URLs map to `/m`. |
 | **Tasks** (member list, respond, complete, comments) | Done for member and assignee flows — see [Task screen](#task-screen). The list defaults to assignments and can show all in-scope tasks. Related bookings are on the task screen. Manager create/edit/assign stay on the full site. A task attached to a warmed booking can be opened offline; `/m/tasks` still needs a connection. |
 | **After MVP** (agenda filter, calendar, profile, team directory, rollcall / debrief) | See [After MVP](#after-mvp) and [Beyond MVP](#beyond-mvp--tiered-cache-and-write-outbox). |
@@ -163,7 +163,7 @@ High data parity for key reads; not a Filament widget clone. Push screens OK.
 
 **Include in MVP:** booking facts, including the lead instructor with their avatar; guest list; Contact PII (gated); lead quals/keys; respond online; offline read (today and tomorrow) of the same snapshot where warmed, including permitted people; comments/related/tasks read as practical.
 
-**Defer:** whole-team directory; live weather/maps; activity timeline; offline writes; desktop-only density.
+**Defer:** whole-team directory; live weather/maps; offline writes; desktop-only density.
 
 **Since MVP:** guest rows show Under 18 and Parent as Filament does (Parent only when not qualified), and a completed debrief shows as a `<details>` section after the guest list, closed by default, with the summary "Debrief: completed by {name}, {date}". Completed by shows that person's avatar. It uses the same gate as the Filament booking view (team Debrief feature on and a debrief exists) and is part of the detail payload, so it renders offline too. `/m` starts without manager-only features, such as the original activity behind a custom label. Those stay on the full site until the product owner decides to add one to `/m`. A manager still sees at least what the lead sees ([role order](stories/README.md#role-order-on-a-booking)): the guest list shows Qualified and Key holder to the lead or a team manager.
 
@@ -191,7 +191,9 @@ The detail payload is a self-contained snapshot keyed by task id, with `url` and
 
 **Share:** the installed app has no address bar, so the booking header has a Share icon (`data-mobile-share`; the layout's `share` prop, or set by the offline shell from the cached payload). Its sheet offers Copy link and Send to someone (`navigator.share`, only where supported), both offline too. The shared link is the canonical full-site booking URL, which phones open in `/m`; it still needs sign-in and `BookingPolicy::view`. For someone invited who has not declined (`App\Support\BookingCalendarEligibility`, the same rule as the Filament guest list), it also offers Add to calendar and Email me the invite. Add to calendar is a real link to `booking.show.ics`. Where the phone can share files, the `.ics` is fetched when the sheet opens, and the tap hands it to the share sheet, because iOS refuses a share started after waiting on the network. The server-built `.ics` keeps the feed's UID, so it doesn't duplicate. Email me the invite posts to `mobile.booking.email-invite` (`ResendBookingIcsAction`, forced). Both calendar rows need a connection. Cancelling the phone's share sheet is not an error.
 
-**For the timeline slice:** the Filament member-audience filter hides lead instructor notes changes unless the viewer is the lead (`TimelineView::viewerIsLead()`). That is right for the manager's View as member preview, but `/m` has no manager audience, so when the filter moves into `App\Support` the `/m` caller must treat a team manager like the lead.
+**Weather:** a compact line inside Facts, after Where: an icon and temperature per day, from the cached `App\Support\Weather\BookingForecast`. `/m` does not fetch live weather; a cache miss or an ineligible booking (no coordinates, past, or outside the forecast window) leaves the line out. Open-Meteo attribution stays with the forecast. The line is in the detail payload, so it reads offline.
+
+**Recent activity:** last collapsed section, summary "Recent activity (N)". It uses the member-audience filter in `App\Support\BookingTimelineFilter`, the same rules as the Filament member feed: no invite, removal or roll-call confirmation events, and lead instructor notes hidden unless the viewer is the lead. `/m` has no manager audience, so a team manager is treated like the lead for those notes. Names stay as text. The feed is in the detail payload, so it reads offline.
 
 Product bar: offline = same mobile PWA with fewer actions — not a bare utility page.
 
@@ -216,6 +218,8 @@ Timing: **MVP** · **Soon** · **Later** · **Filament-only**. Roles follow [sto
 | Comments read | Collapsed section on the booking; same visibility and Lead / Manager labels as the full site; `?comment=` opens that row | **Done** |
 | Comments post | Online; edit and remove own comments (and a manager can remove). Restore stays on the full site | **Done** |
 | Related bookings / booking tasks | Read; open in `/m`; complete from a booking task row | **Done** |
+| Weather forecast | Cached forecast in Facts; no live lookup on `/m` | **Done** |
+| Recent activity | Member-audience timeline, collapsed last on the booking | **Done** |
 | Tasks list / respond / complete | Member assignments; teammate can open a task they can `view`; comments, share and assignee calendar | **Done** |
 | Calendar | Month/list under Bookings | **Soon** |
 | Team overview | Light | **Soon** |
@@ -239,6 +243,7 @@ Timing: **MVP** · **Soon** · **Later** · **Filament-only**. Roles follow [sto
 | Participant contact ([US-18](stories/US-18-lead-instructor-contact-access.md)) | Phone/emergency + [US-58](stories/US-58-personal-data-viewing-acknowledgement.md) | **MVP** online · offline **MVP** where warmed and authorised |
 | Booking keys summary | Who holds what for venue | **Soon** |
 | Lead notes read | | **MVP** / **Soon** |
+| Weather forecast | Same cached line as the attendee; lead notes changes appear on Recent activity | **Done** |
 | Confirm attendees (rollcall) | Online first | **Soon** · offline outbox **Soon** |
 | Complete debrief | Online; no overnight offline compose | **Soon** · outbox **Soon** |
 

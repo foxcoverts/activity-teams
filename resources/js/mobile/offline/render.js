@@ -13,6 +13,17 @@ const LINK = 'inline-flex items-center gap-2 font-medium text-sky-700 hover:text
 const MUTED = 'text-sm text-zinc-600 dark:text-zinc-400';
 const MARKDOWN = 'space-y-2 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 [&_p]:my-0 [&_ul]:my-0 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5 [&_ol]:my-0 [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-5 [&_li]:my-0';
 const TASK_CHEVRON = ICONS.chevron.replace('mt-0.5 ', '');
+const WEATHER_ICONS = {
+    clear_sky: '<svg class="size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path stroke-linecap="round" d="M12 3v1.5M12 19.5V21M4.93 4.93l1.06 1.06M18.01 18.01l1.06 1.06M3 12h1.5M19.5 12H21M4.93 19.07l1.06-1.06M18.01 5.99l1.06-1.06"/></svg>',
+    partly_sunny: '<svg class="size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1.5M5.6 5.6l1.1 1.1M3 12h1.5M18.4 6.7A6 6 0 0 0 8.2 10.2 4.5 4.5 0 0 0 8.5 19h8.2A3.8 3.8 0 0 0 20 15.4 3.8 3.8 0 0 0 16.7 12"/></svg>',
+    cloudy: '<svg class="size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 18h9.2A3.8 3.8 0 0 0 20 14.4 3.8 3.8 0 0 0 16.6 11 5.5 5.5 0 0 0 6.2 12.2 3.4 3.4 0 0 0 7 18Z"/></svg>',
+    foggy: '<svg class="size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" d="M4 10h16M5 14h14M7 18h10"/></svg>',
+    drizzle: '<svg class="size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 15h9.2A3.8 3.8 0 0 0 20 11.4 3.8 3.8 0 0 0 16.6 8 5.5 5.5 0 0 0 6.2 9.2 3.4 3.4 0 0 0 7 15Z"/><path stroke-linecap="round" d="M9 18v1.5M12 18.5V20M15 18v1.5"/></svg>',
+    light_rain: '<svg class="size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 14h9.2A3.8 3.8 0 0 0 20 10.4 3.8 3.8 0 0 0 16.6 7 5.5 5.5 0 0 0 6.2 8.2 3.4 3.4 0 0 0 7 14Z"/><path stroke-linecap="round" d="M9 17.5 8 20M13 17.5 12 20"/></svg>',
+    rain: '<svg class="size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 14h9.2A3.8 3.8 0 0 0 20 10.4 3.8 3.8 0 0 0 16.6 7 5.5 5.5 0 0 0 6.2 8.2 3.4 3.4 0 0 0 7 14Z"/><path stroke-linecap="round" d="M8 17.5 7 21M12 17.5 11 21M16 17.5 15 21"/></svg>',
+    snow: '<svg class="size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 14h9.2A3.8 3.8 0 0 0 20 10.4 3.8 3.8 0 0 0 16.6 7 5.5 5.5 0 0 0 6.2 8.2 3.4 3.4 0 0 0 7 14Z"/><path stroke-linecap="round" d="M12 17v4M10.2 18.2l3.6 1.6M13.8 18.2l-3.6 1.6"/></svg>',
+    thunderstorm: '<svg class="size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 13h9.2A3.8 3.8 0 0 0 20 9.4 3.8 3.8 0 0 0 16.6 6 5.5 5.5 0 0 0 6.2 7.2 3.4 3.4 0 0 0 7 13Z"/><path stroke-linecap="round" stroke-linejoin="round" d="m13 13-2 4h3l-2 4"/></svg>',
+};
 
 const tel = (number) => `tel:${String(number ?? '').replace(/[^\d+]/g, '')}`;
 
@@ -179,6 +190,7 @@ export function renderBookingHtml({ booking, people, now, copy }) {
             </div>
             <div class="flex flex-wrap items-center gap-2">${chips}</div>
             ${where}
+            ${booking.weather ? weatherHtml(booking.weather, copy) : ''}
             ${field(copy.audience, booking.audience_name)}
             ${field(copy.group, booking.group_name)}
             ${personField(copy.lead, booking.lead_instructor_name, booking.lead_instructor_avatar_url)}
@@ -191,7 +203,52 @@ export function renderBookingHtml({ booking, people, now, copy }) {
         ${booking.tasks ? bookingTasksHtml(booking.tasks, copy) : ''}
         ${booking.related_bookings ? relatedBookingsHtml(booking.related_bookings, copy) : ''}
         ${booking.debrief ? debriefHtml(booking.debrief, copy) : ''}
+        ${booking.timeline ? timelineHtml(booking.timeline) : ''}
     </div>`;
+}
+
+function weatherHtml(weather, copy) {
+    const days = Array.isArray(weather.days) ? weather.days : [];
+
+    if (days.length === 0) {
+        return '';
+    }
+
+    const rows = days.map((day) => {
+        const icon = enumIconHtml(WEATHER_ICONS[day.condition] ?? WEATHER_ICONS.cloudy, day.condition_label, day.tone);
+        const label = day.day_label
+            ? `<span class="w-20 shrink-0 text-zinc-500 dark:text-zinc-400">${escapeHtml(day.day_label)}</span>`
+            : '';
+
+        return `<li class="flex items-center gap-2">${label}${icon}<span>${escapeHtml(day.temperature)}</span></li>`;
+    }).join('');
+
+    const attribution = weather.attribution_url && weather.attribution_label
+        ? `<p class="text-xs text-zinc-500 dark:text-zinc-400">${escapeHtml(copy.weather_data_by)} <a href="${escapeHtml(weather.attribution_url)}" target="_blank" rel="noopener noreferrer" class="underline hover:no-underline">${escapeHtml(weather.attribution_label)}</a></p>`
+        : '';
+
+    return `<div class="space-y-1 text-sm text-zinc-700 dark:text-zinc-300" data-mobile-weather>
+        <p class="${LABEL}">${escapeHtml(copy.weather)}</p>
+        <ul class="space-y-1">${rows}</ul>
+        ${attribution}
+    </div>`;
+}
+
+function timelineHtml(timeline) {
+    const items = Array.isArray(timeline.items) ? timeline.items : [];
+
+    return `<details data-mobile-timeline class="group overflow-hidden ${CARD} open:shadow-sm">
+        <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 text-sm font-medium text-zinc-950 marker:content-none dark:text-white [&::-webkit-details-marker]:hidden">
+            ${DISCLOSURE}
+            <span class="min-w-0 flex-1">${escapeHtml(timeline.summary)}</span>
+        </summary>
+        <ol class="divide-y divide-zinc-200 border-t border-zinc-200 dark:divide-white/10 dark:border-white/10">
+            ${items.map((item) => `<li class="space-y-1 px-3 py-2.5">
+                <p class="text-xs text-zinc-500 dark:text-zinc-400">${escapeHtml(item.when_label)}</p>
+                <div class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 [&_ul]:mt-1 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5">${item.html ?? ''}</div>
+            </li>`).join('')}
+        </ol>
+    </details>`;
 }
 
 function taskLeadingHtml(task, copy) {

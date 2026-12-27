@@ -9,6 +9,7 @@ use App\Models\Booking;
 use App\Models\EquipmentSet;
 use App\Models\Task;
 use App\Models\User;
+use App\Services\OpenMeteoWeatherService;
 use App\Support\Avatars;
 use App\Support\BookingCalendarEligibility;
 use App\Support\BookingGuestList;
@@ -91,6 +92,8 @@ final class BookingDetailPresenter
             ),
             'tasks' => $this->tasks($booking),
             'related_bookings' => $this->relatedBookings($booking),
+            'weather' => (new BookingWeatherPresenter(resolve(OpenMeteoWeatherService::class)))->for($booking),
+            'timeline' => (new BookingTimelinePresenter($this->viewer))->for($booking),
         ];
     }
 
