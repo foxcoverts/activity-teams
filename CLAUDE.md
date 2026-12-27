@@ -21,6 +21,8 @@ An override replaces Boost's whole section and does not pick up upstream changes
 
 Keep always-loaded guidance short. Put task-specific how-to in a skill and leave a one-line pointer saying when to read it.
 
+Keep each skill’s `SKILL.md` body under the recommended 5,000 tokens (about four characters per token after the frontmatter). Leave must-follow rules and an index of linked files in `SKILL.md`. Put examples, catalogs, and long how-to in sibling files such as `references/` or `rules/`, and link them from `SKILL.md` one level deep. When adding to a skill, check that body size first; if it is approaching the limit, move existing detail out before appending. Follow the split used by `laravel-best-practices` and `filament-development`.
+
 === .ai/ai-and-credit-efficiency rules ===
 
 # AI and Credit Efficiency
