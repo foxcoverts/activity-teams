@@ -63,7 +63,7 @@ final class ToursPlugin implements Plugin
 
         FilamentView::registerRenderHook(
             PanelsRenderHook::SCRIPTS_AFTER,
-            fn (): string => Blade::render("@vite('resources/js/tours.js')"),
+            fn (): string => Blade::render("@vite('resources/js/tours.ts')"),
         );
     }
 }

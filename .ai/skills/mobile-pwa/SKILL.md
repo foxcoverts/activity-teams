@@ -28,7 +28,7 @@ description:
 - Rewrite stored markdown or HTML through the map: mapped internal links become `/m`, unmapped ones become explicit full-site exits.
 - Icons: **Open app** (into `/m`) uses `arrow-left-end-on-rectangle`; **View full site** (out to Filament) uses `arrow-right-start-on-rectangle`. Pure `/m` destinations use neither. Every Filament exit shows the out icon.
 - Tab roots (Home, Bookings, Inbox, More) are always `/m` screens, never Filament hops. Inbox is a tab only. The Inbox tab shows the unread count when it is above zero, matching the Filament header badge; opening the list does not clear it. Lead and manager powers are contextual on the booking, never a separate tab.
-- Online in-app GET navigation keeps the mounted shell. `resources/js/mobile/navigate.js` shows the top progress bar and replaces `main` with the shared Loading state, fetches the next Blade document, then swaps `header.mobile-header` and `main.mobile-main`. The tab bar stays in the document after `main` and is `position: fixed`. Copy the selected tab and the Inbox unread badge from the next document. Mark the direction with `data-mobile-nav` (`tab`, `push`, `back`) when it is known; unmarked same-origin `/m` links still swap. Filament exits, `/m/full-site`, failed fetches, non-OK responses, and redirects that leave `/m` stay full document loads so the service worker and HTTP responses remain authoritative.
+- Online in-app GET navigation keeps the mounted shell. `resources/js/mobile/navigate.ts` shows the top progress bar and replaces `main` with the shared Loading state, fetches the next Blade document, then swaps `header.mobile-header` and `main.mobile-main`. The tab bar stays in the document after `main` and is `position: fixed`. Copy the selected tab and the Inbox unread badge from the next document. Mark the direction with `data-mobile-nav` (`tab`, `push`, `back`) when it is known; unmarked same-origin `/m` links still swap. Filament exits, `/m/full-site`, failed fetches, non-OK responses, and redirects that leave `/m` stay full document loads so the service worker and HTTP responses remain authoritative.
 - Prefetch keeps fetched HTML in page memory only, never in the service worker or storage. Links marked `data-mobile-prefetch="menu"` (the More tab and in-app More rows) are fetched when idle and kept for five minutes. Every other in-app link starts its fetch on `pointerdown`, and that response is used only by the tap that follows; a scroll gesture drops it. A GET with side effects (such as opening an inbox notice, which marks it read) must carry `data-mobile-prefetch="never"`, in Blade and in any JS that renders the same row. Only mark menu-like screens as `menu`, never ones showing personal or restricted content.
 - Every online `/m` screen must use `x-mobile.layout` so a swap can find the header, main, tab bar, progress bar and loading template. Do not put one-shot inline scripts in a screen: swapped HTML does not run them. Put re-entrant setup in `resources/js/mobile/*` and run it on first load and after each swap.
 
@@ -42,20 +42,20 @@ description:
 - Local US-58 grants last 30 minutes per viewer, person and section. An offline acknowledgement stores the grant and a value-free audit event together, then syncs to `POST /m/data/acknowledgements` idempotently at the original time.
 - When the signed-in viewer changes (`mobile.viewer` in `localStorage`), private snapshots and grants are cleared. Unsent audit events wait for the same person.
 - No writes offline. Respond and acknowledgement forms disable when the connection drops and return after a real `/m/api/ok` probe for the same viewer.
-- Pure window and grant decisions live in `resources/js/mobile/cache/rules.js`. Put new decision logic there and unit test it with Vitest.
+- Pure window and grant decisions live in `resources/js/mobile/cache/rules.ts`. Put new decision logic there and unit test it with Vitest.
 
 ## Keeping both clients in step
 
 - When changing a member-facing booking, inbox, person or home feature in Filament, check the `/m` equivalent. Booking screens aim for data parity: facts, guest list, gated contact, lead roster, respond, and the same snapshot offline.
 - `MobileHomePresenter` adapts `MemberDashboard` and `DebriefCatchUp`. Home sections follow the Filament member dashboard's order and rules.
-- Keep `resources/js/mobile/offline/render.js` markup in step with the booking, person and task Blade views, and `bookings-list.js` / `inbox-list.js` in step with their Blade rows. Inbox pull-to-refresh must also update the tab unread badge from `unread_count` on `/m/data/inbox`.
+- Keep `resources/js/mobile/offline/render.ts` markup in step with the booking, person and task Blade views, and `bookings-list.ts` / `inbox-list.ts` in step with their Blade rows. Inbox pull-to-refresh must also update the tab unread badge from `unread_count` on `/m/data/inbox`.
 - Comment threads are polymorphic. Read them through `App\Support\CommentThread` and present them with `App\Support\Mobile\CommentThreadPresenter`. Include `resources/views/mobile/partials/comments.blade.php` with that payload. Edit and remove act on the open comment; remove confirms in a sheet. Post through `PostCommentAction`; edit and remove through `UpdateCommentAction` and `RemoveCommentAction`. `/m` write routes for edit and remove are comment-scoped so a later commentable screen can reuse them.
 - When a `/m` screen ships or changes scope, update the status, slices and action map in `docs/mobile-pwa.md`.
 
 ## Tests
 
 - PHP: the `tests/Feature/Mobile*Test.php` files (shell, data payloads, detail, comments, related lists, weather and timeline, person snapshot, respond, acknowledgement sync, auto-switch, URL equivalence, news, qualifications, keys and pass key) plus `PwaShellTest`, `OpenOnMobileLinkTest` and `OpenAppMenuItemTest`. Unit tests cover `MobileUrl`, `CommentThread`, `PhoneUserAgent`, `ChipTone`, `SelectOption`, `RelatedBookingList`, `BookingTaskList`, `TaskRelatedBookingList` and `BookingTimelineFilter`.
-- JavaScript: colocated `*.test.js` files under `resources/js/mobile/`, including `navigate.test.js`, run with `vendor/bin/sail npm test`.
+- JavaScript: colocated `*.test.ts` files under `resources/js/mobile/`, including `navigate.test.ts`, run with `vendor/bin/sail npm test`.
 - Real offline, install and service worker behaviour needs HTTPS on the phone, through a tunnel or mkcert. Plain LAN HTTP is fine for layout and online flows. See "Local phone testing" in the doc.
 
 ## UI patterns (shipped — reuse, don’t rediscover)
@@ -71,7 +71,7 @@ For `/m` Blade and `resources/js/mobile/*`. Prefer these over rescanning sibling
 
 **Chips**
 
-- Always `<x-mobile.chip>` (Blade) or the helpers in `bookings-list.js` (agenda soft-refresh). Do **not** hand-roll `rounded-full bg-zinc-100 …` chip classes.
+- Always `<x-mobile.chip>` (Blade) or the helpers in `bookings-list.ts` (agenda soft-refresh). Do **not** hand-roll `rounded-full bg-zinc-100 …` chip classes.
 - **Toned:** pass `:color="$enum->getColor()"` / `Palette::…()` / team `brandColor()->getColor()` — booking status, attendance, lead (`Palette::manager()`), team brand. Soft fill via `App\Support\Mobile\ChipTone` + `.mobile-chip--tone` in `mobile.css` (light shade 50/700; dark uses accent mix + fg-dark).
 - **Neutral** (no `:color`): time, venue, Ended, Guest, Parent, Under 18, and other labels without a `Palette` / `HasColor` meaning.
 - **`ChipTone::style()`** must return a **full CSS declaration string** (e.g. `--mobile-chip-bg: #…; …`). Laravel `Arr::toCssStyles` / `->style([...])` keeps array **keys** and drops values — `['--x' => '#fff']` renders colourless. Agenda JSON uses `ChipTone::vars()` and builds the `style=""` string in JS.
@@ -99,7 +99,7 @@ For `/m` Blade and `resources/js/mobile/*`. Prefer these over rescanning sibling
 
 **Booking rows**
 
-- Class `mobile-booking-row` + attendance bar modifiers from `BookingAttendanceBar` / `mobile.css` (`booking-row--attendance-*`). Left colour bar, white card, chips as above. Keep Blade `booking-row` and `bookings-list.js` markup in sync.
+- Class `mobile-booking-row` + attendance bar modifiers from `BookingAttendanceBar` / `mobile.css` (`booking-row--attendance-*`). Left colour bar, white card, chips as above. Keep Blade `booking-row` and `bookings-list.ts` markup in sync.
 
 **Dark mode**
 
@@ -110,7 +110,7 @@ For `/m` Blade and `resources/js/mobile/*`. Prefer these over rescanning sibling
 - Every `/m` choice field uses `<x-mobile.select name label :options>` with a list of `SelectOption`. Do not hand-roll a `<select>`.
 - Build options rich even though the native select shows only text: `avatarUrl` for people, `icon` for things, `color` (a `Palette` or `HasColor` array) for tones, `description` to tell same-named options apart. `SelectOption::fromEnum()` covers enums with a label, icon and colour.
 - The component renders a native select (with `<optgroup>`s from `group`) plus a `<script type="application/json" data-mobile-select-options>` payload inside `[data-mobile-select]`.
-- `resources/js/mobile/select.js` reads that JSON, hides the native select, shows a trigger and a bottom sheet with rich rows, and writes the chosen value back to the native select. Search appears when the field is `searchable` or there are more than three options. It must re-run after each navigation swap (`syncSelects`) and leave the native select working if it fails. Form submission and server validation never change.
+- `resources/js/mobile/select.ts` reads that JSON, hides the native select, shows a trigger and a bottom sheet with rich rows, and writes the chosen value back to the native select. Search appears when the field is `searchable` or there are more than three options. It must re-run after each navigation swap (`syncSelects`) and leave the native select working if it fails. Form submission and server validation never change.
 - List filters use a quiet header funnel button and a filters sheet of GET links. Team choices follow the same picker: hide for one team, a vertical group for two or three, and a searchable sheet for four or more.
 
 **Components / CSS entry points**
@@ -120,6 +120,6 @@ For `/m` Blade and `resources/js/mobile/*`. Prefer these over rescanning sibling
 - Person fact: `resources/views/components/mobile/person-fact.blade.php`
 - Select: `resources/views/components/mobile/select.blade.php` + `App\Support\Mobile\SelectOption` (see Pickers)
 - Shell CSS: `resources/css/mobile.css` (chips, PTR, navigation progress, view transitions, attendance bars)
-- In-place navigation: `resources/js/mobile/navigate.js`
-- Soft-refresh list HTML: `resources/js/mobile/bookings-list.js`, `inbox-list.js`
-- Offline data: `resources/js/mobile/cache/` (`rules.js` pure window and grant decisions, `store.js` / `memory-store.js` guarded batches, `repository.js` owner and prune, `warm.js`, `acknowledgements.js`). Online pages wire it through `connectivity.js`; the `/m/offline` shell renders through `offline/app.js` + `offline/render.js`. Keep `offline/render.js` markup in step with the booking and person Blade views.
+- In-place navigation: `resources/js/mobile/navigate.ts`
+- Soft-refresh list HTML: `resources/js/mobile/bookings-list.ts`, `inbox-list.ts`
+- Offline data: `resources/js/mobile/cache/` (`rules.ts` pure window and grant decisions, `store.ts` / `memory-store.ts` guarded batches, `repository.ts` owner and prune, `warm.ts`, `acknowledgements.ts`). Online pages wire it through `connectivity.ts`; the `/m/offline` shell renders through `offline/app.ts` + `offline/render.ts`. Keep `offline/render.ts` markup in step with the booking and person Blade views.

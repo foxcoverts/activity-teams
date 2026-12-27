@@ -2,7 +2,7 @@
 name: in-app-tours
 description:
   Creates and changes in-app tours (App\Tours, TourStep, TourEnsure,
-  resources/js/tours.js) and their Help listing. Use when adding a tour,
+  resources/js/tours.ts) and their Help listing. Use when adding a tour,
   changing tour steps, targets, availability or handoffs, or when a UI change
   moves elements an existing tour points at.
 ---
@@ -32,7 +32,7 @@ Implement `keywords()` with a few search-only synonyms (nav labels, RSVP-style t
 - Prefer `data-tour` targets via `TourTarget::attributes()`. In Blade, merge with `new ComponentAttributeBag(TourTarget::attributes(…))` — bare `@attributes(…)` on a plain HTML tag does not apply.
 - CSS selectors are allowed when the target is Filament chrome you do not own.
 - Use `skipIfMissing()` for targets that are often absent (e.g. empty task panels).
-- Dashboard widgets and relation managers stay Livewire-lazy for normal browsing — do not set `$isLazyLoaded = false` only for tours. `resources/js/tours.js` eager-loads pending lazy placeholders before `skipIfMissing` decisions so below-the-fold targets can appear.
+- Dashboard widgets and relation managers stay Livewire-lazy for normal browsing — do not set `$isLazyLoaded = false` only for tours. `resources/js/tours.ts` eager-loads pending lazy placeholders before `skipIfMissing` decisions so below-the-fold targets can appear.
 
 ## Step interaction
 
@@ -45,7 +45,7 @@ Implement `keywords()` with a few search-only synonyms (nav labels, RSVP-style t
 Pass, Give, Invite, Add, Edit attendance, and similar explore-without-committing dialogs:
 
 - Do not leave the highlight on the trigger after the dialog opens. Use a trigger step with `advanceOn('click')`, then `TourStep::softModal(TourEnsure::…ModalOpen, …)` so the runner targets the open window, re-drives after ensure/Previous, and advances when the dialog closes (cancel or confirm).
-- Add the `TourEnsure` constant and a matching `ensure*` handler in `resources/js/tours.js` (open without `.click()` on the current `advanceOn` target).
+- Add the `TourEnsure` constant and a matching `ensure*` handler in `resources/js/tours.ts` (open without `.click()` on the current `advanceOn` target).
 - Follow with `ensure(TourEnsure::ModalClosed)` on the next step when Previous must not leave a stale dialog.
 - Soft-modal steps are skipIfMissing: the runner pre-skips when the dialog is not open (e.g. after a skipped trigger) so Next does not wait on ensure timeouts.
 - Prefer `isAvailable()` when the walkthrough needs that trigger UI.

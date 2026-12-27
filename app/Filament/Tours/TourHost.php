@@ -58,7 +58,7 @@ class TourHost extends Component implements HasActions, HasSchemas
 
         $next = $registry->nextAutoStart($user, $this->currentPageClass(), $completions);
 
-        // Wait for Vite tours.js — mount scripts can run before bootstrapAppTour exists.
+        // Wait for Vite tours.ts — mount scripts can run before bootstrapAppTour exists.
         $this->js(
             '(function(context,component){var run=function(){window.bootstrapAppTour(context,component)};'
             .'if(typeof window.bootstrapAppTour==="function"){run();return;}'

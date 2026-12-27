@@ -4,11 +4,12 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "vite build",
+        "build": "npm run typecheck && vite build",
         "dev": "vite",
         "format:blade": "npx --yes blade-formatter@1.44.6 --write \"resources/views/**/*.blade.php\"",
         "test": "vitest run",
-        "test:watch": "vitest"
+        "test:watch": "vitest",
+        "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.sw.json"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.3.5",
@@ -16,7 +17,9 @@
         "happy-dom": "^21.0.4",
         "laravel-vite-plugin": "^3.2.1",
         "tailwindcss": "^4.3.5",
+        "typescript": "^6.0.3",
         "vite": "^8.4.4",
+        "vite-plugin-checker": "^1.2.0",
         "vitest": "^5.1.2"
     },
     "optionalDependencies": {

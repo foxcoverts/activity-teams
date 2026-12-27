@@ -14,7 +14,7 @@ const ASSET_CACHE = `${PREFIX}assets`;
 const OFFLINE_URL = '/offline.html';
 const SHELL_URL = '/m/offline';
 const MANIFEST_URL = '/build/manifest.json';
-const SHELL_ENTRIES = ['resources/css/mobile.css', 'resources/js/mobile/shell.js'];
+const SHELL_ENTRIES = ['resources/css/mobile.css', 'resources/js/mobile/shell.ts'];
 const STATIC = [
     OFFLINE_URL,
     '/site.webmanifest',
@@ -34,10 +34,17 @@ const SHELL_ROUTES = [
     /^\/m\/tasks\/[^/]+\/?$/,
 ];
 
+/** @param {string} file */
 function buildPath(file) {
     return `/build/${file}`;
 }
 
+/**
+ * @param {Record<string, any>} manifest
+ * @param {string} key
+ * @param {Set<string>} files
+ * @param {Set<string>} seen
+ */
 function collectEntry(manifest, key, files, seen) {
     if (seen.has(key)) {
         return;
@@ -51,11 +58,12 @@ function collectEntry(manifest, key, files, seen) {
     }
 
     files.add(buildPath(chunk.file));
-    (chunk.css ?? []).forEach((file) => files.add(buildPath(file)));
-    (chunk.assets ?? []).forEach((file) => files.add(buildPath(file)));
-    (chunk.imports ?? []).forEach((import_) => collectEntry(manifest, import_, files, seen));
+    (chunk.css ?? []).forEach(/** @param {string} file */ (file) => files.add(buildPath(file)));
+    (chunk.assets ?? []).forEach(/** @param {string} file */ (file) => files.add(buildPath(file)));
+    (chunk.imports ?? []).forEach(/** @param {string} import_ */ (import_) => collectEntry(manifest, import_, files, seen));
 }
 
+/** @param {Record<string, any>} manifest */
 function shellAssetsFromManifest(manifest) {
     const files = new Set();
     const seen = new Set();
@@ -65,12 +73,13 @@ function shellAssetsFromManifest(manifest) {
     return files;
 }
 
+/** @param {string} html */
 function buildUrlsInHtml(html) {
     const files = new Set();
 
     for (const match of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
         try {
-            const url = new URL(match[1].replaceAll('&amp;', '&'), self.location.origin);
+            const url = new URL((match[1] ?? '').replaceAll('&amp;', '&'), self.location.origin);
 
             if (url.origin === self.location.origin && url.pathname.startsWith('/build/')) {
                 files.add(url.pathname);
@@ -110,7 +119,7 @@ async function precacheShell() {
 }
 
 self.addEventListener('install', (event) => {
-    event.waitUntil(
+    /** @type {ExtendableEvent} */ (event).waitUntil(
         (async () => {
             const statics = await caches.open(STATIC_CACHE);
             await statics.addAll(STATIC);
@@ -120,7 +129,7 @@ self.addEventListener('install', (event) => {
                 await precacheShell();
             }
 
-            await self.skipWaiting();
+            await /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self)).skipWaiting();
         })(),
     );
 });
@@ -150,7 +159,7 @@ async function pruneAssetCache() {
 }
 
 self.addEventListener('activate', (event) => {
-    event.waitUntil(
+    /** @type {ExtendableEvent} */ (event).waitUntil(
         (async () => {
             const keep = new Set([STATIC_CACHE, SHELL_CACHE, ASSET_CACHE]);
             const keys = await caches.keys();
@@ -161,11 +170,15 @@ self.addEventListener('activate', (event) => {
                     .map((key) => caches.delete(key)),
             );
             await pruneAssetCache();
-            await self.clients.claim();
+            await /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self)).clients.claim();
         })(),
     );
 });
 
+/**
+ * @param {Request} request
+ * @param {URL} url
+ */
 async function navigate(request, url) {
     try {
         // HTTP responses (sign-in redirects, 403, 404, 5xx) stay authoritative.
@@ -183,6 +196,7 @@ async function navigate(request, url) {
     }
 }
 
+/** @param {Request} request */
 async function buildAsset(request) {
     const cached = await caches.match(request);
 
@@ -200,6 +214,7 @@ async function buildAsset(request) {
     return response;
 }
 
+/** @param {Request} request */
 async function staticAsset(request) {
     const cached = await caches.match(request);
     const network = fetch(request)
@@ -217,7 +232,8 @@ async function staticAsset(request) {
 }
 
 self.addEventListener('fetch', (event) => {
-    const { request } = event;
+    const fetchEvent = /** @type {FetchEvent} */ (event);
+    const { request } = fetchEvent;
 
     if (request.method !== 'GET') {
         return;
@@ -230,18 +246,18 @@ self.addEventListener('fetch', (event) => {
     }
 
     if (request.mode === 'navigate') {
-        event.respondWith(navigate(request, url));
+        fetchEvent.respondWith(navigate(request, url));
 
         return;
     }
 
     if (url.pathname.startsWith('/build/') && url.pathname !== MANIFEST_URL) {
-        event.respondWith(buildAsset(request));
+        fetchEvent.respondWith(buildAsset(request));
 
         return;
     }
 
     if (STATIC.includes(url.pathname)) {
-        event.respondWith(staticAsset(request));
+        fetchEvent.respondWith(staticAsset(request));
     }
 });
