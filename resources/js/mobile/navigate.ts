@@ -15,12 +15,22 @@ const PENDING_DELAY_MS = 150;
 const MENU_PREFETCH_TTL_MS = 5 * 60 * 1000;
 const INTENT_PREFETCH_TTL_MS = 10 * 1000;
 
-export type FetchedScreen = { ok: boolean, url: string, html: string };
-export type PrefetchEntry = { screen: Promise<FetchedScreen>, expires: number, kind: 'menu' | 'intent', controller: AbortController };
+export interface FetchedScreen { ok: boolean, url: string, html: string }
+export interface PrefetchEntry { screen: Promise<FetchedScreen>, expires: number, kind: 'menu' | 'intent', controller: AbortController }
 
 let activeNavigation: AbortController | null = null;
 
-export function isMobileAppUrl(url: string, origin: string = globalThis.location?.origin ?? 'http://localhost') {
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function historyState(win: Window): Record<string, unknown> {
+    const state: unknown = win.history.state;
+
+    return isRecord(state) ? state : {};
+}
+
+export function isMobileAppUrl(url: string, origin: string = globalThis.location.origin || 'http://localhost') {
     let parsed;
 
     try {
@@ -225,7 +235,7 @@ export function initMobileNavigation({
 
     const currentHref = () => win.location.href;
 
-    const prefetched: Map<string, PrefetchEntry> = new Map();
+    const prefetched = new Map<string, PrefetchEntry>();
     let prefetchViewer = doc.body.dataset.mobileViewer ?? '';
 
     const prefetchKey = (url: string) => {
@@ -302,7 +312,7 @@ export function initMobileNavigation({
             return;
         }
 
-        prefetched.forEach((entry) => entry.controller.abort());
+        prefetched.forEach((entry) => { entry.controller.abort(); });
         prefetched.clear();
         prefetchViewer = viewer;
     };
@@ -317,9 +327,9 @@ export function initMobileNavigation({
     };
 
     const prefetchMenus = () => {
-        const connection = (win.navigator.connection as { saveData?: boolean } | undefined);
+        const connection = (win.navigator.connection);
 
-        if (win.navigator.onLine === false || connection?.saveData) {
+        if (!win.navigator.onLine || connection?.saveData) {
             return;
         }
 
@@ -361,7 +371,7 @@ export function initMobileNavigation({
         inflight = new AbortController();
 
         if (history === 'push' && !pending) {
-            win.history.replaceState({ ...win.history.state, [STATE_KEY]: true, scroll: previousScroll }, '', currentHref());
+            win.history.replaceState({ ...historyState(win), [STATE_KEY]: true, scroll: previousScroll }, '', currentHref());
         }
 
         rememberNavType(doc, type);
@@ -432,7 +442,7 @@ export function initMobileNavigation({
 
         const next = new DOMParser().parseFromString(screen.html, 'text/html');
 
-        if (next.body?.hasAttribute('data-mobile-offline-shell') || !next.querySelector('main.mobile-main')) {
+        if (next.body.hasAttribute('data-mobile-offline-shell') || !next.querySelector('main.mobile-main')) {
             fallback(finalUrl);
 
             return;
@@ -477,8 +487,8 @@ export function initMobileNavigation({
             return true;
         };
 
-        const reduceMotion = win.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-        const start = doc.startViewTransition?.bind(doc);
+        const reduceMotion = win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const start = typeof doc.startViewTransition === 'function' ? doc.startViewTransition.bind(doc) : undefined;
 
         if (typeof start === 'function' && !reduceMotion) {
             let applied = false;
@@ -488,7 +498,9 @@ export function initMobileNavigation({
             });
 
             try {
-                transition.types?.add(type);
+                if ('types' in transition) {
+                    transition.types.add(type);
+                }
             } catch {
                 // Older view-transition implementations ignore types.
             }
@@ -496,7 +508,9 @@ export function initMobileNavigation({
             // The update callback waits for a rendered frame, so a paused renderer would leave Loading up forever.
             const watchdog = win.setTimeout(() => {
                 if (!applied) {
-                    transition.skipTransition?.();
+                    if (typeof transition.skipTransition === 'function') {
+                        transition.skipTransition();
+                    }
                 }
             }, TRANSITION_TIMEOUT_MS);
 
@@ -516,7 +530,7 @@ export function initMobileNavigation({
         }
     };
 
-    if (!win.history.state?.[STATE_KEY]) {
+    if (!historyState(win)[STATE_KEY]) {
         win.history.replaceState({ [STATE_KEY]: true, scroll: win.scrollY }, '', currentHref());
     }
 
@@ -564,12 +578,13 @@ export function initMobileNavigation({
 
     doc.addEventListener('mobile:inbox-unread', (event) => {
         const bar = doc.querySelector('[data-mobile-tab-bar]');
-        const detail = event instanceof CustomEvent ? event.detail : null;
-        const count = Number(detail?.count ?? 0);
+        const detail: unknown = event instanceof CustomEvent ? event.detail : null;
+        const record = isRecord(detail) ? detail : null;
+        const count = Number(record?.count ?? 0);
         const previous = bar ? inboxUnreadCount(bar) : 0;
 
         if (bar) {
-            const label = typeof detail?.label === 'string' ? detail.label : null;
+            const label = typeof record?.label === 'string' ? record.label : null;
             setInboxUnread(bar, count, label);
         }
 
@@ -584,7 +599,8 @@ export function initMobileNavigation({
             return;
         }
 
-        const scroll = Number(event.state?.scroll);
+        const state: unknown = event.state;
+        const scroll = Number(isRecord(state) ? state.scroll : undefined);
         void visit(win.location.href, { type: 'back', history: 'none', scrollTo: Number.isFinite(scroll) ? scroll : 0 });
     }, { signal: listeners.signal });
 

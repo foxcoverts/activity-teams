@@ -76,7 +76,8 @@ describe('toasts', () => {
         html(document.querySelector('main')).innerHTML = '<p data-mobile-flash-error>You cannot change attendance on this booking.</p>';
         layout(700, 740);
         const error = html(document.querySelector('[data-mobile-flash-error]'));
-        error.scrollIntoView = vi.fn();
+        const scrollIntoView = vi.fn();
+        error.scrollIntoView = scrollIntoView;
 
         await flash();
         vi.advanceTimersByTime(TOAST_MS * 3);
@@ -87,7 +88,7 @@ describe('toasts', () => {
         toasts()[0]?.click();
         await vi.runAllTimersAsync();
 
-        expect(error.scrollIntoView).toHaveBeenCalled();
+        expect(scrollIntoView).toHaveBeenCalled();
         expect(toasts()).toHaveLength(0);
 
         await flash();
@@ -98,7 +99,7 @@ describe('toasts', () => {
     it('waits for the screen to stop moving before showing a toast', async () => {
         let finish: ((value?: unknown) => void) | undefined;
         const sliding = { effect: { getComputedTiming: () => ({ endTime: 220 }) }, finished: new Promise((resolve) => { finish = resolve; }) };
-        const spinning = { effect: { getComputedTiming: () => ({ endTime: Infinity }) }, finished: new Promise(() => {}) };
+        const spinning = { effect: { getComputedTiming: () => ({ endTime: Infinity }) }, finished: new Promise(() => undefined) };
         Object.defineProperty(document, 'getAnimations', {
             configurable: true,
             value: () => [sliding, spinning],

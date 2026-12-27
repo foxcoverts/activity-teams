@@ -26,6 +26,9 @@ export default defineConfig({
         tailwindcss(),
         checker({
             typescript: true,
+            eslint: {
+                lintCommand: 'eslint .',
+            },
             overlay: {
                 initialIsOpen: 'error',
             },

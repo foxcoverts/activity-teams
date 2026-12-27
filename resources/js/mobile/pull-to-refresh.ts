@@ -25,7 +25,7 @@ export function initPullToRefresh(root = document) {
         currentPull = Math.min(MAX_PULL_PX, Math.max(0, distance));
         const ready = currentPull >= THRESHOLD_PX;
 
-        indicator.style.setProperty('--mobile-ptr-pull', `${currentPull}px`);
+        indicator.style.setProperty('--mobile-ptr-pull', `${String(currentPull)}px`);
         indicator.dataset.ready = ready ? 'true' : 'false';
         indicator.hidden = currentPull <= 0 && !refreshing;
 
@@ -47,7 +47,7 @@ export function initPullToRefresh(root = document) {
         indicator.hidden = false;
         indicator.dataset.refreshing = 'true';
         indicator.dataset.ready = 'true';
-        indicator.style.setProperty('--mobile-ptr-pull', `${THRESHOLD_PX}px`);
+        indicator.style.setProperty('--mobile-ptr-pull', `${String(THRESHOLD_PX)}px`);
 
         if (label instanceof HTMLElement) {
             label.textContent = label.dataset.labelRefreshing ?? '';
@@ -58,7 +58,7 @@ export function initPullToRefresh(root = document) {
     const reloadPage = (): Promise<never> => {
         window.location.reload();
 
-        return new Promise(() => {});
+        return new Promise(() => undefined);
     };
 
     const softRefresh = async () => {
@@ -105,7 +105,7 @@ export function initPullToRefresh(root = document) {
             reset();
         } catch (error) {
             // Offline: reloading would only land on the fallback page; keep what is shown.
-            if (navigator.onLine === false || error instanceof TypeError) {
+            if (!navigator.onLine || error instanceof TypeError) {
                 reset();
 
                 return;
@@ -126,7 +126,15 @@ export function initPullToRefresh(root = document) {
                 return;
             }
 
-            startY = event.touches[0]!.clientY;
+            const touch = event.touches[0];
+
+            if (touch === undefined) {
+                pulling = false;
+
+                return;
+            }
+
+            startY = touch.clientY;
             pulling = true;
         },
         { passive: true },
@@ -139,7 +147,13 @@ export function initPullToRefresh(root = document) {
                 return;
             }
 
-            const delta = event.touches[0]!.clientY - startY;
+            const touch = event.touches[0];
+
+            if (touch === undefined) {
+                return;
+            }
+
+            const delta = touch.clientY - startY;
 
             if (delta <= 0 || !atTop()) {
                 setPull(0);

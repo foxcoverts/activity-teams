@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { calendarFileName, initShare, setShare } from './share.js';
-import { anchor, dialog, form, html, tap } from './test-dom.js';
+import { anchor, dialog, ensureDialogPolyfill, form, html, tap } from './test-dom.js';
 
 const SHARE = {
     title: 'Climbing',
@@ -11,14 +11,8 @@ const SHARE = {
 
 describe('share sheet', () => {
     beforeAll(() => {
-        HTMLDialogElement.prototype.showModal ??= function showModal() {
-            this.open = true;
-        };
-        HTMLDialogElement.prototype.close ??= function close() {
-            this.open = false;
-            this.dispatchEvent(new Event('close'));
-        };
-        window.addEventListener('click', (event) => event.preventDefault());
+        ensureDialogPolyfill();
+        window.addEventListener('click', (event) => { event.preventDefault(); });
     });
 
     beforeEach(() => {
@@ -47,7 +41,7 @@ describe('share sheet', () => {
         Reflect.deleteProperty(navigator, 'clipboard');
     });
 
-    const items = () => [...document.querySelectorAll('dialog li')].map((item) => item.textContent?.trim());
+    const items = () => [...document.querySelectorAll('dialog li')].map((item) => item.textContent.trim());
 
     it('offers the link and calendar items, and leaves out Send where the phone cannot share', () => {
         Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn() }, configurable: true });
@@ -115,7 +109,7 @@ describe('share sheet', () => {
         Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true });
         vi.spyOn(window, 'fetch').mockResolvedValue(new Response('BEGIN:VCALENDAR', { status: 200 }));
         const assign = vi.fn();
-        vi.spyOn(window, 'location', 'get').mockReturnValue({ ...window.location, assign });
+        vi.spyOn(window.location, 'assign').mockImplementation(assign);
 
         tap(html(document.getElementById('share')));
         await new Promise((resolve) => setTimeout(resolve, 0));

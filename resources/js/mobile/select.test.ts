@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { filterPickerOptions, initSelect, optionMatches, syncSelects } from './select.js';
-import { dialog, html, select, tap } from './test-dom.js';
+import { dialog, ensureDialogPolyfill, html, select, tap } from './test-dom.js';
 
 describe('optionMatches', () => {
     it('matches labels case-insensitively and treats a blank query as a match', () => {
@@ -30,13 +30,7 @@ describe('filterPickerOptions', () => {
 
 describe('select enhancement', () => {
     beforeAll(() => {
-        HTMLDialogElement.prototype.showModal ??= function showModal() {
-            this.open = true;
-        };
-        HTMLDialogElement.prototype.close ??= function close() {
-            this.open = false;
-            this.dispatchEvent(new Event('close'));
-        };
+        ensureDialogPolyfill();
         initSelect(document);
     });
 

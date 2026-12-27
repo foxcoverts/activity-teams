@@ -6,21 +6,21 @@ import {
     navTypeFor,
     shouldHandleClick,
 } from './navigate.js';
-import { anchor, html } from './test-dom.js';
+import { anchor, ensureDialogPolyfill, html } from './test-dom.js';
 
-type Screen = {
+interface Screen {
     title: string;
     tab: string;
     body: string;
     back?: string;
     ptr?: string;
     unread?: number;
-};
+}
 
 function screenHtml({ title, tab, body, back = '', ptr = 'reload', unread = 0 }: Screen) {
     const selected = (key: string) => (tab === key ? 'true' : 'false');
     const current = (key: string) => (tab === key ? ' aria-current="page"' : '');
-    const inboxLabel = unread > 0 ? ` aria-label="Inbox (${unread} unread notification${unread === 1 ? '' : 's'})"` : '';
+    const inboxLabel = unread > 0 ? ` aria-label="Inbox (${String(unread)} unread notification${unread === 1 ? '' : 's'})"` : '';
 
     return `<!DOCTYPE html>
         <html>
@@ -34,7 +34,7 @@ function screenHtml({ title, tab, body, back = '', ptr = 'reload', unread = 0 }:
                     <a href="/m/bookings" data-mobile-tab data-mobile-nav="tab" data-selected="${selected('bookings')}"${current('bookings')}>Bookings</a>
                     <a href="/m/inbox" data-mobile-tab data-mobile-inbox-tab data-mobile-nav="tab" data-selected="${selected('inbox')}"${current('inbox')}${inboxLabel}>
                         Inbox
-                        <span data-mobile-inbox-badge data-count="${unread}"${unread === 0 ? ' hidden' : ''}>${unread > 0 ? unread : ''}</span>
+                        <span data-mobile-inbox-badge data-count="${String(unread)}"${unread === 0 ? ' hidden' : ''}>${unread > 0 ? String(unread) : ''}</span>
                     </a>
                 </nav>
                 <main class="mobile-main">${body}</main>
@@ -101,10 +101,10 @@ describe('in-place navigation', () => {
         });
         let release: (() => void) | undefined;
         const fetchImpl = vi.fn(() => new Promise<Response>((resolve) => {
-            release = () => resolve(new Response(bookings, {
+            release = () => { resolve(new Response(bookings, {
                 status: 200,
                 headers: { 'Content-Type': 'text/html' },
-            }));
+            })); };
         }));
         const assign = vi.fn();
 
@@ -218,7 +218,7 @@ describe('in-place navigation', () => {
         const fetchImpl = vi.fn()
             .mockResolvedValueOnce(new Response(bookings, { status: 200 }))
             .mockResolvedValueOnce(new Response(home, { status: 200 }));
-        const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+        const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
         const replaceState = vi.spyOn(window.history, 'replaceState');
 
         initMobileNavigation({ fetchImpl, assign: vi.fn() });
@@ -260,7 +260,7 @@ describe('in-place navigation', () => {
             tab: 'bookings',
             body: '<div data-mobile-comment-focus id="comment-comment-1">Older comments</div>',
         });
-        const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+        const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
         const scrollIntoView = vi.fn();
         HTMLElement.prototype.scrollIntoView = scrollIntoView;
 
@@ -308,7 +308,7 @@ describe('in-place navigation', () => {
                 skipTransition,
                 ready: Promise.resolve(),
                 updateCallbackDone: Promise.resolve(),
-            } as ViewTransition;
+            };
         };
 
         initMobileNavigation({
@@ -442,10 +442,7 @@ describe('in-place navigation', () => {
     });
 
     it('closes an open sheet when the screen swaps', () => {
-        HTMLDialogElement.prototype.close ??= function close() {
-            this.open = false;
-            this.dispatchEvent(new Event('close'));
-        };
+        ensureDialogPolyfill();
 
         const dialog = document.createElement('dialog');
         dialog.setAttribute('data-mobile-sheet', 'task-filters');

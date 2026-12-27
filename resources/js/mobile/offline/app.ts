@@ -37,24 +37,37 @@ function parseCopy(text: string | null): Record<string, string> {
 
 export function parseRoute(pathname: string, search = ''): { name: 'list' } | { name: 'booking', bookingId: string } | { name: 'person', bookingId: string, personId: string } | { name: 'task', taskId: string, fromBookingId: string | null } {
     const path = pathname.replace(/\/+$/, '');
-    const person = path.match(/^\/m\/bookings\/([^/]+)\/people\/([^/]+)$/);
+    const person = /^\/m\/bookings\/([^/]+)\/people\/([^/]+)$/.exec(path);
 
     if (person) {
-        return { name: 'person', bookingId: decodeURIComponent(person[1]!), personId: decodeURIComponent(person[2]!) };
+        const bookingId = person[1];
+        const personId = person[2];
+
+        if (bookingId !== undefined && personId !== undefined) {
+            return { name: 'person', bookingId: decodeURIComponent(bookingId), personId: decodeURIComponent(personId) };
+        }
     }
 
-    const booking = path.match(/^\/m\/bookings\/([^/]+)$/);
+    const booking = /^\/m\/bookings\/([^/]+)$/.exec(path);
 
     if (booking) {
-        return { name: 'booking', bookingId: decodeURIComponent(booking[1]!) };
+        const bookingId = booking[1];
+
+        if (bookingId !== undefined) {
+            return { name: 'booking', bookingId: decodeURIComponent(bookingId) };
+        }
     }
 
-    const task = path.match(/^\/m\/tasks\/([^/]+)$/);
+    const task = /^\/m\/tasks\/([^/]+)$/.exec(path);
 
     if (task) {
         const from = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search).get('from');
 
-        return { name: 'task', taskId: decodeURIComponent(task[1]!), fromBookingId: from };
+        const taskId = task[1];
+
+        if (taskId !== undefined) {
+            return { name: 'task', taskId: decodeURIComponent(taskId), fromBookingId: from };
+        }
     }
 
     return { name: 'list' };
@@ -62,7 +75,7 @@ export function parseRoute(pathname: string, search = ''): { name: 'list' } | { 
 
 export function storedViewer(storage = globalThis.localStorage) {
     try {
-        return storage?.getItem(VIEWER_KEY) || null;
+        return storage.getItem(VIEWER_KEY) ?? null;
     } catch {
         return null;
     }
@@ -93,7 +106,7 @@ export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer
             heading.textContent = title;
         }
 
-        doc.title = `${title} · ${copy.app_name}`;
+        doc.title = `${title} · ${copy.app_name ?? ''}`;
 
         if (back instanceof HTMLAnchorElement) {
             back.hidden = !backUrl;
@@ -104,7 +117,7 @@ export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer
         }
     };
 
-    const schedule = (instants: Array<unknown>, at: number) => {
+    const schedule = (instants: unknown[], at: number) => {
         if (timer !== undefined) {
             clearTimeout(timer);
         }
@@ -128,7 +141,7 @@ export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer
                 return;
             }
 
-            img.addEventListener('error', () => img.remove(), { once: true });
+            img.addEventListener('error', () => { img.remove(); }, { once: true });
         });
     };
 
@@ -230,7 +243,7 @@ export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer
             return;
         }
 
-        const grants = await grantsFor(currentViewer, String(person.id), at);
+        const grants = await grantsFor(currentViewer, person.id, at);
 
         chrome(person.name ?? '', booking.url ?? bookingsUrl);
         root.innerHTML = renderPersonHtml({

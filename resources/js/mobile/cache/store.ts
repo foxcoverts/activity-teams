@@ -38,8 +38,8 @@ function parseStoreRow(store: StoreName, value: unknown): StoreRecords[StoreName
 
 function settle<T>(request: IDBRequest<T>): Promise<T> {
     return new Promise((resolve, reject) => {
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error);
+        request.onsuccess = () => { resolve(request.result); };
+        request.onerror = () => { reject(request.error ?? new Error('IndexedDB request failed')); };
     });
 }
 
@@ -47,9 +47,9 @@ function settle<T>(request: IDBRequest<T>): Promise<T> {
  * Open the offline database. Rejects when IndexedDB is unavailable (private mode, old
  * browsers); callers keep the online UI working without it.
  */
-export function openStore(factory: IDBFactory | undefined = globalThis.indexedDB): Promise<Store> {
+export function openStore(factory: IDBFactory | null | undefined = globalThis.indexedDB): Promise<Store> {
     return new Promise((resolve, reject) => {
-        if (!factory) {
+        if (factory == null) {
             reject(new Error('IndexedDB unavailable'));
 
             return;
@@ -66,11 +66,11 @@ export function openStore(factory: IDBFactory | undefined = globalThis.indexedDB
                 }
             }
         };
-        request.onblocked = () => reject(new Error('IndexedDB upgrade blocked'));
-        request.onerror = () => reject(request.error);
+        request.onblocked = () => { reject(new Error('IndexedDB upgrade blocked')); };
+        request.onerror = () => { reject(request.error ?? new Error('IndexedDB open failed')); };
         request.onsuccess = () => {
             const db = request.result;
-            db.onversionchange = () => db.close();
+            db.onversionchange = () => { db.close(); };
             resolve(wrap(db));
         };
     });
@@ -116,8 +116,16 @@ function wrap(db: IDBDatabase): Store {
                 const tx = db.transaction([...names], 'readwrite');
                 let refused = false;
 
-                tx.oncomplete = () => resolve(!refused);
-                tx.onabort = () => (refused ? resolve(false) : reject(tx.error));
+                tx.oncomplete = () => { resolve(!refused); };
+                tx.onabort = () => {
+                    if (refused) {
+                        resolve(false);
+
+                        return;
+                    }
+
+                    reject(tx.error ?? new Error('IndexedDB transaction aborted'));
+                };
 
                 const apply = () => {
                     for (const op of ops) {
@@ -133,7 +141,7 @@ function wrap(db: IDBDatabase): Store {
                     }
                 };
 
-                const checks: Array<{ store: StoreName, key: string, test: (row: unknown) => boolean }> = [];
+                const checks: { store: StoreName, key: string, test: (row: unknown) => boolean }[] = [];
 
                 if (guard?.generation !== undefined) {
                     checks.push({

@@ -3,7 +3,7 @@
  * (`x-mobile.sheet`), so it works after screen swaps and in the offline shell.
  */
 
-const initialized: WeakSet<Document> = new WeakSet();
+const initialized = new WeakSet<Document>();
 
 export function isSheetOpen(doc: Document) {
     return doc.querySelector('body > dialog[data-mobile-sheet][open]') !== null;
@@ -53,8 +53,8 @@ export function wireCopy(dialog: HTMLDialogElement, text: string) {
     item.addEventListener('click', () => {
         clipboard.writeText(text).then(() => {
             relabel(item, item.dataset.labelCopied ?? '');
-            setTimeout(() => dialog.close(), 700);
-        }, () => dialog.close());
+            setTimeout(() => { dialog.close(); }, 700);
+        }, () => { dialog.close(); });
     });
 }
 
@@ -161,6 +161,6 @@ export function initSheets(doc: Document = document) {
             current.close();
         }
 
-        openSheet(doc, opener.getAttribute('data-mobile-sheet-open') ?? '', () => {});
+        openSheet(doc, opener.getAttribute('data-mobile-sheet-open') ?? '', () => undefined);
     });
 }

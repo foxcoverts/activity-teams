@@ -50,16 +50,16 @@ const WEATHER_ICONS = {
     thunderstorm: '<svg class="size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 13h9.2A3.8 3.8 0 0 0 20 9.4 3.8 3.8 0 0 0 16.6 6 5.5 5.5 0 0 0 6.2 7.2 3.4 3.4 0 0 0 7 13Z"/><path stroke-linecap="round" stroke-linejoin="round" d="m13 13-2 4h3l-2 4"/></svg>',
 };
 
-const tel = (number: string | null | undefined) => `tel:${String(number ?? '').replace(/[^\d+]/g, '')}`;
+const tel = (number: string | null | undefined) => `tel:${(number ?? '').replace(/[^\d+]/g, '')}`;
 
-const initials = (name: string | null | undefined) => String(name ?? '')
+const initials = (name: string | null | undefined) => (name ?? '')
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
-    .map((part) => part[0]!.toUpperCase())
+    .map((part) => part.charAt(0).toUpperCase())
     .join('');
 
-type AvatarPerson = { name?: string | null, avatar_url?: string | null };
+interface AvatarPerson { name?: string | null, avatar_url?: string | null }
 type Copy = Record<string, string>;
 type GrantTimes = { granted_at: number, expires_at: number } | null;
 
@@ -100,7 +100,7 @@ export function formatInstant(ms: number, timezone: string | undefined) {
     const options: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' };
 
     try {
-        return new Intl.DateTimeFormat('en-GB', { ...options, timeZone: timezone || undefined }).format(ms);
+        return new Intl.DateTimeFormat('en-GB', { ...options, timeZone: timezone ?? undefined }).format(ms);
     } catch {
         return new Intl.DateTimeFormat('en-GB', options).format(ms);
     }
@@ -186,10 +186,10 @@ export function renderBookingHtml({ booking, people, now, copy }: { booking: Boo
                 <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 text-sm font-medium text-zinc-950 marker:content-none dark:text-white [&::-webkit-details-marker]:hidden">
                     ${DISCLOSURE}
                     <span class="min-w-0 flex-1 truncate">${escapeHtml(group.label)}</span>
-                    <span class="text-xs font-normal text-zinc-500 dark:text-zinc-400">${(group.people ?? []).length}</span>
+                    <span class="text-xs font-normal text-zinc-500 dark:text-zinc-400">${String((group.people ?? []).length)}</span>
                 </summary>
                 <ul class="divide-y divide-zinc-200 border-t border-zinc-200 dark:divide-white/10 dark:border-white/10">
-                    ${(group.people ?? []).map((person) => guestRowHtml(person, booking.guest_list ?? {}, people.get(String(person.id)), now, copy)).join('')}
+                    ${(group.people ?? []).map((person) => guestRowHtml(person, booking.guest_list ?? {}, people.get(person.id), now, copy)).join('')}
                 </ul>
             </details>`).join('');
 
@@ -232,9 +232,11 @@ function weatherHtml(weather: WeatherPayload, copy: Copy) {
     }
 
     const rows = days.map((day: WeatherDay) => {
-        const icon = enumIconHtml(day.condition ? (WEATHER_ICONS[day.condition as keyof typeof WEATHER_ICONS] ?? WEATHER_ICONS.cloudy) : WEATHER_ICONS.cloudy, day.condition_label, day.tone);
-        const label = day.day_label
-            ? `<span class="w-20 shrink-0 text-zinc-500 dark:text-zinc-400">${escapeHtml(day.day_label)}</span>`
+        const weatherIcons: Record<string, string> = WEATHER_ICONS;
+        const icon = enumIconHtml(day.condition ? (weatherIcons[day.condition] ?? WEATHER_ICONS.cloudy) : WEATHER_ICONS.cloudy, day.condition_label, day.tone);
+        const dayLabel = day.day_label ?? '';
+        const label = dayLabel !== ''
+            ? `<span class="w-20 shrink-0 text-zinc-500 dark:text-zinc-400">${escapeHtml(dayLabel)}</span>`
             : '';
 
         return `<li class="flex items-center gap-2">${label}${icon}<span>${escapeHtml(day.temperature)}</span></li>`;
@@ -270,7 +272,7 @@ function timelineHtml(timeline: TimelinePayload) {
 
 function taskLeadingHtml(task: BookingTaskRow, copy: Copy) {
     if (task.assignee_avatar_url && task.assignee_name) {
-        const label = String(copy.assigned_to ?? '').replace(':name', task.assignee_name);
+        const label = (copy.assigned_to ?? '').replace(':name', task.assignee_name);
 
         return `<div class="flex items-start pt-3 pl-3">
             <span class="relative inline-flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-zinc-100 text-[10px] font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300" title="${escapeHtml(label)}">
@@ -290,7 +292,7 @@ function enumIconHtml(iconSvg: string, label: string | undefined, tone: ChipTone
         return '';
     }
 
-    const style = tone?.fg && tone?.fg_dark
+    const style = tone?.fg && tone.fg_dark
         ? ` style="--mobile-chip-fg:${escapeHtml(tone.fg)};--mobile-chip-fg-dark:${escapeHtml(tone.fg_dark)}"`
         : '';
 
@@ -330,7 +332,7 @@ function bookingTasksHtml(tasks: BookingTasks, copy: Copy) {
 
 function relatedBookingsHtml(related: RelatedBookings, copy: Copy) {
     const items = Array.isArray(related.items) ? related.items : [];
-    const hiddenPast = Number(related.hidden_past_count ?? 0);
+    const hiddenPast = related.hidden_past_count ?? 0;
     const upcomingEmpty = hiddenPast > 0 && items.every((item) => item.past);
 
     return `<details data-mobile-related-bookings class="group overflow-hidden ${CARD} open:shadow-sm">
@@ -489,7 +491,7 @@ function keysTodayHtml(keys: KeysToday, copy: Copy, people: Map<string, PersonSn
         <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 text-sm font-medium text-zinc-950 marker:content-none dark:text-white [&::-webkit-details-marker]:hidden">
             ${DISCLOSURE}
             <span class="min-w-0 flex-1 truncate">${escapeHtml(copy.key_holders)}</span>
-            <span class="${countClass}">${Number(keys.count ?? (keys.people ?? []).length)}</span>
+            <span class="${countClass}">${String(keys.count ?? (keys.people ?? []).length)}</span>
         </summary>
         ${body}
     </details>`;
@@ -547,7 +549,7 @@ function phoneBody(section: ContactSection, grant: GrantTimes, now: number, time
     const state = contactState(section, grant, now);
 
     if (state.state === 'locked') {
-        return `<p>${escapeHtml(String(copy.available_from ?? '').replace(':date', formatInstant(state.opensAt, timezone)))}</p>`;
+        return `<p>${escapeHtml((copy.available_from ?? '').replace(':date', formatInstant(state.opensAt, timezone)))}</p>`;
     }
 
     if (state.state === 'gate') {
@@ -565,7 +567,7 @@ function emergencyBody(section: ContactSection, grant: GrantTimes, contact: Pers
     }
 
     if (state.state === 'locked') {
-        return `<p>${escapeHtml(String(copy.available_from ?? '').replace(':date', formatInstant(state.opensAt, timezone)))}</p>`;
+        return `<p>${escapeHtml((copy.available_from ?? '').replace(':date', formatInstant(state.opensAt, timezone)))}</p>`;
     }
 
     if (!section.on_file) {

@@ -4,7 +4,7 @@
 
 export const PROGRESS_KEY = 'app-tour-progress';
 
-export type TourStep = {
+export interface TourStep {
     element?: string | null;
     title?: string;
     description?: string;
@@ -15,9 +15,9 @@ export type TourStep = {
     page?: string | null;
     skipIfMissing?: boolean;
     softModal?: boolean;
-};
+}
 
-export type TourProgress = {
+export interface TourProgress {
     key: string;
     stepIndex: number;
     handoff?: boolean;
@@ -26,7 +26,7 @@ export type TourProgress = {
     departurePage?: string | null;
     departureIndex?: number;
     updatedAt?: number;
-};
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -111,7 +111,7 @@ export function shouldPreSkipStep(step: TourStep | null | undefined, isTargetAbs
     return isTargetAbsent(step);
 }
 
-export function nextRunnableAbsoluteIndex(fromAbsolute: number, { steps, pageClass, isTargetAbsent }: { steps: Array<TourStep | null | undefined>, pageClass: string | null, isTargetAbsent: (step: TourStep) => boolean, }) {
+export function nextRunnableAbsoluteIndex(fromAbsolute: number, { steps, pageClass, isTargetAbsent }: { steps: (TourStep | null | undefined)[], pageClass: string | null, isTargetAbsent: (step: TourStep) => boolean, }) {
     let index = fromAbsolute;
 
     while (index < steps.length) {
@@ -139,7 +139,7 @@ export function previousRunnableAbsoluteIndex(fromAbsolute: number, {
     pageClass,
     stepOffset,
     isTargetAbsent,
-}: { steps: Array<TourStep | null | undefined>, pageClass: string | null, stepOffset: number, isTargetAbsent: (step: TourStep) => boolean, }) {
+}: { steps: (TourStep | null | undefined)[], pageClass: string | null, stepOffset: number, isTargetAbsent: (step: TourStep) => boolean, }) {
     let index = fromAbsolute;
 
     while (index >= stepOffset) {
@@ -165,7 +165,7 @@ export function previousRunnableAbsoluteIndex(fromAbsolute: number, {
  * Next step after leaving the current page — skip sibling entry pages
  * (e.g. Teams list when departing Member list for a booking view).
  */
-export function nextHandoffAbsoluteIndex(fromAbsolute: number, { steps, pageClass, entryPages }: { steps: Array<TourStep | null | undefined>, pageClass: string | null, entryPages: string[], }) {
+export function nextHandoffAbsoluteIndex(fromAbsolute: number, { steps, pageClass, entryPages }: { steps: (TourStep | null | undefined)[], pageClass: string | null, entryPages: string[], }) {
     for (let index = fromAbsolute + 1; index < steps.length; index += 1) {
         const step = steps[index];
         const page = step?.page ?? null;
@@ -174,7 +174,7 @@ export function nextHandoffAbsoluteIndex(fromAbsolute: number, { steps, pageClas
             continue;
         }
 
-        if (entryPages.includes(String(page))) {
+        if (entryPages.includes(page)) {
             continue;
         }
 
@@ -191,7 +191,7 @@ export function runnableProgress(localIndex: number, {
     entryPages,
     stepOffset,
     isTargetAbsent,
-}: { steps: Array<TourStep | null | undefined>, pageClass: string | null, entryPages: string[], stepOffset: number, isTargetAbsent: (step: TourStep) => boolean, }): { current: number, total: number } {
+}: { steps: (TourStep | null | undefined)[], pageClass: string | null, entryPages: string[], stepOffset: number, isTargetAbsent: (step: TourStep) => boolean, }): { current: number, total: number } {
     const activeAbsolute = stepOffset + localIndex;
     let current = 0;
     let total = 0;
@@ -200,7 +200,7 @@ export function runnableProgress(localIndex: number, {
         const step = steps[index];
         const onThisPage = !step?.page || step.page === pageClass;
 
-        if (!onThisPage && entryPages.includes(String(step?.page))) {
+        if (!onThisPage && typeof step.page === 'string' && entryPages.includes(step.page)) {
             continue;
         }
 

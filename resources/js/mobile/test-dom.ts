@@ -74,6 +74,27 @@ export function query(root: ParentNode, selector: string): Element | null {
     return root.querySelector(selector);
 }
 
+export function ensureDialogPolyfill() {
+    if (!('showModal' in HTMLDialogElement.prototype)) {
+        Object.defineProperty(HTMLDialogElement.prototype, 'showModal', {
+            configurable: true,
+            value(this: HTMLDialogElement) {
+                this.open = true;
+            },
+        });
+    }
+
+    if (!('close' in HTMLDialogElement.prototype)) {
+        Object.defineProperty(HTMLDialogElement.prototype, 'close', {
+            configurable: true,
+            value(this: HTMLDialogElement) {
+                this.open = false;
+                this.dispatchEvent(new Event('close'));
+            },
+        });
+    }
+}
+
 export function tap(element: EventTarget) {
     const event = new MouseEvent('click', { bubbles: true, cancelable: true });
     element.dispatchEvent(event);

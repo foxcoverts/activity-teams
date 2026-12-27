@@ -5,7 +5,7 @@ import { button, html } from './test-dom.js';
 describe('shellCached', () => {
     it('waits for the service worker to finish installing before checking the shell', async () => {
         let cached = false;
-        let activate: () => void = () => {};
+        let activate: () => void = () => undefined;
         const ready = new Promise<void>((resolve) => {
             activate = () => {
                 cached = true;
@@ -14,7 +14,7 @@ describe('shellCached', () => {
         });
         const result = shellCached({
             serviceWorker: { ready },
-            cacheStorage: { match: async () => (cached ? {} : undefined) },
+            cacheStorage: { match: () => Promise.resolve(cached ? {} : undefined) },
         });
 
         activate();
@@ -24,8 +24,8 @@ describe('shellCached', () => {
 
     it('gives up waiting when no service worker becomes ready', async () => {
         const result = await shellCached({
-            serviceWorker: { ready: new Promise(() => {}) },
-            cacheStorage: { match: async () => undefined },
+            serviceWorker: { ready: new Promise(() => undefined) },
+            cacheStorage: { match: () => Promise.resolve(undefined) },
             waitMs: 5,
         });
 

@@ -6,7 +6,7 @@
 
 import { openSheet } from './sheet.js';
 
-const initialized: WeakSet<Document> = new WeakSet();
+const initialized = new WeakSet<Document>();
 
 export function syncComments(doc: Document = document, offline: boolean | null = null) {
     const hashId = doc.defaultView?.location.hash.slice(1) ?? '';

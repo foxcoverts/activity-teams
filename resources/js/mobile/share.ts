@@ -1,8 +1,8 @@
 import { dropItem, isOffline, openSheet, wireCopy } from './sheet.js';
 
-export type Share = { title: string, url: string, calendar_url?: string | null, email_invite_url?: string | null };
+export interface Share { title: string, url: string, calendar_url?: string | null, email_invite_url?: string | null }
 
-const initialized: WeakSet<Document> = new WeakSet();
+const initialized = new WeakSet<Document>();
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -67,7 +67,7 @@ function wireCalendar(doc: Document, dialog: HTMLDialogElement, share: Share) {
             if (fetched && win.navigator.canShare({ files: [fetched] })) {
                 file = fetched;
             }
-        }, () => {});
+        }, () => undefined);
     }
 
     item.addEventListener('click', (event) => {
@@ -98,7 +98,7 @@ export function openShareSheet(doc: Document, share: Share) {
             dropItem(send);
         } else {
             send?.addEventListener('click', () => {
-                nav.share({ title: share.title, url: share.url }).catch(() => {});
+                void nav.share({ title: share.title, url: share.url }).catch(() => undefined);
                 dialog.close();
             });
         }

@@ -17,7 +17,7 @@ describe('pull to refresh', () => {
         document.body.innerHTML = '<div data-mobile-ptr hidden><span data-mobile-ptr-label></span></div>';
         document.body.dataset.mobilePtrMode = 'reload';
         const reload = vi.fn();
-        vi.spyOn(window, 'location', 'get').mockReturnValue({ ...window.location, reload });
+        vi.spyOn(window.location, 'reload').mockImplementation(reload);
 
         initPullToRefresh();
 

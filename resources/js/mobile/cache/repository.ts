@@ -86,7 +86,7 @@ export async function savedPeople(store: Store, bookingId: string, now: number):
         .filter((person) => person.booking_id === bookingId && !snapshotExpired(person, now))
         .map((person) => withoutClosedSections(person, now).person);
 
-    return new Map(people.map((person) => [String(person.id), person]));
+    return new Map(people.map((person) => [person.id, person]));
 }
 
 export async function savedPerson(store: Store, bookingId: string, personId: string, now: number): Promise<StoredPerson | null> {
@@ -126,7 +126,7 @@ export async function savedTask(store: Store, taskId: string, now: number): Prom
     const parents = Array.isArray(task.parent_booking_ids) ? task.parent_booking_ids : [];
 
     for (const bookingId of parents) {
-        if (await savedBooking(store, String(bookingId), now)) {
+        if (await savedBooking(store, bookingId, now)) {
             return task;
         }
     }
@@ -139,10 +139,9 @@ export function taskOpsAfterDroppingParent(tasks: TaskSnapshot[], bookingId: str
 
     for (const task of tasks) {
         const parents = (Array.isArray(task.parent_booking_ids) ? task.parent_booking_ids : [])
-            .map(String)
-            .filter((id) => id !== String(bookingId));
+            .filter((id) => id !== bookingId);
 
-        if (parents.length === 0 && (task.parent_booking_ids ?? []).map(String).includes(String(bookingId))) {
+        if (parents.length === 0 && (task.parent_booking_ids ?? []).includes(bookingId)) {
             ops.push({ type: 'delete', store: 'tasks', key: task.id });
         } else if (parents.length !== (task.parent_booking_ids ?? []).length) {
             ops.push({ type: 'put', store: 'tasks', value: { ...task, parent_booking_ids: parents } });
@@ -166,19 +165,19 @@ export async function prune(store: Store, now: number) {
         store.getAll('grants'),
     ]);
 
-    const keep = new Set(agenda.filter((row) => bookingInHorizon(row, now)).map((row) => String(row.id)));
+    const keep = new Set(agenda.filter((row) => bookingInHorizon(row, now)).map((row) => row.id));
     const ops: StoreOp[] = [];
     const rewrites: StoredPerson[] = [];
     const taskRewrites: TaskSnapshot[] = [];
 
     for (const row of agenda) {
-        if (!keep.has(String(row.id))) {
+        if (!keep.has(row.id)) {
             ops.push({ type: 'delete', store: 'agenda', key: row.id });
         }
     }
 
     for (const detail of bookings) {
-        if (!keep.has(String(detail.id))) {
+        if (!keep.has(detail.id)) {
             ops.push({ type: 'delete', store: 'bookings', key: detail.id });
         }
     }
@@ -198,7 +197,7 @@ export async function prune(store: Store, now: number) {
     }
 
     for (const task of tasks) {
-        const parents = (Array.isArray(task.parent_booking_ids) ? task.parent_booking_ids : []).map(String);
+        const parents = Array.isArray(task.parent_booking_ids) ? task.parent_booking_ids : [];
         const kept = parents.filter((id) => keep.has(id));
 
         if (kept.length === 0) {

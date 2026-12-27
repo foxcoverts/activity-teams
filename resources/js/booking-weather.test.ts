@@ -18,7 +18,11 @@ describe('booking weather', () => {
         vi.setSystemTime(new Date('2026-06-10T10:00:00Z'));
         section = document.createElement('div');
         section.dataset.weatherEndsAt = String(Date.now() / 1000 + 86400);
-        refresh = vi.fn(async () => setForecast(0));
+        refresh = vi.fn(() => {
+            setForecast(0);
+
+            return Promise.resolve();
+        });
         weather = bookingWeather();
         weather.$root = section;
         weather.$wire = { refreshBookingWeather: refresh };
@@ -53,7 +57,7 @@ describe('booking weather', () => {
 
     it('keeps one lookup in flight across repeated returns and recovers after a disconnect', async () => {
         setForecast(90);
-        const pending = Promise.withResolvers<void>();
+        const pending = Promise.withResolvers<undefined>();
         refresh.mockReturnValueOnce(pending.promise);
         weather.init();
         vi.setSystemTime(Date.now() + 90_000);

@@ -70,13 +70,13 @@ async function onSessionLoss(store: Store, error: unknown) {
     }
 }
 
-function warmableGuests(detail: BookingDetail): Array<{ id: string, snapshot_url: string }> {
+function warmableGuests(detail: BookingDetail): { id: string, snapshot_url: string }[] {
     const seen = new Map<string, { id: string, snapshot_url: string }>();
 
     for (const group of detail.guest_list?.groups ?? []) {
         for (const person of group.people ?? []) {
             if (person.can_warm === true && typeof person.snapshot_url === 'string' && person.snapshot_url !== '') {
-                seen.set(String(person.id), { id: String(person.id), snapshot_url: person.snapshot_url });
+                seen.set(person.id, { id: person.id, snapshot_url: person.snapshot_url });
             }
         }
     }
@@ -84,10 +84,10 @@ function warmableGuests(detail: BookingDetail): Array<{ id: string, snapshot_url
     return [...seen.values()];
 }
 
-function warmableTasks(detail: BookingDetail): Array<{ id: string, data_url: string }> {
+function warmableTasks(detail: BookingDetail): { id: string, data_url: string }[] {
     return (detail.tasks?.items ?? [])
         .filter((task) => task.can_warm === true && typeof task.data_url === 'string' && task.data_url !== '')
-        .map((task) => ({ id: String(task.id), data_url: task.data_url }));
+        .map((task) => ({ id: task.id, data_url: task.data_url }));
 }
 
 /**
@@ -121,7 +121,7 @@ export async function warmBooking({ store, http, viewer, bookingId, dataUrl, gen
         return { saved: false, partial: true, people: 0, tasks: 0 };
     }
 
-    const detail = { ...payload.booking, id: String(payload.booking.id) };
+    const detail = { ...payload.booking, id: payload.booking.id };
 
     if (detail.id !== bookingId || !bookingInHorizon(detail, now())) {
         await evictBooking(store, bookingId, guard);
@@ -132,7 +132,7 @@ export async function warmBooking({ store, http, viewer, bookingId, dataUrl, gen
     const guests = warmableGuests(detail);
     const keepIds = new Set(guests.map((guest) => guest.id));
     const stale = (await store.getAll('people'))
-        .filter((person) => person.booking_id === bookingId && !keepIds.has(String(person.id)));
+        .filter((person) => person.booking_id === bookingId && !keepIds.has(person.id));
     const tasks = warmableTasks(detail);
     const keepTaskIds = new Set(tasks.map((task) => task.id));
     const saved = await store.batch([
@@ -146,7 +146,7 @@ export async function warmBooking({ store, http, viewer, bookingId, dataUrl, gen
 
     await enqueueTaskWrite(async () => {
         const staleTasks = taskOpsAfterDroppingParent(
-            (await store.getAll('tasks')).filter((task) => (task.parent_booking_ids ?? []).map(String).includes(bookingId) && !keepTaskIds.has(String(task.id))),
+            (await store.getAll('tasks')).filter((task) => (task.parent_booking_ids ?? []).includes(bookingId) && !keepTaskIds.has(task.id)),
             bookingId,
         );
 
@@ -189,7 +189,7 @@ export async function warmBooking({ store, http, viewer, bookingId, dataUrl, gen
 
         const person = parsed.person;
 
-        if (String(person.booking_id) !== bookingId || String(person.id) !== guest.id) {
+        if (person.booking_id !== bookingId || person.id !== guest.id) {
             partial = true;
 
             return;
@@ -237,7 +237,7 @@ export async function warmBooking({ store, http, viewer, bookingId, dataUrl, gen
 
         const task = parsed.task;
 
-        if (String(task.id) !== row.id) {
+        if (task.id !== row.id) {
             partial = true;
 
             return;
@@ -245,7 +245,7 @@ export async function warmBooking({ store, http, viewer, bookingId, dataUrl, gen
 
         const stored = await enqueueTaskWrite(async () => {
             const existing = await store.get('tasks', row.id);
-            const parents = [...new Set([...(existing?.parent_booking_ids ?? []).map(String), bookingId])];
+            const parents = [...new Set([...(existing?.parent_booking_ids ?? []), bookingId])];
 
             return store.batch(
                 [{ type: 'put', store: 'tasks', value: { ...task, id: row.id, parent_booking_ids: parents, saved_at: now() } }],
@@ -266,7 +266,7 @@ export async function warmBooking({ store, http, viewer, bookingId, dataUrl, gen
  * the server marks `can_warm`, independent of whether they can be opened right now.
  * Starts a new generation so slower, older runs cannot overwrite it.
  */
-export async function warmAgenda({ store, http, viewer, agendaUrl, now = Date.now, concurrency = 3, shellReady = async () => true }: { store: Store, http: HttpClient, viewer: string, agendaUrl: string, now?: () => number, concurrency?: number, shellReady?: () => Promise<boolean>, }): Promise<{ status: 'complete' | 'partial' | 'offline' | 'superseded', bookings: number, people: number }> {
+export async function warmAgenda({ store, http, viewer, agendaUrl, now = Date.now, concurrency = 3, shellReady = () => Promise.resolve(true) }: { store: Store, http: HttpClient, viewer: string, agendaUrl: string, now?: () => number, concurrency?: number, shellReady?: () => Promise<boolean>, }): Promise<{ status: 'complete' | 'partial' | 'offline' | 'superseded', bookings: number, people: number }> {
     const generation = await nextGeneration(store);
     let raw: unknown;
 
@@ -287,7 +287,7 @@ export async function warmAgenda({ store, http, viewer, agendaUrl, now = Date.no
         return { status: 'partial', bookings: 0, people: 0 };
     }
 
-    const rows = [...new Map(filterAgenda(payload.bookings, now()).map((row) => [String(row.id), { ...row, id: String(row.id) }])).values()];
+    const rows = [...new Map(filterAgenda(payload.bookings, now()).map((row) => [row.id, { ...row, id: row.id }])).values()];
     const ids = new Set(rows.map((row) => row.id));
     const [bookings, people, storedTasks] = await Promise.all([
         store.getAll('bookings'),
@@ -295,7 +295,7 @@ export async function warmAgenda({ store, http, viewer, agendaUrl, now = Date.no
         store.getAll('tasks'),
     ]);
     const taskOps = storedTasks.flatMap((task): StoreOp[] => {
-        const parents = (task.parent_booking_ids ?? []).map(String);
+        const parents = task.parent_booking_ids ?? [];
         const kept = parents.filter((id) => ids.has(id));
 
         if (kept.length === 0) {
@@ -312,7 +312,7 @@ export async function warmAgenda({ store, http, viewer, agendaUrl, now = Date.no
     const replaced = await store.batch([
         { type: 'clear', store: 'agenda' },
         ...rows.map((row): StoreOp => ({ type: 'put', store: 'agenda', value: row })),
-        ...bookings.filter((detail) => !ids.has(String(detail.id))).map((detail): StoreOp => ({ type: 'delete', store: 'bookings', key: detail.id })),
+        ...bookings.filter((detail) => !ids.has(detail.id)).map((detail): StoreOp => ({ type: 'delete', store: 'bookings', key: detail.id })),
         ...people.filter((person) => !ids.has(person.booking_id)).map((person): StoreOp => ({ type: 'delete', store: 'people', key: person.key })),
         ...taskOps,
     ], { generation });
