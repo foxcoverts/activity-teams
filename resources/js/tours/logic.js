@@ -63,31 +63,41 @@ export function stepIsSoftModal(stepMeta) {
     return Boolean(stepMeta?.softModal);
 }
 
+const modalTriggers = {
+    'shop-remove-all-modal-open': '[data-tour="teams.shop.remove-all"]',
+    'merchandise-send-backorder-modal-open': '[data-tour="teams.merchandise.backorders.send"]',
+    'merchandise-hand-over-modal-open': '[data-tour="teams.merchandise.picking.hand-over"]',
+};
+
 /**
  * @param {Record<string, unknown>|null|undefined} step
  * @param {(step: Record<string, unknown>) => boolean} isTargetAbsent
+ * @param {Record<string, () => boolean>} [pageGates]
  */
-export function shouldPreSkipStep(step, isTargetAbsent) {
+export function shouldPreSkipStep(step, isTargetAbsent, pageGates = {}) {
+    const gateHolds = pageGates[step?.ensure];
+    if (gateHolds?.()) {
+        return true;
+    }
+
     if (!step?.skipIfMissing || !step.element) {
         return false;
     }
 
-    if (stepIsSoftModal(step)) {
-        return isTargetAbsent(step);
-    }
-
+    // A skipped trigger leaves no open soft modal. Avoid waiting for its ensure.
     if (
-        step.ensure === 'modal-closed'
+        !step.ensure
+        || stepIsSoftModal(step)
+        || gateHolds
+        || step.ensure === 'modal-closed'
         || step.ensure === 'respond-menu-closed'
     ) {
         return isTargetAbsent(step);
     }
 
-    if (step.ensure) {
-        return false;
-    }
-
-    return isTargetAbsent(step);
+    // Other ensures can reveal their target unless the required trigger is unavailable.
+    const trigger = modalTriggers[step.ensure];
+    return trigger ? isTargetAbsent({ element: trigger }) : false;
 }
 
 /**
@@ -95,10 +105,11 @@ export function shouldPreSkipStep(step, isTargetAbsent) {
  * @param {{
  *   steps: Array<Record<string, unknown>|null|undefined>,
  *   pageClass: string|null,
+ *   pageGates?: Record<string, () => boolean>,
  *   isTargetAbsent: (step: Record<string, unknown>) => boolean,
  * }} ctx
  */
-export function nextRunnableAbsoluteIndex(fromAbsolute, { steps, pageClass, isTargetAbsent }) {
+export function nextRunnableAbsoluteIndex(fromAbsolute, { steps, pageClass, pageGates, isTargetAbsent }) {
     let index = fromAbsolute;
 
     while (index < steps.length) {
@@ -109,7 +120,7 @@ export function nextRunnableAbsoluteIndex(fromAbsolute, { steps, pageClass, isTa
             break;
         }
 
-        if (shouldPreSkipStep(step, isTargetAbsent)) {
+        if (shouldPreSkipStep(step, isTargetAbsent, pageGates)) {
             index += 1;
 
             continue;
@@ -126,6 +137,7 @@ export function nextRunnableAbsoluteIndex(fromAbsolute, { steps, pageClass, isTa
  * @param {{
  *   steps: Array<Record<string, unknown>|null|undefined>,
  *   pageClass: string|null,
+ *   pageGates?: Record<string, () => boolean>,
  *   stepOffset: number,
  *   isTargetAbsent: (step: Record<string, unknown>) => boolean,
  * }} ctx
@@ -133,6 +145,7 @@ export function nextRunnableAbsoluteIndex(fromAbsolute, { steps, pageClass, isTa
 export function previousRunnableAbsoluteIndex(fromAbsolute, {
     steps,
     pageClass,
+    pageGates,
     stepOffset,
     isTargetAbsent,
 }) {
@@ -145,7 +158,7 @@ export function previousRunnableAbsoluteIndex(fromAbsolute, {
             return -1;
         }
 
-        if (shouldPreSkipStep(step, isTargetAbsent)) {
+        if (shouldPreSkipStep(step, isTargetAbsent, pageGates)) {
             index -= 1;
 
             continue;
@@ -194,6 +207,7 @@ export function nextHandoffAbsoluteIndex(fromAbsolute, { steps, pageClass, entry
  * @param {{
  *   steps: Array<Record<string, unknown>|null|undefined>,
  *   pageClass: string|null,
+ *   pageGates?: Record<string, () => boolean>,
  *   entryPages: string[],
  *   stepOffset: number,
  *   isTargetAbsent: (step: Record<string, unknown>) => boolean,
@@ -203,6 +217,7 @@ export function nextHandoffAbsoluteIndex(fromAbsolute, { steps, pageClass, entry
 export function runnableProgress(localIndex, {
     steps,
     pageClass,
+    pageGates,
     entryPages,
     stepOffset,
     isTargetAbsent,
@@ -219,7 +234,7 @@ export function runnableProgress(localIndex, {
             continue;
         }
 
-        if (index !== activeAbsolute && onThisPage && shouldPreSkipStep(step, isTargetAbsent)) {
+        if (index !== activeAbsolute && onThisPage && shouldPreSkipStep(step, isTargetAbsent, pageGates)) {
             continue;
         }
 
@@ -265,6 +280,9 @@ export function ensureDelay(name) {
         || name === 'logbook-add-modal-open'
         || name === 'logbook-ignore-modal-open'
         || name === 'logbook-add-session-modal-open'
+        || name === 'merchandise-item-variants-tab'
+        || name === 'merchandise-item-personalisation-tab'
+        || name === 'merchandise-item-stock-tab'
     ) {
         return 100;
     }

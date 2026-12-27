@@ -73,7 +73,7 @@ class NotificationSettings extends Page implements HasTable
 
     public function updated(string $property): void
     {
-        foreach ([MailGroup::Bookings, MailGroup::Tasks, MailGroup::Keys, MailGroup::News] as $group) {
+        foreach ([MailGroup::Bookings, MailGroup::Tasks, MailGroup::Keys, MailGroup::News, MailGroup::Shop] as $group) {
             $master = $group->masterChannel();
 
             if ($master instanceof MailChannel && $property === 'data.'.$master->formKey()) {
@@ -95,6 +95,7 @@ class NotificationSettings extends Page implements HasTable
                 $this->groupSection(MailGroup::Tasks),
                 $this->groupSection(MailGroup::Keys),
                 $this->groupSection(MailGroup::News),
+                $this->groupSection(MailGroup::Shop),
                 Section::make(MailGroup::Manager->getLabel())
                     ->icon(MailGroup::Manager->getIcon())
                     ->columns(1)
@@ -188,6 +189,7 @@ class NotificationSettings extends Page implements HasTable
         MailPreference::save($user->fresh(), MailGroup::Tasks, $data);
         MailPreference::save($user->fresh(), MailGroup::Keys, $data);
         MailPreference::save($user->fresh(), MailGroup::News, $data);
+        MailPreference::save($user->fresh(), MailGroup::Shop, $data);
 
         $this->form->fill($this->globalFormState());
 
@@ -205,6 +207,7 @@ class NotificationSettings extends Page implements HasTable
         MailPreference::save($user->fresh(), MailGroup::Tasks, []);
         MailPreference::save($user->fresh(), MailGroup::Keys, []);
         MailPreference::save($user->fresh(), MailGroup::News, []);
+        MailPreference::save($user->fresh(), MailGroup::Shop, []);
 
         $this->form->fill($this->globalFormState());
 
@@ -226,6 +229,7 @@ class NotificationSettings extends Page implements HasTable
             MailPreference::displayState($user, MailGroup::Tasks),
             MailPreference::displayState($user, MailGroup::Keys),
             MailPreference::displayState($user, MailGroup::News),
+            MailPreference::displayState($user, MailGroup::Shop),
         );
     }
 

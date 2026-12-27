@@ -360,10 +360,12 @@ final class NotificationSettingsTest extends TestCase
 
         Livewire::test(NotificationSettings::class)
             ->assertSee(__('News'))
+            ->assertSee(__('Shop'))
             ->fillForm([
                 MailChannel::BookingsMail->formKey() => '0',
                 MailChannel::KeysMail->formKey() => '0',
                 MailChannel::NewsMail->formKey() => '0',
+                MailChannel::ShopMail->formKey() => '0',
             ])
             ->call('save')
             ->assertNotified();
@@ -373,6 +375,7 @@ final class NotificationSettingsTest extends TestCase
         $this->assertFalse($user->mail_preferences[MailChannel::BookingsMail->value]);
         $this->assertFalse($user->mail_preferences[MailChannel::KeysMail->value]);
         $this->assertFalse($user->mail_preferences[MailChannel::NewsMail->value]);
+        $this->assertFalse($user->mail_preferences[MailChannel::ShopMail->value]);
 
         Livewire::test(NotificationSettings::class)
             ->call('resetDefaults')

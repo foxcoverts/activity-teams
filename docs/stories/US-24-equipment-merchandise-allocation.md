@@ -1,7 +1,7 @@
 ---
 id: US-24
 title: "Issued Merchandise Log"
-status: partial
+status: done
 area: merchandise
 scope: extra
 ---
@@ -22,9 +22,9 @@ As an Activity Manager, I want a clear record of which merchandise items each me
 
 - **Rename intent:** this is branded/personalised stash issuance, not booking equipment sets and not loaned session kit.
 - **No auto entitlement:** policy (what is provided, what is charged, whether equivalent cost moves to another item) is set by the trustee board and the team manager’s manager. The log supports judgment; it does not encode the policy.
-- **Bootstrap:** no historical necker list exists today; managers will seed the log as they confirm who already has items.
+- **Bootstrap:** no historical necker list exists today; managers will seed the log as they confirm who already has items. Gift create distinguishes **historical record** (no stock change) from **from cupboard** (decrements on-hand).
 - **Anchor:** shop fulfilment is [US-36](US-36-merchandise-stash-requests.md); this story is the issuance history that outlives a single order.
 
 ## Progress
 
-Partial. Managers can record gifts (item/variant, date, note) and review the team Issued list filtered by item or member when the Shop feature is on. Handover → issued from shop orders remains [US-87](US-87-merchandise-picking-and-handover.md).
+Done. Managers can record gifts (item/variant, qty, date, note; historical vs cupboard stock) and review the team Issued list filtered by item or member when the Shop feature is on. Order handover writes issued rows via [US-87](US-87-merchandise-picking-and-handover.md).
