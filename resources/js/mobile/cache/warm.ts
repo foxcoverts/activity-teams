@@ -1,5 +1,14 @@
 import { HttpError } from './http.js';
-import type { StoreOp } from './schema.js';
+import type { HttpClient } from './http.js';
+import type { Store, StoreOp } from './schema.js';
+import type { BookingDetail } from './payloads.js';
+import {
+    parseAgendaPayload,
+    parseBookingPayload,
+    parsePersonPayload,
+    parseTaskPayload,
+    viewerIdOf,
+} from './payloads.js';
 import { bookingInHorizon, filterAgenda } from './rules.js';
 import { currentGeneration, evictBooking, invalidate, nextGeneration, personKey, taskOpsAfterDroppingParent } from './repository.js';
 
@@ -19,13 +28,16 @@ export class SessionLost extends Error {
     }
 }
 
-async function eachLimited(items: unknown[], limit: number, task: (item: any) => Promise<void>) {
+async function eachLimited<T>(items: T[], limit: number, task: (item: T) => Promise<void>) {
     let next = 0;
     const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
         while (next < items.length) {
             const item = items[next];
             next += 1;
-            await task(item);
+
+            if (item !== undefined) {
+                await task(item);
+            }
         }
     });
 
@@ -42,15 +54,15 @@ function enqueueTaskWrite<T>(work: () => Promise<T>): Promise<T> {
     return run;
 }
 
-async function checkViewer(store: any, payload: any, viewer: any) {
-    if (String(payload?.viewer?.id ?? '') !== viewer) {
+async function checkViewer(store: Store, payload: unknown, viewer: string) {
+    if (viewerIdOf(payload) !== viewer) {
         await invalidate(store, null);
 
         throw new ViewerChanged();
     }
 }
 
-async function onSessionLoss(store: any, error: any) {
+async function onSessionLoss(store: Store, error: unknown) {
     if (error instanceof HttpError && error.sessionLost) {
         await invalidate(store, null);
 
@@ -58,12 +70,12 @@ async function onSessionLoss(store: any, error: any) {
     }
 }
 
-function warmableGuests(detail: Record<string, any>): Array<{ id: string, snapshot_url: string }> {
-    const seen = new Map();
+function warmableGuests(detail: BookingDetail): Array<{ id: string, snapshot_url: string }> {
+    const seen = new Map<string, { id: string, snapshot_url: string }>();
 
-    for (const group of detail?.guest_list?.groups ?? []) {
-        for (const person of group?.people ?? []) {
-            if (person?.can_warm === true && typeof person.snapshot_url === 'string' && person.snapshot_url !== '') {
+    for (const group of detail.guest_list?.groups ?? []) {
+        for (const person of group.people ?? []) {
+            if (person.can_warm === true && typeof person.snapshot_url === 'string' && person.snapshot_url !== '') {
                 seen.set(String(person.id), { id: String(person.id), snapshot_url: person.snapshot_url });
             }
         }
@@ -72,23 +84,23 @@ function warmableGuests(detail: Record<string, any>): Array<{ id: string, snapsh
     return [...seen.values()];
 }
 
-function warmableTasks(detail: Record<string, any>): Array<{ id: string, data_url: string }> {
-    return (detail?.tasks?.items ?? [])
-        .filter((task: any) => task?.can_warm === true && typeof task.data_url === 'string' && task.data_url !== '')
-        .map((task: any) => ({ id: String(task.id), data_url: task.data_url }));
+function warmableTasks(detail: BookingDetail): Array<{ id: string, data_url: string }> {
+    return (detail.tasks?.items ?? [])
+        .filter((task) => task.can_warm === true && typeof task.data_url === 'string' && task.data_url !== '')
+        .map((task) => ({ id: String(task.id), data_url: task.data_url }));
 }
 
 /**
  * Refresh one booking and its warmable people. Replaces the stored branch: people who are
  * no longer warmable (or whose snapshot is now denied) are removed, never merged.
  */
-export async function warmBooking({ store, http, viewer, bookingId, dataUrl, generation, now = Date.now, concurrency = 2 }: { store: import('./schema.js').Store, http: ReturnType<typeof import('./http.js').createHttp>, viewer: string, bookingId: string, dataUrl: string, generation?: number, now?: () => number, concurrency?: number, }): Promise<{ saved: boolean, partial: boolean, people: number, tasks: number }> {
+export async function warmBooking({ store, http, viewer, bookingId, dataUrl, generation, now = Date.now, concurrency = 2 }: { store: Store, http: HttpClient, viewer: string, bookingId: string, dataUrl: string, generation?: number, now?: () => number, concurrency?: number, }): Promise<{ saved: boolean, partial: boolean, people: number, tasks: number }> {
     const gen = generation ?? (await currentGeneration(store));
     const guard = { generation: gen };
-    let payload;
+    let raw: unknown;
 
     try {
-        payload = await http.getJson(dataUrl);
+        raw = await http.getJson(dataUrl);
     } catch (error) {
         await onSessionLoss(store, error);
 
@@ -101,9 +113,15 @@ export async function warmBooking({ store, http, viewer, bookingId, dataUrl, gen
         return { saved: false, partial: true, people: 0, tasks: 0 };
     }
 
-    await checkViewer(store, payload, viewer);
+    await checkViewer(store, raw, viewer);
 
-    const detail = { ...payload.booking, id: String(payload.booking?.id ?? '') };
+    const payload = parseBookingPayload(raw);
+
+    if (payload === null) {
+        return { saved: false, partial: true, people: 0, tasks: 0 };
+    }
+
+    const detail = { ...payload.booking, id: String(payload.booking.id) };
 
     if (detail.id !== bookingId || !bookingInHorizon(detail, now())) {
         await evictBooking(store, bookingId, guard);
@@ -143,7 +161,7 @@ export async function warmBooking({ store, http, viewer, bookingId, dataUrl, gen
 
     await eachLimited(guests, concurrency, async (guest) => {
         const key = personKey(bookingId, guest.id);
-        let snapshot;
+        let snapshot: unknown;
 
         try {
             snapshot = await http.getJson(guest.snapshot_url);
@@ -161,9 +179,17 @@ export async function warmBooking({ store, http, viewer, bookingId, dataUrl, gen
 
         await checkViewer(store, snapshot, viewer);
 
-        const person = snapshot.person;
+        const parsed = parsePersonPayload(snapshot);
 
-        if (String(person?.booking_id ?? '') !== bookingId || String(person?.id ?? '') !== guest.id) {
+        if (parsed === null) {
+            partial = true;
+
+            return;
+        }
+
+        const person = parsed.person;
+
+        if (String(person.booking_id) !== bookingId || String(person.id) !== guest.id) {
             partial = true;
 
             return;
@@ -180,7 +206,7 @@ export async function warmBooking({ store, http, viewer, bookingId, dataUrl, gen
     });
 
     await eachLimited(tasks, concurrency, async (row) => {
-        let snapshot;
+        let snapshot: unknown;
 
         try {
             snapshot = await http.getJson(row.data_url);
@@ -201,9 +227,17 @@ export async function warmBooking({ store, http, viewer, bookingId, dataUrl, gen
 
         await checkViewer(store, snapshot, viewer);
 
-        const task = snapshot.task;
+        const parsed = parseTaskPayload(snapshot);
 
-        if (String(task?.id ?? '') !== row.id) {
+        if (parsed === null) {
+            partial = true;
+
+            return;
+        }
+
+        const task = parsed.task;
+
+        if (String(task.id) !== row.id) {
             partial = true;
 
             return;
@@ -232,12 +266,12 @@ export async function warmBooking({ store, http, viewer, bookingId, dataUrl, gen
  * the server marks `can_warm`, independent of whether they can be opened right now.
  * Starts a new generation so slower, older runs cannot overwrite it.
  */
-export async function warmAgenda({ store, http, viewer, agendaUrl, now = Date.now, concurrency = 3, shellReady = async () => true }: { store: import('./schema.js').Store, http: ReturnType<typeof import('./http.js').createHttp>, viewer: string, agendaUrl: string, now?: () => number, concurrency?: number, shellReady?: () => Promise<boolean>, }): Promise<{ status: 'complete' | 'partial' | 'offline' | 'superseded', bookings: number, people: number }> {
+export async function warmAgenda({ store, http, viewer, agendaUrl, now = Date.now, concurrency = 3, shellReady = async () => true }: { store: Store, http: HttpClient, viewer: string, agendaUrl: string, now?: () => number, concurrency?: number, shellReady?: () => Promise<boolean>, }): Promise<{ status: 'complete' | 'partial' | 'offline' | 'superseded', bookings: number, people: number }> {
     const generation = await nextGeneration(store);
-    let payload;
+    let raw: unknown;
 
     try {
-        payload = await http.getJson(agendaUrl);
+        raw = await http.getJson(agendaUrl);
     } catch (error) {
         await onSessionLoss(store, error);
 
@@ -245,9 +279,15 @@ export async function warmAgenda({ store, http, viewer, agendaUrl, now = Date.no
         return { status: 'offline', bookings: 0, people: 0 };
     }
 
-    await checkViewer(store, payload, viewer);
+    await checkViewer(store, raw, viewer);
 
-    const rows = [...new Map(filterAgenda(payload.bookings as Array<Record<string, any>>, now()).map((row) => [String(row.id), { ...row, id: String(row.id) }])).values()];
+    const payload = parseAgendaPayload(raw);
+
+    if (payload === null) {
+        return { status: 'partial', bookings: 0, people: 0 };
+    }
+
+    const rows = [...new Map(filterAgenda(payload.bookings, now()).map((row) => [String(row.id), { ...row, id: String(row.id) }])).values()];
     const ids = new Set(rows.map((row) => row.id));
     const [bookings, people, storedTasks] = await Promise.all([
         store.getAll('bookings'),
@@ -256,7 +296,7 @@ export async function warmAgenda({ store, http, viewer, agendaUrl, now = Date.no
     ]);
     const taskOps = storedTasks.flatMap((task): StoreOp[] => {
         const parents = (task.parent_booking_ids ?? []).map(String);
-        const kept = parents.filter((id: any) => ids.has(id));
+        const kept = parents.filter((id) => ids.has(id));
 
         if (kept.length === 0) {
             return [{ type: 'delete', store: 'tasks', key: task.id }];

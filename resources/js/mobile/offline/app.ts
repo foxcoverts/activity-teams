@@ -1,11 +1,13 @@
 import { acknowledgeOffline, activeGrant } from '../cache/acknowledgements.js';
 import { TransportError, createHttp } from '../cache/http.js';
+import { parseWarmMeta } from '../cache/payloads.js';
 import { metaValue, owner, prune, savedAgenda, savedBooking, savedPeople, savedPerson, savedTask } from '../cache/repository.js';
 import { SECTIONS, contactState, nextBoundary, personBoundaries, personOpenable } from '../cache/rules.js';
 import { openStore } from '../cache/store.js';
 import { initDirections } from '../directions.js';
 import { initRelatedBookings } from '../related-bookings.js';
-import { setShare } from '../share.js';
+import { setShare, type Share } from '../share.js';
+import type { SharePayload } from '../cache/payloads.js';
 import { renderBookingHtml, renderListHtml, renderMessageHtml, renderPersonHtml, renderTaskHtml } from './render.js';
 
 export const VIEWER_KEY = 'mobile.viewer';
@@ -53,11 +55,17 @@ export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer
     let error: any = null;
     let open = openSection;
 
-    const chrome = (title: any, backUrl: any, share = null) => {
+    const shareOf = (share: SharePayload | null | undefined): Share | null => (
+        share && typeof share.title === 'string' && typeof share.url === 'string'
+            ? { title: share.title, url: share.url, calendar_url: share.calendar_url, email_invite_url: share.email_invite_url }
+            : null
+    );
+
+    const chrome = (title: any, backUrl: any, share: SharePayload | null = null) => {
         const heading = doc.querySelector('[data-mobile-title]');
         const back = doc.querySelector('[data-mobile-back]');
 
-        setShare(doc, share);
+        setShare(doc, shareOf(share));
 
         if (heading) {
             heading.textContent = title;
@@ -117,7 +125,7 @@ export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer
         clearTimeout(timer);
 
         if (!currentViewer || (await owner(store)) !== currentViewer) {
-            chrome(copy.bookings, null);
+            chrome(copy.bookings ?? '', null);
             message(copy.signed_out);
 
             return;
@@ -128,8 +136,8 @@ export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer
         if (route.name === 'list') {
             const agenda = await savedAgenda(store, at);
 
-            chrome(copy.bookings, null);
-            root.innerHTML = renderListHtml({ agenda, warm: await metaValue(store, 'warm'), copy });
+            chrome(copy.bookings ?? '', null);
+            root.innerHTML = renderListHtml({ agenda, warm: parseWarmMeta(await metaValue(store, 'warm')), copy });
             schedule(agenda.map((row) => row.retain_until), at);
 
             return;
@@ -143,13 +151,13 @@ export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer
             const backUrl = parent?.url ?? bookingsUrl;
 
             if (!task) {
-                chrome(parent?.title ?? copy.bookings, backUrl);
-                message(copy.missing_task, { href: backUrl, label: parent ? parent.title : copy.back_to_bookings });
+                chrome(parent?.title ?? copy.bookings ?? '', backUrl);
+                message(copy.missing_task, { href: backUrl, label: parent ? (parent.title ?? '') : (copy.back_to_bookings ?? '') });
 
                 return;
             }
 
-            chrome(task.summary, backUrl, task.share ?? null);
+            chrome(task.summary ?? '', backUrl, task.share ?? null);
             root.innerHTML = renderTaskHtml({ task, copy });
             hideBrokenAvatars();
             initDirections(doc);
@@ -162,7 +170,7 @@ export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer
 
         if (route.name === 'booking') {
             if (!booking) {
-                chrome(copy.bookings, bookingsUrl);
+                chrome(copy.bookings ?? '', bookingsUrl);
                 message(copy.missing_booking, { href: bookingsUrl, label: copy.back_to_bookings ?? '' });
 
                 return;
@@ -170,7 +178,7 @@ export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer
 
             const people = await savedPeople(store, route.bookingId, at);
 
-            chrome(booking.title, bookingsUrl, booking.share ?? null);
+            chrome(booking.title ?? '', bookingsUrl, booking.share ?? null);
             root.innerHTML = renderBookingHtml({ booking, people, now: at, copy });
             hideBrokenAvatars();
             initDirections(doc);
@@ -185,8 +193,8 @@ export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer
         if (!booking || !person || !personOpenable(person, at)) {
             const backUrl = booking?.url ?? bookingsUrl;
 
-            chrome(booking?.title ?? copy.bookings, backUrl);
-            message(copy.missing_person, { href: backUrl, label: booking ? booking.title : copy.back_to_bookings });
+            chrome(booking?.title ?? copy.bookings ?? '', backUrl);
+            message(copy.missing_person, { href: backUrl, label: booking ? (booking.title ?? '') : (copy.back_to_bookings ?? '') });
 
             if (booking && person) {
                 schedule(personBoundaries(person, []), at);
@@ -197,8 +205,16 @@ export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer
 
         const grants = await grantsFor(currentViewer, String(person.id), at);
 
-        chrome(person.name, booking.url);
-        root.innerHTML = renderPersonHtml({ person, grants, timezone: booking.timezone, now: at, copy, error, openSection: open });
+        chrome(person.name ?? '', booking.url ?? bookingsUrl);
+        root.innerHTML = renderPersonHtml({
+            person,
+            grants: { phone: grants.phone ?? null, emergency: grants.emergency ?? null },
+            timezone: booking.timezone ?? undefined,
+            now: at,
+            copy,
+            error,
+            openSection: open,
+        });
         hideBrokenAvatars();
         schedule(personBoundaries(person, [grants.phone, grants.emergency]), at);
     }

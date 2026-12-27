@@ -29,7 +29,7 @@ function routes(overrides = {}) {
     };
 }
 
-async function warmed(http: any, now = EVENING_BEFORE, store = createMemoryStore()) {
+async function warmed(http: ReturnType<typeof fakeHttp>, now = EVENING_BEFORE, store = createMemoryStore()) {
     await claimOwner(store, VIEWER);
     const result = await warmAgenda({ store, http, viewer: VIEWER, agendaUrl: '/m/data/bookings', now: () => now });
 
@@ -41,7 +41,7 @@ describe('warmAgenda', () => {
         const { store, result } = await warmed(fakeHttp(routes()));
 
         expect(result).toEqual({ status: 'complete', bookings: 1, people: 1 });
-        expect(store.dump('people')[0].contact.emergency.phone).toBe('07111111222');
+        expect(store.dump('people')[0]?.contact?.emergency?.phone).toBe('07111111222');
         expect(await savedPerson(store, BOOKING, LEAD, EVENING_BEFORE)).not.toBeNull();
     });
 
@@ -104,7 +104,7 @@ describe('warmAgenda', () => {
 
         expect(result.status).toBe('partial');
         expect(store.dump('people')).toHaveLength(1);
-        expect(store.dump('meta').find((row) => row.key === 'warm').value.status).toBe('partial');
+        expect((store.dump('meta').find((row) => row.key === 'warm')?.value as { status?: string } | undefined)?.status).toBe('partial');
     });
 
     it('reports partial when the offline shell is not cached', async () => {
@@ -142,8 +142,8 @@ describe('warmAgenda', () => {
     it('ignores a slow response from a superseded warm', async () => {
         const store = createMemoryStore();
         await claimOwner(store, VIEWER);
-        let release;
-        const gate = new Promise((resolve) => {
+        let release: (() => void) | undefined;
+        const gate = new Promise<void>((resolve) => {
             release = resolve;
         });
         const slow = fakeHttp(routes({
@@ -157,10 +157,10 @@ describe('warmAgenda', () => {
         const first = warmAgenda({ store, http: slow, viewer: VIEWER, agendaUrl: '/m/data/bookings', now: () => EVENING_BEFORE });
         await new Promise((resolve) => setTimeout(resolve, 0));
         await warmAgenda({ store, http: fakeHttp(routes()), viewer: VIEWER, agendaUrl: '/m/data/bookings', now: () => EVENING_BEFORE });
-        (release as any)();
+        release?.();
 
         expect((await first).status).toBe('superseded');
-        expect(store.dump('people')[0].name).toBe('Lee Lead');
+        expect(store.dump('people')[0]?.name).toBe('Lee Lead');
     });
 });
 
@@ -188,7 +188,18 @@ describe('warmBooking', () => {
 describe('claimOwner', () => {
     it('clears private data but keeps unsent audit when the viewer changes', async () => {
         const { store } = await warmed(fakeHttp(routes()));
-        await store.batch([{ type: 'put', store: 'audit', value: { id: 'event-1', viewer: VIEWER } }]);
+        await store.batch([{
+            type: 'put',
+            store: 'audit',
+            value: {
+                id: 'event-1',
+                viewer: VIEWER,
+                booking_id: BOOKING,
+                subject_id: LEAD,
+                section: 'emergency_contact',
+                acknowledged_at: '2026-11-09T20:00:00.000Z',
+            },
+        }]);
 
         expect(await claimOwner(store, 'viewer-2')).toBe(true);
         expect(store.dump('agenda')).toEqual([]);
@@ -214,27 +225,57 @@ describe('prune', () => {
     it('purges a closed section even under an active grant', async () => {
         const { store } = await warmed(fakeHttp(routes()));
         const person = store.dump('people')[0];
+        expect(person).toBeDefined();
         await store.batch([{
             type: 'put',
             store: 'people',
-            value: { ...person, retain_until: '2026-11-12T00:00:00+00:00', contact: { ...person.contact, emergency: { ...person.contact.emergency, visible_until: '2026-11-10T12:00:00+00:00' } } },
+            value: { ...person!, retain_until: '2026-11-12T00:00:00+00:00', contact: { ...person!.contact, emergency: { ...person!.contact?.emergency, visible_until: '2026-11-10T12:00:00+00:00' } } },
         }, {
             type: 'put',
             store: 'grants',
-            value: { key: `${VIEWER}:${LEAD}:emergency_contact`, granted_at: at('2026-11-10T11:50:00Z'), expires_at: at('2026-11-10T12:20:00Z') },
+            value: {
+                key: `${VIEWER}:${LEAD}:emergency_contact`,
+                viewer: VIEWER,
+                subject_id: LEAD,
+                section: 'emergency_contact',
+                granted_at: at('2026-11-10T11:50:00Z'),
+                expires_at: at('2026-11-10T12:20:00Z'),
+            },
         }]);
 
         await prune(store, at('2026-11-10T12:00:00Z'));
 
-        expect((await store.get('people', personKey(BOOKING, LEAD))).contact.emergency).toBeNull();
+        expect((await store.get('people', personKey(BOOKING, LEAD)))?.contact?.emergency).toBeNull();
         expect(store.dump('grants')).toHaveLength(1);
     });
 
     it('deletes spent grants and never touches audit', async () => {
         const store = createMemoryStore();
         await store.batch([
-            { type: 'put', store: 'grants', value: { key: 'g', granted_at: at('2026-11-10T08:00:00Z'), expires_at: at('2026-11-10T08:30:00Z') } },
-            { type: 'put', store: 'audit', value: { id: 'event-1' } },
+            {
+                type: 'put',
+                store: 'grants',
+                value: {
+                    key: 'g',
+                    viewer: VIEWER,
+                    subject_id: LEAD,
+                    section: 'emergency_contact',
+                    granted_at: at('2026-11-10T08:00:00Z'),
+                    expires_at: at('2026-11-10T08:30:00Z'),
+                },
+            },
+            {
+                type: 'put',
+                store: 'audit',
+                value: {
+                    id: 'event-1',
+                    viewer: VIEWER,
+                    booking_id: BOOKING,
+                    subject_id: LEAD,
+                    section: 'emergency_contact',
+                    acknowledged_at: '2026-11-10T08:00:00.000Z',
+                },
+            },
         ]);
 
         await prune(store, at('2026-11-10T08:30:00Z'));
@@ -267,9 +308,9 @@ describe('warming booking tasks', () => {
 
         expect(result.status).toBe('complete');
         expect(store.dump('tasks')).toHaveLength(1);
-        expect(store.dump('tasks')[0].id).toBe(TASK);
-        expect(store.dump('tasks')[0].parent_booking_ids).toEqual([BOOKING]);
-        expect(store.dump('tasks')[0].summary).toBe('Check ropes');
+        expect(store.dump('tasks')[0]?.id).toBe(TASK);
+        expect(store.dump('tasks')[0]?.parent_booking_ids).toEqual([BOOKING]);
+        expect(store.dump('tasks')[0]?.summary).toBe('Check ropes');
     });
 
     it('stores a task once when two warmed bookings share it', async () => {
@@ -290,7 +331,7 @@ describe('warming booking tasks', () => {
         const { store } = await warmed(http);
 
         expect(store.dump('tasks')).toHaveLength(1);
-        expect([...store.dump('tasks')[0].parent_booking_ids].sort()).toEqual([BOOKING, BOOKING_TWO].sort());
+        expect([...(store.dump('tasks')[0]?.parent_booking_ids ?? [])].sort()).toEqual([BOOKING, BOOKING_TWO].sort());
     });
 
     it('prunes a task when its last parent booking leaves the horizon', async () => {
@@ -329,6 +370,6 @@ describe('warming booking tasks', () => {
 
         expect(store.dump('bookings').map((row) => row.id)).toEqual([BOOKING_TWO]);
         expect(store.dump('tasks')).toHaveLength(1);
-        expect(store.dump('tasks')[0].parent_booking_ids).toEqual([BOOKING_TWO]);
+        expect(store.dump('tasks')[0]?.parent_booking_ids).toEqual([BOOKING_TWO]);
     });
 });

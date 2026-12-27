@@ -143,7 +143,7 @@ function renderRow(booking: any) {
     </li>`;
 }
 
-export function renderBookingsList(root: HTMLElement, payload: { bookings: Array<Record<string, unknown>> }, copy: { emptyHtml: string, leadLabel: string }) {
+export function renderBookingsList(root: HTMLElement, payload: { bookings: Array<Record<string, unknown> | import('./cache/payloads.js').AgendaRow> }, copy: { emptyHtml: string, leadLabel: string }) {
     const bookings = Array.isArray(payload.bookings) ? payload.bookings : [];
 
     if (bookings.length === 0) {

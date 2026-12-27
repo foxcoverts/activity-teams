@@ -26,10 +26,15 @@ export class HttpError extends Error {
     }
 }
 
+export type HttpClient = {
+    getJson(url: string): Promise<unknown>;
+    postJson(url: string, body: unknown, csrfToken: string): Promise<unknown>;
+};
+
 /** Same-origin JSON requests for `/m/data/*`. Never cached by the browser or the worker. */
-export function createHttp(fetchImpl: typeof fetch = (...args) => globalThis.fetch(...args)) {
-    async function send(url: string, init: RequestInit = {}) {
-        let response;
+export function createHttp(fetchImpl: typeof fetch = (...args) => globalThis.fetch(...args)): HttpClient {
+    async function send(url: string, init: RequestInit = {}): Promise<unknown> {
+        let response: Response;
 
         try {
             response = await fetchImpl(url, {
@@ -50,13 +55,13 @@ export function createHttp(fetchImpl: typeof fetch = (...args) => globalThis.fet
             throw new HttpError(response.redirected ? 401 : response.status);
         }
 
-        return response.json();
+        const body: unknown = await response.json();
+
+        return body;
     }
 
     return {
-
         getJson: (url: string) => send(url, { method: 'GET' }),
-
         postJson: (url: string, body: unknown, csrfToken: string) => send(url, {
             method: 'POST',
             body: JSON.stringify(body),
