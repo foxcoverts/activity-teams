@@ -35,7 +35,7 @@ description:
 ## Data and offline
 
 - Reads for the phone go through session-authenticated JSON at `/m/data/...`, the same payload online and offline. Add a data route per screen rather than a parallel Blade-only shape. `/m/api/ok` is the reconnect probe; it returns the viewer id and a CSRF token.
-- The service worker (`public/sw.js`) precaches only the non-personalised `/m/offline` shell and its build assets. Never cache `/m/data/*`, `/m/api/ok`, authenticated HTML or avatars. Only a transport failure on `/m`, `/m/bookings`, a booking or a booking person serves the shell. HTTP error responses are never replaced.
+- The service worker (`public/sw.js`) precaches only the non-personalised `/m/offline` shell and its build assets. Never cache `/m/data/*`, `/m/api/ok`, authenticated HTML or avatars. Only a transport failure on `/m`, `/m/bookings`, a booking, a booking person or a warmed task (`/m/tasks/{id}`) serves the shell. HTTP error responses are never replaced. `/m/tasks` is not a shell route.
 - `/site.webmanifest` and `/offline.html` are Laravel routes without a session, not static files, so they can use the configured app name (`config('mobile.app_name')`). The worker re-caches them only when its `?v=` version changes, which includes a hash of the names. Keep the manifest `id` as `/m`.
 - The server decides what may be warmed: `can_warm`, `BookingAttendancePolicy::warmPhone` / `warmEmergencyContact` and `BookingPersonAccess::mayWarm`, plus `warm_from` / `retain_until` and per-section `visible_from` / `visible_until`. The client only compares instants. Do not move these decisions into JavaScript.
 - An authoritative refresh replaces snapshots; it never merges them. 403 or 404 evicts that branch. A transport failure is not an empty agenda.
@@ -48,13 +48,13 @@ description:
 
 - When changing a member-facing booking, inbox, person or home feature in Filament, check the `/m` equivalent. Booking screens aim for data parity: facts, guest list, gated contact, lead roster, respond, and the same snapshot offline.
 - `MobileHomePresenter` adapts `MemberDashboard` and `DebriefCatchUp`. Home sections follow the Filament member dashboard's order and rules.
-- Keep `resources/js/mobile/offline/render.js` markup in step with the booking and person Blade views, and `bookings-list.js` / `inbox-list.js` in step with their Blade rows.
+- Keep `resources/js/mobile/offline/render.js` markup in step with the booking, person and task Blade views, and `bookings-list.js` / `inbox-list.js` in step with their Blade rows.
 - Comment threads are polymorphic. Read them through `App\Support\CommentThread` and present them with `App\Support\Mobile\CommentThreadPresenter`. Include `resources/views/mobile/partials/comments.blade.php` with that payload. Edit and remove act on the open comment; remove confirms in a sheet. Post through `PostCommentAction`; edit and remove through `UpdateCommentAction` and `RemoveCommentAction`. `/m` write routes for edit and remove are comment-scoped so a later commentable screen can reuse them.
 - When a `/m` screen ships or changes scope, update the status, slices and action map in `docs/mobile-pwa.md`.
 
 ## Tests
 
-- PHP: the `tests/Feature/Mobile*Test.php` files (shell, data payloads, detail, comments, person snapshot, respond, acknowledgement sync, auto-switch, URL equivalence, news, qualifications, keys and pass key) plus `PwaShellTest`, `OpenOnMobileLinkTest` and `OpenAppMenuItemTest`. Unit tests cover `MobileUrl`, `CommentThread`, `PhoneUserAgent`, `ChipTone` and `SelectOption`.
+- PHP: the `tests/Feature/Mobile*Test.php` files (shell, data payloads, detail, comments, related lists, person snapshot, respond, acknowledgement sync, auto-switch, URL equivalence, news, qualifications, keys and pass key) plus `PwaShellTest`, `OpenOnMobileLinkTest` and `OpenAppMenuItemTest`. Unit tests cover `MobileUrl`, `CommentThread`, `PhoneUserAgent`, `ChipTone`, `SelectOption`, `RelatedBookingList`, `BookingTaskList` and `TaskRelatedBookingList`.
 - JavaScript: colocated `*.test.js` files under `resources/js/mobile/`, including `navigate.test.js`, run with `vendor/bin/sail npm test`.
 - Real offline, install and service worker behaviour needs HTTPS on the phone, through a tunnel or mkcert. Plain LAN HTTP is fine for layout and online flows. See "Local phone testing" in the doc.
 
@@ -82,12 +82,18 @@ For `/m` Blade and `resources/js/mobile/*`. Prefer these over rescanning sibling
 - Section headings: `text-sm font-semibold` (same colours).
 - Field / day labels: `text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400`.
 - Body / secondary: `text-sm text-zinc-600|700 dark:text-zinc-300|400`.
+- People shown by name get their avatar, including fact fields such as Assignee, Lead instructor and Completed by (`<x-mobile.person-fact>`). Leave the avatar off only when the person is already in a chip that cannot show one.
 - In-app text links: `text-sky-700 hover:text-sky-600 dark:text-sky-400 dark:hover:text-sky-300`. Primary buttons: `bg-sky-600` (respond / ack).
 - Push affordance: `heroicon-o-chevron-right` (`size-5`, zinc-400/500). Disclosure summaries: same chevron with `group-open/…:rotate-90`.
 
 **Lists & disclosure**
 
 - Stacked rows / sections: outer `space-y-6`; section blocks `space-y-3`; chip rows `flex flex-wrap gap-2`.
+- Task row titles sit in a `min-h-7` band so they middle-align with the leading complete circle or assignee avatar. Keep chips below that band.
+- Task priority is the enum icon before the title, matching Filament: `filament.tasks.priority-icon` on the full site, `mobile.partials.enum-icon` on `/m`. The label is the tooltip and `sr-only` text. Do not add a priority chip. Booking task rows use the same title icon.
+- When a list task is in process, show that status icon after the title. Keep due, venue, team, assignee and the viewer's response as chips. Home uses the same `task-rows` partial. Keep `TaskListPresenter` JSON in step with the Blade.
+- Booking and task **Change your response** sheets use the enum icon with the response colour (`text-emerald-600`, `text-amber-500`, `text-rose-600`). First-response buttons keep the filled colour and the same icon.
+- Back from a task opened from a booking returns to that booking. Otherwise Back opens `/m/tasks` (Assigned) when that list would show the task, or `/m/tasks?scope=all` when only All would show it.
 - Grouped lists inside a panel: `divide-y divide-zinc-200 dark:divide-white/10`.
 - Contact / quals `<details>`: start **closed**; no open background that matches the page. Contact PII stays behind US-58 gates (copy + checkbox already on person).
 
@@ -111,6 +117,7 @@ For `/m` Blade and `resources/js/mobile/*`. Prefer these over rescanning sibling
 
 - Layout: `resources/views/components/mobile/layout.blade.php`
 - Chip: `resources/views/components/mobile/chip.blade.php` + `App\Support\Mobile\ChipTone`
+- Person fact: `resources/views/components/mobile/person-fact.blade.php`
 - Select: `resources/views/components/mobile/select.blade.php` + `App\Support\Mobile\SelectOption` (see Pickers)
 - Shell CSS: `resources/css/mobile.css` (chips, PTR, navigation progress, view transitions, attendance bars)
 - In-place navigation: `resources/js/mobile/navigate.js`

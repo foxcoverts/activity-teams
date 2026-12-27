@@ -1,4 +1,4 @@
-import { DECLINED_ICON, ICONS, attendanceIcon, chip, escapeHtml, renderBookingsList } from '../bookings-list.js';
+import { DECLINED_ICON, ICONS, attendanceIcon, chip, escapeHtml, renderBookingsList, taskPriorityIcon, taskResponseIcon, taskStatusIcon } from '../bookings-list.js';
 import { SECTIONS, contactState, instant, personOpenable } from '../cache/rules.js';
 
 const PHONE_ICON = '<svg class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z"/></svg>';
@@ -12,6 +12,7 @@ const LABEL = 'text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:
 const LINK = 'inline-flex items-center gap-2 font-medium text-sky-700 hover:text-sky-600 dark:text-sky-400 dark:hover:text-sky-300';
 const MUTED = 'text-sm text-zinc-600 dark:text-zinc-400';
 const MARKDOWN = 'space-y-2 text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 [&_p]:my-0 [&_ul]:my-0 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5 [&_ol]:my-0 [&_ol]:list-decimal [&_ol]:space-y-1.5 [&_ol]:pl-5 [&_li]:my-0';
+const TASK_CHEVRON = ICONS.chevron.replace('mt-0.5 ', '');
 
 const tel = (number) => `tel:${String(number ?? '').replace(/[^\d+]/g, '')}`;
 
@@ -37,6 +38,14 @@ function avatar(person, size) {
 
 function notice(text) {
     return `<p class="rounded-xl border border-zinc-950/5 bg-white px-3 py-2 text-sm text-zinc-700 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-300" role="status">${escapeHtml(text)}</p>`;
+}
+
+function personField(label, name, avatarUrl, extra = '') {
+    if (!name) {
+        return '';
+    }
+
+    return `<div class="text-sm text-zinc-700 dark:text-zinc-300"><p class="${LABEL}">${escapeHtml(label)}</p><div class="mt-2 flex items-center gap-2">${avatar({ name, avatar_url: avatarUrl }, 8)}<p class="min-w-0">${escapeHtml(name)}${extra}</p></div></div>`;
 }
 
 function bookingStatusIcon(status) {
@@ -172,14 +181,146 @@ export function renderBookingHtml({ booking, people, now, copy }) {
             ${where}
             ${field(copy.audience, booking.audience_name)}
             ${field(copy.group, booking.group_name)}
-            ${field(copy.lead, booking.lead_instructor_name)}
+            ${personField(copy.lead, booking.lead_instructor_name, booking.lead_instructor_avatar_url)}
             ${markdown(copy.notes, booking.notes_html)}
             ${markdown(copy.lead_notes, booking.lead_instructor_notes_html)}
         </section>
         ${booking.can_respond && !ended ? responseHtml(booking.own_response, copy) : ''}
         ${guests}
         ${booking.comments ? commentsHtml(booking.comments, copy) : ''}
+        ${booking.tasks ? bookingTasksHtml(booking.tasks, copy) : ''}
+        ${booking.related_bookings ? relatedBookingsHtml(booking.related_bookings, copy) : ''}
         ${booking.debrief ? debriefHtml(booking.debrief, copy) : ''}
+    </div>`;
+}
+
+function taskLeadingHtml(task, copy) {
+    if (task.assignee_avatar_url && task.assignee_name) {
+        const label = String(copy.assigned_to ?? '').replace(':name', task.assignee_name);
+
+        return `<div class="flex items-start pt-3 pl-3">
+            <span class="relative inline-flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-zinc-100 text-[10px] font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300" title="${escapeHtml(label)}">
+                <span aria-hidden="true">${escapeHtml(initials(task.assignee_name))}</span>
+                <img data-mobile-avatar src="${escapeHtml(task.assignee_avatar_url)}" alt="${escapeHtml(label)}" class="absolute inset-0 size-full object-cover" loading="lazy">
+            </span>
+        </div>`;
+    }
+
+    return `<div class="flex items-start pt-3 pl-3">
+        <span class="flex size-7 shrink-0 items-center justify-center rounded-full border-2 border-zinc-300 dark:border-zinc-600" aria-hidden="true"></span>
+    </div>`;
+}
+
+function enumIconHtml(iconSvg, label, tone) {
+    if (!iconSvg || !label) {
+        return '';
+    }
+
+    const style = tone?.fg && tone?.fg_dark
+        ? ` style="--mobile-chip-fg:${escapeHtml(tone.fg)};--mobile-chip-fg-dark:${escapeHtml(tone.fg_dark)}"`
+        : '';
+
+    return `<span class="mobile-enum-icon inline-flex shrink-0" title="${escapeHtml(label)}"${style}>${iconSvg.replace('size-3.5', 'size-4')}<span class="sr-only">${escapeHtml(label)}</span></span>`;
+}
+
+function bookingTasksHtml(tasks, copy) {
+    const items = Array.isArray(tasks.items) ? tasks.items : [];
+
+    return `<details data-mobile-booking-tasks class="group overflow-hidden ${CARD} open:shadow-sm"${tasks.open ? ' open' : ''}>
+        <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 text-sm font-medium text-zinc-950 marker:content-none dark:text-white [&::-webkit-details-marker]:hidden">
+            ${DISCLOSURE}
+            <span class="min-w-0 flex-1">${escapeHtml(tasks.summary)}</span>
+        </summary>
+        <ul class="divide-y divide-zinc-200 border-t border-zinc-200 dark:divide-white/10 dark:border-white/10">
+            ${items.map((task) => {
+                const showAssigneeChip = Boolean(task.assignee_name) && Boolean(task.can_complete) && !task.assigned_to_viewer;
+                const chips = [
+                    task.overdue ? chip('', copy.overdue, task.overdue_tone) : '',
+                    showAssigneeChip ? chip('', task.assignee_name) : '',
+                ].join('');
+
+                return `<li class="flex items-stretch">
+                    ${taskLeadingHtml(task, copy)}
+                    <a href="${escapeHtml(task.url)}" data-mobile-nav="push" data-mobile-prefetch="never" class="flex min-w-0 flex-1 items-start gap-2 px-3 py-3 transition-colors hover:bg-zinc-50 dark:hover:bg-white/5">
+                        <div class="min-w-0 flex-1 space-y-2">
+                            <div class="flex min-h-7 items-center gap-2">${enumIconHtml(taskPriorityIcon(task.priority), task.priority_label, task.priority_tone)}<p class="min-w-0 text-sm font-semibold text-zinc-950 dark:text-white">${escapeHtml(task.summary)}</p></div>
+                            ${chips ? `<div class="flex flex-wrap items-center gap-2">${chips}</div>` : ''}
+                        </div>
+                        <span class="flex h-7 shrink-0 items-center">${TASK_CHEVRON}</span>
+                    </a>
+                </li>`;
+            }).join('')}
+        </ul>
+    </details>`;
+}
+
+function relatedBookingsHtml(related, copy) {
+    const items = Array.isArray(related.items) ? related.items : [];
+    const hiddenPast = Number(related.hidden_past_count ?? 0);
+    const upcomingEmpty = hiddenPast > 0 && items.every((item) => item.past);
+
+    return `<details data-mobile-related-bookings class="group overflow-hidden ${CARD} open:shadow-sm">
+        <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 text-sm font-medium text-zinc-950 marker:content-none dark:text-white [&::-webkit-details-marker]:hidden">
+            ${DISCLOSURE}
+            <span class="min-w-0 flex-1">${escapeHtml(related.summary)}</span>
+        </summary>
+        <div class="border-t border-zinc-200 dark:border-white/10">
+            ${hiddenPast > 0
+                ? `<div class="px-3 pt-3"><button type="button" data-mobile-show-past class="text-sm font-medium text-sky-700 hover:text-sky-600 dark:text-sky-400 dark:hover:text-sky-300"><span data-mobile-show-past-label>${escapeHtml(copy.show_past)}</span><span data-mobile-hide-past-label hidden>${escapeHtml(copy.hide_past)}</span></button></div>`
+                : ''}
+            <ul class="divide-y divide-zinc-200 dark:divide-white/10">
+                ${items.map((item) => `<li${item.past ? ' data-mobile-past-booking hidden' : ''}>
+                    <a href="${escapeHtml(item.url)}" data-mobile-nav="push" class="flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-zinc-50 dark:hover:bg-white/5">
+                        <p class="min-w-0 flex-1 text-sm font-medium text-zinc-950 dark:text-white">${escapeHtml(item.label)}${item.past ? ` <span class="font-normal text-zinc-500 dark:text-zinc-400">(${escapeHtml(copy.past)})</span>` : ''}</p>
+                        ${ICONS.chevron}
+                    </a>
+                </li>`).join('')}
+            </ul>
+            ${upcomingEmpty ? `<p class="${MUTED} px-3 py-3" data-mobile-no-upcoming>${escapeHtml(copy.no_upcoming)}</p>` : ''}
+        </div>
+    </details>`;
+}
+
+/**
+ * @param {{ task: Record<string, any>, copy: Record<string, string> }} data
+ */
+export function renderTaskHtml({ task, copy }) {
+    const chips = [
+        chip(taskStatusIcon(task.status, task.overdue), task.overdue ? copy.overdue : task.status_label, task.status_tone),
+        task.team_name ? chip(ICONS.team, task.team_name, task.team_chip) : '',
+        task.own_response_label ? chip(taskResponseIcon(task.own_response), task.own_response_label, task.own_response_tone) : '',
+    ].join('');
+    const field = (label, value) => (value
+        ? `<div class="text-sm text-zinc-700 dark:text-zinc-300"><p class="${LABEL}">${escapeHtml(label)}</p><p>${escapeHtml(value)}</p></div>`
+        : '');
+    const addressLines = Array.isArray(task.address_lines) ? task.address_lines : [];
+    const whereText = `<div class="min-w-0 space-y-1 text-sm text-zinc-700 dark:text-zinc-300">
+            <p class="${LABEL}">${escapeHtml(copy.where)}</p>
+            ${task.location_name ? `<p class="font-medium">${escapeHtml(task.location_name)}</p>` : ''}
+            ${addressLines.map((line) => `<p>${escapeHtml(line)}</p>`).join('')}
+        </div>`;
+    const directionsAttrs = `href="${escapeHtml(task.directions?.google ?? '')}" target="_blank" rel="noopener" data-mobile-directions data-directions="${escapeHtml(JSON.stringify(task.directions))}" data-directions-address="${escapeHtml([task.location_name, ...addressLines].filter(Boolean).join(', '))}"`;
+    const whereBlock = task.directions?.google
+        ? `<a ${directionsAttrs} class="flex items-start justify-between gap-3 ${DIRECTIONS_ROW}">${whereText}<span class="mt-0.5 shrink-0 text-zinc-400 dark:text-zinc-500">${MAP_ICON}<span class="sr-only">${escapeHtml(copy.directions)}</span></span></a>`
+        : `<div class="flex items-start justify-between gap-3">${whereText}</div>`;
+    const where = task.location_name || addressLines.length > 0 ? whereBlock : '';
+
+    return `<div class="space-y-6" data-mobile-offline-task="${escapeHtml(task.id)}">
+        ${notice(copy.offline_note)}
+        <section class="space-y-3 ${CARD} p-4">
+            <div class="flex items-center gap-2">${enumIconHtml(taskPriorityIcon(task.priority), task.priority_label, task.priority_tone)}<p class="min-w-0 flex-1 text-base font-semibold text-zinc-950 dark:text-white">${escapeHtml(task.summary)}</p></div>
+            <div class="flex flex-wrap items-center gap-2">${chips}</div>
+            ${task.notes_html ? `<div class="space-y-2"><p class="${LABEL}">${escapeHtml(copy.notes)}</p><div class="${MARKDOWN}">${task.notes_html}</div></div>` : ''}
+            ${where}
+            ${field(copy.started, task.started_label)}
+            ${field(copy.due, task.due_label)}
+            ${field(copy.completed, task.completed_label)}
+            ${personField(copy.assignee, task.assignee_name, task.assignee_avatar_url)}
+        </section>
+        ${task.can_respond ? notice(copy.respond_offline) : ''}
+        ${task.can_complete ? notice(copy.complete_offline) : ''}
+        ${task.comments ? commentsHtml(task.comments, copy) : ''}
+        ${task.related_bookings ? relatedBookingsHtml(task.related_bookings, copy) : ''}
     </div>`;
 }
 
@@ -254,7 +395,7 @@ function debriefHtml(debrief, copy) {
                 ? `<div class="space-y-1"><dt class="${LABEL}">${escapeHtml(copy.equipment_used)}</dt><dd class="flex flex-wrap gap-2">${equipment.map((name) => chip('', name)).join('')}</dd></div>`
                 : ''}
             ${item(copy.completed, escapeHtml(debrief.completed_at_label))}
-            ${debrief.completed_by_name ? item(copy.completed_by, `${escapeHtml(debrief.completed_by_name)}${role}`) : ''}
+            ${debrief.completed_by_name ? `<div><dt class="${LABEL}">${escapeHtml(copy.completed_by)}</dt><dd class="mt-2 flex items-center gap-2">${avatar({ name: debrief.completed_by_name, avatar_url: debrief.completed_by_avatar_url }, 8)}<span class="min-w-0">${escapeHtml(debrief.completed_by_name)}${role}</span></dd></div>` : ''}
         </dl>
     </details>`;
 }

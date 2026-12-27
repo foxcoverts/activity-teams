@@ -150,12 +150,60 @@ export async function savedPerson(store, bookingId, personId, now) {
  */
 export async function evictBooking(store, bookingId, guard = null) {
     const people = (await store.getAll('people')).filter((person) => person.booking_id === bookingId);
+    const tasks = await store.getAll('tasks');
 
     return store.batch([
         { type: 'delete', store: 'agenda', key: bookingId },
         { type: 'delete', store: 'bookings', key: bookingId },
         ...people.map((person) => ({ type: 'delete', store: 'people', key: person.key })),
+        ...taskOpsAfterDroppingParent(tasks, bookingId),
     ], guard);
+}
+
+/**
+ * @param {Store} store
+ * @param {string} taskId
+ * @param {number} now
+ */
+export async function savedTask(store, taskId, now) {
+    const task = await store.get('tasks', taskId);
+
+    if (!task) {
+        return null;
+    }
+
+    const parents = Array.isArray(task.parent_booking_ids) ? task.parent_booking_ids : [];
+
+    for (const bookingId of parents) {
+        if (await savedBooking(store, String(bookingId), now)) {
+            return task;
+        }
+    }
+
+    return null;
+}
+
+/**
+ * @param {Array<Record<string, any>>} tasks
+ * @param {string} bookingId
+ * @returns {import('./schema.js').StoreOp[]}
+ */
+export function taskOpsAfterDroppingParent(tasks, bookingId) {
+    const ops = [];
+
+    for (const task of tasks) {
+        const parents = (Array.isArray(task.parent_booking_ids) ? task.parent_booking_ids : [])
+            .map(String)
+            .filter((id) => id !== String(bookingId));
+
+        if (parents.length === 0 && (task.parent_booking_ids ?? []).map(String).includes(String(bookingId))) {
+            ops.push({ type: 'delete', store: 'tasks', key: task.id });
+        } else if (parents.length !== (task.parent_booking_ids ?? []).length) {
+            ops.push({ type: 'put', store: 'tasks', value: { ...task, parent_booking_ids: parents } });
+        }
+    }
+
+    return ops;
 }
 
 /**
@@ -167,16 +215,18 @@ export async function evictBooking(store, bookingId, guard = null) {
  * @param {number} now
  */
 export async function prune(store, now) {
-    const [agenda, bookings, people, grants] = await Promise.all([
+    const [agenda, bookings, people, tasks, grants] = await Promise.all([
         store.getAll('agenda'),
         store.getAll('bookings'),
         store.getAll('people'),
+        store.getAll('tasks'),
         store.getAll('grants'),
     ]);
 
     const keep = new Set(agenda.filter((row) => bookingInHorizon(row, now)).map((row) => String(row.id)));
     const ops = [];
     const rewrites = [];
+    const taskRewrites = [];
 
     for (const row of agenda) {
         if (!keep.has(String(row.id))) {
@@ -204,6 +254,17 @@ export async function prune(store, now) {
         }
     }
 
+    for (const task of tasks) {
+        const parents = (Array.isArray(task.parent_booking_ids) ? task.parent_booking_ids : []).map(String);
+        const kept = parents.filter((id) => keep.has(id));
+
+        if (kept.length === 0) {
+            ops.push({ type: 'delete', store: 'tasks', key: task.id });
+        } else if (kept.length !== parents.length) {
+            taskRewrites.push({ ...task, parent_booking_ids: kept });
+        }
+    }
+
     for (const grant of grants) {
         if (!grantActive(grant, now)) {
             ops.push({ type: 'delete', store: 'grants', key: grant.key });
@@ -219,6 +280,13 @@ export async function prune(store, now) {
         await store.batch(
             [{ type: 'put', store: 'people', value: person }],
             { requires: [{ store: 'people', key: person.key }] },
+        );
+    }
+
+    for (const task of taskRewrites) {
+        await store.batch(
+            [{ type: 'put', store: 'tasks', value: task }],
+            { requires: [{ store: 'tasks', key: task.id }] },
         );
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Mobile;
 
+use App\Enums\TaskStatus;
 use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
@@ -100,14 +101,25 @@ final readonly class TaskListPresenter
             'venue_name' => $task->venue?->name,
             'team_name' => $task->team?->name,
             'team_color' => $task->team?->brandColor()->getColor(),
+            'priority' => $task->priority->value,
+            'priority_label' => $task->priority->getLabel(),
+            'priority_color' => $task->priority->getColor(),
+            'priority_icon' => $task->priority->getIcon(),
+            'status' => $task->status->value,
+            'status_label' => $task->status->getLabel(),
+            'status_color' => $task->status->getColor(),
+            'status_icon' => $task->status->getIcon(),
+            'show_status' => $task->status === TaskStatus::InProcess,
             'response_label' => $response?->getLabel(),
             'response_color' => $response?->getColor(),
+            'response_icon' => $response?->getIcon(),
             'assignee_label' => $showAssignee
                 ? ($assignee instanceof User ? $assignee->name : __('Unassigned'))
                 : null,
+            'assignee_name' => $assignee instanceof User ? $assignee->name : null,
+            'assignee_avatar_url' => $assignee instanceof User ? Avatars::userUrl($assignee, 64) : null,
             'can_complete' => $this->viewer->can('complete', $task),
             'complete_url' => route('mobile.task.complete', $task),
-            'status' => $task->status->value,
             'url' => route('mobile.task', $task),
             'external' => false,
         ];

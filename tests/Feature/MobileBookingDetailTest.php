@@ -12,6 +12,7 @@ use App\Models\BookingDebrief;
 use App\Models\Team;
 use App\Models\User;
 use App\Models\Venue;
+use App\Support\Avatars;
 use App\Support\Mobile\MobileUrl;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Date;
@@ -27,10 +28,12 @@ final class MobileBookingDetailTest extends TestCase
 
         $member = User::factory()->teamMember()->create();
         $team = $member->teams()->firstOrFail();
+        $lead = User::factory()->teamMember($team)->create(['name' => 'Lee Lead']);
         $booking = Booking::factory()->forTeam($team)->confirmed()->create([
             'start_at' => '2026-12-01 09:30:00',
             'end_at' => '2026-12-01 11:30:00',
             'notes' => 'Bring kit.',
+            'lead_instructor_id' => $lead->getKey(),
         ]);
         $booking->attendees()->attach($member->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
 
@@ -40,6 +43,8 @@ final class MobileBookingDetailTest extends TestCase
             ->assertOk()
             ->assertSeeHtml($booking->activityTitle())
             ->assertSeeHtml('Bring kit.')
+            ->assertSee('Lee Lead')
+            ->assertSeeHtml(str_replace('&', '&amp;', Avatars::userUrl($lead, 64)))
             ->assertSeeHtml(__('Guest list'))
             ->assertSeeHtml($member->name)
             ->assertSeeHtml('<details')
@@ -51,6 +56,7 @@ final class MobileBookingDetailTest extends TestCase
     {
         $team = Team::factory()->withDebrief()->create();
         $member = User::factory()->teamMember($team)->create();
+        $lead = User::factory()->teamMember($team)->create(['name' => 'Lee Completer']);
         $youngster = User::factory()->underEighteen()->teamMember($team)->create();
         $parent = User::factory()->create();
         $team->grant($parent, MembershipRole::Parent);
@@ -58,7 +64,7 @@ final class MobileBookingDetailTest extends TestCase
         foreach ([$member, $youngster, $parent] as $attendee) {
             $booking->attendees()->attach($attendee->getKey(), ['status' => BookingAttendeeStatus::Accepted->value]);
         }
-        BookingDebrief::factory()->for($booking)->create(['completed_by_id' => $member->getKey()]);
+        BookingDebrief::factory()->for($booking)->create(['completed_by_id' => $lead->getKey()]);
 
         $this->actingAs($member);
 
@@ -67,7 +73,10 @@ final class MobileBookingDetailTest extends TestCase
             ->assertSeeHtml(__('Under 18'))
             ->assertSeeHtml(__('Parent'))
             ->assertSeeHtml('<details data-mobile-debrief')
-            ->assertDontSeeHtml('data-mobile-debrief open');
+            ->assertDontSeeHtml('data-mobile-debrief open')
+            ->assertSeeHtml(__('Completed by'))
+            ->assertSee('Lee Completer')
+            ->assertSeeHtml(str_replace('&', '&amp;', Avatars::userUrl($lead, 64)));
     }
 
     public function test_venue_line_offers_directions_to_the_map_pin(): void

@@ -11,14 +11,19 @@
         TaskAttendeeStatus::Tentative->value => 'bg-amber-500 text-white hover:bg-amber-400',
         TaskAttendeeStatus::Declined->value => 'bg-rose-600 text-white hover:bg-rose-500',
     ];
+    $responseIcons = [
+        TaskAttendeeStatus::Accepted->value => 'text-emerald-600 dark:text-emerald-400',
+        TaskAttendeeStatus::Tentative->value => 'text-amber-500 dark:text-amber-400',
+        TaskAttendeeStatus::Declined->value => 'text-rose-600 dark:text-rose-400',
+    ];
 @endphp
 
 <x-mobile.layout :title="$title" :tab="$tab" :backUrl="$backUrl" :share="$detail['share']">
     <div class="space-y-6" data-mobile-task data-mobile-task-url="{{ $detail['data_url'] }}">
         <section class="space-y-3 rounded-xl border border-zinc-950/5 bg-white p-4 dark:border-white/10 dark:bg-zinc-900">
-            <div class="flex items-start gap-3">
+            <div class="flex items-center gap-3">
                 @if ($detail['can_complete'])
-                    <form method="post" action="{{ $detail['complete_url'] }}" class="pt-0.5">
+                    <form method="post" action="{{ $detail['complete_url'] }}">
                         @csrf
                         <button type="submit"
                             class="flex size-7 shrink-0 items-center justify-center rounded-full border-2 {{ $detail['can_reopen'] ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-zinc-300 text-zinc-400 hover:border-emerald-500 hover:text-emerald-600 dark:border-zinc-600' }}"
@@ -27,6 +32,11 @@
                         </button>
                     </form>
                 @endif
+                @include('mobile.partials.enum-icon', [
+                    'icon' => $detail['priority_icon'] ?? null,
+                    'label' => $detail['priority_label'] ?? null,
+                    'color' => $detail['priority_color'] ?? null,
+                ])
                 <p class="min-w-0 flex-1 text-base font-semibold text-zinc-950 dark:text-white">
                     {{ $detail['summary'] }}
                 </p>
@@ -34,13 +44,13 @@
 
             <div class="flex flex-wrap items-center gap-2">
                 <x-mobile.chip :color="$detail['overdue'] ? Palette::destructive() : $detail['status_color']">
+                    @if ($detail['overdue'])
+                        <x-heroicon-o-clock class="size-3.5 shrink-0" />
+                    @elseif (filled($detail['status_icon']))
+                        <x-filament::icon :icon="$detail['status_icon']" class="size-3.5 shrink-0" />
+                    @endif
                     {{ $detail['overdue'] ? __('Overdue') : $detail['status_label'] }}
                 </x-mobile.chip>
-                @if (filled($detail['priority_label']))
-                    <x-mobile.chip :color="$detail['priority_color']">
-                        {{ $detail['priority_label'] }}
-                    </x-mobile.chip>
-                @endif
                 @if (filled($detail['team_name']))
                     <x-mobile.chip :color="$detail['team_color']">
                         <x-heroicon-o-user-group class="size-3.5 shrink-0" />
@@ -49,6 +59,9 @@
                 @endif
                 @if (filled($detail['own_response_label']))
                     <x-mobile.chip :color="$detail['own_response_color']">
+                        @if (filled($detail['own_response_icon']))
+                            <x-filament::icon :icon="$detail['own_response_icon']" class="size-3.5 shrink-0" />
+                        @endif
                         {{ $detail['own_response_label'] }}
                     </x-mobile.chip>
                 @endif
@@ -129,12 +142,11 @@
             @endif
 
             @if (filled($detail['assignee_name']))
-                <div class="text-sm text-zinc-700 dark:text-zinc-300">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-                        {{ __('Assignee') }}
-                    </p>
-                    <p>{{ $detail['assignee_name'] }}</p>
-                </div>
+                <x-mobile.person-fact
+                    :label="__('Assignee')"
+                    :name="$detail['assignee_name']"
+                    :avatar-url="$detail['assignee_avatar_url']"
+                />
             @endif
         </section>
 
@@ -207,8 +219,12 @@
 
                     <x-mobile.sheet name="response" :heading="__('Change your response')" :intro="$detail['own_response_sentence']">
                         @foreach ($detail['responses'] as $response)
+                            @php
+                                $choice = TaskAttendeeStatus::from($response['value']);
+                            @endphp
                             <x-mobile.sheet-item type="submit" form="mobile-task-response-form" name="response"
-                                :value="$response['value']" data-needs-connection>
+                                :value="$choice->value" data-needs-connection :icon="$choice->getIcon()"
+                                :icon-class="$responseIcons[$choice->value] ?? ''">
                                 {{ $response['label'] }}
                             </x-mobile.sheet-item>
                         @endforeach
@@ -229,7 +245,10 @@
                                 @csrf
                                 <input type="hidden" name="response" value="{{ $response['value'] }}">
                                 <button type="submit"
-                                    class="flex w-full items-center justify-center rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors {{ $responseButtons[$response['value']] ?? 'bg-zinc-800 text-white' }}">
+                                    class="flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors {{ $responseButtons[$response['value']] ?? 'bg-zinc-800 text-white' }}">
+                                    <x-filament::icon
+                                        :icon="TaskAttendeeStatus::from($response['value'])->getIcon()"
+                                        class="size-5 shrink-0" />
                                     {{ $response['label'] }}
                                 </button>
                             </form>
@@ -241,6 +260,10 @@
 
         @if (is_array($comments = $detail['comments']))
             @include('mobile.partials.comments', ['comments' => $comments])
+        @endif
+
+        @if (is_array($related = $detail['related_bookings']))
+            @include('mobile.partials.related-bookings', ['related' => $related])
         @endif
 
         <a href="{{ $filamentUrl }}"

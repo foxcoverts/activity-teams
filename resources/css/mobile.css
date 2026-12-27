@@ -30,6 +30,14 @@ html.dark .mobile-chip--tone {
     color: var(--mobile-chip-fg-dark);
 }
 
+.mobile-enum-icon {
+    color: var(--mobile-chip-fg, currentColor);
+}
+
+html.dark .mobile-enum-icon {
+    color: var(--mobile-chip-fg-dark, currentColor);
+}
+
 /* Same-origin full loads within /m, and in-place swaps (Chromium / Safari when supported). */
 @view-transition {
     navigation: auto;
@@ -204,7 +212,7 @@ html.dark .mobile-chip--tone {
 }
 
 .mobile-booking-row.booking-row--attendance-needs-action {
-    border-inline-start: 0.2rem solid rgb(107 114 128);
+    border-inline-start: 0.2rem solid rgb(217 119 6);
 }
 
 .mobile-booking-row.booking-row--attendance-declined {

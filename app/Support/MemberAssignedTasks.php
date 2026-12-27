@@ -39,6 +39,14 @@ final class MemberAssignedTasks
             );
     }
 
+    public static function includes(User $user, Task $task): bool
+    {
+        return self::query($user)
+            ->open()
+            ->whereKey($task->getKey())
+            ->exists();
+    }
+
     /**
      * Open assignments whose due time has passed, including unanswered invites.
      *

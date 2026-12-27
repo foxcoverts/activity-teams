@@ -145,6 +145,7 @@ final class PwaShellTest extends TestCase
         $this->assertStringContainsString("const SHELL_URL = '/m/offline'", $worker);
         $this->assertStringContainsString('build/manifest.json', $worker);
         $this->assertStringContainsString('/^\/m\/bookings\/[^/]+\/people\/[^/]+\/?$/', $worker);
+        $this->assertStringContainsString('/^\/m\/tasks\/[^/]+\/?$/', $worker);
     }
 
     public function test_member_login_redirects_to_the_dashboard_not_the_public_landing(): void

@@ -15,6 +15,7 @@ use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
 use App\Models\Venue;
+use App\Support\BookingTaskList;
 use App\Support\Palette;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -192,28 +193,22 @@ class BookingTasks extends Component implements HasActions, HasSchemas
         $viewer = $this->viewer();
         abort_unless($viewer instanceof User && $viewer->can('view', $booking), 403);
 
-        $tasks = $booking->tasks()
-            ->with('attendance.user')
-            ->orderedForList()
-            ->get()
-            ->filter(fn (Task $task): bool => $viewer->can('view', $task))
-            ->values();
+        $items = BookingTaskList::visibleFor($booking, $viewer)
+            ->map(function (Task $task) use ($viewer, $booking): array {
+                $team = $booking->team ?? $task->team;
 
-        $items = $tasks->map(function (Task $task) use ($viewer, $booking): array {
-            $team = $booking->team ?? $task->team;
-
-            return [
-                'id' => $task->getKey(),
-                'summary' => $task->summary,
-                'url' => $team instanceof Team
-                    ? TaskResource::getUrl('view', ['record' => $task], panel: 'teams', tenant: $team)
-                    : null,
-                'overdue' => $task->isOverdue(),
-                'canToggle' => $viewer->can('complete', $task),
-                'assignee' => $task->assignee(),
-                'task' => $task,
-            ];
-        });
+                return [
+                    'id' => $task->getKey(),
+                    'summary' => $task->summary,
+                    'url' => $team instanceof Team
+                        ? TaskResource::getUrl('view', ['record' => $task], panel: 'teams', tenant: $team)
+                        : null,
+                    'overdue' => $task->isOverdue(),
+                    'canToggle' => $viewer->can('complete', $task),
+                    'assignee' => $task->assignee(),
+                    'task' => $task,
+                ];
+            });
 
         return view('filament.bookings.booking-tasks', [
             'items' => $items,

@@ -7,10 +7,16 @@ use App\Enums\BookingAttendeeStatus;
 use App\Enums\TeamFeature;
 use App\Models\Booking;
 use App\Models\EquipmentSet;
+use App\Models\Task;
 use App\Models\User;
+use App\Support\Avatars;
 use App\Support\BookingCalendarEligibility;
 use App\Support\BookingGuestList;
+use App\Support\BookingTaskList;
 use App\Support\BookingWhen;
+use App\Support\Palette;
+use App\Support\RelatedBookingList;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Str;
 
 /**
@@ -60,6 +66,9 @@ final class BookingDetailPresenter
                 ]))
                 : null,
             'lead_instructor_name' => $booking->leadInstructor?->name,
+            'lead_instructor_avatar_url' => $booking->leadInstructor instanceof User
+                ? Avatars::userUrl($booking->leadInstructor, 64)
+                : null,
             'lead_instructor_notes_html' => $canSeeLeadNotes && filled($booking->lead_instructor_notes)
                 ? MobileUrl::rewriteHtml(Str::markdown((string) $booking->lead_instructor_notes, [
                     'html_input' => 'strip',
@@ -80,6 +89,103 @@ final class BookingDetailPresenter
                 route('mobile.booking', $booking),
                 route('mobile.booking.comments.store', $booking),
             ),
+            'tasks' => $this->tasks($booking),
+            'related_bookings' => $this->relatedBookings($booking),
+        ];
+    }
+
+    /**
+     * @return ?array{
+     *     summary: string,
+     *     open: bool,
+     *     items: list<array{
+     *         id: string,
+     *         summary: string,
+     *         overdue: bool,
+     *         overdue_tone: ?array<string, string>,
+     *         priority: int,
+     *         priority_label: string,
+     *         priority_icon: Heroicon,
+     *         priority_color: array<int, string>,
+     *         priority_tone: ?array<string, string>,
+     *         assignee_name: ?string,
+     *         assignee_avatar_url: ?string,
+     *         assigned_to_viewer: bool,
+     *         can_complete: bool,
+     *         complete_url: string,
+     *         url: string,
+     *         data_url: string,
+     *         can_warm: bool
+     *     }>
+     * }
+     */
+    private function tasks(Booking $booking): ?array
+    {
+        $tasks = BookingTaskList::visibleFor($booking, $this->viewer);
+
+        if ($tasks->isEmpty()) {
+            return null;
+        }
+
+        $overdue = $tasks->filter(fn (Task $task): bool => $task->isOverdue())->count();
+        $open = $tasks->contains(
+            fn (Task $task): bool => $task->isOverdue() && $task->isAssignedTo($this->viewer),
+        );
+
+        $summary = $overdue > 0
+            ? __('Tasks (:count), :overdue overdue', [
+                'count' => $tasks->count(),
+                'overdue' => $overdue,
+            ])
+            : __('Tasks (:count)', ['count' => $tasks->count()]);
+
+        return [
+            'summary' => $summary,
+            'open' => $open,
+            'items' => $tasks->map(function (Task $task) use ($booking): array {
+                $assignee = $task->assignee();
+
+                return [
+                    'id' => (string) $task->getKey(),
+                    'summary' => (string) $task->summary,
+                    'overdue' => $task->isOverdue(),
+                    'overdue_tone' => $task->isOverdue() ? ChipTone::vars(Palette::destructive()) : null,
+                    'priority' => $task->priority->value,
+                    'priority_label' => $task->priority->getLabel(),
+                    'priority_icon' => $task->priority->getIcon(),
+                    'priority_color' => $task->priority->getColor(),
+                    'priority_tone' => ChipTone::vars($task->priority->getColor()),
+                    'assignee_name' => $assignee?->name,
+                    'assignee_avatar_url' => $assignee instanceof User ? Avatars::userUrl($assignee, 64) : null,
+                    'assigned_to_viewer' => $task->isAssignedTo($this->viewer),
+                    'can_complete' => $this->viewer->can('complete', $task),
+                    'complete_url' => route('mobile.task.complete', $task),
+                    'url' => route('mobile.task', ['task' => $task, 'from' => $booking->getKey()]),
+                    'data_url' => route('mobile.data.task', $task),
+                    'can_warm' => $this->viewer->can('view', $task),
+                ];
+            })->values()->all(),
+        ];
+    }
+
+    /**
+     * @return ?array{summary: string, items: list<array{id: string, label: string, url: string}>}
+     */
+    private function relatedBookings(Booking $booking): ?array
+    {
+        $related = RelatedBookingList::visibleFor($booking, $this->viewer);
+
+        if ($related->isEmpty()) {
+            return null;
+        }
+
+        return [
+            'summary' => __('Related bookings (:count)', ['count' => $related->count()]),
+            'items' => $related->map(fn (Booking $related): array => [
+                'id' => (string) $related->getKey(),
+                'label' => $related->relatedLabel(),
+                'url' => route('mobile.booking', $related),
+            ])->values()->all(),
         ];
     }
 
@@ -113,6 +219,7 @@ final class BookingDetailPresenter
      *     equipment: list<string>,
      *     completed_at_label: string,
      *     completed_by_name: ?string,
+     *     completed_by_avatar_url: ?string,
      *     completed_by_role: ?string
      * }
      */
@@ -138,6 +245,9 @@ final class BookingDetailPresenter
             'equipment' => $debrief->equipmentSets->map(fn (EquipmentSet $set): string => (string) $set->name)->values()->all(),
             'completed_at_label' => $completedAt->format('j M Y, H:i'),
             'completed_by_name' => $completedBy,
+            'completed_by_avatar_url' => $debrief->completedBy instanceof User
+                ? Avatars::userUrl($debrief->completedBy, 64)
+                : null,
             'completed_by_role' => $debrief->completedByRoleLabel(),
         ];
     }

@@ -222,7 +222,7 @@
                     </span>
                     <span class="inline-flex items-center gap-1.5">
                         <span class="size-2.5 rounded-sm"
-                            style="background-color: {{ Palette::neutral()[500] }}"></span>
+                            style="background-color: {{ Palette::uncertain()[500] }}"></span>
                         {{ __('Awaiting response') }}
                     </span>
                 </div>

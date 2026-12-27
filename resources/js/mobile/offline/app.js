@@ -1,19 +1,21 @@
 import { acknowledgeOffline, activeGrant } from '../cache/acknowledgements.js';
 import { TransportError, createHttp } from '../cache/http.js';
-import { metaValue, owner, prune, savedAgenda, savedBooking, savedPeople, savedPerson } from '../cache/repository.js';
+import { metaValue, owner, prune, savedAgenda, savedBooking, savedPeople, savedPerson, savedTask } from '../cache/repository.js';
 import { SECTIONS, contactState, nextBoundary, personBoundaries, personOpenable } from '../cache/rules.js';
 import { openStore } from '../cache/store.js';
+import { initDirections } from '../directions.js';
+import { initRelatedBookings } from '../related-bookings.js';
 import { setShare } from '../share.js';
-import { renderBookingHtml, renderListHtml, renderMessageHtml, renderPersonHtml } from './render.js';
+import { renderBookingHtml, renderListHtml, renderMessageHtml, renderPersonHtml, renderTaskHtml } from './render.js';
 
 export const VIEWER_KEY = 'mobile.viewer';
 const MAX_TIMER_MS = 2 ** 31 - 1;
 
 /**
  * @param {string} pathname
- * @returns {{ name: 'list' } | { name: 'booking', bookingId: string } | { name: 'person', bookingId: string, personId: string }}
+ * @returns {{ name: 'list' } | { name: 'booking', bookingId: string } | { name: 'person', bookingId: string, personId: string } | { name: 'task', taskId: string, fromBookingId: string | null }}
  */
-export function parseRoute(pathname) {
+export function parseRoute(pathname, search = '') {
     const path = pathname.replace(/\/+$/, '');
     const person = path.match(/^\/m\/bookings\/([^/]+)\/people\/([^/]+)$/);
 
@@ -23,7 +25,19 @@ export function parseRoute(pathname) {
 
     const booking = path.match(/^\/m\/bookings\/([^/]+)$/);
 
-    return booking ? { name: 'booking', bookingId: decodeURIComponent(booking[1]) } : { name: 'list' };
+    if (booking) {
+        return { name: 'booking', bookingId: decodeURIComponent(booking[1]) };
+    }
+
+    const task = path.match(/^\/m\/tasks\/([^/]+)$/);
+
+    if (task) {
+        const from = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search).get('from');
+
+        return { name: 'task', taskId: decodeURIComponent(task[1]), fromBookingId: from };
+    }
+
+    return { name: 'list' };
 }
 
 export function storedViewer(storage = globalThis.localStorage) {
@@ -133,6 +147,29 @@ export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer
             return;
         }
 
+        if (route.name === 'task') {
+            const task = await savedTask(store, route.taskId, at);
+            const fromBooking = route.fromBookingId ? await savedBooking(store, route.fromBookingId, at) : null;
+            const parentId = (task?.parent_booking_ids ?? []).map(String).find(Boolean) ?? null;
+            const parent = fromBooking ?? (parentId ? await savedBooking(store, parentId, at) : null);
+            const backUrl = parent?.url ?? bookingsUrl;
+
+            if (!task) {
+                chrome(parent?.title ?? copy.bookings, backUrl);
+                message(copy.missing_task, { href: backUrl, label: parent ? parent.title : copy.back_to_bookings });
+
+                return;
+            }
+
+            chrome(task.summary, backUrl, task.share ?? null);
+            root.innerHTML = renderTaskHtml({ task, copy });
+            hideBrokenAvatars();
+            initDirections(doc);
+            initRelatedBookings(doc);
+
+            return;
+        }
+
         const booking = await savedBooking(store, route.bookingId, at);
 
         if (route.name === 'booking') {
@@ -148,6 +185,8 @@ export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer
             chrome(booking.title, bookingsUrl, booking.share ?? null);
             root.innerHTML = renderBookingHtml({ booking, people, now: at, copy });
             hideBrokenAvatars();
+            initDirections(doc);
+            initRelatedBookings(doc);
             schedule([booking.retain_until, ...[...people.values()].flatMap((person) => personBoundaries(person, []))], at);
 
             return;
@@ -254,7 +293,7 @@ export async function bootOffline(doc = document) {
         root,
         store,
         copy,
-        route: parseRoute(window.location.pathname),
+        route: parseRoute(window.location.pathname, window.location.search),
         bookingsUrl,
         viewer: () => storedViewer(),
         openSection: hash === 'phone' || hash === 'emergency' ? hash : null,

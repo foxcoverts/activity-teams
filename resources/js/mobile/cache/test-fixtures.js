@@ -3,6 +3,7 @@ import { HttpError, TransportError } from './http.js';
 export const VIEWER = 'viewer-1';
 export const BOOKING = 'booking-1';
 export const LEAD = 'lead-1';
+export const TASK = 'task-1';
 
 export const at = (iso) => Date.parse(iso);
 
@@ -55,6 +56,43 @@ export function guestRow(id, overrides = {}) {
         can_warm: true,
         url: `/m/bookings/${BOOKING}/people/${id}`,
         snapshot_url: `/m/data/bookings/${BOOKING}/people/${id}`,
+        ...overrides,
+    };
+}
+
+export function taskRow(id = TASK, overrides = {}) {
+    return {
+        id,
+        summary: 'Check ropes',
+        overdue: false,
+        url: `/m/tasks/${id}?from=${BOOKING}`,
+        data_url: `/m/data/tasks/${id}`,
+        can_warm: true,
+        can_complete: true,
+        assigned_to_viewer: false,
+        complete_url: `/m/tasks/${id}/complete`,
+        ...overrides,
+    };
+}
+
+export function taskSnapshot(id = TASK, overrides = {}) {
+    return {
+        id,
+        url: `/m/tasks/${id}`,
+        data_url: `/m/data/tasks/${id}`,
+        summary: 'Check ropes',
+        notes_html: null,
+        status_label: 'Not started',
+        overdue: false,
+        can_respond: false,
+        can_complete: true,
+        comments: null,
+        related_bookings: {
+            summary: 'Related bookings (1)',
+            hidden_past_count: 0,
+            items: [{ id: BOOKING, label: 'Climbing', url: `/m/bookings/${BOOKING}`, past: false }],
+        },
+        share: { title: 'Check ropes', url: 'https://example.test/tasks/1' },
         ...overrides,
     };
 }

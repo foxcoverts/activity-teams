@@ -39,7 +39,7 @@ final class Palette
     }
 
     /**
-     * Not yet sure: tentative, maybe.
+     * Not yet sure, or still waiting on a reply: tentative, maybe, awaiting response.
      *
      * @return array<int, string>
      */
@@ -49,7 +49,7 @@ final class Palette
     }
 
     /**
-     * Present, with nothing decided yet: awaiting response.
+     * Present, with nothing to act on: informational.
      *
      * @return array<int, string>
      */

@@ -1,5 +1,6 @@
 import { getAppearance, syncAppearanceControls } from './appearance.js';
 import { syncComments } from './comments.js';
+import { initRelatedBookings } from './related-bookings.js';
 import { syncSelects } from './select.js';
 import { closeOpenSheets } from './sheet.js';
 import { refreshConnectivityChrome, setOfflineState } from './connectivity.js';
@@ -169,6 +170,7 @@ export function applyMobileScreen(from, to) {
     setOfflineState(from, from.defaultView?.navigator.onLine === false);
     openHashedPersonPanels(from);
     syncComments(from);
+    initRelatedBookings(from);
     syncSelects(from);
     void refreshConnectivityChrome();
 
@@ -506,6 +508,7 @@ export function initMobileNavigation({
 
             win.scrollTo(0, nextScroll);
             syncComments(doc);
+            initRelatedBookings(doc);
             syncSelects(doc);
             inflight = null;
             clearPending();
@@ -612,6 +615,7 @@ export function initMobileNavigation({
 
     openHashedPersonPanels(doc);
     syncComments(doc);
+    initRelatedBookings(doc);
     syncSelects(doc);
     prefetchMenus();
 }

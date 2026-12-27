@@ -29,7 +29,7 @@
             'share' => $row['awaiting_share'],
             'count' => $row['awaiting'],
             'label' => BookingAttendeeStatus::NeedsAction->getLabel(),
-            'color' => Palette::neutral()[500],
+            'color' => Palette::uncertain()[500],
         ],
     ];
 

@@ -31,6 +31,14 @@ final class MemberVisibleTasks
             ->with(['team', 'venue', 'attendance.user']);
     }
 
+    public static function includes(User $user, Task $task): bool
+    {
+        return self::query($user)
+            ->open()
+            ->whereKey($task->getKey())
+            ->exists();
+    }
+
     /**
      * Current memberships on teams with Tasks enabled. System admin alone does not add teams.
      *

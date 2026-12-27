@@ -37,8 +37,7 @@ enum TaskAttendeeStatus: string implements HasColor, HasIcon, HasLabel
         return match ($this) {
             self::Accepted, self::Completed => Palette::positive(),
             self::Declined => Palette::destructive(),
-            self::Tentative, self::InProcess => Palette::uncertain(),
-            self::NeedsAction => Palette::neutral(),
+            self::Tentative, self::InProcess, self::NeedsAction => Palette::uncertain(),
         };
     }
 

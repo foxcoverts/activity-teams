@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Actions\AssignTaskAction;
 use App\Enums\MembershipRole;
 use App\Enums\TaskAttendeeStatus;
+use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Filament\Member\Resources\Tasks\TaskResource;
 use App\Mail\TaskIcsRefreshMail;
@@ -18,6 +19,7 @@ use App\Models\Team;
 use App\Models\User;
 use App\Notifications\BookingLogbookNudgeNotification;
 use App\Notifications\TaskInvitationNotification;
+use App\Support\Avatars;
 use App\Support\Mobile\MobileUrl;
 use App\Support\Mobile\StickyFullSite;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -67,6 +69,71 @@ final class MobileTasksTest extends TestCase
             ->assertJsonMissing(['summary' => $declined->summary]);
     }
 
+    public function test_list_shows_priority_and_in_process_status(): void
+    {
+        [$manager, $member, , $team] = $this->party();
+        $high = Task::factory()->forTeam($team)->highPriority()->create([
+            'summary' => 'High kit',
+            'due_at' => now()->addDay(),
+        ]);
+        resolve(AssignTaskAction::class)($high, $member, $manager, invite: false);
+        $started = $this->assigned($team, $manager, $member, TaskAttendeeStatus::Accepted, 'Wash holds', now()->addDays(2));
+        $started->markStarted();
+
+        $this->actingAs($member)
+            ->get(route('mobile.tasks'))
+            ->assertOk()
+            ->assertSee('High kit')
+            ->assertSee(__('High'))
+            ->assertSeeHtml('m4.5 15.75 7.5-7.5 7.5 7.5')
+            ->assertSee('Wash holds')
+            ->assertSee(__('In process'))
+            ->assertSeeHtml('M16.023 9.348h4.992v-.001');
+
+        $this->getJson(route('mobile.data.tasks'))
+            ->assertOk()
+            ->assertJsonFragment([
+                'summary' => 'High kit',
+                'priority' => TaskPriority::High->value,
+                'priority_label' => __('High'),
+                'priority_icon' => 'o-chevron-up',
+            ])
+            ->assertJsonFragment([
+                'summary' => 'Wash holds',
+                'status' => TaskStatus::InProcess->value,
+                'status_label' => __('In process'),
+                'show_status' => true,
+                'response_label' => __('In process'),
+            ]);
+    }
+
+    public function test_all_scope_shows_in_process_on_an_unassigned_task(): void
+    {
+        [, $member, , $team] = $this->party();
+        Task::factory()->forTeam($team)->inProcess()->create([
+            'summary' => 'Strip and wash',
+            'due_at' => now()->addDay(),
+        ]);
+
+        $this->actingAs($member)
+            ->get(route('mobile.tasks', ['scope' => 'all']))
+            ->assertOk()
+            ->assertSee('Strip and wash')
+            ->assertSee(__('In process'))
+            ->assertSee(__('Medium'))
+            ->assertSeeHtml('M16.023 9.348h4.992v-.001')
+            ->assertSeeHtml('M5 12h14');
+
+        $this->getJson(route('mobile.data.tasks', ['scope' => 'all']))
+            ->assertOk()
+            ->assertJsonFragment([
+                'summary' => 'Strip and wash',
+                'status' => TaskStatus::InProcess->value,
+                'show_status' => true,
+                'assignee_label' => __('Unassigned'),
+            ]);
+    }
+
     public function test_all_scope_lists_in_scope_open_tasks_including_unassigned_and_declined(): void
     {
         [$manager, $member, $teammate, $team] = $this->party();
@@ -86,13 +153,15 @@ final class MobileTasksTest extends TestCase
             ->assertSee(__('Unassigned'))
             ->assertSee(__('Open'))
             ->assertDontSee('Done already')
-            ->assertSeeHtml('data-mobile-sheet="task-filters"');
+            ->assertSeeHtml('data-mobile-sheet="task-filters"')
+            ->assertSeeHtml('alt="'.__('Assigned to :name', ['name' => $teammate->name]).'"');
 
         $this->getJson(route('mobile.data.tasks', ['scope' => 'all']))
             ->assertOk()
             ->assertJsonPath('scope', 'all')
             ->assertJsonPath('open.0.summary', 'Pack helmets')
             ->assertJsonFragment(['summary' => 'Their task', 'assignee_label' => $teammate->name])
+            ->assertJsonFragment(['summary' => 'Their task', 'can_complete' => false])
             ->assertJsonFragment(['summary' => 'Nobody', 'assignee_label' => __('Unassigned')]);
     }
 
@@ -236,6 +305,47 @@ final class MobileTasksTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_back_from_an_assigned_task_opens_the_assigned_list(): void
+    {
+        [$manager, $member, , $team] = $this->party();
+        $task = $this->assigned($team, $manager, $member, TaskAttendeeStatus::Accepted, 'Pack helmets');
+
+        $this->actingAs($member)
+            ->get(route('mobile.task', $task))
+            ->assertOk()
+            ->assertSeeHtml('href="'.route('mobile.tasks').'"')
+            ->assertDontSeeHtml('href="'.route('mobile.tasks', ['scope' => 'all']).'"');
+    }
+
+    public function test_back_from_a_task_missing_from_assigned_opens_the_all_list(): void
+    {
+        [$manager, $member, $teammate, $team] = $this->party();
+        $theirs = $this->assigned($team, $manager, $member, TaskAttendeeStatus::Accepted, 'Their pads');
+        $declined = $this->assigned($team, $manager, $teammate, TaskAttendeeStatus::Declined, 'Declined job');
+
+        $this->actingAs($teammate)
+            ->get(route('mobile.task', $theirs))
+            ->assertOk()
+            ->assertSeeHtml('href="'.route('mobile.tasks', ['scope' => 'all']).'"');
+
+        $this->get(route('mobile.task', $declined))
+            ->assertOk()
+            ->assertSeeHtml('href="'.route('mobile.tasks', ['scope' => 'all']).'"');
+    }
+
+    public function test_back_from_a_completed_task_keeps_the_assigned_list(): void
+    {
+        [$manager, $member, , $team] = $this->party();
+        $task = $this->assigned($team, $manager, $member, TaskAttendeeStatus::Accepted, 'Done already');
+        $task->markCompleted();
+
+        $this->actingAs($member)
+            ->get(route('mobile.task', $task))
+            ->assertOk()
+            ->assertSeeHtml('href="'.route('mobile.tasks').'"')
+            ->assertDontSeeHtml('href="'.route('mobile.tasks', ['scope' => 'all']).'"');
+    }
+
     public function test_detail_payload_matches_the_screen_and_marks_the_notice_read(): void
     {
         [$manager, $member, , $team] = $this->party();
@@ -251,12 +361,22 @@ final class MobileTasksTest extends TestCase
             ->get(route('mobile.task', $task))
             ->assertOk()
             ->assertSee('Wall inspection')
+            ->assertSee($member->name)
+            ->assertSeeHtml(str_replace('&', '&amp;', Avatars::userUrl($member, 64)))
             ->assertSeeHtml('<strong>torque wrench</strong>')
             ->assertSeeHtml(__('Accept'))
             ->assertSeeHtml(__('Maybe'))
             ->assertSeeHtml(__('Decline'))
+            ->assertSeeHtml('M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809')
+            ->assertSeeHtml('M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM8.94 6.94')
+            ->assertSeeHtml('M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM8.28 7.22')
             ->assertSeeHtml('data-mobile-share')
             ->assertSeeHtml('data-mobile-comments')
+            ->assertSee(__('Not started'))
+            ->assertSee(__('Medium'))
+            ->assertSee(__('Awaiting response'))
+            ->assertSeeHtml('M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z')
+            ->assertSeeHtml('M5 12h14')
             ->assertSee('Pads first.')
             ->assertSeeHtml(__('Open on full site'))
             ->assertSeeHtml(MobileUrl::fullSite(TaskResource::viewUrl($task)));
@@ -265,6 +385,8 @@ final class MobileTasksTest extends TestCase
 
         $data = $this->getJson(route('mobile.data.task', $task))->assertOk();
         $this->assertSame('Wall inspection', $data->json('task.summary'));
+        $this->assertSame($member->name, $data->json('task.assignee_name'));
+        $this->assertSame(Avatars::userUrl($member, 64), $data->json('task.assignee_avatar_url'));
         $this->assertSame(route('mobile.data.task', $task), $data->json('task.data_url'));
         $this->assertSame(TaskResource::viewUrl($task), $data->json('task.share.url'));
         $this->assertSame(route('task.show.ics', $task), $data->json('task.share.calendar_url'));
@@ -289,6 +411,16 @@ final class MobileTasksTest extends TestCase
             ->assertSessionHas('status', __('Response updated'));
 
         $this->assertSame(TaskAttendeeStatus::Accepted, $task->fresh()->attendance?->status);
+
+        $this->get(route('mobile.task', $task))
+            ->assertOk()
+            ->assertSee(__('Change your response'))
+            ->assertSeeHtml(__('Maybe'))
+            ->assertSeeHtml(__('Decline'))
+            ->assertSeeHtml('text-amber-500')
+            ->assertSeeHtml('text-rose-600')
+            ->assertSeeHtml('M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM8.94 6.94')
+            ->assertSeeHtml('M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM8.28 7.22');
 
         $this->post(route('mobile.task.start', $task))
             ->assertRedirect(route('mobile.task', $task))

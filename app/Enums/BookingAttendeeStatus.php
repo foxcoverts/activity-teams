@@ -38,8 +38,7 @@ enum BookingAttendeeStatus: string implements HasColor, HasIcon, HasLabel
         return match ($this) {
             self::Accepted => Palette::positive(),
             self::Declined => Palette::destructive(),
-            self::Tentative => Palette::uncertain(),
-            self::NeedsAction => Palette::neutral(),
+            self::Tentative, self::NeedsAction => Palette::uncertain(),
         };
     }
 

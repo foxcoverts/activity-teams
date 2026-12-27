@@ -2,12 +2,12 @@
 
 namespace App\Livewire;
 
-use App\Enums\BookingStatus;
 use App\Filament\Teams\Resources\Bookings\BookingResource as TeamsBookingResource;
 use App\Models\Booking;
 use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
+use App\Support\TaskRelatedBookingList;
 use Filament\Actions\Action;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
@@ -110,29 +110,21 @@ class TaskRelatedBookings extends Component implements HasActions, HasSchemas
         $viewer = $this->viewer();
         abort_unless($viewer instanceof User && $viewer->can('view', $task), 403);
 
-        $attached = $task->bookings()
-            ->with(['activity', 'audience', 'team'])
-            ->get()
-            ->filter(fn (Booking $booking): bool => $viewer->can('view', $booking))
-            ->sortBy(fn (Booking $booking): array => [
-                $booking->start_at?->isPast() ? 1 : 0,
-                $booking->start_at->timestamp ?? PHP_INT_MAX,
-            ])
-            ->values();
+        $attached = TaskRelatedBookingList::visibleFor($task, $viewer);
 
         $visible = $this->showPast
             ? $attached
-            : $attached->filter(fn (Booking $booking): bool => $this->isTodayOrFutureNotCancelled($booking))->values();
+            : $attached->filter(fn (Booking $booking): bool => TaskRelatedBookingList::upcoming($booking))->values();
 
         $hiddenPastCount = $attached
-            ->reject(fn (Booking $booking): bool => $this->isTodayOrFutureNotCancelled($booking))
+            ->reject(fn (Booking $booking): bool => TaskRelatedBookingList::upcoming($booking))
             ->count();
 
         $items = $visible->map(fn (Booking $booking): array => [
             'id' => $booking->getKey(),
             'label' => $booking->relatedLabel(),
             'url' => $this->urlFor($booking, $task),
-            'past' => ! $this->isTodayOrFutureNotCancelled($booking),
+            'past' => ! TaskRelatedBookingList::upcoming($booking),
         ]);
 
         return view('filament.tasks.related-bookings', [
@@ -213,15 +205,6 @@ class TaskRelatedBookings extends Component implements HasActions, HasSchemas
         }
 
         return $query;
-    }
-
-    private function isTodayOrFutureNotCancelled(Booking $booking): bool
-    {
-        if ($booking->status === BookingStatus::Cancelled) {
-            return false;
-        }
-
-        return $booking->end_at !== null && $booking->end_at->greaterThanOrEqualTo(today());
     }
 
     private function urlFor(Booking $booking, Task $task): string

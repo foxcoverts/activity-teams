@@ -31,6 +31,7 @@ const SHELL_ROUTES = [
     /^\/m\/bookings\/?$/,
     /^\/m\/bookings\/[^/]+\/?$/,
     /^\/m\/bookings\/[^/]+\/people\/[^/]+\/?$/,
+    /^\/m\/tasks\/[^/]+\/?$/,
 ];
 
 function buildPath(file) {
