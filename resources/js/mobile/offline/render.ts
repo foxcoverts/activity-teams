@@ -1,4 +1,5 @@
 import { DECLINED_ICON, ICONS, attendanceIcon, chip, escapeHtml, renderBookingsList, taskPriorityIcon, taskResponseIcon, taskStatusIcon } from '../bookings-list.js';
+import type { AgendaRow, BookingDetail, PersonSnapshot, StoredPerson, TaskSnapshot, WarmMeta } from '../cache/payloads.js';
 import { SECTIONS, contactState, instant, personOpenable } from '../cache/rules.js';
 
 const PHONE_ICON = '<svg class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z"/></svg>';
@@ -77,7 +78,7 @@ export function formatInstant(ms: number, timezone: string | undefined) {
     }
 }
 
-export function renderListHtml({ agenda, warm, copy }: { agenda: Array<Record<string, any>>, warm: { status?: string } | null, copy: Record<string, string> }) {
+export function renderListHtml({ agenda, warm, copy }: { agenda: AgendaRow[], warm: WarmMeta | { status?: string } | null, copy: Record<string, string> }) {
     const holder = document.createElement('div');
 
     renderBookingsList(holder, { bookings: agenda }, {
@@ -115,7 +116,7 @@ function guestRowHtml(person: any, guestList: any, stored: any, now: any, copy: 
     return `<li><div class="${row}">${body}</div></li>`;
 }
 
-export function renderBookingHtml({ booking, people, now, copy }: { booking: Record<string, any>, people: Map<string, Record<string, any>>, now: number, copy: Record<string, string>, }) {
+export function renderBookingHtml({ booking, people, now, copy }: { booking: BookingDetail, people: Map<string, PersonSnapshot | StoredPerson>, now: number, copy: Record<string, string>, }) {
     const ended = instant(booking.end_at) <= now;
     const chips = [
         chip(bookingStatusIcon(booking.status), booking.status_label, booking.status_tone),
@@ -326,7 +327,7 @@ function relatedBookingsHtml(related: any, copy: any) {
     </details>`;
 }
 
-export function renderTaskHtml({ task, copy }: { task: Record<string, any>, copy: Record<string, string> }) {
+export function renderTaskHtml({ task, copy }: { task: TaskSnapshot, copy: Record<string, string> }) {
     const chips = [
         chip(taskStatusIcon(task.status, task.overdue), task.overdue ? copy.overdue : task.status_label, task.status_tone),
         task.team_name ? chip(ICONS.team, task.team_name, task.team_chip) : '',
@@ -585,7 +586,7 @@ function qualificationCard(qualification: any, copy: any) {
  *   openSection?: string | null,
  * }} data
  */
-export function renderPersonHtml({ person, grants, timezone, now, copy, error = null, openSection = null }: { person: Record<string, any>, grants: { phone: Record<string, any> | null, emergency: Record<string, any> | null }, timezone?: string, now: number, copy: Record<string, string>, error?: string | null, openSection?: string | null, }) {
+export function renderPersonHtml({ person, grants, timezone, now, copy, error = null, openSection = null }: { person: PersonSnapshot, grants: { phone: { granted_at: number, expires_at: number } | null, emergency: { granted_at: number, expires_at: number } | null }, timezone?: string, now: number, copy: Record<string, string>, error?: string | null, openSection?: string | null, }) {
     const contact = person.contact ?? {};
     const chips = [
         person.status_label ? chip(attendanceIcon(person.status), person.status_label, person.status_tone) : '',
@@ -613,11 +614,11 @@ export function renderPersonHtml({ person, grants, timezone, now, copy, error = 
     const qualsHtml = quals
         ? `<section class="space-y-3"><h2 class="${HEADING}">${escapeHtml(copy.qualifications)}</h2>
             <div class="space-y-2">${(quals.relevant ?? []).length > 0
-                ? quals.relevant.map((item: any) => qualificationCard(item, copy)).join('')
+                ? (quals.relevant ?? []).map((item: any) => qualificationCard(item, copy)).join('')
                 : `<p class="${MUTED}">${escapeHtml(copy.no_qualifications)}</p>`}</div>
             ${(quals.other ?? []).length > 0
                 ? `<details class="group/other"><summary class="cursor-pointer list-none text-sm font-medium text-sky-700 marker:content-none dark:text-sky-400 [&::-webkit-details-marker]:hidden"><span class="group-open/other:hidden">${escapeHtml(copy.show_other)}</span><span class="hidden group-open/other:inline">${escapeHtml(copy.hide_other)}</span></summary>
-                    <div class="mt-2 space-y-2">${quals.other.map((item: any) => qualificationCard(item, copy)).join('')}</div></details>`
+                    <div class="mt-2 space-y-2">${(quals.other ?? []).map((item: any) => qualificationCard(item, copy)).join('')}</div></details>`
                 : ''}
         </section>`
         : '';
@@ -626,7 +627,7 @@ export function renderPersonHtml({ person, grants, timezone, now, copy, error = 
     const keysHtml = keys
         ? `<section class="space-y-3"><h2 class="${HEADING}">${escapeHtml(copy.keys)}</h2>
             <div class="space-y-2">${(keys.rings ?? []).length > 0
-                ? keys.rings.map((ring: any) => `<section class="space-y-1 ${CARD} px-3 py-3"><h3 class="${HEADING}">${escapeHtml(ring.name)}</h3><ul class="list-disc space-y-1 ps-5 text-sm text-zinc-700 dark:text-zinc-300">${(ring.keys ?? []).map((key: any) => `<li>${escapeHtml(key)}</li>`).join('')}</ul></section>`).join('')
+                ? (keys.rings ?? []).map((ring: any) => `<section class="space-y-1 ${CARD} px-3 py-3"><h3 class="${HEADING}">${escapeHtml(ring.name)}</h3><ul class="list-disc space-y-1 ps-5 text-sm text-zinc-700 dark:text-zinc-300">${(ring.keys ?? []).map((key: any) => `<li>${escapeHtml(key)}</li>`).join('')}</ul></section>`).join('')
                 : `<p class="${MUTED}">${escapeHtml(copy.no_keys)}</p>`}</div>
         </section>`
         : '';

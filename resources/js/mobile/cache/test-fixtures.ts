@@ -1,13 +1,15 @@
 import { HttpError, TransportError } from './http.js';
+import type { HttpClient } from './http.js';
+import type { AgendaRow, BookingDetail, GuestRow, PersonSnapshot, TaskSnapshot } from './payloads.js';
 
 export const VIEWER = 'viewer-1';
 export const BOOKING = 'booking-1';
 export const LEAD = 'lead-1';
 export const TASK = 'task-1';
 
-export const at = (iso: any): number => Date.parse(iso);
+export const at = (iso: string): number => Date.parse(iso);
 
-export function agendaRow(id = BOOKING, overrides = {}) {
+export function agendaRow(id = BOOKING, overrides: Partial<AgendaRow> = {}): AgendaRow {
     return {
         id,
         title: 'Climbing',
@@ -24,7 +26,7 @@ export function agendaRow(id = BOOKING, overrides = {}) {
     };
 }
 
-export function bookingDetail(id = BOOKING, people: any[] = [], overrides = {}) {
+export function bookingDetail(id = BOOKING, people: GuestRow[] = [], overrides: Partial<BookingDetail> = {}): BookingDetail {
     return {
         ...agendaRow(id),
         when_label: 'Tue 10 Nov 2026, 14:00 – 18:00',
@@ -40,7 +42,7 @@ export function bookingDetail(id = BOOKING, people: any[] = [], overrides = {}) 
     };
 }
 
-export function guestRow(id: any, overrides = {}) {
+export function guestRow(id: string, overrides: Partial<GuestRow> = {}): GuestRow {
     return {
         id,
         name: `Person ${id}`,
@@ -60,7 +62,7 @@ export function guestRow(id: any, overrides = {}) {
     };
 }
 
-export function taskRow(id = TASK, overrides = {}) {
+export function taskRow(id = TASK, overrides: Record<string, unknown> = {}) {
     return {
         id,
         summary: 'Check ropes',
@@ -75,7 +77,7 @@ export function taskRow(id = TASK, overrides = {}) {
     };
 }
 
-export function taskSnapshot(id = TASK, overrides = {}) {
+export function taskSnapshot(id = TASK, overrides: Partial<TaskSnapshot> = {}): TaskSnapshot {
     return {
         id,
         url: `/m/tasks/${id}`,
@@ -97,7 +99,7 @@ export function taskSnapshot(id = TASK, overrides = {}) {
     };
 }
 
-export function personSnapshot(id = LEAD, overrides = {}) {
+export function personSnapshot(id = LEAD, overrides: Partial<PersonSnapshot> = {}): PersonSnapshot {
     return {
         booking_id: BOOKING,
         id,
@@ -128,19 +130,25 @@ export function personSnapshot(id = LEAD, overrides = {}) {
     };
 }
 
+export type FakeCall = {
+    url: string;
+    body: unknown;
+    csrf: string | undefined;
+};
+
 /**
  * Fake `createHttp()` driven by a route table. A route value may be a payload, an
  * HttpError status (number), 'offline', or a function returning either.
  */
-export function fakeHttp(routes: Record<string, unknown>) {
-    const calls: any = [];
+export function fakeHttp(routes: Record<string, unknown>): HttpClient & { calls: FakeCall[] } {
+    const calls: FakeCall[] = [];
 
-    const respond = async (url: any, body = undefined, csrf = undefined) => {
+    const respond = async (url: string, body: unknown = undefined, csrf: string | undefined = undefined) => {
         calls.push({ url, body, csrf });
         let route = routes[url];
 
         if (typeof route === 'function') {
-            route = await route(body);
+            route = await (route as (body: unknown) => unknown)(body);
         }
 
         if (route === undefined || route === 'offline') {
@@ -156,7 +164,7 @@ export function fakeHttp(routes: Record<string, unknown>) {
 
     return {
         calls,
-        getJson: (url: any) => respond(url),
-        postJson: (url: any, body: any, csrf: any) => respond(url, body, csrf),
+        getJson: (url: string) => respond(url),
+        postJson: (url: string, body: unknown, csrf: string) => respond(url, body, csrf),
     };
 }

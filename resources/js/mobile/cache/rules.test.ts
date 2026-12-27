@@ -11,7 +11,7 @@ import {
     withoutClosedSections,
 } from './rules.js';
 
-const at = (iso: any) => Date.parse(iso);
+const at = (iso: string) => Date.parse(iso);
 
 // Booking on Tue 10 Nov 2026 (Europe/London, GMT). Bounds as the server sends them.
 const booking = { warm_from: '2026-11-09T00:00:00+00:00', retain_until: '2026-11-11T00:00:00+00:00' };

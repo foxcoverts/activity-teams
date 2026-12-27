@@ -3,6 +3,16 @@
  * events and is the only store that survives a viewer change; the rest are private to
  * the current viewer. Keep the inline guard in `partials/browser-icons` in step.
  */
+import type {
+    AgendaRow,
+    AuditEvent,
+    BookingDetail,
+    GrantRecord,
+    MetaRecord,
+    StoredPerson,
+    TaskSnapshot,
+} from './payloads.js';
+
 export const DB_NAME = 'activity-teams-mobile';
 export const DB_VERSION = 2;
 
@@ -16,8 +26,33 @@ export const STORES = ({
     audit: 'id',
 }) as const;
 
-export const PRIVATE_STORES = ['meta', 'agenda', 'bookings', 'people', 'tasks', 'grants'];
+export type StoreName = keyof typeof STORES;
 
-export type StoreOp = { type: 'put', store: string, value: Record<string, any> } | { type: 'delete', store: string, key: string } | { type: 'clear', store: string };
-export type StoreGuard = { generation?: number, requires?: Array<{ store: string, key: string }> };
-export type Store = { get(store: string, key: string): Promise<any>, getAll(store: string): Promise<any[]>, batch(ops: StoreOp[], guard?: StoreGuard | null): Promise<boolean>, };
+export const PRIVATE_STORES: StoreName[] = ['meta', 'agenda', 'bookings', 'people', 'tasks', 'grants'];
+
+export type StoreRecords = {
+    meta: MetaRecord;
+    agenda: AgendaRow;
+    bookings: BookingDetail;
+    people: StoredPerson;
+    tasks: TaskSnapshot;
+    grants: GrantRecord;
+    audit: AuditEvent;
+};
+
+export type StoredRecord = StoreRecords[StoreName];
+
+export type StoreOp = {
+    [K in StoreName]:
+        | { type: 'put', store: K, value: StoreRecords[K] }
+        | { type: 'delete', store: K, key: string }
+        | { type: 'clear', store: K };
+}[StoreName];
+
+export type StoreGuard = { generation?: number, requires?: Array<{ store: StoreName, key: string }> };
+
+export type Store = {
+    get<K extends StoreName>(store: K, key: string): Promise<StoreRecords[K] | undefined>;
+    getAll<K extends StoreName>(store: K): Promise<StoreRecords[K][]>;
+    batch(ops: StoreOp[], guard?: StoreGuard | null): Promise<boolean>;
+};

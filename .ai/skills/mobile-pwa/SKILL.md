@@ -43,6 +43,7 @@ description:
 - When the signed-in viewer changes (`mobile.viewer` in `localStorage`), private snapshots and grants are cleared. Unsent audit events wait for the same person.
 - No writes offline. Respond and acknowledgement forms disable when the connection drops and return after a real `/m/api/ok` probe for the same viewer.
 - Pure window and grant decisions live in `resources/js/mobile/cache/rules.ts`. Put new decision logic there and unit test it with Vitest.
+- `/m/data` and IndexedDB shapes live in `resources/js/mobile/cache/payloads.ts`, hand-written to match the PHP presenters. Parse `unknown` at `fetch` and IndexedDB boundaries; do not assert JSON bodies.
 
 ## Keeping both clients in step
 
@@ -122,4 +123,4 @@ For `/m` Blade and `resources/js/mobile/*`. Prefer these over rescanning sibling
 - Shell CSS: `resources/css/mobile.css` (chips, PTR, navigation progress, view transitions, attendance bars)
 - In-place navigation: `resources/js/mobile/navigate.ts`
 - Soft-refresh list HTML: `resources/js/mobile/bookings-list.ts`, `inbox-list.ts`
-- Offline data: `resources/js/mobile/cache/` (`rules.ts` pure window and grant decisions, `store.ts` / `memory-store.ts` guarded batches, `repository.ts` owner and prune, `warm.ts`, `acknowledgements.ts`). Online pages wire it through `connectivity.ts`; the `/m/offline` shell renders through `offline/app.ts` + `offline/render.ts`. Keep `offline/render.ts` markup in step with the booking and person Blade views.
+- Offline data: `resources/js/mobile/cache/` (`payloads.ts` `/m/data` and store shapes, `rules.ts` pure window and grant decisions, `store.ts` / `memory-store.ts` guarded batches, `repository.ts` owner and prune, `warm.ts`, `acknowledgements.ts`). Online pages wire it through `connectivity.ts`; the `/m/offline` shell renders through `offline/app.ts` + `offline/render.ts`. Keep `offline/render.ts` markup in step with the booking and person Blade views.

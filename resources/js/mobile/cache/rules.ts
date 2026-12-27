@@ -4,6 +4,8 @@
  * on the device timezone.
  */
 
+import type { ContactSection } from './payloads.js';
+
 export const GRANT_MS = 30 * 60 * 1000;
 
 export const SECTIONS = ({
@@ -87,8 +89,18 @@ export function snapshotExpired(record: { retain_until?: unknown } | null | unde
     return !Number.isFinite(until) || now >= until;
 }
 
+type OpenablePerson = {
+    retain_until?: unknown;
+    qualifications?: unknown;
+    keys?: unknown;
+    contact?: {
+        phone?: ContactSection | null;
+        emergency?: ContactSection | null;
+    } | null;
+};
+
 /** Offline openability comes from what is available now, not last night's `can_open`. */
-export function personOpenable(person: Record<string, any> | null | undefined, now: number) {
+export function personOpenable(person: OpenablePerson | null | undefined, now: number) {
     if (!person || snapshotExpired(person, now)) {
         return false;
     }
@@ -100,11 +112,20 @@ export function personOpenable(person: Record<string, any> | null | undefined, n
     return [person.contact?.phone, person.contact?.emergency].some((section) => section && sectionWindow(section, now) === 'open');
 }
 
+type PersonWithContact = {
+    contact?: {
+        phone?: ContactSection | null;
+        emergency?: ContactSection | null;
+        is_manager?: boolean;
+        leaders_url?: string | null;
+    } | null;
+};
+
 /**
  * Remove contact sections whose window has closed (or is malformed), so expired values
  * leave storage even while an acknowledgement is still valid.
  */
-export function withoutClosedSections<T extends Record<string, any>>(person: T, now: number): { person: T, changed: boolean } {
+export function withoutClosedSections<T extends PersonWithContact>(person: T, now: number): { person: T, changed: boolean } {
     const contact = person?.contact;
 
     if (!contact) {
@@ -114,8 +135,9 @@ export function withoutClosedSections<T extends Record<string, any>>(person: T, 
     let changed = false;
     const next = { ...contact };
 
-    for (const name of ['phone', 'emergency']) {
-        const window = next[name] ? sectionWindow(next[name], now) : null;
+    for (const name of ['phone', 'emergency'] as const) {
+        const section = next[name];
+        const window = section ? sectionWindow(section, now) : null;
 
         if (window === 'after' || window === 'invalid') {
             next[name] = null;
@@ -131,7 +153,7 @@ export function withoutClosedSections<T extends Record<string, any>>(person: T, 
  * or closing, a snapshot expiring, or a grant running out.
  */
 export function nextBoundary(instants: Array<unknown>, now: number): number | null {
-    let next = null;
+    let next: number | null = null;
 
     for (const value of instants) {
         const at = typeof value === 'number' ? value : instant(value);
@@ -144,8 +166,8 @@ export function nextBoundary(instants: Array<unknown>, now: number): number | nu
     return next;
 }
 
-export function personBoundaries(person: Record<string, any>, grants: Array<{ granted_at: number, expires_at: number } | null | undefined>) {
-    const sections = [person?.contact?.phone, person?.contact?.emergency].filter(Boolean);
+export function personBoundaries(person: OpenablePerson, grants: Array<{ granted_at: number, expires_at: number } | null | undefined>) {
+    const sections = [person?.contact?.phone, person?.contact?.emergency].filter((section): section is ContactSection => Boolean(section));
 
     return [
         person?.retain_until,

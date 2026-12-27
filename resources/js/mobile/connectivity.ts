@@ -1,6 +1,7 @@
 import { syncComments } from './comments.js';
 import { flushAudit, mirrorOnlineGrant } from './cache/acknowledgements.js';
 import { TransportError, createHttp } from './cache/http.js';
+import { parseProbePayload, parseWarmMeta } from './cache/payloads.js';
 import { claimOwner, invalidate, metaValue, prune } from './cache/repository.js';
 import { openStore } from './cache/store.js';
 import { SessionLost, ViewerChanged, warmAgenda } from './cache/warm.js';
@@ -140,7 +141,7 @@ export async function initConnectivity(doc: Document = document) {
         store = null;
     }
 
-    const sync = { saving: false, offline: navigator.onLine === false, warm: null };
+    const sync: { saving: boolean, offline: boolean, warm: { status?: string, at?: number } | null } = { saving: false, offline: navigator.onLine === false, warm: null };
     const showStatus = async () => {
         const status = doc.querySelector('[data-mobile-offline-status]');
 
@@ -152,7 +153,7 @@ export async function initConnectivity(doc: Document = document) {
             return;
         }
 
-        sync.warm = await metaValue(store, 'warm');
+        sync.warm = parseWarmMeta(await metaValue(store, 'warm'));
         setSyncState(doc, sync);
 
         if (status instanceof HTMLElement) {
@@ -206,9 +207,9 @@ export async function initConnectivity(doc: Document = document) {
     const reconcile = (force = false) => {
         running ??= (async () => {
             try {
-                const last = await metaValue(store, 'warm');
+                const last = parseWarmMeta(await metaValue(store, 'warm'));
 
-                if (force || !Number.isFinite(last?.at) || Date.now() - last.at >= WARM_INTERVAL_MS) {
+                if (force || !Number.isFinite(last?.at) || Date.now() - (last?.at ?? 0) >= WARM_INTERVAL_MS) {
                     sync.saving = true;
                     setSyncState(doc, sync);
                     await warmAgenda({ store, http, viewer, agendaUrl: AGENDA_URL, shellReady: shellCached });
@@ -233,7 +234,7 @@ export async function initConnectivity(doc: Document = document) {
         let probe;
 
         try {
-            probe = await http.getJson(PROBE_URL);
+            probe = parseProbePayload(await http.getJson(PROBE_URL));
         } catch (error) {
             if (error instanceof TransportError) {
                 return;
@@ -245,7 +246,7 @@ export async function initConnectivity(doc: Document = document) {
             return;
         }
 
-        if (String(probe?.viewer?.id ?? '') !== viewer) {
+        if (probe === null || probe.viewer.id !== viewer) {
             await invalidate(store, null);
             window.location.reload();
 

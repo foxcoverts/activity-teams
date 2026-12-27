@@ -1,4 +1,40 @@
+import {
+    parseAgendaRow,
+    parseAuditEvent,
+    parseBookingDetail,
+    parseGrantRecord,
+    parseMetaRecord,
+    parseStoredPerson,
+    parseTaskSnapshot,
+} from './payloads.js';
 import { DB_NAME, DB_VERSION, STORES } from './schema.js';
+import type { Store, StoreName, StoreRecords } from './schema.js';
+
+function parseStoreRow<K extends StoreName>(store: K, value: unknown): StoreRecords[K] | undefined;
+function parseStoreRow(store: StoreName, value: unknown): StoreRecords[StoreName] | undefined {
+    if (value === undefined) {
+        return undefined;
+    }
+
+    switch (store) {
+        case 'meta':
+            return parseMetaRecord(value) ?? undefined;
+        case 'agenda':
+            return parseAgendaRow(value) ?? undefined;
+        case 'bookings':
+            return parseBookingDetail(value) ?? undefined;
+        case 'people':
+            return parseStoredPerson(value) ?? undefined;
+        case 'tasks':
+            return parseTaskSnapshot(value) ?? undefined;
+        case 'grants':
+            return parseGrantRecord(value) ?? undefined;
+        case 'audit':
+            return parseAuditEvent(value) ?? undefined;
+        default:
+            return undefined;
+    }
+}
 
 function settle<T>(request: IDBRequest<T>): Promise<T> {
     return new Promise((resolve, reject) => {
@@ -11,7 +47,7 @@ function settle<T>(request: IDBRequest<T>): Promise<T> {
  * Open the offline database. Rejects when IndexedDB is unavailable (private mode, old
  * browsers); callers keep the online UI working without it.
  */
-export function openStore(factory: IDBFactory | undefined = globalThis.indexedDB): Promise<import('./schema.js').Store> {
+export function openStore(factory: IDBFactory | undefined = globalThis.indexedDB): Promise<Store> {
     return new Promise((resolve, reject) => {
         if (!factory) {
             reject(new Error('IndexedDB unavailable'));
@@ -40,10 +76,26 @@ export function openStore(factory: IDBFactory | undefined = globalThis.indexedDB
     });
 }
 
-function wrap(db: IDBDatabase): import('./schema.js').Store {
+function wrap(db: IDBDatabase): Store {
     return {
-        get: (store, key) => settle(db.transaction(store).objectStore(store).get(key)),
-        getAll: (store) => settle(db.transaction(store).objectStore(store).getAll()),
+        async get<K extends StoreName>(store: K, key: string): Promise<StoreRecords[K] | undefined> {
+            const row: unknown = await settle(db.transaction(store).objectStore(store).get(key));
+
+            return parseStoreRow(store, row);
+        },
+        async getAll<K extends StoreName>(store: K): Promise<StoreRecords[K][]> {
+            const rows: unknown = await settle(db.transaction(store).objectStore(store).getAll());
+
+            if (!Array.isArray(rows)) {
+                return [];
+            }
+
+            return rows.flatMap((row) => {
+                const parsed = parseStoreRow(store, row);
+
+                return parsed === undefined ? [] : [parsed];
+            });
+        },
         batch(ops, guard = null) {
             return new Promise((resolve, reject) => {
                 const names = new Set(ops.map((op) => op.store));
@@ -81,14 +133,18 @@ function wrap(db: IDBDatabase): import('./schema.js').Store {
                     }
                 };
 
-                const checks = [];
+                const checks: Array<{ store: StoreName, key: string, test: (row: unknown) => boolean }> = [];
 
                 if (guard?.generation !== undefined) {
-                    checks.push({ store: 'meta', key: 'generation', test: (row: any) => (row?.value ?? 0) === guard.generation });
+                    checks.push({
+                        store: 'meta',
+                        key: 'generation',
+                        test: (row) => (parseMetaRecord(row)?.value ?? 0) === guard.generation,
+                    });
                 }
 
                 for (const required of guard?.requires ?? []) {
-                    checks.push({ ...required, test: (row: any) => row !== undefined });
+                    checks.push({ ...required, test: (row) => row !== undefined });
                 }
 
                 if (checks.length === 0) {

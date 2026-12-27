@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { acknowledgeOffline, activeGrant, flushAudit, mirrorOnlineGrant, newEventId } from './acknowledgements.js';
 import { createMemoryStore } from './memory-store.js';
+import type { Store } from './schema.js';
+import type { HttpClient } from './http.js';
 import { claimOwner } from './repository.js';
 import { GRANT_MS, contactState } from './rules.js';
 import { BOOKING, LEAD, VIEWER, at, fakeHttp, personSnapshot } from './test-fixtures.js';
@@ -16,7 +18,7 @@ async function ownedStore() {
     return store;
 }
 
-function acknowledge(store: any, overrides = {}) {
+function acknowledge(store: Store, overrides: Partial<Parameters<typeof acknowledgeOffline>[0]> = {}) {
     return acknowledgeOffline({ store, viewer: VIEWER, bookingId: BOOKING, subjectId: LEAD, section: SECTION, now: NOW, ...overrides });
 }
 
@@ -68,7 +70,7 @@ describe('acknowledgeOffline', () => {
         const tonight = at('2026-11-09T20:00:00Z');
         const grant = await acknowledge(store, { bookingId: 'another-booking', now: tonight });
 
-        expect(contactState(personSnapshot().contact.emergency, grant, tonight)).toEqual({
+        expect(contactState(personSnapshot().contact?.emergency, grant, tonight)).toEqual({
             state: 'locked',
             opensAt: at('2026-11-10T00:00:00Z'),
         });
@@ -113,8 +115,8 @@ describe('mirrorOnlineGrant', () => {
 });
 
 describe('flushAudit', () => {
-    const routes = (sync: any) => ({ '/m/api/ok': PROBE, '/m/data/acknowledgements': sync });
-    const flush = (store: any, http: any) => flushAudit({ store, http, probeUrl: '/m/api/ok', syncUrl: '/m/data/acknowledgements', now: () => NOW });
+    const routes = (sync: unknown) => ({ '/m/api/ok': PROBE, '/m/data/acknowledgements': sync });
+    const flush = (store: Store, http: HttpClient) => flushAudit({ store, http, probeUrl: '/m/api/ok', syncUrl: '/m/data/acknowledgements', now: () => NOW });
 
     it('removes events the server answered for, sending the same id on retry', async () => {
         const store = await ownedStore();
@@ -124,10 +126,16 @@ describe('flushAudit', () => {
         expect((await flush(store, offline)).status).toBe('offline');
         expect(store.dump('audit')).toHaveLength(1);
 
-        const online = fakeHttp(routes((body: any) => ({ viewer: { id: VIEWER }, results: body.events.map((event: any) => ({ id: event.id, status: 'duplicate' })) })));
+        const online = fakeHttp(routes((body: unknown) => {
+            const events = body && typeof body === 'object' && 'events' in body && Array.isArray(body.events) ? body.events : [];
+
+            return { viewer: { id: VIEWER }, results: events.map((event) => ({ id: event && typeof event === 'object' && 'id' in event ? event.id : '', status: 'duplicate' })) };
+        }));
         expect(await flush(store, online)).toEqual({ status: 'synced', sent: 1 });
-        expect(offline.calls[1].body.events[0].id).toBe(online.calls[1].body.events[0].id);
-        expect(online.calls[1].csrf).toBe('token-1');
+        const offlineBody = offline.calls[1]?.body as { events?: Array<{ id?: string }> } | undefined;
+        const onlineBody = online.calls[1]?.body as { events?: Array<{ id?: string }> } | undefined;
+        expect(offlineBody?.events?.[0]?.id).toBe(onlineBody?.events?.[0]?.id);
+        expect(online.calls[1]?.csrf).toBe('token-1');
         expect(store.dump('audit')).toEqual([]);
     });
 
@@ -142,13 +150,18 @@ describe('flushAudit', () => {
     it('only sends events made by the signed-in viewer', async () => {
         const store = await ownedStore();
         await acknowledge(store);
-        await store.batch([{ type: 'put', store: 'audit', value: { id: newEventId(), viewer: 'viewer-2', subject_id: LEAD, section: SECTION, acknowledged_at: '2026-11-10T07:00:00.000Z' } }]);
+        await store.batch([{ type: 'put', store: 'audit', value: { id: newEventId(), viewer: 'viewer-2', booking_id: BOOKING, subject_id: LEAD, section: SECTION, acknowledged_at: '2026-11-10T07:00:00.000Z' } }]);
 
-        const http = fakeHttp(routes((body: any) => ({ results: body.events.map((event: any) => ({ id: event.id, status: 'stored' })) })));
+        const http = fakeHttp(routes((body: unknown) => {
+            const events = body && typeof body === 'object' && 'events' in body && Array.isArray(body.events) ? body.events : [];
+
+            return { results: events.map((event) => ({ id: event && typeof event === 'object' && 'id' in event ? event.id : '', status: 'stored' })) };
+        }));
         await flush(store, http);
 
-        expect(http.calls[1].body.viewer_id).toBe(VIEWER);
-        expect(http.calls[1].body.events).toHaveLength(1);
+        const posted = http.calls[1]?.body as { viewer_id?: string, events?: unknown[] } | undefined;
+        expect(posted?.viewer_id).toBe(VIEWER);
+        expect(posted?.events).toHaveLength(1);
         expect(store.dump('audit').map((event) => event.viewer)).toEqual(['viewer-2']);
     });
 

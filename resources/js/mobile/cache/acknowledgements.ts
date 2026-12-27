@@ -1,4 +1,8 @@
 import { HttpError, TransportError } from './http.js';
+import type { HttpClient } from './http.js';
+import type { GrantRecord } from './payloads.js';
+import { parseProbePayload, parseSyncPayload } from './payloads.js';
+import type { Store } from './schema.js';
 import { GRANT_MS, grantActive } from './rules.js';
 import { grantKey, owner } from './repository.js';
 
@@ -19,10 +23,10 @@ export function newEventId(cryptoImpl: Crypto | undefined = globalThis.crypto) {
     return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-export async function activeGrant(store: import('./schema.js').Store, viewer: string, subjectId: string, section: string, now: number) {
+export async function activeGrant(store: Store, viewer: string, subjectId: string, section: string, now: number) {
     const grant = await store.get('grants', grantKey(viewer, subjectId, section));
 
-    return grantActive(grant, now) ? grant : null;
+    return grant && grantActive(grant, now) ? grant : null;
 }
 
 /**
@@ -30,7 +34,7 @@ export async function activeGrant(store: import('./schema.js').Store, viewer: st
  * and section, plus an audit event, in one write. When the write fails nothing is granted.
  * The caller must already have checked the section's booking window.
  */
-export async function acknowledgeOffline({ store, viewer, bookingId, subjectId, section, now, eventId = newEventId() }: { store: import('./schema.js').Store, viewer: string, bookingId: string, subjectId: string, section: string, now: number, eventId?: string, }): Promise<Record<string, any> | null> {
+export async function acknowledgeOffline({ store, viewer, bookingId, subjectId, section, now, eventId = newEventId() }: { store: Store, viewer: string, bookingId: string, subjectId: string, section: string, now: number, eventId?: string, }): Promise<GrantRecord | null> {
     if (!viewer || viewer === subjectId || (await owner(store)) !== viewer) {
         return null;
     }
@@ -69,11 +73,8 @@ export async function acknowledgeOffline({ store, viewer, bookingId, subjectId, 
  * Copy an acknowledgement just made online into the local grant store, so going offline
  * straight after does not ask again. Server instants are shifted onto the device clock,
  * and the grant never outlasts the server's own expiry or 30 minutes.
- *
- *   deviceNow: number,
- * }} options
  */
-export async function mirrorOnlineGrant({ store, viewer, mirror, deviceNow }: { store: import('./schema.js').Store, viewer: string, mirror: { viewer: string, subject: string, section: string, acknowledged_at: string, expires_at: string, server_now: string }, deviceNow: number, }) {
+export async function mirrorOnlineGrant({ store, viewer, mirror, deviceNow }: { store: Store, viewer: string, mirror: { viewer: string, subject: string, section: string, acknowledged_at: string, expires_at: string, server_now: string }, deviceNow: number, }) {
     if (!viewer || String(mirror.viewer) !== viewer || (await owner(store)) !== viewer) {
         return null;
     }
@@ -107,22 +108,28 @@ export async function mirrorOnlineGrant({ store, viewer, mirror, deviceNow }: { 
  * stores each event once and grants nothing back. Events are removed only when the server
  * answers for them; transport failures and 5xx keep them for the next attempt.
  */
-export async function flushAudit({ store, http, probeUrl, syncUrl, now = Date.now }: { store: import('./schema.js').Store, http: ReturnType<typeof import('./http.js').createHttp>, probeUrl: string, syncUrl: string, now?: () => number, }): Promise<{ status: 'idle' | 'synced' | 'offline' | 'signed-out' | 'retry', sent: number }> {
+export async function flushAudit({ store, http, probeUrl, syncUrl, now = Date.now }: { store: Store, http: HttpClient, probeUrl: string, syncUrl: string, now?: () => number, }): Promise<{ status: 'idle' | 'synced' | 'offline' | 'signed-out' | 'retry', sent: number }> {
     const pending = await store.getAll('audit');
 
     if (pending.length === 0) {
         return { status: 'idle', sent: 0 };
     }
 
-    let probe;
+    let raw: unknown;
 
     try {
-        probe = await http.getJson(probeUrl);
+        raw = await http.getJson(probeUrl);
     } catch (error) {
         return { status: error instanceof HttpError && error.sessionLost ? 'signed-out' : 'offline', sent: 0 };
     }
 
-    const viewer = String(probe?.viewer?.id ?? '');
+    const probe = parseProbePayload(raw);
+
+    if (probe === null) {
+        return { status: 'retry', sent: 0 };
+    }
+
+    const viewer = probe.viewer.id;
     const malformed = pending.filter((event) => !UUID.test(String(event.id)));
 
     if (malformed.length > 0) {
@@ -136,7 +143,7 @@ export async function flushAudit({ store, http, probeUrl, syncUrl, now = Date.no
 
     for (let start = 0; start < mine.length; start += SYNC_BATCH) {
         const chunk = mine.slice(start, start + SYNC_BATCH);
-        let response;
+        let response: unknown;
 
         try {
             response = await http.postJson(syncUrl, {
@@ -158,7 +165,7 @@ export async function flushAudit({ store, http, probeUrl, syncUrl, now = Date.no
             return { status: error instanceof HttpError && error.sessionLost ? 'signed-out' : 'retry', sent };
         }
 
-        const answered = new Set((response?.results ?? []).map((result: any) => String(result.id)));
+        const answered = new Set(parseSyncPayload(response).results.map((result) => String(result.id)));
         const done = chunk.filter((event) => answered.has(String(event.id)));
 
         if (done.length > 0) {

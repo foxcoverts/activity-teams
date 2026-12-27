@@ -340,7 +340,7 @@ describe('offline person', () => {
     it('stays locked tonight even with a grant from another booking', async () => {
         const store = createMemoryStore();
         await seed(store);
-        await store.batch([{ type: 'put', store: 'grants', value: { key: `${VIEWER}:${LEAD}:emergency_contact`, granted_at: EVENING_BEFORE, expires_at: EVENING_BEFORE + GRANT_MS } }]);
+        await store.batch([{ type: 'put', store: 'grants', value: { key: `${VIEWER}:${LEAD}:emergency_contact`, viewer: VIEWER, subject_id: LEAD, section: 'emergency_contact', granted_at: EVENING_BEFORE, expires_at: EVENING_BEFORE + GRANT_MS } }]);
 
         await app(store, personRoute, { now: EVENING_BEFORE }).render();
 
@@ -402,7 +402,7 @@ describe('offline person', () => {
     it('drops contact values at the end of the last day, even under a grant', async () => {
         const store = createMemoryStore();
         await seed(store, { people: [personSnapshot(LEAD, { retain_until: '2026-11-12T00:00:00+00:00', qualifications: { relevant: [], other: [] } })] });
-        await store.batch([{ type: 'put', store: 'grants', value: { key: `${VIEWER}:${LEAD}:emergency_contact`, granted_at: at('2026-11-10T23:50:00Z'), expires_at: at('2026-11-11T00:20:00Z') } }]);
+        await store.batch([{ type: 'put', store: 'grants', value: { key: `${VIEWER}:${LEAD}:emergency_contact`, viewer: VIEWER, subject_id: LEAD, section: 'emergency_contact', granted_at: at('2026-11-10T23:50:00Z'), expires_at: at('2026-11-11T00:20:00Z') } }]);
 
         const clock = { now: at('2026-11-10T23:59:00Z') };
         const person = app(store, personRoute, clock);
@@ -420,7 +420,7 @@ describe('offline person', () => {
         const base = personSnapshot();
         await seed(store, {
             people: [personSnapshot(LEAD, {
-                contact: { ...base.contact, phone: null, is_manager: true, emergency: { ...base.contact.emergency, visible_from: null, on_file: false, name: null, phone: null } },
+                contact: { ...base.contact, phone: null, is_manager: true, emergency: { ...base.contact?.emergency, visible_from: null, on_file: false, name: null, phone: null } },
             })],
         });
 
