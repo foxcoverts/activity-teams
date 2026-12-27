@@ -3,6 +3,7 @@
     'heading',
     'intro' => null,
     'footer' => null,
+    'cancelSheet' => null,
 ])
 
 {{-- Cloned by resources/js/mobile/sheet.js: shared sheets live in the layout body (mobile.partials.sheets), page-specific ones in main. --}}
@@ -19,7 +20,8 @@
             </ul>
         @endunless
         {{ $footer }}
-        <button type="button" data-mobile-sheet-cancel
+        <button type="button"
+            @if (filled($cancelSheet)) data-mobile-sheet-open="{{ $cancelSheet }}" @else data-mobile-sheet-cancel @endif
             class="mt-4 w-full rounded-lg bg-zinc-100 px-3 py-2.5 text-sm font-semibold text-zinc-700 transition-colors hover:bg-zinc-200 dark:bg-white/5 dark:text-zinc-200 dark:hover:bg-white/10">
             {{ __('Cancel') }}
         </button>

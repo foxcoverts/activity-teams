@@ -372,7 +372,7 @@ final class TaskAssigneeTest extends TestCase
         $this->assertSame(TaskStatus::NeedsAction, $task->status);
     }
 
-    public function test_rota_includes_assigned_tasks_for_accepted_partstat_only(): void
+    public function test_rota_includes_assigned_tasks_until_the_assignee_declines(): void
     {
         ['team' => $team, 'manager' => $manager, 'member' => $member, 'task' => $task] = $this->taskContext();
         $member->forceFill(['feed_token' => User::generateToken()])->save();
@@ -387,6 +387,15 @@ final class TaskAssigneeTest extends TestCase
 
         $needsAction = Task::factory()->forTeam($team)->create(['summary' => 'Pending invite']);
         resolve(AssignTaskAction::class)($needsAction, $member, $manager);
+
+        $declined = Task::factory()->forTeam($team)->create(['summary' => 'Declined invite']);
+        resolve(AssignTaskAction::class)($declined, $member, $manager);
+        resolve(RespondToTaskAssigneeAction::class)(
+            $declined->fresh(),
+            $member,
+            TaskAttendeeStatus::Declined,
+            actor: $manager,
+        );
 
         $booking = Booking::factory()->forTeam($team)->create();
         $booking->attendees()->attach($member->id, [
@@ -403,7 +412,8 @@ final class TaskAssigneeTest extends TestCase
         $this->assertStringContainsString('BEGIN:VEVENT', $body);
         $this->assertStringContainsString('BEGIN:VTODO', $body);
         $this->assertStringContainsString($task->summary, $body);
-        $this->assertStringNotContainsString('Pending invite', $body);
+        $this->assertStringContainsString('Pending invite', $body);
+        $this->assertStringNotContainsString('Declined invite', $body);
     }
 
     public function test_task_mail_preference_blocks_invite_without_calendar_channel(): void

@@ -1,5 +1,7 @@
 import { getAppearance, syncAppearanceControls } from './appearance.js';
 import { syncComments } from './comments.js';
+import { syncSelects } from './select.js';
+import { closeOpenSheets } from './sheet.js';
 import { refreshConnectivityChrome, setOfflineState } from './connectivity.js';
 import { syncDirectionsControls } from './directions.js';
 import { selectTab } from './tab-bar.js';
@@ -130,6 +132,7 @@ export function applyMobileScreen(from, to) {
         return false;
     }
 
+    closeOpenSheets(from);
     from.title = to.title;
     header.innerHTML = nextHeader.innerHTML;
     main.innerHTML = nextMain.innerHTML;
@@ -166,6 +169,7 @@ export function applyMobileScreen(from, to) {
     setOfflineState(from, from.defaultView?.navigator.onLine === false);
     openHashedPersonPanels(from);
     syncComments(from);
+    syncSelects(from);
     void refreshConnectivityChrome();
 
     return true;
@@ -502,6 +506,7 @@ export function initMobileNavigation({
 
             win.scrollTo(0, nextScroll);
             syncComments(doc);
+            syncSelects(doc);
             inflight = null;
             clearPending();
             hideProgress(doc);
@@ -607,5 +612,6 @@ export function initMobileNavigation({
 
     openHashedPersonPanels(doc);
     syncComments(doc);
+    syncSelects(doc);
     prefetchMenus();
 }

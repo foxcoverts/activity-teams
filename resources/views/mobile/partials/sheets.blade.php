@@ -41,3 +41,18 @@
         </p>
     </x-slot:footer>
 </x-mobile.sheet>
+
+<x-mobile.sheet name="select" heading="">
+    <x-slot:footer>
+        <label class="mt-3 block" data-mobile-select-search-wrap hidden>
+            <span class="sr-only">{{ __('Search') }}</span>
+            <input
+                type="search"
+                data-mobile-picker-search
+                placeholder="{{ __('Search') }}"
+                class="block w-full rounded-lg border border-zinc-950/10 bg-white px-3 py-2.5 text-sm text-zinc-950 focus:border-sky-600 focus:ring-2 focus:ring-sky-600/20 focus:outline-none dark:border-white/10 dark:bg-zinc-900 dark:text-white"
+            >
+        </label>
+        <ul class="mt-3 max-h-72 divide-y divide-zinc-200 overflow-y-auto overflow-x-hidden rounded-xl border border-zinc-950/5 dark:divide-white/10 dark:border-white/10" data-mobile-select-list></ul>
+    </x-slot:footer>
+</x-mobile.sheet>

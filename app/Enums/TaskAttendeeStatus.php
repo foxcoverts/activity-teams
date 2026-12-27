@@ -77,13 +77,14 @@ enum TaskAttendeeStatus: string implements HasColor, HasIcon, HasLabel
     }
 
     /**
-     * PARTSTATs that belong on the personal rota feed.
+     * PARTSTATs that belong on the personal rota feed and calendar.
+     * Unanswered invites stay on the rota until the assignee declines.
      *
      * @return list<self>
      */
     public static function onRota(): array
     {
-        return [self::Accepted, self::Tentative, self::InProcess];
+        return self::activeAssignments();
     }
 
     public function isOnRota(): bool

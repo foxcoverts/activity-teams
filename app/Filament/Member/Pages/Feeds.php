@@ -79,7 +79,7 @@ class Feeds extends Page
                         $this->feedLink(
                             'rota',
                             __('My rota'),
-                            __('Bookings and tasks you have accepted.'),
+                            __('Bookings you have accepted or marked maybe, and tasks assigned to you.'),
                             TourTarget::attributes('member.feeds.rota'),
                         ),
                         $this->feedLink(

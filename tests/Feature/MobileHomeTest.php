@@ -135,7 +135,7 @@ final class MobileHomeTest extends TestCase
             ->assertSee('You are the lead instructor.');
     }
 
-    public function test_tasks_leave_for_the_full_site_task(): void
+    public function test_tasks_open_the_mobile_task(): void
     {
         $this->team->forceFill(['features' => [TeamFeature::Tasks->value => true]])->save();
         $task = Task::factory()->forTeam($this->team)->create([
@@ -147,11 +147,24 @@ final class MobileHomeTest extends TestCase
             'user_id' => $this->member->id,
             'status' => TaskAttendeeStatus::Accepted,
         ]);
+        $invite = Task::factory()->forTeam($this->team)->create([
+            'summary' => 'Invite to restock',
+            'due_at' => now()->addDays(2),
+        ]);
+        TaskAttendance::query()->create([
+            'task_id' => $invite->id,
+            'user_id' => $this->member->id,
+            'status' => TaskAttendeeStatus::NeedsAction,
+        ]);
 
         $this->home()
-            ->assertSeeHtml('data-mobile-home-section="tasks"')
+            ->assertSeeInOrder([__('Overdue'), 'Overdue pad check', __('Needs your response'), 'Invite to restock'])
+            ->assertSeeHtml('data-mobile-home-section="overdue"')
+            ->assertSeeHtml('data-mobile-home-section="needs-response"')
             ->assertSee('Overdue pad check')
-            ->assertSeeHtml(MobileUrl::fullSite(TaskResource::viewUrl($task)));
+            ->assertDontSeeHtml('data-mobile-home-section="tasks"')
+            ->assertSeeHtml('href="'.route('mobile.task', $task).'"')
+            ->assertDontSeeHtml(MobileUrl::fullSite(TaskResource::viewUrl($task)));
     }
 
     public function test_latest_news_opens_the_post_on_mobile(): void

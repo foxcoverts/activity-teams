@@ -10,6 +10,7 @@ use App\Filament\Teams\Widgets\DebriefsDueWidget;
 use App\Filament\Teams\Widgets\LatestNewsWidget;
 use App\Filament\Teams\Widgets\NeedsResponseWidget;
 use App\Filament\Teams\Widgets\NextLedBookingWidget;
+use App\Filament\Teams\Widgets\OverdueTasksWidget;
 use App\Filament\Teams\Widgets\ThisWeekWidget;
 use App\Models\Team;
 use App\Models\User;
@@ -86,6 +87,7 @@ class Dashboard extends BaseDashboard
         return [
             DebriefsDueWidget::class,
             ThisWeekWidget::class,
+            OverdueTasksWidget::class,
             NeedsResponseWidget::class,
             AssignedTasksWidget::class,
             NextLedBookingWidget::class,

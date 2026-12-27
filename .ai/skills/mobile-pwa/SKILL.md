@@ -104,7 +104,8 @@ For `/m` Blade and `resources/js/mobile/*`. Prefer these over rescanning sibling
 - Every `/m` choice field uses `<x-mobile.select name label :options>` with a list of `SelectOption`. Do not hand-roll a `<select>`.
 - Build options rich even though the native select shows only text: `avatarUrl` for people, `icon` for things, `color` (a `Palette` or `HasColor` array) for tones, `description` to tell same-named options apart. `SelectOption::fromEnum()` covers enums with a label, icon and colour.
 - The component renders a native select (with `<optgroup>`s from `group`) plus a `<script type="application/json" data-mobile-select-options>` payload inside `[data-mobile-select]`.
-- Enhancement contract (not built yet): a future `resources/js/mobile/select.js` reads that JSON, hides the native select, shows a trigger and a bottom sheet with search and rich rows, and writes the chosen value back to the native select. It must re-run after each navigation swap and leave the native select working if it fails. Form submission and server validation never change.
+- `resources/js/mobile/select.js` reads that JSON, hides the native select, shows a trigger and a bottom sheet with rich rows, and writes the chosen value back to the native select. Search appears when the field is `searchable` or there are more than three options. It must re-run after each navigation swap (`syncSelects`) and leave the native select working if it fails. Form submission and server validation never change.
+- List filters use a quiet header funnel button and a filters sheet of GET links. Team choices follow the same picker: hide for one team, a vertical group for two or three, and a searchable sheet for four or more.
 
 **Components / CSS entry points**
 

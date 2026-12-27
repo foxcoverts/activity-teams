@@ -367,4 +367,25 @@ describe('in-place navigation', () => {
         expect(document.querySelector('[data-mobile-back]')).not.toBeNull();
         expect(document.querySelector('[data-selected="true"]')?.textContent).toBe('Bookings');
     });
+
+    it('closes an open sheet when the screen swaps', () => {
+        HTMLDialogElement.prototype.close ??= function close() {
+            this.open = false;
+            this.dispatchEvent(new Event('close'));
+        };
+
+        const dialog = document.createElement('dialog');
+        dialog.setAttribute('data-mobile-sheet', 'task-filters');
+        dialog.open = true;
+        document.body.append(dialog);
+
+        const next = new DOMParser().parseFromString(screenHtml({
+            title: 'Tasks',
+            tab: 'more',
+            body: '<p id="tasks-body">All tasks</p>',
+        }), 'text/html');
+
+        expect(applyMobileScreen(document, next)).toBe(true);
+        expect(document.querySelector('dialog[open]')).toBeNull();
+    });
 });

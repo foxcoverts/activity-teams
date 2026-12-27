@@ -2,6 +2,9 @@
 
 namespace App\Filament\Teams\Resources\Tasks;
 
+use App\Actions\CompleteTaskAction;
+use App\Actions\ReopenTaskAction;
+use App\Actions\StartTaskAction;
 use App\Enums\TaskStatus;
 use App\Models\Task;
 use App\Models\User;
@@ -51,7 +54,13 @@ class TaskStatusActions
             ->visible(fn (Task $record): bool => $record->status === TaskStatus::NeedsAction)
             ->authorize(fn (Task $record): bool => self::canComplete($record))
             ->action(function (Task $record, Action $action): void {
-                $record->markStarted();
+                $user = auth()->user();
+
+                if (! $user instanceof User) {
+                    return;
+                }
+
+                resolve(StartTaskAction::class)($record, $user);
                 self::dispatchStatusChanged($action, $record);
             });
     }
@@ -65,7 +74,13 @@ class TaskStatusActions
             ->visible(fn (Task $record): bool => ! $record->isComplete() && ! $record->isCancelled())
             ->authorize(fn (Task $record): bool => self::canComplete($record))
             ->action(function (Task $record, Action $action): void {
-                $record->markCompleted();
+                $user = auth()->user();
+
+                if (! $user instanceof User) {
+                    return;
+                }
+
+                resolve(CompleteTaskAction::class)($record, $user);
                 self::dispatchStatusChanged($action, $record);
             });
     }
@@ -79,7 +94,13 @@ class TaskStatusActions
             ->visible(fn (Task $record): bool => $record->isComplete() || $record->isCancelled())
             ->authorize(fn (Task $record): bool => self::canUpdate($record) || self::canComplete($record))
             ->action(function (Task $record, Action $action): void {
-                $record->reopen();
+                $user = auth()->user();
+
+                if (! $user instanceof User) {
+                    return;
+                }
+
+                resolve(ReopenTaskAction::class)($record, $user);
                 self::dispatchStatusChanged($action, $record);
             });
     }

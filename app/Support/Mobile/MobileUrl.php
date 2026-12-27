@@ -6,8 +6,10 @@ use App\Filament\Member\Resources\Bookings\BookingResource;
 use App\Filament\Member\Resources\Keys\KeyResource;
 use App\Filament\Member\Resources\NewsPosts\NewsPostResource;
 use App\Filament\Member\Resources\Qualifications\QualificationResource;
+use App\Filament\Member\Resources\Tasks\TaskResource;
 use App\Models\Booking;
 use App\Models\NewsPost;
+use App\Models\Task;
 
 /**
  * Filament (and other internal) URLs ↔ `/m` routes.
@@ -145,6 +147,10 @@ final class MobileUrl
             return $matches[2] === 'create' ? null : '/m/news/'.$matches[1].'/'.$matches[2];
         }
 
+        if (preg_match('#^/teams/[^/]+/tasks/([^/]+)$#', $path, $matches) === 1) {
+            return $matches[1] === 'create' ? null : self::withCommentQuery('/m/tasks/'.$matches[1], $url);
+        }
+
         if (preg_match('#^/keys/([^/]+)$#', $path, $matches) === 1) {
             return '/m/keys/'.$matches[1];
         }
@@ -159,6 +165,7 @@ final class MobileUrl
             '/inbox' => '/m/inbox',
             '/news' => '/m/news',
             '/keys' => '/m/keys',
+            '/tasks' => '/m/tasks',
             default => null,
         };
     }
@@ -197,11 +204,18 @@ final class MobileUrl
             return KeyResource::getUrl('view', ['record' => $matches[1]], panel: 'member');
         }
 
+        if (preg_match('#^/m/tasks/([^/]+)$#', $path, $matches) === 1) {
+            $task = Task::with('team')->find($matches[1]);
+
+            return $task instanceof Task ? TaskResource::viewUrl($task) : null;
+        }
+
         return match ($path) {
             '/m/bookings' => BookingResource::getUrl(panel: 'member'),
             '/m/keys' => KeyResource::getUrl(panel: 'member'),
             '/m/news' => NewsPostResource::getUrl(panel: 'member'),
             '/m/qualifications' => QualificationResource::getUrl(panel: 'member'),
+            '/m/tasks' => TaskResource::getUrl(panel: 'member'),
             default => null,
         };
     }

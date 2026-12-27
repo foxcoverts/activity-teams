@@ -3,6 +3,8 @@
 
     $showTeam ??= true;
     $tourRespond ??= false;
+    $rowShow ??= null;
+    $rowCloak ??= false;
     $overdue = $task->isOverdue();
     $chip =
         'inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-2.5 py-1 text-sm text-gray-700 dark:bg-white/10 dark:text-gray-300';
@@ -18,6 +20,12 @@
 <li
     class="relative flex flex-col gap-4 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center"
     wire:key="task-invite-{{ $task->getKey() }}"
+    @if (filled($rowShow))
+        x-show="{{ $rowShow }}"
+        @if ($rowCloak)
+            x-cloak
+        @endif
+    @endif
     x-data="{ open: false }"
     x-on:mousedown="open = $event.target.closest('.fi-dropdown') !== null"
     x-on:click.outside="open = false"

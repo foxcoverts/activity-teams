@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Filament\Support\Tables;
 
 use App\Enums\BookingAttendeeStatus;
+use App\Enums\MembershipRole;
 use App\Enums\TaskAttendeeStatus;
 use App\Filament\Admin\Resources\Activities\Pages\ViewActivity;
 use App\Filament\Admin\Resources\Activities\RelationManagers\TeamsRelationManager as ActivityTeamsRelationManager;
@@ -112,7 +113,9 @@ final class TeamColumnTest extends TestCase
     public function test_the_member_tasks_list_shows_a_rounded_team_mark_instead_of_a_brand_badge(): void
     {
         $team = Team::factory()->withTasks()->create(['name' => 'Climbing']);
+        $second = Team::factory()->withTasks()->create(['name' => 'Kayaking']);
         $member = User::factory()->teamMember($team)->create();
+        $second->grant($member, MembershipRole::Member);
         $task = Task::factory()->forTeam($team)->create(['summary' => 'Check ropes']);
         TaskAttendance::query()->create([
             'task_id' => $task->id,

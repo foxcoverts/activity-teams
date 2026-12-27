@@ -14,7 +14,7 @@ As a team member, I want an in-app calendar of bookings and due tasks I can see,
 
 - Member panel has `/calendar` and the Teams panel has `/teams/{tenant}/calendar`, both as Filament pages with a FullCalendar grid.
 - Events include bookings (`start_at` / `end_at`) and tasks with a `due_at` (shown as all-day on the due date), using the same visibility rules as booking/task lists and ICS (`forUser` / `visibleTo`). System admin alone does not unlock every team’s schedule.
-- Tabs are **Rota** (default) and **All**. There is no Invites, Upcoming, or History tab on the calendar.
+- Tabs are **Rota** (default) and **All**. There is no Invites, Upcoming, or History tab on the calendar. Rota bookings are those the member has accepted or marked maybe. Rota tasks are assigned work the member has not declined, including unanswered invites.
 - Event fill colour comes from the team brand colour. Tentative bookings use striped shading; cancelled and past bookings are muted. Completed or cancelled tasks are muted; incomplete tasks (including overdue) stay full opacity. Viewer attendance (and task assignee status) uses a leading icon on the event chrome, not a trailing title suffix.
 - The calendar is read-only: click opens the existing booking or task view. No create, drag, or resize in this story.
 - Mobile opens in a list month view; desktop opens in the month grid.

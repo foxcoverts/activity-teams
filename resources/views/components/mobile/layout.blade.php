@@ -91,7 +91,21 @@
                     class="inline-flex items-center justify-center rounded-lg p-1.5 text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-white/5">
                     <x-heroicon-o-arrow-up-on-square class="size-6" />
                 </button>
-                @if (is_array($headerAction) && filled($headerAction['url'] ?? null))
+                @if (is_array($headerAction) && filled($headerAction['sheet'] ?? null))
+                    <button type="button" data-mobile-sheet-open="{{ $headerAction['sheet'] }}"
+                        data-mobile-filter-button
+                        class="relative inline-flex items-center justify-center rounded-lg p-1.5 transition-colors hover:bg-zinc-100 dark:hover:bg-white/5 {{ ($headerAction['active'] ?? false) ? 'text-sky-700 dark:text-sky-400' : 'text-zinc-600 dark:text-zinc-300' }}"
+                        aria-label="{{ $headerAction['label'] ?? __('Filters') }}">
+                        @if (filled($headerAction['icon'] ?? null))
+                            <x-dynamic-component :component="$headerAction['icon']" class="size-6" />
+                        @else
+                            <x-heroicon-o-funnel class="size-6" />
+                        @endif
+                        @if ($headerAction['active'] ?? false)
+                            <span class="absolute top-1 right-1 size-1.5 rounded-full bg-sky-600 dark:bg-sky-400" aria-hidden="true"></span>
+                        @endif
+                    </button>
+                @elseif (is_array($headerAction) && filled($headerAction['url'] ?? null))
                     <a href="{{ $headerAction['url'] }}"
                         @if (! ($headerAction['external'] ?? false)) data-mobile-nav="push" @endif
                         class="inline-flex items-center justify-center rounded-lg p-1.5 text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-white/5"

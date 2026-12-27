@@ -14,6 +14,19 @@ export function isSheetOpen(doc) {
 }
 
 /**
+ * Close sheets left on the body after an in-place screen swap.
+ *
+ * @param {Document} doc
+ */
+export function closeOpenSheets(doc) {
+    doc.querySelectorAll('body > dialog[data-mobile-sheet][open]').forEach((dialog) => {
+        if (dialog instanceof HTMLDialogElement) {
+            dialog.close();
+        }
+    });
+}
+
+/**
  * @param {Document} doc
  */
 export function isOffline(doc) {

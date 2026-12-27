@@ -13,7 +13,6 @@ use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
 use App\Notifications\CommentNotification;
-use App\Support\Mobile\MobileUrl;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -313,7 +312,7 @@ final class MobileBookingCommentsTest extends TestCase
             ->assertDontSeeHtml('<script>alert(1)</script>');
     }
 
-    public function test_editing_a_task_comment_on_mobile_returns_to_the_full_site(): void
+    public function test_editing_a_task_comment_on_mobile_returns_to_the_task(): void
     {
         $team = Team::factory()->withTasks()->create();
         $manager = User::factory()->teamManager($team)->create();
@@ -329,7 +328,7 @@ final class MobileBookingCommentsTest extends TestCase
 
         $this->post(route('mobile.comments.update', $comment), [
             'body' => 'Pads fitted',
-        ])->assertRedirect(MobileUrl::fullSite((string) $comment->fresh()->url()));
+        ])->assertRedirect(route('mobile.task', $task).'#comment-'.$comment->id);
 
         $this->assertSame('Pads fitted', $comment->fresh()->body);
     }

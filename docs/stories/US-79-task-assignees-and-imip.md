@@ -18,7 +18,7 @@ As a team manager, I want to assign one person to a task and keep their calendar
 - Outbound and inbound task iMIP (`METHOD:REQUEST` / replies / refresh), reusing booking calendar-channel lessons where they apply.
 - Optional per-task download or force-email of the current VTODO once iMIP exists.
 - `RELATED-TO` remains a UID pointer only; do not embed booking VEVENTs inside a task REQUEST (or task VTODOs inside a booking REQUEST).
-- **`rota.ics` includes assigned tasks** — VTODO components for tasks where the feed owner’s PARTSTAT is `accepted`, `tentative`, or `in-process`, alongside existing accepted/tentative booking VEVENTs.
+- **`rota.ics` includes assigned tasks** — VTODO components for tasks where the feed owner’s PARTSTAT is `needs-action`, `accepted`, `tentative`, or `in-process`, alongside existing accepted/tentative booking VEVENTs. Unanswered task invites stay on the rota until the assignee declines.
 - When the task is assigned, the assignee or a manager can complete it; unassigned tasks stay collaboratively completable by any team member.
 - Assignee PARTSTAT and task STATUS stay aligned for start/complete (app and inbound).
 - When task mail exists, add a `tasks` group to [US-61](US-61-notification-settings.md) and gate with `MailPreference::allows`.

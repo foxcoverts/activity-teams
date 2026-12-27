@@ -11,6 +11,7 @@ use App\Filament\Member\Widgets\LatestNewsWidget;
 use App\Filament\Member\Widgets\MyTeamsWidget;
 use App\Filament\Member\Widgets\NeedsResponseWidget;
 use App\Filament\Member\Widgets\NextLedBookingWidget;
+use App\Filament\Member\Widgets\OverdueTasksWidget;
 use App\Filament\Member\Widgets\ThisWeekWidget;
 use App\Filament\Pages\Dashboard as BaseDashboard;
 use BackedEnum;
@@ -47,6 +48,7 @@ class Dashboard extends BaseDashboard
         return [
             DebriefsDueWidget::class,
             ThisWeekWidget::class,
+            OverdueTasksWidget::class,
             NeedsResponseWidget::class,
             AssignedTasksWidget::class,
             NextLedBookingWidget::class,

@@ -109,6 +109,8 @@ final class MobileKeysTest extends TestCase
             ->get(route('mobile.keys.show', $key))
             ->assertOk()
             ->assertSeeHtml('data-mobile-key-pass-member')
+            ->assertSeeHtml('data-mobile-select')
+            ->assertSeeHtml('name="holder_id"')
             ->assertSeeHtml('data-mobile-key-pass-cupboard')
             ->assertSeeHtml('action="'.route('mobile.keys.pass', $key).'"')
             ->assertSeeHtml('value="'.$receiver->id.'"')
