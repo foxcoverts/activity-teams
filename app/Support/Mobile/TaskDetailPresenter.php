@@ -57,10 +57,13 @@ final readonly class TaskDetailPresenter
             'status' => $status->value,
             'status_label' => $status->getLabel(),
             'status_color' => $status->getColor(),
+            'status_icon' => $status->getIcon(),
             'status_tone' => ChipTone::vars($task->isOverdue() ? Palette::destructive() : $status->getColor()),
             'priority' => $priority->value,
             'priority_label' => $priority->getLabel(),
             'priority_color' => $priority->getColor(),
+            'priority_icon' => $priority->getIcon(),
+            'priority_tone' => ChipTone::vars($priority->getColor()),
             'overdue' => $task->isOverdue(),
             'due_label' => $task->due_at !== null
                 ? localDate($task->due_at, $timezone)->isoFormat('ddd D MMM YYYY, HH:mm')
@@ -84,6 +87,8 @@ final readonly class TaskDetailPresenter
             'own_response' => $own?->value,
             'own_response_label' => $own?->getLabel(),
             'own_response_color' => $own?->getColor(),
+            'own_response_icon' => $own?->getIcon(),
+            'own_response_tone' => $own !== null ? ChipTone::vars($own->getColor()) : null,
             'own_response_sentence' => $own?->responseSentence(),
             'can_respond' => $canRespond,
             'responses' => $canRespond ? $this->responses($own) : [],

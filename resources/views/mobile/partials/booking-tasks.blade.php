@@ -17,8 +17,13 @@
                 <a href="{{ $task['url'] }}" data-mobile-nav="push" data-mobile-prefetch="never"
                     class="flex min-w-0 flex-1 items-start gap-2 px-3 py-3 transition-colors hover:bg-zinc-50 dark:hover:bg-white/5">
                     <div class="min-w-0 flex-1 space-y-2">
-                        <div class="flex min-h-7 items-center">
-                            <p class="text-sm font-semibold text-zinc-950 dark:text-white">{{ $task['summary'] }}</p>
+                        <div class="flex min-h-7 items-center gap-2">
+                            @include('mobile.partials.enum-icon', [
+                                'icon' => $task['priority_icon'] ?? null,
+                                'label' => $task['priority_label'] ?? null,
+                                'color' => $task['priority_color'] ?? null,
+                            ])
+                            <p class="min-w-0 text-sm font-semibold text-zinc-950 dark:text-white">{{ $task['summary'] }}</p>
                         </div>
                         @php
                             $showAssigneeChip = filled($task['assignee_name'] ?? null)

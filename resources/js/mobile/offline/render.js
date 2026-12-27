@@ -1,4 +1,4 @@
-import { DECLINED_ICON, ICONS, attendanceIcon, chip, escapeHtml, renderBookingsList } from '../bookings-list.js';
+import { DECLINED_ICON, ICONS, attendanceIcon, chip, escapeHtml, renderBookingsList, taskPriorityIcon, taskResponseIcon, taskStatusIcon } from '../bookings-list.js';
 import { SECTIONS, contactState, instant, personOpenable } from '../cache/rules.js';
 
 const PHONE_ICON = '<svg class="size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z"/></svg>';
@@ -211,6 +211,18 @@ function taskLeadingHtml(task, copy) {
     </div>`;
 }
 
+function enumIconHtml(iconSvg, label, tone) {
+    if (!iconSvg || !label) {
+        return '';
+    }
+
+    const style = tone?.fg && tone?.fg_dark
+        ? ` style="--mobile-chip-fg:${escapeHtml(tone.fg)};--mobile-chip-fg-dark:${escapeHtml(tone.fg_dark)}"`
+        : '';
+
+    return `<span class="mobile-enum-icon inline-flex shrink-0" title="${escapeHtml(label)}"${style}>${iconSvg.replace('size-3.5', 'size-4')}<span class="sr-only">${escapeHtml(label)}</span></span>`;
+}
+
 function bookingTasksHtml(tasks, copy) {
     const items = Array.isArray(tasks.items) ? tasks.items : [];
 
@@ -231,7 +243,7 @@ function bookingTasksHtml(tasks, copy) {
                     ${taskLeadingHtml(task, copy)}
                     <a href="${escapeHtml(task.url)}" data-mobile-nav="push" data-mobile-prefetch="never" class="flex min-w-0 flex-1 items-start gap-2 px-3 py-3 transition-colors hover:bg-zinc-50 dark:hover:bg-white/5">
                         <div class="min-w-0 flex-1 space-y-2">
-                            <div class="flex min-h-7 items-center"><p class="text-sm font-semibold text-zinc-950 dark:text-white">${escapeHtml(task.summary)}</p></div>
+                            <div class="flex min-h-7 items-center gap-2">${enumIconHtml(taskPriorityIcon(task.priority), task.priority_label, task.priority_tone)}<p class="min-w-0 text-sm font-semibold text-zinc-950 dark:text-white">${escapeHtml(task.summary)}</p></div>
                             ${chips ? `<div class="flex flex-wrap items-center gap-2">${chips}</div>` : ''}
                         </div>
                         <span class="flex h-7 shrink-0 items-center">${TASK_CHEVRON}</span>
@@ -274,10 +286,9 @@ function relatedBookingsHtml(related, copy) {
  */
 export function renderTaskHtml({ task, copy }) {
     const chips = [
-        chip('', task.overdue ? copy.overdue : task.status_label, task.status_tone),
-        task.priority_label ? chip('', task.priority_label) : '',
+        chip(taskStatusIcon(task.status, task.overdue), task.overdue ? copy.overdue : task.status_label, task.status_tone),
         task.team_name ? chip(ICONS.team, task.team_name, task.team_chip) : '',
-        task.own_response_label ? chip('', task.own_response_label) : '',
+        task.own_response_label ? chip(taskResponseIcon(task.own_response), task.own_response_label, task.own_response_tone) : '',
     ].join('');
     const field = (label, value) => (value
         ? `<div class="text-sm text-zinc-700 dark:text-zinc-300"><p class="${LABEL}">${escapeHtml(label)}</p><p>${escapeHtml(value)}</p></div>`
@@ -297,7 +308,7 @@ export function renderTaskHtml({ task, copy }) {
     return `<div class="space-y-6" data-mobile-offline-task="${escapeHtml(task.id)}">
         ${notice(copy.offline_note)}
         <section class="space-y-3 ${CARD} p-4">
-            <p class="text-base font-semibold text-zinc-950 dark:text-white">${escapeHtml(task.summary)}</p>
+            <div class="flex items-center gap-2">${enumIconHtml(taskPriorityIcon(task.priority), task.priority_label, task.priority_tone)}<p class="min-w-0 flex-1 text-base font-semibold text-zinc-950 dark:text-white">${escapeHtml(task.summary)}</p></div>
             <div class="flex flex-wrap items-center gap-2">${chips}</div>
             ${task.notes_html ? `<div class="space-y-2"><p class="${LABEL}">${escapeHtml(copy.notes)}</p><div class="${MARKDOWN}">${task.notes_html}</div></div>` : ''}
             ${where}

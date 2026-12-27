@@ -27,6 +27,11 @@
                         </button>
                     </form>
                 @endif
+                @include('mobile.partials.enum-icon', [
+                    'icon' => $detail['priority_icon'] ?? null,
+                    'label' => $detail['priority_label'] ?? null,
+                    'color' => $detail['priority_color'] ?? null,
+                ])
                 <p class="min-w-0 flex-1 text-base font-semibold text-zinc-950 dark:text-white">
                     {{ $detail['summary'] }}
                 </p>
@@ -34,13 +39,13 @@
 
             <div class="flex flex-wrap items-center gap-2">
                 <x-mobile.chip :color="$detail['overdue'] ? Palette::destructive() : $detail['status_color']">
+                    @if ($detail['overdue'])
+                        <x-heroicon-o-clock class="size-3.5 shrink-0" />
+                    @elseif (filled($detail['status_icon']))
+                        <x-filament::icon :icon="$detail['status_icon']" class="size-3.5 shrink-0" />
+                    @endif
                     {{ $detail['overdue'] ? __('Overdue') : $detail['status_label'] }}
                 </x-mobile.chip>
-                @if (filled($detail['priority_label']))
-                    <x-mobile.chip :color="$detail['priority_color']">
-                        {{ $detail['priority_label'] }}
-                    </x-mobile.chip>
-                @endif
                 @if (filled($detail['team_name']))
                     <x-mobile.chip :color="$detail['team_color']">
                         <x-heroicon-o-user-group class="size-3.5 shrink-0" />
@@ -49,6 +54,9 @@
                 @endif
                 @if (filled($detail['own_response_label']))
                     <x-mobile.chip :color="$detail['own_response_color']">
+                        @if (filled($detail['own_response_icon']))
+                            <x-filament::icon :icon="$detail['own_response_icon']" class="size-3.5 shrink-0" />
+                        @endif
                         {{ $detail['own_response_label'] }}
                     </x-mobile.chip>
                 @endif

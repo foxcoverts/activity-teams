@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Actions\AssignTaskAction;
 use App\Enums\MembershipRole;
 use App\Enums\TaskAttendeeStatus;
+use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use App\Filament\Member\Resources\Tasks\TaskResource;
 use App\Mail\TaskIcsRefreshMail;
@@ -66,6 +67,71 @@ final class MobileTasksTest extends TestCase
             ->assertJsonPath('assigned.0.summary', 'Pack helmets')
             ->assertJsonPath('invites.0.url', route('mobile.task', $invite))
             ->assertJsonMissing(['summary' => $declined->summary]);
+    }
+
+    public function test_list_shows_priority_and_in_process_status(): void
+    {
+        [$manager, $member, , $team] = $this->party();
+        $high = Task::factory()->forTeam($team)->highPriority()->create([
+            'summary' => 'High kit',
+            'due_at' => now()->addDay(),
+        ]);
+        resolve(AssignTaskAction::class)($high, $member, $manager, invite: false);
+        $started = $this->assigned($team, $manager, $member, TaskAttendeeStatus::Accepted, 'Wash holds', now()->addDays(2));
+        $started->markStarted();
+
+        $this->actingAs($member)
+            ->get(route('mobile.tasks'))
+            ->assertOk()
+            ->assertSee('High kit')
+            ->assertSee(__('High'))
+            ->assertSeeHtml('m4.5 15.75 7.5-7.5 7.5 7.5')
+            ->assertSee('Wash holds')
+            ->assertSee(__('In process'))
+            ->assertSeeHtml('M16.023 9.348h4.992v-.001');
+
+        $this->getJson(route('mobile.data.tasks'))
+            ->assertOk()
+            ->assertJsonFragment([
+                'summary' => 'High kit',
+                'priority' => TaskPriority::High->value,
+                'priority_label' => __('High'),
+                'priority_icon' => 'o-chevron-up',
+            ])
+            ->assertJsonFragment([
+                'summary' => 'Wash holds',
+                'status' => TaskStatus::InProcess->value,
+                'status_label' => __('In process'),
+                'show_status' => true,
+                'response_label' => __('In process'),
+            ]);
+    }
+
+    public function test_all_scope_shows_in_process_on_an_unassigned_task(): void
+    {
+        [, $member, , $team] = $this->party();
+        Task::factory()->forTeam($team)->inProcess()->create([
+            'summary' => 'Strip and wash',
+            'due_at' => now()->addDay(),
+        ]);
+
+        $this->actingAs($member)
+            ->get(route('mobile.tasks', ['scope' => 'all']))
+            ->assertOk()
+            ->assertSee('Strip and wash')
+            ->assertSee(__('In process'))
+            ->assertSee(__('Medium'))
+            ->assertSeeHtml('M16.023 9.348h4.992v-.001')
+            ->assertSeeHtml('M5 12h14');
+
+        $this->getJson(route('mobile.data.tasks', ['scope' => 'all']))
+            ->assertOk()
+            ->assertJsonFragment([
+                'summary' => 'Strip and wash',
+                'status' => TaskStatus::InProcess->value,
+                'show_status' => true,
+                'assignee_label' => __('Unassigned'),
+            ]);
     }
 
     public function test_all_scope_lists_in_scope_open_tasks_including_unassigned_and_declined(): void
@@ -262,6 +328,11 @@ final class MobileTasksTest extends TestCase
             ->assertSeeHtml(__('Decline'))
             ->assertSeeHtml('data-mobile-share')
             ->assertSeeHtml('data-mobile-comments')
+            ->assertSee(__('Not started'))
+            ->assertSee(__('Medium'))
+            ->assertSee(__('Awaiting response'))
+            ->assertSeeHtml('M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z')
+            ->assertSeeHtml('M5 12h14')
             ->assertSee('Pads first.')
             ->assertSeeHtml(__('Open on full site'))
             ->assertSeeHtml(MobileUrl::fullSite(TaskResource::viewUrl($task)));

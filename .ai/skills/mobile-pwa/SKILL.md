@@ -90,6 +90,8 @@ For `/m` Blade and `resources/js/mobile/*`. Prefer these over rescanning sibling
 
 - Stacked rows / sections: outer `space-y-6`; section blocks `space-y-3`; chip rows `flex flex-wrap gap-2`.
 - Task row titles sit in a `min-h-7` band so they middle-align with the leading complete circle or assignee avatar. Keep chips below that band.
+- Task priority is the enum icon before the title, matching Filament: `filament.tasks.priority-icon` on the full site, `mobile.partials.enum-icon` on `/m`. The label is the tooltip and `sr-only` text. Do not add a priority chip. Booking task rows use the same title icon.
+- When a list task is in process, show that status icon after the title. Keep due, venue, team, assignee and the viewer's response as chips. Home uses the same `task-rows` partial. Keep `TaskListPresenter` JSON in step with the Blade.
 - Grouped lists inside a panel: `divide-y divide-zinc-200 dark:divide-white/10`.
 - Contact / quals `<details>`: start **closed**; no open background that matches the page. Contact PII stays behind US-58 gates (copy + checkbox already on person).
 

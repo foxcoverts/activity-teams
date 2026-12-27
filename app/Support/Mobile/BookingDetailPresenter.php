@@ -16,6 +16,7 @@ use App\Support\BookingTaskList;
 use App\Support\BookingWhen;
 use App\Support\Palette;
 use App\Support\RelatedBookingList;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Str;
 
 /**
@@ -102,6 +103,11 @@ final class BookingDetailPresenter
      *         summary: string,
      *         overdue: bool,
      *         overdue_tone: ?array<string, string>,
+     *         priority: int,
+     *         priority_label: string,
+     *         priority_icon: Heroicon,
+     *         priority_color: array<int, string>,
+     *         priority_tone: ?array<string, string>,
      *         assignee_name: ?string,
      *         assignee_avatar_url: ?string,
      *         assigned_to_viewer: bool,
@@ -144,6 +150,11 @@ final class BookingDetailPresenter
                     'summary' => (string) $task->summary,
                     'overdue' => $task->isOverdue(),
                     'overdue_tone' => $task->isOverdue() ? ChipTone::vars(Palette::destructive()) : null,
+                    'priority' => $task->priority->value,
+                    'priority_label' => $task->priority->getLabel(),
+                    'priority_icon' => $task->priority->getIcon(),
+                    'priority_color' => $task->priority->getColor(),
+                    'priority_tone' => ChipTone::vars($task->priority->getColor()),
                     'assignee_name' => $assignee?->name,
                     'assignee_avatar_url' => $assignee instanceof User ? Avatars::userUrl($assignee, 64) : null,
                     'assigned_to_viewer' => $task->isAssignedTo($this->viewer),

@@ -16,10 +16,26 @@
                 @if (! ($task['external'] ?? true)) data-mobile-nav="push" data-mobile-prefetch="never" @endif
                 class="flex min-w-0 flex-1 items-start gap-2 px-3 py-3 transition-colors hover:bg-zinc-50 dark:hover:bg-white/5">
                 <div class="min-w-0 flex-1 space-y-2">
-                    <div class="flex min-h-7 items-center">
-                        <p class="text-sm font-semibold text-zinc-950 dark:text-white">{{ $task['summary'] }}</p>
+                    @php
+                        $showStatus = (bool) ($task['show_status'] ?? false);
+                        $showResponse = filled($task['response_label'] ?? null);
+                    @endphp
+                    <div class="flex min-h-7 items-center gap-2">
+                        @include('mobile.partials.enum-icon', [
+                            'icon' => $task['priority_icon'] ?? null,
+                            'label' => $task['priority_label'] ?? null,
+                            'color' => $task['priority_color'] ?? null,
+                        ])
+                        <p class="min-w-0 text-sm font-semibold text-zinc-950 dark:text-white">{{ $task['summary'] }}</p>
+                        @if ($showStatus)
+                            @include('mobile.partials.enum-icon', [
+                                'icon' => $task['status_icon'] ?? null,
+                                'label' => $task['status_label'] ?? null,
+                                'color' => $task['status_color'] ?? null,
+                            ])
+                        @endif
                     </div>
-                    @if (filled($task['due_label'] ?? null) || filled($task['venue_name'] ?? null) || filled($task['team_name'] ?? null) || filled($task['response_label'] ?? null) || filled($task['assignee_label'] ?? null))
+                    @if (filled($task['due_label'] ?? null) || filled($task['venue_name'] ?? null) || filled($task['team_name'] ?? null) || $showResponse || filled($task['assignee_label'] ?? null))
                         <div class="flex flex-wrap items-center gap-2">
                             @if (filled($task['due_label'] ?? null))
                                 <x-mobile.chip :color="($task['overdue'] ?? false) ? Palette::destructive() : null">
@@ -45,8 +61,11 @@
                                     {{ $task['assignee_label'] }}
                                 </x-mobile.chip>
                             @endif
-                            @if (filled($task['response_label'] ?? null))
+                            @if ($showResponse)
                                 <x-mobile.chip :color="$task['response_color'] ?? null">
+                                    @if (filled($task['response_icon'] ?? null))
+                                        <x-filament::icon :icon="$task['response_icon']" class="size-3.5 shrink-0" />
+                                    @endif
                                     {{ $task['response_label'] }}
                                 </x-mobile.chip>
                             @endif
