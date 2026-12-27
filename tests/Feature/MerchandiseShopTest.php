@@ -2730,6 +2730,81 @@ final class MerchandiseShopTest extends TestCase
             ->assertDontSeeHtml('href="'.e($pickingUrl).'"');
     }
 
+    public function test_pending_order_items_show_an_empty_status_column_and_summary_labels(): void
+    {
+        $team = Team::factory()->withShop()->create();
+        $manager = User::factory()->teamManager($team)->create();
+        $member = User::factory()->teamMember($team)->create();
+        $item = MerchandiseItem::factory()->for($team)->create(['title' => 'Plus VAT hoodie']);
+
+        $order = MerchandiseOrder::factory()->for($team)->for($member)->create();
+        $line = MerchandiseOrderLine::factory()->for($order, 'order')->create([
+            'merchandise_item_id' => $item->getKey(),
+            'merchandise_item_variant_id' => $item->variants()->firstOrFail()->getKey(),
+            'item_title' => 'Plus VAT hoodie',
+            'variant_label' => 'M',
+            'unit_price' => '12.00',
+            'accepted_unit_price' => '12.00',
+            'vat_treatment' => MerchandiseVatTreatment::PlusVat,
+            'quantity' => 1,
+        ]);
+
+        $this->actingAs($manager);
+        Filament::setCurrentPanel('teams');
+        Filament::setTenant($team);
+
+        Livewire::test(ItemsRelationManager::class, [
+            'ownerRecord' => $order,
+            'pageClass' => ViewMerchandiseOrder::class,
+        ])
+            ->assertSuccessful()
+            ->assertTableColumnVisible('fulfilment_status')
+            ->assertTableColumnStateSet('fulfilment_status', null, $line)
+            ->assertDontSee('Awaiting order')
+            ->assertSee(__('Status'))
+            ->assertSee(MerchandiseVat::includedRowLabel())
+            ->assertSee(__('Total due'))
+            ->assertTableColumnSummarySet('fulfilment_status', 'vat', MerchandiseVat::includedRowLabel())
+            ->assertTableColumnSummarySet('fulfilment_status', 'total_due', __('Total due'))
+            ->assertTableColumnSummarySet('line_total', 'vat', 2)
+            ->assertTableColumnSummarySet('line_total', 'total_due', 12);
+    }
+
+    public function test_order_discount_summary_labels_sit_in_the_status_column(): void
+    {
+        $team = Team::factory()->withShop()->create();
+        $manager = User::factory()->teamManager($team)->create();
+        $member = User::factory()->teamMember($team)->create();
+
+        $order = MerchandiseOrder::factory()->for($team)->for($member)->accepted()->create([
+            'order_discount' => '5.00',
+        ]);
+        MerchandiseOrderLine::factory()->for($order, 'order')->create([
+            'item_title' => 'Necker',
+            'variant_label' => 'One size',
+            'unit_price' => '20.00',
+            'accepted_unit_price' => '20.00',
+            'vat_treatment' => MerchandiseVatTreatment::NoVat,
+            'quantity' => 1,
+        ]);
+
+        $this->actingAs($manager);
+        Filament::setCurrentPanel('teams');
+        Filament::setTenant($team);
+
+        Livewire::test(ItemsRelationManager::class, [
+            'ownerRecord' => $order,
+            'pageClass' => ViewMerchandiseOrder::class,
+        ])
+            ->assertSuccessful()
+            ->assertTableColumnSummarySet('fulfilment_status', 'subtotal', __('Subtotal'))
+            ->assertTableColumnSummarySet('fulfilment_status', 'order_discount', __('Order discount'))
+            ->assertTableColumnSummarySet('fulfilment_status', 'total_due', __('Total due'))
+            ->assertTableColumnSummarySet('line_total', 'subtotal', 20)
+            ->assertTableColumnSummarySet('line_total', 'order_discount', 5)
+            ->assertTableColumnSummarySet('line_total', 'total_due', 15);
+    }
+
     public function test_manager_can_hand_over_from_cupboard_and_decrement_stock(): void
     {
         $team = Team::factory()->withShop()->create();

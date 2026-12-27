@@ -115,11 +115,34 @@ class ItemsRelationManager extends RelationManager
                     ->alignEnd(),
                 TextColumn::make('fulfilment_status')
                     ->label(__('Status'))
-                    ->badge()
-                    ->state(fn (MerchandiseOrderLine $record): MerchandiseOrderLineFulfilmentStatus => $record->fulfilmentStatus())
-                    ->url(fn (MerchandiseOrderLine $record): ?string => $this->fulfilmentStatusUrlFor($record))
-                    ->visible(fn (): bool => $this->getOwnerRecord() instanceof MerchandiseOrder
-                        && $this->getOwnerRecord()->status === MerchandiseOrderStatus::Accepted),
+                    ->badge(fn (): bool => $this->orderIsAccepted())
+                    ->state(fn (MerchandiseOrderLine $record): ?MerchandiseOrderLineFulfilmentStatus => $this->orderIsAccepted()
+                        ? $record->fulfilmentStatus()
+                        : null)
+                    ->url(fn (MerchandiseOrderLine $record): ?string => $this->orderIsAccepted()
+                        ? $this->fulfilmentStatusUrlFor($record)
+                        : null)
+                    ->summarize([
+                        Summarizer::make('subtotal')
+                            ->hiddenLabel()
+                            ->visible(fn (): bool => $this->hasOrderDiscount())
+                            ->using(fn (): string => __('Subtotal'))
+                            ->extraAttributes(['class' => 'fi-order-summary-label']),
+                        Summarizer::make('vat')
+                            ->hiddenLabel()
+                            ->visible(fn (): bool => $this->includedVat() > 0)
+                            ->using(fn (): string => MerchandiseVat::includedRowLabel())
+                            ->extraAttributes(['class' => 'fi-order-summary-label']),
+                        Summarizer::make('order_discount')
+                            ->hiddenLabel()
+                            ->visible(fn (): bool => $this->hasOrderDiscount())
+                            ->using(fn (): string => __('Order discount'))
+                            ->extraAttributes(['class' => 'fi-order-summary-label']),
+                        Summarizer::make('total_due')
+                            ->hiddenLabel()
+                            ->using(fn (): string => __('Total due'))
+                            ->extraAttributes(['class' => 'fi-order-summary-label']),
+                    ]),
                 TextColumn::make('line_total')
                     ->label(__('Total'))
                     ->alignEnd()
@@ -131,19 +154,19 @@ class ItemsRelationManager extends RelationManager
                     ))
                     ->summarize([
                         Summarizer::make('subtotal')
-                            ->label(__('Subtotal'))
+                            ->hiddenLabel()
                             ->visible(fn (): bool => $this->hasOrderDiscount())
                             ->using(fn (Builder $query): float => (float) $query->sum(DB::raw(
                                 'COALESCE(accepted_unit_price, unit_price) * quantity',
                             )))
                             ->money('GBP', locale: 'en_GB'),
                         Summarizer::make('vat')
-                            ->label(fn (): string => MerchandiseVat::includedRowLabel())
+                            ->hiddenLabel()
                             ->visible(fn (): bool => $this->includedVat() > 0)
                             ->using(fn (): float => $this->includedVat())
                             ->money('GBP', locale: 'en_GB'),
                         Summarizer::make('order_discount')
-                            ->label(__('Order discount'))
+                            ->hiddenLabel()
                             ->visible(fn (): bool => $this->hasOrderDiscount())
                             ->using(function (): float {
                                 $order = $this->getOwnerRecord();
@@ -154,7 +177,7 @@ class ItemsRelationManager extends RelationManager
                             })
                             ->money('GBP', locale: 'en_GB'),
                         Summarizer::make('total_due')
-                            ->label(__('Total due'))
+                            ->hiddenLabel()
                             ->using(function (): float {
                                 $order = $this->getOwnerRecord();
 
@@ -701,6 +724,14 @@ class ItemsRelationManager extends RelationManager
         return $order instanceof MerchandiseOrder
             && $user instanceof User
             && $user->can('amendLine', $order);
+    }
+
+    protected function orderIsAccepted(): bool
+    {
+        $order = $this->getOwnerRecord();
+
+        return $order instanceof MerchandiseOrder
+            && $order->status === MerchandiseOrderStatus::Accepted;
     }
 
     protected function hasOrderDiscount(): bool

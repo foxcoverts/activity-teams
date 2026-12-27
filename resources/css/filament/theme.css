@@ -109,6 +109,10 @@
     @apply text-primary-600 hover:underline focus-visible:underline dark:text-primary-400;
 }
 
+.fi-ta-text-summary.fi-order-summary-label {
+    @apply text-end font-medium text-gray-950 dark:text-white;
+}
+
 @media (min-width: 40rem) {
     .fi-person-avatar[data-size-from='sm'] {
         height: var(--fi-person-avatar-size-from);
