@@ -7,7 +7,7 @@ import { openSheet } from './sheet.js';
 
 const SEARCH_AFTER = 3;
 
-const initialized: WeakSet<Document> = new WeakSet();
+const initialized = new WeakSet<Document>();
 
 export function optionMatches(label: string, query: string) {
     const needle = query.trim().toLowerCase();
@@ -22,9 +22,7 @@ export function optionMatches(label: string, query: string) {
 export function filterPickerOptions(root: ParentNode, query: string) {
     root.querySelectorAll('[data-mobile-picker-option]').forEach((option) => {
         const row = option.closest('li') ?? option;
-        const label = option.getAttribute('data-mobile-picker-label')
-            ?? option.textContent
-            ?? '';
+        const label = option.getAttribute('data-mobile-picker-label') ?? option.textContent;
 
         if (row instanceof HTMLElement) {
             row.hidden = !optionMatches(label, query);
@@ -150,7 +148,7 @@ function updateTrigger(root: HTMLElement) {
 function openSelectSheet(doc: Document, root: HTMLElement) {
     const select = root.querySelector('select');
     const options = readOptions(root);
-    const label = root.querySelector('label')?.textContent?.trim() ?? '';
+    const label = root.querySelector('label')?.textContent.trim() ?? '';
 
     if (!(select instanceof HTMLSelectElement) || options === null) {
         return;
@@ -208,9 +206,9 @@ function openSelectSheet(doc: Document, root: HTMLElement) {
     });
 }
 
-type SelectTone = { bg: string, fg: string, fg_dark: string, accent: string };
+interface SelectTone { bg: string, fg: string, fg_dark: string, accent: string }
 
-type SelectOption = {
+interface SelectOption {
     value: string;
     label: string;
     description: string | null;
@@ -218,7 +216,7 @@ type SelectOption = {
     icon: string | null;
     tone: SelectTone | null;
     disabled: boolean;
-};
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -291,7 +289,7 @@ function optionContent(option: SelectOption) {
 function readOptions(root: HTMLElement): SelectOption[] | null {
     const payload = root.querySelector('[data-mobile-select-options]');
 
-    if (!(payload instanceof HTMLScriptElement) || payload.textContent === null) {
+    if (!(payload instanceof HTMLScriptElement) || payload.textContent === '') {
         return null;
     }
 

@@ -17,6 +17,7 @@
         "resources/js/**/*.ts",
         "resources/js/**/*.d.ts",
         "vite.config.ts",
-        "vitest.config.ts"
+        "vitest.config.ts",
+        "eslint.config.mjs"
     ]
 }

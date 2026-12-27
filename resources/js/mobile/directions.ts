@@ -2,7 +2,7 @@ import { dropItem, openSheet, wireCopy } from './sheet.js';
 
 export const DIRECTIONS_KEY = 'mobile.directions';
 
-const initialized: WeakSet<Document> = new WeakSet();
+const initialized = new WeakSet<Document>();
 
 const LONG_PRESS_MS = 500;
 const LONG_PRESS_SLOP_PX = 10;
@@ -12,7 +12,7 @@ export type Platform = 'apple' | 'android' | 'other';
 
 /** Apple Maps opens only on Apple devices, and `geo:` links (Android's own app chooser) only on Android. */
 export function detectPlatform(nav: { userAgent?: string } = globalThis.navigator): Platform {
-    const agent = nav?.userAgent ?? '';
+    const agent = nav.userAgent ?? '';
 
     if (/Android/i.test(agent)) {
         return 'android';

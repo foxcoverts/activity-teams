@@ -130,11 +130,11 @@ export function personSnapshot(id = LEAD, overrides: Partial<PersonSnapshot> = {
     };
 }
 
-export type FakeCall = {
+export interface FakeCall {
     url: string;
     body: unknown;
     csrf: string | undefined;
-};
+}
 
 /**
  * Fake `createHttp()` driven by a route table. A route value may be a payload, an
@@ -143,7 +143,7 @@ export type FakeCall = {
 export function fakeHttp(routes: Record<string, unknown>): HttpClient & { calls: FakeCall[] } {
     const calls: FakeCall[] = [];
 
-    const respond = async (url: string, body: unknown = undefined, csrf: string | undefined = undefined) => {
+    const respond = async (url: string, body?: unknown, csrf?: string) => {
         calls.push({ url, body, csrf });
         let route = routes[url];
 

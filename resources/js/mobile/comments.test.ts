@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { initComments, syncComments } from './comments.js';
-import { button, details, dialog, form, html, textarea } from './test-dom.js';
+import { button, details, dialog, ensureDialogPolyfill, form, html, textarea } from './test-dom.js';
 
 describe('syncComments', () => {
     beforeEach(() => {
@@ -11,33 +11,36 @@ describe('syncComments', () => {
     it('scrolls the highlighted comment into view', () => {
         document.body.innerHTML = '<div data-mobile-comment-highlight data-mobile-comment-focus id="comment-1"></div>';
         const row = html(document.getElementById('comment-1'));
-        row.scrollIntoView = vi.fn();
+        const scrollIntoView = vi.fn();
+        row.scrollIntoView = scrollIntoView;
 
         syncComments(document);
 
-        expect(row.scrollIntoView).toHaveBeenCalledWith({ block: 'center' });
+        expect(scrollIntoView).toHaveBeenCalledWith({ block: 'center' });
     });
 
     it('scrolls the comment being edited or removed into view', () => {
         document.body.innerHTML = '<div data-mobile-comment-focus id="comment-2"></div>';
         const row = html(document.getElementById('comment-2'));
-        row.scrollIntoView = vi.fn();
+        const scrollIntoView = vi.fn();
+        row.scrollIntoView = scrollIntoView;
 
         syncComments(document);
 
-        expect(row.scrollIntoView).toHaveBeenCalledWith({ block: 'center' });
+        expect(scrollIntoView).toHaveBeenCalledWith({ block: 'center' });
     });
 
     it('opens the comments section when cancel returns to it', () => {
         document.body.innerHTML = '<details id="comments"><summary>Comments</summary></details>';
         const section = details(document.getElementById('comments'));
-        section.scrollIntoView = vi.fn();
+        const scrollIntoView = vi.fn();
+        section.scrollIntoView = scrollIntoView;
         window.location.hash = '#comments';
 
         syncComments(document);
 
         expect(section.open).toBe(true);
-        expect(section.scrollIntoView).toHaveBeenCalledWith({ block: 'center' });
+        expect(scrollIntoView).toHaveBeenCalledWith({ block: 'center' });
 
         window.location.hash = '';
     });
@@ -46,18 +49,20 @@ describe('syncComments', () => {
         document.body.innerHTML = '<details id="comments"></details><div id="comment-3"></div>';
         const row = html(document.getElementById('comment-3'));
         const section = details(document.getElementById('comments'));
-        row.scrollIntoView = vi.fn();
-        section.scrollIntoView = vi.fn();
+        const rowScroll = vi.fn();
+        const sectionScroll = vi.fn();
+        row.scrollIntoView = rowScroll;
+        section.scrollIntoView = sectionScroll;
         window.location.hash = '#comment-3';
 
         syncComments(document);
 
-        expect(row.scrollIntoView).toHaveBeenCalledWith({ block: 'center' });
+        expect(rowScroll).toHaveBeenCalledWith({ block: 'center' });
 
         row.remove();
         syncComments(document);
 
-        expect(section.scrollIntoView).toHaveBeenCalledWith({ block: 'center' });
+        expect(sectionScroll).toHaveBeenCalledWith({ block: 'center' });
 
         window.location.hash = '';
     });
@@ -92,13 +97,7 @@ describe('syncComments', () => {
 
 describe('comment actions', () => {
     beforeAll(() => {
-        HTMLDialogElement.prototype.showModal ??= function showModal() {
-            this.open = true;
-        };
-        HTMLDialogElement.prototype.close ??= function close() {
-            this.open = false;
-            this.dispatchEvent(new Event('close'));
-        };
+        ensureDialogPolyfill();
         initComments(document);
     });
 

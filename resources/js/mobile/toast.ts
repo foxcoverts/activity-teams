@@ -11,7 +11,7 @@ const TONES = {
     error: 'bg-rose-700 text-white dark:bg-rose-600',
 };
 
-const initialized: WeakSet<Document> = new WeakSet();
+const initialized = new WeakSet<Document>();
 
 /** The incoming cross-document view transition, if this page arrived with one. */
 let revealed = Promise.resolve();
@@ -19,7 +19,7 @@ let revealed = Promise.resolve();
 if (typeof window !== 'undefined') {
     window.addEventListener('pagereveal', (event) => {
         if (event.viewTransition) {
-            revealed = event.viewTransition.finished.catch(() => {});
+            revealed = event.viewTransition.finished.catch(() => undefined);
         }
     });
 }
@@ -32,17 +32,17 @@ async function settled(doc: Document) {
     const win = doc.defaultView;
 
     if (doc.readyState !== 'complete' && win) {
-        await new Promise((resolve) => win.addEventListener('load', resolve, { once: true }));
+        await new Promise((resolve) => { win.addEventListener('load', resolve, { once: true }); });
     }
 
     await revealed;
-    await doc.activeViewTransition?.finished.catch(() => {});
+    await doc.activeViewTransition?.finished.catch(() => undefined);
 
     const moving = (typeof doc.getAnimations === 'function' ? doc.getAnimations() : [])
         .filter((animation) => Number.isFinite(animation.effect?.getComputedTiming().endTime));
 
     await Promise.allSettled(moving.map((animation) => animation.finished));
-    await new Promise((resolve) => (win?.requestAnimationFrame ?? setTimeout)(() => resolve(undefined)));
+    await new Promise((resolve) => (win?.requestAnimationFrame ?? setTimeout)(() => { resolve(undefined); }));
 }
 
 function region(doc: Document) {
@@ -59,7 +59,7 @@ function region(doc: Document) {
     const bar = doc.querySelector('[data-mobile-tab-bar]');
 
     if (element instanceof HTMLElement) {
-        element.style.setProperty('--mobile-tab-bar-height', `${bar instanceof HTMLElement ? bar.offsetHeight : 0}px`);
+        element.style.setProperty('--mobile-tab-bar-height', `${String(bar instanceof HTMLElement ? bar.offsetHeight : 0)}px`);
     }
 
     return element;
@@ -75,7 +75,7 @@ function dismiss(toast: HTMLElement) {
 
     const sliding = typeof toast.getAnimations === 'function' ? toast.getAnimations() : [];
 
-    void Promise.allSettled(sliding.map((animation) => animation.finished)).then(() => toast.remove());
+    void Promise.allSettled(sliding.map((animation) => animation.finished)).then(() => { toast.remove(); });
 }
 
 export function showToast(doc: Document, message: string, { tone = 'success', onTap = null }: { tone?: 'success' | 'error', onTap?: (() => void) | null } = {}): HTMLElement {
@@ -103,7 +103,7 @@ export function showToast(doc: Document, message: string, { tone = 'success', on
     });
 
     if (tone !== 'error') {
-        setTimeout(() => dismiss(toast), TOAST_MS);
+        setTimeout(() => { dismiss(toast); }, TOAST_MS);
     }
 
     return toast;
@@ -123,11 +123,11 @@ export async function showFlashes(doc: Document = document): Promise<void> {
     const messages = [...doc.querySelectorAll('[data-mobile-flash]')].map((flash) => {
         flash.remove();
 
-        return flash.textContent?.trim() ?? '';
+        return flash.textContent.trim();
     }).filter(Boolean);
     const errors = [...doc.querySelectorAll('[data-mobile-flash-error]:not([data-mobile-flash-seen])')];
 
-    errors.forEach((error) => error.setAttribute('data-mobile-flash-seen', ''));
+    errors.forEach((error) => { error.setAttribute('data-mobile-flash-seen', ''); });
 
     if (messages.length === 0 && errors.length === 0) {
         return;
@@ -137,9 +137,9 @@ export async function showFlashes(doc: Document = document): Promise<void> {
 
     messages.forEach((message) => showToast(doc, message));
     errors.filter((error) => error.isConnected && !isInView(doc, error)).forEach((error) => {
-        showToast(doc, error.textContent?.trim() ?? '', {
+        showToast(doc, error.textContent.trim(), {
             tone: 'error',
-            onTap: () => error.scrollIntoView({ block: 'center', behavior: 'smooth' }),
+            onTap: () => { error.scrollIntoView({ block: 'center', behavior: 'smooth' }); },
         });
     });
 }

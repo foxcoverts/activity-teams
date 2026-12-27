@@ -5,57 +5,57 @@
 
 export {};
 
-type LivewireLazyInstance = {
+interface LivewireLazyInstance {
     isLazy?: boolean;
     hasBeenLazyLoaded?: boolean;
-};
+}
 
-type LivewireComponent = {
+interface LivewireComponent {
     __instance?: LivewireLazyInstance;
     __lazyLoad: (encoded: string) => void;
     loadLazySchema: (schemaKey: string) => void;
     refreshBookingWeather?: () => Promise<void>;
-};
+}
 
-type LivewireApi = {
+interface LivewireApi {
     dispatch: (event: string, ...params: unknown[]) => void;
     find: (id: string) => LivewireComponent | undefined;
-};
+}
 
-type TourWire = {
+interface TourWire {
     set: (key: string, value: unknown) => void;
     call: (method: string, ...args: unknown[]) => unknown;
-};
+}
 
 type TourProgress = import('./tours/logic.js').TourProgress;
 
-type TourHandoffPayload = {
+interface TourHandoffPayload {
     key?: string;
     url?: string;
     expectedPage?: string;
     expectedPages?: unknown;
     stepIndex?: number;
-};
+}
 
-type TourBootstrapContext = {
+interface TourBootstrapContext {
     pageClass?: string | null;
     autoStart?: unknown;
-};
+}
 
-type AlpineRosterState = {
+interface AlpineRosterState {
     expanded?: boolean;
-};
+}
 
 declare global {
     interface Window {
-        Alpine: import('alpinejs').Alpine & {
-            $data: (element: Element) => AlpineRosterState;
+        Alpine?: import('alpinejs').Alpine & {
+            $data: (element: Element) => AlpineRosterState | null;
         };
         Livewire?: LivewireApi;
         clearAppTourProgress: () => void;
         getAppTourProgress: () => TourProgress | null;
-        beginAppTourHandoff: (payload: TourHandoffPayload) => void;
-        bootstrapAppTour: (context: TourBootstrapContext, component: TourWire) => void;
-        runAppTour: (config: unknown, component: TourWire, startIndex?: number | null) => void;
+        beginAppTourHandoff: (payload: TourHandoffPayload | null) => void;
+        bootstrapAppTour: (context: TourBootstrapContext | null, component: TourWire | null) => void;
+        runAppTour: (config: unknown, component: TourWire | null, startIndex?: number | null) => void;
     }
 }

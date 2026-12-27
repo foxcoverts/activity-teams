@@ -30,7 +30,7 @@ export type StoreName = keyof typeof STORES;
 
 export const PRIVATE_STORES: StoreName[] = ['meta', 'agenda', 'bookings', 'people', 'tasks', 'grants'];
 
-export type StoreRecords = {
+export interface StoreRecords {
     meta: MetaRecord;
     agenda: AgendaRow;
     bookings: BookingDetail;
@@ -38,7 +38,7 @@ export type StoreRecords = {
     tasks: TaskSnapshot;
     grants: GrantRecord;
     audit: AuditEvent;
-};
+}
 
 export type StoredRecord = StoreRecords[StoreName];
 
@@ -49,10 +49,10 @@ export type StoreOp = {
         | { type: 'clear', store: K };
 }[StoreName];
 
-export type StoreGuard = { generation?: number, requires?: Array<{ store: StoreName, key: string }> };
+export interface StoreGuard { generation?: number, requires?: { store: StoreName, key: string }[] }
 
-export type Store = {
+export interface Store {
     get<K extends StoreName>(store: K, key: string): Promise<StoreRecords[K] | undefined>;
     getAll<K extends StoreName>(store: K): Promise<StoreRecords[K][]>;
     batch(ops: StoreOp[], guard?: StoreGuard | null): Promise<boolean>;
-};
+}

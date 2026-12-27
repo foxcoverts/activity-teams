@@ -70,21 +70,27 @@ function collectEntry(manifest, key, files, seen) {
     files.add(buildPath(chunk.file));
     (chunk.css ?? []).forEach(/** @param {string} file */ (file) => files.add(buildPath(file)));
     (chunk.assets ?? []).forEach(/** @param {string} file */ (file) => files.add(buildPath(file)));
-    (chunk.imports ?? []).forEach(/** @param {string} import_ */ (import_) => collectEntry(manifest, import_, files, seen));
+    (chunk.imports ?? []).forEach(/** @param {string} import_ */ (import_) => { collectEntry(manifest, import_, files, seen); });
 }
 
 /** @param {Manifest} manifest */
 function shellAssetsFromManifest(manifest) {
+    /** @type {Set<string>} */
     const files = new Set();
+    /** @type {Set<string>} */
     const seen = new Set();
 
-    SHELL_ENTRIES.forEach((entry) => collectEntry(manifest, entry, files, seen));
+    SHELL_ENTRIES.forEach((entry) => { collectEntry(manifest, entry, files, seen); });
 
     return files;
 }
 
-/** @param {string} html */
+/**
+ * @param {string} html
+ * @returns {Set<string>}
+ */
 function buildUrlsInHtml(html) {
+    /** @type {Set<string>} */
     const files = new Set();
 
     for (const match of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
@@ -109,10 +115,10 @@ async function fetchManifest() {
         throw new Error('Build manifest unavailable');
     }
 
-    /** @type {Manifest} */
-    const manifest = await response.json();
+    /** @type {unknown} */
+    const body = await response.json();
 
-    return manifest;
+    return /** @type {Manifest} */ (body);
 }
 
 async function precacheShell() {
@@ -221,7 +227,7 @@ async function buildAsset(request) {
 
     if (response.ok) {
         const copy = response.clone();
-        caches.open(ASSET_CACHE).then((cache) => cache.put(request, copy));
+        void caches.open(ASSET_CACHE).then((cache) => cache.put(request, copy));
     }
 
     return response;
@@ -234,7 +240,7 @@ async function staticAsset(request) {
         .then((response) => {
             if (response.ok) {
                 const copy = response.clone();
-                caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy));
+                void caches.open(STATIC_CACHE).then((cache) => cache.put(request, copy));
             }
 
             return response;

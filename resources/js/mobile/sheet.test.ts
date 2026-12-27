@@ -1,16 +1,10 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { initSheets } from './sheet.js';
-import { html, tap } from './test-dom.js';
+import { ensureDialogPolyfill, html, tap } from './test-dom.js';
 
 describe('page sheets', () => {
     beforeAll(() => {
-        HTMLDialogElement.prototype.showModal ??= function showModal() {
-            this.open = true;
-        };
-        HTMLDialogElement.prototype.close ??= function close() {
-            this.open = false;
-            this.dispatchEvent(new Event('close'));
-        };
+        ensureDialogPolyfill();
         initSheets(document);
     });
 

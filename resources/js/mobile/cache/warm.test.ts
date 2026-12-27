@@ -116,7 +116,7 @@ describe('warmAgenda', () => {
             viewer: VIEWER,
             agendaUrl: '/m/data/bookings',
             now: () => EVENING_BEFORE,
-            shellReady: async () => false,
+            shellReady: () => Promise.resolve(false),
         });
 
         expect(result.status).toBe('partial');
@@ -226,10 +226,15 @@ describe('prune', () => {
         const { store } = await warmed(fakeHttp(routes()));
         const person = store.dump('people')[0];
         expect(person).toBeDefined();
+
+        if (!person) {
+            throw new Error('Expected a stored person');
+        }
+
         await store.batch([{
             type: 'put',
             store: 'people',
-            value: { ...person!, retain_until: '2026-11-12T00:00:00+00:00', contact: { ...person!.contact, emergency: { ...person!.contact?.emergency, visible_until: '2026-11-10T12:00:00+00:00' } } },
+            value: { ...person, retain_until: '2026-11-12T00:00:00+00:00', contact: { ...person.contact, emergency: { ...person.contact?.emergency, visible_until: '2026-11-10T12:00:00+00:00' } } },
         }, {
             type: 'put',
             store: 'grants',

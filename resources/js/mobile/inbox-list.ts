@@ -1,8 +1,24 @@
 import { parseInboxPayload } from './cache/payloads.js';
 import type { InboxNotification } from './cache/payloads.js';
 
+function htmlText(value: unknown): string {
+    if (value === null || value === undefined) {
+        return '';
+    }
+
+    if (typeof value === 'string') {
+        return value;
+    }
+
+    if (typeof value === 'number' || typeof value === 'boolean' || typeof value === 'bigint') {
+        return value.toString();
+    }
+
+    return '';
+}
+
 function escapeHtml(value: unknown) {
-    return String(value ?? '')
+    return htmlText(value)
         .replaceAll('&', '&amp;')
         .replaceAll('<', '&lt;')
         .replaceAll('>', '&gt;')
@@ -92,7 +108,7 @@ export async function refreshInboxList(root: HTMLElement) {
     });
 
     if (!response.ok) {
-        throw new Error(`Inbox refresh failed (${response.status})`);
+        throw new Error(`Inbox refresh failed (${String(response.status)})`);
     }
 
     const payload: unknown = await response.json();

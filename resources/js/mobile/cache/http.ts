@@ -12,7 +12,7 @@ export class HttpError extends Error {
     status: number;
 
     constructor(status: number) {
-        super(`Request failed (${status})`);
+        super(`Request failed (${String(status)})`);
         this.name = 'HttpError';
         this.status = status;
     }
@@ -26,10 +26,26 @@ export class HttpError extends Error {
     }
 }
 
-export type HttpClient = {
+export interface HttpClient {
     getJson(url: string): Promise<unknown>;
     postJson(url: string, body: unknown, csrfToken: string): Promise<unknown>;
-};
+}
+
+function headerRecord(headers: HeadersInit | undefined): Record<string, string> {
+    if (!headers) {
+        return {};
+    }
+
+    if (headers instanceof Headers) {
+        return Object.fromEntries(headers.entries());
+    }
+
+    if (Array.isArray(headers)) {
+        return Object.fromEntries(headers);
+    }
+
+    return { ...headers };
+}
 
 /** Same-origin JSON requests for `/m/data/*`. Never cached by the browser or the worker. */
 export function createHttp(fetchImpl: typeof fetch = (...args) => globalThis.fetch(...args)): HttpClient {
@@ -44,7 +60,7 @@ export function createHttp(fetchImpl: typeof fetch = (...args) => globalThis.fet
                 headers: {
                     Accept: 'application/json',
                     'X-Requested-With': 'XMLHttpRequest',
-                    ...(init.headers ?? {}),
+                    ...headerRecord(init.headers),
                 },
             });
         } catch (error) {

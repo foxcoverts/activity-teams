@@ -3,7 +3,7 @@
  * each in-place navigation and in the offline shell.
  */
 
-const initialized: WeakSet<Document> = new WeakSet();
+const initialized = new WeakSet<Document>();
 
 function togglePast(root: ParentNode, button: HTMLButtonElement) {
     const section = button.closest('[data-mobile-related-bookings]');

@@ -6,7 +6,7 @@ import { claimOwner, invalidate, metaValue, prune } from './cache/repository.js'
 import { openStore } from './cache/store.js';
 import { SessionLost, ViewerChanged, warmAgenda } from './cache/warm.js';
 
-let chromeRefresh: () => Promise<void> = async () => {};
+let chromeRefresh: () => Promise<void> = () => Promise.resolve();
 
 /**
  * Re-apply the offline pill, sync chip and form lock after an in-place navigation
@@ -29,16 +29,16 @@ const SHELL_WAIT_MS = 20 * 1000;
  * installing so a save on first launch does not race the precache.
  */
 export async function shellCached({
-    serviceWorker = globalThis.navigator?.serviceWorker,
+    serviceWorker = globalThis.navigator.serviceWorker,
     cacheStorage = globalThis.caches,
     waitMs = SHELL_WAIT_MS,
-}: { serviceWorker?: { ready: Promise<unknown> }, cacheStorage?: { match: (url: string) => Promise<unknown> }, waitMs?: number } = {}) {
+}: { serviceWorker?: { ready: Promise<unknown> } | null, cacheStorage?: { match: (url: string) => Promise<unknown> } | null, waitMs?: number } = {}) {
     try {
-        if (serviceWorker?.ready) {
+        if (serviceWorker != null) {
             await Promise.race([serviceWorker.ready, new Promise((resolve) => setTimeout(resolve, waitMs))]);
         }
 
-        return Boolean(await cacheStorage?.match(SHELL_URL));
+        return Boolean(cacheStorage != null && await cacheStorage.match(SHELL_URL));
     } catch {
         return false;
     }
@@ -107,15 +107,16 @@ export function setSyncState(doc: Document, { saving = false, offline = false, w
 }
 
 export function renderOfflineStatus(node: HTMLElement, warm: { status?: string, at?: number } | null) {
-    const time = Number.isFinite(warm?.at)
-        ? new Intl.DateTimeFormat('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(warm!.at)
+    const at = warm?.at;
+    const time = typeof at === 'number' && Number.isFinite(at)
+        ? new Intl.DateTimeFormat('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' }).format(at)
         : '';
     const label = {
         complete: node.dataset.labelComplete,
         partial: node.dataset.labelPartial,
     }[warm?.status ?? ''] ?? node.dataset.labelNone;
 
-    node.textContent = String(label ?? '').replace(':time', time);
+    node.textContent = (label ?? '').replace(':time', time);
 }
 
 /**
@@ -129,7 +130,7 @@ export async function initConnectivity(doc: Document = document) {
         return;
     }
 
-    setOfflineState(doc, navigator.onLine === false);
+    setOfflineState(doc, !navigator.onLine);
 
     let store = null;
 
@@ -141,7 +142,7 @@ export async function initConnectivity(doc: Document = document) {
         store = null;
     }
 
-    const sync: { saving: boolean, offline: boolean, warm: { status?: string, at?: number } | null } = { saving: false, offline: navigator.onLine === false, warm: null };
+    const sync: { saving: boolean, offline: boolean, warm: { status?: string, at?: number } | null } = { saving: false, offline: !navigator.onLine, warm: null };
     const showStatus = async () => {
         const status = doc.querySelector('[data-mobile-offline-status]');
 
@@ -162,7 +163,7 @@ export async function initConnectivity(doc: Document = document) {
     };
 
     chromeRefresh = async () => {
-        setOfflineState(doc, navigator.onLine === false);
+        setOfflineState(doc, !navigator.onLine);
         await showStatus();
     };
     const setOffline = (offline: boolean) => {
@@ -177,8 +178,8 @@ export async function initConnectivity(doc: Document = document) {
     await showStatus();
 
     if (!store) {
-        window.addEventListener('offline', () => setOfflineState(doc, true));
-        window.addEventListener('online', () => setOfflineState(doc, false));
+        window.addEventListener('offline', () => { setOfflineState(doc, true); });
+        window.addEventListener('online', () => { setOfflineState(doc, false); });
 
         return;
     }
@@ -202,7 +203,7 @@ export async function initConnectivity(doc: Document = document) {
     }
 
     const http = createHttp();
-    let running = null;
+    let running: Promise<void> | null = null;
 
     const reconcile = (force = false) => {
         running ??= (async () => {
@@ -246,7 +247,7 @@ export async function initConnectivity(doc: Document = document) {
             return;
         }
 
-        if (probe === null || probe.viewer.id !== viewer) {
+        if (probe?.viewer.id !== viewer) {
             await invalidate(store, null);
             window.location.reload();
 
@@ -258,16 +259,16 @@ export async function initConnectivity(doc: Document = document) {
         window.location.reload();
     };
 
-    window.addEventListener('offline', () => setOffline(true));
+    window.addEventListener('offline', () => { setOffline(true); });
     window.addEventListener('online', () => void recover());
     doc.addEventListener('mobile:warm', () => void reconcile(true));
     doc.addEventListener('visibilitychange', () => {
-        if (doc.visibilityState === 'visible' && navigator.onLine !== false) {
+        if (doc.visibilityState === 'visible' && navigator.onLine) {
             void prune(store, Date.now()).then(() => reconcile());
         }
     });
 
-    if (navigator.onLine !== false) {
+    if (navigator.onLine) {
         void reconcile(mirror instanceof HTMLElement);
     }
 }

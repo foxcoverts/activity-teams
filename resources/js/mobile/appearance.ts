@@ -70,11 +70,7 @@ export function initAppearance() {
         }
     };
 
-    if (typeof media.addEventListener === 'function') {
-        media.addEventListener('change', onSystemChange);
-    } else if (typeof media.addListener === 'function') {
-        media.addListener(onSystemChange);
-    }
+    media.addEventListener('change', onSystemChange);
 
     document.addEventListener('click', (event) => {
         const button = event.target instanceof Element ? event.target.closest('[data-appearance]') : null;

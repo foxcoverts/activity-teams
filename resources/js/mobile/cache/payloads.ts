@@ -5,24 +5,24 @@
 
 export type ChipTone = Record<string, string>;
 
-export type Viewer = {
+export interface Viewer {
     id: string;
-};
+}
 
-export type Directions = {
+export interface Directions {
     google?: string;
     apple?: string;
     waze?: string;
-};
+}
 
-export type SharePayload = {
+export interface SharePayload {
     title?: string;
     url?: string;
     calendar_url?: string | null;
     email_invite_url?: string | null;
-};
+}
 
-export type AgendaRow = {
+export interface AgendaRow {
     id: string;
     title?: string;
     context?: string | null;
@@ -50,9 +50,9 @@ export type AgendaRow = {
     attendance_label?: string | null;
     attendance_chip?: ChipTone | null;
     attendance_bar?: string | null;
-};
+}
 
-export type GuestRow = {
+export interface GuestRow {
     id: string;
     name?: string;
     avatar_url?: string | null;
@@ -67,22 +67,22 @@ export type GuestRow = {
     can_warm?: boolean;
     url?: string;
     snapshot_url?: string;
-};
+}
 
-export type GuestGroup = {
+export interface GuestGroup {
     key?: string;
     label?: string;
     open?: boolean;
     people?: GuestRow[];
-};
+}
 
-export type GuestList = {
+export interface GuestList {
     groups?: GuestGroup[];
     show_qualified?: boolean;
     show_keys?: boolean;
-};
+}
 
-export type BookingTaskRow = {
+export interface BookingTaskRow {
     id: string;
     summary?: string;
     overdue?: boolean;
@@ -100,25 +100,25 @@ export type BookingTaskRow = {
     url?: string;
     data_url: string;
     can_warm?: boolean;
-};
+}
 
-export type BookingTasks = {
+export interface BookingTasks {
     summary?: string;
     open?: boolean;
     items?: BookingTaskRow[];
-};
+}
 
-export type RelatedBookings = {
+export interface RelatedBookings {
     summary?: string;
     hidden_past_count?: number;
-    items?: Array<{ id?: string, label?: string, url?: string, past?: boolean }>;
-};
+    items?: { id?: string, label?: string, url?: string, past?: boolean }[];
+}
 
-export type KeysToday = {
+export interface KeysToday {
     summary?: string;
     missing?: boolean;
     count?: number;
-    people?: Array<{
+    people?: {
         id?: string;
         name?: string;
         avatar_url?: string | null;
@@ -128,30 +128,30 @@ export type KeysToday = {
         status?: string;
         status_label?: string;
         keys_label?: string;
-    }>;
-};
+    }[];
+}
 
-export type WeatherDay = {
+export interface WeatherDay {
     condition?: string;
     condition_label?: string;
     tone?: ChipTone | null;
     date?: string;
     day_label?: string | null;
     temperature?: string;
-};
+}
 
-export type WeatherPayload = {
+export interface WeatherPayload {
     days?: WeatherDay[];
     attribution_url?: string;
     attribution_label?: string;
-};
+}
 
-export type TimelinePayload = {
+export interface TimelinePayload {
     summary?: string;
-    items?: Array<{ id?: string, when_label?: string, html?: string }>;
-};
+    items?: { id?: string, when_label?: string, html?: string }[];
+}
 
-export type DebriefPayload = {
+export interface DebriefPayload {
     summary?: string;
     hours?: string;
     participant_count?: number | string;
@@ -162,9 +162,9 @@ export type DebriefPayload = {
     completed_by_name?: string | null;
     completed_by_avatar_url?: string | null;
     completed_by_role?: string | null;
-};
+}
 
-export type CommentItem = {
+export interface CommentItem {
     id?: string;
     author?: string;
     avatar_url?: string | null;
@@ -180,21 +180,21 @@ export type CommentItem = {
     manager_tone?: ChipTone | null;
     lead_tone?: ChipTone | null;
     assignee_tone?: ChipTone | null;
-};
+}
 
-export type CommentThread = {
+export interface CommentThread {
     summary?: string;
     summary_short?: string;
     can_post?: boolean;
     page_url?: string;
     post_url?: string;
     items?: CommentItem[];
-};
+}
 
-export type OwnResponse = {
+export interface OwnResponse {
     status?: string;
     sentence?: string;
-};
+}
 
 export type BookingDetail = AgendaRow & {
     when_label?: string;
@@ -212,7 +212,7 @@ export type BookingDetail = AgendaRow & {
     guest_list?: GuestList | null;
     is_past?: boolean;
     can_respond?: boolean;
-    responses?: Array<{ value?: string, label?: string }>;
+    responses?: { value?: string, label?: string }[];
     own_response?: OwnResponse | null;
     keys_today?: KeysToday | null;
     debrief?: DebriefPayload | null;
@@ -225,41 +225,41 @@ export type BookingDetail = AgendaRow & {
     saved_at?: number;
 };
 
-export type ContactSection = {
+export interface ContactSection {
     visible_from?: unknown;
     visible_until?: unknown;
     value?: string | null;
     on_file?: boolean;
     name?: string | null;
     phone?: string | null;
-};
+}
 
-export type PersonContact = {
+export interface PersonContact {
     phone?: ContactSection | null;
     emergency?: ContactSection | null;
     is_manager?: boolean;
     leaders_url?: string | null;
-};
+}
 
-export type QualificationCard = {
+export interface QualificationCard {
     type?: string;
     summary?: string;
     expires?: string | null;
     expires_label?: string;
     expires_class?: string;
-    fields?: Array<{ label?: string, value?: string }>;
-};
+    fields?: { label?: string, value?: string }[];
+}
 
-export type PersonQualifications = {
+export interface PersonQualifications {
     relevant?: QualificationCard[];
     other?: QualificationCard[];
-};
+}
 
-export type PersonKeys = {
-    rings?: Array<{ name?: string, keys?: string[] }>;
-};
+export interface PersonKeys {
+    rings?: { name?: string, keys?: string[] }[];
+}
 
-export type PersonSnapshot = {
+export interface PersonSnapshot {
     booking_id: string;
     id: string;
     key?: string;
@@ -278,13 +278,13 @@ export type PersonSnapshot = {
     keys?: PersonKeys | null;
     contact?: PersonContact | null;
     saved_at?: number;
-};
+}
 
 export type StoredPerson = PersonSnapshot & {
     key: string;
 };
 
-export type TaskSnapshot = {
+export interface TaskSnapshot {
     id: string;
     url?: string;
     data_url?: string;
@@ -317,39 +317,39 @@ export type TaskSnapshot = {
     related_bookings?: RelatedBookings | null;
     parent_booking_ids?: string[];
     saved_at?: number;
-};
+}
 
-export type MetaRecord = {
+export interface MetaRecord {
     key: string;
     value: unknown;
-};
+}
 
-export type WarmMeta = {
+export interface WarmMeta {
     status?: string;
     at?: number;
     bookings?: number;
     people?: number;
-};
+}
 
-export type GrantRecord = {
+export interface GrantRecord {
     key: string;
     viewer: string;
     subject_id: string;
     section: string;
     granted_at: number;
     expires_at: number;
-};
+}
 
-export type AuditEvent = {
+export interface AuditEvent {
     id: string;
     viewer: string;
     booking_id: string;
     subject_id: string;
     section: string;
     acknowledged_at: string;
-};
+}
 
-export type InboxNotification = {
+export interface InboxNotification {
     id: string;
     title?: string;
     context?: string | null;
@@ -361,51 +361,51 @@ export type InboxNotification = {
     destination_url?: string | null;
     resolved_url?: string | null;
     opens_on_mobile?: boolean;
-};
+}
 
-export type InboxPayload = {
+export interface InboxPayload {
     notifications: InboxNotification[];
     unread_count: number;
     unread_label: string | null;
-};
+}
 
-export type AgendaPayload = {
+export interface AgendaPayload {
     viewer: Viewer;
     generated_at?: string;
     bookings: AgendaRow[];
-};
+}
 
-export type BookingPayload = {
+export interface BookingPayload {
     viewer: Viewer;
     generated_at?: string;
     booking: BookingDetail;
-};
+}
 
-export type PersonPayload = {
+export interface PersonPayload {
     viewer: Viewer;
     generated_at?: string;
     person: PersonSnapshot;
-};
+}
 
-export type TaskPayload = {
+export interface TaskPayload {
     viewer: Viewer;
     generated_at?: string;
     task: TaskSnapshot;
-};
+}
 
-export type ProbePayload = {
+export interface ProbePayload {
     viewer: Viewer;
     csrf_token: string;
-};
+}
 
-export type SyncResult = {
+export interface SyncResult {
     id: string;
     status?: string;
-};
+}
 
-export type SyncPayload = {
+export interface SyncPayload {
     results: SyncResult[];
-};
+}
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);

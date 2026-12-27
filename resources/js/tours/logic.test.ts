@@ -27,7 +27,7 @@ describe('tour progress storage', () => {
             stepIndex: 2,
             handoff: false,
         });
-        expect(typeof progress!.updatedAt).toBe('number');
+        expect(typeof progress?.updatedAt).toBe('number');
     });
 
     it('clears and returns null for invalid or corrupt storage', () => {

@@ -6,8 +6,24 @@ const CHIP =
 const CHIP_NEUTRAL = `${CHIP} bg-zinc-100 text-zinc-700 dark:bg-white/10 dark:text-zinc-300`;
 const CHIP_TONE = `${CHIP} mobile-chip mobile-chip--tone`;
 
+function htmlText(value: unknown): string {
+    if (value === null || value === undefined) {
+        return '';
+    }
+
+    if (typeof value === 'string') {
+        return value;
+    }
+
+    if (typeof value === 'number' || typeof value === 'boolean' || typeof value === 'bigint') {
+        return value.toString();
+    }
+
+    return '';
+}
+
 export function escapeHtml(value: unknown) {
-    return String(value ?? '')
+    return htmlText(value)
         .replaceAll('&', '&amp;')
         .replaceAll('<', '&lt;')
         .replaceAll('>', '&gt;')
@@ -16,7 +32,7 @@ export function escapeHtml(value: unknown) {
 }
 
 function chipStyle(tone: ChipTone | null | undefined) {
-    if (!tone?.bg || !tone?.fg || !tone?.fg_dark || !tone?.accent) {
+    if (!tone?.bg || !tone.fg || !tone.fg_dark || !tone.accent) {
         return '';
     }
 
@@ -155,14 +171,14 @@ export function renderBookingsList(root: HTMLElement, payload: { bookings: Agend
         return;
     }
 
-    const days = new Map<string, { label: string, items: Array<AgendaRow & { is_lead_label?: string }> }>();
+    const days = new Map<string, { label: string, items: (AgendaRow & { is_lead_label?: string })[] }>();
 
     for (const booking of bookings) {
-        const key = String(booking.day_key ?? '');
+        const key = booking.day_key ?? '';
         let day = days.get(key);
 
         if (!day) {
-            day = { label: String(booking.day_label ?? key), items: [] };
+            day = { label: booking.day_label ?? key, items: [] };
             days.set(key, day);
         }
 
@@ -202,7 +218,7 @@ export async function refreshBookingsList(root: HTMLElement) {
     });
 
     if (!response.ok) {
-        throw new Error(`Bookings refresh failed (${response.status})`);
+        throw new Error(`Bookings refresh failed (${String(response.status)})`);
     }
 
     const payload: unknown = await response.json();

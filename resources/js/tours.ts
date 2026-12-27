@@ -8,17 +8,16 @@ import {
     previousRunnableAbsoluteIndex as previousRunnableAbsoluteIndexLogic,
     readProgress as readProgressLogic,
     runnableProgress as runnableProgressLogic,
-    shouldPreSkipStep as shouldPreSkipStepLogic,
     stepIsSoftModal,
     writeProgress as writeProgressLogic,
     type TourProgress,
     type TourStep,
 } from './tours/logic.js';
 
-type TourWire = {
+interface TourWire {
     set: (key: string, value: unknown) => void;
     call: (method: string, ...args: unknown[]) => unknown;
-};
+}
 
 function clickElement(node: Element | null | undefined) {
     if (node instanceof HTMLElement) {
@@ -90,7 +89,7 @@ const ensureHandlers = {
 };
 
 function isVisible(element: Element | null | undefined) {
-    if (!element || !element.isConnected) {
+    if (!element?.isConnected) {
         return false;
     }
 
@@ -141,7 +140,7 @@ function isEffectivelyDisabled(element: Element | null | undefined) {
  * Filament renders disabled is still in the DOM).
  */
 function stepTargetAbsent(step: TourStep) {
-    if (!step?.element) {
+    if (!step.element) {
         return false;
     }
 
@@ -239,7 +238,6 @@ function ensureRespondMenuClosed() {
     document.dispatchEvent(new KeyboardEvent('keydown', {
         key: 'Escape',
         code: 'Escape',
-        keyCode: 27,
         bubbles: true,
         cancelable: true,
     }));
@@ -273,7 +271,7 @@ function ensureBookingInviteModalOpen() {
     }
 
     ensureBookingPeopleMenuOpen();
-    (document.querySelector('[data-tour="teams.booking.invite"]') as HTMLElement | null)?.click();
+    clickElement(document.querySelector('[data-tour="teams.booking.invite"]'));
 }
 
 function ensureBookingAddModalOpen() {
@@ -282,7 +280,7 @@ function ensureBookingAddModalOpen() {
     }
 
     ensureBookingPeopleMenuOpen();
-    (document.querySelector('[data-tour="teams.booking.add"]') as HTMLElement | null)?.click();
+    clickElement(document.querySelector('[data-tour="teams.booking.add"]'));
 }
 
 function ensureBookingAttendancePersonVisible() {
@@ -301,7 +299,7 @@ function ensureBookingEditAttendanceModalOpen() {
     }
 
     ensureBookingAttendanceMenuOpen();
-    (document.querySelector('[data-tour="teams.booking.edit-attendance"]') as HTMLElement | null)?.click();
+    clickElement(document.querySelector('[data-tour="teams.booking.edit-attendance"]'));
 }
 
 function expandGuestRosterGroup(target: Element | null) {
@@ -316,7 +314,7 @@ function expandGuestRosterGroup(target: Element | null) {
     }
 
     // Expand via Alpine state — do not .click() an advanceOn target in the same turn.
-    if (typeof window.Alpine?.$data === 'function') {
+    if (window.Alpine && typeof window.Alpine.$data === 'function') {
         const data = window.Alpine.$data(group);
 
         if (data) {
@@ -378,7 +376,7 @@ function isDriverDummyElement(element: Element | undefined) {
  * placeholder, refresh() will not re-query the selector — re-drive the step.
  */
 function redriveIfHighlightingDummy(instance: Driver | null | undefined, localIndex: number) {
-    if (! instance || ! isDriverDummyElement(instance.getActiveElement?.())) {
+    if (!instance || !isDriverDummyElement(instance.getActiveElement())) {
         return false;
     }
 
@@ -433,7 +431,7 @@ function ensureModalClosed() {
     const closeButton = openModal.querySelector('.fi-modal-close-btn');
 
     if (closeButton) {
-        (closeButton as HTMLElement).click();
+        clickElement(closeButton);
 
         return;
     }
@@ -442,7 +440,6 @@ function ensureModalClosed() {
     openModal.dispatchEvent(new KeyboardEvent('keydown', {
         key: 'Escape',
         code: 'Escape',
-        keyCode: 27,
         bubbles: true,
         cancelable: true,
     }));
@@ -477,25 +474,29 @@ function ensureLeadPersonModalOpen() {
     }
 
     ensureLeadPersonVisible();
-    (document.querySelector('[data-tour="member.booking.lead-person"]') as HTMLElement | null)?.click();
+    clickElement(document.querySelector('[data-tour="member.booking.lead-person"]'));
 }
 
 function ensureLeadPersonQualificationsTab() {
     ensureLeadPersonModalOpen();
-    (document.querySelector('[data-tour="member.booking.person-qualifications-tab"]') as HTMLElement | null)?.click();
+    clickElement(document.querySelector('[data-tour="member.booking.person-qualifications-tab"]'));
 }
 
 function ensureLeadPersonKeysTab() {
     ensureLeadPersonModalOpen();
-    (document.querySelector('[data-tour="member.booking.person-keys-tab"]') as HTMLElement | null)?.click();
+    clickElement(document.querySelector('[data-tour="member.booking.person-keys-tab"]'));
+}
+
+function isEnsureName(name: string): name is keyof typeof ensureHandlers {
+    return Object.hasOwn(ensureHandlers, name);
 }
 
 function runEnsure(name: string | null | undefined) {
-    if (!name || typeof (ensureHandlers as Record<string, () => void>)[name] !== 'function') {
+    if (!name || !isEnsureName(name)) {
         return;
     }
 
-    (ensureHandlers as Record<string, () => void>)[name]!();
+    ensureHandlers[name]();
 }
 
 function ensureDelay(name: string | null | undefined) {
@@ -526,9 +527,9 @@ function hasPendingLazyContent() {
 
 function lazyLoadPayload(el: Element) {
     const expr = el.getAttribute('x-intersect')
-        || el.getAttribute('x-init')
-        || '';
-    const match = expr.match(/\$wire\.__lazyLoad\(['"]([^'"]+)['"]\)/);
+        ?? el.getAttribute('x-init')
+        ?? '';
+    const match = /\$wire\.__lazyLoad\(['"]([^'"]+)['"]\)/.exec(expr);
 
     return match?.[1] ?? null;
 }
@@ -549,7 +550,7 @@ function triggerLivewireLazyLoad(el: Element) {
 
     const instance = wire.__instance;
 
-    if (instance?.isLazy && instance?.hasBeenLazyLoaded) {
+    if (instance?.isLazy && instance.hasBeenLazyLoaded) {
         return false;
     }
 
@@ -560,26 +561,29 @@ function triggerLivewireLazyLoad(el: Element) {
 }
 
 function triggerFilamentLazySchema(el: Element) {
-    const xData = el.getAttribute('x-data') || '';
-    const keyMatch = xData.match(/schemaKey:\s*['"]([^'"]+)['"]/);
-    const idMatch = xData.match(/livewireId:\s*['"]([^'"]+)['"]/);
+    const xData = el.getAttribute('x-data') ?? '';
+    const keyMatch = /schemaKey:\s*['"]([^'"]+)['"]/.exec(xData);
+    const idMatch = /livewireId:\s*['"]([^'"]+)['"]/.exec(xData);
 
     if (!keyMatch || !idMatch || !window.Livewire) {
         return false;
     }
 
-    const dedupeKey = `${idMatch[1]}:${keyMatch[1]}`;
+    const wireIdFromMatch = idMatch[1];
+    const schemaKeyFromMatch = keyMatch[1];
+
+    if (wireIdFromMatch === undefined || schemaKeyFromMatch === undefined) {
+        return false;
+    }
+
+    const dedupeKey = `${wireIdFromMatch}:${schemaKeyFromMatch}`;
 
     if (triggeredLazySchemaKeys.has(dedupeKey)) {
         return false;
     }
 
-    const wireId = idMatch[1];
-    const schemaKey = keyMatch[1];
-
-    if (!wireId || !schemaKey) {
-        return false;
-    }
+    const wireId = wireIdFromMatch;
+    const schemaKey = schemaKeyFromMatch;
 
     const wire = window.Livewire.find(wireId);
 
@@ -722,17 +726,27 @@ function sleep(ms: number) {
     return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
 
+function driverNextButton(instance: Driver): HTMLButtonElement | null {
+    const state: unknown = instance.getState();
+
+    if (!isRecord(state) || !isRecord(state.popover)) {
+        return null;
+    }
+
+    const nextButton = state.popover.nextButton;
+
+    return nextButton instanceof HTMLButtonElement ? nextButton : null;
+}
+
 function setNextBusy(instance: Driver, busy: boolean) {
-    const nextButton = instance.getState?.()?.popover?.nextButton;
+    const nextButton = driverNextButton(instance);
 
     if (!nextButton) {
         return;
     }
 
     if (busy) {
-        if (!nextButton.dataset.idleLabel) {
-            nextButton.dataset.idleLabel = nextButton.textContent ?? '';
-        }
+        nextButton.dataset.idleLabel ??= nextButton.textContent;
 
         nextButton.disabled = true;
         nextButton.setAttribute('aria-busy', 'true');
@@ -942,10 +956,8 @@ function watchModalOpenThenRedrive(instance: Driver, localIndex: number) {
 function softModalArrivedFromAdvanceOn(absIndex: number) {
     const prev = absIndex > 0 ? activeSteps[absIndex - 1] : null;
 
-    return Boolean(
-        prev?.advanceOn === 'click'
-        && lastHighlightedAbsIndex === absIndex - 1
-    );
+    return prev?.advanceOn === 'click'
+        && lastHighlightedAbsIndex === absIndex - 1;
 }
 
 /**
@@ -1073,7 +1085,7 @@ function bindAdvanceOnSoftModalHandoff(localIndex: number, instance: Driver) {
     }
 
     const onClick = () => {
-        const driverInstance = instance ?? activeDriver;
+        const driverInstance = instance;
         const nextLocal = localIndex + 1;
 
         void (async () => {
@@ -1083,7 +1095,7 @@ function bindAdvanceOnSoftModalHandoff(localIndex: number, instance: Driver) {
                 return;
             }
 
-            driverInstance?.drive(nextLocal);
+            driverInstance.drive(nextLocal);
         })();
     };
 
@@ -1105,10 +1117,6 @@ function bindAdvanceOnSoftModalHandoff(localIndex: number, instance: Driver) {
  *
  * Other ensures may reveal the target — leave those for onHighlightStarted.
  */
-function shouldPreSkipStep(step: TourStep) {
-    return shouldPreSkipStepLogic(step, stepTargetAbsent);
-}
-
 function nextRunnableAbsoluteIndex(fromAbsolute: number) {
     return nextRunnableAbsoluteIndexLogic(fromAbsolute, {
         steps: activeSteps,
@@ -1151,12 +1159,12 @@ function previousRunnableAbsoluteIndex(fromAbsolute: number) {
  * fire before advanceOn-opened UI (person modal, etc.) has appeared.
  */
 async function ensureStepTarget(step: TourStep) {
-    if (step?.element && !document.querySelector(step.element)) {
+    if (step.element && !document.querySelector(step.element)) {
         await eagerLoadLazyContent();
     }
 
-    if (!step?.ensure) {
-        return Boolean(!step?.element || document.querySelector(step.element));
+    if (!step.ensure) {
+        return !step.element || Boolean(document.querySelector(step.element));
     }
 
     // Soft modals: after advanceOn the trigger click is already in flight — wait
@@ -1229,7 +1237,7 @@ window.getAppTourProgress = function getAppTourProgress() {
  * Leave the current page for a tour entry page, then silent-resume on arrival.
  */
 window.beginAppTourHandoff = function beginAppTourHandoff(payload) {
-    if (!payload?.key || !payload?.url || !payload?.expectedPage) {
+    if (!payload?.key || !payload.url || !payload.expectedPage) {
         return;
     }
 
@@ -1302,6 +1310,16 @@ function isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+function driveStepData(step: DriveStep): Record<string, unknown> {
+    const data: unknown = step.data;
+
+    return isRecord(data) ? data : {};
+}
+
+function currentDriver(): Driver | null {
+    return activeDriver;
+}
+
 function parseTourStep(value: unknown): TourStep | null {
     if (!isRecord(value)) {
         return null;
@@ -1371,19 +1389,19 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
         const opensSoftModal = stepIsSoftModal(nextStep);
         // Driver advanceOn moveNext before Filament mounts skips the soft-modal
         // step (missing `.fi-modal-open`). Hand off via bindAdvanceOnSoftModalHandoff.
-        const driverAdvanceOn = step.advanceOn && ! opensSoftModal
+        const driverAdvanceOn = step.advanceOn && !opensSoftModal
             ? step.advanceOn
             : undefined;
 
         const driveStep: DriveStep = {
-            element: step.element || undefined,
+            element: step.element ?? undefined,
             allowPageInteraction: Boolean(step.allowPageInteraction),
             advanceOn: driverAdvanceOn,
             waitForElement: step.softModal ? 15000 : 0,
             skipMissingElement: false,
             data: {
-                ensure: step.ensure || null,
-                page: step.page || null,
+                ensure: step.ensure ?? null,
+                page: step.page ?? null,
                 skipIfMissing: Boolean(step.skipIfMissing),
                 softModal: Boolean(step.softModal),
                 opensSoftModal,
@@ -1421,7 +1439,8 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
                         instance.drive(prevLocal);
                     }
                 },
-                onNextClick: async (_element, _stepConfig, { driver: instance }) => {
+                onNextClick: (_element, _stepConfig, { driver: instance }) => {
+                    void (async () => {
                     if (instance.isLastStep()) {
                         instance.moveNext();
 
@@ -1503,6 +1522,7 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
                             setNextBusy(instance, false);
                         }
                     }
+                    })();
                 },
             },
         };
@@ -1527,25 +1547,22 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
         overlayClickBehavior,
         steps: driverSteps,
         onPopoverRender: (popover, { driver: instance }) => {
-            const progress = popover?.progress
-                ?? popover?.wrapper?.querySelector('.driver-popover-progress-text');
-
-            if (!progress || !instance) {
-                return;
-            }
+            const progress = popover.progress;
 
             const { current, total } = runnableProgress(instance.getActiveIndex() ?? 0);
-            progress.textContent = `${current} of ${total}`;
+            progress.textContent = `${String(current)} of ${String(total)}`;
         },
-        onHighlightStarted: async (_element, step, { driver: instance }) => {
-            const localIndex = instance?.getActiveIndex?.() ?? 0;
+        onHighlightStarted: (_element, step, { driver: instance }) => {
+            void (async () => {
+            const localIndex = instance.getActiveIndex() ?? 0;
             const absIndex = absoluteIndex(localIndex);
+            const data = driveStepData(step);
 
             const stepMeta: TourStep = {
-                element: selectorOf(step?.element) ?? null,
-                ensure: stringData(step?.data?.ensure),
-                skipIfMissing: Boolean(step?.data?.skipIfMissing),
-                softModal: Boolean(step?.data?.softModal),
+                element: selectorOf(step.element) ?? null,
+                ensure: stringData(data.ensure),
+                skipIfMissing: data.skipIfMissing === true,
+                softModal: data.softModal === true,
             };
 
             const fromAdvanceOn = stepIsSoftModal(stepMeta)
@@ -1595,12 +1612,14 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
                     const nextAbs = nextRunnableAbsoluteIndex(absIndex + 1);
 
                     if (nextAbs >= activeSteps.length) {
-                        instance?.moveNext();
+                        instance.moveNext();
 
                         return;
                     }
 
-                    if (activeSteps[nextAbs]?.page && activeSteps[nextAbs].page !== activePageClass) {
+                    const handoffStep = activeSteps[nextAbs];
+
+                    if (handoffStep?.page && handoffStep.page !== activePageClass) {
                         if (!activeKey) {
                             return;
                         }
@@ -1609,14 +1628,14 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
                             key: activeKey,
                             stepIndex: nextAbs,
                             handoff: true,
-                            expectedPage: activeSteps[nextAbs]?.page ?? null,
+                            expectedPage: handoffStep.page,
                         });
                         destroyWithoutRecording();
 
                         return;
                     }
 
-                    instance?.drive(nextAbs - activeStepOffset);
+                    instance.drive(nextAbs - activeStepOffset);
 
                     return;
                 }
@@ -1628,9 +1647,7 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
                     return;
                 }
 
-                if (typeof instance?.refresh === 'function') {
-                    instance.refresh();
-                }
+                instance.refresh();
 
                 if (stepIsSoftModal(stepMeta)) {
                     watchModalClosedThenAdvance(instance);
@@ -1662,7 +1679,6 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
                 (stepMeta.ensure === 'lead-person-visible'
                     || stepMeta.ensure === 'booking-attendance-person-visible'
                     || stepIsSoftModal(stepMeta))
-                && typeof instance?.refresh === 'function'
             ) {
                 window.requestAnimationFrame(() => {
                     if (activeDriver === instance) {
@@ -1673,6 +1689,7 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
 
             bindAdvanceOnNavigationHandoff(localIndex);
             bindAdvanceOnSoftModalHandoff(localIndex, instance);
+            })();
         },
         onDestroyed: (_element, _step, { reason }) => {
             clearModalAdvanceObserver();
@@ -1702,47 +1719,47 @@ window.runAppTour = function runAppTour(config, component, startIndex = null) {
         },
     });
 
-    window.setTimeout(async () => {
-        if (!activeDriver) {
-            return;
-        }
+    window.setTimeout(() => {
+        void (async () => {
+            if (!currentDriver()) {
+                return;
+            }
 
-        await eagerLoadLazyContentForSteps(provisionalStart);
+            await eagerLoadLazyContentForSteps(provisionalStart);
 
-        if (!activeDriver) {
-            return;
-        }
+            if (!currentDriver()) {
+                return;
+            }
 
-        const startAbs = nextRunnableAbsoluteIndex(provisionalStart);
+            const startAbs = nextRunnableAbsoluteIndex(provisionalStart);
 
-        if (startAbs >= steps.length) {
-            destroyWithoutRecording();
+            if (startAbs >= steps.length) {
+                destroyWithoutRecording();
 
-            return;
-        }
+                return;
+            }
 
-        const startLocal = startAbs - activeStepOffset;
-        const startStep = driverSteps[startLocal];
-        const startEnsure = stringData(startStep?.data?.ensure);
+            const startLocal = startAbs - activeStepOffset;
+            const startStep = driverSteps[startLocal];
+            const startEnsure = stringData(startStep ? driveStepData(startStep).ensure : undefined);
 
-        runEnsure(startEnsure);
+            runEnsure(startEnsure);
 
-        const delay = ensureDelay(startEnsure);
+            const delay = ensureDelay(startEnsure);
 
-        if (delay > 0) {
-            await sleep(delay);
-        }
+            if (delay > 0) {
+                await sleep(delay);
+            }
 
-        if (!activeDriver) {
-            return;
-        }
+            if (!currentDriver()) {
+                return;
+            }
 
-        if (startStep?.element) {
-            await waitForSelector(selectorOf(startStep.element));
-        }
+            if (startStep?.element) {
+                await waitForSelector(selectorOf(startStep.element));
+            }
 
-        if (activeDriver) {
-            activeDriver.drive(startLocal);
-        }
+            currentDriver()?.drive(startLocal);
+        })();
     }, 0);
 };

@@ -11,6 +11,10 @@ const SECTION = 'emergency_contact';
 const NOW = at('2026-11-10T08:00:00Z');
 const PROBE = { ok: true, viewer: { id: VIEWER }, csrf_token: 'token-1' };
 
+function eventIdOf(event: unknown): string {
+    return event && typeof event === 'object' && 'id' in event && typeof event.id === 'string' ? event.id : '';
+}
+
 async function ownedStore() {
     const store = createMemoryStore();
     await claimOwner(store, VIEWER);
@@ -92,7 +96,7 @@ describe('mirrorOnlineGrant', () => {
         const deviceNow = NOW + 5 * 60 * 1000;
         const grant = await mirrorOnlineGrant({ store, viewer: VIEWER, mirror, deviceNow });
 
-        expect(grant!.expires_at).toBe(deviceNow + GRANT_MS);
+        expect(grant?.expires_at).toBe(deviceNow + GRANT_MS);
     });
 
     it('never stores a grant longer than the server gave', async () => {
@@ -104,7 +108,7 @@ describe('mirrorOnlineGrant', () => {
             deviceNow: NOW,
         });
 
-        expect(grant!.expires_at).toBe(at('2026-11-10T08:20:00Z'));
+        expect(grant?.expires_at).toBe(at('2026-11-10T08:20:00Z'));
     });
 
     it('ignores a mirror for another viewer', async () => {
@@ -129,11 +133,11 @@ describe('flushAudit', () => {
         const online = fakeHttp(routes((body: unknown) => {
             const events = body && typeof body === 'object' && 'events' in body && Array.isArray(body.events) ? body.events : [];
 
-            return { viewer: { id: VIEWER }, results: events.map((event) => ({ id: event && typeof event === 'object' && 'id' in event ? event.id : '', status: 'duplicate' })) };
+            return { viewer: { id: VIEWER }, results: events.map((event) => ({ id: eventIdOf(event), status: 'duplicate' })) };
         }));
         expect(await flush(store, online)).toEqual({ status: 'synced', sent: 1 });
-        const offlineBody = offline.calls[1]?.body as { events?: Array<{ id?: string }> } | undefined;
-        const onlineBody = online.calls[1]?.body as { events?: Array<{ id?: string }> } | undefined;
+        const offlineBody = offline.calls[1]?.body as { events?: { id?: string }[] } | undefined;
+        const onlineBody = online.calls[1]?.body as { events?: { id?: string }[] } | undefined;
         expect(offlineBody?.events?.[0]?.id).toBe(onlineBody?.events?.[0]?.id);
         expect(online.calls[1]?.csrf).toBe('token-1');
         expect(store.dump('audit')).toEqual([]);
@@ -155,7 +159,7 @@ describe('flushAudit', () => {
         const http = fakeHttp(routes((body: unknown) => {
             const events = body && typeof body === 'object' && 'events' in body && Array.isArray(body.events) ? body.events : [];
 
-            return { results: events.map((event) => ({ id: event && typeof event === 'object' && 'id' in event ? event.id : '', status: 'stored' })) };
+            return { results: events.map((event) => ({ id: eventIdOf(event), status: 'stored' })) };
         }));
         await flush(store, http);
 

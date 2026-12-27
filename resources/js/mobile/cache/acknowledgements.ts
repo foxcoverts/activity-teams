@@ -10,14 +10,25 @@ export const SYNC_BATCH = 100;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export function newEventId(cryptoImpl: Crypto | undefined = globalThis.crypto) {
-    if (typeof cryptoImpl?.randomUUID === 'function') {
+export function newEventId(cryptoImpl: Crypto | null | undefined = globalThis.crypto) {
+    if (cryptoImpl != null && typeof cryptoImpl.randomUUID === 'function') {
         return cryptoImpl.randomUUID();
     }
 
-    const bytes = cryptoImpl!.getRandomValues(new Uint8Array(16));
-    bytes[6] = (bytes[6]! & 0x0f) | 0x40;
-    bytes[8] = (bytes[8]! & 0x3f) | 0x80;
+    if (cryptoImpl == null) {
+        throw new Error('Crypto unavailable');
+    }
+
+    const bytes = cryptoImpl.getRandomValues(new Uint8Array(16));
+    const version = bytes[6];
+    const variant = bytes[8];
+
+    if (version === undefined || variant === undefined) {
+        throw new Error('Could not generate an event id');
+    }
+
+    bytes[6] = (version & 0x0f) | 0x40;
+    bytes[8] = (variant & 0x3f) | 0x80;
     const hex = [...bytes].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 
     return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
@@ -75,7 +86,7 @@ export async function acknowledgeOffline({ store, viewer, bookingId, subjectId, 
  * and the grant never outlasts the server's own expiry or 30 minutes.
  */
 export async function mirrorOnlineGrant({ store, viewer, mirror, deviceNow }: { store: Store, viewer: string, mirror: { viewer: string, subject: string, section: string, acknowledged_at: string, expires_at: string, server_now: string }, deviceNow: number, }) {
-    if (!viewer || String(mirror.viewer) !== viewer || (await owner(store)) !== viewer) {
+    if (!viewer || mirror.viewer !== viewer || (await owner(store)) !== viewer) {
         return null;
     }
 
@@ -88,9 +99,9 @@ export async function mirrorOnlineGrant({ store, viewer, mirror, deviceNow }: { 
     }
 
     const grant = {
-        key: grantKey(viewer, String(mirror.subject), mirror.section),
+        key: grantKey(viewer, mirror.subject, mirror.section),
         viewer,
-        subject_id: String(mirror.subject),
+        subject_id: mirror.subject,
         section: mirror.section,
         granted_at: Math.min(grantedAt, deviceNow),
         expires_at: expiresAt,
@@ -130,15 +141,15 @@ export async function flushAudit({ store, http, probeUrl, syncUrl, now = Date.no
     }
 
     const viewer = probe.viewer.id;
-    const malformed = pending.filter((event) => !UUID.test(String(event.id)));
+    const malformed = pending.filter((event) => !UUID.test(event.id));
 
     if (malformed.length > 0) {
         await store.batch(malformed.map((event) => ({ type: 'delete', store: 'audit', key: event.id })));
     }
 
     const mine = pending
-        .filter((event) => event.viewer === viewer && UUID.test(String(event.id)))
-        .sort((a, b) => String(a.acknowledged_at).localeCompare(String(b.acknowledged_at)));
+        .filter((event) => event.viewer === viewer && UUID.test(event.id))
+        .sort((a, b) => a.acknowledged_at.localeCompare(b.acknowledged_at));
     let sent = 0;
 
     for (let start = 0; start < mine.length; start += SYNC_BATCH) {
@@ -165,8 +176,8 @@ export async function flushAudit({ store, http, probeUrl, syncUrl, now = Date.no
             return { status: error instanceof HttpError && error.sessionLost ? 'signed-out' : 'retry', sent };
         }
 
-        const answered = new Set(parseSyncPayload(response).results.map((result) => String(result.id)));
-        const done = chunk.filter((event) => answered.has(String(event.id)));
+        const answered = new Set(parseSyncPayload(response).results.map((result) => result.id));
+        const done = chunk.filter((event) => answered.has(event.id));
 
         if (done.length > 0) {
             await store.batch(done.map((event) => ({ type: 'delete', store: 'audit', key: event.id })));

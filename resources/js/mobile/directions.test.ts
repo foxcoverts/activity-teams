@@ -6,7 +6,7 @@ import {
     initDirections,
     rememberedApp,
 } from './directions.js';
-import { anchor, dialog, html, input, tap } from './test-dom.js';
+import { anchor, dialog, ensureDialogPolyfill, html, input, tap } from './test-dom.js';
 
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 const PIXEL = 'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36';
@@ -41,14 +41,8 @@ describe('directions choices', () => {
 
 describe('directions button', () => {
     beforeAll(() => {
-        HTMLDialogElement.prototype.showModal ??= function showModal() {
-            this.open = true;
-        };
-        HTMLDialogElement.prototype.close ??= function close() {
-            this.open = false;
-            this.dispatchEvent(new Event('close'));
-        };
-        window.addEventListener('click', (event) => event.preventDefault());
+        ensureDialogPolyfill();
+        window.addEventListener('click', (event) => { event.preventDefault(); });
     });
 
     beforeEach(() => {

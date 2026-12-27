@@ -14,21 +14,29 @@ export function createMemoryStore(options: { failBatches?: boolean } = {}): Stor
     );
     const clone = <T>(value: T): T => structuredClone(value);
 
-    const records = (store: StoreName) => data.get(store)!;
+    const records = (store: StoreName) => {
+        const map = data.get(store);
+
+        if (!map) {
+            throw new Error(`Unknown store ${store}`);
+        }
+
+        return map;
+    };
 
     return {
         failBatches: options.failBatches ?? false,
-        async get(store, key) {
+        get(store, key) {
             const value = records(store).get(key);
 
-            return value === undefined ? undefined : clone(value) as StoreRecords[typeof store];
+            return Promise.resolve(value === undefined ? undefined : clone(value) as StoreRecords[typeof store]);
         },
-        async getAll(store) {
-            return [...records(store).values()].map((value) => clone(value)) as StoreRecords[typeof store][];
+        getAll(store) {
+            return Promise.resolve([...records(store).values()].map((value) => clone(value)) as StoreRecords[typeof store][]);
         },
-        async batch(ops, guard = null) {
+        batch(ops, guard = null) {
             if (this.failBatches) {
-                throw new Error('Storage failure');
+                return Promise.reject(new Error('Storage failure'));
             }
 
             if (guard?.generation !== undefined) {
@@ -36,13 +44,13 @@ export function createMemoryStore(options: { failBatches?: boolean } = {}): Stor
                 const current = generation && 'value' in generation ? generation.value : 0;
 
                 if ((current ?? 0) !== guard.generation) {
-                    return false;
+                    return Promise.resolve(false);
                 }
             }
 
             for (const required of guard?.requires ?? []) {
                 if (!records(required.store).has(required.key)) {
-                    return false;
+                    return Promise.resolve(false);
                 }
             }
 
@@ -60,7 +68,7 @@ export function createMemoryStore(options: { failBatches?: boolean } = {}): Stor
                 }
             }
 
-            return true;
+            return Promise.resolve(true);
         },
         dump(store) {
             return [...records(store).values()].map((value) => clone(value) as StoreRecords[typeof store]);

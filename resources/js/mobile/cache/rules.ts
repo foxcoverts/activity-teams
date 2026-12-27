@@ -23,8 +23,8 @@ export function instant(value: unknown): number {
 
 /** Today-and-tomorrow horizon: `warm_from` ≤ now < `retain_until`. Fails closed. */
 export function bookingInHorizon(row: { warm_from?: unknown, retain_until?: unknown }, now: number) {
-    const from = instant(row?.warm_from);
-    const until = instant(row?.retain_until);
+    const from = instant(row.warm_from);
+    const until = instant(row.retain_until);
 
     return Number.isFinite(from) && Number.isFinite(until) && from < until && from <= now && now < until;
 }
@@ -56,13 +56,16 @@ export function sectionWindow(section: { visible_from?: unknown, visible_until?:
 
 /** A local US-58 grant: 0 ≤ age < 30 minutes, and before its recorded expiry. */
 export function grantActive(grant: { granted_at?: number, expires_at?: number } | null | undefined, now: number) {
-    if (!grant || !Number.isFinite(grant.granted_at) || !Number.isFinite(grant.expires_at)) {
+    const grantedAt = grant?.granted_at;
+    const expiresAt = grant?.expires_at;
+
+    if (!grant || typeof grantedAt !== 'number' || typeof expiresAt !== 'number' || !Number.isFinite(grantedAt) || !Number.isFinite(expiresAt)) {
         return false;
     }
 
-    const age = now - grant.granted_at!;
+    const age = now - grantedAt;
 
-    return age >= 0 && age < GRANT_MS && now < grant.expires_at!;
+    return age >= 0 && age < GRANT_MS && now < expiresAt;
 }
 
 /**
@@ -89,7 +92,7 @@ export function snapshotExpired(record: { retain_until?: unknown } | null | unde
     return !Number.isFinite(until) || now >= until;
 }
 
-type OpenablePerson = {
+interface OpenablePerson {
     retain_until?: unknown;
     qualifications?: unknown;
     keys?: unknown;
@@ -97,7 +100,7 @@ type OpenablePerson = {
         phone?: ContactSection | null;
         emergency?: ContactSection | null;
     } | null;
-};
+}
 
 /** Offline openability comes from what is available now, not last night's `can_open`. */
 export function personOpenable(person: OpenablePerson | null | undefined, now: number) {
@@ -112,21 +115,21 @@ export function personOpenable(person: OpenablePerson | null | undefined, now: n
     return [person.contact?.phone, person.contact?.emergency].some((section) => section && sectionWindow(section, now) === 'open');
 }
 
-type PersonWithContact = {
+interface PersonWithContact {
     contact?: {
         phone?: ContactSection | null;
         emergency?: ContactSection | null;
         is_manager?: boolean;
         leaders_url?: string | null;
     } | null;
-};
+}
 
 /**
  * Remove contact sections whose window has closed (or is malformed), so expired values
  * leave storage even while an acknowledgement is still valid.
  */
 export function withoutClosedSections<T extends PersonWithContact>(person: T, now: number): { person: T, changed: boolean } {
-    const contact = person?.contact;
+    const contact = person.contact;
 
     if (!contact) {
         return { person, changed: false };
@@ -152,7 +155,7 @@ export function withoutClosedSections<T extends PersonWithContact>(person: T, no
  * The next instant after `now` at which something rendered may change: a section opening
  * or closing, a snapshot expiring, or a grant running out.
  */
-export function nextBoundary(instants: Array<unknown>, now: number): number | null {
+export function nextBoundary(instants: unknown[], now: number): number | null {
     let next: number | null = null;
 
     for (const value of instants) {
@@ -166,11 +169,11 @@ export function nextBoundary(instants: Array<unknown>, now: number): number | nu
     return next;
 }
 
-export function personBoundaries(person: OpenablePerson, grants: Array<{ granted_at: number, expires_at: number } | null | undefined>) {
-    const sections = [person?.contact?.phone, person?.contact?.emergency].filter((section): section is ContactSection => Boolean(section));
+export function personBoundaries(person: OpenablePerson, grants: ({ granted_at: number, expires_at: number } | null | undefined)[]) {
+    const sections = [person.contact?.phone, person.contact?.emergency].filter((section): section is ContactSection => Boolean(section));
 
     return [
-        person?.retain_until,
+        person.retain_until,
         ...sections.flatMap((section) => [section.visible_from, section.visible_until]),
         ...grants.filter((grant): grant is { granted_at: number, expires_at: number } => Boolean(grant)).flatMap((grant) => [grant.granted_at + GRANT_MS, grant.expires_at]),
     ];

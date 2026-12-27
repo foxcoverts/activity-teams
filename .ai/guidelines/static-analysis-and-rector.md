@@ -2,7 +2,7 @@
 
 After modifying PHP files, sign off in this order: Rector, Pint, PHPStan, then the full test suite. Rector can rewrite PHP, so Pint and PHPStan should see the code after any applied Rector changes.
 
-After modifying first-party TypeScript, run `vendor/bin/sail npm run typecheck`, then Vitest. Do not add `tsc` suppressions, `@ts-ignore`, or baselines without approval.
+After modifying first-party TypeScript, run `vendor/bin/sail npm run typecheck`, then `vendor/bin/sail npm run lint`, then Vitest. Do not add `tsc` or ESLint suppressions, `@ts-ignore`, or baselines without approval.
 
 - Rector: `vendor/bin/sail bin rector process --dry-run --no-progress-bar --memory-limit=2G` (inside Sail: `vendor/bin/rector process --dry-run --no-progress-bar --memory-limit=2G`).
 - Pint: `vendor/bin/sail bin pint --dirty --format agent` (inside Sail: `vendor/bin/pint --dirty --format agent`).

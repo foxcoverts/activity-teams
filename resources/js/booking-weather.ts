@@ -1,6 +1,6 @@
 const retryDelay = 60_000;
 
-export type BookingWeather = {
+export interface BookingWeather {
     weatherLoading: boolean;
     weatherExpired: boolean;
     weatherAge: string;
@@ -13,7 +13,7 @@ export type BookingWeather = {
     destroy: () => void;
     updateAge: () => boolean;
     checkWeather: () => Promise<void>;
-};
+}
 
 export function bookingWeather(): BookingWeather {
     const listeners = new AbortController();
@@ -25,7 +25,7 @@ export function bookingWeather(): BookingWeather {
         weatherAge: '',
         $root: document.createElement('div'),
         $wire: {
-            refreshBookingWeather: async () => {},
+            refreshBookingWeather: () => Promise.resolve(),
         },
 
         get weatherStatus() {
@@ -65,7 +65,7 @@ export function bookingWeather(): BookingWeather {
             this.weatherAge = '';
             if (stale && Number(weatherFetchedAt) && !this.weatherExpired) {
                 const hours = Math.floor((now - Number(weatherFetchedAt)) / 3600);
-                this.weatherAge = hours === 1 ? '1 hour old' : `${hours} hours old`;
+                this.weatherAge = hours === 1 ? '1 hour old' : `${String(hours)} hours old`;
             }
 
             return stale || ended;
@@ -98,5 +98,5 @@ export function bookingWeather(): BookingWeather {
 }
 
 document.addEventListener('alpine:init', () => {
-    window.Alpine.data('bookingWeather', bookingWeather);
+    window.Alpine?.data('bookingWeather', bookingWeather);
 }, { once: true });
