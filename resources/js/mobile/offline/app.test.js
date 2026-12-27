@@ -2,12 +2,13 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { GRANT_MS } from '../cache/rules.js';
 import { createMemoryStore } from '../cache/memory-store.js';
 import { claimOwner, personKey } from '../cache/repository.js';
-import { BOOKING, LEAD, VIEWER, agendaRow, at, bookingDetail, guestRow, personSnapshot } from '../cache/test-fixtures.js';
+import { BOOKING, LEAD, TASK, VIEWER, agendaRow, at, bookingDetail, guestRow, personSnapshot, taskRow, taskSnapshot } from '../cache/test-fixtures.js';
 import { createOfflineApp, parseRoute } from './app.js';
 import { formatInstant } from './render.js';
 
 const COPY = new Proxy({
     available_from: 'Available from :date.',
+    assigned_to: 'Assigned to :name',
     app_name: 'Activity Teams',
 }, { get: (target, key) => target[key] ?? `[${String(key)}]` });
 
@@ -60,8 +61,18 @@ describe('parseRoute', () => {
         ['/m/bookings/', { name: 'list' }],
         [`/m/bookings/${BOOKING}`, { name: 'booking', bookingId: BOOKING }],
         [`/m/bookings/${BOOKING}/people/${LEAD}`, personRoute],
+        [`/m/tasks/${TASK}`, { name: 'task', taskId: TASK, fromBookingId: null }],
+        ['/m/tasks', { name: 'list' }],
     ])('%s', (path, expected) => {
         expect(parseRoute(path)).toEqual(expected);
+    });
+
+    it('reads the parent booking from the task query', () => {
+        expect(parseRoute(`/m/tasks/${TASK}`, `?from=${BOOKING}`)).toEqual({
+            name: 'task',
+            taskId: TASK,
+            fromBookingId: BOOKING,
+        });
     });
 });
 
@@ -148,6 +159,7 @@ describe('offline list and booking', () => {
                 equipment: ['Ropes A'],
                 completed_at_label: '10 Nov 2026, 18:30',
                 completed_by_name: 'Lee Lead',
+                completed_by_avatar_url: 'https://example.test/lee.png',
                 completed_by_role: 'Lead instructor',
             },
         }) }]);
@@ -160,6 +172,8 @@ describe('offline list and booking', () => {
         expect(debrief.open).toBe(false);
         expect(debrief.querySelector('summary').textContent).toContain('Debrief: completed by Lee Lead, 10 Nov 2026');
         expect(debrief.textContent).toContain('Ropes A');
+        expect(debrief.textContent).toContain('Lee Lead');
+        expect(debrief.textContent).toContain('LL');
     });
 
     it('shows a closed comments section and no composer offline', async () => {
@@ -315,6 +329,49 @@ describe('offline person', () => {
 
         expect(root.textContent).toContain('[no_emergency]');
         expect(root.querySelector('form')).toBeNull();
+    });
+});
+
+describe('offline task from a warmed booking', () => {
+    it('opens a warmed task and sends Back to the booking', async () => {
+        const store = createMemoryStore();
+        await seed(store);
+        await store.batch([
+            { type: 'put', store: 'bookings', value: bookingDetail(BOOKING, [guestRow(LEAD)], {
+                tasks: { summary: 'Tasks (1)', open: false, items: [taskRow(TASK, {
+                    can_complete: false,
+                    assignee_name: 'Alex Assignee',
+                    assignee_avatar_url: 'https://example.test/alex.png',
+                })] },
+            }) },
+            { type: 'put', store: 'tasks', value: { ...taskSnapshot(), parent_booking_ids: [BOOKING], assignee_name: 'Alex Assignee', assignee_avatar_url: 'https://example.test/alex.png' } },
+        ]);
+
+        await app(store, { name: 'booking', bookingId: BOOKING }, { now: ON_THE_DAY }).render();
+        expect(root.textContent).toContain('Tasks (1)');
+        expect(root.querySelector(`a[href="/m/tasks/${TASK}?from=${BOOKING}"]`)).not.toBeNull();
+        expect(root.querySelector('[data-mobile-booking-tasks] [title="Assigned to Alex Assignee"]')).not.toBeNull();
+        expect(root.querySelector('[data-mobile-booking-tasks]')?.textContent).toContain('AA');
+        expect(root.querySelector('form')).toBeNull();
+
+        await app(store, { name: 'task', taskId: TASK, fromBookingId: BOOKING }, { now: ON_THE_DAY }).render();
+
+        expect(root.textContent).toContain('Check ropes');
+        expect(root.textContent).toContain('Alex Assignee');
+        expect(root.querySelector('[data-mobile-offline-task]')?.textContent).toContain('AA');
+        expect(root.textContent).toContain('[complete_offline]');
+        expect(root.querySelector('form')).toBeNull();
+        expect(document.querySelector('[data-mobile-back]').getAttribute('href')).toBe(`/m/bookings/${BOOKING}`);
+        expect(root.textContent).toContain('Related bookings (1)');
+    });
+
+    it('does not open a task that was never warmed', async () => {
+        const store = createMemoryStore();
+        await seed(store);
+
+        await app(store, { name: 'task', taskId: TASK, fromBookingId: BOOKING }, { now: ON_THE_DAY }).render();
+
+        expect(root.textContent).toContain('[missing_task]');
     });
 });
 

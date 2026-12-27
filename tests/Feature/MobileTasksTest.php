@@ -18,6 +18,7 @@ use App\Models\Team;
 use App\Models\User;
 use App\Notifications\BookingLogbookNudgeNotification;
 use App\Notifications\TaskInvitationNotification;
+use App\Support\Avatars;
 use App\Support\Mobile\MobileUrl;
 use App\Support\Mobile\StickyFullSite;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -86,13 +87,15 @@ final class MobileTasksTest extends TestCase
             ->assertSee(__('Unassigned'))
             ->assertSee(__('Open'))
             ->assertDontSee('Done already')
-            ->assertSeeHtml('data-mobile-sheet="task-filters"');
+            ->assertSeeHtml('data-mobile-sheet="task-filters"')
+            ->assertSeeHtml('alt="'.__('Assigned to :name', ['name' => $teammate->name]).'"');
 
         $this->getJson(route('mobile.data.tasks', ['scope' => 'all']))
             ->assertOk()
             ->assertJsonPath('scope', 'all')
             ->assertJsonPath('open.0.summary', 'Pack helmets')
             ->assertJsonFragment(['summary' => 'Their task', 'assignee_label' => $teammate->name])
+            ->assertJsonFragment(['summary' => 'Their task', 'can_complete' => false])
             ->assertJsonFragment(['summary' => 'Nobody', 'assignee_label' => __('Unassigned')]);
     }
 
@@ -251,6 +254,8 @@ final class MobileTasksTest extends TestCase
             ->get(route('mobile.task', $task))
             ->assertOk()
             ->assertSee('Wall inspection')
+            ->assertSee($member->name)
+            ->assertSeeHtml(str_replace('&', '&amp;', Avatars::userUrl($member, 64)))
             ->assertSeeHtml('<strong>torque wrench</strong>')
             ->assertSeeHtml(__('Accept'))
             ->assertSeeHtml(__('Maybe'))
@@ -265,6 +270,8 @@ final class MobileTasksTest extends TestCase
 
         $data = $this->getJson(route('mobile.data.task', $task))->assertOk();
         $this->assertSame('Wall inspection', $data->json('task.summary'));
+        $this->assertSame($member->name, $data->json('task.assignee_name'));
+        $this->assertSame(Avatars::userUrl($member, 64), $data->json('task.assignee_avatar_url'));
         $this->assertSame(route('mobile.data.task', $task), $data->json('task.data_url'));
         $this->assertSame(TaskResource::viewUrl($task), $data->json('task.share.url'));
         $this->assertSame(route('task.show.ics', $task), $data->json('task.share.calendar_url'));

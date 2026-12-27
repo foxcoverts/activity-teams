@@ -105,6 +105,8 @@ final readonly class TaskListPresenter
             'assignee_label' => $showAssignee
                 ? ($assignee instanceof User ? $assignee->name : __('Unassigned'))
                 : null,
+            'assignee_name' => $assignee instanceof User ? $assignee->name : null,
+            'assignee_avatar_url' => $assignee instanceof User ? Avatars::userUrl($assignee, 64) : null,
             'can_complete' => $this->viewer->can('complete', $task),
             'complete_url' => route('mobile.task.complete', $task),
             'status' => $task->status->value,

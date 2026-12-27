@@ -4,18 +4,19 @@
  * the current viewer. Keep the inline guard in `partials/browser-icons` in step.
  */
 export const DB_NAME = 'activity-teams-mobile';
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;
 
 export const STORES = /** @type {const} */ ({
     meta: 'key',
     agenda: 'id',
     bookings: 'id',
     people: 'key',
+    tasks: 'id',
     grants: 'key',
     audit: 'id',
 });
 
-export const PRIVATE_STORES = ['meta', 'agenda', 'bookings', 'people', 'grants'];
+export const PRIVATE_STORES = ['meta', 'agenda', 'bookings', 'people', 'tasks', 'grants'];
 
 /**
  * @typedef {{ type: 'put', store: string, value: Record<string, any> }

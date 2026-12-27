@@ -16,9 +16,9 @@
 <x-mobile.layout :title="$title" :tab="$tab" :backUrl="$backUrl" :share="$detail['share']">
     <div class="space-y-6" data-mobile-task data-mobile-task-url="{{ $detail['data_url'] }}">
         <section class="space-y-3 rounded-xl border border-zinc-950/5 bg-white p-4 dark:border-white/10 dark:bg-zinc-900">
-            <div class="flex items-start gap-3">
+            <div class="flex items-center gap-3">
                 @if ($detail['can_complete'])
-                    <form method="post" action="{{ $detail['complete_url'] }}" class="pt-0.5">
+                    <form method="post" action="{{ $detail['complete_url'] }}">
                         @csrf
                         <button type="submit"
                             class="flex size-7 shrink-0 items-center justify-center rounded-full border-2 {{ $detail['can_reopen'] ? 'border-emerald-500 bg-emerald-500 text-white' : 'border-zinc-300 text-zinc-400 hover:border-emerald-500 hover:text-emerald-600 dark:border-zinc-600' }}"
@@ -129,12 +129,11 @@
             @endif
 
             @if (filled($detail['assignee_name']))
-                <div class="text-sm text-zinc-700 dark:text-zinc-300">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-                        {{ __('Assignee') }}
-                    </p>
-                    <p>{{ $detail['assignee_name'] }}</p>
-                </div>
+                <x-mobile.person-fact
+                    :label="__('Assignee')"
+                    :name="$detail['assignee_name']"
+                    :avatar-url="$detail['assignee_avatar_url']"
+                />
             @endif
         </section>
 
@@ -241,6 +240,10 @@
 
         @if (is_array($comments = $detail['comments']))
             @include('mobile.partials.comments', ['comments' => $comments])
+        @endif
+
+        @if (is_array($related = $detail['related_bookings']))
+            @include('mobile.partials.related-bookings', ['related' => $related])
         @endif
 
         <a href="{{ $filamentUrl }}"

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Mobile;
 
 use App\Http\Controllers\Controller;
+use App\Models\Booking;
 use App\Models\Task;
 use App\Models\User;
 use App\Support\MarkSubjectInboxRead;
@@ -26,8 +27,29 @@ class TaskController extends Controller
         return view('mobile.task', [
             'title' => $detail['summary'],
             'tab' => 'more',
-            'backUrl' => route('mobile.tasks'),
+            'backUrl' => $this->backUrl($request, $user, $task),
             'detail' => $detail,
         ]);
+    }
+
+    private function backUrl(Request $request, User $user, Task $task): string
+    {
+        $from = $request->query('from');
+
+        if (! is_string($from) || $from === '') {
+            return route('mobile.tasks');
+        }
+
+        $booking = Booking::query()->find($from);
+
+        if (! $booking instanceof Booking || ! $user->can('view', $booking)) {
+            return route('mobile.tasks');
+        }
+
+        if (! $task->bookings()->whereKey($booking->getKey())->exists()) {
+            return route('mobile.tasks');
+        }
+
+        return route('mobile.booking', $booking);
     }
 }

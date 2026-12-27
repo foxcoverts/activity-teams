@@ -5,6 +5,7 @@ import { SessionLost, ViewerChanged, warmAgenda, warmBooking } from './warm.js';
 import {
     BOOKING,
     LEAD,
+    TASK,
     VIEWER,
     agendaRow,
     at,
@@ -12,6 +13,8 @@ import {
     fakeHttp,
     guestRow,
     personSnapshot,
+    taskRow,
+    taskSnapshot,
 } from './test-fixtures.js';
 
 const EVENING_BEFORE = at('2026-11-09T20:00:00Z');
@@ -59,6 +62,7 @@ describe('warmAgenda', () => {
         expect(store.dump('agenda')).toEqual([]);
         expect(store.dump('bookings')).toEqual([]);
         expect(store.dump('people')).toEqual([]);
+        expect(store.dump('tasks')).toEqual([]);
     });
 
     it('drops rows outside the horizon even if the server sent them', async () => {
@@ -189,6 +193,7 @@ describe('claimOwner', () => {
         expect(await claimOwner(store, 'viewer-2')).toBe(true);
         expect(store.dump('agenda')).toEqual([]);
         expect(store.dump('people')).toEqual([]);
+        expect(store.dump('tasks')).toEqual([]);
         expect(store.dump('audit')).toHaveLength(1);
     });
 });
@@ -202,6 +207,7 @@ describe('prune', () => {
         expect(store.dump('agenda')).toEqual([]);
         expect(store.dump('bookings')).toEqual([]);
         expect(store.dump('people')).toEqual([]);
+        expect(store.dump('tasks')).toEqual([]);
         expect(await savedAgenda(store, at('2026-11-11T00:00:00Z'))).toEqual([]);
     });
 
@@ -235,5 +241,94 @@ describe('prune', () => {
 
         expect(store.dump('grants')).toEqual([]);
         expect(store.dump('audit')).toHaveLength(1);
+    });
+});
+
+describe('warming booking tasks', () => {
+    const BOOKING_TWO = 'booking-2';
+
+    function taskRoutes(overrides = {}) {
+        return {
+            ...routes({
+                [`/m/data/bookings/${BOOKING}`]: {
+                    viewer,
+                    booking: bookingDetail(BOOKING, [guestRow(LEAD)], {
+                        tasks: { summary: 'Tasks (1)', open: false, items: [taskRow()] },
+                    }),
+                },
+                [`/m/data/tasks/${TASK}`]: { viewer, task: taskSnapshot() },
+            }),
+            ...overrides,
+        };
+    }
+
+    it('stores a warmable task from the booking snapshot', async () => {
+        const { store, result } = await warmed(fakeHttp(taskRoutes()));
+
+        expect(result.status).toBe('complete');
+        expect(store.dump('tasks')).toHaveLength(1);
+        expect(store.dump('tasks')[0].id).toBe(TASK);
+        expect(store.dump('tasks')[0].parent_booking_ids).toEqual([BOOKING]);
+        expect(store.dump('tasks')[0].summary).toBe('Check ropes');
+    });
+
+    it('stores a task once when two warmed bookings share it', async () => {
+        const http = fakeHttp({
+            '/m/data/bookings': { viewer, bookings: [agendaRow(), agendaRow(BOOKING_TWO)] },
+            [`/m/data/bookings/${BOOKING}`]: {
+                viewer,
+                booking: bookingDetail(BOOKING, [], { tasks: { items: [taskRow()] } }),
+            },
+            [`/m/data/bookings/${BOOKING_TWO}`]: {
+                viewer,
+                booking: bookingDetail(BOOKING_TWO, [], {
+                    tasks: { items: [taskRow(TASK, { url: `/m/tasks/${TASK}?from=${BOOKING_TWO}` })] },
+                }),
+            },
+            [`/m/data/tasks/${TASK}`]: { viewer, task: taskSnapshot() },
+        });
+        const { store } = await warmed(http);
+
+        expect(store.dump('tasks')).toHaveLength(1);
+        expect([...store.dump('tasks')[0].parent_booking_ids].sort()).toEqual([BOOKING, BOOKING_TWO].sort());
+    });
+
+    it('prunes a task when its last parent booking leaves the horizon', async () => {
+        const { store } = await warmed(fakeHttp(taskRoutes()));
+
+        await prune(store, at('2026-11-11T00:00:00Z'));
+
+        expect(store.dump('tasks')).toEqual([]);
+    });
+
+    it('keeps a shared task while one parent booking remains', async () => {
+        const http = fakeHttp({
+            '/m/data/bookings': {
+                viewer,
+                bookings: [
+                    agendaRow(),
+                    agendaRow(BOOKING_TWO, { retain_until: '2026-11-13T00:00:00+00:00' }),
+                ],
+            },
+            [`/m/data/bookings/${BOOKING}`]: {
+                viewer,
+                booking: bookingDetail(BOOKING, [], { tasks: { items: [taskRow()] } }),
+            },
+            [`/m/data/bookings/${BOOKING_TWO}`]: {
+                viewer,
+                booking: bookingDetail(BOOKING_TWO, [], {
+                    retain_until: '2026-11-13T00:00:00+00:00',
+                    tasks: { items: [taskRow()] },
+                }),
+            },
+            [`/m/data/tasks/${TASK}`]: { viewer, task: taskSnapshot() },
+        });
+        const { store } = await warmed(http);
+
+        await prune(store, at('2026-11-11T00:00:00Z'));
+
+        expect(store.dump('bookings').map((row) => row.id)).toEqual([BOOKING_TWO]);
+        expect(store.dump('tasks')).toHaveLength(1);
+        expect(store.dump('tasks')[0].parent_booking_ids).toEqual([BOOKING_TWO]);
     });
 });

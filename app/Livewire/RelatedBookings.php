@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\Team;
 use App\Models\User;
 use App\Support\Palette;
+use App\Support\RelatedBookingList;
 use Filament\Actions\Action;
 use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
@@ -112,9 +113,7 @@ class RelatedBookings extends Component implements HasActions, HasSchemas
         $viewer = $this->viewer();
         abort_unless($viewer instanceof User && $viewer->can('view', $booking), 403);
 
-        $items = $booking->related
-            ->filter(fn (Booking $related): bool => $viewer->can('view', $related))
-            ->values()
+        $items = RelatedBookingList::visibleFor($booking, $viewer)
             ->map(fn (Booking $related): array => [
                 'id' => $related->getKey(),
                 'label' => $related->relatedLabel(),

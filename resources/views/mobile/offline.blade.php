@@ -10,6 +10,7 @@
         'partial' => __('Some details could not be saved for offline use. Pull to refresh when you have a connection.'),
         'missing_booking' => __('This booking isn’t saved on this phone.'),
         'missing_person' => __('This person isn’t available offline.'),
+        'missing_task' => __('This task isn’t saved on this phone.'),
         'back_to_bookings' => __('Back to saved bookings'),
         'retry' => __('Try again'),
         'storage_unavailable' => __('Offline storage isn’t available in this browser.'),
@@ -59,7 +60,16 @@
         'manager' => __('Manager'),
         'lead_badge' => __('Lead'),
         'assignee' => __('Assignee'),
+        'assigned_to' => __('Assigned to :name'),
         'comment_offline' => __('Posting a comment needs a connection.'),
+        'overdue' => __('Overdue'),
+        'started' => __('Started'),
+        'due' => __('Due'),
+        'complete_offline' => __('Completing a task needs a connection.'),
+        'show_past' => __('Show past'),
+        'hide_past' => __('Hide past'),
+        'past' => __('past'),
+        'no_upcoming' => __('No upcoming related bookings.'),
     ];
 @endphp
 

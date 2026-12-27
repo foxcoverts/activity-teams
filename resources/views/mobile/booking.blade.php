@@ -105,12 +105,11 @@
             @endif
 
             @if (filled($detail['lead_instructor_name']))
-                <div class="text-sm text-zinc-700 dark:text-zinc-300">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-                        {{ __('Lead instructor') }}
-                    </p>
-                    <p>{{ $detail['lead_instructor_name'] }}</p>
-                </div>
+                <x-mobile.person-fact
+                    :label="__('Lead instructor')"
+                    :name="$detail['lead_instructor_name']"
+                    :avatar-url="$detail['lead_instructor_avatar_url']"
+                />
             @endif
 
             @if (filled($detail['notes_html']))
@@ -372,6 +371,14 @@
             @include('mobile.partials.comments', ['comments' => $comments])
         @endif
 
+        @if (is_array($tasks = $detail['tasks']))
+            @include('mobile.partials.booking-tasks', ['tasks' => $tasks])
+        @endif
+
+        @if (is_array($related = $detail['related_bookings']))
+            @include('mobile.partials.related-bookings', ['related' => $related])
+        @endif
+
         @if (is_array($debrief = $detail['debrief']))
             <details data-mobile-debrief
                 class="group/debrief overflow-hidden rounded-xl border border-zinc-950/5 bg-white open:shadow-sm dark:border-white/10 dark:bg-zinc-900">
@@ -417,15 +424,16 @@
                         <dd>{{ $debrief['completed_at_label'] }}</dd>
                     </div>
                     @if (filled($debrief['completed_by_name']))
-                        <div>
-                            <dt class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">{{ __('Completed by') }}</dt>
-                            <dd>
-                                {{ $debrief['completed_by_name'] }}
-                                @if (filled($debrief['completed_by_role']))
-                                    <span class="text-zinc-500 dark:text-zinc-400">· {{ $debrief['completed_by_role'] }}</span>
-                                @endif
-                            </dd>
-                        </div>
+                        <x-mobile.person-fact
+                            definition
+                            :label="__('Completed by')"
+                            :name="$debrief['completed_by_name']"
+                            :avatar-url="$debrief['completed_by_avatar_url']"
+                        >
+                            @if (filled($debrief['completed_by_role']))
+                                <span class="text-zinc-500 dark:text-zinc-400">· {{ $debrief['completed_by_role'] }}</span>
+                            @endif
+                        </x-mobile.person-fact>
                     @endif
                 </dl>
             </details>

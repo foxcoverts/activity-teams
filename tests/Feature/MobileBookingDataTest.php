@@ -15,6 +15,7 @@ use App\Models\EquipmentSet;
 use App\Models\Qualification;
 use App\Models\Team;
 use App\Models\User;
+use App\Support\Avatars;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Date;
 use Tests\TestCase;
@@ -89,6 +90,10 @@ final class MobileBookingDataTest extends TestCase
             ->assertJsonPath('booking.debrief.participant_count', 12)
             ->assertJsonPath('booking.debrief.weather_label', WeatherCondition::ClearSky->getLabel())
             ->assertJsonPath('booking.debrief.equipment', ['Ropes A'])
+            ->assertJsonPath('booking.lead_instructor_name', 'Lee Lead')
+            ->assertJsonPath('booking.lead_instructor_avatar_url', Avatars::userUrl($lead, 64))
+            ->assertJsonPath('booking.debrief.completed_by_name', 'Lee Lead')
+            ->assertJsonPath('booking.debrief.completed_by_avatar_url', Avatars::userUrl($lead, 64))
             ->assertJsonPath('booking.debrief.completed_by_role', __('Lead instructor'));
     }
 

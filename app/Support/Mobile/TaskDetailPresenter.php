@@ -7,15 +7,18 @@ namespace App\Support\Mobile;
 use App\Enums\TaskAttendeeStatus;
 use App\Enums\TaskStatus;
 use App\Filament\Member\Resources\Tasks\TaskResource;
+use App\Models\Booking;
 use App\Models\Task;
 use App\Models\User;
+use App\Support\Avatars;
 use App\Support\Palette;
 use App\Support\TaskCalendarEligibility;
+use App\Support\TaskRelatedBookingList;
 use Illuminate\Support\Str;
 
 /**
  * JSON + view payload for `/m/tasks/{id}` and `/m/data/tasks/{id}`.
- * This is the snapshot contract for a later offline warmer.
+ * This is the snapshot contract for the offline warmer.
  */
 final readonly class TaskDetailPresenter
 {
@@ -73,7 +76,11 @@ final readonly class TaskDetailPresenter
             'directions' => Directions::to($location, $task->coords),
             'team_name' => $task->team?->name,
             'team_color' => $task->team?->brandColor()->getColor(),
+            'team_chip' => $task->team !== null
+                ? ChipTone::vars($task->team->brandColor()->getColor())
+                : null,
             'assignee_name' => $assignee?->name,
+            'assignee_avatar_url' => $assignee instanceof User ? Avatars::userUrl($assignee, 64) : null,
             'own_response' => $own?->value,
             'own_response_label' => $own?->getLabel(),
             'own_response_color' => $own?->getColor(),
@@ -93,8 +100,38 @@ final readonly class TaskDetailPresenter
                 route('mobile.task', $task),
                 route('mobile.task.comments.store', $task),
             ),
+            'related_bookings' => $this->relatedBookings($task),
             'filament_url' => TaskResource::viewUrl($task),
             'can_warm' => $this->viewer->can('view', $task),
+        ];
+    }
+
+    /**
+     * @return ?array{
+     *     summary: string,
+     *     hidden_past_count: int,
+     *     items: list<array{id: string, label: string, url: string, past: bool}>
+     * }
+     */
+    private function relatedBookings(Task $task): ?array
+    {
+        $attached = TaskRelatedBookingList::visibleFor($task, $this->viewer);
+
+        if ($attached->isEmpty()) {
+            return null;
+        }
+
+        $upcoming = $attached->filter(fn (Booking $booking): bool => TaskRelatedBookingList::upcoming($booking));
+
+        return [
+            'summary' => __('Related bookings (:count)', ['count' => $upcoming->count()]),
+            'hidden_past_count' => $attached->count() - $upcoming->count(),
+            'items' => $attached->map(fn (Booking $booking): array => [
+                'id' => (string) $booking->getKey(),
+                'label' => $booking->relatedLabel(),
+                'url' => route('mobile.booking', $booking),
+                'past' => ! TaskRelatedBookingList::upcoming($booking),
+            ])->values()->all(),
         ];
     }
 
