@@ -16,6 +16,7 @@ use App\Models\Team;
 use App\Models\User;
 use App\Models\Venue;
 use App\Support\ActivityChanges;
+use App\Support\BookingTimelineFilter;
 use App\Support\Palette;
 use App\Support\TimelineUpdateSummary;
 use App\Support\TimelineView;
@@ -239,15 +240,9 @@ class TimelineProvider extends ServiceProvider
             $subject !== null && method_exists($subject, 'getDeletedAtColumn') ? $subject->getDeletedAtColumn() : null,
         ]), $extraIgnored);
 
-        $hiddenForMember = [];
-
-        if (TimelineView::audience()->isMember()) {
-            $hiddenForMember[] = 'lead_needed_at';
-
-            if (! TimelineView::viewerIsLead()) {
-                $hiddenForMember[] = 'lead_instructor_notes';
-            }
-        }
+        $hiddenForMember = TimelineView::audience()->isMember()
+            ? BookingTimelineFilter::hiddenMemberAttributes(TimelineView::viewerIsLead())
+            : [];
 
         return $attributes
             ->reject(fn (mixed $value, string $key): bool => in_array($key, $ignored, true)

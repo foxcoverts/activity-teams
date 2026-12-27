@@ -10,7 +10,7 @@ use App\Models\Booking;
 use App\Models\Team;
 use App\Models\User;
 use App\Models\Venue;
-use App\Support\ActivityChanges;
+use App\Support\BookingTimelineFilter;
 use App\Support\Palette;
 use App\Support\TimelineView;
 use Filament\Actions\Action;
@@ -77,39 +77,16 @@ class BookingTimeline
             ->recordUrl(Team::class, fn (): null => null);
 
         if ($audience->isMember()) {
-            $timeline->modifyActivitiesQueryUsing(fn (Builder $query): Builder => $query->where(function (Builder $events): void {
-                $events->whereNull('event')
-                    ->orWhereNotIn('event', ['attendees_invited', 'attendee_removed', 'attendance_confirmed']);
-            }));
+            $timeline->modifyActivitiesQueryUsing(
+                fn (Builder $query): Builder => BookingTimelineFilter::constrainMemberQuery($query),
+            );
 
-            $timeline->modifyActivitiesUsing(function (Collection $activities): Collection {
-                $hidden = ['lead_needed_at'];
-
-                if (! TimelineView::viewerIsLead()) {
-                    $hidden[] = 'lead_instructor_notes';
-                }
-
-                return $activities
-                    ->reject(function (ActivityLog $activity) use ($hidden): bool {
-                        if ($activity->event !== 'updated' || $activity->description !== $activity->event) {
-                            return false;
-                        }
-
-                        $keys = collect(ActivityChanges::attributes($activity))->keys();
-
-                        if ($keys->isEmpty()) {
-                            return false;
-                        }
-
-                        $ignored = ['created_at', 'updated_at', 'deleted_at'];
-                        $visible = $keys->reject(
-                            fn (string $key): bool => in_array($key, $hidden, true) || in_array($key, $ignored, true)
-                        );
-
-                        return $visible->isEmpty();
-                    })
-                    ->values();
-            });
+            $timeline->modifyActivitiesUsing(
+                fn (Collection $activities): Collection => BookingTimelineFilter::visibleMemberActivities(
+                    $activities,
+                    TimelineView::viewerIsLead(),
+                ),
+            );
         }
 
         return $timeline;

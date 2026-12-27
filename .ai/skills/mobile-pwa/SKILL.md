@@ -54,7 +54,7 @@ description:
 
 ## Tests
 
-- PHP: the `tests/Feature/Mobile*Test.php` files (shell, data payloads, detail, comments, related lists, person snapshot, respond, acknowledgement sync, auto-switch, URL equivalence, news, qualifications, keys and pass key) plus `PwaShellTest`, `OpenOnMobileLinkTest` and `OpenAppMenuItemTest`. Unit tests cover `MobileUrl`, `CommentThread`, `PhoneUserAgent`, `ChipTone`, `SelectOption`, `RelatedBookingList`, `BookingTaskList` and `TaskRelatedBookingList`.
+- PHP: the `tests/Feature/Mobile*Test.php` files (shell, data payloads, detail, comments, related lists, weather and timeline, person snapshot, respond, acknowledgement sync, auto-switch, URL equivalence, news, qualifications, keys and pass key) plus `PwaShellTest`, `OpenOnMobileLinkTest` and `OpenAppMenuItemTest`. Unit tests cover `MobileUrl`, `CommentThread`, `PhoneUserAgent`, `ChipTone`, `SelectOption`, `RelatedBookingList`, `BookingTaskList`, `TaskRelatedBookingList` and `BookingTimelineFilter`.
 - JavaScript: colocated `*.test.js` files under `resources/js/mobile/`, including `navigate.test.js`, run with `vendor/bin/sail npm test`.
 - Real offline, install and service worker behaviour needs HTTPS on the phone, through a tunnel or mkcert. Plain LAN HTTP is fine for layout and online flows. See "Local phone testing" in the doc.
 

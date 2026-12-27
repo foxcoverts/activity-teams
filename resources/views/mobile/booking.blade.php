@@ -86,6 +86,10 @@
                 </{{ $directions !== null ? 'a' : 'div' }}>
             @endif
 
+            @if (is_array($weather = $detail['weather']))
+                @include('mobile.partials.booking-weather', ['weather' => $weather])
+            @endif
+
             @if (filled($detail['audience_name']))
                 <div class="text-sm text-zinc-700 dark:text-zinc-300">
                     <p class="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
@@ -437,6 +441,10 @@
                     @endif
                 </dl>
             </details>
+        @endif
+
+        @if (is_array($timeline = $detail['timeline']))
+            @include('mobile.partials.booking-timeline', ['timeline' => $timeline])
         @endif
 
         <a href="{{ $filamentUrl }}"
