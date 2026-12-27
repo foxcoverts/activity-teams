@@ -1,32 +1,50 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { GRANT_MS } from '../cache/rules.js';
 import { createMemoryStore } from '../cache/memory-store.js';
+import type { Store } from '../cache/schema.js';
 import { claimOwner, personKey } from '../cache/repository.js';
 import { BOOKING, LEAD, TASK, VIEWER, agendaRow, at, bookingDetail, guestRow, personSnapshot, taskRow, taskSnapshot } from '../cache/test-fixtures.js';
+import type { GuestRow, PersonSnapshot } from '../cache/payloads.js';
 import { createOfflineApp, parseRoute } from './app.js';
 import { formatInstant } from './render.js';
+import { details, form, html, input } from '../test-dom.js';
 
-const COPY = new Proxy({
+const COPY_BASE = {
     available_from: 'Available from :date.',
     assigned_to: 'Assigned to :name',
     app_name: 'Activity Teams',
-}, { get: (target, key) => (target as Record<string, string>)[key as string] ?? `[${String(key)}]` });
+};
+
+const COPY: Record<string, string> = new Proxy(COPY_BASE, {
+    get: (target, key) => {
+        if (typeof key !== 'string') {
+            return undefined;
+        }
+
+        return (target as Record<string, string>)[key] ?? `[${key}]`;
+    },
+});
 
 const EVENING_BEFORE = at('2026-11-09T20:00:00Z');
 const ON_THE_DAY = at('2026-11-10T08:00:00Z');
 
-let root: any;
+let root: HTMLElement;
 
-async function seed(store: any, { people = [personSnapshot()], guests = [guestRow(LEAD)] } = {}) {
+async function seed(store: Store, { people = [personSnapshot()], guests = [guestRow(LEAD)] }: { people?: PersonSnapshot[], guests?: GuestRow[] } = {}) {
     await claimOwner(store, VIEWER);
     await store.batch([
         { type: 'put', store: 'agenda', value: agendaRow() },
         { type: 'put', store: 'bookings', value: bookingDetail(BOOKING, guests) },
-        ...people.map((person) => ({ type: 'put', store: 'people', value: { ...person, key: personKey(BOOKING, person.id) } })),
+        ...people.map((person) => ({ type: 'put' as const, store: 'people' as const, value: { ...person, key: personKey(BOOKING, person.id) } })),
     ]);
 }
 
-function app(store: any, route: any, clock: any, overrides = {}) {
+function app(
+    store: Store,
+    route: ReturnType<typeof parseRoute>,
+    clock: { now: number },
+    overrides: { viewer?: () => string | null } = {},
+) {
     return createOfflineApp({
         root,
         store,
@@ -39,19 +57,19 @@ function app(store: any, route: any, clock: any, overrides = {}) {
     });
 }
 
-const personRoute = { name: 'person', bookingId: BOOKING, personId: LEAD };
+const personRoute = { name: 'person' as const, bookingId: BOOKING, personId: LEAD };
 
-async function submitAck(section: any) {
-    const form: any = (root.querySelector(`form[data-mobile-offline-ack="${section}"]`) as any);
-    (form.querySelector('input[name="confirm"]') as any).checked = true;
-    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+async function submitAck(section: string) {
+    const ack = form(root.querySelector(`form[data-mobile-offline-ack="${section}"]`));
+    input(ack.querySelector('input[name="confirm"]')).checked = true;
+    ack.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     await new Promise((resolve) => setTimeout(resolve, 0));
     await new Promise((resolve) => setTimeout(resolve, 0));
 }
 
 beforeEach(() => {
     document.body.innerHTML = '<a data-mobile-back hidden></a><h1 data-mobile-title></h1><div id="root"></div>';
-    root = (document.getElementById('root') as any);
+    root = html(document.getElementById('root'));
 });
 
 describe('parseRoute', () => {
@@ -105,15 +123,15 @@ describe('offline list and booking', () => {
         const booking = app(store, { name: 'booking', bookingId: BOOKING }, clock);
 
         await booking.render();
-        expect((root.querySelector(`a[href="/m/bookings/${BOOKING}/people/${LEAD}"]`) as any)).not.toBeNull();
+        expect(root.querySelector(`a[href="/m/bookings/${BOOKING}/people/${LEAD}"]`)).not.toBeNull();
 
         await seed(store, { people: [personSnapshot(LEAD, { contact: { ...personSnapshot().contact, phone: null } })] });
         await booking.render();
-        expect((root.querySelector(`a[href="/m/bookings/${BOOKING}/people/${LEAD}"]`) as any)).toBeNull();
+        expect(root.querySelector(`a[href="/m/bookings/${BOOKING}/people/${LEAD}"]`)).toBeNull();
 
         clock.now = ON_THE_DAY;
         await booking.render();
-        expect((root.querySelector(`a[href="/m/bookings/${BOOKING}/people/${LEAD}"]`) as any)).not.toBeNull();
+        expect(root.querySelector(`a[href="/m/bookings/${BOOKING}/people/${LEAD}"]`)).not.toBeNull();
     });
 
     it('shows who has the keys today from the saved booking', async () => {
@@ -144,13 +162,12 @@ describe('offline list and booking', () => {
 
         await app(store, { name: 'booking', bookingId: BOOKING }, { now: ON_THE_DAY }).render();
 
-        const keys: any = (root.querySelector('[data-mobile-keys-today]') as any);
-        expect(keys).not.toBeNull();
-        expect(keys?.open).toBe(false);
-        expect(keys?.textContent).toContain('[key_holders]');
-        expect((keys?.querySelector('summary') as any)?.textContent).toContain('1');
-        expect(keys?.textContent).toContain('Can help · Hall key, Spare key');
-        expect((keys?.querySelector(`a[href="/m/bookings/${BOOKING}/people/${LEAD}"]`) as any)?.textContent).toContain('Alice Holder');
+        const keys = details(root.querySelector('[data-mobile-keys-today]'));
+        expect(keys.open).toBe(false);
+        expect(keys.textContent).toContain('[key_holders]');
+        expect(keys.querySelector('summary')?.textContent).toContain('1');
+        expect(keys.textContent).toContain('Can help · Hall key, Spare key');
+        expect(keys.querySelector(`a[href="/m/bookings/${BOOKING}/people/${LEAD}"]`)?.textContent).toContain('Alice Holder');
         expect(root.innerHTML.indexOf('[guest_list]')).toBeLessThan(root.innerHTML.indexOf('data-mobile-keys-today'));
     });
 
@@ -172,9 +189,10 @@ describe('offline list and booking', () => {
 
         await app(store, { name: 'booking', bookingId: BOOKING }, { now: ON_THE_DAY }).render();
 
-        expect((root.querySelector('[data-mobile-keys-today]') as any)?.open).toBe(false);
-        expect((root.querySelector('[data-mobile-keys-today]') as any)?.textContent).toContain('No key holder attending');
-        expect((root.querySelector('[data-mobile-keys-today] summary') as any)?.textContent).toContain('0');
+        const keys = details(root.querySelector('[data-mobile-keys-today]'));
+        expect(keys.open).toBe(false);
+        expect(keys.textContent).toContain('No key holder attending');
+        expect(keys.querySelector('summary')?.textContent).toContain('0');
         expect(root.textContent).not.toContain('[key_holders_attending]');
     });
 
@@ -185,7 +203,7 @@ describe('offline list and booking', () => {
 
         await app(store, { name: 'booking', bookingId: BOOKING }, { now: ON_THE_DAY }).render();
 
-        expect((root.querySelector('form') as any)).toBeNull();
+        expect(root.querySelector('form')).toBeNull();
         expect(root.textContent).toContain('[respond_offline]');
     });
 
@@ -200,9 +218,9 @@ describe('offline list and booking', () => {
 
         await app(store, { name: 'booking', bookingId: BOOKING }, { now: ON_THE_DAY }).render();
 
-        expect((root.querySelector('[data-mobile-offline-own-response]') as any).textContent).toBe('You said you can help.');
+        expect(root.querySelector('[data-mobile-offline-own-response]')?.textContent).toBe('You said you can help.');
         expect(root.textContent).not.toContain('[respond_offline]');
-        expect((root.querySelector('form') as any)).toBeNull();
+        expect(root.querySelector('form')).toBeNull();
     });
 
     it('shows guest labels and a closed debrief', async () => {
@@ -230,9 +248,9 @@ describe('offline list and booking', () => {
 
         expect(root.textContent).toContain('[under_18]');
         expect(root.textContent).toContain('[parent]');
-        const debrief: any = (root.querySelector('details[data-mobile-debrief]') as any);
+        const debrief = details(root.querySelector('details[data-mobile-debrief]'));
         expect(debrief.open).toBe(false);
-        expect((debrief.querySelector('summary') as any).textContent).toContain('Debrief: completed by Lee Lead, 10 Nov 2026');
+        expect(debrief.querySelector('summary')?.textContent).toContain('Debrief: completed by Lee Lead, 10 Nov 2026');
         expect(debrief.textContent).toContain('Ropes A');
         expect(debrief.textContent).toContain('Lee Lead');
         expect(debrief.textContent).toContain('LL');
@@ -266,11 +284,11 @@ describe('offline list and booking', () => {
 
         await app(store, { name: 'booking', bookingId: BOOKING }, { now: ON_THE_DAY }).render();
 
-        expect((root.querySelector('[data-mobile-weather]') as any).textContent).toContain('6–15 °C');
-        expect((root.querySelector('[data-mobile-weather]') as any).textContent).toContain('Light rain');
-        const timeline: any = (root.querySelector('details[data-mobile-timeline]') as any);
+        expect(root.querySelector('[data-mobile-weather]')?.textContent).toContain('6–15 °C');
+        expect(root.querySelector('[data-mobile-weather]')?.textContent).toContain('Light rain');
+        const timeline = details(root.querySelector('details[data-mobile-timeline]'));
         expect(timeline.open).toBe(false);
-        expect((timeline.querySelector('summary') as any).textContent).toContain('Recent activity (1)');
+        expect(timeline.querySelector('summary')?.textContent).toContain('Recent activity (1)');
         expect(timeline.textContent).toContain('Casey');
         expect(timeline.innerHTML).toContain('<strong>can help</strong>');
     });
@@ -303,12 +321,12 @@ describe('offline list and booking', () => {
 
         await app(store, { name: 'booking', bookingId: BOOKING }, { now: ON_THE_DAY }).render();
 
-        const comments: any = (root.querySelector('details[data-mobile-comments]') as any);
+        const comments = details(root.querySelector('details[data-mobile-comments]'));
         expect(comments.open).toBe(false);
-        expect((comments.querySelector('summary') as any).textContent).toContain('Comments (1), latest from Ada');
+        expect(comments.querySelector('summary')?.textContent).toContain('Comments (1), latest from Ada');
         expect(comments.textContent).toContain('Bring helmets.');
         expect(comments.textContent).toContain('[lead_badge]');
-        expect((root.querySelector('[data-mobile-comment-composer]') as any)).toBeNull();
+        expect(root.querySelector('[data-mobile-comment-composer]')).toBeNull();
         expect(root.textContent).toContain('[comment_offline]');
     });
 
@@ -330,9 +348,9 @@ describe('offline person', () => {
 
         await app(store, personRoute, { now: EVENING_BEFORE }).render();
 
-        const emergency: any = (root.querySelector('#emergency') as any);
+        const emergency = details(root.querySelector('#emergency'));
         expect(emergency.textContent).toContain(`Available from ${formatInstant(at('2026-11-10T00:00:00Z'), 'Europe/London')}.`);
-        expect((emergency.querySelector('input[type="checkbox"]') as any)).toBeNull();
+        expect(emergency.querySelector('input[type="checkbox"]')).toBeNull();
         expect(root.innerHTML).not.toContain('tel:07111111222');
         expect(root.innerHTML).not.toContain('Lee Contact');
     });
@@ -344,7 +362,7 @@ describe('offline person', () => {
 
         await app(store, personRoute, { now: EVENING_BEFORE }).render();
 
-        expect((root.querySelector('#emergency input[type="checkbox"]') as any)).toBeNull();
+        expect(root.querySelector('#emergency input[type="checkbox"]')).toBeNull();
         expect(root.innerHTML).not.toContain('tel:07111111222');
     });
 
@@ -355,13 +373,13 @@ describe('offline person', () => {
         const person = app(store, personRoute, clock);
         await person.render();
 
-        expect((root.querySelectorAll('form[data-mobile-offline-ack]') as any)).toHaveLength(2);
+        expect(root.querySelectorAll('form[data-mobile-offline-ack]')).toHaveLength(2);
 
         await submitAck('emergency_contact');
 
         expect(root.innerHTML).toContain('tel:07111111222');
-        expect((root.querySelector('#emergency') as any).open).toBe(true);
-        expect((root.querySelector('form[data-mobile-offline-ack="contact_details"]') as any)).not.toBeNull();
+        expect(details(root.querySelector('#emergency')).open).toBe(true);
+        expect(root.querySelector('form[data-mobile-offline-ack="contact_details"]')).not.toBeNull();
         expect(root.innerHTML).not.toContain('tel:07000111222');
         expect(store.dump('audit')).toHaveLength(1);
 
@@ -372,7 +390,7 @@ describe('offline person', () => {
         clock.now = ON_THE_DAY + GRANT_MS;
         await person.render();
         expect(root.innerHTML).not.toContain('tel:07111111222');
-        expect((root.querySelector('form[data-mobile-offline-ack="emergency_contact"]') as any)).not.toBeNull();
+        expect(root.querySelector('form[data-mobile-offline-ack="emergency_contact"]')).not.toBeNull();
     });
 
     it('keeps details hidden when the acknowledgement cannot be saved', async () => {
@@ -392,8 +410,8 @@ describe('offline person', () => {
         await seed(store);
         await app(store, personRoute, { now: ON_THE_DAY }).render();
 
-        const form: any = (root.querySelector('form[data-mobile-offline-ack="emergency_contact"]') as any);
-        form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        const ack = form(root.querySelector('form[data-mobile-offline-ack="emergency_contact"]'));
+        ack.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
         await new Promise((resolve) => setTimeout(resolve, 0));
 
         expect(store.dump('grants')).toEqual([]);
@@ -427,7 +445,7 @@ describe('offline person', () => {
         await app(store, personRoute, { now: EVENING_BEFORE }).render();
 
         expect(root.textContent).toContain('[no_emergency]');
-        expect((root.querySelector('form') as any)).toBeNull();
+        expect(root.querySelector('form')).toBeNull();
     });
 });
 
@@ -448,19 +466,19 @@ describe('offline task from a warmed booking', () => {
 
         await app(store, { name: 'booking', bookingId: BOOKING }, { now: ON_THE_DAY }).render();
         expect(root.textContent).toContain('Tasks (1)');
-        expect((root.querySelector(`a[href="/m/tasks/${TASK}?from=${BOOKING}"]`) as any)).not.toBeNull();
-        expect((root.querySelector('[data-mobile-booking-tasks] [title="Assigned to Alex Assignee"]') as any)).not.toBeNull();
-        expect((root.querySelector('[data-mobile-booking-tasks]') as any)?.textContent).toContain('AA');
-        expect((root.querySelector('form') as any)).toBeNull();
+        expect(root.querySelector(`a[href="/m/tasks/${TASK}?from=${BOOKING}"]`)).not.toBeNull();
+        expect(root.querySelector('[data-mobile-booking-tasks] [title="Assigned to Alex Assignee"]')).not.toBeNull();
+        expect(root.querySelector('[data-mobile-booking-tasks]')?.textContent).toContain('AA');
+        expect(root.querySelector('form')).toBeNull();
 
         await app(store, { name: 'task', taskId: TASK, fromBookingId: BOOKING }, { now: ON_THE_DAY }).render();
 
         expect(root.textContent).toContain('Check ropes');
         expect(root.textContent).toContain('Alex Assignee');
-        expect((root.querySelector('[data-mobile-offline-task]') as any)?.textContent).toContain('AA');
+        expect(root.querySelector('[data-mobile-offline-task]')?.textContent).toContain('AA');
         expect(root.textContent).toContain('[complete_offline]');
-        expect((root.querySelector('form') as any)).toBeNull();
-        expect((document.querySelector('[data-mobile-back]') as any).getAttribute('href')).toBe(`/m/bookings/${BOOKING}`);
+        expect(root.querySelector('form')).toBeNull();
+        expect(document.querySelector('[data-mobile-back]')?.getAttribute('href')).toBe(`/m/bookings/${BOOKING}`);
         expect(root.textContent).toContain('Related bookings (1)');
     });
 
@@ -476,7 +494,7 @@ describe('offline task from a warmed booking', () => {
 
 describe('formatInstant', () => {
     it('formats in the booking timezone, not the device timezone', () => {
-        expect(formatInstant(at('2026-07-01T23:30:00Z')!, 'Europe/London')).toContain('00:30');
-        expect(formatInstant(at('2026-07-01T23:30:00Z')!, 'America/Los_Angeles')).toContain('16:30');
+        expect(formatInstant(at('2026-07-01T23:30:00Z'), 'Europe/London')).toContain('00:30');
+        expect(formatInstant(at('2026-07-01T23:30:00Z'), 'America/Los_Angeles')).toContain('16:30');
     });
 });

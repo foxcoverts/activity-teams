@@ -165,7 +165,7 @@ export async function initConnectivity(doc: Document = document) {
         setOfflineState(doc, navigator.onLine === false);
         await showStatus();
     };
-    const setOffline = (offline: any) => {
+    const setOffline = (offline: boolean) => {
         sync.offline = offline;
         setOfflineState(doc, offline);
 

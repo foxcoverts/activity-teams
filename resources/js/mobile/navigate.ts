@@ -203,11 +203,11 @@ function rememberNavType(doc: Document, type: 'tab' | 'push' | 'back') {
 export function initMobileNavigation({
     doc = document,
     win = window,
-    fetchImpl = (...args) => globalThis.fetch(...args),
+    fetchImpl = (input, init) => globalThis.fetch(input, init),
     assign = (url) => {
         win.location.assign(url);
     },
-}: { doc?: Document, win?: Window, fetchImpl?: typeof fetch, assign?: (url: string) => void, } = {}) {
+}: { doc?: Document, win?: Window, fetchImpl?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>, assign?: (url: string) => void, } = {}) {
     if (doc.body.hasAttribute('data-mobile-offline-shell')) {
         return;
     }
@@ -228,7 +228,7 @@ export function initMobileNavigation({
     const prefetched: Map<string, PrefetchEntry> = new Map();
     let prefetchViewer = doc.body.dataset.mobileViewer ?? '';
 
-    const prefetchKey = (url: any) => {
+    const prefetchKey = (url: string) => {
         const parsed = new URL(url, win.location.origin);
 
         return parsed.pathname + parsed.search;
@@ -345,7 +345,7 @@ export function initMobileNavigation({
         pendingTimer = undefined;
     };
 
-    const fallback = (url: any) => {
+    const fallback = (url: string) => {
         inflight = null;
         clearPending();
         hideProgress(doc);

@@ -58,7 +58,7 @@ document.addEventListener(
     true,
 );
 
-function applyNavType(viewTransition: any) {
+function applyNavType(viewTransition: ViewTransition) {
     if (!viewTransition?.types) {
         return;
     }

@@ -56,7 +56,7 @@ description:
 ## Tests
 
 - PHP: the `tests/Feature/Mobile*Test.php` files (shell, data payloads, detail, comments, related lists, weather and timeline, person snapshot, respond, acknowledgement sync, auto-switch, URL equivalence, news, qualifications, keys and pass key) plus `PwaShellTest`, `OpenOnMobileLinkTest` and `OpenAppMenuItemTest`. Unit tests cover `MobileUrl`, `CommentThread`, `PhoneUserAgent`, `ChipTone`, `SelectOption`, `RelatedBookingList`, `BookingTaskList`, `TaskRelatedBookingList` and `BookingTimelineFilter`.
-- JavaScript: colocated `*.test.ts` files under `resources/js/mobile/`, including `navigate.test.ts`, run with `vendor/bin/sail npm test`. Chrome tests narrow DOM nodes with `resources/js/mobile/test-dom.ts`.
+- JavaScript: colocated `*.test.ts` files under `resources/js/mobile/`, including `navigate.test.ts`, run with `vendor/bin/sail npm test`. Tests narrow DOM nodes with `resources/js/mobile/test-dom.ts`.
 - Real offline, install and service worker behaviour needs HTTPS on the phone, through a tunnel or mkcert. Plain LAN HTTP is fine for layout and online flows. See "Local phone testing" in the doc.
 
 ## UI patterns (shipped — reuse, don’t rediscover)
@@ -123,5 +123,6 @@ For `/m` Blade and `resources/js/mobile/*`. Prefer these over rescanning sibling
 - Chrome: `appearance.ts`, `sheet.ts`, `toast.ts`, `share.ts`, `directions.ts`, `comments.ts`, `tab-bar.ts`, `pull-to-refresh.ts`, `related-bookings.ts`. Parse `data-share` and `data-directions` JSON as `unknown`.
 - Shell CSS: `resources/css/mobile.css` (chips, PTR, navigation progress, view transitions, attendance bars)
 - In-place navigation: `resources/js/mobile/navigate.ts`
-- Soft-refresh list HTML: `resources/js/mobile/bookings-list.ts`, `inbox-list.ts`
-- Offline data: `resources/js/mobile/cache/` (`payloads.ts` `/m/data` and store shapes, `rules.ts` pure window and grant decisions, `store.ts` / `memory-store.ts` guarded batches, `repository.ts` owner and prune, `warm.ts`, `acknowledgements.ts`). Online pages wire it through `connectivity.ts`; the `/m/offline` shell renders through `offline/app.ts` + `offline/render.ts`. Keep `offline/render.ts` markup in step with the booking and person Blade views.
+- Soft-refresh list HTML: `resources/js/mobile/bookings-list.ts`, `inbox-list.ts`. Parse `/m/data/bookings` and `/m/data/inbox` JSON as `unknown`.
+- Offline data: `resources/js/mobile/cache/` (`payloads.ts` `/m/data` and store shapes, including inbox rows, `rules.ts` pure window and grant decisions, `store.ts` / `memory-store.ts` guarded batches, `repository.ts` owner and prune, `warm.ts`, `acknowledgements.ts`). Online pages wire it through `connectivity.ts`; the `/m/offline` shell renders through `offline/app.ts` + `offline/render.ts`. Keep `offline/render.ts` markup in step with the booking and person Blade views.
+- Shell boot: `resources/js/mobile/shell.ts`

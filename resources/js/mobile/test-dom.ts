@@ -70,6 +70,10 @@ export function details(node: Element | null | undefined): HTMLDetailsElement {
     return node;
 }
 
+export function query(root: ParentNode, selector: string): Element | null {
+    return root.querySelector(selector);
+}
+
 export function tap(element: EventTarget) {
     const event = new MouseEvent('click', { bubbles: true, cancelable: true });
     element.dispatchEvent(event);

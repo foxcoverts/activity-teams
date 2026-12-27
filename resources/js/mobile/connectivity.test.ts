@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { renderOfflineStatus, setOfflineState, setSyncState, shellCached } from './connectivity.js';
+import { button, html } from './test-dom.js';
 
 describe('shellCached', () => {
     it('waits for the service worker to finish installing before checking the shell', async () => {
@@ -45,15 +46,15 @@ describe('setOfflineState', () => {
     it('disables POST forms while offline and restores only what it disabled', () => {
         setOfflineState(document, true);
 
-        expect((document.querySelector('[data-mobile-offline-pill]') as any).hidden).toBe(false);
-        expect((document.getElementById('respond') as any).disabled).toBe(true);
-        expect((document.getElementById('search') as any).disabled).toBe(false);
+        expect(html(document.querySelector('[data-mobile-offline-pill]')).hidden).toBe(false);
+        expect(button(document.getElementById('respond')).disabled).toBe(true);
+        expect(button(document.getElementById('search')).disabled).toBe(false);
 
         setOfflineState(document, false);
 
-        expect((document.querySelector('[data-mobile-offline-pill]') as any).hidden).toBe(true);
-        expect((document.getElementById('respond') as any).disabled).toBe(false);
-        expect((document.getElementById('locked') as any).disabled).toBe(true);
+        expect(html(document.querySelector('[data-mobile-offline-pill]')).hidden).toBe(true);
+        expect(button(document.getElementById('respond')).disabled).toBe(false);
+        expect(button(document.getElementById('locked')).disabled).toBe(true);
     });
 });
 
@@ -68,11 +69,11 @@ describe('setSyncState', () => {
     });
 
     const shown = () => {
-        const sync = (document.querySelector('[data-mobile-sync]') as any);
+        const sync = html(document.querySelector('[data-mobile-sync]'));
 
-        return (sync as any)!.hidden
+        return sync.hidden
             ? null
-            : [...(sync!.querySelectorAll('[data-mobile-sync-state]') as any)].filter((node) => !(node as any).hidden).map((node) => (node as any).dataset.mobileSyncState);
+            : [...sync.querySelectorAll('[data-mobile-sync-state]')].filter((node) => node instanceof HTMLElement && !node.hidden).map((node) => (node instanceof HTMLElement ? node.dataset.mobileSyncState : undefined));
     };
 
     it('stays out of the way when the offline copy is complete', () => {

@@ -6,10 +6,20 @@ import {
     navTypeFor,
     shouldHandleClick,
 } from './navigate.js';
+import { anchor, html } from './test-dom.js';
 
-function screenHtml({ title, tab, body, back = '', ptr = 'reload', unread = 0 }: any) {
-    const selected = (key: any) => (tab === key ? 'true' : 'false');
-    const current = (key: any) => (tab === key ? ' aria-current="page"' : '');
+type Screen = {
+    title: string;
+    tab: string;
+    body: string;
+    back?: string;
+    ptr?: string;
+    unread?: number;
+};
+
+function screenHtml({ title, tab, body, back = '', ptr = 'reload', unread = 0 }: Screen) {
+    const selected = (key: string) => (tab === key ? 'true' : 'false');
+    const current = (key: string) => (tab === key ? ' aria-current="page"' : '');
     const inboxLabel = unread > 0 ? ` aria-label="Inbox (${unread} unread notification${unread === 1 ? '' : 's'})"` : '';
 
     return `<!DOCTYPE html>
@@ -30,6 +40,16 @@ function screenHtml({ title, tab, body, back = '', ptr = 'reload', unread = 0 }:
                 <main class="mobile-main">${body}</main>
             </body>
         </html>`;
+}
+
+function q(selector: string) {
+    return document.querySelector(selector);
+}
+
+function clickBookings() {
+    anchor(q('[href="/m/bookings"]')).dispatchEvent(
+        new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }),
+    );
 }
 
 describe('mobile app urls', () => {
@@ -58,17 +78,17 @@ describe('in-place navigation', () => {
     it('reads tab, push and back from the link', () => {
         document.body.insertAdjacentHTML('beforeend', '<a id="push" href="/m/bookings/1" data-mobile-nav="push">Booking</a>');
 
-        expect(navTypeFor((document.querySelector('[data-mobile-tab]') as any))).toBe('tab');
-        expect(navTypeFor((document.getElementById('push') as any))).toBe('push');
+        expect(navTypeFor(anchor(q('[data-mobile-tab]')))).toBe('tab');
+        expect(navTypeFor(anchor(document.getElementById('push')))).toBe('push');
     });
 
     it('ignores modified clicks and full-site exits', () => {
-        const tab = (document.querySelector('[data-mobile-tab]') as any);
+        const tab = anchor(q('[data-mobile-tab]'));
         const exit = document.createElement('a');
         exit.href = '/m/full-site';
 
-        expect(shouldHandleClick(new MouseEvent('click', { button: 0 }), tab!)).toBe(true);
-        expect(shouldHandleClick(new MouseEvent('click', { button: 0, metaKey: true }), tab!)).toBe(false);
+        expect(shouldHandleClick(new MouseEvent('click', { button: 0 }), tab)).toBe(true);
+        expect(shouldHandleClick(new MouseEvent('click', { button: 0, metaKey: true }), tab)).toBe(false);
         expect(shouldHandleClick(new MouseEvent('click', { button: 0 }), exit)).toBe(false);
     });
 
@@ -79,8 +99,8 @@ describe('in-place navigation', () => {
             ptr: 'bookings',
             body: '<p id="bookings-body">Bookings body</p>',
         });
-        let release;
-        const fetchImpl = vi.fn(() => new Promise((resolve) => {
+        let release: (() => void) | undefined;
+        const fetchImpl = vi.fn(() => new Promise<Response>((resolve) => {
             release = () => resolve(new Response(bookings, {
                 status: 200,
                 headers: { 'Content-Type': 'text/html' },
@@ -88,29 +108,27 @@ describe('in-place navigation', () => {
         }));
         const assign = vi.fn();
 
-        initMobileNavigation({ fetchImpl: fetchImpl as any, assign });
+        initMobileNavigation({ fetchImpl, assign });
 
-        const tabBar = (document.querySelector('[data-mobile-tab-bar]') as any);
-        (document.querySelector('[href="/m/bookings"]') as any).dispatchEvent(
-            new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }),
-        );
+        const tabBar = q('[data-mobile-tab-bar]');
+        clickBookings();
 
-        expect((document.querySelector('[data-mobile-tab][data-selected="true"]') as any)?.textContent).toBe('Bookings');
+        expect(q('[data-mobile-tab][data-selected="true"]')?.textContent).toBe('Bookings');
 
         await vi.waitFor(() => {
-            expect((document.getElementById('loading') as any)?.textContent).toBe('Loading…');
+            expect(document.getElementById('loading')?.textContent).toBe('Loading…');
         });
-        expect((document.querySelector('[data-mobile-nav-progress]') as any)?.hidden).toBe(false);
+        expect(html(q('[data-mobile-nav-progress]')).hidden).toBe(false);
 
-        (release as any)();
+        release?.();
         await vi.waitFor(() => {
-            expect((document.getElementById('bookings-body') as any)?.textContent).toBe('Bookings body');
+            expect(document.getElementById('bookings-body')?.textContent).toBe('Bookings body');
         });
 
-        expect((document.querySelector('[data-mobile-title]') as any)?.textContent).toBe('Bookings');
+        expect(q('[data-mobile-title]')?.textContent).toBe('Bookings');
         expect(document.body.dataset.mobilePtrMode).toBe('bookings');
-        expect((document.querySelector('[data-mobile-tab-bar]') as any)).toBe(tabBar);
-        expect((document.querySelector('[data-mobile-nav-progress]') as any)?.hidden).toBe(true);
+        expect(q('[data-mobile-tab-bar]')).toBe(tabBar);
+        expect(html(q('[data-mobile-nav-progress]')).hidden).toBe(true);
         expect(assign).not.toHaveBeenCalled();
         expect(window.location.pathname).toBe('/m/bookings');
     });
@@ -133,19 +151,16 @@ describe('in-place navigation', () => {
             headers: { 'Content-Type': 'text/html' },
         })));
 
-        initMobileNavigation({ fetchImpl: fetchImpl as any, assign: vi.fn() });
-
-        (document.querySelector('[href="/m/bookings"]') as any).dispatchEvent(
-            new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }),
-        );
+        initMobileNavigation({ fetchImpl, assign: vi.fn() });
+        clickBookings();
 
         await vi.waitFor(() => {
-            expect((document.getElementById('bookings-body') as any)?.textContent).toBe('Bookings body');
+            expect(document.getElementById('bookings-body')?.textContent).toBe('Bookings body');
         });
 
-        expect((document.querySelector('[data-mobile-inbox-badge]') as any)?.dataset.count).toBe('1');
-        expect((document.querySelector('[data-mobile-inbox-badge]') as any)?.textContent).toBe('1');
-        expect((document.querySelector('[data-mobile-inbox-tab]') as any)?.getAttribute('aria-label')).toBe('Inbox (1 unread notification)');
+        expect(html(q('[data-mobile-inbox-badge]')).dataset.count).toBe('1');
+        expect(q('[data-mobile-inbox-badge]')?.textContent).toBe('1');
+        expect(q('[data-mobile-inbox-tab]')?.getAttribute('aria-label')).toBe('Inbox (1 unread notification)');
     });
 
     it('updates the inbox unread badge after an inbox refresh', () => {
@@ -163,20 +178,17 @@ describe('in-place navigation', () => {
             detail: { count: 0, label: null },
         }));
 
-        expect((document.querySelector('[data-mobile-inbox-badge]') as any)?.hidden).toBe(true);
-        expect((document.querySelector('[data-mobile-inbox-badge]') as any)?.dataset.count).toBe('0');
-        expect((document.querySelector('[data-mobile-inbox-tab]') as any)?.hasAttribute('aria-label')).toBe(false);
+        expect(html(q('[data-mobile-inbox-badge]')).hidden).toBe(true);
+        expect(html(q('[data-mobile-inbox-badge]')).dataset.count).toBe('0');
+        expect(q('[data-mobile-inbox-tab]')?.hasAttribute('aria-label')).toBe(false);
     });
 
     it('falls back to a full load when the network request fails', async () => {
         const assign = vi.fn();
         const fetchImpl = vi.fn(() => Promise.reject(new TypeError('Failed to fetch')));
 
-        initMobileNavigation({ fetchImpl: fetchImpl as any, assign });
-
-        (document.querySelector('[href="/m/bookings"]') as any).dispatchEvent(
-            new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }),
-        );
+        initMobileNavigation({ fetchImpl, assign });
+        clickBookings();
 
         await vi.waitFor(() => {
             expect(assign).toHaveBeenCalledWith(`${window.location.origin}/m/bookings`);
@@ -193,9 +205,7 @@ describe('in-place navigation', () => {
             assign,
         });
 
-        (document.querySelector('[href="/m/bookings"]') as any).dispatchEvent(
-            new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }),
-        );
+        clickBookings();
 
         await vi.waitFor(() => {
             expect(assign).toHaveBeenCalledWith(`${window.location.origin}/member/login`);
@@ -211,12 +221,10 @@ describe('in-place navigation', () => {
         const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
         const replaceState = vi.spyOn(window.history, 'replaceState');
 
-        initMobileNavigation({ fetchImpl: fetchImpl as any, assign: vi.fn() });
+        initMobileNavigation({ fetchImpl, assign: vi.fn() });
         Object.defineProperty(window, 'scrollY', { value: 441, configurable: true });
 
-        (document.querySelector('[href="/m/bookings"]') as any).dispatchEvent(
-            new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }),
-        );
+        clickBookings();
 
         await vi.waitFor(() => {
             expect(window.location.pathname).toBe('/m/bookings');
@@ -229,12 +237,12 @@ describe('in-place navigation', () => {
         window.dispatchEvent(new PopStateEvent('popstate', { state: { mobileNav: true, scroll: 441 } }));
 
         await vi.waitFor(() => {
-            expect((document.getElementById('home-again') as any)).not.toBeNull();
+            expect(document.getElementById('home-again')).not.toBeNull();
         });
 
         expect(scrollTo).toHaveBeenLastCalledWith(0, 441);
 
-        delete (window as any).scrollY;
+        Reflect.deleteProperty(window, 'scrollY');
         scrollTo.mockRestore();
         replaceState.mockRestore();
     });
@@ -262,7 +270,7 @@ describe('in-place navigation', () => {
         });
         Object.defineProperty(window, 'scrollY', { value: 512, configurable: true });
 
-        (document.getElementById('show-older') as any).dispatchEvent(
+        anchor(document.getElementById('show-older')).dispatchEvent(
             new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }),
         );
 
@@ -273,7 +281,7 @@ describe('in-place navigation', () => {
         expect(scrollTo).toHaveBeenLastCalledWith(0, 512);
         expect(scrollIntoView).toHaveBeenCalledWith({ block: 'center' });
 
-        delete (window as any).scrollY;
+        Reflect.deleteProperty(window, 'scrollY');
         scrollTo.mockRestore();
     });
 
@@ -281,17 +289,26 @@ describe('in-place navigation', () => {
         const bookings = screenHtml({ title: 'Bookings', tab: 'bookings', body: '<p id="bookings-body">Bookings body</p>' });
         const skipTransition = vi.fn();
 
-        (document as any).startViewTransition = (update: any) => {
-            let finish: any;
-            const finished = new Promise((resolve) => {
+        document.startViewTransition = (update) => {
+            let finish: ((value: void | PromiseLike<void>) => void) | undefined;
+            const finished = new Promise<void>((resolve) => {
                 finish = resolve;
             });
             skipTransition.mockImplementation(() => {
-                (update as any)();
-                finish();
+                if (typeof update === 'function') {
+                    void update();
+                }
+
+                finish?.();
             });
 
-            return { types: new Set(), finished, skipTransition } as any;
+            return {
+                types: new Set<string>(),
+                finished,
+                skipTransition,
+                ready: Promise.resolve(),
+                updateCallbackDone: Promise.resolve(),
+            } as ViewTransition;
         };
 
         initMobileNavigation({
@@ -299,18 +316,16 @@ describe('in-place navigation', () => {
             assign: vi.fn(),
         });
 
-        (document.querySelector('[href="/m/bookings"]') as any).dispatchEvent(
-            new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }),
-        );
+        clickBookings();
 
         await vi.waitFor(() => {
-            expect((document.getElementById('bookings-body') as any)).not.toBeNull();
+            expect(document.getElementById('bookings-body')).not.toBeNull();
         }, { timeout: 2000 });
 
         expect(skipTransition).toHaveBeenCalledOnce();
-        expect((document.querySelector('[data-mobile-nav-progress]') as any)?.hidden).toBe(true);
+        expect(html(q('[data-mobile-nav-progress]')).hidden).toBe(true);
 
-        delete (document as any).startViewTransition;
+        Reflect.deleteProperty(document, 'startViewTransition');
     });
 
     describe('prefetch', () => {
@@ -318,60 +333,60 @@ describe('in-place navigation', () => {
             screenHtml({ title: 'Bookings', tab: 'bookings', body: '<p id="bookings-body">Bookings body</p>' }),
             { status: 200 },
         );
-        const click = (link: any) => link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
-        const pointer = (link: any, type: any) => link.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0 }));
+        const click = (link: EventTarget) => link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
+        const pointer = (link: EventTarget, type: string) => link.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0 }));
 
         it('fetches menu screens while idle and opens them without another request', async () => {
-            (document.querySelector('[data-mobile-tab-bar]') as any).insertAdjacentHTML(
+            html(q('[data-mobile-tab-bar]')).insertAdjacentHTML(
                 'beforeend',
                 '<a id="more" href="/m/bookings" data-mobile-nav="tab" data-mobile-prefetch="menu">More</a>',
             );
             const fetchImpl = vi.fn(() => Promise.resolve(bookingsResponse()));
 
-            initMobileNavigation({ fetchImpl: fetchImpl as any, assign: vi.fn() });
+            initMobileNavigation({ fetchImpl, assign: vi.fn() });
 
             await vi.waitFor(() => {
                 expect(fetchImpl).toHaveBeenCalledOnce();
             });
 
-            click((document.getElementById('more') as any));
+            click(anchor(document.getElementById('more')));
 
             await vi.waitFor(() => {
-                expect((document.getElementById('bookings-body') as any)).not.toBeNull();
+                expect(document.getElementById('bookings-body')).not.toBeNull();
             });
             expect(fetchImpl).toHaveBeenCalledOnce();
         });
 
         it('swaps a screen that is already in hand without flashing loading', async () => {
             const fetchImpl = vi.fn(() => Promise.resolve(bookingsResponse()));
-            const link = (document.querySelector('[href="/m/bookings"]') as any);
+            const link = anchor(q('[href="/m/bookings"]'));
             let loadingShown = false;
             const observer = new MutationObserver(() => {
-                loadingShown ||= (document.getElementById('loading') as any) !== null;
+                loadingShown ||= document.getElementById('loading') !== null;
             });
-            observer.observe((document.querySelector('main') as any), { childList: true });
+            observer.observe(html(q('main')), { childList: true });
 
-            initMobileNavigation({ fetchImpl: fetchImpl as any, assign: vi.fn() });
+            initMobileNavigation({ fetchImpl, assign: vi.fn() });
 
             pointer(link, 'pointerdown');
             await Promise.resolve();
             click(link);
 
             await vi.waitFor(() => {
-                expect((document.getElementById('bookings-body') as any)).not.toBeNull();
+                expect(document.getElementById('bookings-body')).not.toBeNull();
             });
             await new Promise((resolve) => setTimeout(resolve, 200));
             observer.disconnect();
 
             expect(loadingShown).toBe(false);
-            expect((document.getElementById('bookings-body') as any)).not.toBeNull();
+            expect(document.getElementById('bookings-body')).not.toBeNull();
         });
 
         it('starts fetching on touch and uses that response for the tap', async () => {
             const fetchImpl = vi.fn(() => Promise.resolve(bookingsResponse()));
-            const link = (document.querySelector('[href="/m/bookings"]') as any);
+            const link = anchor(q('[href="/m/bookings"]'));
 
-            initMobileNavigation({ fetchImpl: fetchImpl as any, assign: vi.fn() });
+            initMobileNavigation({ fetchImpl, assign: vi.fn() });
 
             pointer(link, 'pointerdown');
             expect(fetchImpl).toHaveBeenCalledOnce();
@@ -379,17 +394,17 @@ describe('in-place navigation', () => {
             click(link);
 
             await vi.waitFor(() => {
-                expect((document.getElementById('bookings-body') as any)).not.toBeNull();
+                expect(document.getElementById('bookings-body')).not.toBeNull();
             });
             expect(fetchImpl).toHaveBeenCalledOnce();
         });
 
         it('never fetches opted-out links on touch', () => {
             const fetchImpl = vi.fn(() => Promise.resolve(bookingsResponse()));
-            const link = (document.querySelector('[href="/m/bookings"]') as any);
-            (link as any)!.dataset.mobilePrefetch = 'never';
+            const link = anchor(q('[href="/m/bookings"]'));
+            link.dataset.mobilePrefetch = 'never';
 
-            initMobileNavigation({ fetchImpl: fetchImpl as any, assign: vi.fn() });
+            initMobileNavigation({ fetchImpl, assign: vi.fn() });
             pointer(link, 'pointerdown');
 
             expect(fetchImpl).not.toHaveBeenCalled();
@@ -397,16 +412,16 @@ describe('in-place navigation', () => {
 
         it('drops a touch fetch when the gesture turns into a scroll', async () => {
             const fetchImpl = vi.fn(() => Promise.resolve(bookingsResponse()));
-            const link = (document.querySelector('[href="/m/bookings"]') as any);
+            const link = anchor(q('[href="/m/bookings"]'));
 
-            initMobileNavigation({ fetchImpl: fetchImpl as any, assign: vi.fn() });
+            initMobileNavigation({ fetchImpl, assign: vi.fn() });
 
             pointer(link, 'pointerdown');
             pointer(link, 'pointercancel');
             click(link);
 
             await vi.waitFor(() => {
-                expect((document.getElementById('bookings-body') as any)).not.toBeNull();
+                expect(document.getElementById('bookings-body')).not.toBeNull();
             });
             expect(fetchImpl).toHaveBeenCalledTimes(2);
         });
@@ -421,9 +436,9 @@ describe('in-place navigation', () => {
         }), 'text/html');
 
         expect(applyMobileScreen(document, next)).toBe(true);
-        expect((document.getElementById('bookings-body') as any)?.textContent).toBe('Bookings body');
-        expect((document.querySelector('[data-mobile-back]') as any)).not.toBeNull();
-        expect((document.querySelector('[data-selected="true"]') as any)?.textContent).toBe('Bookings');
+        expect(document.getElementById('bookings-body')?.textContent).toBe('Bookings body');
+        expect(q('[data-mobile-back]')).not.toBeNull();
+        expect(q('[data-selected="true"]')?.textContent).toBe('Bookings');
     });
 
     it('closes an open sheet when the screen swaps', () => {
@@ -444,6 +459,6 @@ describe('in-place navigation', () => {
         }), 'text/html');
 
         expect(applyMobileScreen(document, next)).toBe(true);
-        expect((document.querySelector('dialog[open]') as any)).toBeNull();
+        expect(q('dialog[open]')).toBeNull();
     });
 });
