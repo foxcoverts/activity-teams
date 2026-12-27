@@ -10,7 +10,7 @@ use App\Models\User;
 
 class MyTeamsWidget extends DashboardSection
 {
-    protected static ?int $sort = 8;
+    protected static ?int $sort = 9;
 
     protected string $view = 'filament.member.widgets.my-teams';
 

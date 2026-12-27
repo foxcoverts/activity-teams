@@ -86,7 +86,7 @@ final class MobileInboxTest extends TestCase
         $this->assertInstanceOf(Carbon::class, $row->fresh()->read_at);
     }
 
-    public function test_opening_an_unmapped_notice_exits_to_full_site_with_sticky(): void
+    public function test_opening_a_task_notice_stays_in_the_app(): void
     {
         $team = Team::factory()->withTasks()->create();
         $member = User::factory()->teamMember($team)->create();
@@ -99,16 +99,13 @@ final class MobileInboxTest extends TestCase
         $member->notify(new TaskInvitationNotification($task->fresh(['team'])));
 
         $row = $member->notifications()->firstOrFail();
-        $destination = $row->destinationUrl();
-        $this->assertNotNull($destination);
-        $this->assertStringNotContainsString('/m/', $destination);
 
         $this->actingAs($member);
 
         $this->get(route('mobile.inbox.show', $row))
-            ->assertRedirect($destination);
+            ->assertRedirect('/m/tasks/'.$task->getKey());
 
-        $this->assertTrue(StickyFullSite::enabled());
+        $this->assertFalse(StickyFullSite::enabled());
         $this->assertInstanceOf(Carbon::class, $row->fresh()->read_at);
     }
 

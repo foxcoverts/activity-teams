@@ -107,7 +107,7 @@ class CalendarFeedsTour implements Tour
             TourStep::make(
                 'member.feeds.calendar',
                 __('Calendar'),
-                __('Copy a link into your calendar app. :everything includes bookings and tasks you can see; :rota is only what you have accepted.', [
+                __('Copy a link into your calendar app. :everything includes bookings and tasks you can see; :rota is your own bookings and assigned tasks.', [
                     'everything' => '<strong>'.__('Everything').'</strong>',
                     'rota' => '<strong>'.__('My rota').'</strong>',
                 ]),
@@ -116,7 +116,7 @@ class CalendarFeedsTour implements Tour
             TourStep::make(
                 'member.feeds.rota',
                 __('My rota'),
-                __('Use :rota when you only want sessions and tasks you said you can help with.', [
+                __('Use :rota when you only want sessions you can help with and tasks assigned to you, including ones still waiting for your response.', [
                     'rota' => '<strong>'.__('My rota').'</strong>',
                 ]),
                 'bottom',

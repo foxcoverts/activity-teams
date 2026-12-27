@@ -2,8 +2,9 @@
 
 namespace App\Filament\Tasks\Concerns;
 
+use App\Actions\ToggleTaskCompletionAction;
 use App\Models\Task;
-use App\Support\MarkSubjectInboxRead;
+use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Livewire\Attributes\On;
@@ -15,14 +16,10 @@ trait TogglesTaskCompletion
         $task = Task::query()->findOrFail($taskId);
         $user = auth()->user();
 
-        abort_unless($user?->can('complete', $task) ?? false, 403);
+        abort_unless($user instanceof User, 403);
 
         $wasCompleteOrCancelled = $task->isComplete() || $task->isCancelled();
-        $task->toggleCompletion();
-
-        if (! $wasCompleteOrCancelled && $task->fresh()->isComplete()) {
-            resolve(MarkSubjectInboxRead::class)($user, $task);
-        }
+        resolve(ToggleTaskCompletionAction::class)($task, $user);
 
         if (method_exists($this, 'flushCachedTableRecords')) {
             $this->flushCachedTableRecords();

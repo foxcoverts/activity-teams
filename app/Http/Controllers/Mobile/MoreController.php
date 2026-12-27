@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Mobile;
 use App\Filament\Member\Pages\Logbook;
 use App\Filament\Member\Pages\ReportIncident;
 use App\Filament\Member\Resources\Qualifications\QualificationResource;
-use App\Filament\Member\Resources\Tasks\TaskResource;
 use App\Http\Controllers\Controller;
+use App\Models\Task;
 use App\Models\Team;
 use App\Models\User;
 use Filament\Facades\Filament;
@@ -53,12 +53,12 @@ class MoreController extends Controller
                     'icon' => 'heroicon-o-newspaper',
                     'external' => false,
                 ],
-                [
+                ...($user instanceof User && $user->can('viewAny', Task::class) ? [[
                     'label' => __('Tasks'),
-                    'url' => TaskResource::getUrl(panel: 'member'),
+                    'url' => route('mobile.tasks'),
                     'icon' => 'heroicon-o-clipboard-document-list',
-                    'external' => true,
-                ],
+                    'external' => false,
+                ]] : []),
                 [
                     'label' => __('Logbook'),
                     'url' => Logbook::getUrl(panel: 'member'),

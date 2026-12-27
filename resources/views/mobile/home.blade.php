@@ -9,7 +9,8 @@
     $card = 'rounded-xl border border-zinc-950/5 bg-white dark:border-white/10 dark:bg-zinc-900';
     $needs = $needs_response;
     $hasNeeds = $needs['awaiting']->isNotEmpty() || $needs['maybe']->isNotEmpty() || $needs['tasks'] !== [];
-    $hasTasks = $assigned_tasks['overdue'] !== [] || $assigned_tasks['assigned'] !== [];
+    $hasOverdue = $overdue_tasks['rows'] !== [];
+    $hasTasks = $assigned_tasks['assigned'] !== [];
 @endphp
 
 <x-mobile.layout :title="$title" :tab="$tab">
@@ -36,6 +37,18 @@
                 @if ($this_week['total'] > $previewLimit)
                     <a href="{{ $this_week['see_all_url'] }}" data-mobile-nav="tab" class="{{ $link }}">
                         {{ __('See all :count on your rota', ['count' => $this_week['total']]) }}
+                    </a>
+                @endif
+            </section>
+        @endif
+
+        @if ($hasOverdue)
+            <section class="space-y-4" data-mobile-home-section="overdue">
+                <h2 class="{{ $heading }}">{{ __('Overdue') }}</h2>
+                @include('mobile.partials.task-rows', ['tasks' => $overdue_tasks['rows']])
+                @if ($overdue_tasks['total'] > count($overdue_tasks['rows']))
+                    <a href="{{ $overdue_tasks['tasks_url'] }}" data-mobile-nav="push" class="{{ $link }}">
+                        {{ __('All tasks') }}
                     </a>
                 @endif
             </section>
@@ -85,9 +98,8 @@
                         </h3>
                         @include('mobile.partials.task-rows', ['tasks' => $needs['tasks']])
                         @if ($needs['tasksTotal'] > $previewLimit)
-                            <a href="{{ $needs['tasks_url'] }}" class="{{ $link }}">
+                            <a href="{{ $needs['tasks_url'] }}" data-mobile-nav="push" class="{{ $link }}">
                                 {{ __('All tasks') }}
-                                <x-heroicon-o-arrow-right-start-on-rectangle class="size-5" />
                             </a>
                         @endif
                     </div>
@@ -99,30 +111,11 @@
             <section class="space-y-4" data-mobile-home-section="tasks">
                 <h2 class="{{ $heading }}">{{ __('Your tasks') }}</h2>
 
-                @if ($assigned_tasks['overdue'] !== [])
-                    <div class="space-y-3">
-                        <h3 class="{{ $subheading }}">
-                            {{ __('Overdue') }}
-                            <x-mobile.chip :color="Palette::destructive()">{{ $assigned_tasks['overdue_total'] }}</x-mobile.chip>
-                        </h3>
-                        @include('mobile.partials.task-rows', ['tasks' => $assigned_tasks['overdue']])
-                    </div>
-                @endif
+                @include('mobile.partials.task-rows', ['tasks' => $assigned_tasks['assigned']])
 
-                @if ($assigned_tasks['assigned'] !== [])
-                    <div class="space-y-3">
-                        <h3 class="{{ $subheading }}">
-                            {{ __('Assigned') }}
-                            <x-mobile.chip>{{ $assigned_tasks['assigned_total'] }}</x-mobile.chip>
-                        </h3>
-                        @include('mobile.partials.task-rows', ['tasks' => $assigned_tasks['assigned']])
-                    </div>
-                @endif
-
-                @if ($assigned_tasks['overdue_total'] + $assigned_tasks['assigned_total'] > count($assigned_tasks['overdue']) + count($assigned_tasks['assigned']))
-                    <a href="{{ $assigned_tasks['tasks_url'] }}" class="{{ $link }}">
+                @if ($assigned_tasks['assigned_total'] > count($assigned_tasks['assigned']))
+                    <a href="{{ $assigned_tasks['tasks_url'] }}" data-mobile-nav="push" class="{{ $link }}">
                         {{ __('All tasks') }}
-                        <x-heroicon-o-arrow-right-start-on-rectangle class="size-5" />
                     </a>
                 @endif
             </section>

@@ -14,6 +14,7 @@ use App\Filament\Teams\Resources\Tasks\Schemas\TaskForm;
 use App\Models\Task;
 use App\Models\User;
 use App\Support\Palette;
+use App\Support\TaskCalendarEligibility;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\Concerns\InteractsWithActions;
@@ -296,12 +297,7 @@ class TaskAssigneePanel extends Component implements HasActions, HasSchemas
             return false;
         }
 
-        return in_array($task->attendance?->status, [
-            TaskAttendeeStatus::NeedsAction,
-            TaskAttendeeStatus::Accepted,
-            TaskAttendeeStatus::Tentative,
-            TaskAttendeeStatus::InProcess,
-        ], true);
+        return TaskCalendarEligibility::allows($task, $viewer);
     }
 
     private function memberUrl(Task $task, User $assignee): ?string

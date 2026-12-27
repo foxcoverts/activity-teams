@@ -13,6 +13,7 @@ use App\Filament\Tasks\SearchesTasksGlobally;
 use App\Filament\Tasks\TaskSummaryColumn;
 use App\Filament\Teams\Resources\Tasks\TaskResource as TeamsTaskResource;
 use App\Models\Task;
+use App\Support\MemberAssignedTasks;
 use BackedEnum;
 use Filament\Actions\ViewAction;
 use Filament\Resources\Pages\PageRegistration;
@@ -67,21 +68,7 @@ class TaskResource extends Resource
     {
         $user = auth()->user();
 
-        /** @var Builder<Task> $query */
-        $query = parent::getEloquentQuery();
-
-        return $query
-            ->with(['team', 'venue', 'attendance'])
-            ->visibleTo($user)
-            ->whereHas(
-                'attendance',
-                fn (Builder $attendance): Builder => $attendance
-                    ->where('user_id', $user->getKey())
-                    ->whereIn('status', array_map(
-                        fn (TaskAttendeeStatus $status): string => $status->value,
-                        TaskAttendeeStatus::activeAssignments(),
-                    )),
-            );
+        return MemberAssignedTasks::query($user);
     }
 
     public static function viewUrl(Task $task): string

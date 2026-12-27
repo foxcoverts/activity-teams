@@ -165,6 +165,39 @@ final class CalendarPageTest extends TestCase
         $this->assertSame('task-'.$task->id, $match['id']);
     }
 
+    public function test_rota_includes_unanswered_task_invites_and_hides_declined_ones(): void
+    {
+        $member = User::factory()->teamMember()->create();
+        $team = $member->teams()->firstOrFail();
+        $team->forceFill(['features' => [TeamFeature::Tasks->value => true]])->save();
+
+        $invite = Task::factory()->forTeam($team)->create([
+            'summary' => 'Pending invite',
+            'due_at' => '2026-12-16 17:00:00',
+        ]);
+        $invite->attendance()->create([
+            'user_id' => $member->id,
+            'status' => TaskAttendeeStatus::NeedsAction,
+        ]);
+        $declined = Task::factory()->forTeam($team)->create([
+            'summary' => 'Declined invite',
+            'due_at' => '2026-12-17 17:00:00',
+        ]);
+        $declined->attendance()->create([
+            'user_id' => $member->id,
+            'status' => TaskAttendeeStatus::Declined,
+        ]);
+
+        Filament::setCurrentPanel('member');
+        $this->actingAs($member);
+
+        $events = Livewire::test(ScheduleCalendarWidget::class)
+            ->getCalendarEvents('2026-12-01', '2027-01-01');
+
+        $this->assertNotNull(collect($events)->first($this->calendarEventTitled('Pending invite')));
+        $this->assertNull(collect($events)->first($this->calendarEventTitled('Declined invite')));
+    }
+
     public function test_past_bookings_appear_when_the_visible_range_includes_them(): void
     {
         $member = User::factory()->teamMember()->create();

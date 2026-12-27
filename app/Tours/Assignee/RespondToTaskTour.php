@@ -81,7 +81,7 @@ class RespondToTaskTour implements Tour
             $team = $tenant;
         }
 
-        return (new MemberDashboard($user, $team))->needsResponse()['tasksTotal'] > 0;
+        return (new MemberDashboard($user, $team))->hasUnansweredTaskInvites();
     }
 
     public function unavailableHint(User $user, ?string $pageClass): ?string
@@ -103,7 +103,7 @@ class RespondToTaskTour implements Tour
             TourStep::make(
                 null,
                 __('A task for you'),
-                __("Looks like you've been asked to complete a task. Outstanding task invites appear on Home and your team overview under Needs your response."),
+                __("Looks like you've been asked to complete a task. Outstanding task invites appear on Home and your team overview. Overdue invites are listed first; the rest sit under Needs your response."),
             ),
             TourStep::make(
                 'member.dashboard.task-invites',
@@ -131,8 +131,9 @@ class RespondToTaskTour implements Tour
             TourStep::make(
                 null,
                 __('Done'),
-                __('Accepted tasks move into :your_tasks on Home. Find every task from the menu.', [
+                __('Accepted tasks that are still due move into :your_tasks on Home. Overdue work stays under :overdue. Find every task from the menu.', [
                     'your_tasks' => '<strong>'.__('Your tasks').'</strong>',
+                    'overdue' => '<strong>'.__('Overdue').'</strong>',
                 ]),
             ),
         ];

@@ -49,6 +49,9 @@ final class MobileUrlTest extends TestCase
         yield 'key view' => ['/keys/01keyulid00000000000000000', '/m/keys/01keyulid00000000000000000'];
         yield 'qualifications' => ['/qualifications', '/m/qualifications'];
         yield 'qualification view' => ['/qualifications/01qualulid0000000000000000', '/m/qualifications'];
+        yield 'tasks' => ['/tasks', '/m/tasks'];
+        yield 'team task view' => ['/teams/foxes/tasks/01taskulid0000000000000000', '/m/tasks/01taskulid0000000000000000'];
+        yield 'task comment query is kept' => ['/teams/foxes/tasks/01taskulid0000000000000000?comment=01commentulid000000000000', '/m/tasks/01taskulid0000000000000000?comment=01commentulid000000000000'];
     }
 
     public function test_booking_edit_and_create_stay_on_filament(): void
@@ -63,6 +66,13 @@ final class MobileUrlTest extends TestCase
         $this->assertNull(MobileUrl::toMobile('/teams/foxes/news/wall-reopens/edit'));
         $this->assertNull(MobileUrl::toMobile('/teams/foxes/news'));
         $this->assertNull(MobileUrl::toMobile('/news/wall-reopens'));
+    }
+
+    public function test_team_task_list_create_and_edit_stay_on_filament(): void
+    {
+        $this->assertNull(MobileUrl::toMobile('/teams/foxes/tasks'));
+        $this->assertNull(MobileUrl::toMobile('/teams/foxes/tasks/create'));
+        $this->assertNull(MobileUrl::toMobile('/teams/foxes/tasks/01taskulid0000000000000000/edit'));
     }
 
     public function test_unmapped_and_external_urls_return_null(): void

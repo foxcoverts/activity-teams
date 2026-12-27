@@ -4,7 +4,6 @@ namespace App\Support\Mobile;
 
 use App\Enums\MembershipRole;
 use App\Filament\Member\Resources\Bookings\BookingResource;
-use App\Filament\Member\Resources\Tasks\TaskResource;
 use App\Filament\Teams\Pages\Dashboard as TeamsDashboard;
 use App\Models\Booking;
 use App\Models\NewsPost;
@@ -19,7 +18,7 @@ use Illuminate\Support\Collection;
 
 /**
  * View payload for `/m` Home: the member dashboard sections, in the Filament order.
- * Bookings and news open on `/m`; tasks, debriefs and teams leave for the full site.
+ * Bookings, news and tasks open on `/m`; debriefs and teams leave for the full site.
  */
 final readonly class MobileHomePresenter
 {
@@ -35,6 +34,7 @@ final readonly class MobileHomePresenter
         $debriefs = resolve(DebriefCatchUp::class)->outstandingLedBy($this->viewer)->values();
         $thisWeek = $dashboard->thisWeek();
         $needs = $dashboard->needsResponse();
+        $overdue = $dashboard->overdueTasks();
         $assigned = $dashboard->assignedTasks();
         $nextLed = $dashboard->nextLedDay();
         $teams = $this->teams();
@@ -43,7 +43,7 @@ final readonly class MobileHomePresenter
             && $needs['awaiting']->isEmpty()
             && $needs['maybe']->isEmpty()
             && $needs['tasks']->isEmpty()
-            && $assigned['overdue']->isEmpty()
+            && $overdue['overdue']->isEmpty()
             && $assigned['assigned']->isEmpty()
             && $nextLed->isEmpty();
 
@@ -59,18 +59,21 @@ final readonly class MobileHomePresenter
                 ...$thisWeek,
                 'see_all_url' => MobileUrl::bookings(),
             ],
+            'overdue_tasks' => [
+                'rows' => $this->taskRows($overdue['overdue']),
+                'total' => $overdue['overdueTotal'],
+                'tasks_url' => route('mobile.tasks'),
+            ],
             'needs_response' => [
                 ...$needs,
                 'tasks' => $this->taskRows($needs['tasks']),
                 'invites_url' => MobileUrl::fullSite(BookingResource::getUrl('index', ['tab' => 'invites'], panel: 'member')),
-                'tasks_url' => MobileUrl::fullSite(TaskResource::getUrl('index', panel: 'member')),
+                'tasks_url' => route('mobile.tasks'),
             ],
             'assigned_tasks' => [
-                'overdue' => $this->taskRows($assigned['overdue']),
-                'overdue_total' => $assigned['overdueTotal'],
                 'assigned' => $this->taskRows($assigned['assigned']),
                 'assigned_total' => $assigned['assignedTotal'],
-                'tasks_url' => MobileUrl::fullSite(TaskResource::getUrl('index', panel: 'member')),
+                'tasks_url' => route('mobile.tasks'),
             ],
             'next_led' => [
                 'rows' => $nextLed,
@@ -95,23 +98,11 @@ final readonly class MobileHomePresenter
 
     /**
      * @param  Collection<int, Task>  $tasks
-     * @return list<array{summary: string, due_label: ?string, overdue: bool, venue_name: ?string, team_name: ?string, team_color: mixed, url: string}>
+     * @return list<array<string, mixed>>
      */
     private function taskRows(Collection $tasks): array
     {
-        $timezone = $this->viewer->timezoneName();
-
-        return $tasks->map(fn (Task $task): array => [
-            'summary' => (string) $task->summary,
-            'due_label' => $task->due_at !== null
-                ? localDate($task->due_at, $timezone)->isoFormat('ddd D MMM HH:mm')
-                : null,
-            'overdue' => $task->isOverdue(),
-            'venue_name' => $task->venue?->name,
-            'team_name' => $task->team?->name,
-            'team_color' => $task->team?->brandColor()->getColor(),
-            'url' => MobileUrl::fullSite(TaskResource::viewUrl($task)),
-        ])->values()->all();
+        return (new TaskListPresenter($this->viewer))->rows($tasks);
     }
 
     /**
