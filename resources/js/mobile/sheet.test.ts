@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { initSheets } from './sheet.js';
+import { html, tap } from './test-dom.js';
 
 describe('page sheets', () => {
     beforeAll(() => {
@@ -33,44 +34,38 @@ describe('page sheets', () => {
             </template>`;
     });
 
-    const tap = (element: any) => {
-        const event = new MouseEvent('click', { bubbles: true, cancelable: true });
-        element.dispatchEvent(event);
-
-        return event;
-    };
-    const openSheet = () => (document.querySelector('dialog[open]') as any)?.getAttribute('data-mobile-sheet');
+    const openSheet = () => document.querySelector('dialog[open]')?.getAttribute('data-mobile-sheet');
 
     it('opens the named sheet', () => {
-        tap((document.getElementById('change') as any));
+        tap(html(document.getElementById('change')));
 
         expect(openSheet()).toBe('response');
     });
 
     it('asks before a submit that needs confirming, instead of submitting', () => {
-        const event = tap((document.getElementById('step-down') as any));
+        const event = tap(html(document.getElementById('step-down')));
 
         expect(event.defaultPrevented).toBe(true);
         expect(openSheet()).toBe('step-down-no');
     });
 
     it('replaces the open sheet when an item opens another', () => {
-        tap((document.getElementById('change') as any));
-        tap((document.querySelector('dialog[open] [data-mobile-sheet-open="step-down-no"]') as any));
+        tap(html(document.getElementById('change')));
+        tap(html(document.querySelector('dialog[open] [data-mobile-sheet-open="step-down-no"]')));
 
         expect(openSheet()).toBe('step-down-no');
-        expect((document.querySelectorAll('dialog[open]') as any)).toHaveLength(1);
+        expect(document.querySelectorAll('dialog[open]')).toHaveLength(1);
     });
 
     it('disables items that need a connection when offline, and does not open from them', () => {
         document.body.setAttribute('data-mobile-offline-shell', '');
 
-        tap((document.getElementById('change') as any));
-        const stepDown = (document.querySelector('dialog[open] [data-mobile-sheet-open="step-down-no"]') as any);
+        tap(html(document.getElementById('change')));
+        const stepDown = html(document.querySelector('dialog[open] [data-mobile-sheet-open="step-down-no"]'));
         tap(stepDown);
 
-        expect(stepDown!.getAttribute('aria-disabled')).toBe('true');
+        expect(stepDown.getAttribute('aria-disabled')).toBe('true');
         expect(openSheet()).toBe('response');
-        expect((document.querySelector('dialog[open] [data-sheet-offline-note]') as any).hidden).toBe(false);
+        expect(html(document.querySelector('dialog[open] [data-sheet-offline-note]')).hidden).toBe(false);
     });
 });

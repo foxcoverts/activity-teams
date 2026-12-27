@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { initComments, syncComments } from './comments.js';
+import { button, details, dialog, form, html, textarea } from './test-dom.js';
 
 describe('syncComments', () => {
     beforeEach(() => {
@@ -9,54 +10,54 @@ describe('syncComments', () => {
 
     it('scrolls the highlighted comment into view', () => {
         document.body.innerHTML = '<div data-mobile-comment-highlight data-mobile-comment-focus id="comment-1"></div>';
-        const row = (document.getElementById('comment-1') as any);
-        row!.scrollIntoView = vi.fn();
+        const row = html(document.getElementById('comment-1'));
+        row.scrollIntoView = vi.fn();
 
         syncComments(document);
 
-        expect(row!.scrollIntoView).toHaveBeenCalledWith({ block: 'center' });
+        expect(row.scrollIntoView).toHaveBeenCalledWith({ block: 'center' });
     });
 
     it('scrolls the comment being edited or removed into view', () => {
         document.body.innerHTML = '<div data-mobile-comment-focus id="comment-2"></div>';
-        const row = (document.getElementById('comment-2') as any);
-        row!.scrollIntoView = vi.fn();
+        const row = html(document.getElementById('comment-2'));
+        row.scrollIntoView = vi.fn();
 
         syncComments(document);
 
-        expect(row!.scrollIntoView).toHaveBeenCalledWith({ block: 'center' });
+        expect(row.scrollIntoView).toHaveBeenCalledWith({ block: 'center' });
     });
 
     it('opens the comments section when cancel returns to it', () => {
         document.body.innerHTML = '<details id="comments"><summary>Comments</summary></details>';
-        const section = (document.getElementById('comments') as any);
-        section!.scrollIntoView = vi.fn();
+        const section = details(document.getElementById('comments'));
+        section.scrollIntoView = vi.fn();
         window.location.hash = '#comments';
 
         syncComments(document);
 
-        expect((section as any)!.open).toBe(true);
-        expect(section!.scrollIntoView).toHaveBeenCalledWith({ block: 'center' });
+        expect(section.open).toBe(true);
+        expect(section.scrollIntoView).toHaveBeenCalledWith({ block: 'center' });
 
         window.location.hash = '';
     });
 
     it('scrolls to a comment hash, or the comments section when that row is gone', () => {
         document.body.innerHTML = '<details id="comments"></details><div id="comment-3"></div>';
-        const row = (document.getElementById('comment-3') as any);
-        const section = (document.getElementById('comments') as any);
-        row!.scrollIntoView = vi.fn();
-        section!.scrollIntoView = vi.fn();
+        const row = html(document.getElementById('comment-3'));
+        const section = details(document.getElementById('comments'));
+        row.scrollIntoView = vi.fn();
+        section.scrollIntoView = vi.fn();
         window.location.hash = '#comment-3';
 
         syncComments(document);
 
-        expect(row!.scrollIntoView).toHaveBeenCalledWith({ block: 'center' });
+        expect(row.scrollIntoView).toHaveBeenCalledWith({ block: 'center' });
 
-        row!.remove();
+        row.remove();
         syncComments(document);
 
-        expect(section!.scrollIntoView).toHaveBeenCalledWith({ block: 'center' });
+        expect(section.scrollIntoView).toHaveBeenCalledWith({ block: 'center' });
 
         window.location.hash = '';
     });
@@ -67,11 +68,11 @@ describe('syncComments', () => {
 
         syncComments(document);
 
-        expect((document.querySelector('[data-mobile-comment-offline]') as any).hidden).toBe(false);
+        expect(html(document.querySelector('[data-mobile-comment-offline]')).hidden).toBe(false);
 
         syncComments(document, false);
 
-        expect((document.querySelector('[data-mobile-comment-offline]') as any).hidden).toBe(true);
+        expect(html(document.querySelector('[data-mobile-comment-offline]')).hidden).toBe(true);
 
         Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
     });
@@ -81,11 +82,11 @@ describe('syncComments', () => {
 
         syncComments(document, true);
 
-        expect((document.querySelector('[data-mobile-comment-write]') as any).disabled).toBe(true);
+        expect(button(document.querySelector('[data-mobile-comment-write]')).disabled).toBe(true);
 
         syncComments(document, false);
 
-        expect((document.querySelector('[data-mobile-comment-write]') as any).disabled).toBe(false);
+        expect(button(document.querySelector('[data-mobile-comment-write]')).disabled).toBe(false);
     });
 });
 
@@ -134,49 +135,49 @@ describe('comment actions', () => {
     });
 
     it('opens the edit form on the comment and cancel restores it', () => {
-        const row = (document.querySelector('[data-mobile-comment]') as any);
-        const body = (row!.querySelector('[data-mobile-comment-body]') as any);
-        const form = (row!.querySelector('[data-mobile-comment-edit-form]') as any);
-        const actions = (row!.querySelector('[data-mobile-comment-actions]') as any);
-        const textarea = (form!.querySelector('textarea') as any);
+        const row = html(document.querySelector('[data-mobile-comment]'));
+        const body = html(row.querySelector('[data-mobile-comment-body]'));
+        const editForm = html(row.querySelector('[data-mobile-comment-edit-form]'));
+        const actions = html(row.querySelector('[data-mobile-comment-actions]'));
+        const field = textarea(editForm.querySelector('textarea'));
 
-        (row!!.querySelector('[data-mobile-comment-edit]') as any).dispatchEvent(
+        button(row.querySelector('[data-mobile-comment-edit]')).dispatchEvent(
             new MouseEvent('click', { bubbles: true, cancelable: true }),
         );
 
-        expect((body as any)!.hidden).toBe(true);
-        expect((form as any)!.hidden).toBe(false);
-        expect((actions as any)!.hidden).toBe(true);
+        expect(body.hidden).toBe(true);
+        expect(editForm.hidden).toBe(false);
+        expect(actions.hidden).toBe(true);
 
-        textarea!.value = 'Changed';
-        (row!!.querySelector('[data-mobile-comment-cancel]') as any).dispatchEvent(
+        field.value = 'Changed';
+        button(row.querySelector('[data-mobile-comment-cancel]')).dispatchEvent(
             new MouseEvent('click', { bubbles: true, cancelable: true }),
         );
 
-        expect((body as any)!.hidden).toBe(false);
-        expect((form as any)!.hidden).toBe(true);
-        expect((actions as any)!.hidden).toBe(false);
-        expect(textarea!.value).toBe('Bring helmets.');
-        expect((document.getElementById('comments') as any).open).toBe(true);
+        expect(body.hidden).toBe(false);
+        expect(editForm.hidden).toBe(true);
+        expect(actions.hidden).toBe(false);
+        expect(field.value).toBe('Bring helmets.');
+        expect(details(document.getElementById('comments')).open).toBe(true);
     });
 
     it('asks to remove a comment in a sheet that shows the comment', () => {
-        (document.querySelector('[data-mobile-comment-remove]') as any).dispatchEvent(
+        button(document.querySelector('[data-mobile-comment-remove]')).dispatchEvent(
             new MouseEvent('click', { bubbles: true, cancelable: true }),
         );
 
-        const sheet = (document.querySelector('body > dialog[data-mobile-sheet="comment-remove"]') as any);
-        const preview = (sheet!.querySelector('[data-comment-remove-preview]') as any);
+        const sheet = dialog(document.querySelector('body > dialog[data-mobile-sheet="comment-remove"]'));
+        const preview = html(sheet.querySelector('[data-comment-remove-preview]'));
 
-        expect((sheet as any)!.open).toBe(true);
-        expect((sheet!!.querySelector('h2') as any).textContent).toBe('Remove this comment?');
-        expect(preview!.textContent).toContain('Ada');
-        expect(preview!.textContent).toContain('just now');
-        expect(preview!.textContent).toContain('Bring helmets.');
-        expect((preview!.querySelector('img') as any)?.getAttribute('src')).toBe('/avatar.png');
-        expect((preview!.querySelector('[data-mobile-comment-actions]') as any)).toBeNull();
-        expect((preview!.querySelector('[data-mobile-comment-edit-form]') as any)).toBeNull();
-        expect((sheet!!.querySelector('#mobile-comment-remove-form') as any).getAttribute('action')).toBe('/m/comments/1/remove');
-        expect((document.getElementById('comments') as any).open).toBe(true);
+        expect(sheet.open).toBe(true);
+        expect(html(sheet.querySelector('h2')).textContent).toBe('Remove this comment?');
+        expect(preview.textContent).toContain('Ada');
+        expect(preview.textContent).toContain('just now');
+        expect(preview.textContent).toContain('Bring helmets.');
+        expect(preview.querySelector('img')?.getAttribute('src')).toBe('/avatar.png');
+        expect(preview.querySelector('[data-mobile-comment-actions]')).toBeNull();
+        expect(preview.querySelector('[data-mobile-comment-edit-form]')).toBeNull();
+        expect(form(sheet.querySelector('#mobile-comment-remove-form')).getAttribute('action')).toBe('/m/comments/1/remove');
+        expect(details(document.getElementById('comments')).open).toBe(true);
     });
 });

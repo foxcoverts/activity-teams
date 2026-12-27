@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { filterPickerOptions, initSelect, optionMatches, syncSelects } from './select.js';
+import { dialog, html, select, tap } from './test-dom.js';
 
 describe('optionMatches', () => {
     it('matches labels case-insensitively and treats a blank query as a match', () => {
@@ -21,9 +22,9 @@ describe('filterPickerOptions', () => {
 
         filterPickerOptions(document, 'kay');
 
-        const rows = [...(document.querySelectorAll('li') as any)];
-        expect(rows[0].hidden).toBe(true);
-        expect(rows[1].hidden).toBe(false);
+        const rows = [...document.querySelectorAll('li')].map((row) => html(row));
+        expect(rows[0]?.hidden).toBe(true);
+        expect(rows[1]?.hidden).toBe(false);
     });
 });
 
@@ -66,24 +67,20 @@ describe('select enhancement', () => {
     });
 
     it('hides the native select and writes the chosen value back', () => {
-        const select = (document.querySelector('select') as any);
-        const trigger = (document.querySelector('[data-mobile-select-trigger]') as any);
+        const native = select(document.querySelector('select'));
+        const trigger = html(document.querySelector('[data-mobile-select-trigger]'));
 
-        expect(select!.classList.contains('sr-only')).toBe(true);
-        expect(trigger).not.toBeNull();
+        expect(native.classList.contains('sr-only')).toBe(true);
 
-        trigger!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+        tap(trigger);
 
-        const dialog = (document.querySelector('dialog[open]') as any);
-        expect(dialog).not.toBeNull();
-        expect((dialog!!.querySelector('[data-mobile-select-search-wrap]') as any).hidden).toBe(false);
+        const sheet = dialog(document.querySelector('dialog[open]'));
+        expect(html(sheet.querySelector('[data-mobile-select-search-wrap]')).hidden).toBe(false);
 
-        (dialog!!.querySelector('[data-mobile-picker-option]') as any).dispatchEvent(
-            new MouseEvent('click', { bubbles: true, cancelable: true }),
-        );
+        tap(html(sheet.querySelector('[data-mobile-picker-option]')));
 
-        expect(select!.value).toBe('2');
-        expect(trigger!.textContent).toContain('Alex Receiver');
+        expect(native.value).toBe('2');
+        expect(trigger.textContent).toContain('Alex Receiver');
     });
 
     it('leaves the native select in place when the option JSON is invalid', () => {
@@ -97,8 +94,8 @@ describe('select enhancement', () => {
 
         syncSelects(document);
 
-        expect((document.querySelector('select') as any).classList.contains('sr-only')).toBe(false);
-        expect((document.querySelector('[data-mobile-select-trigger]') as any)).toBeNull();
+        expect(select(document.querySelector('select')).classList.contains('sr-only')).toBe(false);
+        expect(document.querySelector('[data-mobile-select-trigger]')).toBeNull();
     });
 
     it('enhances selects that appear after a navigation swap', () => {
@@ -113,6 +110,6 @@ describe('select enhancement', () => {
 
         syncSelects(document);
 
-        expect((document.querySelector('[data-mobile-select-trigger]') as any)).not.toBeNull();
+        expect(document.querySelector('[data-mobile-select-trigger]')).not.toBeNull();
     });
 });

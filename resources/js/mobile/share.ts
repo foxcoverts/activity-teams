@@ -4,11 +4,24 @@ export type Share = { title: string, url: string, calendar_url?: string | null, 
 
 const initialized: WeakSet<Document> = new WeakSet();
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 function shareOf(trigger: Element): Share | null {
     try {
-        const share = JSON.parse(trigger.getAttribute('data-share') ?? 'null');
+        const parsed: unknown = JSON.parse(trigger.getAttribute('data-share') ?? 'null');
 
-        return share && typeof share.url === 'string' ? share : null;
+        if (!isRecord(parsed) || typeof parsed.url !== 'string') {
+            return null;
+        }
+
+        return {
+            title: typeof parsed.title === 'string' ? parsed.title : '',
+            url: parsed.url,
+            calendar_url: typeof parsed.calendar_url === 'string' || parsed.calendar_url === null ? parsed.calendar_url : undefined,
+            email_invite_url: typeof parsed.email_invite_url === 'string' || parsed.email_invite_url === null ? parsed.email_invite_url : undefined,
+        };
     } catch {
         return null;
     }
@@ -62,8 +75,8 @@ function wireCalendar(doc: Document, dialog: HTMLDialogElement, share: Share) {
             const url = item.href;
 
             event.preventDefault();
-            win.navigator.share({ files: [file], title: share.title }).catch((error) => {
-                if (error?.name !== 'AbortError') {
+            win.navigator.share({ files: [file], title: share.title }).catch((error: unknown) => {
+                if (!(error instanceof Error) || error.name !== 'AbortError') {
                     win.location.assign(url);
                 }
             });

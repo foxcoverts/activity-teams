@@ -6,6 +6,7 @@ import {
     initDirections,
     rememberedApp,
 } from './directions.js';
+import { anchor, dialog, html, input, tap } from './test-dom.js';
 
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 const PIXEL = 'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36';
@@ -81,39 +82,38 @@ describe('directions button', () => {
         vi.restoreAllMocks();
     });
 
-    const tap = (element: any) => element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-    const sheetApps = () => [...(document.querySelectorAll('dialog a[data-directions-app]') as any)].map((link) => (link as any).dataset.directionsApp);
+    const sheetApps = () => [...document.querySelectorAll('dialog a[data-directions-app]')].map((link) => html(link).dataset.directionsApp);
 
     it('opens a sheet of the apps this phone can use', () => {
-        tap((document.getElementById('directions') as any));
+        tap(html(document.getElementById('directions')));
 
-        expect((document.querySelector('dialog') as any)?.open).toBe(true);
+        expect(dialog(document.querySelector('dialog')).open).toBe(true);
         expect(sheetApps()).toEqual(['google', 'waze', 'apple']);
-        expect((document.querySelector('dialog a[data-directions-app="apple"]') as any).getAttribute('href')).toBe(LINKS.apple);
+        expect(anchor(document.querySelector('dialog a[data-directions-app="apple"]')).getAttribute('href')).toBe(LINKS.apple);
     });
 
     it('remembers the choice and goes straight there next time', () => {
-        tap((document.getElementById('directions') as any));
-        (document.querySelector('dialog input[data-directions-remember]') as any).checked = true;
-        tap((document.querySelector('dialog a[data-directions-app="waze"]') as any));
+        tap(html(document.getElementById('directions')));
+        input(document.querySelector('dialog input[data-directions-remember]')).checked = true;
+        tap(anchor(document.querySelector('dialog a[data-directions-app="waze"]')));
 
         expect(localStorage.getItem(DIRECTIONS_KEY)).toBe('waze');
-        expect((document.querySelector('dialog') as any)?.open).toBe(false);
+        expect(dialog(document.querySelector('dialog')).open).toBe(false);
 
-        tap((document.getElementById('directions') as any));
+        tap(html(document.getElementById('directions')));
 
-        expect((document.querySelector('dialog[open]') as any)).toBeNull();
-        expect((document.getElementById('directions') as any).getAttribute('href')).toBe(LINKS.waze);
+        expect(document.querySelector('dialog[open]')).toBeNull();
+        expect(anchor(document.getElementById('directions')).getAttribute('href')).toBe(LINKS.waze);
     });
 
     it('does not remember the choice unless asked', () => {
-        tap((document.getElementById('directions') as any));
-        tap((document.querySelector('dialog a[data-directions-app="apple"]') as any));
+        tap(html(document.getElementById('directions')));
+        tap(anchor(document.querySelector('dialog a[data-directions-app="apple"]')));
 
         expect(localStorage.getItem(DIRECTIONS_KEY)).toBeNull();
     });
 
-    const pointer = (element: any, type: any, extra = {}) => {
+    const pointer = (element: EventTarget, type: string, extra: MouseEventInit = {}) => {
         const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: 0, clientY: 0, ...extra });
         Object.defineProperty(event, 'pointerType', { value: 'touch' });
         element.dispatchEvent(event);
@@ -122,29 +122,29 @@ describe('directions button', () => {
     it('opens the sheet on a long press even when an app is remembered, and swallows the release tap', () => {
         vi.useFakeTimers();
         localStorage.setItem(DIRECTIONS_KEY, 'waze');
-        const venue = (document.getElementById('directions') as any);
+        const venue = anchor(document.getElementById('directions'));
 
         pointer(venue, 'pointerdown');
         vi.advanceTimersByTime(500);
         pointer(venue, 'pointerup');
         const release = new MouseEvent('click', { bubbles: true, cancelable: true });
-        venue!.dispatchEvent(release);
+        venue.dispatchEvent(release);
 
-        expect((document.querySelector('dialog[open]') as any)).not.toBeNull();
+        expect(document.querySelector('dialog[open]')).not.toBeNull();
         expect(release.defaultPrevented).toBe(true);
-        expect(venue!.getAttribute('href')).toBe(LINKS.google);
+        expect(venue.getAttribute('href')).toBe(LINKS.google);
         vi.useRealTimers();
     });
 
     it('does not open the sheet when the press moves (a scroll)', () => {
         vi.useFakeTimers();
-        const venue = (document.getElementById('directions') as any);
+        const venue = anchor(document.getElementById('directions'));
 
         pointer(venue, 'pointerdown');
         pointer(venue, 'pointermove', { clientY: 30 });
         vi.advanceTimersByTime(500);
 
-        expect((document.querySelector('dialog') as any)).toBeNull();
+        expect(document.querySelector('dialog')).toBeNull();
         vi.useRealTimers();
     });
 
@@ -152,29 +152,29 @@ describe('directions button', () => {
         const writeText = vi.fn().mockResolvedValue(undefined);
         Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
 
-        (document.getElementById('directions') as any).dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
-        tap((document.querySelector('dialog [data-sheet-copy]') as any));
+        anchor(document.getElementById('directions')).dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+        tap(html(document.querySelector('dialog [data-sheet-copy]')));
         await Promise.resolve();
 
         expect(writeText).toHaveBeenCalledWith('Tower Wall, 1 High Street, Leicester');
-        expect((document.querySelector('dialog [data-mobile-sheet-label]') as any).textContent).toBe('Address copied');
+        expect(html(document.querySelector('dialog [data-mobile-sheet-label]')).textContent).toBe('Address copied');
     });
 
     it('lets settings show only this phone’s apps and go back to asking', () => {
-        const setting = (choice: any) => (document.querySelector(`[data-directions-choice="${choice}"]`) as any);
+        const setting = (choice: string) => html(document.querySelector(`[data-directions-choice="${choice}"]`));
 
-        expect(setting!('geo').hidden).toBe(true);
-        expect(setting!('apple').hidden).toBe(false);
-        expect(setting!('ask').getAttribute('aria-checked')).toBe('true');
+        expect(setting('geo').hidden).toBe(true);
+        expect(setting('apple').hidden).toBe(false);
+        expect(setting('ask').getAttribute('aria-checked')).toBe('true');
 
         tap(setting('apple'));
 
         expect(localStorage.getItem(DIRECTIONS_KEY)).toBe('apple');
-        expect(setting!('apple').getAttribute('aria-checked')).toBe('true');
+        expect(setting('apple').getAttribute('aria-checked')).toBe('true');
 
         tap(setting('ask'));
 
         expect(localStorage.getItem(DIRECTIONS_KEY)).toBeNull();
-        expect(setting!('ask').dataset.selected).toBe('true');
+        expect(setting('ask').dataset.selected).toBe('true');
     });
 });

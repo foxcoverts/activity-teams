@@ -56,7 +56,7 @@ description:
 ## Tests
 
 - PHP: the `tests/Feature/Mobile*Test.php` files (shell, data payloads, detail, comments, related lists, weather and timeline, person snapshot, respond, acknowledgement sync, auto-switch, URL equivalence, news, qualifications, keys and pass key) plus `PwaShellTest`, `OpenOnMobileLinkTest` and `OpenAppMenuItemTest`. Unit tests cover `MobileUrl`, `CommentThread`, `PhoneUserAgent`, `ChipTone`, `SelectOption`, `RelatedBookingList`, `BookingTaskList`, `TaskRelatedBookingList` and `BookingTimelineFilter`.
-- JavaScript: colocated `*.test.ts` files under `resources/js/mobile/`, including `navigate.test.ts`, run with `vendor/bin/sail npm test`.
+- JavaScript: colocated `*.test.ts` files under `resources/js/mobile/`, including `navigate.test.ts`, run with `vendor/bin/sail npm test`. Chrome tests narrow DOM nodes with `resources/js/mobile/test-dom.ts`.
 - Real offline, install and service worker behaviour needs HTTPS on the phone, through a tunnel or mkcert. Plain LAN HTTP is fine for layout and online flows. See "Local phone testing" in the doc.
 
 ## UI patterns (shipped — reuse, don’t rediscover)
@@ -119,7 +119,8 @@ For `/m` Blade and `resources/js/mobile/*`. Prefer these over rescanning sibling
 - Layout: `resources/views/components/mobile/layout.blade.php`
 - Chip: `resources/views/components/mobile/chip.blade.php` + `App\Support\Mobile\ChipTone`
 - Person fact: `resources/views/components/mobile/person-fact.blade.php`
-- Select: `resources/views/components/mobile/select.blade.php` + `App\Support\Mobile\SelectOption` (see Pickers)
+- Select: `resources/views/components/mobile/select.blade.php` + `App\Support\Mobile\SelectOption` (see Pickers). `resources/js/mobile/select.ts` parses the option JSON before enhancing the field.
+- Chrome: `appearance.ts`, `sheet.ts`, `toast.ts`, `share.ts`, `directions.ts`, `comments.ts`, `tab-bar.ts`, `pull-to-refresh.ts`, `related-bookings.ts`. Parse `data-share` and `data-directions` JSON as `unknown`.
 - Shell CSS: `resources/css/mobile.css` (chips, PTR, navigation progress, view transitions, attendance bars)
 - In-place navigation: `resources/js/mobile/navigate.ts`
 - Soft-refresh list HTML: `resources/js/mobile/bookings-list.ts`, `inbox-list.ts`
