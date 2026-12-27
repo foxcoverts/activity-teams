@@ -22,7 +22,9 @@ use App\Enums\MerchandiseOrderStatus;
 use App\Enums\MerchandiseVatTreatment;
 use App\Enums\TeamFeature;
 use App\Filament\Support\Forms\EnumSelect;
+use App\Filament\Support\Forms\PersonSelect;
 use App\Filament\Support\Tables\EnumSelectFilter;
+use App\Filament\Support\Tables\PersonFilter;
 use App\Filament\Teams\Pages\MerchandisePicking;
 use App\Filament\Teams\Resources\MerchandiseBackorders\MerchandiseBackorderResource;
 use App\Filament\Teams\Resources\MerchandiseBackorders\Pages\ManageMerchandiseBackorders;
@@ -470,11 +472,21 @@ final class MerchandiseShopTest extends TestCase
 
         Livewire::test(ListMerchandiseHistories::class)
             ->assertSuccessful()
+            ->assertSee('fi-ta-person', false)
+            ->assertTableFilterExists('user_id', function (PersonFilter $filter) use ($member): bool {
+                $field = $filter->getFormField();
+                $label = $field->getOptionLabelFromRecord($member);
+
+                return $field instanceof PersonSelect
+                    && str_contains($label, $member->name);
+            })
             ->filterTable('merchandise_item_id', $item->id)
             ->assertCanSeeTableRecords([$issued])
             ->assertCanNotSeeTableRecords(
                 MerchandiseHistory::query()->where('merchandise_item_variant_id', $other->variants()->firstOrFail()->id)->get(),
             )
+            ->filterTable('user_id', $member->id)
+            ->assertCanSeeTableRecords([$issued])
             ->assertActionHasUrl(
                 TestAction::make('edit')->table($issued),
                 MerchandiseHistoryResource::getUrl('edit', ['record' => $issued], panel: 'teams', tenant: $team),
@@ -1468,10 +1480,22 @@ final class MerchandiseShopTest extends TestCase
 
                 return is_string($label) && str_contains($label, '<svg');
             })
-            ->assertTableFilterExists('user_id')
+            ->assertTableFilterExists('user_id', function (PersonFilter $filter) use ($member): bool {
+                $field = $filter->getFormField();
+                $options = $field->getOptions();
+                $members = $options[__('Members')] ?? [];
+                $label = is_array($members) ? ($members[(string) $member->getKey()] ?? null) : null;
+
+                return $field instanceof PersonSelect
+                    && ($options['me'] ?? null) === __('Me')
+                    && is_string($label)
+                    && str_contains($label, $member->name)
+                    && str_contains($label, '<img');
+            })
             ->assertCanSeeTableRecords([$mine])
             ->assertCanNotSeeTableRecords([$theirs, $cancelled])
             ->assertTableColumnExists('user.name')
+            ->assertSee('fi-ta-person', false)
             ->filterTable('user_id')
             ->assertCanSeeTableRecords([$mine, $theirs, $cancelled])
             ->filterTable('user_id', $member->getKey())
@@ -2732,6 +2756,15 @@ final class MerchandiseShopTest extends TestCase
             ->assertSuccessful()
             ->assertCanSeeTableRecords([$line])
             ->assertSee($member->name)
+            ->assertTableFilterExists('member', function (PersonFilter $filter) use ($member): bool {
+                $field = $filter->getFormField();
+                $label = $field->getOptions()[(string) $member->getKey()] ?? null;
+
+                return $field instanceof PersonSelect
+                    && is_string($label)
+                    && str_contains($label, $member->name)
+                    && str_contains($label, '<img');
+            })
             ->filterTable('member', $member->getKey())
             ->assertCanSeeTableRecords([$line])
             ->callAction(TestAction::make('handOver')->table($line), ['quantity' => 2])

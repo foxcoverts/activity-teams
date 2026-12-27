@@ -5,6 +5,8 @@ namespace App\Filament\Teams\Pages;
 use App\Actions\HandOverMerchandiseOrderLineAction;
 use App\Enums\MerchandiseOrderStatus;
 use App\Enums\TeamFeature;
+use App\Filament\Support\Person;
+use App\Filament\Support\Tables\PersonFilter;
 use App\Filament\Teams\NavigationGroup;
 use App\Filament\Teams\Resources\MerchandiseOrders\MerchandiseOrderResource;
 use App\Models\MerchandiseOrderLine;
@@ -24,7 +26,6 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
@@ -94,8 +95,7 @@ class MerchandisePicking extends Page implements HasTable
 
         return $table
             ->query(
-                MerchandiseOrderLine::query()
-                    ->with(['order.user', 'variant', 'item'])
+                MerchandiseOrderLine::with(['order.user', 'variant', 'item'])
                     ->whereHas(
                         'order',
                         fn (Builder $orders): Builder => $orders
@@ -149,17 +149,13 @@ class MerchandisePicking extends Page implements HasTable
                     }),
             ])
             ->filters([
-                SelectFilter::make('member')
+                PersonFilter::make('member')
                     ->label(__('Member'))
                     ->options(
-                        fn (): array => $team->members()
-                            ->orderBy('name')
-                            ->get()
-                            ->pluck('name', 'id')
-                            ->all(),
+                        fn (): array => Person::optionsFor(
+                            $team->members()->orderBy('name')->get(),
+                        ),
                     )
-                    ->searchable()
-                    ->preload()
                     ->query(function (Builder $query, array $data): Builder {
                         $memberId = $data['value'] ?? null;
 

@@ -22,7 +22,8 @@ class MerchandiseHistoryInfolist
                     ->columnSpanFull()
                     ->schema([
                         PersonEntry::make('user.name')
-                            ->label(__('Member')),
+                            ->label(__('Member'))
+                            ->memberUrl(),
                         TextEntry::make('variant.item.title')
                             ->label(__('Item')),
                         TextEntry::make('variant.label')

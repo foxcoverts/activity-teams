@@ -3,6 +3,7 @@
 namespace App\Filament\Teams\Resources\MerchandiseHistories\Tables;
 
 use App\Filament\Support\Tables\PersonColumn;
+use App\Filament\Support\Tables\PersonFilter;
 use App\Models\MerchandiseItem;
 use App\Models\Team;
 use App\Models\User;
@@ -23,6 +24,7 @@ class MerchandiseHistoriesTable
             ->columns([
                 PersonColumn::make('user.name')
                     ->label(__('Member'))
+                    ->memberUrl()
                     ->searchable(),
                 TextColumn::make('variant.item.title')
                     ->label(__('Item'))
@@ -75,7 +77,7 @@ class MerchandiseHistoriesTable
                             fn (Builder $variants): Builder => $variants->where('merchandise_item_id', $itemId),
                         );
                     }),
-                SelectFilter::make('user_id')
+                PersonFilter::make('user_id')
                     ->label(__('Member'))
                     ->relationship('user', 'name', modifyQueryUsing: function (Builder $query): Builder {
                         /** @var Builder<User> $query */
@@ -91,9 +93,7 @@ class MerchandiseHistoriesTable
                                 fn (Builder $teams): Builder => $teams->whereKey($team->getKey()),
                             )
                             ->orderBy('name');
-                    })
-                    ->searchable()
-                    ->preload(),
+                    }),
             ])
             ->recordActions([
                 ViewAction::make(),

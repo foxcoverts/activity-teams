@@ -4,8 +4,10 @@ namespace App\Filament\Teams\Resources\MerchandiseOrders\Tables;
 
 use App\Enums\MerchandiseOrderPaymentStatus;
 use App\Enums\MerchandiseOrderStatus;
+use App\Filament\Support\Person;
 use App\Filament\Support\Tables\EnumSelectFilter;
 use App\Filament\Support\Tables\PersonColumn;
+use App\Filament\Support\Tables\PersonFilter;
 use App\Models\MerchandiseOrder;
 use App\Models\Team;
 use App\Models\User;
@@ -14,7 +16,6 @@ use App\Tours\TourTarget;
 use Filament\Actions\ViewAction;
 use Filament\Facades\Filament;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -104,12 +105,44 @@ class MerchandiseOrdersTable
                         blank: fn (Builder $query): Builder => $query,
                     )
                     ->visible(fn (): bool => self::viewerManagesTenant()),
-                SelectFilter::make('user_id')
+                PersonFilter::make('user_id')
                     ->label(__('Member'))
                     ->options(fn (): array => self::memberFilterOptions())
                     ->default('me')
                     ->placeholder(__('All'))
-                    ->searchable()
+                    ->getOptionLabelUsing(function (mixed $value): ?string {
+                        if ($value === 'all') {
+                            return __('All');
+                        }
+
+                        if ($value === 'me') {
+                            return __('Me');
+                        }
+
+                        $person = Person::resolveId($value);
+
+                        return $person instanceof User
+                            ? Person::optionLabel($person)
+                            : null;
+                    })
+                    ->indicateUsing(function (PersonFilter $filter, array $state): array {
+                        $value = $state['value'] ?? null;
+
+                        if (blank($value)) {
+                            return [];
+                        }
+
+                        $label = match ($value) {
+                            'all' => __('All'),
+                            'me' => __('Me'),
+                            default => Person::resolveId($value)?->name,
+                        };
+                        $prefix = $filter->getLabel();
+
+                        return filled($label) && is_string($prefix)
+                            ? [$prefix.': '.$label]
+                            : [];
+                    })
                     ->query(function (Builder $query, array $data): Builder {
                         $value = $data['value'] ?? null;
 
@@ -150,15 +183,16 @@ class MerchandiseOrdersTable
             ];
         }
 
-        $members = User::query()
-            ->whereHas(
-                'teams',
-                fn (Builder $teams): Builder => $teams->whereKey($team->getKey()),
-            )
-            ->whereKeyNot($user->getKey())
-            ->orderBy('name')
-            ->pluck('name', 'id')
-            ->all();
+        $members = Person::optionsFor(
+            User::query()
+                ->whereHas(
+                    'teams',
+                    fn (Builder $teams): Builder => $teams->whereKey($team->getKey()),
+                )
+                ->whereKeyNot($user->getKey())
+                ->orderBy('name')
+                ->get(),
+        );
 
         return [
             'all' => __('All'),

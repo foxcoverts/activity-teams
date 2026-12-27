@@ -274,8 +274,7 @@ class MerchandiseItemForm
                                                     return $data;
                                                 }
 
-                                                $variant = MerchandiseItemVariant::query()
-                                                    ->with('optionValues')
+                                                $variant = MerchandiseItemVariant::with('optionValues')
                                                     ->whereKey($data['id'])
                                                     ->first();
 

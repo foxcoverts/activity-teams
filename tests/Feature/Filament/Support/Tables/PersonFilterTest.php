@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Filament\Support\Tables;
 
 use App\Filament\Support\Forms\PersonSelect;
+use App\Filament\Support\Person;
 use App\Filament\Support\Tables\PersonFilter;
 use App\Models\User;
 use Filament\Tables\Filters\Indicator;
@@ -56,6 +57,25 @@ final class PersonFilterTest extends TestCase
     {
         $this->assertSame([], $this->filter([])->getIndicators());
         $this->assertSame([], $this->filter(['value' => 999_999])->getIndicators());
+    }
+
+    public function test_grouped_search_matches_person_names_inside_a_group(): void
+    {
+        $casey = User::factory()->create(['name' => 'Casey Holder']);
+        $riley = User::factory()->create(['name' => 'Riley Holder']);
+        $field = PersonSelect::make('user_id')->options([
+            'me' => __('Me'),
+            __('Members') => Person::optionsFor([$casey, $riley]),
+        ]);
+
+        $matches = $field->getSearchResults('Casey');
+        $members = $matches[__('Members')] ?? null;
+
+        $this->assertSame([__('Members')], array_keys($matches));
+        $this->assertIsArray($members);
+        $this->assertArrayHasKey((string) $casey->getKey(), $members);
+        $this->assertArrayNotHasKey((string) $riley->getKey(), $members);
+        $this->assertSame([], $field->getSearchResults('img'));
     }
 
     public function test_a_custom_indicator_can_replace_the_default(): void
