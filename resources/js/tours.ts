@@ -1,4 +1,4 @@
-import { driver } from 'driver.js';
+import { driver, type DriveStep, type Driver, type Side } from 'driver.js';
 import 'driver.js/dist/driver.css';
 import {
     clearProgress as clearProgressLogic,
@@ -11,13 +11,38 @@ import {
     shouldPreSkipStep as shouldPreSkipStepLogic,
     stepIsSoftModal,
     writeProgress as writeProgressLogic,
+    type TourProgress,
+    type TourStep,
 } from './tours/logic.js';
 
-let activeDriver: any = null;
-let activeKey: any = null;
-let activePageClass: any = null;
-let activeSteps: any = [];
-let activeEntryPages: any = [];
+type TourWire = {
+    set: (key: string, value: unknown) => void;
+    call: (method: string, ...args: unknown[]) => unknown;
+};
+
+function clickElement(node: Element | null | undefined) {
+    if (node instanceof HTMLElement) {
+        node.click();
+    }
+}
+
+function selectorOf(element: DriveStep['element'] | string | null | undefined): string | undefined {
+    return typeof element === 'string' ? element : undefined;
+}
+
+function stringData(value: unknown): string | null {
+    return typeof value === 'string' ? value : null;
+}
+
+function popoverSide(side: string | undefined): Side {
+    return side === 'top' || side === 'right' || side === 'bottom' || side === 'left' ? side : 'bottom';
+}
+
+let activeDriver: Driver | null = null;
+let activeKey: string | null = null;
+let activePageClass: string | null = null;
+let activeSteps: TourStep[] = [];
+let activeEntryPages: string[] = [];
 let activeStepOffset = 0;
 let suppressRecord = false;
 let leaveBound = false;
@@ -27,7 +52,7 @@ let modalAdvanceObserver: MutationObserver|null = null;
  * Absolute step index last passed to onHighlightStarted. Used to detect an
  * advanceOn → soft-modal handoff (as opposed to Previous / resume / Start).
  */
-let lastHighlightedAbsIndex: any = null;
+let lastHighlightedAbsIndex: number | null = null;
 /**
  * Soft-modal step is waiting for an in-flight advanceOn open — do not skipIfMissing
  * and do not .click() the trigger again (that can delay or replace Filament's mount).
@@ -64,7 +89,7 @@ const ensureHandlers = {
     'logbook-add-session-modal-open': ensureLogbookAddSessionModalOpen,
 };
 
-function isVisible(element: any) {
+function isVisible(element: Element | null | undefined) {
     if (!element || !element.isConnected) {
         return false;
     }
@@ -81,7 +106,7 @@ function isVisible(element: any) {
     return rect.width > 0 && rect.height > 0;
 }
 
-function isEffectivelyDisabled(element: any) {
+function isEffectivelyDisabled(element: Element | null | undefined) {
     if (!(element instanceof Element)) {
         return true;
     }
@@ -115,7 +140,7 @@ function isEffectivelyDisabled(element: any) {
  * skipIfMissing treats a missing or disabled target as unusable (an action
  * Filament renders disabled is still in the DOM).
  */
-function stepTargetAbsent(step: any) {
+function stepTargetAbsent(step: TourStep) {
     if (!step?.element) {
         return false;
     }
@@ -220,7 +245,7 @@ function ensureRespondMenuClosed() {
     }));
 }
 
-function openDropdownByRoot(root: any) {
+function openDropdownByRoot(root: Element | null) {
     const panel = root?.querySelector('.fi-dropdown-panel');
 
     if (isVisible(panel)) {
@@ -279,7 +304,7 @@ function ensureBookingEditAttendanceModalOpen() {
     (document.querySelector('[data-tour="teams.booking.edit-attendance"]') as HTMLElement | null)?.click();
 }
 
-function expandGuestRosterGroup(target: any) {
+function expandGuestRosterGroup(target: Element | null) {
     if (!target || isVisible(target)) {
         return;
     }
@@ -304,7 +329,7 @@ function expandGuestRosterGroup(target: any) {
     const heading = group.querySelector('.invite-group-heading');
 
     if (heading && heading.getAttribute('aria-expanded') !== 'true') {
-        heading.click();
+        clickElement(heading);
     }
 }
 
@@ -322,14 +347,14 @@ function ensureEquipmentAddSetModalOpen() {
     );
 }
 
-function ensureLogbookModalOpen(triggerSelector: any) {
+function ensureLogbookModalOpen(triggerSelector: string) {
     if (openModalRoot()) {
         return;
     }
 
     // Previous / resume only — advanceOn handoffs wait for the in-flight open
     // instead of calling ensure (a second click can delay Filament's mountAction).
-    document.querySelector(triggerSelector)?.click();
+    clickElement(document.querySelector(triggerSelector));
 }
 
 function ensureLogbookAddModalOpen() {
@@ -344,7 +369,7 @@ function ensureLogbookAddSessionModalOpen() {
     ensureLogbookModalOpen('[data-tour="member.logbook.add-session"]');
 }
 
-function isDriverDummyElement(element: any) {
+function isDriverDummyElement(element: Element | undefined) {
     return element?.id === 'driver-dummy-element';
 }
 
@@ -352,7 +377,7 @@ function isDriverDummyElement(element: any) {
  * When ensure opens a modal after Driver already latched onto the dummy
  * placeholder, refresh() will not re-query the selector — re-drive the step.
  */
-function redriveIfHighlightingDummy(instance: any, localIndex: any) {
+function redriveIfHighlightingDummy(instance: Driver | null | undefined, localIndex: number) {
     if (! instance || ! isDriverDummyElement(instance.getActiveElement?.())) {
         return false;
     }
@@ -362,7 +387,7 @@ function redriveIfHighlightingDummy(instance: any, localIndex: any) {
     return true;
 }
 
-function ensureModalFieldVisible(fieldSelector: any, triggerSelector: any) {
+function ensureModalFieldVisible(fieldSelector: string, triggerSelector: string) {
     if (document.querySelector(fieldSelector)) {
         return;
     }
@@ -370,7 +395,7 @@ function ensureModalFieldVisible(fieldSelector: any, triggerSelector: any) {
     const trigger = document.querySelector(triggerSelector);
 
     // Safe: this ensure runs on the modal step; the trigger is not this step's advanceOn.
-    trigger?.click();
+    clickElement(trigger);
 }
 
 function ensurePassModalOpen() {
@@ -465,7 +490,7 @@ function ensureLeadPersonKeysTab() {
     (document.querySelector('[data-tour="member.booking.person-keys-tab"]') as HTMLElement | null)?.click();
 }
 
-function runEnsure(name: any) {
+function runEnsure(name: string | null | undefined) {
     if (!name || typeof (ensureHandlers as Record<string, () => void>)[name] !== 'function') {
         return;
     }
@@ -473,7 +498,7 @@ function runEnsure(name: any) {
     (ensureHandlers as Record<string, () => void>)[name]!();
 }
 
-function ensureDelay(name: any) {
+function ensureDelay(name: string | null | undefined) {
     return ensureDelayLogic(name);
 }
 
@@ -499,7 +524,7 @@ function hasPendingLazyContent() {
         || pendingFilamentLazySchemas().length > 0;
 }
 
-function lazyLoadPayload(el: any) {
+function lazyLoadPayload(el: Element) {
     const expr = el.getAttribute('x-intersect')
         || el.getAttribute('x-init')
         || '';
@@ -508,7 +533,7 @@ function lazyLoadPayload(el: any) {
     return match?.[1] ?? null;
 }
 
-function triggerLivewireLazyLoad(el: any) {
+function triggerLivewireLazyLoad(el: Element) {
     const encoded = lazyLoadPayload(el);
     const wireId = el.getAttribute('wire:id');
 
@@ -534,7 +559,7 @@ function triggerLivewireLazyLoad(el: any) {
     return true;
 }
 
-function triggerFilamentLazySchema(el: any) {
+function triggerFilamentLazySchema(el: Element) {
     const xData = el.getAttribute('x-data') || '';
     const keyMatch = xData.match(/schemaKey:\s*['"]([^'"]+)['"]/);
     const idMatch = xData.match(/livewireId:\s*['"]([^'"]+)['"]/);
@@ -549,14 +574,21 @@ function triggerFilamentLazySchema(el: any) {
         return false;
     }
 
-    const wire = window.Livewire.find(idMatch[1]);
+    const wireId = idMatch[1];
+    const schemaKey = keyMatch[1];
+
+    if (!wireId || !schemaKey) {
+        return false;
+    }
+
+    const wire = window.Livewire.find(wireId);
 
     if (!wire) {
         return false;
     }
 
     triggeredLazySchemaKeys.add(dedupeKey);
-    wire.loadLazySchema(keyMatch[1]);
+    wire.loadLazySchema(schemaKey);
 
     return true;
 }
@@ -601,9 +633,9 @@ async function eagerLoadLazyContent(timeoutMs = 5000) {
  * When upcoming same-page steps still lack their targets, resume lazy mounts
  * before deciding which steps to skip.
  */
-async function eagerLoadLazyContentForSteps(fromAbsolute: any) {
+async function eagerLoadLazyContentForSteps(fromAbsolute: number) {
     for (let index = fromAbsolute; index < activeSteps.length; index += 1) {
-        const step: any = activeSteps[index];
+        const step = activeSteps[index];
 
         if (step?.page && step.page !== activePageClass) {
             break;
@@ -621,7 +653,7 @@ async function eagerLoadLazyContentForSteps(fromAbsolute: any) {
  * Match Driver's own lookup: presence in the document, not computed visibility.
  * A strict visibility check was timing out for 5s on targets that were already there.
  */
-function waitForSelector(selector: any, timeoutMs = 3000) {
+function waitForSelector(selector: string | null | undefined, timeoutMs = 3000) {
     return new Promise((resolve) => {
         if (!selector) {
             resolve(true);
@@ -656,11 +688,11 @@ function waitForSelector(selector: any, timeoutMs = 3000) {
     });
 }
 
-function waitForSelectorGone(selector: any, timeoutMs = 3000) {
+function waitForSelectorGone(selector: string, timeoutMs = 3000) {
     return waitUntil(() => !document.querySelector(selector), timeoutMs);
 }
 
-function waitUntil(predicate: any, timeoutMs = 3000) {
+function waitUntil(predicate: () => boolean, timeoutMs = 3000) {
     return new Promise((resolve) => {
         if (predicate()) {
             resolve(true);
@@ -686,11 +718,11 @@ function waitUntil(predicate: any, timeoutMs = 3000) {
     });
 }
 
-function sleep(ms: any) {
+function sleep(ms: number) {
     return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
 
-function setNextBusy(instance: any, busy: any) {
+function setNextBusy(instance: Driver, busy: boolean) {
     const nextButton = instance.getState?.()?.popover?.nextButton;
 
     if (!nextButton) {
@@ -720,9 +752,9 @@ function setNextBusy(instance: any, busy: any) {
     }
 }
 
-async function prepareNextStep(instance: any, nextStep: any) {
-    const nextEnsure = nextStep?.data?.ensure;
-    const nextElement = nextStep?.element;
+async function prepareNextStep(instance: Driver, nextStep: DriveStep | undefined) {
+    const nextEnsure = stringData(nextStep?.data?.ensure);
+    const nextElement = selectorOf(nextStep?.element);
     const targetMissing = Boolean(nextElement && !document.querySelector(nextElement));
     const needsWait = Boolean(nextEnsure) || targetMissing || hasPendingLazyContent();
 
@@ -768,7 +800,7 @@ function readProgress() {
     return readProgressLogic();
 }
 
-function writeProgress(progress: any) {
+function writeProgress(progress: TourProgress) {
     writeProgressLogic(progress);
 }
 
@@ -776,7 +808,7 @@ function clearProgress() {
     clearProgressLogic();
 }
 
-function firstStepIndexForPage(steps: any, pageClass: any) {
+function firstStepIndexForPage(steps: TourStep[], pageClass: string | null) {
     if (!pageClass || !Array.isArray(steps)) {
         return 0;
     }
@@ -786,7 +818,7 @@ function firstStepIndexForPage(steps: any, pageClass: any) {
     return index === -1 ? 0 : index;
 }
 
-function syncDormantToWire(component: any, progress: any) {
+function syncDormantToWire(component: TourWire | null | undefined, progress: TourProgress | null) {
     if (!component) {
         return;
     }
@@ -802,7 +834,7 @@ function syncDormantToWire(component: any, progress: any) {
     component.set('dormantStepIndex', null);
 }
 
-function absoluteIndex(localIndex: any) {
+function absoluteIndex(localIndex: number) {
     return activeStepOffset + localIndex;
 }
 
@@ -838,7 +870,7 @@ function clearModalAdvanceObserver() {
  * Soft confirmation steps keep Next enabled (no advanceOn). When the member
  * confirms or cancels and the Filament modal closes, move on automatically.
  */
-function watchModalClosedThenAdvance(instance: any) {
+function watchModalClosedThenAdvance(instance: Driver) {
     clearModalAdvanceObserver();
 
     if (!openModalRoot()) {
@@ -872,7 +904,7 @@ function watchModalClosedThenAdvance(instance: any) {
  * Stay on the soft-modal step and re-drive once `.fi-modal-open` appears — do not
  * skipIfMissing through to the next trigger (Logbook Add → Ignore, issue #164).
  */
-function watchModalOpenThenRedrive(instance: any, localIndex: any) {
+function watchModalOpenThenRedrive(instance: Driver, localIndex: number) {
     clearModalAdvanceObserver();
 
     if (openModalRoot()) {
@@ -907,8 +939,8 @@ function watchModalOpenThenRedrive(instance: any, localIndex: any) {
  * True when this soft-modal step was reached by Driver advancing from the prior
  * step's advanceOn('click'), so the dialog open is already in flight.
  */
-function softModalArrivedFromAdvanceOn(absIndex: any) {
-    const prev: any = absIndex > 0 ? activeSteps[absIndex - 1] : null;
+function softModalArrivedFromAdvanceOn(absIndex: number) {
+    const prev = absIndex > 0 ? activeSteps[absIndex - 1] : null;
 
     return Boolean(
         prev?.advanceOn === 'click'
@@ -920,7 +952,7 @@ function softModalArrivedFromAdvanceOn(absIndex: any) {
  * Next step after leaving the current page — skip sibling entry pages
  * (e.g. Teams list when departing Member list for a booking view).
  */
-function nextHandoffAbsoluteIndex(fromAbsolute: any) {
+function nextHandoffAbsoluteIndex(fromAbsolute: number) {
     return nextHandoffAbsoluteIndexLogic(fromAbsolute, {
         steps: activeSteps,
         pageClass: activePageClass,
@@ -935,7 +967,7 @@ function persistLeavingTour() {
 
     const index = absoluteIndex(activeDriver.getActiveIndex() ?? 0);
     const handoffIndex = nextHandoffAbsoluteIndex(index);
-    const nextStep: any = activeSteps[handoffIndex];
+    const nextStep = activeSteps[handoffIndex];
     const nextPage = nextStep?.page ?? null;
 
     if (nextPage && nextPage !== activePageClass) {
@@ -966,9 +998,9 @@ function persistLeavingTour() {
  * Capture the click, persist a handoff to the next step, destroy quietly, and
  * leave the browser to follow the href.
  */
-function bindAdvanceOnNavigationHandoff(localIndex: any) {
+function bindAdvanceOnNavigationHandoff(localIndex: number) {
     const absIndex = absoluteIndex(localIndex);
-    const step: any = activeSteps[absIndex];
+    const step = activeSteps[absIndex];
 
     if (step?.advanceOn !== 'click' || !step.element) {
         return;
@@ -980,7 +1012,7 @@ function bindAdvanceOnNavigationHandoff(localIndex: any) {
         return;
     }
 
-    const onClick: any = (event: any) => {
+    const onClick = (event: Event) => {
         if (!(event.target instanceof Element)) {
             return;
         }
@@ -1006,7 +1038,7 @@ function bindAdvanceOnNavigationHandoff(localIndex: any) {
             return;
         }
 
-        const nextPage: any = activeSteps[nextAbs]?.page ?? null;
+        const nextPage = activeSteps[nextAbs]?.page ?? null;
 
         writeProgress({
             key: activeKey,
@@ -1025,10 +1057,10 @@ function bindAdvanceOnNavigationHandoff(localIndex: any) {
  * runs before Filament mounts the dialog, and the missing `.fi-modal-open`
  * selector gets skipped (Add → Ignore). Wait for the open window, then drive.
  */
-function bindAdvanceOnSoftModalHandoff(localIndex: any, instance: any) {
+function bindAdvanceOnSoftModalHandoff(localIndex: number, instance: Driver) {
     const absIndex = absoluteIndex(localIndex);
-    const step: any = activeSteps[absIndex];
-    const next: any = activeSteps[absIndex + 1];
+    const step = activeSteps[absIndex];
+    const next = activeSteps[absIndex + 1];
 
     if (step?.advanceOn !== 'click' || !step.element || ! stepIsSoftModal(next)) {
         return;
@@ -1040,8 +1072,8 @@ function bindAdvanceOnSoftModalHandoff(localIndex: any, instance: any) {
         return;
     }
 
-    const onClick: any = () => {
-        const driverInstance: any = instance ?? activeDriver;
+    const onClick = () => {
+        const driverInstance = instance ?? activeDriver;
         const nextLocal = localIndex + 1;
 
         void (async () => {
@@ -1051,7 +1083,7 @@ function bindAdvanceOnSoftModalHandoff(localIndex: any, instance: any) {
                 return;
             }
 
-            driverInstance.drive(nextLocal);
+            driverInstance?.drive(nextLocal);
         })();
     };
 
@@ -1073,11 +1105,11 @@ function bindAdvanceOnSoftModalHandoff(localIndex: any, instance: any) {
  *
  * Other ensures may reveal the target — leave those for onHighlightStarted.
  */
-function shouldPreSkipStep(step: any) {
+function shouldPreSkipStep(step: TourStep) {
     return shouldPreSkipStepLogic(step, stepTargetAbsent);
 }
 
-function nextRunnableAbsoluteIndex(fromAbsolute: any) {
+function nextRunnableAbsoluteIndex(fromAbsolute: number) {
     return nextRunnableAbsoluteIndexLogic(fromAbsolute, {
         steps: activeSteps,
         pageClass: activePageClass,
@@ -1091,7 +1123,7 @@ function nextRunnableAbsoluteIndex(fromAbsolute: any) {
  * pad the total. Other pages' steps cannot be checked yet and count as runnable;
  * sibling entry pages are skipped by Next, so they do not count.
  */
-function runnableProgress(localIndex: any) {
+function runnableProgress(localIndex: number) {
     return runnableProgressLogic(localIndex, {
         steps: activeSteps,
         pageClass: activePageClass,
@@ -1105,7 +1137,7 @@ function runnableProgress(localIndex: any) {
  * Walk backward from fromAbsolute (inclusive) to the previous step that can run
  * on the current page. Returns -1 when none remain before leaving the page.
  */
-function previousRunnableAbsoluteIndex(fromAbsolute: any) {
+function previousRunnableAbsoluteIndex(fromAbsolute: number) {
     return previousRunnableAbsoluteIndexLogic(fromAbsolute, {
         steps: activeSteps,
         pageClass: activePageClass,
@@ -1118,7 +1150,7 @@ function previousRunnableAbsoluteIndex(fromAbsolute: any) {
  * Run a step's ensure and wait for its element when skipIfMissing would otherwise
  * fire before advanceOn-opened UI (person modal, etc.) has appeared.
  */
-async function ensureStepTarget(step: any) {
+async function ensureStepTarget(step: TourStep) {
     if (step?.element && !document.querySelector(step.element)) {
         await eagerLoadLazyContent();
     }
@@ -1196,7 +1228,7 @@ window.getAppTourProgress = function getAppTourProgress() {
 /**
  * Leave the current page for a tour entry page, then silent-resume on arrival.
  */
-window.beginAppTourHandoff = function beginAppTourHandoff(payload: any) {
+window.beginAppTourHandoff = function beginAppTourHandoff(payload) {
     if (!payload?.key || !payload?.url || !payload?.expectedPage) {
         return;
     }
@@ -1206,7 +1238,9 @@ window.beginAppTourHandoff = function beginAppTourHandoff(payload: any) {
         stepIndex: typeof payload.stepIndex === 'number' ? payload.stepIndex : 0,
         handoff: true,
         expectedPage: payload.expectedPage,
-        expectedPages: Array.isArray(payload.expectedPages) ? payload.expectedPages : [payload.expectedPage],
+        expectedPages: Array.isArray(payload.expectedPages)
+            ? payload.expectedPages.filter((page): page is string => typeof page === 'string')
+            : [payload.expectedPage],
     });
 
     window.location.assign(payload.url);
@@ -1215,7 +1249,7 @@ window.beginAppTourHandoff = function beginAppTourHandoff(payload: any) {
 /**
  * Decide whether to resume a handoff, keep dormant progress, or auto-start.
  */
-window.bootstrapAppTour = function bootstrapAppTour(context: any, component: any) {
+window.bootstrapAppTour = function bootstrapAppTour(context, component) {
     bindLeaveListeners();
 
     const pageClass = context?.pageClass ?? null;
@@ -1234,7 +1268,9 @@ window.bootstrapAppTour = function bootstrapAppTour(context: any, component: any
             const dormant = {
                 ...progress,
                 handoff: false,
-                stepIndex: reloadedDeparture ? progress.departureIndex : progress.stepIndex,
+                stepIndex: reloadedDeparture && typeof progress.departureIndex === 'number'
+                    ? progress.departureIndex
+                    : progress.stepIndex,
             };
             writeProgress(dormant);
             syncDormantToWire(component, dormant);
@@ -1262,13 +1298,44 @@ window.bootstrapAppTour = function bootstrapAppTour(context: any, component: any
     }
 };
 
-window.runAppTour = function runAppTour(config: any, component: any, startIndex = null) {
-    const key = config?.key;
-    const steps = config?.steps;
-    const overlayClickBehavior = config?.overlayClickBehavior || 'none';
-    const pageClass = config?.pageClass ?? null;
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
 
-    if (!key || !Array.isArray(steps) || steps.length === 0) {
+function parseTourStep(value: unknown): TourStep | null {
+    if (!isRecord(value)) {
+        return null;
+    }
+
+    return {
+        element: typeof value.element === 'string' || value.element === null ? value.element : undefined,
+        title: typeof value.title === 'string' ? value.title : undefined,
+        description: typeof value.description === 'string' ? value.description : undefined,
+        side: typeof value.side === 'string' ? value.side : undefined,
+        allowPageInteraction: value.allowPageInteraction === true,
+        advanceOn: typeof value.advanceOn === 'string' || value.advanceOn === null ? value.advanceOn : undefined,
+        ensure: typeof value.ensure === 'string' || value.ensure === null ? value.ensure : undefined,
+        page: typeof value.page === 'string' || value.page === null ? value.page : undefined,
+        skipIfMissing: value.skipIfMissing === true,
+        softModal: value.softModal === true,
+    };
+}
+
+window.runAppTour = function runAppTour(config, component, startIndex = null) {
+    if (!isRecord(config)) {
+        return;
+    }
+
+    const key = typeof config.key === 'string' ? config.key : null;
+    const steps = Array.isArray(config.steps)
+        ? config.steps.map(parseTourStep).filter((step): step is TourStep => step !== null)
+        : [];
+    const overlayClickBehavior = config.overlayClickBehavior === 'close' || config.overlayClickBehavior === 'nextStep' || config.overlayClickBehavior === 'none'
+        ? config.overlayClickBehavior
+        : 'none';
+    const pageClass = typeof config.pageClass === 'string' ? config.pageClass : null;
+
+    if (!key || steps.length === 0) {
         return;
     }
 
@@ -1284,7 +1351,7 @@ window.runAppTour = function runAppTour(config: any, component: any, startIndex 
     activeKey = key;
     activePageClass = pageClass;
     activeSteps = steps;
-    activeEntryPages = Array.isArray(config?.entryPages) ? config.entryPages : [];
+    activeEntryPages = Array.isArray(config.entryPages) ? config.entryPages.filter((page): page is string => typeof page === 'string') : [];
 
     // Defer skipIfMissing until after lazy widgets/schemas have been asked to load.
     const provisionalStart = typeof startIndex === 'number'
@@ -1308,7 +1375,7 @@ window.runAppTour = function runAppTour(config: any, component: any, startIndex 
             ? step.advanceOn
             : undefined;
 
-        const driveStep: any = {
+        const driveStep: DriveStep = {
             element: step.element || undefined,
             allowPageInteraction: Boolean(step.allowPageInteraction),
             advanceOn: driverAdvanceOn,
@@ -1324,11 +1391,11 @@ window.runAppTour = function runAppTour(config: any, component: any, startIndex 
             popover: {
                 title: step.title,
                 description: step.description,
-                side: step.side || 'bottom',
+                side: popoverSide(step.side),
                 // Required UI action (e.g. open a booking) — Next cannot choose for them.
                 // Driver already disables Previous on the first sliced step.
                 disableButtons: step.advanceOn ? ['next'] : undefined,
-                onPrevClick: (_element: any, _stepConfig: any, { driver: instance }: any) => {
+                onPrevClick: (_element, _stepConfig, { driver: instance }) => {
                     // Backing out of a soft modal returns to its trigger — close the
                     // dialog without letting its close-to-advance watcher fire.
                     if (step.softModal) {
@@ -1354,7 +1421,7 @@ window.runAppTour = function runAppTour(config: any, component: any, startIndex 
                         instance.drive(prevLocal);
                     }
                 },
-                onNextClick: async (_element: any, _stepConfig: any, { driver: instance }: any) => {
+                onNextClick: async (_element, _stepConfig, { driver: instance }) => {
                     if (instance.isLastStep()) {
                         instance.moveNext();
 
@@ -1383,18 +1450,24 @@ window.runAppTour = function runAppTour(config: any, component: any, startIndex 
                         }
 
                         // Skip sibling entry pages when looking for a cross-page Next.
+                        const siblingStep = activeSteps[nextAbs];
+
                         if (
-                            activeSteps[nextAbs]?.page
-                            && activeSteps[nextAbs].page !== activePageClass
-                            && activeEntryPages.includes(activeSteps[nextAbs].page)
+                            siblingStep?.page
+                            && siblingStep.page !== activePageClass
+                            && activeEntryPages.includes(siblingStep.page)
                         ) {
                             nextAbs = nextHandoffAbsoluteIndex(absIndex);
                         }
 
-                        const nextStepConfig: any = activeSteps[nextAbs];
+                        const nextStepConfig = activeSteps[nextAbs];
 
                         // Planned handoff: next runnable step lives on another page.
                         if (nextStepConfig?.page && nextStepConfig.page !== activePageClass) {
+                            if (!activeKey) {
+                                return;
+                            }
+
                             writeProgress({
                                 key: activeKey,
                                 stepIndex: nextAbs,
@@ -1453,7 +1526,7 @@ window.runAppTour = function runAppTour(config: any, component: any, startIndex 
         },
         overlayClickBehavior,
         steps: driverSteps,
-        onPopoverRender: (popover: any, { driver: instance }: any = {}) => {
+        onPopoverRender: (popover, { driver: instance }) => {
             const progress = popover?.progress
                 ?? popover?.wrapper?.querySelector('.driver-popover-progress-text');
 
@@ -1464,13 +1537,13 @@ window.runAppTour = function runAppTour(config: any, component: any, startIndex 
             const { current, total } = runnableProgress(instance.getActiveIndex() ?? 0);
             progress.textContent = `${current} of ${total}`;
         },
-        onHighlightStarted: async (_element: any, step: any, { driver: instance }: any = {}) => {
+        onHighlightStarted: async (_element, step, { driver: instance }) => {
             const localIndex = instance?.getActiveIndex?.() ?? 0;
             const absIndex = absoluteIndex(localIndex);
 
-            const stepMeta = {
-                element: step?.element ?? null,
-                ensure: step?.data?.ensure ?? null,
+            const stepMeta: TourStep = {
+                element: selectorOf(step?.element) ?? null,
+                ensure: stringData(step?.data?.ensure),
                 skipIfMissing: Boolean(step?.data?.skipIfMissing),
                 softModal: Boolean(step?.data?.softModal),
             };
@@ -1481,12 +1554,14 @@ window.runAppTour = function runAppTour(config: any, component: any, startIndex 
             lastHighlightedAbsIndex = absIndex;
             softModalAwaitingAdvanceOnOpen = fromAdvanceOn;
 
-            writeProgress({
-                key: activeKey,
-                stepIndex: absIndex,
-                handoff: false,
-                expectedPage: null,
-            });
+            if (activeKey) {
+                writeProgress({
+                    key: activeKey,
+                    stepIndex: absIndex,
+                    handoff: false,
+                    expectedPage: null,
+                });
+            }
 
             // advanceOn (e.g. open person) does not go through prepareNextStep —
             // try lazy mounts / ensure before treating an optional target as missing.
@@ -1526,11 +1601,15 @@ window.runAppTour = function runAppTour(config: any, component: any, startIndex 
                     }
 
                     if (activeSteps[nextAbs]?.page && activeSteps[nextAbs].page !== activePageClass) {
+                        if (!activeKey) {
+                            return;
+                        }
+
                         writeProgress({
                             key: activeKey,
                             stepIndex: nextAbs,
                             handoff: true,
-                            expectedPage: activeSteps[nextAbs].page,
+                            expectedPage: activeSteps[nextAbs]?.page ?? null,
                         });
                         destroyWithoutRecording();
 
@@ -1595,13 +1674,13 @@ window.runAppTour = function runAppTour(config: any, component: any, startIndex 
             bindAdvanceOnNavigationHandoff(localIndex);
             bindAdvanceOnSoftModalHandoff(localIndex, instance);
         },
-        onDestroyed: (_element: any, _step: any, { reason }: any = {}) => {
+        onDestroyed: (_element, _step, { reason }) => {
             clearModalAdvanceObserver();
             lastHighlightedAbsIndex = null;
             softModalAwaitingAdvanceOnOpen = false;
             triggeredLazyWireIds.clear();
             triggeredLazySchemaKeys.clear();
-            const keyToRecord: any = activeKey;
+            const keyToRecord = activeKey;
             activeKey = null;
             activeDriver = null;
             activePageClass = null;
@@ -1644,7 +1723,7 @@ window.runAppTour = function runAppTour(config: any, component: any, startIndex 
 
         const startLocal = startAbs - activeStepOffset;
         const startStep = driverSteps[startLocal];
-        const startEnsure = startStep?.data?.ensure;
+        const startEnsure = stringData(startStep?.data?.ensure);
 
         runEnsure(startEnsure);
 
@@ -1659,7 +1738,7 @@ window.runAppTour = function runAppTour(config: any, component: any, startIndex 
         }
 
         if (startStep?.element) {
-            await waitForSelector(startStep.element);
+            await waitForSelector(selectorOf(startStep.element));
         }
 
         if (activeDriver) {

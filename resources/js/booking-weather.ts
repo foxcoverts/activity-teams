@@ -1,13 +1,32 @@
 const retryDelay = 60_000;
 
-export function bookingWeather() {
+export type BookingWeather = {
+    weatherLoading: boolean;
+    weatherExpired: boolean;
+    weatherAge: string;
+    weatherStatus: string;
+    $root: HTMLElement;
+    $wire: {
+        refreshBookingWeather: () => Promise<void>;
+    };
+    init: () => void;
+    destroy: () => void;
+    updateAge: () => boolean;
+    checkWeather: () => Promise<void>;
+};
+
+export function bookingWeather(): BookingWeather {
     const listeners = new AbortController();
     let retryAfter = 0;
 
-    const component: any = {
+    const component: BookingWeather = {
         weatherLoading: false,
         weatherExpired: false,
         weatherAge: '',
+        $root: document.createElement('div'),
+        $wire: {
+            refreshBookingWeather: async () => {},
+        },
 
         get weatherStatus() {
             if (this.weatherExpired) {
@@ -19,11 +38,15 @@ export function bookingWeather() {
 
         init() {
             const options = { signal: listeners.signal };
-            const check = () => this.checkWeather();
+            const check = () => {
+                void this.checkWeather();
+            };
             document.addEventListener('visibilitychange', check, options);
             window.addEventListener('focus', check, options);
             window.addEventListener('pageshow', (event) => {
-                if (event.persisted) check();
+                if (event.persisted) {
+                    check();
+                }
             }, options);
             check();
         },
@@ -58,7 +81,9 @@ export function bookingWeather() {
                 await this.$wire.refreshBookingWeather();
             } catch (error) {
                 // Livewire rejects cancelled or failed requests with a status payload.
-                if ((error as { status?: unknown } | null)?.status === undefined) throw error;
+                if ((error as { status?: unknown } | null)?.status === undefined) {
+                    throw error;
+                }
             } finally {
                 // Livewire has morphed the section; read the replacement deadlines, not the initial ones.
                 this.weatherLoading = false;

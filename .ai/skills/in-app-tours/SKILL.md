@@ -38,6 +38,7 @@ Implement `keywords()` with a few search-only synonyms (nav labels, RSVP-style t
 
 - Use `TourStep` flags for interaction (`allowPageInteraction()`, `advanceOn()`, `ensure(TourEnsure::…)`, optional `page(Page::class)` for multi-page handoffs) and `overlayClickBehavior()` on the tour (default `TourOverlayClickBehavior::None`).
 - An `ensure` must not `.click()` the current step’s `advanceOn` target (open menus via Livewire/`mousedown` on a non-advance control). The runner also skips a duplicate `moveNext` if the step already advanced.
+- Tour Livewire/Alpine calls are typed in `resources/js/livewire.d.ts`. Extend that file when the runner needs another injected global; do not add the Alpine runtime package.
 - Link soft-stops that navigate (`a[href]`) rely on the runner’s capture handoff — do not expect Driver `advanceOn` alone to survive a same-page reload.
 
 ## Soft Filament confirmation modals
