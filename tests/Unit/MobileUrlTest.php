@@ -25,6 +25,7 @@ final class MobileUrlTest extends TestCase
         yield 'trailing slash stripped' => ['/teams/foxes/bookings/01bookingulid0000000000000/', '/m/bookings/01bookingulid0000000000000'];
         yield 'list' => ['/teams/foxes/bookings', '/m/bookings'];
         yield 'query ignored for path' => ['/teams/foxes/bookings/01bookingulid0000000000000?tab=comments', '/m/bookings/01bookingulid0000000000000'];
+        yield 'comment query is kept' => ['/teams/foxes/bookings/01bookingulid0000000000000?comment=01commentulid000000000000', '/m/bookings/01bookingulid0000000000000?comment=01commentulid000000000000'];
     }
 
     #[DataProvider('memberPanelPaths')]

@@ -1,4 +1,5 @@
 import { initAppearance } from './appearance.js';
+import { initComments } from './comments.js';
 import { initConnectivity } from './connectivity.js';
 import { initDirections } from './directions.js';
 import { initMobileNavigation } from './navigate.js';
@@ -12,6 +13,7 @@ import { initToasts } from './toast.js';
 const NAV_KEY = 'mobile.nav';
 
 initAppearance();
+initComments();
 initDirections();
 initShare();
 initSheets();

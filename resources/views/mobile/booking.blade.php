@@ -368,6 +368,10 @@
             </section>
         @endif
 
+        @if (is_array($comments = $detail['comments']))
+            @include('mobile.partials.comments', ['comments' => $comments])
+        @endif
+
         @if (is_array($debrief = $detail['debrief']))
             <details data-mobile-debrief
                 class="group/debrief overflow-hidden rounded-xl border border-zinc-950/5 bg-white open:shadow-sm dark:border-white/10 dark:bg-zinc-900">

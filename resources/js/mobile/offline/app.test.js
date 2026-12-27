@@ -162,6 +162,43 @@ describe('offline list and booking', () => {
         expect(debrief.textContent).toContain('Ropes A');
     });
 
+    it('shows a closed comments section and no composer offline', async () => {
+        const store = createMemoryStore();
+        await seed(store);
+        await store.batch([{ type: 'put', store: 'bookings', value: bookingDetail(BOOKING, [], {
+            comments: {
+                summary: 'Comments (1), latest from Ada',
+                summary_short: 'Comments (1)',
+                can_post: true,
+                items: [{
+                    id: 'comment-1',
+                    author: 'Ada',
+                    body_html: '<p>Bring helmets.</p>',
+                    when: 'just now',
+                    when_full: '10 Nov 2026, 14:00',
+                    when_iso: '2026-11-10T14:00:00+00:00',
+                    state: '',
+                    trashed: false,
+                    is_manager: false,
+                    is_lead: true,
+                    is_assignee: false,
+                    avatar_url: '',
+                    lead_tone: null,
+                }],
+            },
+        }) }]);
+
+        await app(store, { name: 'booking', bookingId: BOOKING }, { now: ON_THE_DAY }).render();
+
+        const comments = root.querySelector('details[data-mobile-comments]');
+        expect(comments.open).toBe(false);
+        expect(comments.querySelector('summary').textContent).toContain('Comments (1), latest from Ada');
+        expect(comments.textContent).toContain('Bring helmets.');
+        expect(comments.textContent).toContain('[lead_badge]');
+        expect(root.querySelector('[data-mobile-comment-composer]')).toBeNull();
+        expect(root.textContent).toContain('[comment_offline]');
+    });
+
     it('refuses to show data owned by a different viewer', async () => {
         const store = createMemoryStore();
         await seed(store);

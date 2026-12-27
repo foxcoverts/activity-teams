@@ -49,11 +49,12 @@ description:
 - When changing a member-facing booking, inbox, person or home feature in Filament, check the `/m` equivalent. Booking screens aim for data parity: facts, guest list, gated contact, lead roster, respond, and the same snapshot offline.
 - `MobileHomePresenter` adapts `MemberDashboard` and `DebriefCatchUp`. Home sections follow the Filament member dashboard's order and rules.
 - Keep `resources/js/mobile/offline/render.js` markup in step with the booking and person Blade views, and `bookings-list.js` / `inbox-list.js` in step with their Blade rows.
+- Comment threads are polymorphic. Read them through `App\Support\CommentThread` and present them with `App\Support\Mobile\CommentThreadPresenter`. Include `resources/views/mobile/partials/comments.blade.php` with that payload. Edit and remove act on the open comment; remove confirms in a sheet. Post through `PostCommentAction`; edit and remove through `UpdateCommentAction` and `RemoveCommentAction`. `/m` write routes for edit and remove are comment-scoped so a later commentable screen can reuse them.
 - When a `/m` screen ships or changes scope, update the status, slices and action map in `docs/mobile-pwa.md`.
 
 ## Tests
 
-- PHP: the `tests/Feature/Mobile*Test.php` files (shell, data payloads, detail, person snapshot, respond, acknowledgement sync, auto-switch, URL equivalence, news, qualifications, keys and pass key) plus `PwaShellTest`, `OpenOnMobileLinkTest` and `OpenAppMenuItemTest`. Unit tests cover `MobileUrl`, `PhoneUserAgent`, `ChipTone` and `SelectOption`.
+- PHP: the `tests/Feature/Mobile*Test.php` files (shell, data payloads, detail, comments, person snapshot, respond, acknowledgement sync, auto-switch, URL equivalence, news, qualifications, keys and pass key) plus `PwaShellTest`, `OpenOnMobileLinkTest` and `OpenAppMenuItemTest`. Unit tests cover `MobileUrl`, `CommentThread`, `PhoneUserAgent`, `ChipTone` and `SelectOption`.
 - JavaScript: colocated `*.test.js` files under `resources/js/mobile/`, including `navigate.test.js`, run with `vendor/bin/sail npm test`.
 - Real offline, install and service worker behaviour needs HTTPS on the phone, through a tunnel or mkcert. Plain LAN HTTP is fine for layout and online flows. See "Local phone testing" in the doc.
 

@@ -178,8 +178,59 @@ export function renderBookingHtml({ booking, people, now, copy }) {
         </section>
         ${booking.can_respond && !ended ? responseHtml(booking.own_response, copy) : ''}
         ${guests}
+        ${booking.comments ? commentsHtml(booking.comments, copy) : ''}
         ${booking.debrief ? debriefHtml(booking.debrief, copy) : ''}
     </div>`;
+}
+
+function commentsHtml(comments, copy) {
+    const items = Array.isArray(comments.items) ? comments.items : [];
+    const rows = items.map((comment) => commentRowHtml(comment, copy)).join('');
+    const composerNote = comments.can_post
+        ? notice(copy.comment_offline)
+        : '';
+
+    const summaryShort = comments.summary_short ?? comments.summary;
+
+    return `<details id="comments" data-mobile-comments class="group overflow-hidden ${CARD} open:shadow-sm">
+        <summary class="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 text-sm font-medium text-zinc-950 marker:content-none dark:text-white [&::-webkit-details-marker]:hidden">
+            ${DISCLOSURE}
+            <span class="min-w-0 flex-1 group-open:hidden">${escapeHtml(comments.summary)}</span>
+            <span class="hidden min-w-0 flex-1 group-open:block">${escapeHtml(summaryShort)}</span>
+        </summary>
+        <div class="space-y-4 border-t border-zinc-200 px-3 py-3 dark:border-white/10">
+            ${rows ? `<ul class="space-y-4">${rows}</ul>` : ''}
+            ${composerNote}
+        </div>
+    </details>`;
+}
+
+function commentRowHtml(comment, copy) {
+    const chips = [
+        comment.is_manager ? chip('', copy.manager, comment.manager_tone) : '',
+        comment.is_lead ? chip('', copy.lead_badge, comment.lead_tone) : '',
+        comment.is_assignee ? chip('', copy.assignee, comment.assignee_tone) : '',
+    ].join('');
+    const when = comment.when
+        ? `<time class="text-xs text-zinc-500 dark:text-zinc-400" datetime="${escapeHtml(comment.when_iso)}" title="${escapeHtml(comment.when_full)}">${escapeHtml(comment.when)}</time>`
+        : '';
+    const state = comment.state
+        ? `<span class="text-xs text-zinc-500 dark:text-zinc-400">${escapeHtml(comment.state)}</span>`
+        : '';
+    const avatar = comment.avatar_url
+        ? `<img data-mobile-avatar src="${escapeHtml(comment.avatar_url)}" alt="" class="size-8 shrink-0 rounded-full bg-zinc-100 dark:bg-zinc-800" width="32" height="32">`
+        : '';
+
+    return `<li id="comment-${escapeHtml(comment.id)}" class="flex items-start gap-3${comment.trashed ? ' opacity-60' : ''}">
+        ${avatar}
+        <div class="min-w-0 flex-1 space-y-1">
+            <div class="flex flex-wrap items-center gap-2">
+                <p class="text-sm font-medium text-zinc-950 dark:text-white">${escapeHtml(comment.author)}</p>
+                ${chips}${when}${state}
+            </div>
+            <div class="text-sm leading-relaxed text-zinc-700 dark:text-zinc-300 [&_p]:my-0">${comment.body_html ?? ''}</div>
+        </div>
+    </li>`;
 }
 
 function debriefHtml(debrief, copy) {

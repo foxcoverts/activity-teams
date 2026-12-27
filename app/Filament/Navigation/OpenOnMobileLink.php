@@ -18,7 +18,7 @@ class OpenOnMobileLink
             return null;
         }
 
-        return MobileUrl::toMobile('/'.ltrim($request->path(), '/'));
+        return MobileUrl::toMobile($request->getRequestUri());
     }
 
     public static function render(): string

@@ -47,6 +47,15 @@ final class MobileAutoSwitchTest extends TestCase
             ->assertRedirect(route('mobile.booking', $booking, absolute: false));
     }
 
+    public function test_phone_keeps_a_comment_query_when_opening_a_booking(): void
+    {
+        $booking = Booking::factory()->forTeam($this->member->teams()->firstOrFail())->confirmed()->create();
+
+        $this->withHeader('User-Agent', self::IPHONE)
+            ->get(BookingResource::viewUrl($booking).'?comment=01commentulid000000000000')
+            ->assertRedirect(route('mobile.booking', $booking, absolute: false).'?comment=01commentulid000000000000');
+    }
+
     public function test_view_full_site_keeps_the_phone_on_filament(): void
     {
         $this->withHeader('User-Agent', self::IPHONE)
