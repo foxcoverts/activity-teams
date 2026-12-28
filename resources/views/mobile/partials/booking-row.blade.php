@@ -72,7 +72,7 @@
                 </div>
             </div>
             @if ($external)
-                <x-heroicon-o-arrow-right-start-on-rectangle class="mt-0.5 size-5 shrink-0 text-zinc-400 dark:text-zinc-500" />
+                <x-heroicon-o-arrow-top-right-on-square class="mt-0.5 size-5 shrink-0 text-zinc-400 dark:text-zinc-500" />
             @else
                 <x-heroicon-o-chevron-right class="mt-0.5 size-5 shrink-0 text-zinc-400 dark:text-zinc-500" />
             @endif

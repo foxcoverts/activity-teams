@@ -22,7 +22,7 @@ final class OpenAppMenuItemTest extends TestCase
 
         $this->assertSame(__('Open app'), $item->getLabel());
         $this->assertSame(route('mobile.home'), $item->getUrl());
-        $this->assertSame(Heroicon::OutlinedArrowLeftEndOnRectangle, $item->getIcon());
+        $this->assertSame(Heroicon::OutlinedDevicePhoneMobile, $item->getIcon());
     }
 
     public function test_member_panel_renders_open_app_in_the_user_menu(): void

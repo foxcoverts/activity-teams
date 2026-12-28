@@ -19,8 +19,11 @@ use Filament\Auth\Http\Responses\Contracts\LoginResponse as LoginResponseContrac
 use Filament\Auth\Http\Responses\Contracts\RegistrationResponse as RegistrationResponseContract;
 use Filament\Auth\Notifications\ResetPassword as FilamentResetPassword;
 use Filament\Auth\Notifications\VerifyEmail as FilamentVerifyEmail;
+use Filament\Support\Facades\FilamentIcon;
 use Filament\Support\Facades\FilamentView;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\View\TablesRenderHook;
+use Filament\View\PanelsIconAlias;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Contracts\View\View;
@@ -66,6 +69,11 @@ class AppServiceProvider extends ServiceProvider
             clear: 'qualifications:clear',
             key: 'qualifications',
         );
+
+        FilamentIcon::register([
+            PanelsIconAlias::USER_MENU_LOGOUT_BUTTON => Heroicon::OutlinedArrowRightStartOnRectangle,
+            PanelsIconAlias::WIDGETS_ACCOUNT_LOGOUT_BUTTON => Heroicon::OutlinedArrowRightStartOnRectangle,
+        ]);
 
         FilamentView::registerRenderHook(
             TablesRenderHook::CONTENT_BEFORE,

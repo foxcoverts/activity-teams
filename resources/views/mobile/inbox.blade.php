@@ -8,8 +8,8 @@
                 </p>
                 <a href="{{ $filamentUrl }}"
                     class="inline-flex items-center gap-2 text-sm font-medium text-sky-700 hover:text-sky-600 dark:text-sky-400 dark:hover:text-sky-300">
+                    <x-heroicon-o-computer-desktop class="size-5" />
                     <span>{{ __('Open on full site') }}</span>
-                    <x-heroicon-o-arrow-right-start-on-rectangle class="size-5" />
                 </a>
             </section>
         </template>
@@ -21,8 +21,8 @@
                 </p>
                 <a href="{{ $filamentUrl }}"
                     class="inline-flex items-center gap-2 text-sm font-medium text-sky-700 hover:text-sky-600 dark:text-sky-400 dark:hover:text-sky-300">
+                    <x-heroicon-o-computer-desktop class="size-5" />
                     <span>{{ __('Open on full site') }}</span>
-                    <x-heroicon-o-arrow-right-start-on-rectangle class="size-5" />
                 </a>
             </section>
         @else
@@ -66,7 +66,7 @@
                                 <x-heroicon-o-chevron-right
                                     class="mt-0.5 size-5 shrink-0 text-zinc-400 dark:text-zinc-500" />
                             @else
-                                <x-heroicon-o-arrow-right-start-on-rectangle
+                                <x-heroicon-o-arrow-top-right-on-square
                                     class="mt-0.5 size-5 shrink-0 text-zinc-400 dark:text-zinc-500" />
                             @endif
                         </a>

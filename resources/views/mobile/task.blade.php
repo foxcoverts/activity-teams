@@ -268,8 +268,8 @@
 
         <a href="{{ $filamentUrl }}"
             class="inline-flex items-center gap-2 text-sm font-medium text-sky-700 hover:text-sky-600 dark:text-sky-400 dark:hover:text-sky-300">
+            <x-heroicon-o-computer-desktop class="size-5" />
             <span>{{ __('Open on full site') }}</span>
-            <x-heroicon-o-arrow-right-start-on-rectangle class="size-5" />
         </a>
     </div>
 </x-mobile.layout>

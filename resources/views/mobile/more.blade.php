@@ -22,7 +22,7 @@
                         @endif
                         <span class="min-w-0 flex-1 truncate">{{ $row['label'] }}</span>
                         @if ($row['external'] ?? false)
-                            <x-heroicon-o-arrow-right-start-on-rectangle
+                            <x-heroicon-o-arrow-top-right-on-square
                                 class="size-5 shrink-0 text-zinc-400 dark:text-zinc-500" />
                         @else
                             <x-heroicon-o-chevron-right class="size-5 shrink-0 text-zinc-400 dark:text-zinc-500" />

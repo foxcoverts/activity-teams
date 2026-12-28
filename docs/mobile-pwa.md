@@ -72,18 +72,18 @@ flowchart TB
 
 Stay inside Laravel, Vite 8, Tailwind 4, session auth. Do **not** introduce Inertia/Vue/React for MVP unless the product owner later chooses a SPA investment.
 
-| Layer | Choice | Why |
-| --- | --- | --- |
-| **URL** | `/m/*` same origin (`auth` middleware) | Short; same session as Filament; not a subdomain for MVP |
-| **Auth** | Existing session cookie | No Sanctum/token app for MVP |
-| **UI** | Blade layouts + Vite Tailwind | Same visual system; no second CSS stack |
-| **Appearance** | More → Settings: **System / Light / Dark** (`localStorage` `mobile.appearance`; Tailwind `dark:` via `.dark` class) | Default System still follows the device; override is in-app only |
-| **Directions app** | More → Settings: **Ask every time** or one of the map apps this device can open (`localStorage` `mobile.directions`) | A device preference, kept when the viewer changes; a remembered app the device cannot open asks again |
-| **Behaviour** | Alpine.js + small `resources/js/mobile/*` modules | Push screens, offline banner, cache reads |
-| **Motion** | In-place swaps use same-document **View Transitions** when the browser supports them; full-document fallbacks still use cross-document transitions. `prefers-reduced-motion` disables both | Tab / push / back directions via `data-mobile-nav`; header + tab bar stay named so content moves |
-| **Data** | Session-authenticated JSON under **`/m/data/…`** (e.g. `/m/data/bookings`) | Warm IndexedDB; same payloads online/offline; soft pull-to-refresh. Tiny probes may stay at `/m/api/ok` |
-| **Offline** | [`public/sw.js`](../public/sw.js) precaches the `/m/offline` shell and its build assets; navigate miss → shell or fallback; IndexedDB (`resources/js/mobile/cache/*`) for booking, person and warmed task snapshots | See Slice 4 |
-| **Not for `/m`** | Filament panels, Livewire as the offline path, a separate Node BFF | Offline Livewire is the trap already rejected |
+| Layer              | Choice                                                                                                                                                                                                              | Why                                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| **URL**            | `/m/`* same origin (`auth` middleware)                                                                                                                                                                              | Short; same session as Filament; not a subdomain for MVP                                                |
+| **Auth**           | Existing session cookie                                                                                                                                                                                             | No Sanctum/token app for MVP                                                                            |
+| **UI**             | Blade layouts + Vite Tailwind                                                                                                                                                                                       | Same visual system; no second CSS stack                                                                 |
+| **Appearance**     | More → Settings: **System / Light / Dark** (`localStorage` `mobile.appearance`; Tailwind `dark:` via `.dark` class)                                                                                                 | Default System still follows the device; override is in-app only                                        |
+| **Directions app** | More → Settings: **Ask every time** or one of the map apps this device can open (`localStorage` `mobile.directions`)                                                                                                | A device preference, kept when the viewer changes; a remembered app the device cannot open asks again   |
+| **Behaviour**      | Alpine.js + small `resources/js/mobile/`* modules                                                                                                                                                                   | Push screens, offline banner, cache reads                                                               |
+| **Motion**         | In-place swaps use same-document **View Transitions** when the browser supports them; full-document fallbacks still use cross-document transitions. `prefers-reduced-motion` disables both                          | Tab / push / back directions via `data-mobile-nav`; header + tab bar stay named so content moves        |
+| **Data**           | Session-authenticated JSON under `/m/data/…` (e.g. `/m/data/bookings`)                                                                                                                                              | Warm IndexedDB; same payloads online/offline; soft pull-to-refresh. Tiny probes may stay at `/m/api/ok` |
+| **Offline**        | [`public/sw.js`](../public/sw.js) precaches the `/m/offline` shell and its build assets; navigate miss → shell or fallback; IndexedDB (`resources/js/mobile/cache/`*) for booking, person and warmed task snapshots | See Slice 4                                                                                             |
+| **Not for** `/m`   | Filament panels, Livewire as the offline path, a separate Node BFF                                                                                                                                                  | Offline Livewire is the trap already rejected                                                           |
 
 **Shell shape:** online screens stay server-rendered Blade on the shared `/m` layout. In-app GET navigation keeps that shell mounted: a top progress bar and a Loading state in `main` appear immediately, the next Blade document is fetched, and the header and main content are swapped in place. The tab bar sits after `main` in the document and stays fixed to the bottom. A failed fetch, an HTTP error, or a redirect that leaves `/m` falls back to a full document load. Menu screens (More, Account, Teams, Settings) are prefetched in the background and kept in page memory for a few minutes so they open instantly; other links start fetching when touched. Fetched HTML is never stored by the service worker or on disk, and GETs with side effects, such as opening an inbox notice, are never fetched early. The offline shell still swaps booking, person and warmed task screens client-side so offline navigation never depends on fetching new HTML. This is not a SPA: the server still renders each screen, and there is no client router or second UI stack.
 
@@ -115,21 +115,20 @@ On a phone, member and Teams pages that have an `/m` equivalent also show **Open
 
 ### Outbound from `/m` — no accidental Filament
 
-- In-app navigation, lists, buttons, and inbox opens target **`/m` URLs** (or non-app externals), never Filament panel paths by default.
+- In-app navigation, lists, buttons, and inbox opens target `/m` **URLs** (or non-app externals), never Filament panel paths by default.
 - **Intentional** escapes only: **View full site**, or explicit “Open on full site” when there is no `/m` equivalent yet.
 - **Markdown / stored HTML** rendered in `/m`: run hrefs through the map — rewrite mapped internal links to `/m`; unmapped internals become explicit full-site affordances (not silent `/teams/…` exits).
 - Same map eventually powers mail/ICS/`inboxUrl()` (phased; Filament URLs remain valid for desktop).
 
 ### Cross-client icons
 
-Rectangle = phone. **end-on = into**; **start-on = out**:
+| Affordance                 | Icon                        | Direction       |
+| ---------------------------| ----------------------------| --------------- |
+| **Open app**               | `device-phone-mobile`       | Filament → `/m` |
+| Footer: **Open full site** | `computer-desktop`          | `/m` → Filament |
+| Chevron links to full site | `arrow-top-right-on-square` | `/m` → Filament |
 
-| Affordance | Icon | Direction |
-| --- | --- | --- |
-| **Open app** (Filament → `/m`) | `arrow-left-end-on-rectangle` | In |
-| **View full site** (`/m` → Filament) | `arrow-right-start-on-rectangle` | Out |
-
-Also on More stubs / unmapped “open on full site”. Pure `/m` destinations use neither. Copy: British/member-safe (do not mention system admin on member surfaces).
+Also on More stubs / unmapped “open on full site”. Internal `/m` destinations use neither. Copy: British/member-safe (do not mention system admin on member surfaces).
 
 ## MVP (member phone core)
 
@@ -147,7 +146,7 @@ Also on More stubs / unmapped “open on full site”. Pure `/m` destinations us
 
 Today-anchored Bookings agenda with a my-rota / all filter (sticky app preference), comments read and write (done on bookings and tasks), member/assignee tasks (done), optional month grid under Bookings, profile/logbook/keys, team directory, rollcall/debrief (+ outbox), oversight directory-if-easy, then the Filament-only tail.
 
-**Rich searchable select (`select.ts`):** shipped. `<x-mobile.select>` keeps the native field as the submitted value and no-JS fallback. `resources/js/mobile/select.ts` reads the option JSON, hides the native select, shows a trigger, and opens a picker sheet with avatars, icons, tones and descriptions. Search appears when the field is `searchable` or there are more than three options. Pass key is the first form consumer.
+**Rich searchable select (**`select.ts`**):** shipped. `<x-mobile.select>` keeps the native field as the submitted value and no-JS fallback. `resources/js/mobile/select.ts` reads the option JSON, hides the native select, shows a trigger, and opens a picker sheet with avatars, icons, tones and descriptions. Search appears when the field is `searchable` or there are more than three options. Pass key is the first form consumer.
 
 **Merchandise:** not part of `/m` MVP. After this MVP lands, merch on `/m` is a separate product call; if pursued, build it in the **merch feature area**, not as an ad-hoc More stub here.
 
@@ -283,11 +282,11 @@ Target IA once the action map is largely on `/m` — detect nav behaviour now, b
 - **Appearance:** More → Settings **System / Light / Dark** (default System). Stored in `localStorage` as `mobile.appearance`; Tailwind `dark:` follows the `.dark` class on `<html>`. Design and review screens in both light and dark.
 - **Motion:** soft page enter + View Transitions between `/m` screens (push/back/tab). Honour `prefers-reduced-motion`. Filament exits stay hard navigations (no fake slide).
 - **In-app navigation:** tab, push and back keep the header and tab bar mounted, show the same progress bar and Loading state, and swap the header and `main`. Browser Back uses the same path. New screens inherit this by using the shared layout and ordinary `/m` links.
-- **Pull-to-refresh:** shell-wide. Default reloads the page; **Bookings** soft-refreshes via `GET /m/data/bookings` and re-renders the list. Extend the same pattern as other `/m/data/*` reads land.
-- **`/m/data/*`:** light read contracts for the phone client (session auth). Start with bookings rota; expand per screen rather than inventing parallel Blade-only shapes.
-- **Settings (`/m/settings`):** More → Settings — appearance and other phone-client prefs, offline warm status, and app diagnostics. Not a Filament surface; no out icon.
+- **Pull-to-refresh:** shell-wide. Default reloads the page; **Bookings** soft-refreshes via `GET /m/data/bookings` and re-renders the list. Extend the same pattern as other `/m/data/`* reads land.
+- `/m/data/*`**:** light read contracts for the phone client (session auth). Start with bookings rota; expand per screen rather than inventing parallel Blade-only shapes.
+- **Settings (**`/m/settings`**):** More → Settings — appearance and other phone-client prefs, offline warm status, and app diagnostics. Not a Filament surface; no out icon.
 - **Top bar:** Back (when stack depth > 0), title; quiet **Offline** pill when disconnected / serving cache. Prefer **pull-to-refresh** over a Reload button. Explicit retry only on dead-end offline fallback if pull isn’t available.
-- **Offline fallback:** listen for `online` / `visibilitychange`, and/or periodically probe **`/m/api/ok`** (or `/up`-style); on success, auto-navigate back to `/m` (or last intended URL). Prefer a real request over `navigator.onLine` alone. `/m/api/ok` returns the signed-in viewer id (and a CSRF token for audit sync) so a reconnect can confirm it is still the same person.
+- **Offline fallback:** listen for `online` / `visibilitychange`, and/or periodically probe `/m/api/ok` (or `/up`-style); on success, auto-navigate back to `/m` (or last intended URL). Prefer a real request over `navigator.onLine` alone. `/m/api/ok` returns the signed-in viewer id (and a CSRF token for audit sync) so a reconnect can confirm it is still the same person.
 - **Bottom tabs (≤4):** Home · **Bookings** · Inbox · More.
   - **Home** — attention + today (needs response, this week/today, debriefs due, next led, assigned tasks teaser).
   - **Bookings** — **agenda** anchored around today. Prefer continuous agenda scroll; day-by-day scrub OK earlier if continuous is costly. Not labelled “Rota”; rota-relevant default. Month grid later as a segment. Tab name **Bookings** (not “Calendar”).
@@ -382,7 +381,7 @@ Single column, same online/offline:
 
 ## Member panel → `/m` nav
 
-Rule: anything in today’s Member panel nav (or Account user-menu cluster) appears in the `/m` IA. **Tab roots are always `/m` screens**; a landing may offer a link to the matching Filament area (out icon), but the tab itself never redirects there. **More menu rows** (and nested Account/Teams rows) may Filament-exit until native. Only omit when **explicitly justified**. No silent drops.
+Rule: anything in today’s Member panel nav (or Account user-menu cluster) appears in the `/m` IA. **Tab roots are always** `/m` **screens**; a landing may offer a link to the matching Filament area (out icon), but the tab itself never redirects there. **More menu rows** (and nested Account/Teams rows) may Filament-exit until native. Only omit when **explicitly justified**. No silent drops.
 
 | Member surface | Filament | `/m` | Notes |
 | --- | --- | --- | --- |
@@ -419,7 +418,7 @@ Rule: anything in today’s Member panel nav (or Account user-menu cluster) appe
 
 ## Offline read design (today and tomorrow)
 
-- **Shell:** `GET /m/offline` is a non-personalised document (chrome, empty mount, copy, production Vite entries; no session, CSRF or user data). The service worker is registered as `sw.js?v={manifest hash}-{names hash}` (`APP_NAME` and the installed app names), so a rename re-caches its pages, precaches that document plus the `mobile.css` / `shell.ts` asset graph from `build/manifest.json`, and keeps a runtime cache of `/build/*` files. Same-origin navigations go to the network first; only a **transport failure** on `/m`, `/m/bookings`, a booking, a booking person or a warmed task serves the shell (`/m` opens the cached agenda). Everything else falls back to `/offline.html`. That page and `/site.webmanifest` are rendered by Laravel without a session, so they use the installed app name from `MOBILE_APP_NAME` / `MOBILE_APP_SHORT_NAME`. HTTP responses (login, 401/403/404/5xx) are never replaced. `/m/data/*`, `/m/api/ok`, authenticated HTML and avatars are never cached.
+- **Shell:** `GET /m/offline` is a non-personalised document (chrome, empty mount, copy, production Vite entries; no session, CSRF or user data). The service worker is registered as `sw.js?v={manifest hash}-{names hash}` (`APP_NAME` and the installed app names), so a rename re-caches its pages, precaches that document plus the `mobile.css` / `shell.ts` asset graph from `build/manifest.json`, and keeps a runtime cache of `/build/`* files. Same-origin navigations go to the network first; only a **transport failure** on `/m`, `/m/bookings`, a booking, a booking person or a warmed task serves the shell (`/m` opens the cached agenda). Everything else falls back to `/offline.html`. That page and `/site.webmanifest` are rendered by Laravel without a session, so they use the installed app name from `MOBILE_APP_NAME` / `MOBILE_APP_SHORT_NAME`. HTTP responses (login, 401/403/404/5xx) are never replaced. `/m/data/`*, `/m/api/ok`, authenticated HTML and avatars are never cached.
 - **Horizon:** a booking is warmed while its local start date ≤ tomorrow and its local end date ≥ today, in the booking’s timezone. The agenda row carries server-computed `warm_from` (local midnight the day before it starts) and `retain_until` (local midnight after the last day); the client compares instants only and rechecks on every read.
 - **Warm:** on Bookings load, pull-to-refresh, booking/person visits and reconnect: agenda → booking detail → each guest row with `can_warm` → `GET /m/data/bookings/{booking}/people/{user}` → each booking task row with `can_warm` → `GET /m/data/tasks/{id}`. Bounded concurrency; an authoritative refresh replaces (never merges) snapshots and drops missing bookings, people and revoked sections. 403/404 evicts that branch; a transport failure is not an empty agenda. Status is `complete` or `partial` (shown in More → Settings).
 - **Warm now, display later:** the server decides who may be downloaded (`BookingAttendancePolicy::warmPhone` / `warmEmergencyContact`, `BookingPersonAccess::mayWarm`). A lead and an eligible attendee may warm each other’s emergency contact the evening before; an attendee may warm an attending non-lead manager’s phone, not their emergency details. Each contact section carries `visible_from` / `visible_until`, and the offline UI withholds values (no checkbox, no `tel:` link) outside them — emergency opens at local midnight on the start date without reconnecting. Online display windows and team-manager rules are unchanged; managers have no start gate but still expire at the end of the last day.
@@ -503,7 +502,7 @@ flowchart LR
 
 Use during normal feature work (Filament and `/m`):
 
-- **Prefer existing phone-fit Filament UX on `/m`:** when building mobile screens, check Member widgets, booking rows, badges, and palette colours first; reuse or extract rather than inventing a second look. Do not port Filament resource tables into `/m` — use stacked lists / push screens instead.
+- **Prefer existing phone-fit Filament UX on** `/m`**:** when building mobile screens, check Member widgets, booking rows, badges, and palette colours first; reuse or extract rather than inventing a second look. Do not port Filament resource tables into `/m` — use stacked lists / push screens instead.
 - **Client time is a sync norm:** offline-originated events that order, expire, or conflict should carry device event time **and** send device `now` on each sync/flush for a device–server delta.
 - Prefer invokable Actions (or similar domain services) for attendance, debrief, and other on-the-day mutations; avoid Filament-only side effects a sync path cannot reuse.
 - Prefer merge-friendly write shapes (per-attendee marks with client timestamps) over “replace entire form state” where possible.

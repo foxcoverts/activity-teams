@@ -68,7 +68,7 @@
                         @if ($needs['awaitingTotal'] > $previewLimit)
                             <a href="{{ $needs['invites_url'] }}" class="{{ $link }}">
                                 {{ __('See all :count invites', ['count' => $needs['awaitingTotal']]) }}
-                                <x-heroicon-o-arrow-right-start-on-rectangle class="size-5" />
+                                <x-heroicon-o-arrow-top-right-on-square class="size-5" />
                             </a>
                         @endif
                     </div>
@@ -84,7 +84,7 @@
                         @if ($needs['maybeTotal'] > $previewLimit)
                             <a href="{{ $needs['invites_url'] }}" class="{{ $link }}">
                                 {{ __('See all invites') }}
-                                <x-heroicon-o-arrow-right-start-on-rectangle class="size-5" />
+                                <x-heroicon-o-arrow-top-right-on-square class="size-5" />
                             </a>
                         @endif
                     </div>
@@ -177,7 +177,7 @@
                                         </x-mobile.chip>
                                     @endif
                                 </div>
-                                <x-heroicon-o-arrow-right-start-on-rectangle
+                                <x-heroicon-o-arrow-top-right-on-square
                                     class="size-5 shrink-0 text-zinc-400 dark:text-zinc-500" />
                             </a>
                         </li>
