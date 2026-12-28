@@ -74,7 +74,7 @@
                 </div>
                 <span class="flex h-7 shrink-0 items-center">
                     @if ($task['external'] ?? true)
-                        <x-heroicon-o-arrow-right-start-on-rectangle
+                        <x-heroicon-o-arrow-top-right-on-square
                             class="size-5 text-zinc-400 dark:text-zinc-500" />
                     @else
                         <x-heroicon-o-chevron-right

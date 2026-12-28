@@ -16,7 +16,7 @@ class OpenAppMenuItem
     {
         return Action::make('openApp')
             ->label(__('Open app'))
-            ->icon(Heroicon::OutlinedArrowLeftEndOnRectangle)
+            ->icon(Heroicon::OutlinedDevicePhoneMobile)
             ->url(fn (): string => route('mobile.home'))
             ->sort(-1);
     }
