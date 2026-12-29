@@ -79,13 +79,16 @@ final class MobileNewsTest extends TestCase
             ->assertOk()
             ->assertSee('Wall reopens')
             ->assertSeeHtml('<strong>open</strong>')
+            ->assertSeeHtml('data-mobile-share')
             ->assertDontSeeHtml('<script>alert(1)</script>');
 
         $this->assertSame(0, $this->member->unreadNotifications()->count());
 
         $this->getJson(route('mobile.data.news.show', [$this->team, $post]))
             ->assertOk()
-            ->assertJsonPath('post.title', 'Wall reopens');
+            ->assertJsonPath('post.title', 'Wall reopens')
+            ->assertJsonPath('post.share.title', 'Wall reopens')
+            ->assertJsonPath('post.share.url', $post->memberUrl());
     }
 
     public function test_another_teams_post_and_suspended_members_are_refused(): void
