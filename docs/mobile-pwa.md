@@ -229,7 +229,7 @@ Timing: **MVP** · **Soon** · **Later** · **Filament-only**. Roles follow [sto
 | Own quals | Self list at `/m/qualifications` | **Done** |
 | My keys | Self list and key screen at `/m/keys` | **Done** |
 | Pass a key | Holder only, on the key screen; online; same `PassKeyAction` as Filament. Managers pass from the full site | **Done** |
-| News read | `/m/news`; Home teaser and inbox deep links open here | **Done** |
+| News read and share | `/m/news`; Home teaser and inbox deep links open here. Post headers share the canonical full-site URL through the shared Copy link / Send to someone sheet | **Done** |
 | Report incident | Reliably reachable on most member/teams screens; `/m` and Filament | **MVP access** (More always; prefer durable overflow). Native form can follow; Filament OK initially |
 | Notification prefs | | **Later** |
 | Feeds / Security / Your data | Sensitive or rare | **Filament-only** (rows may still appear under More → Account) |
@@ -388,7 +388,7 @@ Rule: anything in today’s Member panel nav (or Account user-menu cluster) appe
 | **Home** | Sidebar | Home tab root — member dashboard sections (Slice 5) | Never a Filament tab hop |
 | **Calendar** | Sidebar | Under Bookings (agenda first; month later) | Not a fifth tab |
 | **Bookings** | Sidebar | Bookings tab root → rota list (agenda later) | Stay on `/m` |
-| **News** | Sidebar | More → News (`/m/news`, post at `/m/news/{team}/{post}`) | Native read: live posts for the member's teams, Home teaser and news inbox notices open here; drafts leave for the full site |
+| **News** | Sidebar | More → News (`/m/news`, post at `/m/news/{team}/{post}`) | Native read and share: live posts for the member's teams, Home teaser and news inbox notices open here; post headers share the canonical full-site URL; drafts leave for the full site |
 | **Tasks** | Sidebar | More → Tasks (`/m/tasks`, task at `/m/tasks/{task}`); Home rows and All tasks; task inbox notices | Native for a member or assignee: assigned list by default, All in-scope filter, respond, complete, comments, share, calendar and related bookings. Hidden on More when `TaskPolicy::viewAny` is false |
 | **Inbox** | Personal | Inbox tab root only; tab shows the unread count | Optional Filament link on landing |
 | **My keys** | Personal | More → My keys (`/m/keys`, key at `/m/keys/{key}`) | Native for the holder: name, what it unlocks, and Pass key (to a member or the cupboard); key inbox notices open here |

@@ -63,6 +63,10 @@ final readonly class NewsPresenter
     {
         return [
             ...$this->summary($post),
+            'share' => [
+                'title' => (string) $post->title,
+                'url' => $post->memberUrl(),
+            ],
             'body_html' => MobileUrl::rewriteHtml(Str::markdown((string) $post->body, [
                 'html_input' => 'strip',
                 'allow_unsafe_links' => false,
