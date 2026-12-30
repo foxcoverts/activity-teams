@@ -18,6 +18,8 @@ use Illuminate\Support\Arr;
 
 class PreviewBookingsSeeder extends Seeder
 {
+    public const DEBRIEF_BOOKING_FIXTURE_IDENTITY = 'Preview fixture: debrief-past';
+
     public function run(): void
     {
         $climbingTeam = Team::query()->where('slug', 'climbing')->firstOrFail();
@@ -158,20 +160,40 @@ class PreviewBookingsSeeder extends Seeder
             $daveWardens->id => BookingAttendeeStatus::NeedsAction,
             $erinClimbs->id => BookingAttendeeStatus::NeedsAction,
         ]);
+
+        $pastDebriefBookingDate = Carbon::parse('2025-06-14 10:00:00', 'Europe/London');
+        $this->seedBooking($baseBookingAttributes->merge([
+            'start_at' => $pastDebriefBookingDate,
+            'end_at' => $pastDebriefBookingDate->copy()->setTime(12, 0),
+            'group_name' => 'Maple Grove Scouts',
+            'lead_instructor_notes' => self::DEBRIEF_BOOKING_FIXTURE_IDENTITY,
+            'notes' => 'x8 Young People',
+            'status' => BookingStatus::Confirmed,
+            'lead_instructor_id' => $climbingManager->id,
+        ])->all(), [
+            $bobClimbs->id => BookingAttendeeStatus::Accepted,
+            $erinClimbs->id => BookingAttendeeStatus::Accepted,
+        ], isPast: true);
     }
 
     /**
      * @param  array<string, mixed>  $attributes
      * @param  array<string, BookingAttendeeStatus>  $attendees
      */
-    private function seedBooking(array $attributes, array $attendees = []): Booking
+    private function seedBooking(array $attributes, array $attendees = [], bool $isPast = false): Booking
     {
-        $booking = Booking::query()
+        $bookingQuery = Booking::query()
             ->where('team_id', $attributes['team_id'])
             ->where('lead_instructor_notes', $attributes['lead_instructor_notes'])
-            ->where('status', '!=', BookingStatus::Cancelled->value)
-            ->whereFuture('end_at')
-            ->first();
+            ->where('status', '!=', BookingStatus::Cancelled->value);
+
+        if ($isPast) {
+            $bookingQuery->wherePast('end_at');
+        } else {
+            $bookingQuery->whereFuture('end_at');
+        }
+
+        $booking = $bookingQuery->first();
 
         if ($booking instanceof Booking) {
             return $booking;

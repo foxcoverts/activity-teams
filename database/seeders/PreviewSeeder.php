@@ -31,6 +31,7 @@ class PreviewSeeder extends Seeder
             PreviewNewsSeeder::class,
             PreviewDocumentSeeder::class,
             PreviewBookingsSeeder::class,
+            PreviewDebriefSeeder::class,
             PreviewTasksSeeder::class,
         ]);
     }
