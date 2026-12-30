@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Enums\BookingStatus;
+use App\Enums\TeamFeature;
 use App\Models\Activity;
 use App\Models\Audience;
 use App\Models\Booking;
-use App\Models\Document;
 use App\Models\Key;
 use App\Models\Lock;
 use App\Models\NewsPost;
@@ -56,22 +56,32 @@ final class PreviewSeederTest extends TestCase
         $this->assertSame(2, Team::query()->count());
         $this->assertSame(2, NewsPost::query()->count());
         $this->assertSame(9, Booking::query()->count());
-        $this->assertSame(1, Document::query()->count());
         $this->assertSame(3, Task::query()->count());
     }
 
-    public function test_preview_seeder_stores_a_sample_pdf_document(): void
+    public function test_preview_tasks_are_enabled_for_climbing_and_linked_to_their_bookings(): void
     {
         Storage::fake('local');
         $this->seed(PreviewSeeder::class);
 
-        $document = Document::query()
-            ->where('title', 'Climbing Session Safety Checklist (Preview)')
-            ->sole();
+        $climbingTeam = Team::query()->where('slug', 'climbing')->sole();
+        $this->assertTrue($climbingTeam->featureEnabled(TeamFeature::Tasks));
 
-        $this->assertSame('application/pdf', $document->file_type);
-        Storage::disk('local')->assertExists($document->file_path);
-        $this->assertSame('%PDF-1.4', substr(Storage::disk('local')->get($document->file_path), 0, 8));
+        $towerSettingBooking = Booking::query()
+            ->where('lead_instructor_notes', 'Preview fixture: tower-setting')
+            ->sole();
+        $kitInspectionBooking = Booking::query()
+            ->where('lead_instructor_notes', 'Preview fixture: kit-inspection')
+            ->sole();
+        $washHoldsTask = Task::query()->where('summary', 'Wash Climbing Holds')->sole();
+        $inspectKitTask = Task::query()->where('summary', 'Inspect Kit')->sole();
+        $foxCovertsVenue = Venue::query()->where('name', 'Fox Coverts Campsite')->sole();
+
+        $this->assertTrue($towerSettingBooking->tasks()->whereKey($washHoldsTask->getKey())->exists());
+        $this->assertTrue($kitInspectionBooking->tasks()->whereKey($inspectKitTask->getKey())->exists());
+        $this->assertSame($foxCovertsVenue->getKey(), $washHoldsTask->venue_id);
+        $this->assertSame($foxCovertsVenue->getKey(), $inspectKitTask->venue_id);
+        $this->assertSame(7, Booking::query()->whereDoesntHave('tasks')->count());
     }
 
     public function test_preview_booking_remains_at_its_original_date_when_the_next_saturday_changes(): void
