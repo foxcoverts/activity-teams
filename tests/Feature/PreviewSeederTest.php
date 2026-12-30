@@ -8,6 +8,7 @@ use App\Enums\BookingStatus;
 use App\Models\Activity;
 use App\Models\Audience;
 use App\Models\Booking;
+use App\Models\Document;
 use App\Models\Key;
 use App\Models\Lock;
 use App\Models\NewsPost;
@@ -18,6 +19,7 @@ use App\Models\User;
 use App\Models\Venue;
 use Database\Seeders\PreviewSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 final class PreviewSeederTest extends TestCase
@@ -26,6 +28,7 @@ final class PreviewSeederTest extends TestCase
 
     public function test_preview_seeder_creates_the_preview_accounts(): void
     {
+        Storage::fake('local');
         $this->seed(PreviewSeeder::class);
 
         $this->assertTrue(User::query()->where('email', 'johnny.admin@example.com')->where('is_system_admin', true)->exists());
@@ -39,6 +42,7 @@ final class PreviewSeederTest extends TestCase
 
     public function test_preview_seeder_can_run_again_without_duplicating_records(): void
     {
+        Storage::fake('local');
         $this->seed(PreviewSeeder::class);
         $this->seed(PreviewSeeder::class);
 
@@ -52,11 +56,27 @@ final class PreviewSeederTest extends TestCase
         $this->assertSame(2, Team::query()->count());
         $this->assertSame(2, NewsPost::query()->count());
         $this->assertSame(9, Booking::query()->count());
+        $this->assertSame(1, Document::query()->count());
         $this->assertSame(3, Task::query()->count());
+    }
+
+    public function test_preview_seeder_stores_a_sample_pdf_document(): void
+    {
+        Storage::fake('local');
+        $this->seed(PreviewSeeder::class);
+
+        $document = Document::query()
+            ->where('title', 'Climbing Session Safety Checklist (Preview)')
+            ->sole();
+
+        $this->assertSame('application/pdf', $document->file_type);
+        Storage::disk('local')->assertExists($document->file_path);
+        $this->assertSame('%PDF-1.4', substr(Storage::disk('local')->get($document->file_path), 0, 8));
     }
 
     public function test_preview_booking_remains_at_its_original_date_when_the_next_saturday_changes(): void
     {
+        Storage::fake('local');
         $this->travelTo('2026-12-25 10:00:00');
         $this->seed(PreviewSeeder::class);
 
@@ -78,6 +98,7 @@ final class PreviewSeederTest extends TestCase
 
     public function test_preview_booking_is_recreated_after_its_previous_date_passes_without_changing_history(): void
     {
+        Storage::fake('local');
         $this->travelTo('2026-12-25 10:00:00');
         $this->seed(PreviewSeeder::class);
 
@@ -105,6 +126,7 @@ final class PreviewSeederTest extends TestCase
 
     public function test_cancelled_future_preview_booking_does_not_block_a_replacement(): void
     {
+        Storage::fake('local');
         $this->travelTo('2026-12-25 10:00:00');
         $this->seed(PreviewSeeder::class);
 
@@ -127,6 +149,7 @@ final class PreviewSeederTest extends TestCase
 
     public function test_preview_seeder_duplicates_expired_qualifications(): void
     {
+        Storage::fake('local');
         $this->travelTo('2026-01-01');
         $this->seed(PreviewSeeder::class);
 
@@ -142,6 +165,7 @@ final class PreviewSeederTest extends TestCase
 
     public function test_preview_annual_booking_moves_to_next_occurrence_after_its_date_passes(): void
     {
+        Storage::fake('local');
         $this->travelTo('2027-03-01 15:00:00');
 
         $this->seed(PreviewSeeder::class);
