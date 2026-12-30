@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Enums\BookingStatus;
 use App\Models\Activity;
 use App\Models\Audience;
 use App\Models\Booking;
@@ -54,6 +55,76 @@ final class PreviewSeederTest extends TestCase
         $this->assertSame(3, Task::query()->count());
     }
 
+    public function test_preview_booking_remains_at_its_original_date_when_the_next_saturday_changes(): void
+    {
+        $this->travelTo('2026-12-25 10:00:00');
+        $this->seed(PreviewSeeder::class);
+
+        $booking = Booking::query()->where('lead_instructor_notes', 'Preview fixture: scouts-saturday')->sole();
+        $originalStart = $booking->start_at->toDateTimeString();
+
+        $this->assertSame('Maple Grove Scouts', $booking->group_name);
+
+        $this->travelTo('2026-12-26 09:00:00');
+        $this->seed(PreviewSeeder::class);
+
+        $this->assertSame(
+            1,
+            Booking::query()->where('lead_instructor_notes', 'Preview fixture: scouts-saturday')->count(),
+        );
+        $this->assertSame($booking->id, $booking->fresh()->id);
+        $this->assertSame($originalStart, $booking->fresh()->start_at->toDateTimeString());
+    }
+
+    public function test_preview_booking_is_recreated_after_its_previous_date_passes_without_changing_history(): void
+    {
+        $this->travelTo('2026-12-25 10:00:00');
+        $this->seed(PreviewSeeder::class);
+
+        $pastBooking = Booking::query()->where('lead_instructor_notes', 'Preview fixture: scouts-saturday')->sole();
+        $pastBooking->forceFill([
+            'start_at' => now()->subWeeks(2),
+            'end_at' => now()->subWeeks(2)->addHours(2),
+        ])->save();
+        $historicalStart = $pastBooking->start_at->toDateTimeString();
+        $historicalEnd = $pastBooking->end_at->toDateTimeString();
+
+        $this->travelTo('2027-01-10 10:00:00');
+        $this->seed(PreviewSeeder::class);
+
+        $this->assertSame(2, Booking::query()->where('lead_instructor_notes', 'Preview fixture: scouts-saturday')->count());
+        $this->assertSame($historicalStart, $pastBooking->fresh()->start_at->toDateTimeString());
+        $this->assertSame($historicalEnd, $pastBooking->fresh()->end_at->toDateTimeString());
+        $replacement = Booking::query()
+            ->where('lead_instructor_notes', 'Preview fixture: scouts-saturday')
+            ->whereKeyNot($pastBooking->id)
+            ->sole();
+
+        $this->assertSame('2027-01-16 10:00:00', $replacement->start_at->toDateTimeString());
+    }
+
+    public function test_cancelled_future_preview_booking_does_not_block_a_replacement(): void
+    {
+        $this->travelTo('2026-12-25 10:00:00');
+        $this->seed(PreviewSeeder::class);
+
+        $cancelledBooking = Booking::query()->where('lead_instructor_notes', 'Preview fixture: scouts-saturday')->sole();
+        $cancelledBooking->forceFill(['status' => BookingStatus::Cancelled])->save();
+
+        $this->seed(PreviewSeeder::class);
+
+        $this->assertSame(2, Booking::query()->where('lead_instructor_notes', 'Preview fixture: scouts-saturday')->count());
+        $this->assertSame(BookingStatus::Cancelled, $cancelledBooking->fresh()->status);
+        $this->assertNotSame(
+            BookingStatus::Cancelled,
+            Booking::query()
+                ->where('lead_instructor_notes', 'Preview fixture: scouts-saturday')
+                ->whereKeyNot($cancelledBooking->id)
+                ->sole()
+                ->status,
+        );
+    }
+
     public function test_preview_seeder_duplicates_expired_qualifications(): void
     {
         $this->travelTo('2026-01-01');
@@ -69,17 +140,21 @@ final class PreviewSeederTest extends TestCase
         $this->assertSame(14, Qualification::query()->count());
     }
 
-    public function test_preview_bookings_keep_this_years_march_date_on_the_afternoon_of_1_march(): void
+    public function test_preview_annual_booking_moves_to_next_occurrence_after_its_date_passes(): void
     {
         $this->travelTo('2027-03-01 15:00:00');
 
         $this->seed(PreviewSeeder::class);
 
-        $this->assertTrue(
-            Booking::query()
-                ->where('activity_label', 'Tower Setting')
-                ->whereDate('start_at', '2027-02-27')
-                ->exists(),
+        $towerSettingBooking = Booking::query()->where('activity_label', 'Tower Setting')->sole();
+        $kitInspectionBooking = Booking::query()->where('activity_label', 'Kit Inspection')->sole();
+
+        $this->assertSame('2028-02-26', $towerSettingBooking->start_at->toDateString());
+        $this->assertNull($towerSettingBooking->group_name);
+        $this->assertNull($kitInspectionBooking->group_name);
+        $this->assertSame(
+            '2028-03-01 10:00:00',
+            Task::query()->where('summary', 'Wash Climbing Holds')->sole()->due_at->toDateTimeString(),
         );
     }
 }

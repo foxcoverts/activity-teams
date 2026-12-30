@@ -54,10 +54,6 @@ class PreviewSeeder extends Seeder
 
     const REQUIRES_CWI_ABSEIL = ['kind' => 'mountain_training', 'criteria' => ['award' => 'Climbing Wall Instructor (Abseil)']];
 
-    const BOOKING_QUERY_ATTRIBUTES = ['team_id', 'activity_id', 'audience_id', 'venue_id', 'start_at', 'end_at', 'timezone'];
-
-    const BOOKING_CONFIRMED_ATTRIBUTES = ['status', 'lead_instructor_id'];
-
     /**
      * Run the database seeds.
      */
@@ -305,8 +301,10 @@ EOS,
 
         // TODO: documents
 
-        $date1stMarch = $this->nextAnnualDate(3, 1);
-        $date31stJanuary = $this->nextAnnualDate(1, 31);
+        $towerSettingDate = $this->nextAnnualBookingDate(3, 1);
+        $kitInspectionDate = $this->nextAnnualBookingDate(1, 31);
+        $date1stMarch = $towerSettingDate->copy()->setDate($towerSettingDate->year, 3, 1);
+        $date31stJanuary = $kitInspectionDate->copy()->setDate($kitInspectionDate->year, 1, 31);
 
         // tasks
         $washHoldsTask = $this->seedTask([
@@ -349,8 +347,9 @@ EOS,
             'activity_id' => $climbingAccessActivity->id,
             'activity_label' => 'Kit Inspection',
             'audience_id' => $audiences['team']->id,
-            'start_at' => $date31stJanuary->copy()->previous(Carbon::SATURDAY)->setTime(9, 0),
-            'end_at' => $date31stJanuary->copy()->previous(Carbon::SATURDAY)->setTime(15, 0),
+            'lead_instructor_notes' => 'Preview fixture: kit-inspection',
+            'start_at' => $kitInspectionDate,
+            'end_at' => $kitInspectionDate->copy()->setTime(15, 0),
             'status' => BookingStatus::Confirmed,
             'lead_instructor_id' => $climbingManager->id,
         ])->all(), [
@@ -361,8 +360,9 @@ EOS,
 
         $this->seedBooking($baseBookingAttributes->merge([
             'activity_label' => 'Tower Setting',
-            'start_at' => $date1stMarch->copy()->previous(Carbon::SATURDAY)->setTime(9, 0),
-            'end_at' => $date1stMarch->copy()->previous(Carbon::SATURDAY)->setTime(15, 0),
+            'lead_instructor_notes' => 'Preview fixture: tower-setting',
+            'start_at' => $towerSettingDate,
+            'end_at' => $towerSettingDate->copy()->setTime(15, 0),
             'status' => BookingStatus::Confirmed,
             'lead_instructor_id' => $climbingManager->id,
         ])->all(), [
@@ -376,7 +376,8 @@ EOS,
         $saturdayScoutsBooking = $this->seedBooking($baseBookingAttributes->merge([
             'start_at' => now()->next(Carbon::SATURDAY)->setTime(10, 0),
             'end_at' => now()->next(Carbon::SATURDAY)->setTime(12, 0),
-            'group_name' => '1st Anytown Scouts',
+            'group_name' => 'Maple Grove Scouts',
+            'lead_instructor_notes' => 'Preview fixture: scouts-saturday',
             'notes' => 'x8 Young People',
             'status' => BookingStatus::Confirmed,
             'lead_instructor_id' => $climbingManager->id,
@@ -388,7 +389,8 @@ EOS,
         $saturdayCubsBooking = $this->seedBooking($baseBookingAttributes->merge([
             'start_at' => now()->next(Carbon::SATURDAY)->setTime(13, 0),
             'end_at' => now()->next(Carbon::SATURDAY)->setTime(15, 0),
-            'group_name' => '2nd Anytown Cubs',
+            'group_name' => 'Fernleigh Cubs',
+            'lead_instructor_notes' => 'Preview fixture: cubs-saturday',
             'notes' => 'x24 Young People',
             'status' => BookingStatus::Confirmed,
             'lead_instructor_id' => $climbingManager->id,
@@ -400,7 +402,8 @@ EOS,
         $sundayScoutsBooking = $this->seedBooking($baseBookingAttributes->merge([
             'start_at' => now()->next(Carbon::SATURDAY)->addDay()->setTime(10, 0),
             'end_at' => now()->next(Carbon::SATURDAY)->addDay()->setTime(12, 0),
-            'group_name' => '1st Anytown Scouts',
+            'group_name' => 'Maple Grove Scouts',
+            'lead_instructor_notes' => 'Preview fixture: scouts-sunday',
             'notes' => 'x8 Young People',
         ])->all(), [
             $climbingManager->id => BookingAttendeeStatus::Declined,
@@ -415,6 +418,8 @@ EOS,
         $this->seedBooking($baseBookingAttributes->merge([
             'start_at' => now()->next(Carbon::SATURDAY)->setTime(10, 0)->addWeeks(2),
             'end_at' => now()->next(Carbon::SATURDAY)->setTime(12, 0)->addWeeks(2),
+            'group_name' => 'Ashdown Scouts',
+            'lead_instructor_notes' => 'Preview fixture: session-two-weeks-out',
             'status' => BookingStatus::Confirmed,
             'lead_instructor_id' => $climbingManager->id,
         ])->all(), [
@@ -425,6 +430,8 @@ EOS,
         $this->seedBooking($baseBookingAttributes->merge([
             'start_at' => now()->next(Carbon::SATURDAY)->setTime(10, 0)->addWeeks(4),
             'end_at' => now()->next(Carbon::SATURDAY)->setTime(12, 0)->addWeeks(4),
+            'group_name' => 'Cedarfield Scouts',
+            'lead_instructor_notes' => 'Preview fixture: session-four-weeks-out',
             'status' => BookingStatus::Confirmed,
             'lead_instructor_id' => $erinClimbs->id,
         ])->all(), [
@@ -435,6 +442,8 @@ EOS,
         $this->seedBooking($baseBookingAttributes->merge([
             'start_at' => now()->next(Carbon::SATURDAY)->setTime(10, 0)->addWeeks(8),
             'end_at' => now()->next(Carbon::SATURDAY)->setTime(12, 0)->addWeeks(8),
+            'group_name' => 'Oakbridge Cubs',
+            'lead_instructor_notes' => 'Preview fixture: session-eight-weeks-out',
             'status' => BookingStatus::Tentative,
             'lead_instructor_id' => $climbingManager->id,
         ])->all(), [
@@ -445,6 +454,8 @@ EOS,
         $this->seedBooking($baseBookingAttributes->merge([
             'start_at' => now()->next(Carbon::SATURDAY)->setTime(10, 0)->addWeeks(12),
             'end_at' => now()->next(Carbon::SATURDAY)->setTime(12, 0)->addWeeks(12),
+            'group_name' => 'Birchwood Scouts',
+            'lead_instructor_notes' => 'Preview fixture: session-twelve-weeks-out',
             'status' => BookingStatus::Tentative,
         ])->all(), [
             $climbingManager->id => BookingAttendeeStatus::NeedsAction,
@@ -738,9 +749,19 @@ EOS,
      */
     private function seedBooking(array $attributes, array $attendees = [], array $tasks = []): Booking
     {
-        $booking = Booking::query()->firstOrCreate(
-            Arr::only($attributes, self::BOOKING_QUERY_ATTRIBUTES),
-            Arr::except($attributes, [...self::BOOKING_QUERY_ATTRIBUTES, ...self::BOOKING_CONFIRMED_ATTRIBUTES])
+        $booking = Booking::query()
+            ->where('team_id', $attributes['team_id'])
+            ->where('lead_instructor_notes', $attributes['lead_instructor_notes'])
+            ->where('status', '!=', BookingStatus::Cancelled->value)
+            ->whereFuture('end_at')
+            ->first();
+
+        if ($booking instanceof Booking) {
+            return $booking;
+        }
+
+        $booking = Booking::query()->create(
+            Arr::except($attributes, ['status', 'lead_instructor_id'])
         );
         if (isset($attributes['lead_instructor_id']) && is_string($attributes['lead_instructor_id'])) {
             $attendees[$attributes['lead_instructor_id']] = BookingAttendeeStatus::Accepted;
@@ -761,14 +782,14 @@ EOS,
                     break;
                 }
             case BookingStatus::Cancelled:
-                $booking->update(Arr::only($attributes, self::BOOKING_CONFIRMED_ATTRIBUTES));
+                $booking->update(Arr::only($attributes, ['status', 'lead_instructor_id']));
                 break;
         }
 
         return $booking;
     }
 
-    private function nextAnnualDate(int $month, int $day): Carbon
+    private function nextAnnualBookingDate(int $month, int $day): Carbon
     {
         $today = today();
         $date = $today->copy()->setDate($today->year, $month, $day);
@@ -777,6 +798,12 @@ EOS,
             $date->addYear();
         }
 
-        return $date;
+        $bookingDate = $date->copy()->previous(Carbon::SATURDAY)->setTime(9, 0);
+
+        if ($bookingDate->copy()->setTime(15, 0)->lte(now())) {
+            $bookingDate = $date->addYear()->previous(Carbon::SATURDAY)->setTime(9, 0);
+        }
+
+        return $bookingDate;
     }
 }
