@@ -285,6 +285,34 @@
             @endif
         @endif
 
+        @if ($canConfirmAttendance || $canCompleteDebrief)
+            <section class="space-y-3">
+                <h2 class="text-sm font-semibold text-zinc-950 dark:text-white">{{ __('On the day') }}</h2>
+                <div class="grid gap-2">
+                    @if ($canConfirmAttendance)
+                        <a href="{{ route('mobile.booking.rollcall', $booking) }}" data-mobile-nav="push"
+                            class="flex items-center justify-between gap-3 rounded-xl border border-zinc-950/5 bg-white px-4 py-3 text-sm font-semibold text-zinc-950 transition-colors hover:bg-zinc-50 dark:border-white/10 dark:bg-zinc-900 dark:text-white dark:hover:bg-white/5">
+                            <span class="flex items-center gap-2">
+                                <x-heroicon-o-clipboard-document-check class="size-5 text-sky-600 dark:text-sky-400" />
+                                {{ __('Confirm attendees') }}
+                            </span>
+                            <x-heroicon-o-chevron-right class="size-5 text-zinc-400 dark:text-zinc-500" />
+                        </a>
+                    @endif
+                    @if ($canCompleteDebrief)
+                        <a href="{{ route('mobile.booking.debrief', $booking) }}" data-mobile-nav="push"
+                            class="flex items-center justify-between gap-3 rounded-xl border border-zinc-950/5 bg-white px-4 py-3 text-sm font-semibold text-zinc-950 transition-colors hover:bg-zinc-50 dark:border-white/10 dark:bg-zinc-900 dark:text-white dark:hover:bg-white/5">
+                            <span class="flex items-center gap-2">
+                                <x-heroicon-o-document-check class="size-5 text-emerald-600 dark:text-emerald-400" />
+                                {{ __('Complete debrief') }}
+                            </span>
+                            <x-heroicon-o-chevron-right class="size-5 text-zinc-400 dark:text-zinc-500" />
+                        </a>
+                    @endif
+                </div>
+            </section>
+        @endif
+
         @if ($canSeeGuestList && is_array($detail['guest_list']))
             <section class="space-y-3">
                 <h2 class="text-sm font-semibold text-zinc-950 dark:text-white">

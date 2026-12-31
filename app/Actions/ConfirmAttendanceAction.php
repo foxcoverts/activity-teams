@@ -7,6 +7,7 @@ use App\Enums\PastBookingAttendeeStatus;
 use App\Models\Booking;
 use App\Models\BookingAttendance;
 use App\Models\User;
+use App\Support\BookingRollcall;
 use App\Support\DeclinedSessions;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -66,6 +67,12 @@ class ConfirmAttendanceAction
                     if (! $attendee instanceof User) {
                         throw ValidationException::withMessages([
                             'marks' => __('This person could not be found.'),
+                        ]);
+                    }
+
+                    if (! BookingRollcall::mayAddTeamMember($booking, $attendee)) {
+                        throw ValidationException::withMessages([
+                            'marks' => __('This person is not eligible to be added to this booking.'),
                         ]);
                     }
 

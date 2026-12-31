@@ -5,6 +5,7 @@
     'selected' => null,
     'placeholder' => null,
     'searchable' => false,
+    'required' => true,
     'error' => null,
 ])
 
@@ -21,7 +22,7 @@
         {{ $label }}
     </label>
     <div class="relative">
-        <select id="{{ $id }}" name="{{ $name }}" required
+        <select id="{{ $id }}" name="{{ $name }}" @required($required)
             @if ($error) aria-invalid="true" aria-describedby="{{ $id }}-error" @endif
             class="block w-full appearance-none rounded-lg border border-zinc-950/10 bg-white py-2.5 pr-10 pl-3 text-sm text-zinc-950 focus:border-sky-600 focus:ring-2 focus:ring-sky-600/20 focus:outline-none disabled:opacity-60 dark:border-white/10 dark:bg-zinc-900 dark:text-white">
             @if (filled($placeholder))

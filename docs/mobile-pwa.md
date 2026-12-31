@@ -13,7 +13,7 @@ Design reference for the **dedicated mobile PWA** at `/m`, separate from the Fil
 | **Booking parity** (attendee and lead reads on the booking screen) | In progress — see [Booking screen parity](#booking-screen-parity-data). Slice 1 shipped: Under 18 and Parent on guest rows and the completed debrief. Slice 2: Directions with a choice of map app. Slice 3: the header Share sheet (link and calendar). Slice 4: comments read, post, edit and remove. Slice 5: related bookings, booking tasks, and opening a warmed booking's tasks offline. Slice 6: cached weather in Facts, and the member-audience Recent activity timeline. |
 | **Member reads** (News, Qualifications, My keys + Pass key) | Done — native `/m` screens with `/m/data` routes, online only; their Filament URLs map to `/m`. |
 | **Tasks** (member list, respond, complete, comments) | Done for member and assignee flows — see [Task screen](#task-screen). The list defaults to assignments and can show all in-scope tasks. Related bookings are on the task screen. Manager create/edit/assign stay on the full site. A task attached to a warmed booking can be opened offline; `/m/tasks` still needs a connection. |
-| **After MVP** (agenda filter, calendar, profile, team directory, rollcall / debrief) | See [After MVP](#after-mvp) and [Beyond MVP](#beyond-mvp--tiered-cache-and-write-outbox). |
+| **After MVP** (agenda filter, calendar, profile, team directory, rollcall / debrief) | Rollcall and debrief are online on `/m`; their offline write outbox remains future work. See [After MVP](#after-mvp) and [Beyond MVP](#beyond-mvp--tiered-cache-and-write-outbox). |
 
 ## Product decision
 
@@ -245,14 +245,14 @@ Timing: **MVP** · **Soon** · **Later** · **Filament-only**. Roles follow [sto
 | Who has the keys today | Key holders group under the guest list for the lead or a team manager: attending key holders with the keys they hold, or a warning when none. Names open the person screen. The full Keys breakdown stays on the full site | **Done** |
 | Lead notes read | | **Done** |
 | Weather forecast | Same cached line as the attendee; lead notes changes appear on Recent activity | **Done** |
-| Confirm attendees (rollcall) | Online first | **Soon** · offline outbox **Soon** |
-| Complete debrief | Online; no overnight offline compose | **Soon** · outbox **Soon** |
+| Confirm attendees (rollcall) | Standalone online form; shared rollcall form is also used in debrief | Online **Done** · offline outbox **Soon** |
+| Complete debrief | Online form with operating hours, participant numbers, weather, notes, eligible equipment and embedded rollcall; no overnight offline compose | Online **Done** · offline outbox **Soon** |
 
 ### Manager (`manages($team)`)
 
 | Action | Notes | When |
 | --- | --- | --- |
-| Same on-the-day as lead | Rollcall / debrief / roster / contact | **Soon** (with lead) |
+| Same on-the-day as lead | Rollcall and debrief online; roster / contact | Actions online **Done** · offline outbox **Soon** |
 | Manager home triage | Outstanding debriefs, needs lead/staffing | **Soon** |
 | Team member directory (read) | Names/avatars; powers rollcall search later | **Soon** |
 | Guest list manage | Dense multi-select Filament; single-person Later on `/m` | **Later** `/m` · bulk **Filament-only** |
@@ -449,7 +449,7 @@ Design kept from the earlier Filament-layer note so on-the-day work does not pai
 
 **Read:** today’s bookings; attendees + contacts ([US-18](stories/US-18-lead-instructor-contact-access.md) / [US-19](stories/US-19-participant-lead-contact-access.md) + [US-58](stories/US-58-personal-data-viewing-acknowledgement.md)); quals and keys ([US-52](stories/US-52-lead-instructor-session-roster.md)); tasks, related bookings, comments ([US-22](stories/US-22-task-management.md), [US-37](stories/US-37-related-bookings-multi-day.md), [US-40](stories/US-40-booking-commenting-threads.md)). Tap-through from a warmed booking fetches `/m/data/tasks/{id}` from each booking task row’s `data_url` and stores the task snapshot by id, kept while a parent booking is still in the today/tomorrow horizon. See [Task screen](#task-screen).
 
-**Write:** rollcall (`ConfirmAttendanceAction`); debrief (`CompleteDebriefAction`); delayed flush; consolidate differing pending PATCHes before flush.
+**Online write:** rollcall (`ConfirmAttendanceAction`) and debrief (`CompleteDebriefAction`) are available on `/m`. **Offline write:** delayed flush and consolidation of differing pending PATCHes remain future work.
 
 ### Team-member cache
 

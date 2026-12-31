@@ -100,7 +100,7 @@ These show up next to roles in UI and stories — do not treat them as the same 
 - [US-10 Lead Instructor Availability Change & Resignation Workflow](US-10-lead-instructor-resignation.md) — `done`
 - [US-11 Lead Instructor Assignment Notifications](US-11-lead-instructor-assignment-notifications.md) — `done`
 - [US-52 Lead Instructor Session Roster](US-52-lead-instructor-session-roster.md) — `done`
-- [US-99 Lead Instructor on the Day](US-99-lead-instructor-on-the-day.md) — `partial`
+- [US-99 Lead Instructor on the Day](US-99-lead-instructor-on-the-day.md) — `done`
 - [US-25 Historical Roster & Response Transparency](US-25-historical-roster-transparency.md) — `done`
 - [US-53 Re-invite After Declined Session Changes](US-53-reinvite-after-declined-session-changes.md) — `done`
 - [US-26 Filterable Roster Additions & Batch Management](US-26-filterable-roster-additions.md) — `done`
