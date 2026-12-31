@@ -208,14 +208,14 @@ Timing: **MVP** · **Soon** · **Later** · **Filament-only**. Roles follow [sto
 
 | Action | Notes | When |
 | --- | --- | --- |
-| Auth (login / session) | Shared with Filament | **MVP** |
-| Home | Today, upcoming, needs response, led-next | **MVP** |
-| Booking list / detail | Facts, guest list as policy allows | **MVP** |
-| Respond (accept / maybe / decline) | Incl. lead step-down confirm | **MVP** |
-| Person / contact (US-19) | Lead (+ attending manager phone); local US-58 | **MVP** |
-| Offline read (today and tomorrow) | Same booking/person UI from cache; writes disabled | **MVP** |
-| View full site | Escape to Filament in browser | **MVP** |
-| Inbox (list / open) | Deep links into `/m` bookings when migrated | **MVP** |
+| Auth (login / session) | Shared with Filament | **Done** |
+| Home | Today, upcoming, needs response, led-next | **Done** |
+| Booking list / detail | Facts, guest list as policy allows | **Done** |
+| Respond (accept / maybe / decline) | Incl. lead step-down confirm | **Done** |
+| Person / contact (US-19) | Lead (+ attending manager phone); local US-58 | **Done** |
+| Offline read (today and tomorrow) | Same booking/person UI from cache; writes disabled | **Done** |
+| View full site | Escape to Filament in browser | **Done** |
+| Inbox (list / open) | Deep links into `/m` bookings when migrated | **Done** |
 | Comments read | Collapsed section on the booking; same visibility and Lead / Manager labels as the full site; `?comment=` opens that row | **Done** |
 | Comments post | Online; edit and remove own comments (and a manager can remove). Restore stays on the full site | **Done** |
 | Related bookings / booking tasks | Read; open in `/m`; complete from a booking task row | **Done** |
@@ -230,7 +230,7 @@ Timing: **MVP** · **Soon** · **Later** · **Filament-only**. Roles follow [sto
 | My keys | Self list and key screen at `/m/keys` | **Done** |
 | Pass a key | Holder only, on the key screen; online; same `PassKeyAction` as Filament. Managers pass from the full site | **Done** |
 | News read and share | `/m/news`; Home teaser and inbox deep links open here. Post headers share the canonical full-site URL through the shared Copy link / Send to someone sheet | **Done** |
-| Report incident | Reliably reachable on most member/teams screens; `/m` and Filament | **MVP access** (More always; prefer durable overflow). Native form can follow; Filament OK initially |
+| Report incident | Reliably reachable on most member/teams screens; `/m` and Filament | **Done** (More always; prefer durable overflow). Native form can follow; Filament OK initially |
 | Notification prefs | | **Later** |
 | Feeds / Security / Your data | Sensitive or rare | **Filament-only** (rows may still appear under More → Account) |
 | Help / tours | Only if `/m`-specific tours | **Omit** until then |
@@ -239,11 +239,11 @@ Timing: **MVP** · **Soon** · **Later** · **Filament-only**. Roles follow [sto
 
 | Action | Notes | When |
 | --- | --- | --- |
-| Next led / debriefs due | Home affordances | **MVP** / **Soon** |
-| Roster + quals/keys ([US-52](stories/US-52-lead-instructor-session-roster.md)) | Guest list enrichment | **MVP** read · offline **MVP** where warmed |
-| Participant contact ([US-18](stories/US-18-lead-instructor-contact-access.md)) | Phone/emergency + [US-58](stories/US-58-personal-data-viewing-acknowledgement.md) | **MVP** online · offline **MVP** where warmed and authorised |
+| Next led / debriefs due | Home affordances | **Done** |
+| Roster + quals/keys ([US-52](stories/US-52-lead-instructor-session-roster.md)) | Guest list enrichment | **Done** |
+| Participant contact ([US-18](stories/US-18-lead-instructor-contact-access.md)) | Phone/emergency + [US-58](stories/US-58-personal-data-viewing-acknowledgement.md) | **Done** |
 | Who has the keys today | Key holders group under the guest list for the lead or a team manager: attending key holders with the keys they hold, or a warning when none. Names open the person screen. The full Keys breakdown stays on the full site | **Done** |
-| Lead notes read | | **MVP** / **Soon** |
+| Lead notes read | | **Done** |
 | Weather forecast | Same cached line as the attendee; lead notes changes appear on Recent activity | **Done** |
 | Confirm attendees (rollcall) | Online first | **Soon** · offline outbox **Soon** |
 | Complete debrief | Online; no overnight offline compose | **Soon** · outbox **Soon** |
@@ -266,7 +266,7 @@ Timing: **MVP** · **Soon** · **Later** · **Filament-only**. Roles follow [sto
 
 | Action | Notes | When |
 | --- | --- | --- |
-| View full site → Admin | Default for almost all admin | **MVP** |
+| View full site → Admin | Default for almost all admin | **Done** |
 | Global user directory (read) | Maybe later on same primitives as team directory | **Later** or **Filament-only** |
 | Break-glass / catalog / mail | | **Filament-only** |
 | Booking/rollcall/debrief as admin-only | Still needs `manages` / lead — do not special-case in `/m` | N/A |
