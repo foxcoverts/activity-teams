@@ -375,7 +375,7 @@ return [
     |
     */
     'post_migrate' => [
-        'ide-helper:models --write --reset --no-interaction',
+        'ide-helper:models --write --no-interaction',
     ],
 
 ];

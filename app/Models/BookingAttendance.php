@@ -40,9 +40,9 @@ use Illuminate\Support\Str;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|BookingAttendance newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|BookingAttendance query()
  *
- * @mixin \Eloquent
- *
  * @phpstan-consistent-constructor
+ *
+ * @mixin \Eloquent
  */
 #[Fillable([
     'status',

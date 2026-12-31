@@ -25,6 +25,8 @@ trait HasUid
             return null;
         }
 
-        return static::query()->find($parts[1] ?? null);
+        $model = static::query()->find($parts[1] ?? null);
+
+        return $model instanceof static ? $model : null;
     }
 }

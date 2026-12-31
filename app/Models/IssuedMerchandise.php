@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
+use Illuminate\Support\Carbon;
 
 /**
  * @property IssuedMerchandiseSource $source
@@ -25,6 +26,15 @@ use Illuminate\Database\Eloquent\Relations\HasOneThrough;
  * @method static Builder<static>|IssuedMerchandise newModelQuery()
  * @method static Builder<static>|IssuedMerchandise newQuery()
  * @method static Builder<static>|IssuedMerchandise query()
+ *
+ * @property string $id
+ * @property string $team_id
+ * @property string $user_id
+ * @property string $merchandise_item_variant_id
+ * @property Carbon $issued_on
+ * @property string|null $note
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  *
  * @mixin \Eloquent
  */
