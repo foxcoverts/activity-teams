@@ -841,7 +841,7 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
         $query->orderBy('name');
     }
 
-    public function hasAcknowledgedPersonalData(User $subject, PersonalDataSection $section): bool
+    public function hasAcknowledgedPersonalData(self $subject, PersonalDataSection $section): bool
     {
         if ($this->is($subject)) {
             return true;

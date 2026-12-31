@@ -278,7 +278,7 @@ class NewsPost extends Model
         $this->forceFill(['notified_at' => now()])->save();
     }
 
-    private static function uniqueSlugFor(NewsPost $newsPost, string $base): string
+    private static function uniqueSlugFor(self $newsPost, string $base): string
     {
         $slug = $base !== '' ? $base : 'post';
         $suffix = 1;

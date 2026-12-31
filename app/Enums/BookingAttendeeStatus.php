@@ -71,7 +71,7 @@ enum BookingAttendeeStatus: string implements HasColor, HasIcon, HasLabel
         return [self::NeedsAction, self::Tentative];
     }
 
-    public function isSame(BookingAttendeeStatus|PastBookingAttendeeStatus|string|null $other): bool
+    public function isSame(self|PastBookingAttendeeStatus|string|null $other): bool
     {
         if ($other === null) {
             return false;
@@ -80,7 +80,7 @@ enum BookingAttendeeStatus: string implements HasColor, HasIcon, HasLabel
         return $this->value === (is_string($other) ? $other : $other->value);
     }
 
-    public function compare(BookingAttendeeStatus|PastBookingAttendeeStatus $other): int
+    public function compare(self|PastBookingAttendeeStatus $other): int
     {
         return $this->rank() <=> $other->rank();
     }
