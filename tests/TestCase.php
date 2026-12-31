@@ -58,9 +58,7 @@ abstract class TestCase extends BaseTestCase
         $result = parent::actingAs($user, $guard);
 
         if (Filament::getCurrentPanel()?->getId() === 'teams') {
-            $team = $user->managedTeams()->first();
-
-            $team ??= $user->teams()->first();
+            $team = $user->managedTeams()->first() ?? $user->teams()->first();
 
             if ($team === null && $user->isSystemAdmin()) {
                 $team = Team::query()->first();
