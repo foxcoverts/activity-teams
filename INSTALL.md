@@ -57,7 +57,7 @@ With the default Compose ports:
 
 - With an empty database, the first person can register.
 - Later accounts come from team or oversight / system-admin invitations.
-- Optional demo seed: `vendor/bin/sail artisan migrate --seed` creates `leader@example.com` / `password` (system admin and manager of a Climbing team).
+- Optional demo seed: `vendor/bin/sail artisan migrate:fresh --seed --seeder=PreviewSeeder`
 - Agent browser checks may use the gitignored `.agent-accounts.json` file; do not commit it.
 
 ## Tests
