@@ -19,10 +19,10 @@ use function PHPStan\Testing\assertType;
 function collectionValues(Collection $scores, EloquentCollection $users, LazyCollection $lines): void
 {
     assertType('list<int>', $scores->values()->all());
-    assertType('list<App\Models\User>', $users->values()->all());
+    assertType('list<'.User::class.'>', $users->values()->all());
     assertType('list<string>', $lines->values()->all());
     assertType('list<string>', $users->map(fn (User $user): string => $user->name)->values()->all());
 
     assertType('array<string, int>', $scores->all());
-    assertType('array<int, App\Models\User>', $users->all());
+    assertType('array<int, '.User::class.'>', $users->all());
 }

@@ -13,6 +13,7 @@ use App\Enums\BookingAttendeeStatus;
 use App\Enums\BookingStatus;
 use App\Enums\MembershipRole;
 use App\Filament\Teams\Resources\Bookings\Pages\ViewBooking as TeamsViewBooking;
+use App\Filament\Teams\Resources\Bookings\RelationManagers\AttendeesRelationManager;
 use App\Filament\Teams\Resources\Members\MemberResource;
 use App\Filament\Teams\Resources\Tasks\Pages\ViewTask as TeamsViewTask;
 use App\Models\ActivityAudience;
@@ -54,7 +55,7 @@ final class BookingTimelineTest extends TestCase
             ->assertSee($manager->name, escape: false)
             ->assertSeeHtml('<strong>'.$manager->name.'</strong>')
             ->assertDontSeeHtml('D&amp;#039;Amore')
-            ->assertSeeHtml('wire:name="App\\Filament\\Teams\\Resources\\Bookings\\RelationManagers\\AttendeesRelationManager"')
+            ->assertSeeHtml('wire:name="'.AttendeesRelationManager::class.'"')
             ->assertDontSeeHtml('/members/');
     }
 
@@ -76,7 +77,7 @@ final class BookingTimelineTest extends TestCase
 
         $view
             ->assertSee('Confirmed booking')
-            ->assertSeeHtml('wire:name="App\\Filament\\Teams\\Resources\\Bookings\\RelationManagers\\AttendeesRelationManager"')
+            ->assertSeeHtml('wire:name="'.AttendeesRelationManager::class.'"')
             ->assertSeeHtml('--col-span-lg: span 3 / span 3;')
             ->assertSeeHtml('--col-span-lg: span 2 / span 2;');
 
