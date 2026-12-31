@@ -117,9 +117,16 @@ use Spatie\Activitylog\Support\LogOptions;
  * @method static Builder<static>|User withTrashed(bool $withTrashed = true)
  * @method static Builder<static>|User withoutTrashed()
  *
- * @mixin \Eloquent
- *
  * @phpstan-consistent-constructor
+ *
+ * @property-read DatabaseNotificationCollection<int, InboxNotification> $readNotifications
+ * @property-read int|null $read_notifications_count
+ * @property-read DatabaseNotificationCollection<int, InboxNotification> $unreadNotifications
+ * @property-read int|null $unread_notifications_count
+ *
+ * @method static Builder<static>|User query()
+ *
+ * @mixin \Eloquent
  */
 #[Fillable([
     'name',

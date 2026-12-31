@@ -70,9 +70,11 @@ use Spatie\Activitylog\Support\LogOptions;
  *
  * @implements Commentable<$this>
  *
- * @mixin \Eloquent
- *
  * @phpstan-consistent-constructor
+ *
+ * @method static Builder<static>|Task query()
+ *
+ * @mixin \Eloquent
  */
 #[Fillable([
     'team_id',
