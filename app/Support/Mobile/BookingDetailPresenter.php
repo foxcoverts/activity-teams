@@ -11,6 +11,7 @@ use App\Models\Task;
 use App\Models\User;
 use App\Services\OpenMeteoWeatherService;
 use App\Support\Avatars;
+use App\Support\BookingActionAvailability;
 use App\Support\BookingCalendarEligibility;
 use App\Support\BookingGuestList;
 use App\Support\BookingPeople;
@@ -216,7 +217,7 @@ final class BookingDetailPresenter
      */
     private function keysToday(Booking $booking): ?array
     {
-        if (! BookingPeople::viewerMaySeeBookingKeys($booking, $this->viewer)) {
+        if (! BookingActionAvailability::bookingKeys($booking, $this->viewer)) {
             return null;
         }
 
@@ -352,9 +353,7 @@ final class BookingDetailPresenter
 
     public function canRespond(Booking $booking): bool
     {
-        return $booking->acceptsInvites()
-            && $this->viewer->can('respond', [$booking, $this->viewer])
-            && $this->responses($booking) !== [];
+        return BookingActionAvailability::respond($booking, $this->viewer);
     }
 
     /**
@@ -367,17 +366,12 @@ final class BookingDetailPresenter
             ?->attendance
             ?->status;
 
-        $current = BookingAttendeeResponse::tryFromStatus($own);
-
         return array_values(array_map(
             fn (BookingAttendeeResponse $response): array => [
                 'value' => $response->value,
                 'label' => $response->getLabel(),
             ],
-            array_filter(
-                BookingAttendeeResponse::cases(),
-                fn (BookingAttendeeResponse $response): bool => $response !== $current,
-            ),
+            BookingAttendeeResponse::availableFor($own),
         ));
     }
 

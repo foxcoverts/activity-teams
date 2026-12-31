@@ -155,11 +155,8 @@ class ViewBooking extends ViewRecord
 
         $actions = [];
 
-        if ($record->isLead($user) || ($record->team !== null && $user->manages($record->team))) {
-            $actions[] = BookingKeysAction::make();
-            $actions[] = CompleteDebriefAction::make();
-        }
-
+        $actions[] = BookingKeysAction::make();
+        $actions[] = CompleteDebriefAction::make();
         $actions[] = LogbookEntryAction::make();
         $actions[] = BookingViewRespondActions::make();
 
