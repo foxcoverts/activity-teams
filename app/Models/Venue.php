@@ -150,7 +150,7 @@ class Venue extends Model
         string $name,
         ?string $postcode = null,
         ?string $excludeId = null,
-    ): ?Venue {
+    ): ?self {
         if (blank($name)) {
             return null;
         }
@@ -171,7 +171,7 @@ class Venue extends Model
     /**
      * @return array<string, string>
      */
-    public static function catalogConflictMessages(Venue $existing, ?string $newPostcode): array
+    public static function catalogConflictMessages(self $existing, ?string $newPostcode): array
     {
         if (self::postcodeKey((string) $newPostcode) === '') {
             $place = $existing->optionPlaceHint();

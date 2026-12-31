@@ -642,7 +642,7 @@ class Booking extends Model implements Commentable
             ->oldest('bookings.end_at');
     }
 
-    public function relate(Booking $other): void
+    public function relate(self $other): void
     {
         if ((string) $this->getKey() === (string) $other->getKey()) {
             return;
@@ -658,7 +658,7 @@ class Booking extends Model implements Commentable
         $other->related()->syncWithoutDetaching([$this->getKey()]);
     }
 
-    public function unrelate(Booking $other): void
+    public function unrelate(self $other): void
     {
         $this->related()->detach($other->getKey());
         $other->related()->detach($this->getKey());

@@ -81,7 +81,7 @@ enum ScheduleNudgeTier: string
 
     public function isAfter(?self $other): bool
     {
-        if (! $other instanceof ScheduleNudgeTier) {
+        if (! $other instanceof self) {
             return true;
         }
 

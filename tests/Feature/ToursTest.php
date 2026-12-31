@@ -498,7 +498,7 @@ final class ToursTest extends TestCase
         $this->assertStringContainsString('function rank(): int', $contents);
         $this->assertStringContainsString('function label(): string', $contents);
         $this->assertStringContainsString('function isAvailable(User $user, ?string $pageClass): bool', $contents);
-        $this->assertStringContainsString('use App\\Tours\\TourOverlayClickBehavior;', $contents);
+        $this->assertStringContainsString('use '.TourOverlayClickBehavior::class.';', $contents);
         $this->assertStringContainsString('function overlayClickBehavior(): TourOverlayClickBehavior', $contents);
 
         File::delete($path);
