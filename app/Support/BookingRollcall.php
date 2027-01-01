@@ -6,6 +6,7 @@ use App\Actions\ConfirmAttendanceAction;
 use App\Models\Booking;
 use App\Models\User;
 use App\Support\Mobile\SelectOption;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Collection;
 
 final class BookingRollcall
@@ -188,19 +189,19 @@ final class BookingRollcall
             new SelectOption(
                 value: ConfirmAttendanceAction::MARK_SKIP,
                 label: __('Not marked'),
-                icon: 'heroicon-o-minus',
+                icon: Heroicon::OutlinedMinus,
                 color: Palette::neutral(),
             ),
             new SelectOption(
                 value: ConfirmAttendanceAction::MARK_CONFIRM,
                 label: __('Attended'),
-                icon: 'heroicon-o-check',
+                icon: Heroicon::OutlinedCheck,
                 color: Palette::positive(),
             ),
             new SelectOption(
                 value: ConfirmAttendanceAction::MARK_DECLINE,
                 label: __('Did not attend'),
-                icon: 'heroicon-o-x-mark',
+                icon: Heroicon::OutlinedXMark,
                 color: Palette::destructive(),
             ),
         ];
