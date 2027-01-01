@@ -70,4 +70,17 @@ enum BookingAttendeeResponse: string implements HasColor, HasIcon, HasLabel
             default => null,
         };
     }
+
+    /**
+     * @return array<int, self>
+     */
+    public static function availableFor(BookingAttendeeStatus|PastBookingAttendeeStatus|null $status): array
+    {
+        $current = self::tryFromStatus($status);
+
+        return array_values(array_filter(
+            self::cases(),
+            fn (self $response): bool => $response !== $current,
+        ));
+    }
 }

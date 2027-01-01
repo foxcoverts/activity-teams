@@ -9,6 +9,7 @@ use App\Models\Booking;
 use App\Models\BookingDebrief;
 use App\Models\LogbookEntry;
 use App\Models\User;
+use App\Support\BookingActionAvailability;
 use App\Support\BookingWhen;
 use App\Support\Logbook;
 use App\Support\Palette;
@@ -106,12 +107,7 @@ class LogbookEntryAction
 
     public static function isAvailable(Booking $booking, mixed $user): bool
     {
-        if (! $user instanceof User) {
-            return false;
-        }
-
-        return self::entryFor($user, $booking) instanceof LogbookEntry
-            || resolve(Logbook::class)->canAdd($user, $booking);
+        return BookingActionAvailability::logbookEntry($booking, $user);
     }
 
     public static function entryFor(mixed $user, Booking $booking): ?LogbookEntry

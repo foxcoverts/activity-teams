@@ -8,6 +8,7 @@ use App\Enums\BookingAttendeeStatus;
 use App\Enums\PastBookingAttendeeStatus;
 use App\Models\Booking;
 use App\Models\User;
+use App\Support\BookingActionAvailability;
 use App\Support\LeadAttendanceWarning;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -78,12 +79,7 @@ class BookingResponseChoices
      */
     public static function availableFor(BookingAttendeeStatus|PastBookingAttendeeStatus|null $status): array
     {
-        $current = BookingAttendeeResponse::tryFromStatus($status);
-
-        return array_values(array_filter(
-            BookingAttendeeResponse::cases(),
-            fn (BookingAttendeeResponse $response): bool => $response !== $current,
-        ));
+        return BookingAttendeeResponse::availableFor($status);
     }
 
     public static function currentStatus(Booking $record): BookingAttendeeStatus|PastBookingAttendeeStatus
@@ -100,7 +96,11 @@ class BookingResponseChoices
 
     private static function isAvailable(Booking $record, BookingAttendeeResponse $response): bool
     {
-        return in_array($response, static::availableFor(static::currentStatus($record)), true);
+        $user = auth()->user();
+
+        return $user instanceof User
+            && BookingActionAvailability::respond($record, $user)
+            && in_array($response, static::availableFor(static::currentStatus($record)), true);
     }
 
     private static function needsLeadConfirmation(Booking $record, BookingAttendeeResponse $response): bool

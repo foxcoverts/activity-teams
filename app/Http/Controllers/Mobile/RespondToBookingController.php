@@ -8,6 +8,7 @@ use App\Enums\BookingAttendeeStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Mobile\RespondToBookingRequest;
 use App\Models\Booking;
+use App\Support\BookingActionAvailability;
 use App\Support\LeadAttendanceWarning;
 use Illuminate\Http\RedirectResponse;
 use InvalidArgumentException;
@@ -19,7 +20,7 @@ class RespondToBookingController extends Controller
         $user = $request->user();
         $response = BookingAttendeeResponse::from($request->validated('response'));
 
-        if (! $booking->acceptsInvites()) {
+        if (! BookingActionAvailability::respond($booking, $user)) {
             return to_route('mobile.booking', $booking)
                 ->withErrors(['response' => __('You cannot change attendance on this booking.')]);
         }

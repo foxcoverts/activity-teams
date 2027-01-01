@@ -4,6 +4,7 @@ namespace App\Filament\Bookings;
 
 use App\Enums\KeyHolderAttendance;
 use App\Models\Booking;
+use App\Support\BookingActionAvailability;
 use App\Support\BookingPeople;
 use App\Support\Palette;
 use App\Tours\TourTarget;
@@ -20,7 +21,7 @@ class BookingKeysAction
             ->modalHeading(__('Keys'))
             ->modalSubmitAction(false)
             ->modalCancelActionLabel(__('Close'))
-            ->visible(fn (Booking $record): bool => $record->requiredLocks()->isNotEmpty())
+            ->visible(fn (Booking $record): bool => BookingActionAvailability::bookingKeys($record, auth()->user()))
             ->icon(fn (Booking $record): Heroicon => self::attendance($record)->getIcon())
             ->color(fn (Booking $record): array => $record->isPast()
                 ? Palette::neutral()
