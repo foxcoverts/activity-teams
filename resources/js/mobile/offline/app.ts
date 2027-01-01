@@ -75,7 +75,7 @@ export function parseRoute(pathname: string, search = ''): { name: 'list' } | { 
 
 export function storedViewer(storage = globalThis.localStorage) {
     try {
-        return storage.getItem(VIEWER_KEY) ?? null;
+        return storage.getItem(VIEWER_KEY);
     } catch {
         return null;
     }
@@ -248,7 +248,7 @@ export function createOfflineApp({ root, store, copy, route, bookingsUrl, viewer
         chrome(person.name ?? '', booking.url ?? bookingsUrl);
         root.innerHTML = renderPersonHtml({
             person,
-            grants: { phone: grants.phone ?? null, emergency: grants.emergency ?? null },
+            grants: { phone: grants.phone, emergency: grants.emergency },
             timezone: booking.timezone ?? undefined,
             now: at,
             copy,
