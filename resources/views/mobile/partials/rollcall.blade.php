@@ -1,6 +1,9 @@
-<section class="space-y-4 rounded-xl border border-zinc-950/5 bg-white p-4 dark:border-white/10 dark:bg-zinc-900">
+<section id="confirm-attendance" tabindex="-1" aria-labelledby="confirm-attendance-heading"
+    class="space-y-4 scroll-mt-20 rounded-xl border border-zinc-950/5 bg-white p-4 dark:border-white/10 dark:bg-zinc-900">
     <div class="space-y-1">
-        <h2 class="text-sm font-semibold text-zinc-950 dark:text-white">{{ __('Confirm attendance') }}</h2>
+        <h2 id="confirm-attendance-heading" class="text-sm font-semibold text-zinc-950 dark:text-white">
+            {{ __('Confirm attendance') }}
+        </h2>
         <p class="text-sm text-zinc-600 dark:text-zinc-400">
             {{ __('Mark each person who attended or did not attend. Leave everyone else unmarked.') }}
         </p>

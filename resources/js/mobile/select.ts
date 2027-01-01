@@ -258,7 +258,7 @@ function optionContent(option: SelectOption, root: HTMLElement) {
         row.append(img);
     } else if (option.tone) {
         const swatch = document.createElement('span');
-        swatch.className = 'mobile-chip mobile-chip--tone size-6 shrink-0 rounded-md';
+        swatch.className = 'mobile-chip mobile-chip--tone inline-flex size-6 shrink-0 items-center justify-center rounded-md';
         swatch.style.setProperty('--mobile-chip-bg', option.tone.bg);
         swatch.style.setProperty('--mobile-chip-fg', option.tone.fg);
         swatch.style.setProperty('--mobile-chip-fg-dark', option.tone.fg_dark);

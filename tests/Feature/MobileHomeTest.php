@@ -123,6 +123,8 @@ final class MobileHomeTest extends TestCase
         $this->home()
             ->assertSeeHtml('data-mobile-home-section="debriefs"')
             ->assertSeeHtml(route('mobile.booking.debrief', $booking))
+            ->assertSeeHtml('data-mobile-nav="push"')
+            ->assertSeeHtml('d="m8.25 4.5 7.5 7.5-7.5 7.5"')
             ->assertDontSeeHtml(MobileUrl::fullSite(MobileUrl::filamentBooking($booking)))
             ->assertDontSeeHtml('data-mobile-home-section="this-week"');
     }

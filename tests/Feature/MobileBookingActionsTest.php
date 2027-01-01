@@ -216,7 +216,7 @@ final class MobileBookingActionsTest extends TestCase
                     (string) $attendee->getKey() => 'skip',
                 ],
             ])
-            ->assertRedirect(route('mobile.booking.debrief', $booking));
+            ->assertRedirect(route('mobile.booking.debrief', $booking).'#confirm-attendance');
 
         $this->get(route('mobile.booking.debrief', $booking))
             ->assertOk()->assertSeeText($walkIn->name)->assertSeeHtml('value="1.5"')
@@ -244,10 +244,11 @@ final class MobileBookingActionsTest extends TestCase
             'weather' => '',
             'notes' => '',
         ])
-            ->assertRedirect(route('mobile.booking.debrief', $booking));
+            ->assertRedirect(route('mobile.booking.debrief', $booking).'#confirm-attendance');
 
         $this->get(route('mobile.booking.debrief', $booking))
             ->assertOk()
+            ->assertSeeHtml('id="confirm-attendance" tabindex="-1"')
             ->assertSeeText($walkIn->name);
     }
 

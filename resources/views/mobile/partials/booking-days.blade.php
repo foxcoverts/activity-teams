@@ -1,6 +1,7 @@
 @php
     /** @var \Illuminate\Support\Collection<int, \App\Models\Booking> $bookings */
     $urlFor ??= null;
+    $rowExternal ??= false;
     $warnings ??= [];
     $days = $bookings->groupBy(
         fn ($booking) => localDate($booking->start_at, $booking->timezone)->toDateString(),
@@ -18,7 +19,7 @@
                     @include('mobile.partials.booking-row', [
                         'booking' => $booking,
                         'rowUrl' => $urlFor !== null ? $urlFor($booking) : null,
-                        'rowExternal' => $urlFor !== null,
+                        'rowExternal' => $rowExternal,
                     ])
                     @if (filled($warnings[$booking->getKey()] ?? null))
                         <li>

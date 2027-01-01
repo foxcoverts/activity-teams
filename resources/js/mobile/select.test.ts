@@ -102,7 +102,10 @@ describe('select enhancement', () => {
 
         const trigger = html(document.querySelector('[data-mobile-select-trigger]'));
         expect(trigger.querySelector('[data-test-option-icon]')).not.toBeNull();
-        expect(trigger.querySelector('.mobile-chip--tone')).not.toBeNull();
+        const swatch = html(trigger.querySelector('.mobile-chip--tone'));
+        expect(swatch.classList.contains('inline-flex')).toBe(true);
+        expect(swatch.classList.contains('items-center')).toBe(true);
+        expect(swatch.classList.contains('justify-center')).toBe(true);
 
         tap(trigger);
 

@@ -25,7 +25,9 @@ class CompleteBookingDebriefController extends Controller
             unset($data['add_user_id'], $data['intent']);
             $data['marks'] = $marks;
 
-            return to_route('mobile.booking.debrief', $booking)->withInput($data);
+            return to_route('mobile.booking.debrief', $booking)
+                ->withInput($data)
+                ->withFragment('confirm-attendance');
         }
 
         unset($data['add_user_id'], $data['intent']);
