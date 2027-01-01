@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Mobile;
 
-use App\Actions\ConfirmAttendanceAction;
 use App\Enums\WeatherCondition;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
@@ -68,11 +67,7 @@ class BookingDebriefController extends Controller
             'booking' => $booking,
             'rollcallState' => $rollcallState,
             'addableOptions' => $addableOptions,
-            'markOptions' => [
-                new SelectOption(ConfirmAttendanceAction::MARK_SKIP, __('Not marked')),
-                new SelectOption(ConfirmAttendanceAction::MARK_CONFIRM, __('Attended')),
-                new SelectOption(ConfirmAttendanceAction::MARK_DECLINE, __('Did not attend')),
-            ],
+            'markOptions' => BookingRollcall::markOptions(),
             'weatherOptions' => array_map(
                 fn (WeatherCondition $condition): SelectOption => SelectOption::fromEnum($condition),
                 WeatherCondition::cases(),

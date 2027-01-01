@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Actions\ConfirmAttendanceAction;
 use App\Models\Booking;
 use App\Models\User;
+use App\Support\Mobile\SelectOption;
 use Illuminate\Database\Eloquent\Collection;
 
 final class BookingRollcall
@@ -176,5 +177,32 @@ final class BookingRollcall
                 ->where('users.suspended', false)
                 ->whereKey($person->getKey())
                 ->exists();
+    }
+
+    /**
+     * @return list<SelectOption>
+     */
+    public static function markOptions(): array
+    {
+        return [
+            new SelectOption(
+                value: ConfirmAttendanceAction::MARK_SKIP,
+                label: __('Not marked'),
+                icon: 'heroicon-o-minus',
+                color: Palette::neutral(),
+            ),
+            new SelectOption(
+                value: ConfirmAttendanceAction::MARK_CONFIRM,
+                label: __('Attended'),
+                icon: 'heroicon-o-check',
+                color: Palette::positive(),
+            ),
+            new SelectOption(
+                value: ConfirmAttendanceAction::MARK_DECLINE,
+                label: __('Did not attend'),
+                icon: 'heroicon-o-x-mark',
+                color: Palette::destructive(),
+            ),
+        ];
     }
 }

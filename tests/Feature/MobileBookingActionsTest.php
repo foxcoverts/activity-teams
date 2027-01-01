@@ -39,6 +39,10 @@ final class MobileBookingActionsTest extends TestCase
             ->assertOk()
             ->assertSeeText(__('Confirm attendees'))
             ->assertSeeText($attendee->name)
+            ->assertDontSeeText(__('Attendance for :name', ['name' => $attendee->name]))
+            ->assertSeeHtml('data-mobile-select-icon="confirm"')
+            ->assertSeeHtml('data-mobile-select-icon="decline"')
+            ->assertSeeHtml('data-mobile-select-icon="skip"')
             ->assertSeeText(__('Save attendance'));
 
         $this->from(route('mobile.booking.rollcall', $booking))
@@ -130,6 +134,8 @@ final class MobileBookingActionsTest extends TestCase
             ->assertSeeText(__('Equipment used'))
             ->assertSeeText(__('Confirm attendance'))
             ->assertSeeText($attendee->name)
+            ->assertSeeHtml('data-mobile-select-icon="clear_sky"')
+            ->assertSeeHtml('data-mobile-select-icon="confirm"')
             ->assertSeeText($eligibleSet->name)
             ->assertDontSeeText($wrongActivitySet->name);
 
@@ -226,14 +232,18 @@ final class MobileBookingActionsTest extends TestCase
         $this->attend($booking, $lead, BookingAttendeeStatus::Accepted);
 
         $this->actingAs($lead)
-            ->post(route('mobile.booking.debrief.store', $booking), [
-                'intent' => 'add_attendee',
-                'add_user_id' => (string) $walkIn->getKey(),
-                'hours' => '',
-                'participant_count' => '',
-                'weather' => '',
-                'notes' => '',
-            ])
+            ->get(route('mobile.booking.debrief', $booking))
+            ->assertOk()
+            ->assertSeeHtml('formnovalidate');
+
+        $this->post(route('mobile.booking.debrief.store', $booking), [
+            'intent' => 'add_attendee',
+            'add_user_id' => (string) $walkIn->getKey(),
+            'hours' => '',
+            'participant_count' => '',
+            'weather' => '',
+            'notes' => '',
+        ])
             ->assertRedirect(route('mobile.booking.debrief', $booking));
 
         $this->get(route('mobile.booking.debrief', $booking))

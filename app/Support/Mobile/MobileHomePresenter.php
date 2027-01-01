@@ -18,7 +18,7 @@ use Illuminate\Support\Collection;
 
 /**
  * View payload for `/m` Home: the member dashboard sections, in the Filament order.
- * Bookings, news and tasks open on `/m`; debriefs and teams leave for the full site.
+ * Bookings, news, tasks, and debriefs open on `/m`; teams leave for the full site.
  */
 final readonly class MobileHomePresenter
 {
@@ -93,7 +93,7 @@ final readonly class MobileHomePresenter
 
     public function debriefUrl(Booking $booking): string
     {
-        return MobileUrl::fullSite(MobileUrl::filamentBooking($booking));
+        return route('mobile.booking.debrief', $booking);
     }
 
     /**

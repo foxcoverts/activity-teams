@@ -46,7 +46,7 @@
                 :required="false"
                 :error="$errors->first('add_user_id') ?: null"
             />
-            <button type="submit" name="intent" value="add_attendee"
+            <button type="submit" name="intent" value="add_attendee" formnovalidate
                 class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-white px-3 py-2.5 text-sm font-semibold text-zinc-800 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:hover:bg-white/5">
                 <x-heroicon-o-plus class="size-4" />
                 {{ __('Add attendee') }}

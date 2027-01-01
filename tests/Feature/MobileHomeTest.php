@@ -110,7 +110,7 @@ final class MobileHomeTest extends TestCase
             ->assertDontSeeHtml('data-mobile-home-section="caught-up"');
     }
 
-    public function test_debriefs_due_leave_for_the_full_site_booking(): void
+    public function test_debriefs_due_open_the_mobile_debrief(): void
     {
         $this->team->enableFeature(TeamFeature::Debrief, now()->subMonths(2));
         $this->team->save();
@@ -122,7 +122,8 @@ final class MobileHomeTest extends TestCase
 
         $this->home()
             ->assertSeeHtml('data-mobile-home-section="debriefs"')
-            ->assertSeeHtml(MobileUrl::fullSite(MobileUrl::filamentBooking($booking)))
+            ->assertSeeHtml(route('mobile.booking.debrief', $booking))
+            ->assertDontSeeHtml(MobileUrl::fullSite(MobileUrl::filamentBooking($booking)))
             ->assertDontSeeHtml('data-mobile-home-section="this-week"');
     }
 

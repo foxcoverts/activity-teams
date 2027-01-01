@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Mobile;
 
-use App\Actions\ConfirmAttendanceAction;
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\User;
@@ -52,19 +51,7 @@ class BookingRollcallController extends Controller
             'booking' => $booking,
             'rollcallState' => $rollcallState,
             'addableOptions' => $addableOptions,
-            'markOptions' => $this->markOptions(),
+            'markOptions' => BookingRollcall::markOptions(),
         ]);
-    }
-
-    /**
-     * @return list<SelectOption>
-     */
-    private function markOptions(): array
-    {
-        return [
-            new SelectOption(ConfirmAttendanceAction::MARK_SKIP, __('Not marked')),
-            new SelectOption(ConfirmAttendanceAction::MARK_CONFIRM, __('Attended')),
-            new SelectOption(ConfirmAttendanceAction::MARK_DECLINE, __('Did not attend')),
-        ];
     }
 }

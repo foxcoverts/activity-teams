@@ -5,7 +5,8 @@
         <p class="truncate text-sm font-medium text-zinc-950 dark:text-white">{{ $person['name'] }}</p>
         <x-mobile.select
             :name="'marks['.$person['user_id'].']'"
-            :label="__('Attendance for :name', ['name' => $person['name']])"
+            :label="$person['name']"
+            label-sr-only
             :options="$markOptions"
             :selected="$person['mark']"
             :required="false"

@@ -136,7 +136,7 @@ function updateTrigger(root: HTMLElement) {
     trigger.replaceChildren();
 
     if (selected) {
-        trigger.append(optionContent(selected));
+        trigger.append(optionContent(selected, root));
     } else {
         const label = document.createElement('span');
         label.className = 'text-zinc-500 dark:text-zinc-400';
@@ -187,7 +187,7 @@ function openSelectSheet(doc: Document, root: HTMLElement) {
             button.disabled = option.disabled;
             button.setAttribute('data-mobile-picker-option', '');
             button.setAttribute('data-mobile-picker-label', option.label);
-            button.append(optionContent(option));
+            button.append(optionContent(option, root));
 
             if (option.value === select.value) {
                 button.setAttribute('aria-current', 'true');
@@ -246,7 +246,7 @@ function parseOption(value: unknown): SelectOption | null {
     };
 }
 
-function optionContent(option: SelectOption) {
+function optionContent(option: SelectOption, root: HTMLElement) {
     const row = document.createElement('span');
     row.className = 'flex min-w-0 items-center gap-2';
 
@@ -264,7 +264,10 @@ function optionContent(option: SelectOption) {
         swatch.style.setProperty('--mobile-chip-fg-dark', option.tone.fg_dark);
         swatch.style.setProperty('--mobile-chip-accent', option.tone.accent);
         swatch.setAttribute('aria-hidden', 'true');
+        appendOptionIcon(swatch, root, option);
         row.append(swatch);
+    } else if (option.icon) {
+        appendOptionIcon(row, root, option);
     }
 
     const text = document.createElement('span');
@@ -284,6 +287,15 @@ function optionContent(option: SelectOption) {
     row.append(text);
 
     return row;
+}
+
+function appendOptionIcon(container: HTMLElement, root: HTMLElement, option: SelectOption) {
+    const icon = [...root.querySelectorAll('template[data-mobile-select-icon]')]
+        .find((template) => template instanceof HTMLTemplateElement && template.dataset.mobileSelectIcon === option.value);
+
+    if (icon instanceof HTMLTemplateElement) {
+        container.append(icon.content.cloneNode(true));
+    }
 }
 
 function readOptions(root: HTMLElement): SelectOption[] | null {
