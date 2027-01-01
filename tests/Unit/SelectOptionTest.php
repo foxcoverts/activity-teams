@@ -44,6 +44,13 @@ final class SelectOptionTest extends TestCase
         $this->assertSame('Alex Fox', (new SelectOption('1', 'Alex Fox'))->nativeLabel());
     }
 
+    public function test_array_shape_serializes_heroicon_enum_icons_for_the_enhancer(): void
+    {
+        $option = new SelectOption('attended', 'Attended', icon: Heroicon::OutlinedCheck);
+
+        $this->assertSame('heroicon-o-check', $option->toArray()['icon']);
+    }
+
     public function test_from_enum_uses_label_icon_and_colour(): void
     {
         $option = SelectOption::fromEnum(SelectOptionTestWeather::Sunny, group: 'Weather');
@@ -51,7 +58,8 @@ final class SelectOptionTest extends TestCase
         $this->assertSame('sunny', $option->value);
         $this->assertSame('Sunny', $option->label);
         $this->assertSame('Weather', $option->group);
-        $this->assertSame('heroicon-o-sun', $option->icon);
+        $this->assertSame(Heroicon::OutlinedSun, $option->icon);
+        $this->assertSame('heroicon-o-sun', $option->toArray()['icon']);
         $this->assertSame(ChipTone::vars(Palette::uncertain()), $option->toArray()['tone']);
     }
 

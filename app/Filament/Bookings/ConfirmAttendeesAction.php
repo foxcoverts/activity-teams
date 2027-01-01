@@ -8,6 +8,8 @@ use App\Filament\Support\Person;
 use App\Models\Booking;
 use App\Models\User;
 use App\Support\Avatars;
+use App\Support\BookingActionAvailability;
+use App\Support\BookingRollcall;
 use App\Support\Palette;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Hidden;
@@ -176,14 +178,7 @@ class ConfirmAttendeesAction
 
     public static function isAvailable(Booking $booking, mixed $user): bool
     {
-        if (! $user instanceof User || $booking->isCancelled() || ! $booking->isOnOrAfterSessionDay()) {
-            return false;
-        }
-
-        $booking->loadMissing('team');
-
-        return $booking->isLead($user)
-            || ($booking->team !== null && $user->manages($booking->team));
+        return BookingActionAvailability::confirmAttendance($booking, $user);
     }
 
     /**
@@ -196,32 +191,8 @@ class ConfirmAttendeesAction
      */
     private static function formState(Booking $booking): array
     {
-        $booking->loadMissing('attendees');
-
-        $needs = [];
-        $confirmed = [];
-
-        foreach ($booking->attendees->sortBy(fn (User $user): string => $user->name) as $attendee) {
-            $attendance = $attendee->attendance;
-
-            if ($attendance === null) {
-                continue;
-            }
-
-            if ($attendance->isAccepted() && $attendance->isAttendanceConfirmed()) {
-                $confirmed[] = self::personRow($attendee, ConfirmAttendanceAction::MARK_CONFIRM);
-
-                continue;
-            }
-
-            if ($attendance->isAccepted() || $attendance->isTentative()) {
-                $needs[] = self::personRow($attendee);
-            }
-        }
-
         return [
-            'needs_confirming' => $needs,
-            'confirmed' => $confirmed,
+            ...BookingRollcall::state($booking),
             'show_add_person' => false,
             'add_user_id' => null,
         ];
@@ -322,42 +293,14 @@ class ConfirmAttendeesAction
      */
     private static function searchAddable(Booking $booking, string $search, Get $get): array
     {
-        $listed = collect([
-            ...($get('needs_confirming') ?? []),
-            ...($get('confirmed') ?? []),
-        ])
+        $listed = collect([...($get('needs_confirming') ?? []), ...($get('confirmed') ?? [])])
             ->pluck('user_id')
             ->filter()
             ->map(fn (mixed $id): string => (string) $id)
+            ->values()
             ->all();
 
-        $booking->loadMissing(['attendees', 'team']);
-
-        $fromBooking = $booking->attendees
-            ->filter(function (User $attendee) use ($listed): bool {
-                if (in_array((string) $attendee->getKey(), $listed, true)) {
-                    return false;
-                }
-
-                $attendance = $attendee->attendance;
-
-                return $attendance !== null
-                    && ($attendance->isDeclined() || $attendance->needsAction());
-            });
-
-        $fromTeam = $booking->team === null
-            ? collect()
-            : $booking->team->members()
-                ->where('suspended', false)
-                ->whereKeyNot([
-                    ...$listed,
-                    ...$booking->attendees->map(fn (User $user): string => (string) $user->getKey())->all(),
-                ])
-                ->get();
-
-        return $fromBooking
-            ->concat($fromTeam)
-            ->unique(fn (User $attendee): string => (string) $attendee->getKey())
+        return BookingRollcall::addablePeople($booking, $listed)
             ->filter(fn (User $attendee): bool => str_contains(
                 mb_strtolower($attendee->name),
                 mb_strtolower($search),

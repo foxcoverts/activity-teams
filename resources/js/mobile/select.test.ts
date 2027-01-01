@@ -77,6 +77,42 @@ describe('select enhancement', () => {
         expect(trigger.textContent).toContain('Alex Receiver');
     });
 
+    it('renders option icons in the selected value and picker sheet', () => {
+        const root = html(document.querySelector('[data-mobile-select]'));
+        const payload = root.querySelector('[data-mobile-select-options]');
+        const template = document.createElement('template');
+        template.dataset.mobileSelectIcon = '2';
+        template.innerHTML = '<svg data-test-option-icon></svg>';
+        root.append(template);
+
+        if (payload) {
+            payload.textContent = JSON.stringify([{
+                value: '2',
+                label: 'Attended',
+                description: null,
+                avatar_url: null,
+                icon: 'heroicon-o-check',
+                tone: { bg: '#e4f4e7', fg: '#14532d', fg_dark: '#bbf7d0', accent: '#15803d' },
+                disabled: false,
+            }]);
+        }
+
+        select(root.querySelector('select')).value = '2';
+        syncSelects(document);
+
+        const trigger = html(document.querySelector('[data-mobile-select-trigger]'));
+        expect(trigger.querySelector('[data-test-option-icon]')).not.toBeNull();
+        const swatch = html(trigger.querySelector('.mobile-chip--tone'));
+        expect(swatch.classList.contains('inline-flex')).toBe(true);
+        expect(swatch.classList.contains('items-center')).toBe(true);
+        expect(swatch.classList.contains('justify-center')).toBe(true);
+
+        tap(trigger);
+
+        const sheet = dialog(document.querySelector('dialog[open]'));
+        expect(sheet.querySelector('[data-test-option-icon]')).not.toBeNull();
+    });
+
     it('leaves the native select in place when the option JSON is invalid', () => {
         document.body.innerHTML = `
             <div data-mobile-select>

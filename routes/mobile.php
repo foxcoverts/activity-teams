@@ -3,9 +3,14 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Mobile\AcknowledgeBookingPersonContactController;
+use App\Http\Controllers\Mobile\AddBookingDebriefAttendeeController;
 use App\Http\Controllers\Mobile\BookingController;
+use App\Http\Controllers\Mobile\BookingDebriefController;
 use App\Http\Controllers\Mobile\BookingPersonController;
+use App\Http\Controllers\Mobile\BookingRollcallController;
 use App\Http\Controllers\Mobile\BookingsController;
+use App\Http\Controllers\Mobile\CompleteBookingDebriefController;
+use App\Http\Controllers\Mobile\ConfirmBookingAttendanceController;
 use App\Http\Controllers\Mobile\Data\BookingController as BookingDataController;
 use App\Http\Controllers\Mobile\Data\BookingPersonController as BookingPersonDataController;
 use App\Http\Controllers\Mobile\Data\BookingsController as BookingsDataController;
@@ -84,6 +89,12 @@ Route::middleware(['auth', ClearStickyFullSite::class])->prefix('m')->name('mobi
     Route::get('/bookings', BookingsController::class)->name('bookings');
     Route::get('/bookings/{booking}', BookingController::class)->name('booking');
     Route::post('/bookings/{booking}/respond', RespondToBookingController::class)->name('booking.respond');
+    Route::get('/bookings/{booking}/rollcall', BookingRollcallController::class)->name('booking.rollcall');
+    Route::post('/bookings/{booking}/rollcall', ConfirmBookingAttendanceController::class)->name('booking.rollcall.store');
+    Route::get('/bookings/{booking}/debrief', BookingDebriefController::class)->name('booking.debrief');
+    Route::post('/bookings/{booking}/debrief/add-attendee', AddBookingDebriefAttendeeController::class)
+        ->name('booking.debrief.add-attendee');
+    Route::post('/bookings/{booking}/debrief', CompleteBookingDebriefController::class)->name('booking.debrief.store');
     Route::post('/bookings/{booking}/comments', PostBookingCommentController::class)->name('booking.comments.store');
     Route::post('/bookings/{booking}/email-invite', EmailBookingInviteController::class)->name('booking.email-invite');
     Route::post('/comments/{comment}', UpdateCommentController::class)->name('comments.update');

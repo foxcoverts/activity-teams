@@ -13,6 +13,7 @@ use App\Mail\BookingChangedMail;
 use App\Mail\BookingIcsRefreshMail;
 use App\Models\Booking;
 use App\Models\BookingAttendance;
+use App\Models\Team;
 use App\Models\User;
 use App\Notifications\AttendanceRecordedNotification;
 use Filament\Facades\Filament;
@@ -20,6 +21,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Validation\ValidationException;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use ReflectionClass;
@@ -290,6 +292,54 @@ final class ConfirmAttendanceTest extends TestCase
             ]);
 
         $this->assertInstanceOf(Carbon::class, $booking->fresh()->attendees()->findOrFail($member->id)->attendance->attendance_confirmed_at);
+    }
+
+    public function test_new_rollcall_attendees_must_be_current_members_of_the_booking_team(): void
+    {
+        $lead = User::factory()->teamMember()->create();
+        $team = $lead->teams()->firstOrFail();
+        $outsideMember = User::factory()->teamMember(Team::factory()->create())->create();
+        $booking = Booking::factory()->forTeam($team)->confirmed()->create([
+            'start_at' => now()->subHour(),
+            'end_at' => now()->addHour(),
+            'lead_instructor_id' => $lead->getKey(),
+        ]);
+
+        try {
+            resolve(ConfirmAttendanceAction::class)($booking, $lead, [
+                (string) $outsideMember->getKey() => ConfirmAttendanceAction::MARK_CONFIRM,
+            ]);
+            $this->fail('An out-of-team person must not be added during rollcall.');
+        } catch (ValidationException) {
+            $this->assertDatabaseMissing('booking_user', [
+                'booking_id' => $booking->getKey(),
+                'user_id' => $outsideMember->getKey(),
+            ]);
+        }
+    }
+
+    public function test_suspended_team_members_cannot_be_added_during_rollcall(): void
+    {
+        $lead = User::factory()->teamMember()->create();
+        $team = $lead->teams()->firstOrFail();
+        $suspendedMember = User::factory()->teamMember($team)->create(['suspended' => true]);
+        $booking = Booking::factory()->forTeam($team)->confirmed()->create([
+            'start_at' => now()->subHour(),
+            'end_at' => now()->addHour(),
+            'lead_instructor_id' => $lead->getKey(),
+        ]);
+
+        try {
+            resolve(ConfirmAttendanceAction::class)($booking, $lead, [
+                (string) $suspendedMember->getKey() => ConfirmAttendanceAction::MARK_CONFIRM,
+            ]);
+            $this->fail('A suspended person must not be added during rollcall.');
+        } catch (ValidationException) {
+            $this->assertDatabaseMissing('booking_user', [
+                'booking_id' => $booking->getKey(),
+                'user_id' => $suspendedMember->getKey(),
+            ]);
+        }
     }
 
     public function test_confirming_accepted_attendance_does_not_write_an_activity_row(): void

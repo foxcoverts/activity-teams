@@ -4,18 +4,19 @@ namespace App\Filament\Bookings;
 
 use App\Actions\CompleteDebriefAction as CompleteDebrief;
 use App\Actions\ConfirmAttendanceAction;
-use App\Enums\TeamFeature;
 use App\Enums\WeatherCondition;
 use App\Filament\Support\Forms\EnumSelect;
 use App\Filament\Support\Forms\PersonSelect;
 use App\Filament\Support\Person;
 use App\Filament\Support\RefreshesNavigationChrome;
 use App\Models\Booking;
-use App\Models\BookingDebrief;
 use App\Models\EquipmentSet;
 use App\Models\EquipmentSetGroup;
 use App\Models\User;
 use App\Support\Avatars;
+use App\Support\BookingActionAvailability;
+use App\Support\BookingDebriefEquipment;
+use App\Support\BookingRollcall;
 use App\Support\Palette;
 use App\Tours\TourTarget;
 use Filament\Actions\Action;
@@ -34,7 +35,6 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Support\Enums\Size;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
-use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\HtmlString;
 
@@ -231,22 +231,7 @@ class CompleteDebriefAction
 
     public static function isAvailable(Booking $booking, mixed $user): bool
     {
-        if (! $user instanceof User || $booking->isCancelled() || ! $booking->isOnOrAfterSessionDay()) {
-            return false;
-        }
-
-        $booking->loadMissing(['team', 'debrief']);
-
-        if ($booking->team === null || ! $booking->team->featureEnabled(TeamFeature::Debrief)) {
-            return false;
-        }
-
-        if ($booking->debrief instanceof BookingDebrief) {
-            return false;
-        }
-
-        return $booking->isLead($user)
-            || $user->manages($booking->team);
+        return BookingActionAvailability::completeDebrief($booking, $user);
     }
 
     /**
@@ -266,32 +251,8 @@ class CompleteDebriefAction
      */
     private static function formState(Booking $booking): array
     {
-        $booking->loadMissing('attendees');
-
-        $needs = [];
-        $confirmed = [];
-
-        foreach ($booking->attendees->sortBy(fn (User $user): string => $user->name) as $attendee) {
-            $attendance = $attendee->attendance;
-
-            if ($attendance === null) {
-                continue;
-            }
-
-            if ($attendance->isAccepted() && $attendance->isAttendanceConfirmed()) {
-                $confirmed[] = self::personRow($attendee, ConfirmAttendanceAction::MARK_CONFIRM);
-
-                continue;
-            }
-
-            if ($attendance->isAccepted() || $attendance->isTentative()) {
-                $needs[] = self::personRow($attendee);
-            }
-        }
-
         return [
-            'needs_confirming' => $needs,
-            'confirmed' => $confirmed,
+            ...BookingRollcall::state($booking),
             'hours' => $booking->suggestedOperatingHours(),
             'participant_count' => null,
             'weather' => null,
@@ -563,26 +524,6 @@ class CompleteDebriefAction
      */
     private static function eligibleEquipmentSets(Booking $booking): Collection
     {
-        $booking->loadMissing(['team', 'activity']);
-
-        if ($booking->team === null) {
-            return collect();
-        }
-
-        $query = EquipmentSet::with('equipmentSetGroup')
-            ->where('equipment_sets.team_id', $booking->team->getKey())
-            ->join('equipment_set_groups', 'equipment_sets.equipment_set_group_id', '=', 'equipment_set_groups.id')
-            ->orderBy('equipment_set_groups.rank')
-            ->orderBy('equipment_sets.name')
-            ->select('equipment_sets.*');
-
-        if (filled($booking->activity_id)) {
-            $query->whereHas(
-                'activities',
-                fn (Builder $activities) => $activities->whereKey($booking->activity_id),
-            );
-        }
-
-        return $query->get();
+        return BookingDebriefEquipment::eligibleFor($booking);
     }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Mobile;
 
 use App\Http\Controllers\Controller;
 use App\Models\Booking;
+use App\Support\BookingActionAvailability;
 use App\Support\MarkSubjectInboxRead;
 use App\Support\Mobile\BookingDetailPresenter;
 use Illuminate\Contracts\View\View;
@@ -38,6 +39,8 @@ class BookingController extends Controller
             'detail' => $presenter->one($booking),
             'canSeeGuestList' => $presenter->canSeeGuestList($booking),
             'canSeeLeadNotes' => $presenter->canSeeLeadNotes($booking),
+            'canConfirmAttendance' => BookingActionAvailability::confirmAttendance($booking, $user),
+            'canCompleteDebrief' => BookingActionAvailability::completeDebrief($booking, $user),
         ]);
     }
 }

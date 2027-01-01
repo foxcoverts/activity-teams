@@ -2,6 +2,7 @@ import { getAppearance, syncAppearanceControls } from './appearance.js';
 import { syncComments } from './comments.js';
 import { initRelatedBookings } from './related-bookings.js';
 import { syncSelects } from './select.js';
+import { syncDebriefFormState } from './debrief-form.js';
 import { closeOpenSheets } from './sheet.js';
 import { refreshConnectivityChrome, setOfflineState } from './connectivity.js';
 import { syncDirectionsControls } from './directions.js';
@@ -162,6 +163,7 @@ export function applyMobileScreen(from: Document, to: Document) {
     syncComments(from);
     initRelatedBookings(from);
     syncSelects(from);
+    syncDebriefFormState(from);
     void refreshConnectivityChrome();
 
     return true;

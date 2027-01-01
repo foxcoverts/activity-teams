@@ -26,7 +26,7 @@ final readonly class SelectOption implements Arrayable, JsonSerializable
         public ?string $group = null,
         public ?string $description = null,
         public ?string $avatarUrl = null,
-        public ?string $icon = null,
+        public string|Heroicon|null $icon = null,
         public ?array $color = null,
         public bool $disabled = false,
     ) {}
@@ -46,7 +46,7 @@ final readonly class SelectOption implements Arrayable, JsonSerializable
             },
             group: $group,
             icon: match (true) {
-                $icon instanceof Heroicon => 'heroicon-'.$icon->value,
+                $icon instanceof Heroicon,
                 is_string($icon) => $icon,
                 default => null,
             },
@@ -73,7 +73,9 @@ final readonly class SelectOption implements Arrayable, JsonSerializable
             'group' => $this->group,
             'description' => $this->description,
             'avatar_url' => $this->avatarUrl,
-            'icon' => $this->icon,
+            'icon' => $this->icon instanceof Heroicon
+                ? 'heroicon-'.$this->icon->value
+                : $this->icon,
             'tone' => $this->color === null ? null : ChipTone::vars($this->color),
             'disabled' => $this->disabled,
         ];

@@ -6,7 +6,9 @@ use App\Enums\TeamFeature;
 use App\Enums\WeatherCondition;
 use App\Models\Booking;
 use App\Models\BookingDebrief;
+use App\Models\EquipmentSet;
 use App\Models\User;
+use App\Support\BookingDebriefEquipment;
 use App\Support\ManagerAttention;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -20,7 +22,7 @@ class CompleteDebriefAction
      *     weather?: WeatherCondition|string|null,
      *     notes?: string|null,
      *     equipment_set_ids?: list<string|null>,
-     *     marks?: array<string, string>
+     *     marks?: array<string, string|null>
      * }  $data
      */
     public function __invoke(Booking $booking, User $actor, array $data): BookingDebrief
@@ -64,14 +66,31 @@ class CompleteDebriefAction
             __('Participant numbers are required.'),
         );
         $weather = $this->optionalWeather($data['weather'] ?? null);
+        $equipmentSetIds = collect($data['equipment_set_ids'] ?? [])
+            ->filter(fn (mixed $id): bool => is_string($id) && $id !== '')
+            ->unique()
+            ->values()
+            ->all();
+        $eligibleEquipmentSetIds = BookingDebriefEquipment::eligibleFor($booking)
+            ->map(fn (EquipmentSet $set): string => (string) $set->getKey())
+            ->all();
+
+        if (array_diff($equipmentSetIds, $eligibleEquipmentSetIds) !== []) {
+            throw ValidationException::withMessages([
+                'equipment_set_ids' => __('Choose equipment sets available to this team and activity.'),
+            ]);
+        }
 
         $marks = $data['marks'] ?? [];
 
         foreach ($marks as $mark) {
+            if ($mark === null || $mark === ConfirmAttendanceAction::MARK_SKIP) {
+                continue;
+            }
+
             if (! in_array($mark, [
                 ConfirmAttendanceAction::MARK_CONFIRM,
                 ConfirmAttendanceAction::MARK_DECLINE,
-                ConfirmAttendanceAction::MARK_SKIP,
             ], true)) {
                 throw ValidationException::withMessages([
                     'marks' => __('Choose attended, did not attend, or leave blank for each person.'),
@@ -79,7 +98,7 @@ class CompleteDebriefAction
             }
         }
 
-        return DB::transaction(function () use ($booking, $actor, $data, $marks, $hours, $participantCount, $weather): BookingDebrief {
+        return DB::transaction(function () use ($booking, $actor, $data, $marks, $hours, $participantCount, $weather, $equipmentSetIds): BookingDebrief {
             resolve(ConfirmAttendanceAction::class)($booking, $actor, $marks);
 
             $debrief = BookingDebrief::query()->create([
@@ -92,13 +111,8 @@ class CompleteDebriefAction
                 'completed_by_id' => $actor->getKey(),
             ]);
 
-            $setIds = collect($data['equipment_set_ids'] ?? [])
-                ->filter(fn (mixed $id): bool => is_string($id) && $id !== '')
-                ->values()
-                ->all();
-
-            if ($setIds !== []) {
-                $debrief->equipmentSets()->sync($setIds);
+            if ($equipmentSetIds !== []) {
+                $debrief->equipmentSets()->sync($equipmentSetIds);
             }
 
             activity()

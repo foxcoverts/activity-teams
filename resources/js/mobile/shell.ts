@@ -1,6 +1,7 @@
 import { initAppearance } from './appearance.js';
 import { initComments } from './comments.js';
 import { initConnectivity } from './connectivity.js';
+import { syncDebriefFormState } from './debrief-form.js';
 import { initDirections } from './directions.js';
 import { initRelatedBookings } from './related-bookings.js';
 import { initMobileNavigation } from './navigate.js';
@@ -21,6 +22,7 @@ initRelatedBookings();
 initShare();
 initSheets();
 initSelect();
+syncDebriefFormState();
 initPullToRefresh();
 initTabBar();
 initMobileNavigation();
