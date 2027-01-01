@@ -33,6 +33,8 @@ updates:
         applies-to: version-updates
         patterns:
           - "*"
+        exclude-patterns:
+          - "typescript" # some conflicts with other packages
 
   # Maintain dependencies for Composer
   - package-ecosystem: "composer"
