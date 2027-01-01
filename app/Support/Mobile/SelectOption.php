@@ -46,7 +46,7 @@ final readonly class SelectOption implements Arrayable, JsonSerializable
             },
             group: $group,
             icon: match (true) {
-                $icon instanceof Heroicon => 'heroicon-'.$icon->value,
+                $icon instanceof Heroicon,
                 is_string($icon) => $icon,
                 default => null,
             },

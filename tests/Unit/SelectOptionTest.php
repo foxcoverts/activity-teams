@@ -58,7 +58,8 @@ final class SelectOptionTest extends TestCase
         $this->assertSame('sunny', $option->value);
         $this->assertSame('Sunny', $option->label);
         $this->assertSame('Weather', $option->group);
-        $this->assertSame('heroicon-o-sun', $option->icon);
+        $this->assertSame(Heroicon::OutlinedSun, $option->icon);
+        $this->assertSame('heroicon-o-sun', $option->toArray()['icon']);
         $this->assertSame(ChipTone::vars(Palette::uncertain()), $option->toArray()['tone']);
     }
 
