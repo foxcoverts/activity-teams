@@ -162,6 +162,8 @@ final class ManagerBookingReportsTest extends TestCase
 
     public function test_past_tentative_hygiene_and_breakdowns_are_team_scoped(): void
     {
+        $this->travelTo('2026-06-15 12:00:00');
+
         $other = Team::factory()->create(['name' => 'Archery']);
         $audience = Audience::factory()->create(['name' => 'Youth']);
         $activity = Activity::factory()->withAudience($audience)->create(['name' => 'Top rope']);
