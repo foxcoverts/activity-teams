@@ -11,10 +11,8 @@ use App\Models\EquipmentSet;
 use App\Models\User;
 use App\Support\BookingActionAvailability;
 use App\Support\BookingDebriefEquipment;
-use App\Support\BookingRollcall;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\RequiredIf;
 
 class CompleteBookingDebriefRequest extends FormRequest
 {
@@ -42,17 +40,10 @@ class CompleteBookingDebriefRequest extends FormRequest
             : [];
 
         return [
-            'intent' => ['required', Rule::in(['save', 'add_attendee'])],
-            'add_user_id' => [
-                new RequiredIf($this->input('intent') === 'add_attendee'),
-                'nullable',
-                'string',
-                Rule::in($this->addableUserIds($booking)),
-            ],
-            'hours' => [new RequiredIf($this->input('intent') === 'save'), 'nullable', 'numeric', 'min:0', 'max:999'],
+            'intent' => ['required', Rule::in(['save'])],
+            'hours' => ['required', 'numeric', 'min:0', 'max:999'],
             'participant_count' => [
-                new RequiredIf($this->input('intent') === 'save'),
-                'nullable',
+                'required',
                 'integer',
                 'min:0',
                 'max:9999',
@@ -71,23 +62,5 @@ class CompleteBookingDebriefRequest extends FormRequest
                 ]),
             ],
         ];
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function addableUserIds(mixed $booking): array
-    {
-        $marks = $this->input('marks', []);
-
-        if (! $booking instanceof Booking) {
-            return [];
-        }
-
-        $excludedIds = is_array($marks) ? array_map(strval(...), array_keys($marks)) : [];
-
-        return array_values(BookingRollcall::addablePeople($booking, $excludedIds)
-            ->map(fn (User $person): string => (string) $person->getKey())
-            ->all());
     }
 }

@@ -104,6 +104,9 @@ final class MobileBookingActionsTest extends TestCase
 
         $this->get(route('mobile.booking.rollcall', $booking))->assertForbidden();
         $this->get(route('mobile.booking.debrief', $booking))->assertForbidden();
+        $this->post(route('mobile.booking.debrief.add-attendee', $booking), [
+            'add_user_id' => (string) $member->getKey(),
+        ])->assertForbidden();
 
         $this->actingAs($manager)
             ->get(route('mobile.booking', $booking))->assertOk()->assertSeeHtml(route('mobile.booking.rollcall', $booking))->assertSeeHtml(route('mobile.booking.debrief', $booking));
@@ -205,8 +208,7 @@ final class MobileBookingActionsTest extends TestCase
 
         $this->actingAs($lead)
             ->from(route('mobile.booking.debrief', $booking))
-            ->post(route('mobile.booking.debrief.store', $booking), [
-                'intent' => 'add_attendee',
+            ->post(route('mobile.booking.debrief.add-attendee', $booking), [
                 'add_user_id' => (string) $walkIn->getKey(),
                 'hours' => '1.5',
                 'participant_count' => '4',
@@ -220,6 +222,8 @@ final class MobileBookingActionsTest extends TestCase
 
         $this->get(route('mobile.booking.debrief', $booking))
             ->assertOk()->assertSeeText($walkIn->name)->assertSeeHtml('value="1.5"')
+            ->assertSeeHtml('name="marks['.$attendee->getKey().']"  form="mobile-debrief-form"')
+            ->assertSeeHtml('value="skip" selected')
             ->assertSee('Still editing.');
     }
 
@@ -234,10 +238,10 @@ final class MobileBookingActionsTest extends TestCase
         $this->actingAs($lead)
             ->get(route('mobile.booking.debrief', $booking))
             ->assertOk()
-            ->assertSeeHtml('formnovalidate');
+            ->assertSeeHtml('data-mobile-add-attendee-form="mobile-debrief-form"')
+            ->assertSeeHtml('name="add_user_id"  required');
 
-        $this->post(route('mobile.booking.debrief.store', $booking), [
-            'intent' => 'add_attendee',
+        $this->post(route('mobile.booking.debrief.add-attendee', $booking), [
             'add_user_id' => (string) $walkIn->getKey(),
             'hours' => '',
             'participant_count' => '',
@@ -250,6 +254,60 @@ final class MobileBookingActionsTest extends TestCase
             ->assertOk()
             ->assertSeeHtml('id="confirm-attendance" tabindex="-1"')
             ->assertSeeText($walkIn->name);
+    }
+
+    public function test_debrief_add_attendee_picker_is_required_and_separate_from_debrief_form(): void
+    {
+        $team = Team::factory()->withDebrief()->create();
+        $lead = User::factory()->teamMember($team)->create();
+        User::factory()->teamMember($team)->create();
+        $booking = $this->booking($team, $lead);
+        $this->attend($booking, $lead, BookingAttendeeStatus::Accepted);
+
+        $this->actingAs($lead)
+            ->get(route('mobile.booking.debrief', $booking))
+            ->assertOk()
+            ->assertSeeHtml('id="mobile-debrief-form"')
+            ->assertSeeHtml('data-mobile-add-attendee-form="mobile-debrief-form"')
+            ->assertSeeHtml('name="add_user_id"  required')
+            ->assertSeeHtml('name="marks['.$lead->getKey().']"  form="mobile-debrief-form"')
+            ->assertDontSeeText('The add user id field is required.');
+    }
+
+    public function test_debrief_add_attendee_requires_a_selection_when_native_validation_is_bypassed(): void
+    {
+        $team = Team::factory()->withDebrief()->create();
+        $lead = User::factory()->teamMember($team)->create();
+        $booking = $this->booking($team, $lead);
+        $this->attend($booking, $lead, BookingAttendeeStatus::Accepted);
+
+        $this->actingAs($lead)
+            ->from(route('mobile.booking.debrief', $booking))
+            ->post(route('mobile.booking.debrief.add-attendee', $booking))
+            ->assertRedirect(route('mobile.booking.debrief', $booking))
+            ->assertSessionHasErrors('add_user_id');
+    }
+
+    public function test_debrief_add_attendee_rejects_a_forged_user_id(): void
+    {
+        $team = Team::factory()->withDebrief()->create();
+        $lead = User::factory()->teamMember($team)->create();
+        $outsideTeamMember = User::factory()->teamMember(Team::factory()->create())->create();
+        $booking = $this->booking($team, $lead);
+        $this->attend($booking, $lead, BookingAttendeeStatus::Accepted);
+
+        $this->actingAs($lead)
+            ->from(route('mobile.booking.debrief', $booking))
+            ->post(route('mobile.booking.debrief.add-attendee', $booking), [
+                'add_user_id' => (string) $outsideTeamMember->getKey(),
+            ])
+            ->assertRedirect(route('mobile.booking.debrief', $booking))
+            ->assertSessionHasErrors('add_user_id');
+
+        $this->assertDatabaseMissing('booking_user', [
+            'booking_id' => $booking->getKey(),
+            'user_id' => $outsideTeamMember->getKey(),
+        ]);
     }
 
     public function test_debrief_validation_and_action_availability_failures_are_reported(): void

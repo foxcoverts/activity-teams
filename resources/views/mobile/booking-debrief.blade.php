@@ -13,7 +13,7 @@
             </p>
         </section>
 
-        <form method="post" action="{{ route('mobile.booking.debrief.store', $booking) }}" class="space-y-6">
+        <form id="mobile-debrief-form" method="post" action="{{ route('mobile.booking.debrief.store', $booking) }}" class="space-y-6">
             @csrf
 
             <section class="space-y-4 rounded-xl border border-zinc-950/5 bg-white p-4 dark:border-white/10 dark:bg-zinc-900">
@@ -95,29 +95,31 @@
                     @enderror
                 </section>
             @endif
-
-            @include('mobile.partials.rollcall', [
-                'rollcallState' => $rollcallState,
-                'addableOptions' => $addableOptions,
-                'markOptions' => $markOptions,
-            ])
-
-            @error('debrief')
-                <p class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-100" role="alert">
-                    {{ $message }}
-                </p>
-            @enderror
-
-            <div class="grid gap-2">
-                <button type="submit" name="intent" value="save"
-                    class="w-full rounded-xl bg-sky-600 px-3 py-3 text-sm font-semibold text-white hover:bg-sky-500">
-                    {{ __('Save debrief') }}
-                </button>
-                <a href="{{ route('mobile.booking', $booking) }}" data-mobile-nav="back"
-                    class="flex w-full items-center justify-center rounded-xl border border-zinc-300 bg-white px-3 py-2.5 text-sm font-semibold text-zinc-800 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:hover:bg-white/5">
-                    {{ __('Cancel') }}
-                </a>
-            </div>
         </form>
+
+        @include('mobile.partials.rollcall', [
+            'rollcallState' => $rollcallState,
+            'addableOptions' => $addableOptions,
+            'markOptions' => $markOptions,
+            'formId' => 'mobile-debrief-form',
+            'addAttendeeAction' => route('mobile.booking.debrief.add-attendee', $booking),
+        ])
+
+        @error('debrief')
+            <p class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-900 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-100" role="alert">
+                {{ $message }}
+            </p>
+        @enderror
+
+        <div class="grid gap-2">
+            <button type="submit" form="mobile-debrief-form" name="intent" value="save"
+                class="w-full rounded-xl bg-sky-600 px-3 py-3 text-sm font-semibold text-white hover:bg-sky-500">
+                {{ __('Save debrief') }}
+            </button>
+            <a href="{{ route('mobile.booking', $booking) }}" data-mobile-nav="back"
+                class="flex w-full items-center justify-center rounded-xl border border-zinc-300 bg-white px-3 py-2.5 text-sm font-semibold text-zinc-800 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-white dark:hover:bg-white/5">
+                {{ __('Cancel') }}
+            </a>
+        </div>
     </div>
 </x-mobile.layout>
