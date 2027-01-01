@@ -21,7 +21,6 @@ import type {
     TaskSnapshot,
     TimelinePayload,
     WarmMeta,
-    WeatherDay,
     WeatherPayload,
 } from '../cache/payloads.js';
 import { SECTIONS, contactState, instant, personOpenable } from '../cache/rules.js';
@@ -100,7 +99,7 @@ export function formatInstant(ms: number, timezone: string | undefined) {
     const options: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' };
 
     try {
-        return new Intl.DateTimeFormat('en-GB', { ...options, timeZone: timezone ?? undefined }).format(ms);
+        return new Intl.DateTimeFormat('en-GB', { ...options, timeZone: timezone }).format(ms);
     } catch {
         return new Intl.DateTimeFormat('en-GB', options).format(ms);
     }
@@ -231,7 +230,7 @@ function weatherHtml(weather: WeatherPayload, copy: Copy) {
         return '';
     }
 
-    const rows = days.map((day: WeatherDay) => {
+    const rows = days.map((day) => {
         const weatherIcons: Record<string, string> = WEATHER_ICONS;
         const icon = enumIconHtml(day.condition ? (weatherIcons[day.condition] ?? WEATHER_ICONS.cloudy) : WEATHER_ICONS.cloudy, day.condition_label, day.tone);
         const dayLabel = day.day_label ?? '';
